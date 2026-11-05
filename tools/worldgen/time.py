@@ -126,7 +126,8 @@ def main():
             workloads.append(("check+ten", [*inputs, change]))
         if any(not any(e["capsules"] == size and e["workload"] == kind and len(e["trials"]) == 3 for e in result["measurements"]) for kind, _ in workloads):
             suffix = "-resume" if options.resume else ""
-            run(["node", "capsuleer-schemas/validate.mjs", *inputs, change], directory / f"reference-{size}{suffix}.log")
+            # The untimed check of the world with its trial, before any timed run (capc's, since ticket 2685).
+            run([str(executable), "check", "--schemas", str(ROOT / "capsuleer-schemas"), *inputs, change], directory / f"reference-{size}{suffix}.log")
         for kind, files in workloads:
             entry = next((e for e in result["measurements"] if e["capsules"] == size and e["workload"] == kind), None)
             if entry is None:

@@ -8,7 +8,16 @@
   "intent": "Refuse an invalid state-machine contract before execution.",
   "base_world_revision": 0,
   "check_only": true,
-  "delete": [],
+  "delete": [
+    {
+      "id": "casmachines.drag.reset",
+      "revision": 1
+    },
+    {
+      "id": "casmachines.drag.apply",
+      "revision": 1
+    }
+  ],
   "put": [
     {
       "capsule": {
@@ -39,19 +48,13 @@
           "states": [
             {
               "name": "ready",
-              "entry": [
-                "casmachines.drag.reset"
-              ],
+              "entry": [],
               "exit": []
             },
             {
               "name": "placed",
-              "entry": [
-                "casmachines.drag.apply"
-              ],
-              "exit": [
-                "casmachines.drag.reset"
-              ]
+              "entry": [],
+              "exit": []
             }
           ],
           "initial": "ready",
@@ -74,29 +77,7 @@
             }
           ],
           "max_steps_per_event": 2
-        },
-        "wires": [
-          {
-            "from": {
-              "capsule": "casmachines.drag.zero",
-              "port": "out"
-            },
-            "to": {
-              "capsule": "casmachines.drag.reset",
-              "port": "value"
-            }
-          },
-          {
-            "from": {
-              "capsule": "casmachines.drag.next",
-              "port": "out"
-            },
-            "to": {
-              "capsule": "casmachines.drag.apply",
-              "port": "value"
-            }
-          }
-        ]
+        }
       },
       "replaces_revision": 1
     }

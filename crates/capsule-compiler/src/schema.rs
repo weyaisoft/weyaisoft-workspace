@@ -900,30 +900,17 @@ fn kind(v: &Value) -> &'static str {
     }
 }
 
+/// The reference checker's tables and constants as they stood when capc became the only checker (reference.json,
+/// ticket 2685), which the mirrored unit tests compare their native tables with.
+#[cfg(test)]
+pub(crate) fn reference() -> Value {
+    serde_json::from_str(include_str!("reference.json")).unwrap()
+}
 #[cfg(test)]
 pub(crate) fn reference_table(name: &str) -> Value {
-    let mut command = std::process::Command::new("node");
-    command.args(["-e", r#"
-const fs = require('node:fs')
-const text = fs.readFileSync(process.argv[1], 'utf8').split('const ' + process.argv[2] + ' = ')[1]
-const literal = /^(?:new Set\()?([\[][\s\S]*?\]|\{[\s\S]*?\})/.exec(text)?.[1]
-if (!literal) throw Error('Missing reference table ' + process.argv[2])
-process.stdout.write(JSON.stringify(Function('return (' + literal + ')')()))
-"#,
-        ])
-        .arg(
-            std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-                .join("../../capsuleer-schemas/validate.mjs"),
-        )
-        .arg(name);
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        command.creation_flags(0x08000000);
-    }
-    let result = command.output().expect("Node is required for reference table checks");
-    assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stderr));
-    serde_json::from_slice(&result.stdout).unwrap()
+    let table = reference()["tables"][name].clone();
+    assert!(!table.is_null(), "Missing reference table {name}");
+    table
 }
 
 #[cfg(test)]

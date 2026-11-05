@@ -1952,30 +1952,16 @@ mod tests {
     }
     #[test]
     fn mirrored_branch_exit_table() {
-        let mut command = std::process::Command::new("node");
-        command.args(["-e",r#"
-const fs=require('node:fs')
-const reference=fs.readFileSync(process.argv[1],'utf8')
-const source=reference.split('exits.some(e => ')[1]
-const reserved=Function('return ('+source.slice(0,source.indexOf('].includes')+1)+')')()
-const branch=reference.split("if (world.ops.get(o?.name)?.exits_from === 'branch_arms') return ")[1].split('\n')[0]
-const exits=Function('o','return ('+branch+')')
-const cases=[{name:'branch'},{name:'branch',kind:'union',cases:[{exit:'alpha'},{exit:'beta'}]},
-  {name:'branch',kind:'ranges',ranges:[{exit:'positive'}]}]
-process.stdout.write(JSON.stringify({reserved,cases,exits:cases.map(exits)}))
-"#]).arg(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../capsuleer-schemas/validate.mjs"));
-        #[cfg(windows)]
-        {
-            use std::os::windows::process::CommandExt;
-            command.creation_flags(0x08000000);
-        }
-        let result = command.output().unwrap();
-        assert!(
-            result.status.success(),
-            "{}",
-            String::from_utf8_lossy(&result.stderr)
-        );
-        let reference: Value = serde_json::from_slice(&result.stdout).unwrap();
+        // The reserved exits and a branch's exits by form, as the reference checker's table held them when it was
+        // retired (ticket 2685): an if-branch's then/else, a union's or ranges' arms after default, both with catch
+        // and finally.
+        let reference = json!({
+            "reserved": ["default", "catch", "finally", "next", "then", "else", "body", "done"],
+            "cases": [{"name": "branch"}, {"name": "branch", "kind": "union", "cases": [{"exit": "alpha"}, {"exit": "beta"}]},
+                {"name": "branch", "kind": "ranges", "ranges": [{"exit": "positive"}]}],
+            "exits": [["then", "else", "catch", "finally"], ["default", "catch", "finally", "alpha", "beta"],
+                ["default", "catch", "finally", "positive"]],
+        });
         let expected: Vec<&str> = list(&reference["reserved"]).iter().map(s).collect();
         assert_eq!(
             RESERVED_BRANCH_EXITS

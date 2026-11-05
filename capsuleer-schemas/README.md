@@ -690,6 +690,14 @@ hook. Ownership comes from the installing app, never from the package.
 
 ## Checking
 
+### Example corpus
+
+`capc corpus` (`cargo run --offline -p capsule-compiler --bin capc -- corpus`) checks the examples as CI does: every
+`examples/valid` document passes together, and each `examples/invalid` file is refused with the refusal
+[examples/expect-capc.json](examples/expect-capc.json) pins for it, its code, path (from `.` in the refused file) and
+message in capc's words. The pins sit beside `invalid/`, not in it, so nothing reads them as an example.
+`invalid/expect.json` keeps the reference checker's reasons for the differential.
+
 ### Change sets
 
 `schemas/change-set.schema.json` defines `capsuleer/change-set@1`. It carries an id, maker, intent,
@@ -765,7 +773,7 @@ any next version.
 | [change-set-catalogue-migration-target.json](examples/invalid/change-set-catalogue-migration-target.json) | A carried migration that renames to an unknown setting |
 
 The corpus holds the migration from 1 to 2, so a missing migration, a carried one, and a value the migration maps or
-retires are checked by both checkers on the corpus without it ([catalogue-changes.test.mjs](catalogue-changes.test.mjs),
+retires are checked by capc on the corpus without it ([catalogue_changes.rs](../crates/capsule-compiler/tests/catalogue_changes.rs),
 with its cases in `crates/capsule-compiler/tests/catalogue-change-cases.json`).
 
 A set can also move the world to the next version of a schema. A `schemas` entry is `{adopt, replaces}`, each a
@@ -1187,9 +1195,9 @@ same access.edit_shared approval path as effects.
 
 ## Capability matrix
 
-Run `node capsuleer-schemas/matrix.mjs` from the repository root to regenerate the
-canonical JSON in `capsuleer-schemas/matrix/`. The generator loads the catalogue,
-core types and checked valid example packages through the validator's loader.
+Run `capc matrix` (`cargo run --offline -p capsule-compiler --bin capc -- matrix`) from the
+repository root to regenerate the canonical JSON in `capsuleer-schemas/matrix/`. The generator
+loads the catalogue, core types and checked valid example packages as capc's baseline.
 Pairing probes retain capsule dependencies and use each type's catalogued version.
 Invalid probe setup fails explicitly instead of appearing as an unsupported pairing.
 
@@ -1214,12 +1222,10 @@ State-machine transitions receive catalogued events, but the matrix currently
 lists receivers through op payloads. Including machine transition receivers is
 left for the matrix follow-up (ticket 108).
 
-Run `node capsuleer-schemas/matrix.mjs --check` to refuse stale or missing committed
-output and contract errors. Run `node capsuleer-schemas/matrix.test.mjs` for
+Run `capc matrix --check` to refuse stale or missing committed output and contract
+errors. `cargo test --offline -p capsule-compiler --test matrix_views` runs the
 determinism, catalogue coverage, real checker pairing probes and planted error/gap
-regressions. The tests write only to a fresh system temporary directory and remove
-it afterwards, so they can run in a read-only checkout. JSON uses sorted keys and
-LF endings so regeneration is byte-identical.
+regressions. JSON uses sorted keys and LF endings so regeneration is byte-identical.
 
 <!-- trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 REQ-0023 REQ-0025 REQ-0026 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0051 ARC-0012 ARC-0018 IMP-0022 TST-0009 -->
 ## Renderer input contracts
@@ -1258,15 +1264,15 @@ decided yet. Each stays out of the contracts until it is:
 - **text**: which text key it shows beyond its label, and where its placeholder values come from.
 - **control**: which kind it is (button, switch, value or chip), and what it shows or acts on.
 
-`node capsuleer-schemas/renderer-props.test.mjs` checks:
+`cargo test --offline -p capsule-compiler --test renderer_props` checks:
 
-- the table against the format, with validate.mjs's keyword subset;
+- the table against the format, with capc's schema checker;
 - every optional input's default against its value type;
 - that there is one contract per catalogue renderer and none for anything else;
 - that every valid example capsule's props pass its renderer's contract.
 
-Values are checked by validate.mjs's own value checker. The test runs it on a probe capsule whose one setting has the
-input's value type, so validate.mjs needn't change.
+Values are checked by capc's own value checker. The test runs it on a probe capsule whose one setting has the
+input's value type.
 
 The catalogue contracts take no props, so `examples/renderer-props/synthetic-contracts.json` holds a contract for a
 renderer that doesn't exist, with inputs: a required text key, an optional size and an optional choice. With it:
@@ -1387,8 +1393,8 @@ The same world always gives the same bytes. An image is canonical JSON:
   edges by source step, exit, target step, then codes; catch `codes`, `family.provides` and `capabilities` sorted;
   program order as above.
 
-`node capsuleer-schemas/app-image.test.mjs` checks the examples in `examples/app-image/` against the schema, using the
-same keyword subset as validate.mjs. Each valid image is built from the catalogue and core with these valid examples:
+`cargo test --offline -p capsule-compiler --test app_image` checks the examples in `examples/app-image/` against the
+schema, with capc's schema checker. Each valid image is built from the catalogue and core with these valid examples:
 
 | Image | Built from | It covers |
 |---|---|---|
@@ -1411,7 +1417,7 @@ For each image, the test checks that:
   pin, and a setting value typed as a ref to a capsule does, as does a keymap target setting `interaction.menu` to a
   capsule (setting a text setting to the same string doesn't) and a capsule ref inside a record inside a list;
 - `built_against.schema_index` matches the schemas it was built with, including those chosen by the kinds of the
-  values it carries (observed while `validate.mjs` checks keymap, menu and style samples, including helper lookups);
+  values it carries (keymap, menu and style values, as capc's image records them);
   the test also shows that an unused new schema leaves it
   unchanged, a new major version of a used one changes it, and a new keymap or menu schema changes the digest of an
   image carrying a keymap or menu value but not of the same image less those capsules, nor of one whose record-typed
@@ -1421,10 +1427,9 @@ For each image, the test checks that:
 - every machine state, entry and exit action (in order), transition, guard, initial state and step limit survives;
 - every source names a field that exists; a named step must match exactly one entry.
 
-Dependency discovery observes schema lookups during validation and restores the lookup wrapper even if validation
-throws. It does not inspect validator source text. To refresh the example digests after a schema change, run
-`node capsuleer-schemas/app-image.test.mjs --write-digests`; this writes only changed `schema_index` digests in the
-canonical valid images, using the test's expected values. The normal test command writes no files.
+To refresh the example digests after a schema change, run the test with `CAPSULEER_WRITE_DIGESTS=1` set; this writes
+only changed `schema_index` digests in the canonical valid images, using the digests capc emits for their worlds. The
+normal test command writes no files.
 
 Each file in `invalid/` applies changes to a valid image and must be refused for its stated reason:
 
