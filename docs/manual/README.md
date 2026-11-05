@@ -269,7 +269,9 @@ each capsule's own intent and description, and the build refuses a stale one.
 
 ### Theme and appearance
 
-CAS draws in its dark theme. Every colour, spacing, radius, font and shadow comes from theme tokens; both checkers
+CAS draws in its dark theme until a person picks Light under Settings, Theme, which restyles the whole workspace at
+once and is kept as their own value; Reset brings dark back. Every colour, spacing, radius, font and shadow comes from
+theme tokens; both checkers
 refuse a theme whose text, border or background pairs fail WCAG 2.2 contrast, and reduced motion stops every
 animation. Per capsule, `appearance.opacity`, `appearance.frameless` and `appearance.show_title` change its look, and
 `layout.on_top` and `layout.layer` decide what draws above what where capsules overlap. A host spaces its children
@@ -418,7 +420,7 @@ The implementation plan's items for CAS, with what's done and what's next:
 | IMP-0016 Settings | setting fields, layers, cog | Fields, six layers, type locks, reset, reset all, refusals shown on the field | The capsule's cog that lists its setting fields (designed), make default |
 | IMP-0017 Placement and layouts | moves, sizes, layouts | Move rules, Place-in, Earlier/Later, Swap with, drag to a host, floating move and resize, return home, gaps | Layout weight, collapse order, the layout lock, named whole-shell layouts with preview, hotkeys and rollback |
 | IMP-0018 Menus and keys | menus, keymaps | Menus by every route, submenus, keymaps, clashes, Escape, focus return | Hide, delete, pin, restore and the other menu actions |
-| IMP-0019 Appearance | themes | The dark theme, tokens, contrast check, reduced motion | Presets, following the device's light or dark, theme rules, backgrounds and shapes |
+| IMP-0019 Appearance | themes | Dark and light themes picked in Settings, tokens, contrast check, reduced motion | Presets, following the device's light or dark, theme rules, backgrounds and shapes |
 | IMP-0020 Text, Help, About, manual | words and help | Help on every capsule, About, the generated manual | Keeping every word on every screen behind a text key, checked by the screen check |
 | IMP-0021 The app map | the whole shell as a map | Not started | Structure, logic in Blueprint style, bindings and settings layers, search, minimap, locate, restore and zooming into a capsule |
 | IMP-0024 to IMP-0026 | spatial awareness, signals, history and rollback, the command bar | Not started | Capsules that know where they are and what changed, history and selective rollback, and a command bar that previews commands live and saves on Enter |

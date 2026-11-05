@@ -1,0 +1,69 @@
+{
+ "schema": "capsuleer/theme@1",
+ "id": "light",
+ "version": 1,
+ "label_key": "theme.light",
+ "colour_scheme": "light",
+ "tokens": {
+  "surface": {
+   "kind": "colour",
+   "value": "#f3f5f8"
+  },
+  "surface_2": {
+   "kind": "colour",
+   "value": "#ffffff"
+  },
+  "text": {
+   "kind": "colour",
+   "value": "#1a1f27"
+  },
+  "text_2": {
+   "kind": "colour",
+   "value": "#4b5563"
+  },
+  "line_2": {
+   "kind": "colour",
+   "value": "#d0d6de"
+  },
+  "accent": {
+   "kind": "colour",
+   "value": "#1d5fd6"
+  },
+  "warning": {
+   "kind": "colour",
+   "value": "#a85a00"
+  },
+  "gain": {
+   "kind": "colour",
+   "value": "#137a3a"
+  },
+  "loss": {
+   "kind": "colour",
+   "value": "#c0262d"
+  },
+  "radius": {
+   "kind": "px",
+   "value": 10
+  },
+  "pad": {
+   "kind": "px",
+   "value": 12
+  },
+  "body_font": {
+   "kind": "font",
+   "value": "inter"
+  },
+  "title_size": {
+   "kind": "font_size",
+   "value": 15
+  },
+  "panel_shadow": {
+   "kind": "shadow",
+   "value": "standard"
+  },
+  "attention": {
+   "kind": "animation",
+   "value": "pulse"
+  }
+ }
+}
