@@ -34,6 +34,9 @@ export interface RendererView {
   // The capsule's status line text, when it declares a text output named status with a value and the setting is on
   // (src/status-line.ts). Surface draws it in full, compact and line; no other form shows it.
   status?: string
+  // Its count badge's number, when it declares an int output named count with a value and its type has a count_badge
+  // part (src/status-line.ts). Surface draws it in the heading, or beside the icon; plain draws no heading.
+  count?: number
 }
 export type Renderer = ComponentType<RendererView>
 
@@ -54,8 +57,11 @@ export const outerPart = (renderer: string, form: string) =>
 // part.fold_toggle in the locale's text table; a table without it draws no control rather than make a name up, and the
 // fold action still works. data-folds marks such a heading, so the right-click menu (src/menu.tsx) offers Fold only
 // where folding hides something.
+// plain is frameless content: its heading stays in the DOM, hidden, as a hidden title's does.
 function Surface({ view, head, title, children }: { view: RendererView; head?: string; title?: string; children?: ReactNode }) {
-  if (view.form === 'icon') return <Icon name={view.readSetting('appearance.icon')} title={view.title} part={view.part('icon')} />
+  const badge = view.count !== undefined
+    ? <span className="capsule-count-badge" {...view.part('count_badge')}>{view.count}</span> : undefined
+  if (view.form === 'icon') return <><Icon name={view.readSetting('appearance.icon')} title={view.title} part={view.part('icon')} />{badge}</>
   const folds = head !== undefined && children !== undefined && view.form === 'full' && view.fold !== undefined
   const folded = folds && view.folded === true
   let name: string | undefined
@@ -67,7 +73,7 @@ function Surface({ view, head, title, children }: { view: RendererView; head?: s
   // line draws the status text where the title was, so the title is not drawn at all.
   const replacesTitle = view.form === 'line' && status !== undefined
   // Keep the heading in the DOM so the menu can still discover its fold action when the title is hidden.
-  const hideTitle = view.readSetting('appearance.show_title') === false && !replacesTitle
+  const hideTitle = (view.form === 'plain' || view.readSetting('appearance.show_title') === false) && !replacesTitle
   // CAS's brand is the header bar's title; the other bars keep their ordinary title text.
   const brand = head === 'bar_head' && view.part(head)['data-part-of'] === 'cas.header'
   const label = brand ? <button type="button" data-focus-stop="" data-about-brand=""
@@ -77,6 +83,7 @@ function Surface({ view, head, title, children }: { view: RendererView; head?: s
   return <><header className="capsule-heading" hidden={hideTitle} style={hideTitle ? { display: 'none' } : undefined}
     {...(head && view.part(head))} {...(folds && { 'data-folds': '' })}>
     {replacesTitle ? status : title ? <span {...view.part(title)}>{label}</span> : label}
+    {badge}
     {name !== undefined && <FoldToggle name={name} folded={folded} toggle={view.fold!} part={view.part('fold_toggle')} />}
   </header>{view.form === 'compact' && status}{drawsBody(view.form) && !folded && children}{view.form === 'full' && status}</>
 }

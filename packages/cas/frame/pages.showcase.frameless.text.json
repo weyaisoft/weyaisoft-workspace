@@ -1,0 +1,19 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.frameless.text",
+  "type": { "id": "text", "version": 1 },
+  "revision": 1,
+  "owner": { "kind": "system", "id": "capsuleer" },
+  "text": {
+    "title_key": "cas.pages.gallery.frameless.text.title",
+    "help_key": "cas.pages.showcase.frameless.text.help",
+    "intent": "Give the frameless panel a line of content.",
+    "description": "The frameless panel's content."
+  },
+  "home": { "capsule": "cas.pages.showcase.frameless", "host": "children" },
+  "values": { "behaviour.foldable": false, "behaviour.pop_out": false },
+  "state_fields": {
+    "folded": { "value_type": { "kind": "bool" }, "default": false, "lifetime": "person", "audience": "local" }
+  },
+  "origin": { "made_by": { "kind": "agent", "id": "cap-dev" }, "created_ms": 1793836800000 }
+}

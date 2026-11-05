@@ -1,0 +1,19 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.full.text",
+  "type": { "id": "text", "version": 1 },
+  "revision": 1,
+  "owner": { "kind": "system", "id": "capsuleer" },
+  "text": {
+    "title_key": "cas.pages.gallery.full.text.title",
+    "help_key": "cas.pages.showcase.full.text.help",
+    "intent": "Give the full panel a line of content.",
+    "description": "The body of the full panel; folding the panel hides it."
+  },
+  "home": { "capsule": "cas.pages.showcase.full", "host": "children" },
+  "values": { "behaviour.foldable": false, "behaviour.pop_out": false },
+  "state_fields": {
+    "folded": { "value_type": { "kind": "bool" }, "default": false, "lifetime": "person", "audience": "local" }
+  },
+  "origin": { "made_by": { "kind": "agent", "id": "cap-dev" }, "created_ms": 1793836800000 }
+}

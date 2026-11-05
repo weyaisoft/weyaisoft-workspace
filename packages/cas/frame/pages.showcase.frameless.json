@@ -1,0 +1,19 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.frameless",
+  "type": { "id": "panel", "version": 1 },
+  "revision": 1,
+  "owner": { "kind": "system", "id": "capsuleer" },
+  "text": {
+    "title_key": "cas.pages.gallery.frameless.title",
+    "help_key": "cas.pages.showcase.frameless.help",
+    "intent": "Show a frameless capsule.",
+    "description": "A panel drawn in full with appearance.frameless on: its title and content without the frame."
+  },
+  "home": { "capsule": "cas.pages.showcase", "host": "main" },
+  "values": { "placement.order": 9, "placement.display": "full", "appearance.frameless": true, "behaviour.foldable": false, "behaviour.pop_out": false },
+  "state_fields": {
+    "folded": { "value_type": { "kind": "bool" }, "default": false, "lifetime": "person", "audience": "local" }
+  },
+  "origin": { "made_by": { "kind": "agent", "id": "cap-dev" }, "created_ms": 1793836800000 }
+}

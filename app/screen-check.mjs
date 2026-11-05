@@ -103,6 +103,10 @@ const drawable = image => {
     for (const prefix of shared[capsule.renderer] ?? [])
       for (const table of tables) for (const [key, entry] of Object.entries(table ?? {})) if (key.startsWith(prefix)) add(entry?.text)
     for (const key of caption[capsule.renderer] ?? []) tableWords(key).forEach(add)
+    // Ticket 2682: its status line is its own status output's value (src/status-line.ts), so it may draw the strings
+    // of the logic wired into that port.
+    for (const wire of capsule.declaration?.wires ?? [])
+      if (wire?.to?.capsule === id && wire.to.port === 'status') walk(image.capsules[wire.from?.capsule]?.declaration?.logic)
     const words = [...found].filter(Boolean)
     out[id] = { words, templates: words.filter(word => /\{[^{}]+\}/.test(word)) }
   }

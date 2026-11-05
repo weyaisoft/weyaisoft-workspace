@@ -51,8 +51,16 @@ for (const width of [1440, 375]) for (const mode of ['transparent stroke', 'visi
   else for(const checkedWidth of [1440,375])expect(result.stdout).toContain(`${checkedWidth}px passed`)
 })
 
+// Ticket 2682: a bar floating over the bottom edge overlays the end of the main area without moving it, so on a page
+// taller than the viewport (the Gallery) the capsules it covers can't be seen, and the screen check rightly refuses
+// them. This fixture is about the elevated navigation on Home, so it leaves the Gallery page and its tabs out.
+const withoutGallery=image=>{
+ const gallery=id=>id==='cas.header.gallery'||id==='cas.navigation.gallery'||id==='cas.pages.showcase'||image.capsules[id]?.home?.capsule&&gallery(image.capsules[id].home.capsule)
+ for(const id of Object.keys(image.capsules).filter(gallery)){delete image.capsules[id];delete image.programs?.[id]}
+ return image
+}
 for(const fault of [false,true])test(`an elevated capsule under declared zero ${fault?'still refuses undeclared own transparency':'passes drawing and keyboard checks'}`,async()=>{
- const image=structuredClone(original),id='cas.navigation'
+ const image=withoutGallery(structuredClone(original)),id='cas.navigation'
  for(const [key,value] of Object.entries({'placement.target':`${PAGE}/main`,'placement.order':99,'placement.phone':'keep','layout.on_top':true,'appearance.opacity':50}))setFixed(image.capsules[id],key,value)
  setFixed(image.capsules[PAGE],'appearance.opacity',0)
  image.text['en-GB'][image.capsules['cas.navigation.home'].text.title_key].text='Stacking content '.repeat(300)
