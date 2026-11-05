@@ -747,7 +747,7 @@ any next version.
 
 | Example | What it checks |
 |---|---|
-| [change-set-catalogue-revision.json](examples/valid/change-set-catalogue-revision.json) | The next version adds one setting; the world holds its migration |
+| [change-set-catalogue-revision.json](examples/valid/change-set-catalogue-revision.json) | The next version (3) adds one setting and carries its migration, since the world holds none from 2 |
 | [change-set-catalogue-stale.json](examples/invalid/change-set-catalogue-stale.json) | A stale replaces_version |
 | [change-set-catalogue-version-skip.json](examples/invalid/change-set-catalogue-version-skip.json) | A skipped version |
 | [change-set-catalogue-core.json](examples/invalid/change-set-catalogue-core.json) | The core catalogue |

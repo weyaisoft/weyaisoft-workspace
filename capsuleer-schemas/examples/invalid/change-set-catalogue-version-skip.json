@@ -11,8 +11,8 @@
   "catalogues": [
     {
       "catalogue": "setting_catalogue",
-      "replaces_version": 1,
-      "version": 3,
+      "replaces_version": 2,
+      "version": 4,
       "add": [],
       "revise": []
     }

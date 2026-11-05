@@ -1,14 +1,14 @@
 // trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0025 REQ-0026 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0051 ARC-0018 IMP-0022 TST-0008
-//! Ticket 2625: setting catalogue revisions that need a world without the corpus's held migration from 1 to 2, so they
-//! can't be corpus examples: a missing migration, a carried one, a value the step's migration maps or retires, and a put
-//! in the same set, whose own values the migration leaves as written. The same shared cases are checked by validate.mjs's
-//! catalogue-changes.test.mjs.
+//! Ticket 2625: setting catalogue revisions that need a world holding no migration for their step, so they can't be
+//! corpus examples: a missing migration, a carried one, a value the step's migration maps or retires, and a put in the
+//! same set, whose own values the migration leaves as written. The same shared cases are checked by validate.mjs's
+//! catalogue-changes.test.mjs. Since ticket 2697 the shipped catalogue is at version 2 and the cases step from 2 to 3.
 mod support;
 use serde_json::{json, Value};
 
-/// The corpus without its held migration, and without the corpus change set that relies on it.
+/// The corpus, which holds no migration from the shipped version 2, without the corpus change set that steps from it.
 fn world() -> Vec<(String, Value)> {
-    let held = ["migration-catalogue-2", "change-set-catalogue-revision"];
+    let held = ["change-set-catalogue-revision"];
     let names = support::json_in("examples/valid");
     let names: Vec<&str> = names.iter().map(|n| n.trim_end_matches(".json")).filter(|n| !held.contains(n)).collect();
     support::world(&names)
@@ -18,7 +18,7 @@ fn world() -> Vec<(String, Value)> {
 fn shared_catalogue_change_cases() {
     let shared: Value = serde_json::from_str(include_str!("catalogue-change-cases.json")).unwrap();
     let docs = world();
-    assert!(!docs.iter().any(|(_, d)| d["schema"] == "capsuleer/migration@1" && d["layer"] == "setting-catalogue"));
+    assert!(!docs.iter().any(|(_, d)| d["schema"] == "capsuleer/migration@1" && d["layer"] == "setting-catalogue" && d["from_version"] == 2));
     let baseline = support::check(&docs, &[]);
     assert!(baseline.accepted(), "baseline: {:?}", support::reasons(&baseline));
     let setting = |name: &Value| shared["settings"][name.as_str().unwrap()].clone();
@@ -54,4 +54,61 @@ fn shared_catalogue_change_cases() {
         assert!(report.refusals.iter().any(|d| reasons.iter().any(|r| d.message.contains(r)) && d.path.contains(path)),
             "{name}: {:?}", support::reasons(&report));
     }
+}
+
+/// Ticket 2697: the ledger records the SHA-256 of the shipped catalogue's canonical JSON at version 2, so a catalogue that
+/// gains or revises a setting while staying at a recorded version is refused, naming the version and the step to take.
+/// Raising the version (with its migration) steps past the record; a ledger with no record checks nothing, as an old
+/// store's ledger doesn't.
+#[test]
+fn a_catalogue_change_without_a_version_step_is_refused() {
+    let shipped = world();
+    assert!(support::check(&shipped, &[]).accepted(), "the shipped catalogue matches its ledger record");
+    let edited = |edit: &dyn Fn(&mut Value, &mut Value)| {
+        let mut docs = shipped.clone();
+        let at = |tag: &str| docs.iter().position(|(_, d)| d["schema"] == tag).unwrap();
+        let (c, l) = (at("capsuleer/setting-catalogue@1"), at("capsuleer/setting-ledger@1"));
+        let (mut catalogue, mut ledger) = (docs[c].1.clone(), docs[l].1.clone());
+        edit(&mut catalogue, &mut ledger);
+        docs[c].1 = catalogue; docs[l].1 = ledger;
+        docs
+    };
+    let badge = |since: u64| json!({"id":"appearance.badge","group":"appearance","value_type":{"kind":"bool"},"default":false,
+        "scopes":["shared","personal"],"label_key":"setting.appearance.opacity.label","since":since});
+    let refused = |docs: &[(String, Value)], case: &str| {
+        let report = support::check(docs, &[]);
+        assert!(report.refusals.iter().any(|d| d.code == "E_CATALOGUE_UNSTEPPED" && d.path.ends_with("settings.json.version")
+            && d.message.contains("setting catalogue version 2 doesn't match") && d.message.contains("raise the version to 3")),
+            "{case}: {:?}", support::reasons(&report));
+    };
+    // Gains a setting at version 2, as layout.locked, layout.collapse_order and appearance.theme once were at version 1.
+    refused(&edited(&|c, l| {
+        c["settings"].as_array_mut().unwrap().push(badge(2));
+        l["settings"].as_array_mut().unwrap().push(json!("appearance.badge"));
+    }), "added");
+    // Revises a setting at version 2 (a new default), or reorders the settings, which the canonical JSON keeps.
+    refused(&edited(&|c, _| c["settings"][0]["default"] = json!(20000)), "revised default");
+    refused(&edited(&|c, _| { c["settings"].as_array_mut().unwrap().swap(0, 1); }), "reordered");
+    // A record that names version 2 with another hash refuses the shipped catalogue too.
+    refused(&edited(&|_, l| l["versions"][0]["sha256"] = json!("0".repeat(64))), "another record");
+    // The step: version 3, the added setting since 3, its id in the ledger and the migration from 2 to 3.
+    let mut stepped = edited(&|c, l| {
+        c["version"] = json!(3);
+        c["settings"].as_array_mut().unwrap().push(badge(3));
+        l["settings"].as_array_mut().unwrap().push(json!("appearance.badge"));
+    });
+    let report = support::check(&stepped, &[]);
+    assert!(report.refusals.iter().any(|d| d.message.contains("has no migration from 2 to 3")), "a step needs its migration: {:?}", support::reasons(&report));
+    stepped.push(("migration-catalogue-3.json".into(), json!({"schema":"capsuleer/migration@1","layer":"setting-catalogue",
+        "from_version":2,"to_version":3,"steps":[{"op":"map_value","setting":"appearance.shape","map":[{"from":"pill","to":"rounded"}]}]})));
+    let report = support::check(&stepped, &[]);
+    assert!(report.accepted(), "a version step passes: {:?}", support::reasons(&report));
+    // An old store's ledger records no version, so its catalogue isn't compared.
+    let old = edited(&|c, l| {
+        c["settings"].as_array_mut().unwrap().push(badge(2));
+        l["settings"].as_array_mut().unwrap().push(json!("appearance.badge"));
+        l.as_object_mut().unwrap().remove("versions");
+    });
+    let report = support::check(&old, &[]);
+    assert!(!report.refusals.iter().any(|d| d.code == "E_CATALOGUE_UNSTEPPED"), "{:?}", support::reasons(&report));
 }

@@ -3150,9 +3150,18 @@ export namespace setting_ledger {
   export interface SettingLedger {
     schema: SettingLedgerSchema;
     settings: Array<string>;
+    /**
+     * Each shipped setting catalogue version from 2 on, with the SHA-256 of the catalogue document's canonical JSON at that version. A catalogue at a recorded version must hash to its record, so a setting can't be added or revised without raising the version, recording the new one here and adding its migration. Version 1's content is gone, so it has no record.
+     */
+    versions?: Array<SettingLedgerVersionsItem>;
   }
 
   export type SettingLedgerSchema = "capsuleer/setting-ledger@1";
+
+  export interface SettingLedgerVersionsItem {
+    version: number;
+    sha256: string;
+  }
 }
 
 /**

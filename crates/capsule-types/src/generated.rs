@@ -4988,11 +4988,23 @@ pub mod setting_ledger {
         pub schema: SettingLedgerSchema,
         #[serde(rename = "settings")]
         pub settings: Vec<String>,
+        /// Each shipped setting catalogue version from 2 on, with the SHA-256 of the catalogue document's canonical JSON at that version. A catalogue at a recorded version must hash to its record, so a setting can't be added or revised without raising the version, recording the new one here and adding its migration. Version 1's content is gone, so it has no record.
+        #[serde(rename = "versions", default, deserialize_with = "crate::present")]
+        pub versions: Option<Vec<SettingLedgerVersionsItem>>,
     }
 
     json_const!(
         SettingLedgerSchema = r#""capsuleer/setting-ledger@1""#
     );
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct SettingLedgerVersionsItem {
+        #[serde(rename = "version")]
+        pub version: crate::Integer,
+        #[serde(rename = "sha256")]
+        pub sha256: String,
+    }
 }
 
 /// Types from setting-value.schema.json (urn:capsuleer:setting-value:1).
