@@ -198,6 +198,12 @@ a merge request. Pass only when all of these hold, each checked by you:
    full set on this PC (`scripts/ci.py --event push` once ticket 1957 has merged). Check that QA's results name the commit you're signing off. Run a check
    yourself only when a stage reported it as not run, when the commit changed after QA (a merge of main, a fix), or
    to reproduce an open finding.
+   **Pick the gates by what the change touches, not by habit.** A change to `packages/cas`, the catalogue or the
+   examples runs `node --test` in `capsuleer-schemas` and the workspace `cargo test`, as well as the app suite: on
+   2026-11-05 the Gallery (2682) gave a CAS capsule a status port and broke an old guard in the schema tests,
+   which the lead's app-only gates didn't run, and main stayed red until lead PR 400. A UI change that adds a
+   header or bar control is checked at 320 px in the bundled (Linux-like) browser too: main's run failed the 320 px
+   header check with Linux fonts though Windows passed.
 3. **Review and QA passed**, and every earlier finding is addressed or answered.
 4. **On GitHub** (below): GitHub's checks no longer gate anything (decision `github_gate_retired`); the Windows checks
    at sign-off are yours, since every seat runs Linux. Don't wait for Codex (decision

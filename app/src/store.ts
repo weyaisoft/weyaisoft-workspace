@@ -105,9 +105,9 @@ function worldRevisionRow(value: unknown, message: string): { world: number; ima
   return { world: value[1], image: image ?? -1 }
 }
 
-// A stored value document, checked against setting-value.schema.json and the fields its scope needs, as validate.mjs
-// checks a stored value: a personal value names its person, a locale value its locale, and only an override has
-// enabled. The store sends no other person's personal values (REQ-0022), so one that arrives is refused.
+// A stored value document, checked against setting-value.schema.json and the fields its scope needs, as capc checks
+// a stored value (policy.rs's value_unit): a personal value names its person, a locale value its locale, and only an
+// override has enabled. The store sends no other person's personal values (REQ-0022), so one that arrives is refused.
 function storedValue(body: unknown, profile: string): StoredValue {
   let doc: unknown
   try { doc = JSON.parse(String(body)) } catch { throw Error('A stored setting value is not JSON.') }
@@ -255,7 +255,7 @@ export async function applyLayout(address: StoreAddress, base: number,
 }
 
 // ---------- value types ----------
-// Whether a stored value fits its setting, as validate.mjs's checkSettingValue and checkValue decide it, with the image
+// Whether a stored value fits its setting, as capc's value check decides it (types.rs's value), with the image
 // standing in for the world: its capsules, its theme, and the catalogue's and its own package settings.
 const TOKEN = /^[a-z][a-z0-9_-]{0,63}$/, DOTTED = /^[a-z][a-z0-9_-]*(\.[a-z0-9_-]+)*$/, DECIMAL = /^-?(0|[1-9][0-9]{0,26})(\.[0-9]{1,9})?$/
 interface Definition { value_type: Fields; scopes?: unknown }

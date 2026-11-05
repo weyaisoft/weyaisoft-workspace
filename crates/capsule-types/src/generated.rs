@@ -1396,7 +1396,7 @@ pub mod app_image {
 /// Types from change-set.schema.json (urn:capsuleer:change-set:1).
 pub mod change_set {
 
-    /// Checks capsule puts, type, setting catalogue and schema revisions, deletions, locale text, stored setting values, person-lifetime state and their resets together against one base world revision. Every refusal names its item; a refused set changes nothing. check_only requests validation without saving. This validator always checks without saving, for either check_only value; persistence and atomic commits belong to the store (IMP-0010).
+    /// Checks capsule puts, type, theme, setting catalogue and schema revisions, deletions, locale text, stored setting values, person-lifetime state and their resets together against one base world revision. Every refusal names its item; a refused set changes nothing. check_only requests validation without saving. This validator always checks without saving, for either check_only value; persistence and atomic commits belong to the store (IMP-0010).
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct ChangeSet {
@@ -1418,6 +1418,9 @@ pub mod change_set {
         /// Types to add or save at their next version. The world holds one version per type id: every capsule that survives the set pinned to the replaced version must be re-put in it, pinned to the new one. A core type changes only with a release; a package's type only in a set made by that package or the system. Each type id may occur only once.
         #[serde(rename = "types", default, deserialize_with = "crate::present")]
         pub types: Option<Vec<ChangeSetTypesItem>>,
+        /// Themes to add, or to save at a newer version than the held one, each a whole theme document checked as a shipped theme is: the theme schema, the same token names and kinds as the world's default theme, and contrast in every theme. Applied before catalogues, so a catalogue step can offer a theme the same set brings. Each theme id may occur only once.
+        #[serde(rename = "themes", default, deserialize_with = "crate::present")]
+        pub themes: Option<Vec<super::theme::Theme>>,
         /// The setting catalogue's next version, as a delta: settings added and settings revised, with the migration for the step when the world doesn't already hold it. The core catalogue changes only with a release, and there is no new setting catalogue. Applied before set, reset and state; every stored and own value must still fit, unless the step's migration maps or retires it.
         #[serde(rename = "catalogues", default, deserialize_with = "crate::present")]
         pub catalogues: Option<Vec<ChangeSetCataloguesItem>>,

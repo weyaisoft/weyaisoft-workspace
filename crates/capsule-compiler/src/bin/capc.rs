@@ -28,10 +28,12 @@ fn main() {
     let matrix = command.as_deref() == Some("matrix");
     // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0034 ARC-0015 IMP-0020
     let manual = command.as_deref() == Some("manual");
+    // trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 IMP-0008 REQ-0025 REQ-0026
+    let corpus = command.as_deref() == Some("corpus");
     let mut matrix_check = false;
     let mut output = None;
-    if command.as_deref() != Some("check") && !batch && !emit && !matrix && !manual {
-        eprintln!("Usage: capc check [--schemas DIR] [--world-revision N] [--corpus-entry FILE] [FILE ...]\n       capc emit --output FILE [--schemas DIR] [--world-revision N] [FILE ...]\n       capc manual [--check] --output FILE [--schemas DIR] [FILE ...]\n       capc check-batch [--schemas DIR] (JSON [inputs, world_revision] lines on stdin)\n       capc matrix [--check] [--schemas DIR] [--output DIR] (DIR defaults to the schemas' matrix folder)");
+    if command.as_deref() != Some("check") && !batch && !emit && !matrix && !manual && !corpus {
+        eprintln!("Usage: capc check [--schemas DIR] [--world-revision N] [--corpus-entry FILE] [FILE ...]\n       capc emit --output FILE [--schemas DIR] [--world-revision N] [FILE ...]\n       capc manual [--check] --output FILE [--schemas DIR] [FILE ...]\n       capc check-batch [--schemas DIR] (JSON [inputs, world_revision] lines on stdin)\n       capc matrix [--check] [--schemas DIR] [--output DIR] (DIR defaults to the schemas' matrix folder)\n       capc corpus [--schemas DIR] (the valid examples pass; each refused one gives the refusal examples/expect-capc.json pins)");
         std::process::exit(2)
     }
     while let Some(arg) = args.next() {
@@ -120,6 +122,13 @@ fn main() {
         println!("PASS matrix {}; {} discovery gaps (report.json)", if matrix_check { "current" } else { "generated" }, generated.discovery_gaps);
         return;
     }
+    if corpus {
+        if !options.inputs.is_empty() || options.corpus_entry.is_some() || options.world_revision != 0 {
+            eprintln!("corpus checks the schemas' examples; it takes no inputs or world revision");
+            std::process::exit(2);
+        }
+        std::process::exit(check_corpus(&options));
+    }
     if batch {
         if !options.inputs.is_empty() || options.corpus_entry.is_some() || options.world_revision != 0 {
             eprintln!("check-batch takes trial input lists on stdin, not positional inputs");
@@ -169,4 +178,75 @@ fn main() {
         eprintln!("unchecked phases: {}", report.skipped.join(", "));
         std::process::exit(1)
     }
+}
+
+/// A refusal's path as examples/expect-capc.json writes it: the refused example's own fields from `.`, any other
+/// document's from its path under the schemas folder, with `/` between folders.
+fn pinned_path(path: &str, example: &std::path::Path, root: &std::path::Path) -> String {
+    let own = example.display().to_string();
+    if let Some(rest) = path.strip_prefix(&own) {
+        return rest.to_string();
+    }
+    let under = path.strip_prefix(&root.display().to_string()).map_or(path, |p| p.trim_start_matches(['/', '\\']));
+    match under.find(".json") {
+        Some(end) => format!("{}{}", under[..end + 5].replace('\\', "/"), &under[end + 5..]),
+        None => under.to_string(),
+    }
+}
+
+/// Ticket 2685: the schemas' example corpus, checked by capc alone. The valid examples (capc's baseline) pass; each
+/// examples/invalid file is refused with the refusal examples/expect-capc.json pins for it (its code, path and
+/// message), and the pins name exactly the refused examples. Prints a line per failure and returns the exit code.
+fn check_corpus(options: &Options) -> i32 {
+    let root = &options.root;
+    let mut session = capsule_compiler::Session::new(options);
+    let baseline = session.check(&[], 0);
+    for refusal in &baseline.refusals {
+        println!("{}", refusal.json())
+    }
+    if !baseline.accepted() {
+        eprintln!("FAIL valid examples: unchecked phases: {}", baseline.skipped.join(", "));
+        return 1;
+    }
+    let pins_path = root.join("examples/expect-capc.json");
+    let pins: serde_json::Map<String, serde_json::Value> = match std::fs::read_to_string(&pins_path).map_err(|e| e.to_string())
+        .and_then(|text| serde_json::from_str(&text).map_err(|e| e.to_string())) {
+        Ok(pins) => pins,
+        Err(error) => { eprintln!("cannot read {}: {error}", pins_path.display()); return 2 }
+    };
+    let directory = root.join("examples/invalid");
+    let mut names: Vec<String> = match std::fs::read_dir(&directory) {
+        Ok(entries) => entries.filter_map(|e| e.ok()).map(|e| e.file_name().to_string_lossy().into_owned())
+            .filter(|n| n.ends_with(".json") && n != "expect.json").collect(),
+        Err(error) => { eprintln!("cannot read {}: {error}", directory.display()); return 2 }
+    };
+    names.sort();
+    let mut failed = 0;
+    for name in &names {
+        let example = directory.join(name);
+        let report = session.check(std::slice::from_ref(&example), 0);
+        let Some(pin) = pins.get(name) else {
+            eprintln!("FAIL {name}: no refusal pinned in examples/expect-capc.json");
+            failed += 1;
+            continue;
+        };
+        let found = report.refusals.iter().any(|d| pin["code"] == d.code && pin["path"] == pinned_path(&d.path, &example, root).as_str()
+            && pin["message"] == d.message.as_str());
+        if !found {
+            let got: Vec<String> = report.refusals.iter().map(|d| format!("{} {}: {}", d.code, pinned_path(&d.path, &example, root), d.message)).collect();
+            eprintln!("FAIL {name}: expected {} {}: {}, got {}", pin["code"], pin["path"], pin["message"],
+                if got.is_empty() { "no refusal".into() } else { got.join(" | ") });
+            failed += 1;
+        }
+    }
+    for name in pins.keys().filter(|n| !names.contains(n)) {
+        eprintln!("FAIL examples/expect-capc.json names missing file {name}");
+        failed += 1;
+    }
+    if failed > 0 {
+        eprintln!("{failed} of {} refused examples fail their pinned refusal", names.len());
+        return 1;
+    }
+    println!("PASS corpus: {} valid documents together; {} refused examples, each with its pinned refusal", baseline.documents, names.len());
+    0
 }

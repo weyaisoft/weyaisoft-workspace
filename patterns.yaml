@@ -474,6 +474,7 @@ patterns:
     context: Ticket 1725's guard froze all of capsule.schema.json except one description, so every later capsule field broke it.
     approach: Hash the guarded subtree only, and drop or narrow the guard when its ticket merges.
     examples:
+      - 2026-11-05 - 2229's guard (no CAS capsule has a status port) in status-ports.test.mjs broke main when 2682's Gallery gave its compact capsule one; lead PR 400 dropped it, and 2685's Rust port of it failed sign-off until round 2 dropped it too.
       - 2026-11-03 - 2536's layout field failed main through 1725's guard; lead PR 363 narrowed it to properties.machine (2229 had already had to re-pin it).
   - id: restored_build_newer_than_checkout
     name: A restored build cache can be newer than the checkout and hide source changes
@@ -494,3 +495,4 @@ patterns:
     examples:
       - 2026-11-05 - 2685 (validate.mjs callers onto capc) stopped three times on its brief, about 2 h 16 min of seat time - callers missing from the list (1 min), capc's refusal reasons differing from validate.mjs's for 191 of 441 examples though the differential reported 0 disagreements (1 h 33 min), and 7 examples with a second defect (42 min). The fourth attempt passed.
       - 2026-11-05 - 2697 (store catalogue step) stopped once (31 min) - the catalogue version was pinned in examples, suites, the runtime and the store module, and the module predated catalogue revisions.
+      - 2026-11-05 - 2707 (the Map page) stopped after 3 min - a capsule gets its renderer only from its type (emit.rs), so a new renderer needs a new core type too; the brief allowed only the renderer entry. 2697 stopped again (a v2 catalogue needs its 1->2 migration in every world) - a decision the lead could have made before opening.

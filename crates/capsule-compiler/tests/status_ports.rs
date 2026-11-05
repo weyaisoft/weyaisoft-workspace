@@ -1,5 +1,5 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 IMP-0015 IMP-0022 REQ-0025 REQ-0026 REQ-0027 REQ-0029 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0051 TST-0013
-//! Ticket 2229 spec: the same valid/refused examples run in status-ports.test.mjs and the differential corpus.
+//! Ticket 2229 spec, with status-ports.test.mjs's cases since ticket 2685: the valid and refused status examples.
 //! T_STATUS_PORT covers all four status-interface errors; capc must also locate the owner and supply a fix.
 mod support;
 use capsule_compiler::Report;
@@ -127,6 +127,40 @@ fn wired_panel_without_logic_override_and_optional_status_are_valid() {
     }]));
     assert!(package["capsules"][0].get("logic").is_none(), "the panel inherits its program op");
     assert!(package["capsules"][2].get("ports").is_none(), "status is optional");
+    assert_eq!(package["capsules"][0]["ports"][0]["direction"], "out");
+    assert_eq!(package["capsules"][0]["ports"][0]["value_type"]["kind"], "text");
+}
+
+/// Whether text has each word: `(word, case-insensitive)`, or any of `|`-separated alternatives.
+fn has_words(text: &str, words: &[(&str, bool)]) {
+    for (word, folded) in words {
+        let (text, word) = if *folded { (text.to_lowercase(), word.to_lowercase()) } else { (text.to_string(), word.to_string()) };
+        assert!(word.split('|').any(|w| text.contains(w)), "{word:?} in {text:?}");
+    }
+}
+
+#[test]
+fn the_ports_description_publishes_the_status_output_contract() {
+    let description = support::read("schemas/capsule.schema.json")["properties"]["ports"]["description"].as_str().unwrap().to_string();
+    has_words(&description, &[("status", false), ("output", true), ("text", true), ("at most one|once|single", true), ("status_line", false)]);
+}
+
+#[test]
+fn the_status_line_section_explains_when_the_declared_text_is_shown() {
+    // The section under a "## Status line" heading (any depth from two), to the next heading of depth one or two.
+    let readme = std::fs::read_to_string(support::root().join("README.md")).unwrap();
+    let mut lines = readme.lines().skip_while(|l| !(l.starts_with("##") && l.trim_start_matches('#').trim() == "Status line")).skip(1);
+    let section: Vec<&str> = lines.by_ref().take_while(|l| !(l.starts_with("# ") || l.starts_with("## "))).collect();
+    let section = section.join("\n");
+    has_words(&section, &[("status", false), ("output", true), ("text", true), ("appearance.show_status_line", false), ("empty", true), ("status_line", false)]);
+}
+
+#[test]
+fn shipped_examples_and_the_expectation_manifest_cover_each_refusal() {
+    let expected = support::read("examples/invalid/expect.json");
+    for kind in ["input", "type", "duplicate", "no-part"] {
+        assert!(expected[format!("status-port-{kind}.json")].as_str().unwrap_or("").contains("T_STATUS_PORT"), "{kind}");
+    }
 }
 
 #[test]

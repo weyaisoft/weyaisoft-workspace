@@ -20,7 +20,9 @@ from git_test_support import isolate_git_environment
 
 # The test suites run only on the post-merge push to main (owner, 2026-10-30); pull requests run the quick gates.
 AFTER_MERGE = "github.event_name == 'push'"
-SUITES = {"cargo test --offline", "node capsuleer-schemas/validate.mjs", "node capsuleer-schemas/matrix.test.mjs"}
+# Since ticket 2685 capc checks the example corpus in place of validate.mjs, and the capability matrix's regressions run
+# in cargo test (tests/matrix_views.rs).
+SUITES = {"cargo test --offline", "cargo run --offline -p capsule-compiler --bin capc -- corpus"}
 
 class PathTests(unittest.TestCase):
     def test_records_only_and_empty_changes_skip_compiled_checks(self):

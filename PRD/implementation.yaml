@@ -2,7 +2,7 @@
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0004
-revision: 36
+revision: 37
 document: implementation_plan
 status: draft
 title: Implementation and verification
@@ -412,7 +412,7 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: IMP-0009
-  revision: 5
+  revision: 6
   kind: product_delivery
   title: Emit the app image and source map
   description: Add the compiler's emit phase - the app image of ARC-0011 as canonical JSON with its source map,
@@ -459,12 +459,11 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   - revision: 5
     summary: Ticket 823 audited emission, canonical images, source maps and version bindings, with capability lists handed to IMP-0026.
+  - revision: 6
+    summary: Ticket 2685 retired app-image.test.mjs with validate.mjs's other callers; its cases are in tests/app_image.rs, the evidence now.
   evidence:
   - path: crates/capsule-compiler/tests/app_image.rs
-    check: cargo test --offline
-    result: pass
-  - path: capsuleer-schemas/app-image.test.mjs
-    check: node capsuleer-schemas/app-image.test.mjs
+    check: cargo test --offline -p capsule-compiler --test app_image
     result: pass
 - id: IMP-0010
   revision: 4
@@ -570,8 +569,8 @@ items:
     review_note: Reviewed REQ-0040 revision 3 in the plan audit; no further change needed here.
   - id: IMP-0009
     relation: depends_on
-    reviewed_revision: 5
-    review_note: Reviewed IMP-0009 revision 5 (2026-10-29) - emission is implemented with audit evidence; this item's contract is unchanged.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0009 revision 6 (ticket 2685) - only its evidence moved to tests/app_image.rs; no change needed here.
   - id: REQ-0008
     relation: implements
     reviewed_revision: 1
@@ -1316,8 +1315,8 @@ items:
     review_note: Reviewed IMP-0007 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0009
     relation: depends_on
-    reviewed_revision: 5
-    review_note: Reviewed IMP-0009 revision 5 (2026-10-29) - emission is implemented with audit evidence; this item's contract is unchanged.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0009 revision 6 (ticket 2685) - only its evidence moved to tests/app_image.rs; no change needed here.
   - id: REQ-0007
     relation: verifies
     reviewed_revision: 2
@@ -3185,8 +3184,8 @@ items:
     review_note: Fills the matrix's action columns.
   - id: IMP-0028
     relation: depends_on
-    reviewed_revision: 4
-    review_note: Reviewed IMP-0028 revision 4 (2026-10-29) - status moved to implemented with evidence; action columns remain here.
+    reviewed_revision: 5
+    review_note: Reviewed IMP-0028 revision 5 (ticket 2685) - only its evidence moved to tests/matrix_views.rs; no change needed here.
   - id: ARC-0023
     relation: implements
     reviewed_revision: 2
@@ -3458,7 +3457,7 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: IMP-0028
-  revision: 4
+  revision: 5
   kind: product_delivery
   title: Generate the capability matrix and its dead-end report
   description: Generate the three views and the dead-end report from capsuleer-schemas with the schema checker,
@@ -3512,9 +3511,11 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   - revision: 4
     summary: Audit the generated matrix, report and documented handovers against the checked code.
+  - revision: 5
+    summary: Ticket 2685 retired matrix.mjs and matrix.test.mjs; capc matrix generates the matrix, and tests/matrix_views.rs holds the regressions, the evidence now.
   evidence:
-  - path: capsuleer-schemas/matrix.test.mjs
-    check: node capsuleer-schemas/matrix.test.mjs
+  - path: crates/capsule-compiler/tests/matrix_views.rs
+    check: cargo test --offline -p capsule-compiler --test matrix_views
     result: pass
   - path: crates/capsule-compiler/tests/matrix.rs
     check: cargo test --offline -p capsule-compiler --test matrix
@@ -3564,8 +3565,8 @@ items:
     review_note: Reviewed REQ-0050 revision 2 in the plan audit; no further change needed here.
   - id: IMP-0028
     relation: depends_on
-    reviewed_revision: 4
-    review_note: Reviewed IMP-0028 revision 4 (2026-10-29) - status moved to implemented with evidence; acceptance scope is unchanged.
+    reviewed_revision: 5
+    review_note: Reviewed IMP-0028 revision 5 (ticket 2685) - only its evidence moved to tests/matrix_views.rs; no change needed here.
   - id: IMP-0026
     relation: depends_on
     reviewed_revision: 5

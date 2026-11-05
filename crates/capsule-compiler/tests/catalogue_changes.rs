@@ -1,8 +1,9 @@
 // trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0025 REQ-0026 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0051 ARC-0018 IMP-0022 TST-0008
 //! Ticket 2625: setting catalogue revisions that need a world holding no migration for their step, so they can't be
 //! corpus examples: a missing migration, a carried one, a value the step's migration maps or retires, and a put in the
-//! same set, whose own values the migration leaves as written. The same shared cases are checked by validate.mjs's
-//! catalogue-changes.test.mjs. Since ticket 2697 the shipped catalogue is at version 2 and the cases step from 2 to 3.
+//! same set, whose own values the migration leaves as written. Ticket 2685: the only run of these shared cases since
+//! catalogue-changes.test.mjs moved here; one session checks them all, and a check changes nothing it holds. Since
+//! ticket 2697 the shipped catalogue is at version 2 and the cases step from 2 to 3.
 mod support;
 use serde_json::{json, Value};
 
@@ -19,8 +20,10 @@ fn shared_catalogue_change_cases() {
     let shared: Value = serde_json::from_str(include_str!("catalogue-change-cases.json")).unwrap();
     let docs = world();
     assert!(!docs.iter().any(|(_, d)| d["schema"] == "capsuleer/migration@1" && d["layer"] == "setting-catalogue" && d["from_version"] == 2));
-    let baseline = support::check(&docs, &[]);
+    let mut session = support::session(&docs);
+    let baseline = session.check_documents(&[], 0);
     assert!(baseline.accepted(), "baseline: {:?}", support::reasons(&baseline));
+    let held = session.save_state(0).unwrap();
     let setting = |name: &Value| shared["settings"][name.as_str().unwrap()].clone();
     for case in shared["cases"].as_array().unwrap() {
         let name = case["name"].as_str().unwrap();
@@ -41,7 +44,8 @@ fn shared_catalogue_change_cases() {
         let change = json!({"schema":"capsuleer/change-set@1", "id":"spec.catalogue", "made_by":{"kind":"system","id":"release"},
             "intent":"Check a setting catalogue revision.", "base_world_revision":0, "check_only":true, "catalogues":catalogues,
             "put":put, "delete":[], "text":shared["text"]});
-        let report = support::check(&docs, &[("spec.catalogue.json".into(), change)]);
+        let report = session.check_documents(&[("spec.catalogue.json", &change.to_string())], 0);
+        assert!(session.save_state(0).unwrap() == held, "{name}: checking changes nothing");
         if case["reason"].is_null() {
             assert!(report.accepted(), "{name}: {:?}", support::reasons(&report));
             continue;

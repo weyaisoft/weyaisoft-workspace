@@ -77,3 +77,87 @@ fn emit_refuses_a_theme_choice_that_isnt_shipped() {
     assert!(reasons.iter().any(|r| r.contains("E_EMIT_THEME") && r.contains("appearance.theme offers the theme sepia, which isn't shipped")),
         "{reasons:?}");
 }
+
+/// Ticket 2697: the theme world without the light theme, as a store built before ticket 2679 holds it, checked.
+fn without_light() -> capsule_compiler::Session {
+    let docs: Vec<_> = themes_world().into_iter().filter(|(p, _)| p != "themes/light.json").collect();
+    let mut session = session(&docs);
+    let baseline = session.check_documents(&[], 0);
+    assert!(baseline.accepted(), "{:?}", reasons(&baseline));
+    session
+}
+fn themes_change(base: u64, themes: Value) -> String {
+    json!({"schema":"capsuleer/change-set@1","id":"spec.themes","made_by":{"kind":"system","id":"release"},
+        "intent":"Bring in the shipped themes.","base_world_revision":base,"check_only":false,"put":[],"delete":[],"text":{},"themes":themes}).to_string()
+}
+fn theme_refusals(session: &mut capsule_compiler::Session, themes: Value) -> Vec<String> {
+    let (report, token) = session.check_change_set("spec", &themes_change(0, themes), 0);
+    assert!(token.is_none() && !report.accepted(), "the themes are refused");
+    reasons(&report)
+}
+
+/// Ticket 2697: a change set's themes add a theme the world lacks; saving it gives the world both themes, so the image
+/// that refused appearance.theme's light now emits it, and a newer version of a held theme replaces it in place.
+#[test]
+fn a_change_sets_theme_is_accepted_saved_and_emitted() {
+    let mut session = without_light();
+    let refused = reasons(&session.emit_documents(&[], 0).expect_err("light isn't shipped yet"));
+    assert!(refused.iter().any(|r| r.contains("appearance.theme offers the theme light, which isn't shipped")), "{refused:?}");
+    let (report, token) = session.check_change_set("spec", &themes_change(0, json!([read("themes/light.json")])), 0);
+    assert!(report.accepted(), "{:?}", reasons(&report));
+    let revision = session.advance(token.unwrap()).unwrap();
+    assert_eq!(revision, 1);
+    assert!(session.world_documents().iter().any(|(name, _)| name == "spec@1.themes[0].theme"), "a new theme is a document of its own");
+    let image: Value = serde_json::from_slice(&session.emit_documents(&[], revision).unwrap_or_else(|r| panic!("{:?}", reasons(&r)))).unwrap();
+    assert_eq!(image["themes"]["light"], read("themes/light.json"));
+    assert_eq!(image["themes"]["dark"], read("themes/dark.json"));
+    let mut dark = read("themes/dark.json");
+    dark["version"] = json!(2);
+    dark["tokens"]["accent"]["value"] = json!("#5b9bff");
+    let (report, token) = session.check_change_set("next", &themes_change(revision, json!([dark])), revision);
+    assert!(report.accepted(), "{:?}", reasons(&report));
+    let revision = session.advance(token.unwrap()).unwrap();
+    let held: Vec<_> = session.world_documents().into_iter()
+        .filter(|(_, text)| serde_json::from_str::<Value>(text).is_ok_and(|d| d["schema"] == "capsuleer/theme@1" && d["id"] == "dark")).collect();
+    assert_eq!(held.iter().map(|(name, _)| name.as_str()).collect::<Vec<_>>(), ["themes/dark.json"], "the held document is replaced in place");
+    let image: Value = serde_json::from_slice(&session.emit_documents(&[], revision).unwrap()).unwrap();
+    assert_eq!(image["themes"]["dark"], dark);
+}
+
+/// Ticket 2697: a theme that fails contrast is refused naming its pair, as a shipped one is, and nothing is saved.
+#[test]
+fn a_change_sets_theme_that_fails_contrast_is_refused_naming_its_pair() {
+    let mut session = without_light();
+    let held = session.save_state(0).unwrap();
+    let mut light = read("themes/light.json");
+    light["tokens"]["text"]["value"] = light["tokens"]["surface"]["value"].clone();
+    let refused = theme_refusals(&mut session, json!([light]));
+    assert!(refused.iter().any(|r| r.starts_with("T_CONTRAST contrast.edges")
+        && r.contains("theme light capsule contrast.edges part cell state base: text_colour token(text) against background token(surface)")), "{refused:?}");
+    assert!(session.save_state(0).unwrap() == held, "a refused theme changes nothing");
+}
+
+/// Ticket 2697: a theme is checked as a shipped theme is: the theme schema, and the default theme's token names and
+/// kinds; a held theme is replaced only at a newer version, and each theme occurs once.
+#[test]
+fn a_change_sets_theme_is_refused_as_a_shipped_theme_is() {
+    let mut session = without_light();
+    let light = read("themes/light.json");
+    let mut missing = light.clone();
+    missing["tokens"].as_object_mut().unwrap().remove("attention");
+    let refused = theme_refusals(&mut session, json!([missing]));
+    assert!(refused.iter().any(|r| r.starts_with("T_TOKEN  spec.themes[0].tokens")
+        && r.contains("theme light must declare the same tokens, of the same kinds, as the theme dark; token attention differs")), "{refused:?}");
+    let mut kind = light.clone();
+    kind["tokens"]["attention"] = json!({"kind": "shadow", "value": "none"});
+    assert!(theme_refusals(&mut session, json!([kind])).iter().any(|r| r.contains("token attention differs")));
+    let mut invalid = light.clone();
+    invalid["tokens"]["surface"]["value"] = json!("blue");
+    let refused = theme_refusals(&mut session, json!([invalid]));
+    assert!(refused.iter().any(|r| r.contains("themes[0]") && r.contains("surface")), "{refused:?}");
+    let refused = theme_refusals(&mut session, json!([read("themes/dark.json")]));
+    assert!(refused.iter().any(|r| r.starts_with("R_THEME_VERSION  spec.themes[0].version")
+        && r.contains("theme dark has version 1, but the world holds version 1")), "{refused:?}");
+    let refused = theme_refusals(&mut session, json!([light.clone(), light]));
+    assert!(refused.iter().any(|r| r.starts_with("R_THEME_TWICE  spec.themes[1]")), "{refused:?}");
+}

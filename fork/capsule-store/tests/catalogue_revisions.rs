@@ -5,7 +5,8 @@
 //! restore from the checkpoint is accepted. A store saves only the version its build ships (Q3). Since ticket 2697 the
 //! shipped catalogue is at version 2: the held-migration cases play an old store at version 1, which holds the migration
 //! from 1 to 2, and a build that ships 2; the carried-migration cases step the shipped world from 2 to 3, as the valid
-//! example does, on a build that ships 3. The compiler decides whether a set is sound (ticket 2625).
+//! example does, on a build that ships 3. The compiler decides whether a set is sound (ticket 2625). Ticket 2697 also
+//! saves a change set's themes, so a store built before the light theme can take it with the step and emit again.
 use capsule_compiler::Session;
 use capsule_store::{*, native::MemoryStore};
 use serde_json::{json, Value};
@@ -25,14 +26,15 @@ fn load(sources: Vec<(String, String)>, ships: Option<u64>) -> MemoryStore {
 /// Ticket 2697: the embedded world as a store built at setting catalogue version 1 holds it: the catalogue without the
 /// settings since version 2 and the ledger without their ids or any version record, and without the examples that use
 /// them. It holds the migration from 1 to 2.
-fn old(ships: Option<u64>) -> MemoryStore {
+fn old(ships: Option<u64>) -> MemoryStore { old_without(ships, &[]) }
+/// The old store, less any source whose name ends with one of `without`: owner's lacks themes/light.json (ticket 2697).
+fn old_without(ships: Option<u64>, without: &[&str]) -> MemoryStore {
     // The examples that use them, and the corpus change set that steps from version 2.
     const USERS: [&str; 4] = ["examples/valid/layout-lock.json", "examples/valid/collapse-order.json", "examples/valid/layout-weight.json",
         "examples/valid/change-set-catalogue-revision.json"];
-    let catalogue: Value = serde_json::from_str(embedded::BASELINE.iter().find(|(n, _)| n.replace('\\', "/").ends_with("catalogue/settings.json")).unwrap().1).unwrap();
-    let added: Vec<Value> = catalogue["settings"].as_array().unwrap().iter().filter(|s| s["since"] != 1).map(|s| s["id"].clone()).collect();
+    let added: Vec<Value> = since_2().iter().map(|s| s["id"].clone()).collect();
     assert!(!added.is_empty(), "the shipped catalogue has settings since version 2");
-    let sources = embedded::BASELINE.iter().filter(|(n, _)| !USERS.iter().any(|u| n.replace('\\', "/").ends_with(u))).map(|(n, t)| {
+    let sources = embedded::BASELINE.iter().filter(|(n, _)| !USERS.iter().chain(without).any(|u| n.replace('\\', "/").ends_with(u))).map(|(n, t)| {
         let mut doc: Value = serde_json::from_str(t).unwrap();
         if doc["schema"] == "capsuleer/setting-catalogue@1" {
             doc["version"] = json!(1);
@@ -46,6 +48,13 @@ fn old(ships: Option<u64>) -> MemoryStore {
         (n.to_string(), doc.to_string())
     }).collect();
     load(sources, ships)
+}
+fn shipped(file: &str) -> Value {
+    serde_json::from_str(embedded::BASELINE.iter().find(|(n, _)| n.replace('\\', "/").ends_with(file)).unwrap().1).unwrap()
+}
+/// The shipped settings since version 2, which an old store's catalogue lacks.
+fn since_2() -> Vec<Value> {
+    shipped("catalogue/settings.json")["settings"].as_array().unwrap().iter().filter(|s| s["since"] != 1).cloned().collect()
 }
 /// The shipped world at version 2, which holds no migration from 2, without the corpus change set that steps from it.
 const UNHELD: [&str; 1] = ["examples/valid/change-set-catalogue-revision.json"];
@@ -271,4 +280,102 @@ fn a_dry_run_or_a_refused_catalogue_set_writes_nothing() {
         assert!(store == before, "{case}: a refused set writes nothing");
         apply(&mut store, &change).unwrap_or_else(|e| panic!("{case}: the store still saves afterwards: {e}"));
     }
+}
+
+/// Review note on round 1: the store loads its world through the same checker, so a shipped catalogue that gains a
+/// setting without a version step is refused at load, naming the version to raise, and nothing is stored.
+#[test]
+fn a_catalogue_changed_without_a_version_step_is_refused_at_load() {
+    let sources: Vec<(String, String)> = embedded::BASELINE.iter().map(|(n, t)| {
+        let mut doc: Value = serde_json::from_str(t).unwrap();
+        let glint = json!({"id":"appearance.glint","group":"appearance","value_type":{"kind":"bool"},"default":false,
+            "scopes":["shared","personal"],"label_key":"setting.appearance.opacity.label","since":2});
+        if doc["schema"] == "capsuleer/setting-catalogue@1" { doc["settings"].as_array_mut().unwrap().push(glint); }
+        else if doc["schema"] == "capsuleer/setting-ledger@1" { doc["settings"].as_array_mut().unwrap().push(json!("appearance.glint")); }
+        else { return (n.to_string(), t.to_string()); }
+        (n.to_string(), doc.to_string())
+    }).collect();
+    let mut store = MemoryStore::default();
+    let error = load_world_batch(&mut store, &json!(sources).to_string(), true).unwrap_err();
+    assert!(error.contains("E_CATALOGUE_UNSTEPPED") && error.contains("raise the version to 3"), "{error}");
+    assert!(store == MemoryStore::default(), "a refused load stores nothing");
+}
+
+/// Ticket 2697: change-set themes as refresh sends them, with `base` as the base revision.
+fn themes_set(base: u64, themes: Value) -> Value {
+    json!({"schema":"capsuleer/change-set@1","id":"cas.themes","made_by":{"kind":"agent","id":"dev-store"},"intent":"Bring in the shipped themes.",
+        "base_world_revision":base,"check_only":false,"put":[],"delete":[],"text":{},"themes":themes})
+}
+fn image(store: &MemoryStore) -> Value { serde_json::from_str(&store.image.as_ref().unwrap().image).unwrap() }
+
+/// Ticket 2697 (sign-off B1): a store whose world lacks the light theme can't emit once its catalogue offers light. The
+/// set's theme saves as a row of its own, the next emit carries both themes, and a restarted store holds light.
+#[test]
+fn a_theme_the_world_lacks_saves_as_a_row_of_its_own_and_the_next_emit_carries_it() {
+    let mut store = loaded(&["themes/light.json"], None);
+    let error = emit_app_image(&mut store).unwrap_err();
+    assert!(error.contains("appearance.theme offers the theme light, which isn't shipped"), "{error}");
+    let values = store.settings.clone();
+    apply(&mut store, &themes_set(0, json!([shipped("themes/light.json")]))).unwrap();
+    assert_eq!(store.metadata.documents, active(&store));
+    let light = store.documents.values().find(|d| d.name == "spec@1.themes[0].theme").expect("the theme's own row");
+    assert_eq!(serde_json::from_str::<Value>(&light.template).unwrap(), shipped("themes/light.json"));
+    emit_app_image(&mut store).unwrap();
+    assert_eq!(store.image.as_ref().unwrap().revision, 1);
+    let image = image(&store);
+    assert_eq!(image["themes"]["light"], shipped("themes/light.json"));
+    assert_eq!(image["themes"]["dark"], shipped("themes/dark.json"));
+    assert_eq!(store.settings, values, "saved values are kept");
+    // A restarted store holds light: sending it again at the same version is stale.
+    restarts(store, "theme", |s| match apply(s, &themes_set(1, json!([shipped("themes/light.json")]))) {
+        Err(error) if error.contains("R_THEME_VERSION") => Ok(String::new()),
+        other => Err(format!("expected R_THEME_VERSION, got {other:?}")),
+    });
+}
+
+/// Ticket 2697: a newer version of a held theme replaces its row in place; one failing contrast is refused naming its pair,
+/// and writes nothing.
+#[test]
+fn a_newer_held_theme_replaces_its_row_and_a_refused_theme_writes_nothing() {
+    let mut store = loaded(&[], None);
+    let mut dark = shipped("themes/dark.json");
+    dark["version"] = json!(2);
+    dark["tokens"]["accent"]["value"] = json!("#5b9bff");
+    let rows = store.documents.len();
+    apply(&mut store, &themes_set(0, json!([dark]))).unwrap();
+    assert_eq!(store.documents.len(), rows, "the held row is replaced, not added to");
+    assert_eq!(tagged(&store, "capsuleer/theme@1").into_iter().filter(|t| t["id"] == "dark").collect::<Vec<_>>(), [dark.clone()]);
+    emit_app_image(&mut store).unwrap();
+    assert_eq!(image(&store)["themes"]["dark"], dark);
+    let mut failing = dark.clone();
+    failing["version"] = json!(3);
+    failing["tokens"]["text"]["value"] = failing["tokens"]["surface"]["value"].clone();
+    let before = store.clone();
+    let error = apply(&mut store, &themes_set(1, json!([failing]))).unwrap_err();
+    assert!(error.contains("T_CONTRAST") && error.contains("theme dark capsule contrast.edges part cell state base: text_colour token(text) against background token(surface)"), "{error}");
+    assert!(store == before, "a refused theme writes nothing");
+}
+
+/// Ticket 2697 (sign-off B1): owner's store, at setting catalogue version 1 with only the dark theme, steps to the
+/// shipped version 2 with light in the same set and then emits, keeping every saved value; the step without light saves
+/// a world whose emit is refused, as the sign-off's store copy was.
+#[test]
+fn an_old_store_without_light_takes_it_with_the_catalogue_step_and_emits() {
+    let mut store = old_without(Some(2), &["themes/light.json"]);
+    let values = store.settings.clone();
+    let mut step = themes_set(0, json!([]));
+    step["catalogues"] = json!([{"catalogue":"setting_catalogue","replaces_version":1,"version":2,"add":since_2(),"revise":[]}]);
+    let mut without = store.clone();
+    apply(&mut without, &step).unwrap();
+    let error = emit_app_image(&mut without).unwrap_err();
+    assert!(error.contains("appearance.theme offers the theme light, which isn't shipped"), "{error}");
+    step["themes"] = json!([shipped("themes/light.json")]);
+    apply(&mut store, &step).unwrap();
+    assert_eq!(tagged(&store, "capsuleer/setting-catalogue@1")[0]["version"], 2);
+    assert_eq!(tagged(&store, "capsuleer/theme@1").len(), 2);
+    emit_app_image(&mut store).unwrap();
+    let image = image(&store);
+    assert_eq!(image["built_against"]["setting_catalogue"], 2);
+    assert_eq!(image["themes"].as_object().unwrap().keys().collect::<Vec<_>>(), ["dark", "light"]);
+    assert_eq!(store.settings, values, "saved values are kept");
 }

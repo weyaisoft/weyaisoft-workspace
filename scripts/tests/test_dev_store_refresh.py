@@ -33,6 +33,7 @@ import cas
 dev_store = support.dev_store
 FRAME = "packages/cas/frame/"
 NAV = "cas.navigation"
+LIGHT = "capsuleer-schemas/themes/light.json"
 
 
 class RefreshHost(support.FakeHost):
@@ -43,7 +44,8 @@ class RefreshHost(support.FakeHost):
         self.documents, self.settings, self.states = [], [], []
         self.revision, self.changes = 17, []
         self.refusal = None
-        self.module_old = False  # ticket 2697: a module published before catalogues refuses the field
+        self.module_old = False  # ticket 2697: a module published before catalogues and themes refuses both fields
+        self.emitted = None  # the world revision of the last image the store emitted
 
     def fork_cli(self, argv):
         super().fork_cli(argv)
@@ -66,8 +68,6 @@ class RefreshHost(support.FakeHost):
 
     def check_catalogues(self, change):
         for entry in change.get("catalogues", []):
-            if self.module_old:
-                return "S_UNKNOWN change-set: unknown field catalogues"
             _, catalogue = self.held("capsuleer/setting-catalogue@1")
             if entry["replaces_version"] != catalogue["version"] or entry["version"] != catalogue["version"] + 1:
                 return f"R_CATALOGUE_REPLACES_VERSION: held version {catalogue['version']}"
@@ -80,6 +80,37 @@ class RefreshHost(support.FakeHost):
             old = {setting["id"]: setting for setting in catalogue["settings"]}
             if any(setting["since"] != old[setting["id"]]["since"] for setting in entry["revise"]):
                 return "R_CATALOGUE_REVISE_SINCE"
+
+    def themes(self):
+        """The held themes by id, later documents replacing earlier ones, as (row, parsed template)."""
+        held = {}
+        for row in self.documents:
+            if row["active"] and row["template"] != "null":
+                doc = json.loads(row["template"])
+                if isinstance(doc, dict) and doc.get("schema") == "capsuleer/theme@1":
+                    held[doc["id"]] = row, doc
+        return held
+
+    def check_module(self, change):
+        if self.module_old:
+            return "; ".join(f"S_UNKNOWN change-set: unknown field {field}" for field in ("catalogues", "themes")
+                             if field in change) or None
+
+    def check_themes(self, change):
+        for theme in change.get("themes", []):
+            _, old = self.themes().get(theme["id"], (None, None))
+            if old is not None and theme["version"] <= old["version"]:
+                return f"R_THEME_VERSION: theme {theme['id']} has version {theme['version']}, held {old['version']}"
+
+    def save_themes(self, name, change):
+        """As the store writes them: a held theme's row in place, a new one as a row of its own."""
+        for index, theme in enumerate(change.get("themes", [])):
+            row, _ = self.themes().get(theme["id"], (None, None))
+            if row is not None:
+                row["template"] = json.dumps(theme)
+            else:
+                self.documents.append(dict(ordinal=len(self.documents), template=json.dumps(theme), active=True,
+                                           name=f"{name}@{self.revision}.themes[{index}].theme"))
 
     def save_catalogues(self, name, change):
         """As 2649's store writes them: the catalogue's and ledger's rows, and a carried migration's own row."""
@@ -180,7 +211,16 @@ class RefreshHost(support.FakeHost):
                                      stats=dict(rows_inserted=0, rows_deleted=0, rows_updated=0))]), {}
 
     def image(self):
+        # Ticket 2697: the store's emit refuses a world whose appearance.theme offers a theme it doesn't hold (E_EMIT_THEME).
+        _, catalogue = self.held("capsuleer/setting-catalogue@1")
+        choice = next((s for s in catalogue["settings"] if s["id"] == "appearance.theme"), None)
+        themes = {key: doc for key, (_, doc) in self.themes().items()}
+        if choice is not None:
+            for key in choice["value_type"]["values"] + [choice["default"]]:
+                if key not in themes:
+                    raise AssertionError(f"E_EMIT_THEME: appearance.theme offers the theme {key}, which isn't shipped")
         image = json.loads((support.ROOT / "app/cas-image.json").read_text(encoding="utf-8"))
+        image["themes"] = themes
         image["capsules"] = {key: dict(image["capsules"].get(key, {}), declaration=body)
                              for key, body in self.capsules.items()}
         image["text"] = {}
@@ -214,10 +254,11 @@ class RefreshHost(support.FakeHost):
             change = json.loads(args[1])
             self.changes.append(copy.deepcopy(change))
             self.events.append("apply_change_set")
-            reason = self.check_catalogues(change) or self.check_change(change) or self.refusal
+            reason = (self.check_module(change) or self.check_themes(change) or self.check_catalogues(change)                       or self.check_change(change) or self.refusal)
             if reason:
                 return 530, reason, {}
             if not change["check_only"]:
+                self.save_themes(args[0], change)
                 self.save_catalogues(args[0], change)
                 for index, entry in enumerate(change["put"]):
                     body = entry["capsule"]
@@ -246,7 +287,12 @@ class RefreshHost(support.FakeHost):
                 self.revision += 1
             return 200, "", {}
         if call == "app_image" and self.capsules:
-            self.image_reply = self.image()
+            # A refused emit keeps the store's last image; one at an older revision than the world's never comes.
+            try:
+                self.image_reply, self.emitted = self.image(), self.revision
+            except AssertionError:
+                if self.emitted != self.revision:
+                    raise
         result = super().request(server, route, args)
         if call == "load_world_batch" and result[0] == 200 and args[1]:
             self.seed()
@@ -731,8 +777,9 @@ class CatalogueStepTests(unittest.TestCase):
 
     def old_store(self, *, migration=True):
         """owner's store: the catalogue at version 1 without the settings since 2, their ids and text, and no ledger
-        record; the module predates catalogues. With `migration` it holds the corpus's old 1->2 migration, as stores
-        built before ticket 2697 do; without, it holds none and the shipped one must be carried."""
+        record, and only the dark theme (light came with ticket 2679); the module predates catalogues and themes. With
+        `migration` it holds the corpus's old 1->2 migration, as stores built before ticket 2697 do; without, it holds
+        none and the shipped one must be carried."""
         self.loaded()
         host = self.host
         added = [s for s in self.shipped()["settings"] if s["since"] == 2]
@@ -746,7 +793,7 @@ class CatalogueStepTests(unittest.TestCase):
         del ledger["versions"]
         row["template"] = json.dumps(ledger)
         for row in host.documents:
-            if row["name"] == "capsuleer-schemas/catalogue/setting-migration-2.json":
+            if row["name"] in ("capsuleer-schemas/catalogue/setting-migration-2.json", LIGHT):
                 row["active"] = False
         if migration:
             host.documents.append(dict(ordinal=len(host.documents), name="capsuleer-schemas/examples/valid/migration-catalogue-2.json",
@@ -894,6 +941,101 @@ class CatalogueStepTests(unittest.TestCase):
                 self.assertEqual((self.host.changes, self.publishes()), ([], []))
                 self.assertEqual(self.state(), before)
                 self.assertIn(reason, output)
+
+    def shipped_theme(self, key):
+        return json.loads((self.package / f"capsuleer-schemas/themes/{key}.json").read_text(encoding="utf-8"))
+
+    def test_2697_old_store_without_light_ends_with_both_themes_catalogue_2_and_an_emitted_image(self):
+        # The sign-off's store copy: catalogue 1 and only the dark theme, so a stepped catalogue offering light didn't emit.
+        self.old_store()
+        self.assertEqual(set(self.host.themes()), {"dark"})
+        saved = copy.deepcopy((self.host.settings, self.host.states))
+        output = self.run_refresh()
+        self.assertEqual(len(self.publishes()), 1)
+        (step,) = self.host.changes
+        self.assertEqual(step["themes"], [self.shipped_theme("light")], "the theme comes in the catalogue step's set")
+        self.assertEqual(step["catalogues"][0]["version"], 2)
+        self.assertEqual(self.host.documents[self.host.themes()["light"][0]["ordinal"]]["name"],
+                         f"{dev_store.CATALOGUE_NAME}@17.themes[0].theme")
+        _, catalogue = self.host.held("capsuleer/setting-catalogue@1")
+        self.assertEqual(catalogue["version"], 2)
+        image = json.loads(json.loads(self.host.image())[1][2])
+        self.assertEqual(image["themes"], {key: self.shipped_theme(key) for key in ("dark", "light")})
+        self.assertEqual((self.host.settings, self.host.states), saved, "saved values and person state are kept")
+        self.assertIn("themes: added 1, replaced 0", output)
+        # A second refresh: the store holds both themes and the shipped catalogue, so nothing is published or written.
+        self.fresh()
+        self.host.changes.clear()
+        before = self.state()
+        self.run_refresh()
+        self.assertEqual((self.host.changes, self.publishes()), ([], []))
+        self.assertEqual(self.state(), before)
+
+    def test_2697_store_at_the_shipped_catalogue_without_light_gets_a_theme_set_of_its_own(self):
+        # A store stepped before themes came with the step: catalogue 2, only dark, and no image until light arrives.
+        self.loaded()
+        for row in self.host.documents:
+            if row["name"] == LIGHT:
+                row["active"] = False
+        self.host.module_old = True
+        with self.assertRaisesRegex(AssertionError, "E_EMIT_THEME: appearance.theme offers the theme light"):
+            self.host.image()
+        output = self.run_refresh()
+        self.assertEqual(len(self.publishes()), 1, "the module may predate themes")
+        (step,) = self.host.changes
+        self.assertNotIn("catalogues", step)
+        self.assertEqual((step["themes"], step["put"], step["delete"], step["text"]), ([self.shipped_theme("light")], [], [], {}))
+        self.assertEqual(set(self.host.themes()), {"dark", "light"})
+        self.assertIn("CAS refresh brought in the shipped themes; themes: added 1, replaced 0", output)
+        self.fresh()
+        self.host.changes.clear()
+        before = self.state()
+        self.run_refresh()
+        self.assertEqual((self.host.changes, self.publishes()), ([], []))
+        self.assertEqual(self.state(), before)
+
+    def test_2697_an_older_held_theme_is_replaced_in_place_and_a_newer_one_is_kept(self):
+        self.loaded()
+        dark = dict(self.shipped_theme("dark"), version=2)
+        self.write("capsuleer-schemas/themes/dark.json", dark)
+        row, light = self.host.themes()["light"]
+        row["template"] = json.dumps(dict(light, version=5))
+        ordinal = self.host.themes()["dark"][0]["ordinal"]
+        output = self.run_refresh()
+        (step,) = self.host.changes
+        self.assertEqual(step["themes"], [dark], "light is held at a newer version than the shipped one, so it stays")
+        self.assertEqual(self.host.themes()["dark"], (self.host.documents[ordinal], dark), "the held row is replaced in place")
+        self.assertEqual(self.host.themes()["light"][1]["version"], 5)
+        self.assertIn("themes: added 0, replaced 1", output)
+
+    def refused_theme(self, kind):
+        self.edit_navigation()
+        self.host.refusal = "T_CONTRAST: theme light capsule cas.navigation part panel state base: 1.20:1"
+        before = self.state()
+        output = self.run_refresh()
+        self.assertEqual(len(self.host.changes), 1, "the CAS set waits for the theme")
+        self.assertIn("themes", self.host.changes[0])
+        self.assertEqual(self.state(), before)
+        self.assertIn(self.host.refusal, output)
+        self.assertIn(f"{kind} refused", output)
+
+    def test_2697_refused_theme_in_the_catalogue_step_writes_nothing_and_reports_the_store_reason(self):
+        self.old_store()
+        self.refused_theme("catalogue step")
+
+    def test_2697_refused_theme_set_writes_nothing_and_reports_the_store_reason(self):
+        self.loaded()
+        next(row for row in self.host.documents if row["name"] == LIGHT)["active"] = False
+        self.refused_theme("theme step")
+
+    def test_2697_unreadable_shipped_theme_refuses_before_any_write(self):
+        self.old_store()
+        (self.package / "capsuleer-schemas/themes/light.json").write_text("{", encoding="utf-8")
+        before = self.state()
+        output = self.run_refresh()
+        self.assertEqual((self.host.changes, self.publishes()), ([], []))
+        self.assertEqual(self.state(), before)
+        self.assertIn("could not read the shipped themes", output)
 
 
 class RefreshTransportTests(unittest.TestCase):

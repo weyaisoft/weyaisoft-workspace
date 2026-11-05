@@ -1,5 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0025 REQ-0026 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0051 ARC-0018 IMP-0022 TST-0008
-//! Ticket 1211: the shared cases are also exercised by validate.mjs's acceptance test.
+//! Ticket 1211: the shared setting change cases, as change sets and (ticket 2685, from setting-changes.test.mjs) as
+//! stored values on their own.
 mod support;
 use serde_json::{json, Value};
 
@@ -8,8 +9,8 @@ fn case(name: &str) -> Value {
         .as_array().unwrap().iter().find(|v| v["name"] == name).unwrap().clone()
 }
 
-fn check_case(name: &str) {
-    let case = case(name);
+/// The corpus, its catalogue's layout.width also allowed at scope locale.
+fn world() -> Vec<(String, Value)> {
     let mut docs = support::corpus();
     // No shipped setting currently lists locale. This test-only catalogue exercises that legal scope.
     let catalogue = docs.iter_mut().find(|(n, _)| n == "catalogue/settings.json").unwrap();
@@ -18,6 +19,12 @@ fn check_case(name: &str) {
     setting["scopes"].as_array_mut().unwrap().push(json!("locale"));
     // A test-only catalogue is no shipped version, so the ledger records no hash for it (ticket 2697).
     docs.iter_mut().find(|(n, _)| n == "catalogue/setting-ledger.json").unwrap().1.as_object_mut().unwrap().remove("versions");
+    docs
+}
+
+fn check_case(name: &str) {
+    let case = case(name);
+    let docs = world();
     let baseline = support::check(&docs, &[]);
     assert!(baseline.accepted(), "baseline: {:?}", support::reasons(&baseline));
     let change = json!({"schema":"capsuleer/change-set@1", "id":"spec.settings",
@@ -52,6 +59,47 @@ cases! {
     unknown_capsule => "unknown-capsule", unknown_setting => "unknown-setting",
     replacement_revision_not_next => "replacement-revision-not-next", reset_missing_person => "reset-missing-person",
     reset_missing_locale => "reset-missing-locale",
+}
+
+fn same_address(a: &Value, b: &Value) -> bool {
+    ["capsule", "setting", "scope", "person", "locale"].iter().all(|k| a[k] == b[k])
+}
+/// The corpus's stored value at this value's address, if it holds one.
+fn stored<'a>(docs: &'a [(String, Value)], value: &Value) -> Option<&'a Value> {
+    docs.iter().map(|(_, d)| d).find(|d| d["schema"] == "capsuleer/setting-value@1" && same_address(d, value))
+}
+
+#[test]
+fn valid_cases_have_valid_standalone_values_and_the_stated_base_revisions() {
+    let docs = world();
+    for name in ["system-replacement", "shared-new", "personal-new", "locale-new", "override-disabled"] {
+        let entry = &case(name)["set"][0];
+        let value = &entry["value"];
+        assert_eq!(stored(&docs, value).map_or(Value::Null, |d| d["revision"].clone()), entry["replaces_revision"], "{name}");
+        assert_eq!(value["revision"], json!(entry["replaces_revision"].as_u64().unwrap_or(0) + 1), "{name}");
+        // The value as a stored document in place of the one at its address. The corpus's change sets go: they propose
+        // edits against the values it holds, and this trial holds another.
+        let mut trial: Vec<_> = docs.iter().filter(|(_, d)| d["schema"] != "capsuleer/change-set@1"
+            && !(d["schema"] == "capsuleer/setting-value@1" && same_address(d, value))).cloned().collect();
+        trial.push((format!("{name}.json"), value.clone()));
+        let report = support::check(&trial, &[]);
+        assert!(report.accepted(), "{name}: {:?}", support::reasons(&report));
+    }
+    let reset = &case("reset-existing")["reset"][0];
+    assert_eq!(stored(&docs, reset).map(|d| &d["revision"]), Some(&reset["revision"]));
+}
+
+#[test]
+fn standalone_invalid_values_isolate_their_intended_refusal() {
+    let docs = world();
+    for name in ["wrong-type", "out-of-range", "locked-setting", "personal-missing-person",
+        "locale-missing-locale", "enabled-non-override", "unknown-capsule", "unknown-setting"] {
+        let case = case(name);
+        let report = support::check(&docs, &[(format!("{name}.json"), case["set"][0]["value"].clone())]);
+        let found = support::reasons(&report);
+        assert_eq!(found.len(), 1, "{name}: {found:?}");
+        assert!(found[0].to_lowercase().contains(&case["reason"].as_str().unwrap().to_lowercase()), "{name}: {}", found[0]);
+    }
 }
 
 #[test]

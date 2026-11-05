@@ -20,7 +20,9 @@ In order, it:
 A database it published and loaded is refreshed on the next run through one checked change set containing only
 CAS package differences. Before that, when the checkout ships a newer setting catalogue than the store holds, it
 republishes the store module over the database without clearing it and steps the catalogue through one checked change
-set with `catalogues` and the catalogue text it needs (ticket 2697). Saved values and person state are never reset.
+set with `catalogues` and the catalogue text it needs (ticket 2697). Every shipped theme the store's world lacks or
+holds at an older version comes in that set's `themes`, or in a set of its own when the catalogue needs no step, also
+after the republish. Saved values and person state are never reset.
 `--reset` publishes over its own database
 with its data cleared and loads it again; a new `--db` name
 starts a new one. It refuses to publish over, or reset, a database it didn't create (one it has no record of, or
@@ -86,6 +88,7 @@ FRAME = "packages/cas/frame/"
 REFRESH_NAME = FRAME + "refresh"
 CATALOGUE = "capsuleer-schemas/catalogue/"
 CATALOGUE_NAME = CATALOGUE + "refresh"
+THEMES = "capsuleer-schemas/themes/"
 
 
 def package_source(name):
@@ -155,8 +158,9 @@ def owner_rows(result):
 
 
 def refresh_cas(args, data, server):
-    """Step the setting catalogue when the checkout ships a newer one, then diff actual owner tables against CAS's
-    package; apply_change_set decides each set atomically. Never write saved rows."""
+    """Step the setting catalogue when the checkout ships a newer one, and bring in the shipped themes the store lacks or
+    holds older, then diff actual owner tables against CAS's package; apply_change_set decides each set atomically.
+    Never write saved rows."""
     config = data / f"cli-{args.port}.toml"
     try:
         token = tomllib.loads(config.read_text(encoding="utf-8"))["spacetimedb_token"]
@@ -166,19 +170,30 @@ def refresh_cas(args, data, server):
         raise Refused(f"CAS refresh needs the owner login in {config}; no store writes attempted") from None
     route = f"/v1/database/{quote(args.db, safe='')}"
     rows = owner_tables(server, route, token)
-    # Both plans are made before any write, so a package or catalogue this can't read writes nothing.
+    # Every plan is made before any write, so a package, catalogue or theme this can't read writes nothing.
     revision, change, summary, notes = package_change(rows)
     step = catalogue_step(rows, revision)
+    themes, brought = theme_step(rows)
     stepped = None
-    if step:
-        catalogue, proposed = step
-        # The step needs a module that ships the new catalogue version; an old store's module may predate catalogues.
+    if step or themes:
+        # The shipped themes the store lacks come in the catalogue step's set, before the catalogues that may offer them,
+        # so the revision it saves emits; with no step they are a set of their own.
+        catalogue, proposed = step or (dict(
+            schema="capsuleer/change-set@1", id="cas.themes", made_by={"kind": "agent", "id": "dev-store"},
+            intent="Bring in the shipped themes without resetting saved values or person state",
+            base_world_revision=revision, check_only=False, put=[], delete=[], text={}), None)
+        if themes:
+            catalogue["themes"] = themes
+            proposed = f"{proposed}; {brought}" if proposed else brought
+        what = "catalogue step" if step else "theme step"
+        # The step needs a module that ships the new catalogue version; an old store's module may predate catalogues
+        # and themes.
         republish(args, data, server)
         status, body, _ = request(server, route + "/call/apply_change_set",
                                   [CATALOGUE_NAME, json.dumps(catalogue, ensure_ascii=False)], token=token)
         if status != 200:
-            raise Refused(f"CAS refresh catalogue step refused (HTTP {status}); proposed {proposed}; store reason: {body}")
-        print(f"CAS refresh stepped the setting catalogue; {proposed}.")
+            raise Refused(f"CAS refresh {what} refused (HTTP {status}); proposed {proposed}; store reason: {body}")
+        print(f"CAS refresh {'stepped the setting catalogue' if step else 'brought in the shipped themes'}; {proposed}.")
         stepped = revision + 1
         rows = owner_tables(server, route, token)
         revision, change, summary, notes = package_change(rows)
@@ -361,6 +376,34 @@ def catalogue_step(rows, revision):
                          "or person state",
                   base_world_revision=revision, check_only=False, catalogues=[entry], put=[], delete=[], text=text)
     return change, summary
+
+
+def theme_step(rows):
+    """The shipped themes the store's world lacks or holds at an older version, whole, as change-set themes, with a
+    summary (ticket 2697). A held theme at the shipped version or newer stays as it is. The store checks each as a
+    shipped theme and decides whether it fits."""
+    try:
+        held = {}
+        # Later documents replace earlier ones, as the store's world reads them.
+        for row in sorted(rows["document"], key=lambda row: row["ordinal"]):
+            if row["active"]:
+                doc = json.loads(row["template"])
+                if isinstance(doc, dict) and doc.get("schema") == "capsuleer/theme@1":
+                    held[doc["id"]] = doc
+        themes, added = [], 0
+        for path in sorted((ROOT / THEMES).glob("*.json")):
+            theme = json.loads(path.read_text(encoding="utf-8"))
+            if theme.get("schema") != "capsuleer/theme@1" or type(theme.get("version")) is not int:
+                raise ValueError("invalid shipped theme")
+            old = held.get(theme["id"])
+            if old is not None and type(old.get("version")) is not int:
+                raise ValueError("invalid held theme")
+            if old is None or old["version"] < theme["version"]:
+                themes.append(theme)
+                added += old is None
+    except (ValueError, KeyError, TypeError, AttributeError, OSError):
+        raise Refused("CAS refresh could not read the shipped themes or the owner tables; no store writes attempted") from None
+    return themes, f"themes: added {added}, replaced {len(themes) - added}"
 
 
 def capsule_content(capsule):
