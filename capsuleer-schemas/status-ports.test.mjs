@@ -2,7 +2,7 @@
 // Ticket 2229 spec. T_STATUS_PORT is the shared stable refusal for the reserved interface.
 // The base accepts input/non-text/no-part status ports, and uses a generic code for duplicates.
 import assert from 'node:assert/strict'
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { BASE, ROOT, add, load, newWorld, meaning, structure, checkChangeSet } from './validate.mjs'
 
@@ -142,13 +142,11 @@ test('2229 text containers are not text status outputs, while ordinary status-li
   }
 })
 
-test('2229 shipped examples and expectation manifest cover each refusal without adding CAS status ports', () => {
+// 2229's guard that no CAS capsule had a status port is gone: it fenced that ticket only, and 2682's Gallery shows a
+// status line on purpose (pattern scope_guard_pins_only_its_target).
+test('2229 shipped examples and expectation manifest cover each refusal', () => {
   const expected = read('examples/invalid/expect.json')
   for (const kind of kinds) assert.match(expected[`status-port-${kind}.json`], /T_STATUS_PORT/)
-  const folder = new URL('../packages/cas/frame/', import.meta.url)
-  const docs = readdirSync(folder).filter(name => name.endsWith('.json')).map(name => JSON.parse(readFileSync(new URL(name, folder), 'utf8')))
-  for (const doc of docs) for (const c of doc.schema === 'capsuleer/capsule@1' ? [doc] : doc.capsules ?? [])
-    assert(!(c.ports ?? []).some(p => p.name === 'status'), `${c.id}: CAS is outside this ticket`)
 })
 
 for (const kind of ['record_make', 'use']) for (const explicit of [false, true])
