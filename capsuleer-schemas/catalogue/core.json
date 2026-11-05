@@ -1,7 +1,7 @@
 {
  "schema": "capsuleer/core@1",
  "log_levels": ["debug", "info", "warning", "error"],
- "version": 1,
+ "version": 2,
  "errors": [
   {
    "id": "unknown_input",

@@ -1,0 +1,117 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0025 REQ-0035 IMP-0010 IMP-0021 TST-0008
+//! A store published from a newer build adopts the core catalogue that build ships (decision revision_writes_rulings
+//! Q2: the core changes only with a release, never by change set). The old world plays one loaded before the app_map
+//! renderer and type joined the core (ticket 2707) and before the core's version step: core version 1 without them.
+use capsule_store::{*, native::MemoryStore};
+use serde_json::{json, Value};
+
+fn shipped_core() -> Value {
+    let (_, text) = embedded::BASELINE.iter().find(|(n, _)| n.replace('\\', "/").ends_with("catalogue/core.json")).unwrap();
+    serde_json::from_str(text).unwrap()
+}
+/// The text keys the shipped app_map type names, which a world from before it lacks.
+fn app_map_keys() -> Vec<String> {
+    let core = shipped_core();
+    let t = core["types"].as_array().unwrap().iter().find(|t| t["id"] == "app_map").unwrap();
+    t.as_object().unwrap().iter().filter(|(k, _)| k.ends_with("_key")).map(|(_, v)| v.as_str().unwrap().to_string()).collect()
+}
+/// The embedded world with its core at `version`, less the app_map renderer and type and the catalogue words they name,
+/// as owner's store holds it (built 2026-11-01).
+fn old(version: u64) -> MemoryStore {
+    let keys = app_map_keys();
+    assert!(!keys.is_empty(), "the shipped app_map type names its words");
+    let sources: Vec<(String, String)> = embedded::BASELINE.iter().map(|(n, t)| {
+        let path = n.replace('\\', "/");
+        if path.ends_with("catalogue/text.en-GB.json") {
+            let mut text: Value = serde_json::from_str(t).unwrap();
+            for key in &keys { text["entries"].as_object_mut().unwrap().remove(key); }
+            return (n.to_string(), text.to_string());
+        }
+        if !path.ends_with("catalogue/core.json") { return (n.to_string(), t.to_string()); }
+        let mut core: Value = serde_json::from_str(t).unwrap();
+        core["version"] = json!(version);
+        for list in ["renderers", "types"] {
+            core[list].as_array_mut().unwrap().retain(|entry| entry["id"] != "app_map");
+        }
+        (n.to_string(), core.to_string())
+    }).collect();
+    let mut store = MemoryStore::default();
+    load_world_batch(&mut store, &json!(sources).to_string(), true).unwrap();
+    store
+}
+fn held_core(store: &MemoryStore) -> Value {
+    store.documents.values().filter(|d| d.active).map(|d| serde_json::from_str::<Value>(&d.template).unwrap())
+        .find(|v| v["schema"] == "capsuleer/core@1").unwrap()
+}
+/// A change set putting one capsule of the app_map type, at the world's current revision.
+fn map_capsule(store: &MemoryStore) -> String {
+    json!({"schema":"capsuleer/change-set@1","id":"spec.map","made_by":{"kind":"agent","id":"spec"},
+        "intent":"Put a capsule of a type only the shipped core has","base_world_revision":store.metadata.revision,
+        "check_only":false,"put":[{"replaces_revision":null,"capsule":{"schema":"capsuleer/capsule@1","id":"spec.map",
+        "type":{"id":"app_map","version":1},"revision":1,"owner":{"kind":"system","id":"capsuleer"},
+        "text":{"title_key":"type.app_map","intent":"Show the shell as a tree.","description":"A map of every capsule, for the adoption test."},"origin":{"made_by":{"kind":"agent","id":"spec"},"created_ms":1793854800000_u64}}}],"delete":[],"text":{}}).to_string()
+}
+
+#[test]
+fn an_old_world_adopts_the_shipped_core_once_and_keeps_its_rows() {
+    let mut store = old(1);
+    let error = { let change = map_capsule(&store); apply_change_set(&mut store, "before", &change, &mut NoMeter) }.unwrap_err();
+    assert!(error.contains("unknown type app_map"), "the old core lacks app_map: {error}");
+    let (settings, states, revision) = (store.settings.clone(), store.states.clone(), store.metadata.revision);
+    let outcome = adopt_shipped_core(&mut store).unwrap();
+    let version = shipped_core()["version"].clone();
+    assert_eq!(serde_json::from_str::<Value>(&outcome).unwrap(), json!({"adopted":true,"core":version,"replaced":1}));
+    assert_eq!(store.metadata.revision, revision + 1);
+    assert_eq!(held_core(&store)["version"], version);
+    assert!(store.metadata.image_pending, "the next emit carries the new core");
+    for key in app_map_keys() {
+        assert!(store.text.contains_key(&text_id("en-GB", &key)), "the core's words come with it: {key}");
+    }
+    assert_eq!((store.settings.clone(), store.states.clone()), (settings, states), "saved values and person state are kept");
+    // Once is enough: a second call changes nothing.
+    let after = store.clone();
+    assert_eq!(serde_json::from_str::<Value>(&adopt_shipped_core(&mut store).unwrap()).unwrap()["adopted"], json!(false));
+    assert!(store == after, "a world at the shipped core is left alone");
+    // The emitted image is built against the shipped core, which the runtime requires.
+    emit_app_image(&mut store).unwrap();
+    let image: Value = serde_json::from_str(&store.image.as_ref().unwrap().image).unwrap();
+    assert_eq!(image["built_against"]["core"], version);
+    // A restart restores from the checkpoint under the recomputed catalogue identity and takes the new type.
+    store.cache = Default::default();
+    { let change = map_capsule(&store); apply_change_set(&mut store, "after", &change, &mut NoMeter) }.unwrap();
+}
+
+#[test]
+fn a_restart_from_the_rows_alone_sees_the_adopted_core() {
+    let mut store = old(1);
+    adopt_shipped_core(&mut store).unwrap();
+    store.cache = Default::default();
+    store.checked = None;
+    { let change = map_capsule(&store); apply_change_set(&mut store, "rows", &change, &mut NoMeter) }.unwrap();
+}
+
+#[test]
+fn a_world_with_a_newer_core_or_an_edited_core_capsule_is_refused_and_nothing_written() {
+    let shipped = shipped_core()["version"].as_u64().unwrap();
+    let mut newer = old(shipped + 1);
+    let before = newer.clone();
+    let error = adopt_shipped_core(&mut newer).unwrap_err();
+    assert!(error.contains("newer than"), "{error}");
+    assert!(newer == before, "a refused adoption writes nothing");
+
+    let mut edited = old(1);
+    let row = edited.capsules.values_mut().find(|c| c.id == "menus.default").unwrap();
+    let mut body: Value = serde_json::from_str(&row.body).unwrap();
+    body["revision"] = json!(body["revision"].as_u64().unwrap() + 1);
+    row.body = body.to_string();
+    let before = edited.clone();
+    let error = adopt_shipped_core(&mut edited).unwrap_err();
+    assert!(error.contains("menus.default") && error.contains("overwrite"), "{error}");
+    assert!(edited == before, "a refused adoption writes nothing");
+}
+
+#[test]
+fn a_world_still_loading_is_refused() {
+    let mut store = MemoryStore::default();
+    assert!(adopt_shipped_core(&mut store).unwrap_err().contains("loading"));
+}

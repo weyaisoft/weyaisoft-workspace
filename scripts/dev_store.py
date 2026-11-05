@@ -22,7 +22,9 @@ CAS package differences. Before that, when the checkout ships a newer setting ca
 republishes the store module over the database without clearing it and steps the catalogue through one checked change
 set with `catalogues` and the catalogue text it needs (ticket 2697). Every shipped theme the store's world lacks or
 holds at an older version comes in that set's `themes`, or in a set of its own when the catalogue needs no step, also
-after the republish. Saved values and person state are never reset.
+after the republish. First of all, when the checkout ships a newer core catalogue than the store's world holds, the
+republished module adopts it (adopt_shipped_core: the core changes only with a release, never by change set). Saved
+values and person state are never reset.
 `--reset` publishes over its own database
 with its data cleared and loads it again; a new `--db` name
 starts a new one. It refuses to publish over, or reset, a database it didn't create (one it has no record of, or
@@ -170,11 +172,27 @@ def refresh_cas(args, data, server):
         raise Refused(f"CAS refresh needs the owner login in {config}; no store writes attempted") from None
     route = f"/v1/database/{quote(args.db, safe='')}"
     rows = owner_tables(server, route, token)
-    # Every plan is made before any write, so a package, catalogue or theme this can't read writes nothing.
+    # Every plan is made before any write, so a core, package, catalogue or theme this can't read writes nothing.
+    core = core_step(rows)
     revision, change, summary, notes = package_change(rows)
     step = catalogue_step(rows, revision)
     themes, brought = theme_step(rows)
-    stepped = None
+    stepped = published = None
+    if core:
+        # The core changes only with a release: the republished module adopts the core it ships, checked against the
+        # whole world, before any set that may use what the new core adds. Then every plan is made again.
+        republish(args, data, server)
+        published = True
+        status, body, _ = request(server, route + "/call/adopt_shipped_core", [], token=token)
+        if status != 200:
+            raise Refused(f"CAS refresh couldn't adopt the shipped core version {core[1]} over the store's {core[0]} "
+                          f"(HTTP {status}); store reason: {body}")
+        print(f"CAS refresh adopted the shipped core catalogue; version {core[0]} to {core[1]}.")
+        rows = owner_tables(server, route, token)
+        revision, change, summary, notes = package_change(rows)
+        step = catalogue_step(rows, revision)
+        themes, brought = theme_step(rows)
+        stepped = revision
     if step or themes:
         # The shipped themes the store lacks come in the catalogue step's set, before the catalogues that may offer them,
         # so the revision it saves emits; with no step they are a set of their own.
@@ -188,7 +206,8 @@ def refresh_cas(args, data, server):
         what = "catalogue step" if step else "theme step"
         # The step needs a module that ships the new catalogue version; an old store's module may predate catalogues
         # and themes.
-        republish(args, data, server)
+        if not published:
+            republish(args, data, server)
         status, body, _ = request(server, route + "/call/apply_change_set",
                                   [CATALOGUE_NAME, json.dumps(catalogue, ensure_ascii=False)], token=token)
         if status != 200:
@@ -204,43 +223,10 @@ def refresh_cas(args, data, server):
         return stepped
     status, body, _ = request(server, route + "/call/apply_change_set",
                               [REFRESH_NAME, json.dumps(change, ensure_ascii=False)], token=token)
-    held = held_back(body) if status != 200 else frozenset()
-    if held:
-        # A store made before a core type was added can't hold capsules of that type (its core changes only with a
-        # release): send the rest, and name what waits.
-        print(f"CAS refresh held back {len(held)} capsules whose type this store doesn't hold yet: {', '.join(sorted(held))}.")
-        revision, change, summary, notes = package_change(rows, held)
-        if change is None:
-            print(f"CAS refresh unchanged; {summary}.")
-            return stepped
-        status, body, _ = request(server, route + "/call/apply_change_set",
-                                  [REFRESH_NAME, json.dumps(change, ensure_ascii=False)], token=token)
     if status != 200:
         raise Refused(f"CAS refresh refused (HTTP {status}); proposed {summary}; store reason: {body}")
     print(f"CAS refresh applied; {summary}.")
     return revision + 1
-
-
-def held_back(body):
-    """The CAS capsules, with every capsule homed under them, whose type the store refused as unknown."""
-    try:
-        refusals = json.loads(body)["refusals"]
-        types = {r["message"].removeprefix("unknown type ") for r in refusals
-                 if r.get("code") == "R_UNKNOWN_NAME" and str(r.get("message", "")).startswith("unknown type ")}
-    except (ValueError, KeyError, TypeError):
-        return frozenset()
-    docs = []
-    for path in sorted((ROOT / FRAME).glob("*.json")):
-        doc = json.loads(path.read_text(encoding="utf-8"))
-        if doc.get("schema") == "capsuleer/capsule@1":
-            docs.append(doc)
-    held = {doc["id"] for doc in docs if doc.get("type", {}).get("id") in types}
-    grew = True
-    while grew:
-        more = {doc["id"] for doc in docs if (doc.get("home") or {}).get("capsule") in held} - held
-        held |= more
-        grew = bool(more)
-    return frozenset(held)
 
 
 def owner_tables(server, route, token):
@@ -263,7 +249,7 @@ def owner_tables(server, route, token):
     return rows
 
 
-def package_change(rows, held=frozenset()):
+def package_change(rows):
     """CAS's package against the owner tables: (world revision, the change set or None, its summary, lines to print)."""
     notes = []
     try:
@@ -287,8 +273,7 @@ def package_change(rows, held=frozenset()):
                     raise ValueError("invalid capsule identity or revision")
                 if doc["id"] in desired:
                     raise Refused(f"CAS refresh has duplicate capsule {doc['id']}")
-                if doc["id"] not in held:
-                    desired[doc["id"]] = doc
+                desired[doc["id"]] = doc
             elif doc.get("schema") == "capsuleer/text@1":
                 for key, value in doc["entries"].items():
                     address = doc["locale"], key
@@ -345,6 +330,26 @@ def package_change(rows, held=frozenset()):
                   intent="Refresh packages/cas/frame without resetting saved values or person state",
                   base_world_revision=revision, check_only=False, put=put, delete=delete, text=changed_text)
     return revision, change, summary, notes
+
+
+def core_step(rows):
+    """(held, shipped) core catalogue versions when the checkout ships a newer core than the store's world holds, else
+    None. A world holding a newer core than the checkout's is refused before any write."""
+    try:
+        active = [json.loads(row["template"]) for row in rows["document"] if row["active"]]
+        held = [doc for doc in active if isinstance(doc, dict) and doc.get("schema") == "capsuleer/core@1"]
+        if len(held) != 1:
+            raise Refused(f"CAS refresh found {len(held)} core catalogues in the store, expected 1; no store writes attempted")
+        shipped = json.loads((ROOT / CATALOGUE / "core.json").read_text(encoding="utf-8"))
+        held_version, version = held[0]["version"], shipped["version"]
+        if any(type(v) is not int or v < 1 for v in (held_version, version)):
+            raise ValueError("invalid core version")
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        raise Refused(f"CAS refresh couldn't read the core catalogue versions ({error}); no store writes attempted") from None
+    if version < held_version:
+        raise Refused(f"CAS refresh: the store holds core catalogue version {held_version}, newer than the shipped "
+                      f"{version}; no store writes attempted")
+    return (held_version, version) if version > held_version else None
 
 
 def catalogue_step(rows, revision):

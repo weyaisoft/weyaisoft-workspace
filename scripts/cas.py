@@ -76,9 +76,6 @@ def free_port(port):
 def preflight(args, record):
     if not (APP / "node_modules/vite/bin/vite.js").is_file():
         raise dev_store.Refused("app dependencies are missing; run `npm ci --offline --cache vendor/npm` in app/")
-    if not RUNTIME.is_file():
-        raise dev_store.Refused("runtime module is missing; run `cargo build -p capsule-runtime-wasm "
-                                "--target wasm32-unknown-unknown --release --offline` from the repository root")
     if not shutil.which("node"):
         raise dev_store.Refused("Node.js is missing; install the app's Node.js toolchain before starting CAS")
     app_owned = matches(record)
@@ -103,6 +100,17 @@ def preflight(args, record):
     if not store_up:
         free_port(args.port)
     return app_owned, store_up
+
+
+def build_runtime(data):
+    """Build the runtime the app loads from this checkout's sources (cargo does nothing when it is current). The runtime
+    refuses an image built against another core or setting catalogue version (R_CATALOGUE), so one left by an older
+    checkout would stop every capsule once the store steps its catalogues (tickets 2697 and 2737)."""
+    dev_store.hidden_run(["cargo", "build", "--release", "--offline", "--target", "wasm32-unknown-unknown",
+                          "-p", "capsule-runtime-wasm"], data / "runtime-build.log", cwd=ROOT)
+    if not RUNTIME.is_file():
+        raise dev_store.Refused("runtime module is missing; run `cargo build -p capsule-runtime-wasm "
+                                "--target wasm32-unknown-unknown --release --offline` from the repository root")
 
 
 def store_args(args):
@@ -173,6 +181,7 @@ def run(args):
         return stop(args, record)
     app_owned, store_up = preflight(args, record)
     args.data_dir.mkdir(parents=True, exist_ok=True)
+    build_runtime(args.data_dir)
     # dev_store prints its own app URL. Keep that progress in a log so we print only the actual app address.
     with (args.data_dir / "store-start.log").open("a+", encoding="utf-8") as log:
         start = log.tell()

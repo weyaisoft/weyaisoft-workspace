@@ -157,6 +157,14 @@ pub fn app_image(ctx: &mut ProcedureContext) -> Option<AppImage> {
 pub fn read_world_revision(ctx: &mut ProcedureContext) -> Option<WorldRevision> {
     ctx.with_tx(|tx| super::world_revision(&Tables(tx)))
 }
+/// A store published from a newer build adopts the core catalogue that build ships (decision revision_writes_rulings Q2):
+/// one checked revision, or a refusal with nothing written. scripts/dev_store.py calls it after republishing.
+#[reducer]
+pub fn adopt_shipped_core(ctx: &ReducerContext) -> Result<(),String> {
+    let outcome = super::adopt_shipped_core(&mut Tables(ctx));
+    log::info!("CORE_ADOPT {}", json!({"outcome":match &outcome { Ok(o) => o.clone(), Err(e) => e.clone() },"accepted":outcome.is_ok()}));
+    outcome.map(|_| ())
+}
 #[reducer]
 pub fn apply_change_set(ctx: &ReducerContext, name: String, change_set: String) -> Result<(),String> {
     log::info!("S4_BEGIN {}", json!({"name":name,"linear_bytes":linear_bytes()}));

@@ -178,7 +178,9 @@ class CasTests(unittest.TestCase):
             stack.enter_context(mock.patch.object(cas, "RUNTIME", self.runtime))
             stack.enter_context(mock.patch.object(cas.shutil, "which", return_value="node"))
             if hidden is not None:
+                # The runtime build runs through dev_store.hidden_run, which reads dev_store's flag (0 off Windows).
                 stack.enter_context(mock.patch.object(cas, "HIDDEN", hidden))
+                stack.enter_context(mock.patch.object(cas.dev_store, "HIDDEN", hidden))
             stack.enter_context(contextlib.redirect_stdout(out))
             stack.enter_context(contextlib.redirect_stderr(err))
             try:
@@ -327,12 +329,46 @@ class CasTests(unittest.TestCase):
         self.assertEqual(self.host.children, [])
 
     def test_missing_runtime_module_names_the_cargo_build_and_starts_nothing(self):
+        # The build ran, but left no module: nothing else starts.
         self.runtime.unlink()
         code, out, err = self.main()
         self.assertNotEqual(code, 0)
         self.assertIn("cargo build -p capsule-runtime-wasm --target wasm32-unknown-unknown --release --offline", out + err)
         self.assertEqual(self.host.store_calls, [])
-        self.assertEqual(self.host.children, [])
+        self.assertEqual([argv[:2] for kind, argv, _ in self.host.children], [["cargo", "build"]])
+
+    # Ticket 2737: the runtime the app loads is built from this checkout on every start, so one left by an older checkout
+    # can't refuse the store's image (R_CATALOGUE) once the store steps its core or setting catalogue.
+
+    def runtime_builds(self):
+        return [(argv, kwargs) for kind, argv, kwargs in self.host.children
+                if kind == "run" and argv[:2] == ["cargo", "build"] and "capsule-runtime-wasm" in argv]
+
+    def test_every_start_builds_the_runtime_hidden_from_the_repository_root_before_the_store(self):
+        code, out, err = self.main(hidden=CREATE_NO_WINDOW)
+        self.assertEqual(code, 0, out + err)
+        ((argv, kwargs),) = self.runtime_builds()
+        self.assertEqual(argv, ["cargo", "build", "--release", "--offline", "--target", "wasm32-unknown-unknown",
+                                "-p", "capsule-runtime-wasm"])
+        self.assertEqual(kwargs["cwd"], cas.ROOT)
+        self.assertEqual(kwargs["creationflags"], CREATE_NO_WINDOW)
+        self.assertEqual(kwargs["stdin"], subprocess.DEVNULL)
+        self.assertTrue(self.host.store_calls, "the store starts after the build")
+        # A second start builds again: cargo does nothing when the runtime is current.
+        self.host.children.clear()
+        self.main()
+        self.assertEqual(len(self.runtime_builds()), 1)
+
+    def test_a_failed_runtime_build_starts_nothing(self):
+        def fail(args, **kwargs):
+            self.host.children.append(("run", [str(a) for a in args], kwargs))
+            return subprocess.CompletedProcess(args, 101)
+        self.host.run = fail
+        code, out, err = self.main()
+        self.assertNotEqual(code, 0)
+        self.assertIn("runtime-build.log", out + err)
+        self.assertEqual(self.host.store_calls, [])
+        self.assertEqual(self.host.launches(), [])
 
     def test_a_taken_app_port_starts_nothing(self):
         self.host.app_up = True  # something else answers, and this script has no record of starting it
