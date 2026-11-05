@@ -17,3 +17,4 @@ ticket.
 | 2026-11-04, 2645 | At 320 px with three strips showing, the floating note sits over the bottom bar's title. | CAS frame, floating note placement | lead's screenshots of 2645 | polish |
 | 2026-11-04 | A check that every file with a hashbang, and every byte-compared generated file, has an eol=lf line in .gitattributes (two Windows line-ending misses on 2026-11-03). | .gitattributes, scripts/ | QUEUE.md 06:3x | tooling |
 | 2026-11-02 | github-review backlog: a folded full-form capsule's status line (2341), a status rule reading a stored setting (2343), the room a child can't take at its maximum (2360), delayed guard sources before saving the machine frame (1303). | github-review board | Codex findings | Codex below P1 |
+| 2026-11-05, 2665 | The check that an adopted schema version is listed in index.json has no test of its own. | crates/capsule-compiler/src | lead's sign-off of 2665 | test gap |
