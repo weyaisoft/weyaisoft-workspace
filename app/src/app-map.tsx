@@ -1,4 +1,4 @@
-// trace: BRN-0017 BRN-0023 BRN-0032 REQ-0035 ARC-0016 IMP-0021
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0035 ARC-0016 IMP-0021
 // Ticket 2707: the app_map renderer's structure view (ARC-0016). It draws the image's compiled capsules, not a host:
 // one row for every capsule in the image, as a tree by its home, each with its title (from its text key, or its id
 // when it has none) and its id. Its search field keeps the rows whose title or id contains the typed text, ignoring
@@ -63,8 +63,9 @@ export function AppMap({ view }: { view: RendererView }) {
   const current = shown.some(row => row.id === active) ? active : shown[0]?.id
   const move = (event: KeyboardEvent<HTMLUListElement>) => {
     const at = shown.findIndex(row => row.id === (event.target as HTMLElement).dataset.mapRow)
-    const next = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: shown.length - 1 }[event.key]
-    if (at < 0 || next === undefined) return
+    const steps: Record<string, number> = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: shown.length - 1 }
+    if (at < 0 || !Object.hasOwn(steps, event.key)) return
+    const next = steps[event.key]
     event.preventDefault()
     const row = shown[Math.max(0, Math.min(shown.length - 1, next))]
     // The row becomes the focus stop before it takes focus: keys.ts hands focus on anything else back to the capsule.

@@ -230,7 +230,10 @@ test('below 700 px placement.phone keeps, hides or moves a bar to the top or bot
   expect(phone.at('cas.dock')).toBeNull()
   expect(phone.container.querySelector('[data-zone-for="cas.bar.right"]')).toBeNull()
   expect(phone.at('cas.bar.bottom')!.dataset.edge).toBe('top')
-  expect(phone.at('cas.bar.bottom')!.style.height).toBe('48px')
+  // Ticket 2707: on a phone an open top or bottom bar's thickness is its least height, so controls that wrap to
+  // another row stay inside it.
+  expect(phone.at('cas.bar.bottom')!.style.minHeight).toBe('48px')
+  expect(phone.at('cas.bar.bottom')!.style.height).toBe('')
   expect(phone.at('cas.navigation')!.dataset.edge).toBe('bottom')
   // A side bar moved to the bottom fits its contents: its 224 px thickness is a width, never a height, and it has no grip.
   expect(phone.at('cas.navigation')!.style.height).toBe('')

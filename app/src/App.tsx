@@ -333,6 +333,9 @@ function SpacingHost({ owner, host, gap, structure, image, sequence, framed = fa
           const wide = full.current.get(back), narrow = widths.get(back)
           if (wide !== undefined && narrow !== undefined && needed - narrow + wide <= extent + 0.5) setGiven(count - 1)
         }
+        // Ticket 2707: a bar's tabs wrapped to more rows on a phone (style.css) keep their own widths. One row of them
+        // is only as wide as they are, so it has no room to share, and wrapping mustn't give them any either.
+        if (host === 'body' && style.flexWrap === 'wrap') return
       }
       const rows: HTMLElement[][] = []
       for (const element of elements) {

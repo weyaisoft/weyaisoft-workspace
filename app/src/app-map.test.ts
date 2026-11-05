@@ -1,10 +1,10 @@
 // @vitest-environment node
-// trace: BRN-0017 BRN-0023 BRN-0032 REQ-0035 ARC-0016 IMP-0021 TST-0019
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0035 ARC-0016 IMP-0021 TST-0019
 // Ticket 2707: the app map's rows and search (src/app-map.tsx), on small images and on the real CAS image. Every
 // capsule gets one row, a home cycle or a home outside the image included; a title comes from its text key and is the
 // id when there is none; search ignores case and keeps each match's ancestors.
 import { expect, test } from 'vitest'
-import { readFileSync } from 'node:fs'
+import casImage from '../cas-image.json'
 import { mapMatches, mapRows } from './app-map'
 import type { AppImage } from './image'
 
@@ -34,24 +34,24 @@ test('a title key the text table lacks, another locale or a home outside the ima
 
 test('capsules on a home cycle each get one row and search over them ends', () => {
   const rows = mapRows(image({ a: { home: 'b' }, b: { home: 'a' }, c: { home: 'c' } }), 'en-GB')
-  expect(rows.map(row => row.id).toSorted()).toEqual(['a', 'b', 'c'])
+  expect(rows.map(row => row.id).sort()).toEqual(['a', 'b', 'c'])
   expect(new Set(rows.map(row => row.id)).size).toBe(3)
-  expect([...mapMatches(rows, 'a')].toSorted()).toEqual(['a', 'b'])
+  expect([...mapMatches(rows, 'a')].sort()).toEqual(['a', 'b'])
 })
 
 test('search keeps matches by title or id, ignoring case, with their ancestors; empty keeps all', () => {
   const rows = mapRows(image({ app: {}, 'app.page': { home: 'app' }, 'app.page.note': { home: 'app.page', title: 't' },
     'app.bar': { home: 'app' } }, { t: 'Floating Note' }), 'en-GB')
-  expect([...mapMatches(rows, 'NOTE')].toSorted()).toEqual(['app', 'app.page', 'app.page.note'])
-  expect([...mapMatches(rows, 'floating')].toSorted()).toEqual(['app', 'app.page', 'app.page.note'])
-  expect([...mapMatches(rows, 'app.BAR')].toSorted()).toEqual(['app', 'app.bar'])
+  expect([...mapMatches(rows, 'NOTE')].sort()).toEqual(['app', 'app.page', 'app.page.note'])
+  expect([...mapMatches(rows, 'floating')].sort()).toEqual(['app', 'app.page', 'app.page.note'])
+  expect([...mapMatches(rows, 'app.BAR')].sort()).toEqual(['app', 'app.bar'])
   expect([...mapMatches(rows, 'nothing')]).toEqual([])
   expect(mapMatches(rows, '').size).toBe(rows.length)
 })
 
 test('the CAS image: one row for each of its capsules', () => {
-  const cas = JSON.parse(readFileSync(new URL('../cas-image.json', import.meta.url), 'utf8')) as AppImage
+  const cas = casImage as unknown as AppImage
   const rows = mapRows(cas, 'en-GB')
-  expect(rows.map(row => row.id).toSorted()).toEqual(Object.keys(cas.capsules).toSorted())
+  expect(rows.map(row => row.id).sort()).toEqual(Object.keys(cas.capsules).sort())
   expect(rows.find(row => row.id === 'cas.pages.map.tree')).toMatchObject({ title: 'Capsules', parent: 'cas.pages.map' })
 })
