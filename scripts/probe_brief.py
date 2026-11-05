@@ -31,6 +31,7 @@ GATES = {
     "screen": (["node", "screen-check.mjs", "--faults", "cas-image.json", "demo-image.json"], "app"),
     "py": ([sys.executable, "-B", "-m", "unittest", "discover", "-s", "scripts/tests"], "."),
 }
+RUNTIME = ["cargo", "build", "-q", "-p", "capsule-runtime-wasm", "--target", "wasm32-unknown-unknown", "--release", "--offline"]
 
 
 def run(command, cwd, shell=False):
@@ -124,6 +125,7 @@ def main():
     record = {"name": args.name, "commit": commit, "base": base,
               "touched": git("diff", "--name-only", base, commit).splitlines(), "gates": {}, "failing": []}
     crates = crate_dirs()
+    runtime_built = False
     for gate in args.gates.split(","):
         if gate == "generated":
             stale = generated()
@@ -133,6 +135,12 @@ def main():
         if gate not in GATES:
             raise SystemExit(f"unknown gate {gate}; known: {', '.join([*GATES, 'generated'])}")
         command, cwd = GATES[gate]
+        if gate in ("app", "screen") and not runtime_built:
+            # The app's tests load the runtime from target/; built from this spike, or they run an older tree's.
+            code, output = run(RUNTIME, ".")
+            if code:
+                raise SystemExit(f"the runtime didn't build for the {gate} gate: {output.strip()[-2000:]}")
+            runtime_built = True
         code, output = run(command, cwd)
         files = failing_files(gate, output, crates)
         record["gates"][gate] = {"exit": code, "failing": files, "tail": output.strip().splitlines()[-15:]}
