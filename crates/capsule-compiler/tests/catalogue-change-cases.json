@@ -1,5 +1,5 @@
 {
-  "note": "Ticket 2625: setting catalogue revisions checked by validate.mjs (catalogue-changes.test.mjs) and capc (catalogue_changes.rs) on the valid corpus without its held migration from 1 to 2. add and revise name definitions in settings, a reason may list each checker's wording, and path names the refused entry; each put names a held capsule whose next revision the set puts, its own values merged with the given ones.",
+  "note": "Ticket 2625: setting catalogue revisions checked by capc (catalogue_changes.rs), and by validate.mjs (catalogue-changes.test.mjs) until it was retired, on the valid corpus without its held migration from 1 to 2. add and revise name definitions in settings, a reason may list each checker's wording, and path names the refused entry; each put names a held capsule whose next revision the set puts, its own values merged with the given ones.",
   "settings": {
     "badge": {
       "id": "appearance.badge",

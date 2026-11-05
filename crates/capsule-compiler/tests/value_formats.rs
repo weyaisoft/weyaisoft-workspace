@@ -4,7 +4,8 @@
 //! pattern engine of the time and its `matches` helper turned that error into a mismatch. These tests check both paths
 //! to types.rs's value check, a capsule's setting value and a const rule's `logic.op.value`, natively. On main
 //! 092d011 they pass: the engine now reads `\s` (pattern.rs), and the differential's value-format trials
-//! (differential.mjs, `formatCases`) already agree with validate.mjs on these cases. They stay as the regression.
+//! (differential.mjs, `formatCases`) agreed with validate.mjs on these cases until ticket 2717 retired both. They stay
+//! as the regression.
 mod support;
 use serde_json::{json, Value};
 

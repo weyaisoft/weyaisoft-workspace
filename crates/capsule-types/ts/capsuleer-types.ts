@@ -890,7 +890,7 @@ export namespace app_image {
   export type ZoneChangeAtKind = "w" | "s" | "u";
 
   /**
-   * Where a declaration names a capsule outside the fields compiled with pins (home, family, wires, verdict, finally, flow, machine), and so where capsules.*.pins must pin it. op_params mirrors the references validate.mjs counts when it refuses deleting a capsule still in use: a parameter of the declared logic op, for those ops, and for trigger only when on is button or change. binding_kinds: a binding whose source kind names a capsule. typed: a value read by its value type - each setting value by the setting's value type, each state field's default by its value_type, logic.op.value by logic.op.value_type - names a capsule where the type is a ref to capsule, a menu's link item (kind menu), a keymap target's capsule or menu, or - in a keymap target that sets a setting - wherever the value it sets names one, read by that setting's own value type. The const is the table; app-image.test.mjs checks it against validate.mjs.
+   * Where a declaration names a capsule outside the fields compiled with pins (home, family, wires, verdict, finally, flow, machine), and so where capsules.*.pins must pin it. op_params mirrors the references capc counts when it refuses deleting a capsule still in use: a parameter of the declared logic op, for those ops, and for trigger only when on is button or change. binding_kinds: a binding whose source kind names a capsule. typed: a value read by its value type - each setting value by the setting's value type, each state field's default by its value_type, logic.op.value by logic.op.value_type - names a capsule where the type is a ref to capsule, a menu's link item (kind menu), a keymap target's capsule or menu, or - in a keymap target that sets a setting - wherever the value it sets names one, read by that setting's own value type. The const is the table; capc's app_image tests check it against the compiler's deletion check.
    */
   export type ResidualReferences = {
     op_params: [
@@ -1376,7 +1376,7 @@ export namespace capsule {
      */
     content?: CapsuleContent;
     /**
-     * Data. Its typed inputs and outputs, beyond those its type gives it. A logic capsule's ports are exactly its op's signature in the catalogue (core.json ops): each one declared here must be one of them, in its direction and type, and those left out are filled in from the signature. A program or script declares its own interface here. The interface output named status is the capsule's status line text: direction out, value type text, at most one per capsule including type-inherited ports, and only on a type declaring a status_line part. Both checkers enforce this resolved-interface rule.
+     * Data. Its typed inputs and outputs, beyond those its type gives it. A logic capsule's ports are exactly its op's signature in the catalogue (core.json ops): each one declared here must be one of them, in its direction and type, and those left out are filled in from the signature. A program or script declares its own interface here. The interface output named status is the capsule's status line text: direction out, value type text, at most one per capsule including type-inherited ports, and only on a type declaring a status_line part. The compiler enforces this resolved-interface rule.
      */
     ports?: Array<Port>;
     /**
@@ -1396,7 +1396,7 @@ export namespace capsule {
      */
     layout?: CapsuleLayout;
     /**
-     * State-machine declaration. An event takes at most one transition: the highest-priority eligible transition from the current state. It takes the source state's exit actions, changes state, then takes the target's entry actions, in array order; the same event is not re-checked from the new state. Guards read boolean output ports. Actions name owned capsules with catalogued ops; effect and set steps need no script flow. On run start the initial state's entry actions run. max_steps_per_event is a static bound that both checkers (validate.mjs and the compiler) apply against logic.step_budget: it may not exceed the catalogue's ceiling, and with the transitions' exit and entry actions it must fit the capsule's effective budget. The runtime ignores max_steps_per_event; dispatches, actions and guards share the run budgets like all other work.
+     * State-machine declaration. An event takes at most one transition: the highest-priority eligible transition from the current state. It takes the source state's exit actions, changes state, then takes the target's entry actions, in array order; the same event is not re-checked from the new state. Guards read boolean output ports. Actions name owned capsules with catalogued ops; effect and set steps need no script flow. On run start the initial state's entry actions run. max_steps_per_event is a static bound that the compiler applies against logic.step_budget: it may not exceed the catalogue's ceiling, and with the transitions' exit and entry actions it must fit the capsule's effective budget. The runtime ignores max_steps_per_event; dispatches, actions and guards share the run budgets like all other work.
      */
     machine?: CapsuleMachine;
     /**
@@ -2108,7 +2108,7 @@ export namespace capsule {
   }
 
   /**
-   * State-machine declaration. An event takes at most one transition: the highest-priority eligible transition from the current state. It takes the source state's exit actions, changes state, then takes the target's entry actions, in array order; the same event is not re-checked from the new state. Guards read boolean output ports. Actions name owned capsules with catalogued ops; effect and set steps need no script flow. On run start the initial state's entry actions run. max_steps_per_event is a static bound that both checkers (validate.mjs and the compiler) apply against logic.step_budget: it may not exceed the catalogue's ceiling, and with the transitions' exit and entry actions it must fit the capsule's effective budget. The runtime ignores max_steps_per_event; dispatches, actions and guards share the run budgets like all other work.
+   * State-machine declaration. An event takes at most one transition: the highest-priority eligible transition from the current state. It takes the source state's exit actions, changes state, then takes the target's entry actions, in array order; the same event is not re-checked from the new state. Guards read boolean output ports. Actions name owned capsules with catalogued ops; effect and set steps need no script flow. On run start the initial state's entry actions run. max_steps_per_event is a static bound that the compiler applies against logic.step_budget: it may not exceed the catalogue's ceiling, and with the transitions' exit and entry actions it must fit the capsule's effective budget. The runtime ignores max_steps_per_event; dispatches, actions and guards share the run budgets like all other work.
    */
   export interface CapsuleMachine {
     /**

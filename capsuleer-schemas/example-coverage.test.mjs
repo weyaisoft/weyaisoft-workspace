@@ -4,8 +4,8 @@
 // found true only by a one-off probe:
 // - a refused change-set example writes a setting at scope override (IMP-0022). No file names its path: any file in
 //   examples/invalid holding a change set whose set[] has a value at scope "override" counts, and it must be pinned in
-//   examples/invalid/expect.json with a reason (validate.mjs already fails an unpinned or unrefused file, and the compiler's
-//   differential runs it through capc).
+//   examples/expect-capc.json with a code and a message (capc corpus already fails an unpinned or unrefused file).
+//   Ticket 2717: the pin read here moved from validate.mjs's examples/invalid/expect.json, deleted with that checker.
 // - every value type and every op the catalogue declares keeps a valid and a refused example (TST-0024). A type is
 //   used where an object with that kind sits under a type-like key (value_type, of, key, items...), an op where an object
 //   has op "name" or op.name; a valid example must use it, a refused one must too. Today's gaps are listed below as KNOWN,
@@ -63,8 +63,8 @@ function uncovered(core, valueTypes, valid, invalid) {
 }
 const core = () => read('catalogue/core.json'), valueTypes = () => read('schemas/value-types.schema.json')
 
-test('a refused change-set example writes a setting at scope override, pinned in expect.json', () => {
-  const expectations = read('examples/invalid/expect.json')
+test('a refused change-set example writes a setting at scope override, pinned in expect-capc.json', () => {
+  const expectations = read('examples/expect-capc.json')
   const writers = files('examples/invalid').filter(([, doc]) => {
     let found = false
     walk(doc, node => { if (node.scope === 'override' && node.setting && Object.hasOwn(node, 'value')) found = true })
@@ -72,8 +72,10 @@ test('a refused change-set example writes a setting at scope override, pinned in
   })
   assert.ok(writers.length >= 1, 'no change set in examples/invalid writes a setting at scope override')
   for (const [name] of writers) {
-    assert.equal(typeof expectations[name], 'string', `expect.json pins invalid/${name}`)
-    assert.ok(expectations[name].trim().length > 0, `invalid/${name} has a reason`)
+    assert.equal(typeof expectations[name]?.code, 'string', `expect-capc.json pins invalid/${name}`)
+    assert.ok(expectations[name].code.trim().length > 0, `invalid/${name} has a code`)
+    assert.ok(typeof expectations[name].message === 'string' && expectations[name].message.trim().length > 0,
+      `invalid/${name} has a reason`)
   }
 })
 

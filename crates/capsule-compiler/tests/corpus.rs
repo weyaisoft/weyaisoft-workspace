@@ -1,9 +1,9 @@
 // trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039
 // trace: REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 REQ-0024 REQ-0025 REQ-0026 ARC-0009 IMP-0007 IMP-0008 TST-0008 TST-0009
-//! Ticket 2685: capc corpus, the check CI runs in place of node validate.mjs. The valid examples pass together, and
-//! each examples/invalid file is refused with the refusal capsuleer-schemas/examples/expect-capc.json pins for it: its
-//! code, path and message, in capc's own words (expect.json keeps validate.mjs's for the differential). A pin that no
-//! longer matches, or one for a file that doesn't exist, is refused by name.
+//! Ticket 2685: capc corpus, the check CI runs in place of node validate.mjs (retired by ticket 2717). The valid
+//! examples pass together, and each examples/invalid file is refused with the refusal
+//! capsuleer-schemas/examples/expect-capc.json pins for it: its code, path and message, in capc's own words. A pin that
+//! no longer matches, or one for a file that doesn't exist, is refused by name.
 use std::{fs, path::{Path, PathBuf}, process::Command};
 
 fn capc(args: &[&str]) -> std::process::Output {

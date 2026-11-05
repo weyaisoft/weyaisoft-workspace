@@ -100,7 +100,7 @@ no request. No redirect is followed, so a store can't send the app's requests an
 non-personal value and only that profile's own personal values; it never sends another profile's, and the app refuses
 one that arrives. Each value document must match `setting-value.schema.json` and name its person (personal) or locale
 (locale), and only an override has `enabled`. The app puts shared values, the profile's personal values and enabled
-overrides into each open layer. A stored value that doesn't fit its setting's value type, as `validate.mjs` checks it
+overrides into each open layer. A stored value that doesn't fit its setting's value type, as capc checks it
 (styles against the design schema and theme, menus and keymaps against their schemas and meaning), is left out with
 an error on its capsule. That error shows even on a closed or hidden bar, and on the app root, naming the capsule,
 when the capsule isn't drawn. The runtime opens the image as the store emitted it; the stored values are for drawing.

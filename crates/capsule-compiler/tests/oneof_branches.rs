@@ -1,12 +1,12 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039
 // trace: REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 REQ-0024 REQ-0025 REQ-0026 REQ-0037 ARC-0009 IMP-0007 IMP-0008 TST-0022
 //! Ticket 2685: oneof-cases.mjs's cases, which app-image.test.mjs and renderer-props.test.mjs ran on their own copies of
-//! validate.mjs's schema checker, run on the compiler's (ticket 1606: a oneOf miss names the branch capc names). The
-//! intended branch is the one branch whose discriminating constants match the value; with none, or more than one, the
-//! miss stays "matches 0 of oneOf", and the branch with the fewest failures (the first of equals) is the closest. Each
-//! case runs through both of the compiler's entry points, Schemas::check and Schemas::check_image. Reasons are in the
-//! compiler's words: `outside maximum 1` for the reference checker's `above 1` and `violates maxLength` for
-//! `longer than 2`.
+//! the retired validate.mjs's schema checker, run on the compiler's (ticket 1606: a oneOf miss names the branch capc
+//! names). The intended branch is the one branch whose discriminating constants match the value; with none, or more
+//! than one, the miss stays "matches 0 of oneOf", and the branch with the fewest failures (the first of equals) is the
+//! closest. Each case runs through both of the compiler's entry points, Schemas::check and Schemas::check_image.
+//! Reasons are in the compiler's words: `outside maximum 1` for the reference checker's `above 1` and `violates
+//! maxLength` for `longer than 2`.
 use capsule_compiler::Schemas;
 use serde_json::{json, Value};
 

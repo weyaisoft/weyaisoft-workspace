@@ -4,10 +4,11 @@
 // This guard names no file: it finds each type's examples by the capsule documents in them (an object with an id and a
 // type.id), so the implement stage chooses the names. For every frame type listed:
 // - dock and text each have a valid example (a dock's with at least two children, homed in it as CAS's dock has);
-// - dock, text, page and setting_field each have a refused example, pinned in examples/invalid/expect.json with a
-//   non-empty reason, and every example of the type is listed in the README's example tables.
-// Validity and refusal themselves are checked by validate.mjs (which also fails an unpinned or unrefused invalid file) and
-// by the compiler's differential; this file proves the examples exist and are pinned.
+// - dock, text, page and setting_field each have a refused example, pinned in examples/expect-capc.json with a code
+//   and a non-empty reason, and every example of the type is listed in the README's example tables.
+// Validity and refusal themselves are checked by capc corpus (which also fails an unpinned or unrefused invalid file);
+// this file proves the examples exist and are pinned. Ticket 2717: the pins moved from validate.mjs's
+// examples/invalid/expect.json, deleted with that checker.
 // Expected red on the base commit: no example names dock or text, and none refuses page or setting_field.
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
@@ -33,7 +34,7 @@ const capsules = value => {
   return found
 }
 const examplesOf = (dir, type) => files(dir).filter(name => capsules(read(`${dir}/${name}`)).some(c => c.type.id === type))
-const expectations = read('examples/invalid/expect.json')
+const expectations = read('examples/expect-capc.json')
 const readme = readFileSync(`${ROOT}/README.md`, 'utf8')
 
 for (const type of ['dock', 'text']) test(`${type} has a valid example`, () => {
@@ -54,8 +55,10 @@ for (const type of ['dock', 'text', 'page', 'setting_field']) test(`${type} has 
   const refused = examplesOf('examples/invalid', type)
   assert.ok(refused.length >= 1, `no file in examples/invalid has a ${type} capsule`)
   for (const name of refused) {
-    assert.equal(typeof expectations[name], 'string', `expect.json pins invalid/${name}`)
-    assert.ok(expectations[name].trim().length > 0, `invalid/${name} has a reason`)
+    assert.equal(typeof expectations[name]?.code, 'string', `expect-capc.json pins invalid/${name}`)
+    assert.ok(expectations[name].code.trim().length > 0, `invalid/${name} has a code`)
+    assert.ok(typeof expectations[name].message === 'string' && expectations[name].message.trim().length > 0,
+      `invalid/${name} has a reason`)
     assert.ok(readme.includes(`examples/invalid/${name}`), `the README's example tables list invalid/${name}`)
   }
 })

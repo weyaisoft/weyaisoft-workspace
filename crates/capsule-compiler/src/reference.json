@@ -1,5 +1,5 @@
 {
-  "note": "Ticket 2685: the reference checker's tables and constants as validate.mjs held them when capc became the only checker (base 9eff5883). The compiler's mirrored unit tests compare their native tables with these.",
+  "note": "Ticket 2685: the reference checker's tables and constants as validate.mjs held them when capc became the only checker (base 9eff5883). Since ticket 2717 this is a frozen copy of the retired checker's tables: validate.mjs is deleted, and the compiler's mirrored unit tests compare their native tables with these.",
   "tables": {
     "GROUPS": [
       "identity",

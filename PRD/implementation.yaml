@@ -2,7 +2,7 @@
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0004
-revision: 37
+revision: 38
 document: implementation_plan
 status: draft
 title: Implementation and verification
@@ -363,7 +363,7 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: IMP-0008
-  revision: 4
+  revision: 5
   kind: product_delivery
   title: Give the compiler change sets and catalogue suggestions, then retire validate.mjs
   description: The schema side of these fixes lands first, in IMP-0022. Here the compiler checks change sets as one
@@ -410,7 +410,14 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   - revision: 4
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 5
+    summary: Ticket 2717 retired validate.mjs. It, the differential and examples/invalid/expect.json are deleted; capc
+      alone checks every example against the refusals examples/expect-capc.json pins (capc corpus).
+  evidence:
+  - path: crates/capsule-compiler/tests/corpus.rs
+    check: cargo test --offline -p capsule-compiler --test corpus (3 tests passed; capc corpus passed 74 valid documents
+      together and 441 refused examples, each with its pinned refusal)
+    result: pass
 - id: IMP-0009
   revision: 6
   kind: product_delivery
@@ -502,8 +509,9 @@ items:
     review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - the store's reducer now checks only what a change set affects, with the same verdict as a full check, and emits images after the commit; its one write path and all-or-nothing contract are unchanged, so no change needed here.
   - id: IMP-0008
     relation: depends_on
-    reviewed_revision: 4
-    review_note: Reviewed IMP-0008 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed IMP-0008 revision 5 (ticket 2717) - validate.mjs is retired and capc alone checks the examples;
+      the store builds on that compiler, so no change needed here.
   history:
   - revision: 1
     summary: Plan spike S4 and the capsule store.
@@ -1377,8 +1385,9 @@ items:
     review_note: Reviewed REQ-0025 revision 3 in the plan audit; no further change needed here.
   - id: IMP-0008
     relation: depends_on
-    reviewed_revision: 4
-    review_note: Reviewed IMP-0008 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed IMP-0008 revision 5 (ticket 2717) - validate.mjs is retired and capc alone checks the change-set
+      examples; this test's contract is unchanged, so no change needed here.
   - id: IMP-0010
     relation: depends_on
     reviewed_revision: 4
@@ -1394,7 +1403,7 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: TST-0009
-  revision: 5
+  revision: 6
   kind: acceptance_test
   title: Every op, port, type and schema can be looked up
   description: Tests show every op the capsule schema allows has its ports in the catalogue, the compiler refuses an
@@ -1421,8 +1430,9 @@ items:
     review_note: Reviewed REQ-0026 revision 2 - its acceptance changes only its status.
   - id: IMP-0008
     relation: depends_on
-    reviewed_revision: 4
-    review_note: Reviewed IMP-0008 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed IMP-0008 revision 5 (ticket 2717) - validate.mjs and the differential, this test's evidence,
+      are deleted; its evidence moves to capc's corpus and nearest-name tests.
   history:
   - revision: 1
     summary: Plan the lookup test.
@@ -1434,12 +1444,16 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   - revision: 5
     summary: Ticket 823 verified catalogue op coverage, unknown-port suggestions and schema-index coverage against executed checks.
+  - revision: 6
+    summary: Ticket 2717 deleted validate.mjs and the differential, its evidence; capc's corpus and nearest-name tests
+      now show the same checks.
   evidence:
-  - path: capsuleer-schemas/validate.mjs
-    check: node capsuleer-schemas/validate.mjs
+  - path: crates/capsule-compiler/tests/corpus.rs
+    check: cargo test --offline -p capsule-compiler --test corpus (3 tests passed; capc corpus passed 74 valid documents
+      together and 441 refused examples, each with its pinned refusal)
     result: pass
-  - path: crates/capsule-compiler/tests/differential.rs
-    check: cargo test --offline
+  - path: crates/capsule-compiler/tests/nearest_names.rs
+    check: cargo test --offline -p capsule-compiler --test nearest_names (39 tests passed)
     result: pass
 - id: TST-0010
   revision: 5
@@ -2221,8 +2235,8 @@ items:
     review_note: Reviewed TST-0008 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: TST-0009
     relation: depends_on
-    reviewed_revision: 5
-    review_note: Reviewed TST-0009 revision 5 (2026-10-29) - lookup checks are verified with audit evidence; this item's acceptance scope is unchanged.
+    reviewed_revision: 6
+    review_note: Reviewed TST-0009 revision 6 (ticket 2717) - only its evidence moved, from validate.mjs and the differential to capc's corpus and nearest-name tests; this item's acceptance scope is unchanged.
   - id: TST-0010
     relation: depends_on
     reviewed_revision: 5

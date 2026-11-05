@@ -52,7 +52,7 @@ fn wire_keys(wires: &Value) -> Vec<String> {
 fn is_sorted(v: &[String]) -> bool {
     v.windows(2).all(|w| w[0] <= w[1])
 }
-/// Every capsule, type and package document of a world, as validate.mjs's world holds them.
+/// Every capsule, type and package document of a world, as the retired validate.mjs's world held them.
 struct World {
     capsules: BTreeMap<String, Value>,
     types: BTreeMap<String, Value>,
@@ -71,7 +71,7 @@ fn world_of(docs: &[(String, Value)]) -> World {
     }
     World { capsules, types, docs: docs.to_vec() }
 }
-/// The op a capsule runs: its own, else its type's (validate.mjs's effectiveOp).
+/// The op a capsule runs: its own, else its type's (the retired validate.mjs's effectiveOp).
 fn effective_op(w: &World, c: &Value) -> Value {
     if c["logic"]["op"].is_object() {
         return c["logic"]["op"].clone();

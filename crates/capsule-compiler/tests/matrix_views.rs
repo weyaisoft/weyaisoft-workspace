@@ -303,8 +303,8 @@ fn edited_worlds_check_as_the_matrix_probes_need() {
     with_extra_menu(&mut docs);
     assert_eq!(reasons(&check(&docs, &[])), Vec::<String>::new(), "the complete world with the menu default is valid");
     docs.retain(|(n, _)| n != "extra-menu");
-    // validate.mjs's generator throws "invalid matrix probe setup"; the compiler refuses the world before probing, for
-    // the menu the type default names.
+    // The retired validate.mjs's generator threw "invalid matrix probe setup"; the compiler refuses the world before
+    // probing, for the menu the type default names.
     let refused = matrix_of(&docs).err().expect("setup failures are not unsupported pairings");
     assert!(refused.iter().any(|e| e.contains("matrix_probe.extra_menu")), "refused for the missing menu: {refused:?}");
     // A version-2 script type pairs with an event as the catalogue's does.
