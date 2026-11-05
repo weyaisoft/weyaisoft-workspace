@@ -97914,7 +97914,7 @@ files:
   - id: BRN-0028
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: e6c42ed885938ae9aed34c419fedeeb09b463fc8f40f6e68aa78e4055a84931a
+  reviewed_sha256: 082eb362333185881426ad5a41f3ee0e6f7fb5beff29641f3b78a0f05dd8c71a
 - path: crates/capsule-compiler/tests/renderer_props.rs
   role: test
   mode: inline
@@ -100004,7 +100004,7 @@ files:
   - id: TST-0026
     reviewed_revision: 5
     review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
-  reviewed_sha256: c8a186f313eb862943828d482108c9298429e79f13fe8578ac0306a71a7810dd
+  reviewed_sha256: 544de9e46326778018fd156bad0b60069fa8ff6b983e6d974c5271e87541e708
 - path: crates/capsule-compiler/tests/support/mod.rs
   role: test
   mode: inline
@@ -102373,7 +102373,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
-  reviewed_sha256: f63a3f8edf3b101573a7106387ac6454ff45e1d91e6da9d483f97117e2eb5e6c
+  reviewed_sha256: 888a25bbcf2355240b16258f3c389aa73268e4978c57f8a9e7965d232edbe30e
 - path: crates/capsule-runtime/src/digest.rs
   role: implementation
   mode: inline

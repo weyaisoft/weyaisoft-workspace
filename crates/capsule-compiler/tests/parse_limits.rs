@@ -32,8 +32,8 @@ fn each_parse_limit_refuses_one_past_its_boundary_and_accepts_up_to_it() {
     ];
     let quoted_brackets = format!("\\\"{}\\\"", "[".repeat(70));
     for (name, value, code) in [
-        ("paired-surrogate", r"𐀀", None),
-        ("paired-surrogate-upper", r"􏿿", None),
+        ("paired-surrogate", r"\ud800\udc00", None),
+        ("paired-surrogate-upper", r"\udbff\udfff", None),
         ("high-surrogate", r"\ud800", Some("P_JSON_SURROGATE")),
         ("low-surrogate", r"\udfff", Some("P_JSON_SURROGATE")),
         ("reversed-surrogates", r"\udc00\ud800", Some("P_JSON_SURROGATE")),
