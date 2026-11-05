@@ -702,3 +702,92 @@ fn apply_cached(store: &mut impl Backend, name: &str, text: &str, meter: &mut im
     committed?;
     Ok(payload)
 }
+
+/// The core catalogue this build ships, capsuleer-schemas/catalogue/core.json, as capsule-runtime compiles it in.
+fn shipped_core() -> &'static str {
+    embedded::BASELINE.iter().find(|(name, _)| name.replace('\\', "/").ends_with("capsuleer-schemas/catalogue/core.json"))
+        .map(|(_, text)| *text).expect("the shipped core catalogue is embedded")
+}
+/// Decision revision_writes_rulings Q2: no change set revises the core; it ships with a release. A world loaded by an
+/// older build keeps that build's core, which the newer runtime refuses (R_CATALOGUE) or lacks types and renderers for.
+/// This adopts the core this build ships: the world's core document and its capsules are replaced, the whole world is
+/// checked against them, and the result is one new revision with its checkpoint and a pending image, or a refusal with
+/// the checker's reasons and nothing written. A world at the shipped version is left alone; a newer one is refused, and
+/// so is a core capsule saved since at a revision above the shipped one, which adopting would overwrite.
+pub fn adopt_shipped_core(store: &mut impl Backend) -> Result<String,String> {
+    let mut world = store.world();
+    if !world.ready { return Err("world loading is not complete".into()); }
+    let rows = store.rows();
+    let template = |d: &Document| serde_json::from_str::<Value>(&d.template).map_err(|e| e.to_string());
+    let mut held = None;
+    for document in rows.documents.iter().filter(|d| d.active) {
+        if template(document)?["schema"] == "capsuleer/core@1" {
+            if held.is_some() { return Err("the world holds more than one core catalogue".into()); }
+            held = Some(document.clone());
+        }
+    }
+    let held = held.ok_or("the world holds no core catalogue")?;
+    let shipped: Value = serde_json::from_str(shipped_core()).map_err(|e| e.to_string())?;
+    let version = |v: &Value| v["version"].as_u64().filter(|n| *n >= 1).ok_or("a core catalogue has no version");
+    let (held_version, version) = (version(&template(&held)?)?, version(&shipped)?);
+    if held_version == version { return Ok(json!({"adopted":false,"core":version}).to_string()); }
+    if held_version > version {
+        return Err(format!("the world holds core version {held_version}, newer than the {version} this build ships"));
+    }
+    let shipped_revision: BTreeMap<&str, u64> = list(&shipped["capsules"]).iter()
+        .filter_map(|c| Some((c["id"].as_str()?, c["revision"].as_u64()?))).collect();
+    for row in rows.capsules.iter().filter(|c| c.document == held.ordinal) {
+        let revision = serde_json::from_str::<Value>(&row.body).map_err(|e| e.to_string())?["revision"].as_u64().unwrap_or(0);
+        if shipped_revision.get(row.id.as_str()).is_some_and(|shipped| revision > *shipped) {
+            return Err(format!("core capsule {} is saved at revision {revision}, above the shipped core's; adopting core version {version} would overwrite it", row.id));
+        }
+    }
+    let mut core = Rows::default();
+    split(held.ordinal, held.name.clone(), shipped_core().to_string(), &mut core)?;
+    let kept: Vec<String> = core.capsules.iter().map(|c| c.id.clone()).collect();
+    let dropped: Vec<String> = rows.capsules.iter().filter(|c| c.document == held.ordinal && !kept.contains(&c.id)).map(|c| c.id.clone()).collect();
+    // As prepare does, baseline trial documents are kept as inactive evidence, so the check doesn't replay old change sets
+    // at the new revision.
+    let trials: Vec<Document> = std::mem::take(&mut world.trials).into_iter().filter_map(|o| store.document(o))
+        .map(|d| Document { active:false, ..d }).collect();
+    let mut adopted = rows;
+    adopted.documents.retain(|d| d.ordinal != held.ordinal && !trials.iter().any(|t| t.ordinal == d.ordinal));
+    adopted.capsules.retain(|c| c.document != held.ordinal);
+    adopted.documents.extend(core.documents.iter().cloned());
+    adopted.capsules.extend(core.capsules.iter().cloned());
+    let documents = materialize(adopted)?;
+    let revision = world.revision + 1;
+    let mut session = Session::from_documents(embedded::SCHEMAS, embedded::INDEX, &borrowed(&documents));
+    let checked = session.check_documents(&[], revision);
+    if !checked.accepted() { return Err(report(&checked)); }
+    let seeded = session.seed_person_state(&seed_rows(store)?, revision);
+    if !seeded.accepted() { return Err(report(&seeded)); }
+    world.revision = revision;
+    world.catalogues = session.state_binding(revision).catalogues;
+    world.checkpoint_pending = false;
+    world.image_pending = true;
+    let image_revision = match world_revision(store) {
+        Some(row) => row.image_revision,
+        None => store.image().map(|image| image.revision),
+    };
+    world.documents -= trials.len() as u64;
+    let mut delete_documents = vec![held.ordinal];
+    delete_documents.extend(trials.iter().map(|t| t.ordinal));
+    let mut documents = core.documents;
+    documents.extend(trials);
+    let patch = Patch {
+        rows: Rows { documents, capsules: core.capsules, ..Rows::default() },
+        delete_documents,
+        delete_capsules: dropped,
+        checkpoint: Some(checkpoint(&session, revision)?),
+        notification: revision_update(store, revision, image_revision),
+        world,
+        ..Patch::default()
+    };
+    store.commit(patch)?;
+    // The cached session is the checked one, at the committed revision.
+    let mut cache = store.take_cache();
+    cache.0 = Some((revision, session));
+    store.put_cache(cache);
+    Ok(json!({"adopted":true,"core":version,"replaced":held_version}).to_string())
+}
