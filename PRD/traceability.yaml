@@ -117791,7 +117791,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Added refused mixed-refresh, saved-row preservation and retry acceptance cases for ticket 2244.
-  reviewed_sha256: 4828bf3adcb2c762138dddf5d031f54ee577956744414b23f9c0e983fe22724d
+  reviewed_sha256: c80c9e1934641dbb54e54197649454e4a6767a05c660ca0315b496dbd136908a
 - path: scripts/tests/test_docs_dashboard.py
   role: test
   mode: inline
@@ -117978,7 +117978,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 2bfbc2aa44e591dbe4eb8de149ff0598e9301280f196c555258ffe075eab7ece
+  reviewed_sha256: acf1edb9d645a24916d5a2c6ca455ae1aa52763d92b609099f13fa27a5447c2b
 - path: scripts/tests/test_cas_help.py
   role: test
   mode: inline

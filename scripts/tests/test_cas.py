@@ -178,7 +178,9 @@ class CasTests(unittest.TestCase):
             stack.enter_context(mock.patch.object(cas, "RUNTIME", self.runtime))
             stack.enter_context(mock.patch.object(cas.shutil, "which", return_value="node"))
             if hidden is not None:
+                # The runtime build runs through dev_store.hidden_run, which reads dev_store's flag (0 off Windows).
                 stack.enter_context(mock.patch.object(cas, "HIDDEN", hidden))
+                stack.enter_context(mock.patch.object(cas.dev_store, "HIDDEN", hidden))
             stack.enter_context(contextlib.redirect_stdout(out))
             stack.enter_context(contextlib.redirect_stderr(err))
             try:
@@ -343,13 +345,13 @@ class CasTests(unittest.TestCase):
                 if kind == "run" and argv[:2] == ["cargo", "build"] and "capsule-runtime-wasm" in argv]
 
     def test_every_start_builds_the_runtime_hidden_from_the_repository_root_before_the_store(self):
-        code, out, err = self.main()
+        code, out, err = self.main(hidden=CREATE_NO_WINDOW)
         self.assertEqual(code, 0, out + err)
         ((argv, kwargs),) = self.runtime_builds()
         self.assertEqual(argv, ["cargo", "build", "--release", "--offline", "--target", "wasm32-unknown-unknown",
                                 "-p", "capsule-runtime-wasm"])
         self.assertEqual(kwargs["cwd"], cas.ROOT)
-        self.assertEqual(kwargs["creationflags"], cas.dev_store.HIDDEN)
+        self.assertEqual(kwargs["creationflags"], CREATE_NO_WINDOW)
         self.assertEqual(kwargs["stdin"], subprocess.DEVNULL)
         self.assertTrue(self.host.store_calls, "the store starts after the build")
         # A second start builds again: cargo does nothing when the runtime is current.

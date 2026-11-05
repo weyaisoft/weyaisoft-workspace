@@ -393,15 +393,18 @@ class CasRefreshTests(unittest.TestCase):
         return [c for c in self.host.changes if not c["check_only"]]
 
     def start_cas(self):
-        # Keep cas.run and dev_store.main real, isolating only ports and app startup.
+        # Keep cas.run and dev_store.main real, isolating only ports, the runtime build (test_cas.py covers it, and the
+        # script tests run before any Rust toolchain on GitHub) and app startup.
         args = cas.parse_args(["--data-dir", str(self.data), "--port", str(support.PORT),
                                "--standalone", str(self.standalone), "--cli", str(self.cli)])
         out, err = io.StringIO(), io.StringIO()
         with mock.patch.object(cas, "preflight", return_value=(False, True)), \
+                mock.patch.object(cas, "build_runtime") as runtime, \
                 mock.patch.object(cas, "start_app") as app, \
                 mock.patch.object(dev_store, "request", self.host.request), \
                 contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             self.assertEqual(cas.run(args), 0)
+            runtime.assert_called_once_with(self.data)
             app.assert_called_once()
         self.assertIn(self.address(), out.getvalue())
         return out.getvalue() + err.getvalue()
