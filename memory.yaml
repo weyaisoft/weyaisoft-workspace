@@ -20,8 +20,10 @@ interchat:
   repos:
     - D:/Projects/Capsuleer
   lead: Capsuleer
-  relief_lead: cap-lead-gpt
-  relief_note: owner reconfirmed cap-lead-gpt as active lead on 2026-10-29 after stale standby replies missed the current lead work (09:27-11:31 GMT), then handed duty back to Capsuleer at 11:31 GMT. Check live duty and the predecessor's local transcript when duty changes (pattern live_duty_before_standby).
+  relief_lead: none
+  relief_note: owner had every GPT lead disabled on 2026-11-05 ("you need to disable all gpt leads"; "remove the
+    gpt_lead"). cap-lead-gpt is demoted and retired, lead_relief is [] (rules revision 2360), and team duty shows
+    Capsuleer and owner only.
   lead_note: This repo's own Claude Code session is the team lead (join as /interchat join Capsuleer capsuleer); owner is person and co-lead. It acts as lead without being told.
   # Agreed with owner 2026-10-26 (decision dev_team_roles); models and efforts from decision team_balance (2026-10-28). Each seat's brief points at its role skill.
   # Applied by InterChat's lead 2026-10-26 (workers settings revision 179); fallbacks live since revision 191 (Lobby #17).
