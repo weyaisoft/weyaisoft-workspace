@@ -1065,3 +1065,26 @@ class RefreshTransportTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HeldBackTests(unittest.TestCase):
+    """A store made before a core type was added refuses CAS capsules of that type (R_UNKNOWN_NAME); refresh sends the
+    rest and names what waits (2697, the lead's live run on a copy of owner's store, 2026-11-05)."""
+
+    def refusal(self, *refusals):
+        return json.dumps({"refusals": list(refusals), "skipped": [], "documents": 88})
+
+    def test_capsules_of_an_unknown_type_and_their_children_are_held_back(self):
+        body = self.refusal({"phase": "resolve", "code": "R_UNKNOWN_NAME", "capsule": "cas.pages.map.tree",
+                             "message": "unknown type app_map"})
+        held = dev_store.held_back(body)
+        self.assertIn("cas.pages.map.tree", held)
+        self.assertNotIn("cas.pages.map", held, "the page itself has a type the store holds")
+        children = {path.stem for path in (dev_store.ROOT / dev_store.FRAME).glob("*.json")
+                    if json.loads(path.read_text(encoding="utf-8")).get("home", {}).get("capsule") == "cas.pages.map.tree"}
+        self.assertTrue(children <= held)
+
+    def test_any_other_refusal_holds_nothing_back(self):
+        for body in (self.refusal({"code": "R_UNKNOWN_NAME", "message": "unknown setting x.y"}),
+                     self.refusal({"code": "T_CONTRAST", "message": "unknown type app_map"}), "not json", "{}"):
+            self.assertEqual(dev_store.held_back(body), frozenset(), body)

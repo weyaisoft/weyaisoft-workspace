@@ -204,10 +204,43 @@ def refresh_cas(args, data, server):
         return stepped
     status, body, _ = request(server, route + "/call/apply_change_set",
                               [REFRESH_NAME, json.dumps(change, ensure_ascii=False)], token=token)
+    held = held_back(body) if status != 200 else frozenset()
+    if held:
+        # A store made before a core type was added can't hold capsules of that type (its core changes only with a
+        # release): send the rest, and name what waits.
+        print(f"CAS refresh held back {len(held)} capsules whose type this store doesn't hold yet: {', '.join(sorted(held))}.")
+        revision, change, summary, notes = package_change(rows, held)
+        if change is None:
+            print(f"CAS refresh unchanged; {summary}.")
+            return stepped
+        status, body, _ = request(server, route + "/call/apply_change_set",
+                                  [REFRESH_NAME, json.dumps(change, ensure_ascii=False)], token=token)
     if status != 200:
         raise Refused(f"CAS refresh refused (HTTP {status}); proposed {summary}; store reason: {body}")
     print(f"CAS refresh applied; {summary}.")
     return revision + 1
+
+
+def held_back(body):
+    """The CAS capsules, with every capsule homed under them, whose type the store refused as unknown."""
+    try:
+        refusals = json.loads(body)["refusals"]
+        types = {r["message"].removeprefix("unknown type ") for r in refusals
+                 if r.get("code") == "R_UNKNOWN_NAME" and str(r.get("message", "")).startswith("unknown type ")}
+    except (ValueError, KeyError, TypeError):
+        return frozenset()
+    docs = []
+    for path in sorted((ROOT / FRAME).glob("*.json")):
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        if doc.get("schema") == "capsuleer/capsule@1":
+            docs.append(doc)
+    held = {doc["id"] for doc in docs if doc.get("type", {}).get("id") in types}
+    grew = True
+    while grew:
+        more = {doc["id"] for doc in docs if (doc.get("home") or {}).get("capsule") in held} - held
+        held |= more
+        grew = bool(more)
+    return frozenset(held)
 
 
 def owner_tables(server, route, token):
@@ -230,7 +263,7 @@ def owner_tables(server, route, token):
     return rows
 
 
-def package_change(rows):
+def package_change(rows, held=frozenset()):
     """CAS's package against the owner tables: (world revision, the change set or None, its summary, lines to print)."""
     notes = []
     try:
@@ -254,7 +287,8 @@ def package_change(rows):
                     raise ValueError("invalid capsule identity or revision")
                 if doc["id"] in desired:
                     raise Refused(f"CAS refresh has duplicate capsule {doc['id']}")
-                desired[doc["id"]] = doc
+                if doc["id"] not in held:
+                    desired[doc["id"]] = doc
             elif doc.get("schema") == "capsuleer/text@1":
                 for key, value in doc["entries"].items():
                     address = doc["locale"], key
