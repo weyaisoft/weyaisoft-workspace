@@ -24,7 +24,7 @@ fn sorted<'a>(w: &'a World, kind: &str) -> Vec<(&'a str, &'a Value)> {
     rows
 }
 /// The effects as drives.json lists them: as declared, each with the name of the file declaring it (its label, which
-/// validate.mjs stores on every effect it reads).
+/// the retired validate.mjs stored on every effect it read).
 fn labelled_effects(w: &World) -> Vec<Value> {
     let mut rows: Vec<_> = w.table("effect").iter().collect();
     rows.sort_by(|a, b| text_order(a.0, b.0));

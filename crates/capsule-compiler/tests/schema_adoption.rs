@@ -2,8 +2,8 @@
 //! Ticket 2665: a change set adopting the next installed version of a schema. The toolchain ships only version 1 of
 //! each schema, so the corpus can show only refusals. Each test here copies capsuleer-schemas to a temporary folder,
 //! installs a next version there (a copy of version 1 with the next $id, listed in that copy's index.json, then edited
-//! as the test says), and runs capc against the copy, the copy as its root. (validate.mjs ran beside it until ticket 2685;
-//! capc's assertions are the ones both checkers had.)
+//! as the test says), and runs capc against the copy, the copy as its root. (validate.mjs ran beside it until ticket
+//! 2685 and was retired by ticket 2717; capc's assertions are the ones both checkers had.)
 mod support;
 use capsule_compiler::{Options, Session};
 use serde_json::{json, Value};

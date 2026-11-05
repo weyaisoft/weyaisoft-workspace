@@ -157,9 +157,9 @@ fn the_status_line_section_explains_when_the_declared_text_is_shown() {
 
 #[test]
 fn shipped_examples_and_the_expectation_manifest_cover_each_refusal() {
-    let expected = support::read("examples/invalid/expect.json");
+    let expected = support::read("examples/expect-capc.json");
     for kind in ["input", "type", "duplicate", "no-part"] {
-        assert!(expected[format!("status-port-{kind}.json")].as_str().unwrap_or("").contains("T_STATUS_PORT"), "{kind}");
+        assert_eq!(expected[format!("status-port-{kind}.json")]["code"], "T_STATUS_PORT", "{kind}");
     }
 }
 

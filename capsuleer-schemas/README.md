@@ -66,8 +66,8 @@ by a later duplicate property. Digits inside strings and property names remain t
 Finite boundary values are accepted; numbers that underflow to zero (`1e-400`)
 or a subnormal (`5e-324`) retain their existing behaviour.
 Other malformed JSON uses `P_JSON`.
-The parse refusals have fixtures in `examples/invalid/parse-*.json`; the compiler
-differential checks both sides of the depth boundary and valid surrogate pairs.
+The parse refusals have fixtures in `examples/invalid/parse-*.json`; capc's
+`tests/parse_limits.rs` checks both sides of the depth boundary and valid surrogate pairs.
 
 ## The layers
 
@@ -76,8 +76,8 @@ defined by its own schema, `schemas/schema-index.schema.json` (`urn:capsuleer:sc
 and `schemas` at the top level, and entries with exactly `file`, `$id` and a one-line `purpose` containing a
 letter or digit. That schema is listed in the index like every other; the index document itself is a manifest,
 not a schema, so it isn't listed. What a schema can't say is checked in code: that each listed file exists, is
-listed once and declares the entry's `$id`, and that every installed schema is listed. Both `validate.mjs` and
-capc check the index before anything else and report every problem it has in one run; a broken index stops the
+listed once and declares the entry's `$id`, and that every installed schema is listed. capc checks the index
+before anything else and report every problem it has in one run; a broken index stops the
 run before any example is checked.
 
 | File | What it defines |
@@ -204,7 +204,7 @@ can't break anyone's styling.
 
 A capsule's interface output named `status` supplies its status line text. It must be an output (`direction: out`)
 with value type `text`, declared at most once per capsule across its type and its own ports. Its type must declare
-a `status_line` part. Both checkers refuse a broken declaration with `T_STATUS_PORT`.
+a `status_line` part. capc refuses a broken declaration with `T_STATUS_PORT`.
 
 This applies to the capsule's own interface, including a program's or script's interface. Ports supplied by an
 op's signature, such as a record field, a component call or a step's input, have no status-line meaning, whether
@@ -278,7 +278,7 @@ hosts: a named layout is data that is never drawn, so it has no home. Its `layou
 and one entry `{capsule, setting, value}` per personal value they held for a placement or layout setting when they saved
 it: `placement.*`, `layout.*` except `layout.locked`, and `state.fold_kept`. Applying it writes the entries as their own
 values in one change set and resets their values for the settings it doesn't list; previewing draws them without
-saving. Both checkers check each entry: the capsule exists, the setting is one of those, the value fits the setting's
+saving. capc checks each entry: the capsule exists, the setting is one of those, the value fits the setting's
 value type, and no capsule and setting appear twice. Only a layout capsule declares a `layout`, and it must.
 
 | Example | What it checks |
@@ -390,7 +390,7 @@ Added on top of the engine's model (BRN-0008 to BRN-0011):
   counts: the step is refused when any path from a trigger enters an unbatched loop's body and reaches it without
   entering a batched loop's body, so a batched loop covers only the passes that run inside it, not a sibling loop
   that shares the step. An effect that moves no money but whose `compensate` chain does counts as money-moving,
-  since a failed run undoes it once per completed pass. Both checkers apply this rule.
+  since a failed run undoes it once per completed pass. capc applies this rule.
 
   | Example | What it checks |
   |---|---|
@@ -521,7 +521,7 @@ A script is refused if its own emit names an event that triggers it, or its own 
 the variable or field that triggers it. A generic event trigger on state.changed also conflicts with
 the script's own writes. This check covers direct self-triggering; causal-chain limits continue to
 bound other event chains. `examples/valid/state-and-time.json` covers the declarations and all new ops;
-the state-*.json refused examples and expect.json entries cover invalid contracts. Executing timers,
+the state-*.json refused examples and their expect-capc.json pins cover invalid contracts. Executing timers,
 keeping values across the named boundaries and proving actual timing remain IMP-0011's work.
 
 ## Data value types
@@ -561,7 +561,7 @@ plus or minus, optionally separated by slashes, with each component beginning wi
 link of the pinned IANA tzdata release; `zone Mars/Olympus is not in tzdata 2026f` is refused
 (`examples/invalid/data-zone-unknown.json`). The host's zone database is never consulted: the release is the
 vendored `vendor/tzdata/tzdata2026f.tar.gz`, which `scripts/tzdata_table.py` reads offline into the committed table
-`tzdata/zones.json` (`--check` says whether the table is current). validate.mjs and capc both check against that
+`tzdata/zones.json` (`--check` says whether the table is current). capc checks against that
 table, and the app image pins the rules of each zone its documents name (`zone_rules`, below).
 
 ## Ops on structured values
@@ -648,7 +648,7 @@ existing signatures and timeout checks.
 
 `examples/valid/new-type-ops.json` covers every new op, typed wires, both multi-way branches, early
 returns, loop index and list application of programs and scripts. Each new op has a refused signature
-in `examples/invalid/ops-*.json` and an entry in `expect.json`, with additional checks for units,
+in `examples/invalid/ops-*.json` and a pin in `expect-capc.json`, with additional checks for units,
 component interfaces and cycles, interval best, formatting keys, branch defaults and batch effects.
 
 ## Value type equality
@@ -696,7 +696,8 @@ hook. Ownership comes from the installing app, never from the package.
 `examples/valid` document passes together, and each `examples/invalid` file is refused with the refusal
 [examples/expect-capc.json](examples/expect-capc.json) pins for it, its code, path (from `.` in the refused file) and
 message in capc's words. The pins sit beside `invalid/`, not in it, so nothing reads them as an example.
-`invalid/expect.json` keeps the reference checker's reasons for the differential.
+capc is the only checker: the reference checker `validate.mjs`, its compiler differential and the reasons it pinned in
+`invalid/expect.json` were retired in ticket 2717.
 
 ### Change sets
 
@@ -800,7 +801,7 @@ until the store records the adopted set and the image digest follows it.
 
 Only version 1 of each schema is installed, so an accepted adoption, and a stored document or value that fails the
 adopted version, are shown on a copy of this folder with a next version installed
-(`crates/capsule-compiler/tests/schema_adoption.rs`, both checkers).
+(`crates/capsule-compiler/tests/schema_adoption.rs`).
 
 Stored setting values change through the same set. Each `set` entry carries a whole `capsuleer/setting-value@1`
 document and the `replaces_revision` of the value stored at its address (capsule, setting, scope, and person or
@@ -823,10 +824,10 @@ by the incremental session. Each capsule/field/profile address occurs only once 
 have independent values and revisions. The capsule must exist after the change, the field must be declared in
 `state_fields` with lifetime `person`, and the value must fit its `value_type`. Run, session, device and world state
 cannot be stored this way. Refusals name `state[i]` or `state_reset[i]`; entries behind a shape-refused put are unchecked.
-File worlds have no standalone state-row documents: both file checkers check the entries' shape, declarations,
-types and duplicates, while `Session.check_change_set` also checks revisions against the state the session holds.
-For an in-memory reference check, `newWorld(revision, heldRows)` takes a complete snapshot of rows shaped as
-`{capsule, field, profile, value, revision}` and indexes them by capsule. Both checkers refuse deleting a capsule
+File worlds have no standalone state-row documents: capc checks the entries' shape, declarations, types and
+duplicates there, while `Session.check_change_set` also checks revisions against the state the session holds, a
+complete snapshot of rows shaped as `{capsule, field, profile, value, revision}` indexed by capsule (the retired
+validate.mjs took the same snapshot through `newWorld(revision, heldRows)`). capc refuses deleting a capsule
 with held rows, or removing, retyping or changing the lifetime of a field so a held row no longer fits, unless
 the same change set resets each affected row at its stored revision. Those resets refer to the held rows even
 when the new declaration is gone. Replacing a value does not substitute for that reset. Checks inspect only the
@@ -845,7 +846,7 @@ atomic commits and recovery after interrupted writes belong to the store (IMP-00
 checked independently against the supplied baseline; successful checks do not become stored input for later sets.
 
 The file-based fixture world has revision `0`. To check a set against a supplied world revision, use
-`node validate.mjs --world-revision 412 file.json ...`. Ordinary document arguments join the baseline before
+`capc check --world-revision 412 file.json ...`. Ordinary document arguments join the baseline before
 change sets are checked. The example change sets are checks, rather than part of that baseline.
 
 ### Run rules and budgets
@@ -944,12 +945,12 @@ to IMP-0011's runtime tests.
 ### Schema and example checks
 
 ```bash
-node validate.mjs
+cargo run --offline -p capsule-compiler --bin capc -- corpus
 ```
 
-It checks every schema and refuses any schema keyword it doesn't support, so nothing goes silently unchecked. It
-checks the schema index, catalogue, core types and that every op has a signature, and runs comparison regressions.
-The valid examples must pass together. Each invalid example must be refused for its stated reason:
+capc checks every schema and refuses any schema keyword it doesn't support, so nothing goes silently unchecked. It
+checks the schema index, catalogue, core types and that every op has a signature. The valid examples must pass
+together. Each invalid example must be refused with the refusal `examples/expect-capc.json` pins for it:
 
 | Area | Refused examples |
 |---|---|
@@ -974,9 +975,8 @@ The valid examples must pass together. Each invalid example must be refused for 
 | Menus | a setting that's off for the capsule, an unknown setting, a toggle on a non-on/off setting, a missing menu capsule, linked groups that loop, a link to something that isn't a menu, nesting deeper than six levels |
 | Hotkeys | keys reserved by the browser or system, the same keys twice in one keymap, the same keys app-wide in two keymaps, the wheel on something that can't step, toggling a non-on/off setting, a focused binding changing a setting that's off for the capsule |
 
-`node validate.mjs file.json ...` checks documents of your own against the catalogue, core types and examples.
+`capc check file.json ...` checks documents of your own against the catalogue, core types and examples.
 It also accepts a `capsuleer/schema-index@1` manifest to check against the index schema and the installed schema files.
-The example run stops at the first failed check.
 
 ## Traces, logs and isolated tests
 
@@ -1106,8 +1106,8 @@ its own uses routed by their summaries), and every use is routed by that summary
 ports and components, not with the number of call paths through shared components. Inside the component, its ports
 carry what every use sends in. A secret that starts inside the component comes back out through every use, as does
 one that reaches its outputs without entering through a use.
-The effect check and the trace rule below both read this one provenance (`secretFlow` in validate.mjs, `secret_flow`
-in capc's types phase), so both judge each use on its own.
+The effect check and the trace rule below both read this one provenance (`secret_flow` in capc's types phase), so
+both judge each use on its own.
 
 A secret-typed value is secret by its type, so the confidentiality dataflow above applies: its records are
 redacted, and an effect step consuming it has its outcome redacted. A redacted record of a secret port carries
@@ -1126,9 +1126,8 @@ unknown and every field of it, the record's own key included, is the trace's wor
 reach under today's wiring (one with a secret-typed port, or a port a secret's handle reaches), such a record is
 refused outright, withheld or not: the trace must be rewritten or dropped. Only away from secrets does the older-trace
 relaxation stand, and there the record fails closed: redacted, no handle, and its own port as source
-(`old_traces_fail_closed`). validate.mjs (`secretRecord`) and capc's types phase (`secret_record`) apply the same
-rule to today's traces, and both refuse unresolved provenance near a secret on older traces (capc reports
-`T_SECRET_UNRESOLVED`); the rest of an older trace's acceptance is unported in capc. Records keep that and nothing else. A token, the fingerprint of a capsule's canonical
+(`old_traces_fail_closed`). capc's types phase (`secret_record`) applies the same
+rule to today's traces, and refuses unresolved provenance near a secret on older traces (`T_SECRET_UNRESOLVED`); the rest of an older trace's acceptance is unported in capc. Records keep that and nothing else. A token, the fingerprint of a capsule's canonical
 resolved state, can only hold the handle too, since no field holds a value. The capability matrix records the
 secret type and the actions' parameters only. Encryption at rest and unwrapping in effect handlers come with
 connectors (REQ-0052).
@@ -1231,7 +1230,7 @@ regressions. JSON uses sorted keys and LF endings so regeneration is byte-identi
 ## Renderer input contracts
 
 The contracts are one table, `schemas/renderer-contracts.json`, listed in the schema index. It is a schema whose
-`const` is the table, since validate.mjs reads every top-level file in `schemas/` as a schema. Look a renderer up by
+`const` is the table, since capc reads every top-level file in `schemas/` as a schema. Look a renderer up by
 id at `const.renderers.<renderer id>`. The table's format is `schemas/renderer-props.schema.json`.
 
 A contract lists the inputs the renderer reads from a capsule's `content.props`. For each input it gives a purpose, a
@@ -1286,14 +1285,14 @@ renderer that doesn't exist, with inputs: a required text key, an optional size 
 optional one without, a value type that isn't one, a default of the wrong type, and an empty `props` with no
 `no_props`. Each refused contract passes once its `fix` is applied, so it fails only for its stated flaw.
 
-validate.mjs and capc both check every capsule's `content.props` against the contract its type's renderer declares
-here. They refuse a prop the contract doesn't name (`setting_field: unknown prop setting`), a required input left out
+capc checks every capsule's `content.props` against the contract its type's renderer declares
+here. It refuses a prop the contract doesn't name (`setting_field: unknown prop setting`), a required input left out
 (`missing required prop`) and a value that doesn't fit its input's value type. Each reason names the capsule, the
 renderer and the prop. A capsule with no props, or `props: {}`, passes, because no version 1 renderer takes props. A
-renderer with no contract here isn't checked. Both checkers also run the props examples: `valid/` passes, and each
+renderer with no contract here isn't checked. capc also runs the props examples: `valid/` passes, and each
 `invalid/` example is refused with the reason pinned in `invalid/expect.json`. capc gives that check to callers as
-`Session::renderer_props`. The two checkers word a choice outside its values differently, so `value-out-of-range.json`
-pins only the input it names.
+`Session::renderer_props`. The retired validate.mjs worded a choice outside its values differently, so
+`value-out-of-range.json` pins only the input it names.
 
 The app image carries `content` as the capsule has it, so these contracts also govern the props it holds.
 
@@ -1319,9 +1318,9 @@ component-depth limits. An effect or set child must appear in an entry or exit.
 
 Unknown states or events, ambiguous equal priorities for one state/event,
 unreachable states and cycles consisting entirely of unguarded transitions are
-refused. Guarded cycles can progress across events. Both `validate.mjs` and the
-compiler require `max_steps_per_event` not to exceed the catalogue's
-`logic.step_budget` ceiling. Both also multiply it by the largest transition cost
+refused. Guarded cycles can progress across events. The compiler requires
+`max_steps_per_event` not to exceed the catalogue's
+`logic.step_budget` ceiling. It also multiplies it by the largest transition cost
 (one dispatch plus the source's exit and target's entry action counts, at least
 one), add the initial state's entry action count, and require the result not to
 exceed the effective `logic.step_budget`, including applicable system overrides.
@@ -1348,8 +1347,8 @@ against it before the compiler emits one. An image holds:
 
 | Field | What it holds |
 |---|---|
-| `format_version`, `built_against` | The image format (1), the setting catalogue and core versions, and `schema_index`. That is a sha256 of the sorted `$id`s of the image schema, of each schema a value the image carries is checked against by its value type's kind (keymap, menu, or design for a style; `validate.mjs` loads these by kind, not through `$ref`), and of every schema those reach through `$ref`, each listed in `schemas/index.json`. The values are the declared typed fields: setting values in declarations and setting layers, by the setting's type, and state-field defaults and op values, by their `value_type`. Each is walked by its declared type, the same walk that finds pins, so record data that merely looks like a type declaration adds nothing. The runtime refuses an image built against catalogue, core or schema versions it doesn't ship. A schema the image doesn't use can be added without touching images, and a new keymap schema leaves an image without a keymap alone; a new major version of one it uses changes the digest. |
-| `capsules` | Every capsule, keyed by id. Its `declaration` is the capsule exactly as written, checked by the capsule schema itself, so a field a schema step adds is carried with no change to the image. Beside it are the compiled forms: `renderer` (the catalogue renderer id from its type), its text with a family member's intent and description filled in, and every port resolved from its op, type and declaration. References are pinned: `home` and `family.of` carry the revision, and `pins` pins every other capsule reference inside the declaration. A reference is a field whose declared meaning is a capsule, as the schema's `ResidualReferences` lists: the op parameters validate.mjs counts when it refuses deleting a capsule in use (a use's component, a set's variable, an effect's `compensate`, a button or change trigger's ref, a state op's capsule, a timer op's timer), a binding to a variable, and typed values (a setting value, a state field default or an op's value whose type is a ref to a capsule, a menu link, a keymap target, or a value a keymap target sets, read by that setting's type). Text that merely equals a capsule id is not a reference. A family member's borrowed fields are listed in `family.provides`. `DeclarationFields` in the schema says how each capsule field is carried. |
+| `format_version`, `built_against` | The image format (1), the setting catalogue and core versions, and `schema_index`. That is a sha256 of the sorted `$id`s of the image schema, of each schema a value the image carries is checked against by its value type's kind (keymap, menu, or design for a style; capc loads these by kind, not through `$ref`), and of every schema those reach through `$ref`, each listed in `schemas/index.json`. The values are the declared typed fields: setting values in declarations and setting layers, by the setting's type, and state-field defaults and op values, by their `value_type`. Each is walked by its declared type, the same walk that finds pins, so record data that merely looks like a type declaration adds nothing. The runtime refuses an image built against catalogue, core or schema versions it doesn't ship. A schema the image doesn't use can be added without touching images, and a new keymap schema leaves an image without a keymap alone; a new major version of one it uses changes the digest. |
+| `capsules` | Every capsule, keyed by id. Its `declaration` is the capsule exactly as written, checked by the capsule schema itself, so a field a schema step adds is carried with no change to the image. Beside it are the compiled forms: `renderer` (the catalogue renderer id from its type), its text with a family member's intent and description filled in, and every port resolved from its op, type and declaration. References are pinned: `home` and `family.of` carry the revision, and `pins` pins every other capsule reference inside the declaration. A reference is a field whose declared meaning is a capsule, as the schema's `ResidualReferences` lists: the op parameters capc counts when it refuses deleting a capsule in use (a use's component, a set's variable, an effect's `compensate`, a button or change trigger's ref, a state op's capsule, a timer op's timer), a binding to a variable, and typed values (a setting value, a state field default or an op's value whose type is a ref to a capsule, a menu link, a keymap target, or a value a keymap target sets, read by that setting's type). Text that merely equals a capsule id is not a reference. A family member's borrowed fields are listed in `family.provides`. `DeclarationFields` in the schema says how each capsule field is carried. |
 | `capsules.*.settings` | Per setting, the type's policy and, unless it's off, all six layers in resolution order: `catalogue_default`, `type_default`, `own`, `shared`, `personal`, `global_override`. A layer is a value with its source, `empty`, a runtime `store` (system, shared, locale, personal or override, as the setting's scopes allow) or `closed` because the scopes don't allow it. A setting the type locks has its own layer shape: `own`, `shared`, `personal` and `global_override` are all `closed: locked`, so nothing can override the type default. Every setting the type turns off, locks or hides is listed, and so is every setting with a type default or an own value. Any other setting resolves plainly: policy on, catalogue default, the stores its scopes allow. |
 | `capsules.*.capabilities` | The capability list (ARC-0022), empty until IMP-0026. |
 | `programs` | Each program's nodes in evaluation order (every node after the nodes that feed it, ties broken by capsule id), its wires and its verdict. |
@@ -1383,7 +1382,7 @@ because the image pins the capsule's revision and the source names the field in 
 
 The same world always gives the same bytes. An image is canonical JSON:
 
-- UTF-8, with object keys sorted by UTF-16 code unit at every level, as `canonical()` in validate.mjs does.
+- UTF-8, with object keys sorted by UTF-16 code unit at every level, as capc's `canonical` module does.
 - No insignificant whitespace, and one line feed at the end of the file.
 - Strings escaped only where JSON requires it (quote, backslash, control characters).
 - Numbers in ECMAScript's shortest round-trip form: no plus sign, no leading zeros, no trailing fractional zeros, no

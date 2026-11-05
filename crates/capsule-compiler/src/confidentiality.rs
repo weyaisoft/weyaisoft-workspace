@@ -1,5 +1,5 @@
 // trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 TST-0007 BRN-0022 BRN-0024 BRN-0028
-//! Confidentiality, validate.mjs's last rules: the program-counter label through data and control flow
+//! Confidentiality, the retired validate.mjs's last rules: the program-counter label through data and control flow
 //! (`confidentiality` and `machineDecision`), secret effect reachability per use from the provenance the types phase
 //! computed (`secret_flow` and its per-component summaries), and redaction of trace outcomes, paths and values. Today's
 //! trace records' secret metadata stays with types (`secret_record`); older traces' records are judged here by the
@@ -12,7 +12,7 @@ use serde_json::Value;
 use std::cell::OnceCell;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
-/// A button trigger is the press gesture on its capsule (validate.mjs's PRESS).
+/// A button trigger is the press gesture on its capsule (the retired validate.mjs's PRESS).
 const PRESS: &str = "gesture.press";
 /// The event a change trigger hears.
 const CHANGED: &str = "state.changed";
@@ -76,7 +76,7 @@ fn op_of<'a>(w: &'a World, c: &'a Value) -> (&'a str, &'a Value) {
         (inherited.unwrap_or(""), &NULL)
     }
 }
-/// The event an op's payload ports come from: validate.mjs's eventOf.
+/// The event an op's payload ports come from: the retired validate.mjs's eventOf.
 pub(super) fn event_of<'a>(name: &str, o: &'a Value) -> Option<&'a str> {
     let event = if name == "emit" || EVENT_WAITS.contains(&name) {
         s(&o["event"])
@@ -161,8 +161,8 @@ fn key(n: Node<'_>) -> Key {
 fn token(n: &Key) -> String {
     format!("\u{1}{}\u{1}{}\u{1}{}", n.0, n.1, n.2)
 }
-/// Which nodes are confidential: validate.mjs's one monotone dataflow. No operation declassifies its inputs; anything
-/// unresolved is secret. Built once per world and shared by acceptance and confidentiality.
+/// Which nodes are confidential: the retired validate.mjs's one monotone dataflow. No operation declassifies its
+/// inputs; anything unresolved is secret. Built once per world and shared by acceptance and confidentiality.
 pub(super) struct Labels<'a> {
     index: HashMap<Node<'a>, u32>,
     hidden: Vec<bool>,

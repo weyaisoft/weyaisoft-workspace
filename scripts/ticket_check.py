@@ -40,8 +40,7 @@ HOST = re.compile(r"linux-host|booked|booking|Fork host|live probe", re.I)
 MEASUREMENT = re.compile(r"measure|median|best of two|peak", re.I)
 IMAGE_CONSUMERS = ("crates/capsule-runtime/", "app/src/")
 # A schema change and the app behaviour that reads it are two seat turns (2248, 2250 and 2259 bundled both).
-SCHEMA_LAYER = ("capsuleer-schemas/catalogue/", "capsuleer-schemas/schemas/", "capsuleer-schemas/validate.mjs",
-                "crates/capsule-compiler/")
+SCHEMA_LAYER = ("capsuleer-schemas/catalogue/", "capsuleer-schemas/schemas/", "crates/capsule-compiler/")
 APP_LAYER = ("app/src/",)
 MAX_DONE_LINES = 5
 IMAGE_PRODUCER = ("crates/capsule-compiler/src/emit.rs", "capsuleer-schemas/schemas/app-image.schema.json")

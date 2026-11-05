@@ -36,10 +36,12 @@ class MachineSchemaDescriptionTests(unittest.TestCase):
     def test_transition_keeps_exit_state_change_entry_order(self):
         self.assertRegex(self.description, r'(?i)exit actions.*(?:changes state|state changes).*entry actions')
 
-    def test_max_steps_is_a_static_bound_applied_by_both_checkers_against_logic_step_budget(self):
+    def test_max_steps_is_a_static_bound_the_compiler_applies_against_logic_step_budget(self):
+        # Ticket 2717: validate.mjs is retired, so the compiler is the one checker that applies the bound.
         self.assertIn('max_steps_per_event', self.description)
         self.assertRegex(self.description, r'(?i)static bound')
-        self.assertRegex(self.description, r'(?i)(?:both.*checkers|validate\.mjs.*compiler)')
+        self.assertRegex(self.description, r'(?i)compiler applies')
+        self.assertNotRegex(self.description, r'(?i)both.*checkers|validate\.mjs')
         self.assertIn('logic.step_budget', self.description)
 
     def test_runtime_ignores_max_steps_per_event(self):

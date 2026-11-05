@@ -189,7 +189,7 @@ class SizeTests(unittest.TestCase):
         # Tickets 2248, 2250 and 2259 bundled a catalogue setting with the app behaviour that reads it, and kept
         # running past a seat's hour.
         for schema in ("capsuleer-schemas/catalogue/settings.json", "capsuleer-schemas/schemas/capsule.schema.json",
-                       "capsuleer-schemas/validate.mjs", "crates/capsule-compiler/src/types.rs"):
+                       "crates/capsule-compiler/src/types.rs"):
             with self.subTest(schema=schema):
                 self.assertTrue(self.scoped(f"{schema}, app/src/App.tsx, PRD/traceability.yaml"))
 
@@ -203,8 +203,8 @@ class SizeTests(unittest.TestCase):
         self.assertEqual(self.scoped("capsuleer-schemas/catalogue/settings.json, app/cas-image.json, PRD/traceability.yaml"), [])
         self.assertEqual(self.scoped("app/src/App.tsx, app/src/style.css, PRD/traceability.yaml"), [])
         # Another open ticket's files, named so the seat leaves them alone, are not this ticket's layer.
-        self.assertEqual(self.scoped("capsuleer-schemas/validate.mjs, PRD/traceability.yaml. Tickets 2220 (app tests)"
-                                     " and 2224 (the cog, app/src/menu.tsx) are open; don't edit their files."), [])
+        self.assertEqual(self.scoped("capsuleer-schemas/schemas/capsule.schema.json, PRD/traceability.yaml. Tickets 2220"
+                                     " (app tests) and 2224 (the cog, app/src/menu.tsx) are open; don't edit their files."), [])
 
     def test_more_than_five_done_lines_is_too_big(self):
         six = "\n".join(f"{n}. Part {n} works." for n in range(1, 7))
@@ -511,7 +511,7 @@ Planning IDs: IMP-0022, TST-0022, TST-0023, TST-0024, TST-0025, TST-0026 (and th
 Done when:
 1. A new PRD/research/imp-0022-audit.md takes each item's description, clause by clause, and records for each clause: met (with file:line, test name or example file as evidence), partly met, or not met (what's missing). Follow PRD/research/compiler-audit.md's format. The schema-level parts of TST-0022, TST-0023, TST-0025 and TST-0026 are judged separately from their runtime parts.
 2. Statuses move only where every clause is met and the validator's stage rules for that status are satisfied (implemented needs its artifacts mapped; verified needs evidence). Bump revisions, add history and acknowledge dependants exactly as PRD/README.md says. Leave items with gaps "accepted", and list their gaps in the audit.
-3. Run the evidence commands you cite (node capsuleer-schemas/validate.mjs, the cargo tests you name) and record their results in the audit. Don't rely on old results.
+3. Run the evidence commands you cite (capc corpus, the cargo tests you name) and record their results in the audit. Don't rely on old results.
 4. validate_traceability.py --base origin/main passes, and so does `--impact` for every item you changed.
 
 Scope: PRD/research/imp-0022-audit.md (new), PRD/implementation.yaml (only these items' status, revision, history and evidence), the review acknowledgements the impact check requires, PRD/traceability.yaml. Out of scope: any code, schema or example change. Report a gap; don't fix it.

@@ -43,7 +43,8 @@ fn every_valid_example_deserialises() {
 
 #[test]
 fn refused_examples_that_fail_for_structure_do_not_deserialise() {
-    // Each is refused by validate.mjs for its structure alone; the serde error names the same field or value.
+    // Each is refused by capc for its structure alone (as by the retired validate.mjs); the serde error names the same
+    // field or value.
     for (file, names) in [
         ("package-with-script.json", "`script`"),  // unknown field "script"
         ("capsule-no-maker.json", "`origin`"),     // missing "origin"

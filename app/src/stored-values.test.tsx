@@ -208,7 +208,8 @@ test('a stored list of records is checked item by item', () => {
   expect(refused(rooms, sort, Array.from({ length: 9 }, (_, i) => ({ column: `c${i}`, desc: true })))).toMatch(/more than 8 items/)
 })
 
-// A package setting of each other kind validate.mjs checks, on a capsule whose layers are all open.
+// A package setting of each other kind capc checks (the retired validate.mjs did too), on a capsule whose layers are
+// all open.
 const source = { catalogue: 'settings', path: '/settings/x' }
 const openLayers: Record<string, Fields> = { catalogue_default: { value: null, source }, type_default: { empty: true }, own: { empty: true },
   shared: { store: 'shared', source }, personal: { store: 'personal', source }, global_override: { store: 'override', source } }
