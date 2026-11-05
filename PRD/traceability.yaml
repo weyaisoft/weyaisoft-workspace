@@ -22,7 +22,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: 10c7247505ea6c3d522e058aebbd1f45528f9603ba6bf946e61812b1a06c1538
+  reviewed_sha256: d6a2eb7f4230afbcf3602e3488db3e21aa05c39698a761040b7960ffbd04ea4f
 - path: .agents/skills/capsuleer-developer/evals/fixes-review-findings/case.yaml
   role: test
   mode: inline
@@ -3261,7 +3261,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: 3347357a4130595fb6871ff9bba16e5cbdc541c23fdcbd629921bc93e9c128cb
+  reviewed_sha256: 399de29f2a3df78b60f5df0ef72f432f4f7366b3cb3e24cd210ebe9c6cf4942b
 - path: .claude/skills/capsuleer-lead/evals/signoff-codex-non-p1-goes-to-backlog/case.yaml
   role: test
   mode: inline
@@ -116051,6 +116051,24 @@ files:
     reviewed_revision: 2
     review_note: Ticket 1866 - reuses entry_hash and in-place hash editing for clean merges; conflicts still need review.
   reviewed_sha256: a453f98be984a7c3bedb26f4d765a2c8497cdf2c1fcc6f4c7cf3c08a78e5c5be
+- path: scripts/probe_brief.py
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: IMP-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: 54177ed3fed5e48fb0a8ebc2fa3c971471f7f674722105e3a8f66bae05b16b03
 - path: scripts/requirements.lock
   role: support
   mode: inline
@@ -117552,6 +117570,27 @@ files:
     review_note: Ticket 1866 - retains the spec's acceptance checks; the historical clean lib.rs merge now expects
       the validator's digest instead of the former null hash.
   reviewed_sha256: 69045326dc79508ffb39c718c4d40e4f876024872258db4e100e78ab0c696904
+- path: scripts/tests/test_probe_brief.py
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: IMP-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: TST-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: 05139ab1dfdac785ed446f322e4853b9f43d1127bf2e41c812bdec0206088e54
 - path: scripts/tests/test_session_brief.py
   role: test
   mode: inline
@@ -117667,7 +117706,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 2
     review_note: Implements the lead's draft ticket check.
-  reviewed_sha256: a1bc889fba7b0da9c6401ad46f49e654fd5b62b690cedb80eb67d77a6e16e7e8
+  reviewed_sha256: 7145f444013eece8c6a015efb2dbfb9ab946473fd2d82ecba08984d8e83415a2
 - path: scripts/tests/test_ticket_check.py
   role: test
   mode: inline
@@ -117694,7 +117733,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 1070 - the test artifact for the lead's checker sits under the lead skill's test
       item.
-  reviewed_sha256: 9ba59c2788c1e0a1c5cf2178b8c9e9214c231c42e4f4c54a1bd69c501021af4d
+  reviewed_sha256: 8c221816a1d0e5b0545da2bd1dcaa9c2fe1d5428ab27f605fc05d44f0850cc7a
 - path: scripts/tests/test_trace_review_notes.py
   role: test
   mode: inline

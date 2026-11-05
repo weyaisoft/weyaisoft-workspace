@@ -43,6 +43,12 @@ ran, and timeouts that only happen under load.
 - If the ticket has a spec commit, its tests must pass unchanged; justify any change to a spec test in `summary`.
 - If the ticket can't be done as written (a contradiction, a missing ID, a file outside its scope), finish with
   outcome `fail` and say exactly what is missing. A guess that passes review today becomes a bug later.
+- **Find out in the first ten minutes, not the last.** Make the smallest version of the riskiest done line first
+  (the version bump, the new renderer with one capsule, the deleted file), then run the full gates it can affect:
+  cargo test --offline, node --test in capsuleer-schemas, and npm test without --bail, so you see every failure at
+  once. If anything outside the ticket's Scope breaks, or the change needs a decision the ticket doesn't make, stop
+  then with outcome `fail` and the list (each file, the failing test and what it needs). Don't build the rest first:
+  on 2026-11-05 seats found the same gaps after 30 to 93 minutes (pattern `probe_the_brief_on_main`).
 
 ## 2. Make the smallest change that meets the done line
 
