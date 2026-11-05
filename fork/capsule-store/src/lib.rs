@@ -486,6 +486,23 @@ fn prepare(store: &impl Backend, session: &Session, name: &str, change: &Value) 
         patch.delete_documents.push(document.ordinal);
         patch.rows.documents.push(document);
     }
+    // Ticket 2697: a theme replaces the row of the held document that declares it, as Session::advance replaces the
+    // document, and a new theme is a document row of its own, named as a new type's is. The next emit carries it.
+    for (index, theme) in list(&change["themes"]).iter().enumerate() {
+        match session.theme_source(theme["id"].as_str().unwrap_or("")) {
+            Some(source) => {
+                let mut document = store.named_document(&source).ok_or_else(|| format!("theme {} has no stored source document {source:?}", theme["id"]))?;
+                document.template = theme.to_string();
+                patch.delete_documents.push(document.ordinal);
+                patch.rows.documents.push(document);
+            }
+            None => {
+                let ordinal = patch.world.next_document;
+                patch.world.next_document += 1;
+                patch.rows.documents.push(Document { ordinal, name:format!("{name}@{revision}.themes[{index}].theme"), template:theme.to_string(), active:true });
+            }
+        }
+    }
     // Ticket 2649: a setting catalogue revision rewrites the catalogue's and the ledger's rows as Session::advance writes
     // their documents, and a carried migration is a document row of its own, named as a new type's is. The step's
     // migration moves the held values it maps or retires: stored values in place, a retired one leaving with its

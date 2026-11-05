@@ -10,7 +10,7 @@
 //! "inputs": [[name, text], ...], "world_revision": n}`. Each text is a document exactly as written, read with the
 //! compiler's own JSON checks; each name is what its refusals cite (capc uses the path). `schemas` is the schema set
 //! by file name, `index` is schemas/index.json, and `baseline` is the documents capc reads before its inputs, in its
-//! order: the four catalogue files, the themes, then the valid examples. `world_revision` defaults to 0.
+//! order: the catalogue files (with the shipped setting-catalogue migration), the themes, then the valid examples. `world_revision` defaults to 0.
 //!
 //! The result buffer is `[length: u32 little-endian][status: u8][payload]`, length counting status and payload.
 //! Status 0: accepted - for check the report, for emit the image's bytes, identical to `capc emit`'s file. Status 1:

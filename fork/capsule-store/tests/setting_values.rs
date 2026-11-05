@@ -9,9 +9,15 @@ use serde_json::{json, Value};
 
 /// The embedded baseline, with locale added to layout.width's scopes as the compiler's setting_changes cases do (no
 /// shipped setting lists locale). It already stores owner's personal width, a system node limit, an enabled header
-/// opacity override and a secret shared value.
+/// opacity override and a secret shared value. A test-only catalogue is no shipped version, so the ledger records no
+/// hash for it (ticket 2697).
 fn sources() -> Vec<(String, String)> {
     embedded::BASELINE.iter().map(|(name, text)| {
+        if name.replace('\\', "/").ends_with("catalogue/setting-ledger.json") {
+            let mut doc: Value = serde_json::from_str(text).unwrap();
+            doc.as_object_mut().unwrap().remove("versions");
+            return (name.to_string(), doc.to_string());
+        }
         if !name.replace('\\', "/").ends_with("catalogue/settings.json") { return (name.to_string(), text.to_string()); }
         let mut doc: Value = serde_json::from_str(text).unwrap();
         let width = doc["settings"].as_array_mut().unwrap().iter_mut().find(|s| s["id"] == "layout.width").unwrap();

@@ -87,7 +87,7 @@ run before any example is checked.
 | `schemas/setting-definition.schema.json` | One setting: id, group, value type, default, allowed scopes, labels, dependencies, summonable, versioning |
 | `schemas/setting-catalogue.schema.json` | The single list of every setting (`catalogue/settings.json`) |
 | `schemas/text.schema.json` | One locale's words for every text key (`catalogue/text.en-GB.json`); every key must resolve in en-GB |
-| `schemas/setting-ledger.schema.json` | Every setting id ever shipped (`catalogue/setting-ledger.json`), so a removed setting is caught |
+| `schemas/setting-ledger.schema.json` | Every setting id ever shipped (`catalogue/setting-ledger.json`), so a removed setting is caught, and the SHA-256 of each shipped catalogue version's canonical JSON from version 2 on, so a setting added or revised without a version step is caught (capc's `E_CATALOGUE_UNSTEPPED`). Each version's migration ships beside the catalogue (`catalogue/setting-migration-2.json`) and loads with it |
 | `schemas/setting-value.schema.json` | One stored value, sparse, with scope, person / locale, revision (compare-and-swap) |
 | `schemas/capsule.schema.json` | **The First Capsule**: identity, family, text keys, home, renderer inputs, ports, bindings, logic op, wires, verdict, script flow, instance values |
 | `schemas/capsule-type.schema.json` | A capsule type: renderer, forms, defaults, policy, Design parts, hosts, fixed ports, family, logic op |
@@ -756,7 +756,7 @@ any next version.
 
 | Example | What it checks |
 |---|---|
-| [change-set-catalogue-revision.json](examples/valid/change-set-catalogue-revision.json) | The next version adds one setting; the world holds its migration |
+| [change-set-catalogue-revision.json](examples/valid/change-set-catalogue-revision.json) | The next version (3) adds one setting and carries its migration, since the world holds none from 2 |
 | [change-set-catalogue-stale.json](examples/invalid/change-set-catalogue-stale.json) | A stale replaces_version |
 | [change-set-catalogue-version-skip.json](examples/invalid/change-set-catalogue-version-skip.json) | A skipped version |
 | [change-set-catalogue-core.json](examples/invalid/change-set-catalogue-core.json) | The core catalogue |
@@ -776,6 +776,16 @@ any next version.
 The corpus holds the migration from 1 to 2, so a missing migration, a carried one, and a value the migration maps or
 retires are checked by capc on the corpus without it ([catalogue_changes.rs](../crates/capsule-compiler/tests/catalogue_changes.rs),
 with its cases in `crates/capsule-compiler/tests/catalogue-change-cases.json`).
+
+A set can also bring themes (ticket 2697). Each `themes` entry is a whole `capsuleer/theme@1` document that adds a theme
+the world lacks, or replaces a held one at a newer version (an older or equal version is refused with `R_THEME_VERSION`,
+and a theme id appears at most once, `R_THEME_TWICE`). It is checked as a shipped theme is: the theme schema, the same
+token names and kinds as the world's default theme (appearance.theme's default, or every other theme when the world has
+no such setting; `T_TOKEN`), and every token reference and contrast pair in every theme (`T_TOKEN`, `T_CONTRAST`, naming
+the theme, capsule, part, state and pair). Themes apply before `catalogues`, so a catalogue step can offer a theme the
+same set brings, and the checked session checks a set with `themes` in full. The store saves a new theme as a document
+of its own and a newer version in place of the held document, so the next emit carries it. capc's
+[themes.rs](../crates/capsule-compiler/tests/themes.rs) and the store's catalogue revision tests check them.
 
 A set can also move the world to the next version of a schema. A `schemas` entry is `{adopt, replaces}`, each a
 `urn:capsuleer:<name>:<version>` `$id`. The set adopts by reference a schema the installed toolchain already ships and

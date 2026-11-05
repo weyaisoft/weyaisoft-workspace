@@ -57,7 +57,7 @@
  "change-set-catalogue-add-since.json": {
   "code": "R_CATALOGUE_ADD_SINCE",
   "path": ".catalogues[0].add[0]",
-  "message": "setting appearance.badge is since 1, not the new version 2"
+  "message": "setting appearance.badge is since 1, not the new version 3"
  },
  "change-set-catalogue-core.json": {
   "code": "R_CATALOGUE_CORE",
@@ -72,7 +72,7 @@
  "change-set-catalogue-migration-step.json": {
   "code": "R_CATALOGUE_MIGRATION_STEP",
   "path": ".catalogues[0].migration",
-  "message": "the migration must move the setting catalogue from 1 to 2"
+  "message": "the migration must move the setting catalogue from 2 to 3"
  },
  "change-set-catalogue-migration-target.json": {
   "code": "R_UNKNOWN_NAME",
@@ -82,7 +82,7 @@
  "change-set-catalogue-new.json": {
   "code": "R_CATALOGUE_NEW",
   "path": ".catalogues[0]",
-  "message": "there is no new setting catalogue; replaces_version must name the held version 1"
+  "message": "there is no new setting catalogue; replaces_version must name the held version 2"
  },
  "change-set-catalogue-revise-group.json": {
   "code": "R_CATALOGUE_REVISE_GROUP",
@@ -107,7 +107,7 @@
  "change-set-catalogue-stale.json": {
   "code": "R_CATALOGUE_REPLACES_VERSION",
   "path": ".catalogues[0].replaces_version",
-  "message": "setting catalogue replaces version 2, held version 1"
+  "message": "setting catalogue replaces version 3, held version 2"
  },
  "change-set-catalogue-twice.json": {
   "code": "R_CATALOGUE_TWICE",
@@ -122,7 +122,7 @@
  "change-set-catalogue-version-skip.json": {
   "code": "R_CATALOGUE_NEXT_VERSION",
   "path": ".catalogues[0].version",
-  "message": "setting catalogue has version 3, expected 2"
+  "message": "setting catalogue has version 4, expected 3"
  },
  "change-set-delete-used.json": {
   "code": "R_DELETE_USED",

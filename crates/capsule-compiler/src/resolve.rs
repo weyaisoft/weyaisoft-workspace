@@ -2105,6 +2105,7 @@ pub fn check(
         }
         stored_adopted(&adopted, documents, &touched, &w, &trial, schemas, &mut errors);
         types_revised(d, path, &w, &mut trial, &mut errors);
+        themes_revised(d, path, &w, &mut trial, &mut errors);
         catalogues_revised(d, path, &sound, &w, &mut trial, &mut errors);
         settings(d, path, &sound, &w, &mut trial, &mut errors);
         person_state(d, path, &sound, &w, &mut trial, schemas,
@@ -2114,11 +2115,12 @@ pub fn check(
         let mut resolve_profile = Some(crate::Profile::new("trial.resolve"));
         // Setting entries change stored values, which the incremental shortcut never re-reads: check those in full. So
         // does a type revision, which changes the checks of every capsule of that type (ticket 2583), a setting
-        // catalogue revision, which changes what every value of a revised setting must fit (ticket 2625), and a schema
-        // adoption, which changes what every document and value of that schema must pass (ticket 2665).
+        // catalogue revision, which changes what every value of a revised setting must fit (ticket 2625), a schema
+        // adoption, which changes what every document and value of that schema must pass (ticket 2665), and a theme,
+        // whose tokens every capsule's token references and contrast are checked in (ticket 2697).
         let mut incremental = ready && !cache.full && sound.len() == list(&d["put"]).len()
             && list(&d["set"]).is_empty() && list(&d["reset"]).is_empty() && list(&d["types"]).is_empty()
-            && list(&d["catalogues"]).is_empty() && list(&d["schemas"]).is_empty()
+            && list(&d["themes"]).is_empty() && list(&d["catalogues"]).is_empty() && list(&d["schemas"]).is_empty()
             && [&errors, &type_errors, &logic_errors, &text_errors, &family_errors, &catalogue_errors, &policy_errors, &acceptance_errors, &confidentiality_errors].iter().all(|e| e.is_empty());
         let mut same_semantics = !loading && incremental && list(&d["delete"]).is_empty() && sound.iter().all(|(_, entry)| {
             let c = &entry["capsule"];
@@ -2326,6 +2328,53 @@ fn stored_adopted(adopted: &[(String, String)], documents: &[&(String, Value)], 
                 issue(errors, "R_SCHEMA_STORED", "", p, format!("stored document {at} fails {id}"),
                     "Adopt a version every stored document passes, or change those documents first.");
                 errors.extend(failures);
+            }
+        }
+    }
+}
+/// Ticket 2697: a change set's themes add a theme or replace a held one at a newer version, checked as a shipped theme is.
+/// The change set's schema checks each against the theme schema; here each declares the same token names and kinds as the
+/// world's default theme (appearance.theme's, or every other theme when the world has no such setting), as the emit
+/// requires; and the trial's full check then checks every token reference and contrast pair in every theme.
+fn themes_revised(d: &Value, path: &str, w: &World, trial: &mut World, errors: &mut Vec<Diagnostic>) {
+    let mut saved = vec![];
+    for (i, theme) in list(&d["themes"]).iter().enumerate() {
+        let p = format!("{path}.themes[{i}]");
+        let id = s(&theme["id"]);
+        if saved.iter().any(|(_, other): &(String, &Value)| other["id"] == theme["id"]) {
+            issue(errors, "R_THEME_TWICE", "", &p, format!("theme {id} occurs more than once in themes"),
+                "Add or replace each theme once per change set.");
+            continue;
+        }
+        if let Some(old) = w.themes.get(id) {
+            let (held, version) = (integer(&old["version"]).unwrap_or(0.0), integer(&theme["version"]).unwrap_or(0.0));
+            if version <= held {
+                issue(errors, "R_THEME_VERSION", "", &format!("{p}.version"),
+                    format!("theme {id} has version {version}, but the world holds version {held}"),
+                    "Replace a held theme only at a newer version.");
+                continue;
+            }
+        }
+        trial.themes.insert(id.into(), theme.clone());
+        saved.push((p, theme));
+    }
+    let kinds = |t: &Value| entries(&t["tokens"]).map(|(name, token)| (name.clone(), token["kind"].clone())).collect::<BTreeMap<_, _>>();
+    let default = w.get("setting", "appearance.theme").map(|d| s(&d["default"]).to_string()).filter(|id| trial.themes.contains_key(id));
+    for (p, theme) in saved {
+        let id = s(&theme["id"]);
+        let others: Vec<&String> = match &default {
+            Some(other) if other != id => vec![other],
+            _ => trial.themes.keys().filter(|other| *other != id).collect(),
+        };
+        let mine = kinds(theme);
+        for other in others {
+            let theirs = kinds(&trial.themes[other]);
+            if let Some(token) = mine.keys().chain(theirs.keys()).find(|token| mine.get(*token) != theirs.get(*token)) {
+                let mut error = Diagnostic::new(Phase::Types, "T_TOKEN", "", &format!("{p}.tokens"), format!(
+                    "T_TOKEN: theme {id} must declare the same tokens, of the same kinds, as the theme {other}; token {token} differs"));
+                error.fix = "Declare every token of the default theme, with its kind.".into();
+                errors.push(error);
+                break;
             }
         }
     }
@@ -2854,6 +2903,7 @@ mod tests {
             root.join("catalogue/setting-ledger.json"),
             root.join("catalogue/text.en-GB.json"),
             root.join("catalogue/core.json"),
+            root.join("catalogue/setting-migration-2.json"),
         ];
         paths.extend(crate::json_files(&root.join("themes")));
         paths.extend(crate::json_files(&root.join("examples/valid")));
@@ -2940,6 +2990,7 @@ mod tests {
             root.join("catalogue/setting-ledger.json"),
             root.join("catalogue/text.en-GB.json"),
             root.join("catalogue/core.json"),
+            root.join("catalogue/setting-migration-2.json"),
         ];
         paths.extend(crate::json_files(&root.join("themes")));
         paths.extend(crate::json_files(&root.join("examples/valid")));

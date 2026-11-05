@@ -11,8 +11,8 @@
   "catalogues": [
     {
       "catalogue": "setting_catalogue",
-      "replaces_version": 1,
-      "version": 2,
+      "replaces_version": 2,
+      "version": 3,
       "add": [],
       "revise": [
         {
@@ -33,7 +33,25 @@
           "since": 1,
           "help_key": "setting.appearance.opacity.help"
         }
-      ]
+      ],
+      "migration": {
+        "schema": "capsuleer/migration@1",
+        "layer": "setting-catalogue",
+        "from_version": 2,
+        "to_version": 3,
+        "steps": [
+          {
+            "op": "map_value",
+            "setting": "appearance.shape",
+            "map": [
+              {
+                "from": "pill",
+                "to": "rounded"
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "put": [],

@@ -8,6 +8,17 @@
   "required": ["schema", "settings"],
   "properties": {
     "schema": { "const": "capsuleer/setting-ledger@1" },
-    "settings": { "type": "array", "minItems": 1, "maxItems": 20000, "uniqueItems": true, "items": { "type": "string", "maxLength": 96 } }
+    "settings": { "type": "array", "minItems": 1, "maxItems": 20000, "uniqueItems": true, "items": { "type": "string", "maxLength": 96 } },
+    "versions": {
+      "description": "Each shipped setting catalogue version from 2 on, with the SHA-256 of the catalogue document's canonical JSON at that version. A catalogue at a recorded version must hash to its record, so a setting can't be added or revised without raising the version, recording the new one here and adding its migration. Version 1's content is gone, so it has no record.",
+      "type": "array", "maxItems": 20000,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["version", "sha256"],
+        "properties": {
+          "version": { "type": "integer", "minimum": 2 },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    }
   }
 }

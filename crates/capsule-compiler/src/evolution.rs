@@ -166,6 +166,19 @@ fn catalogue_check(w: &World, errors: &mut Vec<Diagnostic>) {
             }
         }
     }
+    // Ticket 2697: the ledger records the SHA-256 of each shipped catalogue version's canonical JSON from version 2 on, so a
+    // catalogue at a recorded version that hashes otherwise gained or revised a setting without a version step.
+    if let Some(ledger) = &w.ledger {
+        for entry in &w.catalogues {
+            let v = integer(&entry.value["version"]).unwrap();
+            let Some(record) = list(&ledger.value["versions"]).iter().find(|r| integer(&r["version"]) == Some(v)) else { continue };
+            if s(&record["sha256"]) != crate::canonical::sha256(crate::canonical::json(&entry.value).as_bytes()) {
+                catalogue(errors, "E_CATALOGUE_UNSTEPPED", "", &format!("{}.version", entry.path), format!(
+                    "setting catalogue version {v} doesn't match the content the ledger records for it: a setting was added or revised without a version step; raise the version to {}, record its sha256 in the ledger and add its migration",
+                    v + 1.0));
+            }
+        }
+    }
     if let Some(entry) = &w.ledger {
         for (i, id) in list(&entry.value["settings"]).iter().map(s).enumerate() {
             if w.get("setting", id).is_none() {

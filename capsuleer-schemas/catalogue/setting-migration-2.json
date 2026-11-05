@@ -5,17 +5,12 @@
  "to_version": 2,
  "steps": [
   {
-   "op": "rename_setting",
-   "from": "text.heading",
-   "to": "text.name"
-  },
-  {
    "op": "map_value",
-   "setting": "appearance.shape",
+   "setting": "appearance.theme",
    "map": [
     {
-     "from": "pill",
-     "to": "rounded"
+     "from": "dark",
+     "to": "dark"
     }
    ]
   }
