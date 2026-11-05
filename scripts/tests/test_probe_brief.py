@@ -40,9 +40,19 @@ class FailingFilesTests(unittest.TestCase):
                   "  location: 'D:\\\\x\\\\capsuleer-schemas\\\\status-ports.test.mjs:3:1'\n  ...\n")
         self.assertEqual(probe_brief.failing_files("node", output), ["capsuleer-schemas/status-ports.test.mjs"])
 
+    def test_unittest_failures_and_import_errors_name_script_test_files(self):
+        output = ("FAIL: test_held_back (test_dev_store_refresh.HeldBackTests.test_held_back)\n"
+                  "ERROR: test_cli (test_ticket_check.CliTests.test_cli)\n"
+                  "ERROR: test_probe_brief (unittest.loader._FailedTest.test_probe_brief)\n"
+                  "Ran 470 tests in 61.2s\nFAILED (failures=1, errors=2)\n")
+        self.assertEqual(probe_brief.failing_files("py", output), [
+            "scripts/tests/test_dev_store_refresh.py", "scripts/tests/test_probe_brief.py",
+            "scripts/tests/test_ticket_check.py"])
+
     def test_a_passing_run_names_nothing(self):
         for gate, output in (("cargo", "test result: ok. 33 passed\n"), ("app", " ✓ map-browser.test.mjs (8 tests)\n"),
-                             ("node", "ok 1 - frame-examples.test.mjs\n"), ("screen", "demo-image.json: 375px passed\n")):
+                             ("node", "ok 1 - frame-examples.test.mjs\n"), ("screen", "demo-image.json: 375px passed\n"),
+                             ("py", "Ran 470 tests in 61.2s\n\nOK\n")):
             self.assertEqual(probe_brief.failing_files(gate, output, CRATES), [], gate)
 
     def test_a_screen_check_failure_names_the_checker(self):

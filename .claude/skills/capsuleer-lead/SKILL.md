@@ -88,8 +88,9 @@ and a failed sign-off, 2707 one. A rule to "check first" didn't stop it; trying 
 1. In a scratch worktree (D:/Projects/Capsuleer-shots), branch from origin/main and make the ticket's riskiest done
    line in miniature: bump the version, add the renderer and one capsule using it, delete the file, send the theme to
    the store. Commit it.
-2. Run `python -B scripts/probe_brief.py NAME` there (add `--live "COMMAND"` when the ticket names a live check,
-   such as scripts/cas.py on a copy of owner's store). It runs every gate without stopping and writes
+2. Run `PY -B scripts/probe_brief.py NAME` there with the validation Python (`PY`, D:/Projects/Capsuleer/temp/
+   traceability-venv/Scripts/python.exe; its `py` gate runs scripts/tests with it, and they need its packages). Add
+   `--live "COMMAND"` when the ticket names a live check, such as scripts/cas.py on a copy of owner's store. It runs every gate without stopping and writes
    temp/probes/NAME.json: what the spike touched, every failing test file and each stale generated file.
 3. Read what broke. Each touched or failing file goes in Scope (with what the seat does about it) or Out of scope
    (with why), and each decision the failures raise (republish or not, which side wins, where a file loads) goes in

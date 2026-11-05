@@ -36,7 +36,12 @@ pool failing.
   other work first.
 - **one_turn removes a failed seat too.** A turn that failed with saved work still leaves the seat removed from both
   lists; re-add the same name (it picks up its kept work under `refs/interchat/unfinished/NAME/...`), give it a new
-  idle watch, then retry (cap-w29 on 2697, 2026-11-05).
+  idle watch, then retry (cap-w29 on 2697, 2026-11-05). Re-adding takes both calls: `team_member add` un-retires the
+  agent and `seat_config add` restores the seat. With the seat entry alone the agent stays retired and the stage
+  sits unclaimed (cap-w37 on 2697 stalled 27 minutes; InterChat Lobby #9383).
+- **Delegating a sign-off to a fresh seat:** add it, then wait until `status` lists it as registered (a minute or two)
+  before `ticket_delegate_signoff`. Until the supervisor registers it the bus refuses with `seat_not_eligible`
+  (cap-w44 on 2697, 2026-11-05).
 - **After every turn:** when a seat's stage finishes or fails, retire that seat: `seat_config remove`, then
   `team_member remove`. Then, if a stage is waiting, add a fresh seat for the oldest one under the next unused name
   (`cap-w01`, `cap-w02`, ...): `seat_config add`, then `team_member add` with its one role. Never reuse a name.

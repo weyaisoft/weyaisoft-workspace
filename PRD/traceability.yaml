@@ -4166,7 +4166,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: afbe292ccb038dfe0f58b897c9cff5f78d56652b44ea0635b42f50d9fb3aeaf5
+  reviewed_sha256: ddc433671a81dfcc642c7b4e303364fffb38370432b4f193addc6dcb82391269
 - path: .claude/skills/housekeeping/SKILL.md
   role: implementation
   mode: inline
@@ -116794,7 +116794,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 54177ed3fed5e48fb0a8ebc2fa3c971471f7f674722105e3a8f66bae05b16b03
+  reviewed_sha256: ce7d196885673626a1c64334b5e67711658a0680166eae23c0a2b94d070286c4
 - path: scripts/requirements.lock
   role: support
   mode: inline
@@ -118316,7 +118316,7 @@ files:
   - id: TST-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 05139ab1dfdac785ed446f322e4853b9f43d1127bf2e41c812bdec0206088e54
+  reviewed_sha256: 67807613e6788cf6c96aa19e22ee596e259839823cbb3c3420166d7556a9a415
 - path: scripts/tests/test_session_brief.py
   role: test
   mode: inline
