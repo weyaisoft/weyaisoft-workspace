@@ -3261,7 +3261,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: 399de29f2a3df78b60f5df0ef72f432f4f7366b3cb3e24cd210ebe9c6cf4942b
+  reviewed_sha256: 7b9fcef46c737f08b5496099f150f956f66bf05488daef5f5353aa086b0fdd50
 - path: .claude/skills/capsuleer-lead/evals/signoff-codex-non-p1-goes-to-backlog/case.yaml
   role: test
   mode: inline
