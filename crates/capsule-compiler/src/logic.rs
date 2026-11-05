@@ -1254,8 +1254,9 @@ impl<'a> Logic<'a> {
             );
         }
         // Ticket 2564 (decision scripting_choices): a money-moving effect runs in a loop only under one approval of the
-        // whole batch, as validate.mjs checks. A step a loop's body reaches runs once per pass; a money-moving effect
-        // there, or a use of a script that can move money, needs that loop or an enclosing one to set batch_approval.
+        // whole batch, as the retired validate.mjs checked. A step a loop's body reaches runs once per pass; a
+        // money-moving effect there, or a use of a script that can move money, needs that loop or an enclosing one to
+        // set batch_approval.
         // Every path counts (review round 2, task-2587-finding-1): a step is refused when some path from a trigger enters an
         // unbatched loop's body and reaches it without entering a batched loop's body. An effect undone by a money-moving
         // compensation moves money too (task-2587-finding-3).

@@ -153,8 +153,8 @@ fn a_later_stub_completion_can_prove_a_wait_timed_out() {
 }
 
 /// Review finding task-1463-finding-1: only an effect's completion is recorded, so the runner refuses a completion
-/// time on an emit stub instead of ignoring it, with the reason both checkers give. Both checkers refuse this
-/// declaration, so the corpus image's emit test is edited after emission to reach the runner.
+/// time on an emit stub instead of ignoring it, with the reason capc gives. capc refuses this declaration, so the
+/// corpus image's emit test is edited after emission to reach the runner.
 #[test]
 fn an_emit_stub_with_a_completion_time_is_refused_not_ignored() {
     const EMIT_TEST: &str = "observability.emit_test";

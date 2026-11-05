@@ -4,9 +4,10 @@
 //! fails: the catalogue and core lack them, and capc refuses each value as an unknown setting rather than for the
 //! contract reason.
 //!
-//! The reasons are pinned once, in examples/invalid/expect.json, and validate.mjs checks its own against the same
-//! strings: `<setting> names <capsule>, which does not exist`, `<setting> names <capsule>, a <type>, not a
-//! state_machine`, and `<setting> names <capsule>, whose states <sorted names> are not exactly <contract>`.
+//! The reasons are pinned once, in examples/expect-capc.json (ticket 2717: before that in validate.mjs's
+//! examples/invalid/expect.json, retired with that checker): `<setting> names <capsule>, which does not exist`,
+//! `<setting> names <capsule>, a <type>, not a state_machine`, and `<setting> names <capsule>, whose states <sorted
+//! names> are not exactly <contract>`.
 mod support;
 use serde_json::{json, Value};
 use support::*;
@@ -94,14 +95,14 @@ fn core_ships_both_default_machines_with_the_example_machines_behaviour() {
 }
 
 #[test]
-fn capc_refuses_each_bad_machine_setting_with_the_reason_validate_mjs_gives() {
+fn capc_refuses_each_bad_machine_setting_with_its_pinned_reason() {
     let docs = corpus();
     assert!(check(&docs, &[]).accepted(), "the valid corpus is accepted");
-    let expect = read("examples/invalid/expect.json");
+    let expect = read("examples/expect-capc.json");
     for (file, capsule, setting) in REFUSED {
         let path = format!("examples/invalid/{file}");
         let report = check(&docs, &[(path.clone(), read(&path))]);
-        let want = expect[file].as_str().unwrap_or_else(|| panic!("expect.json has no reason for {file}"));
+        let want = expect[file]["message"].as_str().unwrap_or_else(|| panic!("expect-capc.json has no reason for {file}"));
         // The reason names the setting and the capsule it names; the diagnostic names the capsule that uses it.
         assert!(want.starts_with(setting), "{file}: {want}");
         let hits: Vec<_> = report.refusals.iter().filter(|d| d.message.contains(want)).collect();
