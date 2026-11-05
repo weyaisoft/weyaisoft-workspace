@@ -3261,7 +3261,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: 399de29f2a3df78b60f5df0ef72f432f4f7366b3cb3e24cd210ebe9c6cf4942b
+  reviewed_sha256: 7b9fcef46c737f08b5496099f150f956f66bf05488daef5f5353aa086b0fdd50
 - path: .claude/skills/capsuleer-lead/evals/signoff-codex-non-p1-goes-to-backlog/case.yaml
   role: test
   mode: inline
@@ -4166,7 +4166,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: afbe292ccb038dfe0f58b897c9cff5f78d56652b44ea0635b42f50d9fb3aeaf5
+  reviewed_sha256: 81adc99b9b78ab0d3a89df4a428d8bd41d32f4df34586e6ad8e1aa53e6eb5e7b
 - path: .claude/skills/housekeeping/SKILL.md
   role: implementation
   mode: inline
@@ -11314,7 +11314,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 63e537c1d02c0ea643ef356d83aa3fa4b52282426d43f5a7cab863ee71e22f9c
+  reviewed_sha256: 4f3176a7be9ab03547dc63cfb49543e2f03e74a11bcc17cce30d8e54a9ed8603
 - path: README.md
   role: support
   mode: inline
@@ -93450,7 +93450,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: f65bf499dee5fad479af2216791dcfab756b54fc9cd1e7db09cd5c3415c4c4c3
+  reviewed_sha256: 4d3e01f5304c2f7499fc8a81dad288ac37de5e6a2522cb7f9cbccbeb301ccef2
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -109762,7 +109762,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: f9a642689816330d0508aa7ad73b60e20874f367bc50cdeacec199137fd141e2
+  reviewed_sha256: 91694a7d72204b5983b89d57c3754c80676e5d2d3dbabb4ff0c3218da3360af5
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -116812,7 +116812,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 54177ed3fed5e48fb0a8ebc2fa3c971471f7f674722105e3a8f66bae05b16b03
+  reviewed_sha256: ce7d196885673626a1c64334b5e67711658a0680166eae23c0a2b94d070286c4
 - path: scripts/requirements.lock
   role: support
   mode: inline
@@ -118334,7 +118334,7 @@ files:
   - id: TST-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 05139ab1dfdac785ed446f322e4853b9f43d1127bf2e41c812bdec0206088e54
+  reviewed_sha256: 67807613e6788cf6c96aa19e22ee596e259839823cbb3c3420166d7556a9a415
 - path: scripts/tests/test_session_brief.py
   role: test
   mode: inline

@@ -5,7 +5,7 @@ and what broke, so ticket_check.py can refuse a Scope that leaves any of it out.
 The lead makes the ticket's riskiest done line in miniature on a branch from origin/main (bump the version, add the
 renderer and one capsule using it, delete the file), commits it, and runs this from that checkout:
 
-    python -B scripts/probe_brief.py NAME [--gates cargo,node,tsc,app,screen,generated] [--live "COMMAND"]
+    python -B scripts/probe_brief.py NAME [--gates cargo,node,tsc,app,screen,py,generated] [--live "COMMAND"]
 
 It writes temp/probes/NAME.json with the commit, its base on origin/main, the files the spike touched, each gate's
 result and every failing test file. Unlike the test runs elsewhere, the gates don't stop at the first failure: the
@@ -29,6 +29,7 @@ GATES = {
     "tsc": (["npx", "tsc", "-b"], "app"),
     "app": (["npm", "--ignore-scripts", "test"], "app"),
     "screen": (["node", "screen-check.mjs", "--faults", "cas-image.json", "demo-image.json"], "app"),
+    "py": ([sys.executable, "-B", "-m", "unittest", "discover", "-s", "scripts/tests"], "."),
 }
 
 
@@ -76,6 +77,12 @@ def failing_files(gate, output, crates=None):
                 failing = False
     elif gate == "app":
         files.update(f"app/{name}" for name in re.findall(r"FAIL\s+(?:\S+\s+)?([\w./-]+\.test\.[mc]?[jt]sx?)", output))
+    elif gate == "py":
+        # unittest prints "FAIL: test_x (test_module.Class.test_x)"; a module that fails to import shows as
+        # "ERROR: test_module (unittest.loader._FailedTest.test_module)".
+        for test, where in re.findall(r"^(?:FAIL|ERROR): (\w+) \(([\w.]+)\)", output, re.M):
+            module = test if where.startswith("unittest.loader.") else where.split(".")[0]
+            files.add(f"scripts/tests/{module}.py")
     elif gate == "screen" and "screen-check:" in output:
         files.add("app/screen-check.mjs")
     return sorted(files)
@@ -105,7 +112,7 @@ def generated():
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("name", help="the probe's name, usually the draft's file name")
-    parser.add_argument("--gates", default="cargo,node,tsc,app,screen,generated")
+    parser.add_argument("--gates", default="cargo,node,tsc,app,screen,py,generated")
     parser.add_argument("--live", help="one more command, such as the ticket's live check")
     args = parser.parse_args()
     if not re.fullmatch(r"[\w.-]+", args.name):
