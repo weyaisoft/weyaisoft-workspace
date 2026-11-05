@@ -10,8 +10,10 @@ jobs:
   traceability:
     name: Traceability
     runs-on: ubuntu-latest
-    # Pull requests run the quick gates; the test suites run after merge, on main (owner, 2026-10-30).
-    timeout-minutes: ${{ github.event_name == 'push' && 90 || 15 }}
+    # Pull requests run the quick gates; the test suites run after merge, on main (owner, 2026-10-30). A full push run
+    # took 54 min on 2026-11-05; twice that day a slow runner (its steps 1.7 to 2 times slower) hit 90 min and was
+    # cancelled, once after every test had passed. Push runs have room for that.
+    timeout-minutes: ${{ github.event_name == 'push' && 150 || 15 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
