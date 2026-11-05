@@ -102,7 +102,10 @@ def check(text, impact=None, git=None):
         findings.append({"kind": "size", "message": "more than one measurement in one ticket; split it"})
     # Other open tickets' files, named in Scope so the seat leaves them alone, aren't this ticket's work.
     own = PATH.findall(re.sub(r"\bTickets? \d[^.]*\.", "", scope))
-    if any(p.startswith(SCHEMA_LAYER) for p in own) and any(p.startswith(APP_LAYER) for p in own):
+    # A feature slice runs end to end, from the schema and capsule data through the engine (owner, 2026-11-04);
+    # the split rule stays for everything else.
+    if (not values.get("advances", "").strip() and any(p.startswith(SCHEMA_LAYER) for p in own)
+            and any(p.startswith(APP_LAYER) for p in own)):
         findings.append({"kind": "size", "message": "Scope spans the schema set and the app; split it for one turn:"
                          " the schema change first, then an app ticket that builds on it"})
     if len(re.findall(r"(?m)^\s*\d+\.\s", values["done when"])) > MAX_DONE_LINES:
