@@ -1695,3 +1695,24 @@ entries:
       - "Open tickets - 2608 (the store saves type revisions, implement round 2), 2618 (layout hotkey, in review), 2625 (catalogue revisions in both checkers)."
       - "IMP-0014's failure-log wording (an entry per fault found, none needed otherwise, as PRD/README.md says) is still to reword before IMP-0014 can go implemented."
       - "Logged for later - a layout naming a deleted capsule can never apply; dialog action buttons (Rename, Save layout) are unstyled."
+  - date: "2026-11-05"
+    task_id: night_2026_11_04_to_05
+    summary: Sixteen tickets and sixteen lead PRs merged from 4 Nov 18:38 to 5 Nov 08:28 GMT; themes, the Gallery and Map pages, validate.mjs retired, and an existing store now takes catalogue settings and themes added since it was built
+    status: verified
+    changes:
+      - "Tickets - 2608 (46f4aaa7, the store saves a change set's new type or type version), 2618 (35f19b62, Ctrl+Alt and the wheel step through saved layouts), 2625 (b1b96450, a change set can carry the setting catalogue's next revision), 2642 (0fd0d8bd, IMP-0017/TST-0014 re-check), 2645 (468a5573, store notices sit in the page's flow), 2649 (3a24c966, the store saves catalogue revisions), 2658 (f4fcc1ce, a named layout still applies when something it recorded is gone), 2653 (b89a5b2f, the rename test waits for the menu), 2668 (1d276869, the first-render move grip), 2665 (9eff5883, a change set adopts the next installed schema version), 2679 (91c1cd7a, a theme setting restyles the shell), 2682 (d34976b7, the Gallery page), 2685 (43006c32, validate.mjs's callers run capc), 2717 (7b2eff92, validate.mjs and the differential deleted), 2707 (2349f60c, the Map page), 2697 (cf3d6298, refresh brings a store's catalogue, themes and CAS capsules up to date)."
+      - "Lead PRs - 377 (4522d2c7), 379 (a8d2dbed), 380 (507a8869), 381 (1856d694), 389 (32fdb6fe), 390 (c7a8f057), 391 (21637639), 394 (ff653741), 395 (fd1b4b2c), 397 (571c0955), 398 (1a771ba2), 399 (57782bf3), 400 (578b58c9, dropped 2229's stale status-port guard that 2682 broke main on), 401 (c4f359fc, sign-off gates follow what a change touches), 405 (9be324b1, scripts/probe_brief.py and ticket_check.py's Probe line), 406 (37f9cb24, an empty page icon, so browsers stop logging a favicon 404)."
+      - "store_reload_new_capsules verified and closed by 2697. Three brief stops (2685 x3, 2697 x3, 2707 x1) led to the probe mechanism (pattern probe_the_brief_on_main); owner paused new tickets (memory.yaml open_questions ticket_pause_2026_11_05)."
+      - "This change - probe_brief.py gains a py gate (scripts/tests), team-ops says how to re-add a retired seat and to mark a PR ready before delegating a sign-off, triage rows for 2697's review notes and the Map tree on old stores."
+    verification:
+      - "Each merge commit above is on origin/main (git log --first-parent --merges origin/main, checked 2026-11-05 08:3x GMT)."
+      - "2697 - the lead's run of scripts/cas.py on a copy of owner's store (built 2026-11-01): setting catalogue 1 to 2 (added 4), themes added 1, cas.pages.map.tree held back, 28 capsules put; Settings drew no 'Missing text', the theme switched and survived a reload. Pre-check on 9df1d260 + main 37f9cb24: trace and the app suite (105 files, 2062 tests passed, 3 skipped) passed; on 3fcf3a3b + main 2349f60c: node, tsc, cargo, store, storewasm, devstore and unittest passed. Signed off by cap-w45."
+      - "Main's push run on 2349f60c (2707) failed on the favicon 404 that PR 406 fixes; the runs on 37f9cb24 and cf3d6298 were in progress when this was written."
+      - "probe_brief - scripts.tests.test_probe_brief and test_ticket_check, 69 tests, pass; validate_traceability.py --base origin/main passes."
+    evidence:
+      - scripts/probe_brief.py
+      - scripts/tests/test_probe_brief.py
+      - PRD/triage.md
+    remaining_work:
+      - "owner's call - lift the pause; a core-type step so the Map tree reaches stores made before 2707."
+      - "Check main's push runs on 37f9cb24 and cf3d6298 pass."

@@ -62,18 +62,12 @@ context:
 preferences:
   - id: uk_display
     description: Use GBP for selected UK display values and 24-hour Europe/London times where applicable. Preserve source currency and UTC timestamps in exports; label conversions and timezone boundaries.
-open_questions: []
+open_questions:
+  - id: ticket_pause_2026_11_05
+    question: "owner paused new tickets on 2026-11-05 (\"no new tickets merge what we have when its ready\"). Both open tickets have since merged, 2707 (2349f60c) and 2697 (cf3d6298), so the board is empty. No ticket opens until owner lifts the pause. Waiting on his call: a core-type step so the Map page's tree (core type app_map) reaches stores made before 2707; refresh holds it back and names it (PRD/triage.md)."
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
-  - id: store_reload_new_capsules
-    outcome: A local store made before later CAS changes gets the new CAS capsules without losing its saved personal and shared values.
-    acceptance_check: Starting scripts/cas.py against an existing store whose world predates a CAS package change shows the change (for example the Settings page's three fields) and keeps every saved value.
-    evidence:
-      - "2026-11-02 00:50 GMT - the default store in Capsuleer-merge/temp/cas (built 2026-11-01 00:33) drew Settings with no setting fields; a fresh data dir drew all three. Only --reset loads the new world, and it discards saved values. Found writing the manual."
-      - "2026-11-05 - ticket 2697 opened (Critical: blocks REQ-0033). Its first implement turn stopped on the brief (31 min): the catalogue version is pinned in examples, suites, the runtime and the store module, and the store module predates catalogue revisions. The lead's answers are in the ticket (republish without clearing; a per-version content hash in setting-ledger.json); cap-w29 retries from its kept work."
-    status: in_progress
-    blockers: []
   - id: cas_schema_revision
     outcome: The schema set carries the experiment fixes and the scripting model (IMP-0022, ARC-0018) - op, event, effect, error and gesture catalogues, change sets, run rules, errors, new data types and ops, variable lifetimes, state machines, and trace, log and test capsules - each enforced by validate.mjs with a valid and a refused example.
     status: in_progress
