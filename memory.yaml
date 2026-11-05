@@ -8,13 +8,12 @@ repository:
   visibility: private
   remote: origin
   default_branch: main
-  required_checks_enforced: true
-  required_check: Traceability
-  required_check_app: github-actions
-  up_to_date_branch_required: false
-  enforcement_note: main requires the Traceability check, including for administrators. owner disabled the
-    up-to-date branch requirement on 2026-10-28 (ticket 512, decision allow_behind_main_with_full_push_checks).
-    The workflow runs full checks on pushes to main; PR checks remain selected by impact.
+  required_checks_enforced: false
+  required_check: none (decision github_gate_retired, 2026-11-01)
+  enforcement_note: main requires pull requests, including for administrators, but no status check since owner
+    retired the GitHub gate on 2026-11-01 (decision github_gate_retired). The Traceability workflow still runs and is
+    information only; the gates run locally (seats, the lead's sign-off checks, scripts/ci.py). Checked 2026-11-05 -
+    branch protection reports required status checks off and no rulesets.
 interchat:
   team: capsuleer
   bus: interchat-capsuleer
