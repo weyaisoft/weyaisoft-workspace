@@ -49,11 +49,17 @@ body { margin: 0; }
 [data-floating="true"] > .move-grip > svg, [data-floating="true"] > .resize-grip > svg {
   width: var(--float-grip-icon, 16px); height: var(--float-grip-icon, 16px); }
 .resize-grip { cursor: nwse-resize; }
-/* Docked grips reserve space beside the capsule's content; only Place-in participates in keyboard navigation. */
+/* Docked grips reserve space beside the capsule's content; only Place-in participates in keyboard navigation. The grip
+   spans 8 to 32 px from the right of the padding box, so the heading ends 4 px before it (ticket 2682, sign-off round
+   1: at 30 px a control's label ran under the grip), and the forms without a heading keep their content clear of it. */
 [data-capsule-id]:has(> [data-docked-grip]) { position: relative; }
-[data-capsule-id]:not([data-form="inline"]):has(> [data-docked-grip]) > .capsule-heading { padding-right: max(0px, calc(30px - var(--theme-pad))); }
-/* An inline capsule keeps its text-flow width; its grip sits above the words. */
+[data-capsule-id]:not([data-form="inline"], [data-form="toolbar"]):has(> [data-docked-grip]) > .capsule-heading { padding-right: max(0px, calc(36px - var(--theme-pad))); }
+:is([data-form="plain"], [data-form="toolbar"]):has(> [data-docked-grip]) { padding-right: 36px; }
+/* An icon keeps its 40 px box and an inline capsule its text-flow width, so neither has room for its grip: it draws on
+   hover or focus only, over the icon's corner or above the words, and at rest leaves the icon, the words and every
+   neighbour clear. */
 [data-form="inline"] > [data-docked-grip] { top: -24px; }
+:is([data-form="icon"], [data-form="inline"]):not(:hover, :focus-within) > [data-docked-grip] { display: none; }
 /* Compact header tabs keep their existing corner placement; the larger inset belongs to body-form capsules. */
 @media (max-width: 699px) {
   [data-edge] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id] > [data-docked-grip] {

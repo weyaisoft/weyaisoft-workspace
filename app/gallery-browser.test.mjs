@@ -150,6 +150,82 @@ for (const width of [1440, 375]) {
     } finally { await page.close() }
   })
 
+  // Sign-off round 1: a docked capsule's move grip covered the icon form's icon, the control form's label and, above
+  // the inline form, the capsule before it. Each drawn grip must leave its own icon and label clear, cover no other
+  // capsule and stay reachable itself. An icon or inline capsule has no room for one, so it draws its grip only on
+  // hover or focus. Floating capsules sit over the page by design, so they are left out.
+  test(`at ${width} px no Gallery capsule's move grip covers its icon, its label or another capsule`, async () => {
+    const { page, errors } = await open(width)
+    try {
+      await page.locator('[data-capsule-id="cas.header.gallery"]').click()
+      await expect.poll(() => shown(page)).toEqual([GALLERY])
+      const icon = gallery().find(id => resolved(id, 'placement.display') === 'icon')
+      const check = () => page.evaluate(({ GALLERY, icon }) => {
+        const host = document.querySelector(`[data-capsule-id="${GALLERY}"]`)
+        const capsules = [...host.querySelectorAll('[data-capsule-id]')].filter(element => !element.closest('[data-floating="true"]'))
+        const overlaps = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5
+        // At 375 px the Gallery's floating capsule sits over the compact one's corner, as a floating capsule may.
+        const hit = element => {
+          element.scrollIntoView({ block: 'center', inline: 'center' })
+          const box = element.getBoundingClientRect(), top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
+          return element.contains(top) || !!top?.closest('[data-floating="true"]')
+        }
+        const found = [], hidden = []
+        for (const capsule of capsules) {
+          const id = capsule.dataset.capsuleId, grip = capsule.querySelector(':scope > .move-grip')
+          if (!grip) { found.push(`${id}: no move grip`); continue }
+          if (!grip.getClientRects().length) { hidden.push(id); continue }
+          if (!hit(grip)) found.push(`${id}: its move grip is covered`)
+          const box = grip.getBoundingClientRect()
+          const name = capsule.querySelector(':scope > .capsule-heading [data-part="title"], :scope > .capsule-heading [data-part="label"]')
+          if (name) {
+            const words = document.createRange()
+            words.selectNodeContents(name)
+            if ([...words.getClientRects()].some(line => overlaps(box, line))) found.push(`${id}: its move grip covers its label`)
+          }
+          const symbol = capsule.querySelector(':scope > [role="img"]')
+          if (symbol && overlaps(box, symbol.getBoundingClientRect())) found.push(`${id}: its move grip covers its icon`)
+          for (const other of capsules) if (!other.contains(capsule) && overlaps(box, other.getBoundingClientRect()))
+            found.push(`${id}: its move grip covers ${other.dataset.capsuleId}`)
+        }
+        const symbol = document.querySelector(`[data-capsule-id="${icon}"] > [role="img"]`)
+        if (!symbol?.getAttribute('aria-label')) found.push(`${icon}: its icon has no accessible name`)
+        else if (!hit(symbol)) found.push(`${icon}: its icon is covered at its centre`)
+        return { found, hidden }
+      }, { GALLERY, icon })
+      const atRest = await check()
+      expect(atRest.found).toEqual([])
+      expect(atRest.hidden.toSorted()).toEqual(gallery().filter(id => ['icon', 'inline'].includes(resolved(id, 'placement.display'))).toSorted())
+      // A pointer over the capsule, or the keyboard on it, draws its grip, which is then the element at its own centre.
+      for (const id of atRest.hidden) for (const reach of ['hover', 'focus']) {
+        const capsule = page.locator(`[data-capsule-id="${id}"]`), grip = capsule.locator(':scope > .move-grip')
+        if (reach === 'hover') await capsule.hover({ position: { x: 2, y: 2 } }); else await capsule.focus()
+        await expect.poll(() => grip.isVisible(), `${id}'s grip on ${reach}`).toBe(true)
+        expect(await grip.evaluate(element => {
+          const box = element.getBoundingClientRect()
+          return element.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2))
+        }), `${id}'s grip is reachable on ${reach}`).toBe(true)
+        if (reach === 'hover') {
+          // A real drag from the grip it showed: the press focuses the capsule, so the grip stays drawn and holds the
+          // pointer while the move's places are outlined; Escape drops the move.
+          const start = await grip.boundingBox()
+          await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2)
+          await page.mouse.down()
+          await page.mouse.move(start.x + 60, start.y + 60, { steps: 4 })
+          await expect.poll(() => page.locator('[data-drop-target]').count(), `${id} is held by its grip`).toBeGreaterThan(0)
+          expect(await grip.isVisible(), `${id}'s grip stays drawn while held`).toBe(true)
+          await page.keyboard.press('Escape')
+          await page.mouse.up()
+          await expect.poll(() => page.locator('[data-drop-target]').count()).toBe(0)
+        }
+        await page.mouse.move(0, 0)
+        await page.evaluate(() => document.activeElement?.blur())
+        await expect.poll(() => grip.isVisible(), `${id}'s grip after ${reach}`).toBe(false)
+      }
+      expect(errors).toEqual([])
+    } finally { await page.close() }
+  })
+
   test(`at ${width} px the full Gallery capsule folds to its heading and unfolds`, async () => {
     const { page, errors } = await open(width)
     try {

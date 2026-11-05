@@ -14445,7 +14445,7 @@ files:
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Mapped when the file was added; reviewed against revision 6.
-  reviewed_sha256: 6ffde1e8637db8bb16068819c47ae50b5ed179c4026fa6c90531e6872271d8e4
+  reviewed_sha256: 06164569ca8777086fcc42e19c23ad8a56d63497bb4a41b9bbe8aca609046486
 - path: app/help-browser.test.mjs
   role: test
   mode: inline
@@ -30510,7 +30510,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 keeps Close outside the scrolling fields and bounds controls at narrow widths.
-  reviewed_sha256: 4df183c7c0036f04685b473bab702b347f5211d74fdbf72037db6d3bbbf6243d
+  reviewed_sha256: 0e06542877423ebac69b5733066ad8390b850ecce9e4a9cd9f427a10579f0f14
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
