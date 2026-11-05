@@ -8,6 +8,8 @@ node tools/worldgen/generate.mjs 2000 temp/s4-world my-seed
 node tools/worldgen/test.mjs
 ```
 
+`test.mjs` checks each generated world with capc (the debug build in `target/`, or the path given as its argument).
+
 The output directory must be empty. `manifest.json` lists the world input files, exact capsule counts and
 composition. Pass only its `inputs` to a checker; the manifest is measurement metadata, and `change-ten.json`
 is a separate trial. For a world that fits in one package:
@@ -43,8 +45,8 @@ cargo build --release --offline -p capsule-compiler --bin capc
 & D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -B tools/worldgen/time.py temp/s4-native
 ```
 
-Choose a fresh directory. The script generates 500, 1,000, 2,000, 5,000 and 10,000-capsule worlds, validates each
-with `node validate.mjs`, then runs check and emit three times apiece, serially. It also checks ten revisioned
+Choose a fresh directory. The script generates 500, 1,000, 2,000, 5,000 and 10,000-capsule worlds, checks each
+with its trial once, untimed, then runs check and emit three times apiece, serially. It also checks ten revisioned
 replacements against the 2,000-capsule world three times. This includes loading/checking the base world and
 the checker's private trial, not just an incremental edit. Refused processes stop the run; children start hidden.
 Keep other test suites idle during timing.

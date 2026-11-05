@@ -602,37 +602,9 @@ mod tests {
             "éTODOé",
             "A real description.",
         ];
-        let mut command = std::process::Command::new("node");
-        command.args(["-e", r#"
-const fs=require('node:fs')
-const source=fs.readFileSync(process.argv[1],'utf8')
-const body=source.split('const placeholder = ')[1].split('\nfunction effectiveOp')[0].trim()
-const placeholder=Function('return ('+body+')')()
-const patterns=[...body.matchAll(/\/(?:\\.|[^/\\\r\n])+\//g)].map(m=>Function('return ('+m[0]+')')().source)
-const choices=patterns[0].split('^\\s*(')[1].split(')\\s*')[0].split('|')
-const words=choices.filter(s=>!s.endsWith('+')).map(s=>s.replaceAll('\\/','/'))
-const runs=choices.filter(s=>s.endsWith('+')).map(s=>s.slice(0,-1).replace('\\',''))
-const keys=Function('return ('+source.split('const TEXT_KEYS = new Set(')[1].split(/\r?\n/)[0].trim().slice(0,-1)+')')()
-const settings=Function('return ('+source.split('for (const setting of ')[1].split(') collectKeys')[0]+')')()
-const locale=Function('return ('+source.split('const BASE_LOCALE = ')[1].split('\n')[0]+')')()
-process.stdout.write(JSON.stringify({locale,keys,settings,words,runs,
- upper:patterns[1].slice(3,-3).split('|'),
- lower:patterns[2].slice(3,-3).replace('fill (this|me) in','fill this in|fill me in').split('|'),
- results:JSON.parse(process.argv[2]).map(placeholder)}))
-"#]).arg(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../capsuleer-schemas/validate.mjs"))
-            .arg(serde_json::to_string(&cases[..]).unwrap());
-        #[cfg(windows)]
-        {
-            use std::os::windows::process::CommandExt;
-            command.creation_flags(0x08000000);
-        }
-        let result = command.output().unwrap();
-        assert!(
-            result.status.success(),
-            "{}",
-            String::from_utf8_lossy(&result.stderr)
-        );
-        let reference: Value = serde_json::from_slice(&result.stdout).unwrap();
+        // The reference checker's text tables and its placeholder verdict on each case (reference.json, ticket 2685).
+        let reference = crate::schema::reference()["text"].clone();
+        assert_eq!(reference["cases"], serde_json::json!(cases.to_vec()), "the pinned verdicts are for these cases");
         assert_eq!(reference["locale"], BASE_LOCALE);
         for (field, native) in [
             ("keys", TEXT_KEYS),

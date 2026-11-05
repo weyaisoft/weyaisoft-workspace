@@ -151,13 +151,23 @@ macro_rules! distant {
             let case = cases().into_iter().find(|c| c["name"] == $case).unwrap();
             let d = refusal(&case, "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz");
             let expected = match case["kind"].as_str().unwrap() {
-                "event" if $case == "emit" => ["nearestnames.eventz", "alerts.alert", "lifetimes.finished"],
+                "event" if $case.starts_with("emit") => ["nearestnames.eventz", "alerts.alert", "lifetimes.finished"],
                 "event" => ["gesture.resize", "nearestnames.eventz", "alerts.alert"],
+                "effect" if $case == "secret_effect" => ["relayuse.post_a", "relayuse.post_b", "vault.post_status"],
                 "effect" => ["nearestnames.effectz", "nearestnames.effectaa", "nearestnames.effectab"],
                 "type" => ["nearestnames.typez", "acme.heatmap", "app"],
                 kind => panic!("unexpected name kind {kind}"),
             };
             assert_eq!(d.nearest, expected, "distant names use the same ranking without a cut-off");
+            // An emit never suggests an event logic can't raise, nor one needing approval it doesn't ask for.
+            if $case.starts_with("emit") {
+                let docs = docs();
+                for name in &d.nearest {
+                    let event = docs.iter().flat_map(|(_, doc)| doc["events"].as_array().into_iter().flatten()).find(|e| e["id"] == *name).unwrap();
+                    assert!(event["raised_by"].as_array().unwrap().iter().any(|r| r == "logic"), "emit suggested {name}");
+                    assert!(event["needs_approval"] != true || case["flags"]["needs_approval"] == true, "emit cannot lower {name}'s approval requirement");
+                }
+            }
         }
     };
 }
@@ -169,3 +179,13 @@ distant!(distant_debounce_keeps_ranked_hints, "debounce");
 distant!(distant_throttle_keeps_ranked_hints, "throttle");
 distant!(distant_effect_keeps_ranked_hints, "effect");
 distant!(distant_type_keeps_ranked_hints, "package_type");
+// Ticket 2685: the rest of the distant probes nearest_names.mjs ran on both checkers.
+distant!(distant_effect_script_keeps_ranked_hints, "effect_script");
+distant!(distant_core_type_keeps_ranked_hints, "core_type");
+distant!(distant_emit_renderer_event_keeps_ranked_hints, "emit_renderer_event");
+distant!(distant_emit_approval_event_keeps_ranked_hints, "emit_approval_event");
+distant!(distant_effect_approval_keeps_ranked_hints, "effect_approval");
+distant!(distant_secret_effect_keeps_ranked_hints, "secret_effect");
+distant!(distant_emit_approval_allowed_keeps_ranked_hints, "emit_approval_allowed");
+distant!(distant_effect_money_requires_flag_keeps_ranked_hints, "effect_money_requires_flag");
+distant!(distant_effect_money_allowed_keeps_ranked_hints, "effect_money_allowed");

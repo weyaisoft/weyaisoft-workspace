@@ -12,7 +12,11 @@
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { test } from 'node:test'
-import { ROOT } from './validate.mjs'
+import { dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+// The schemas folder; this guard reads the examples and the README as files and runs no checker.
+const ROOT = dirname(fileURLToPath(import.meta.url))
 
 const read = path => JSON.parse(readFileSync(`${ROOT}/${path}`, 'utf8'))
 const files = dir => readdirSync(`${ROOT}/${dir}`).filter(name => name.endsWith('.json') && name !== 'expect.json')

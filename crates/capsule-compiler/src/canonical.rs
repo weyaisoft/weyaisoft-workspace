@@ -179,7 +179,9 @@ mod tests {
             r#"{"\ue000":[-0.0,1e-7,1e-6,1e20,1e21,1e23,333333333.33333329,1e-400],"😀":"\n/é"}"#;
         let value: Value = serde_json::from_str(input).unwrap();
         let mut command = std::process::Command::new("node");
-        command.args(["--input-type=module","-e","import {canonical} from './capsuleer-schemas/validate.mjs';process.stdout.write(canonical(JSON.parse(process.argv[1])))",input]).current_dir(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."));
+        // JavaScript's own spelling: JSON.stringify with keys sorted (UTF-16 order) at every level.
+        let script = "const c=v=>Array.isArray(v)?`[${v.map(c).join(',')}]`:v&&typeof v==='object'?`{${Object.keys(v).sort().map(k=>`${JSON.stringify(k)}:${c(v[k])}`).join(',')}}`:JSON.stringify(v);process.stdout.write(c(JSON.parse(process.argv[1])))";
+        command.args(["-e", script, input]);
         #[cfg(windows)]
         {
             use std::os::windows::process::CommandExt;

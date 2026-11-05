@@ -1,0 +1,2207 @@
+{
+ "app-with-home.json": {
+  "code": "R_HOME_ROOT",
+  "path": ".capsules[0].home",
+  "message": "an app is the root of its capsules and has no home"
+ },
+ "cache-no-age.json": {
+  "code": "S_REQUIRED",
+  "path": ".capsules[0].logic.op",
+  "message": "missing \"max_age_ms\""
+ },
+ "cache-type-mismatch.json": {
+  "code": "T_SHARED_TYPE",
+  "path": ".capsules[0].ports[1].value_type",
+  "message": "cache ports sharing T must have the same value type"
+ },
+ "capsule-intent-repeats-label.json": {
+  "code": "TXT_INTENT_TITLE",
+  "path": ".capsules[0].text.intent",
+  "message": "its intent only repeats its label"
+ },
+ "capsule-no-description.json": {
+  "code": "TXT_DESCRIPTION_REQUIRED",
+  "path": ".capsules[0].text.description",
+  "message": "needs a non-empty description"
+ },
+ "capsule-no-intent.json": {
+  "code": "TXT_INTENT_REQUIRED",
+  "path": ".capsules[0].text.intent",
+  "message": "needs a non-empty intent"
+ },
+ "capsule-no-maker.json": {
+  "code": "S_REQUIRED",
+  "path": ".capsules[0]",
+  "message": "missing \"origin\""
+ },
+ "capsule-placeholder-text.json": {
+  "code": "TXT_PLACEHOLDER",
+  "path": ".capsules[0].text.description",
+  "message": "its description is a placeholder"
+ },
+ "catalogue-version-no-migration.json": {
+  "code": "E_CATALOGUE_MIGRATION",
+  "path": ".version",
+  "message": "setting catalogue is at version 3 but has no migration from 2 to 3"
+ },
+ "change-set-bad-capsule.json": {
+  "code": "R_UNKNOWN_NAME",
+  "path": ".put[1].capsule.type.id",
+  "message": "unknown type missing_type"
+ },
+ "change-set-catalogue-add-exists.json": {
+  "code": "R_CATALOGUE_ADD_EXISTS",
+  "path": ".catalogues[0].add[0]",
+  "message": "setting appearance.opacity already exists"
+ },
+ "change-set-catalogue-add-since.json": {
+  "code": "R_CATALOGUE_ADD_SINCE",
+  "path": ".catalogues[0].add[0]",
+  "message": "setting appearance.badge is since 1, not the new version 2"
+ },
+ "change-set-catalogue-core.json": {
+  "code": "R_CATALOGUE_CORE",
+  "path": ".catalogues[0]",
+  "message": "catalogue core changes only with a release, never by change set"
+ },
+ "change-set-catalogue-migration-held.json": {
+  "code": "R_CATALOGUE_MIGRATION_HELD",
+  "path": ".catalogues[0].migration",
+  "message": "the world already holds the setting catalogue's migration from 1 to 2"
+ },
+ "change-set-catalogue-migration-step.json": {
+  "code": "R_CATALOGUE_MIGRATION_STEP",
+  "path": ".catalogues[0].migration",
+  "message": "the migration must move the setting catalogue from 1 to 2"
+ },
+ "change-set-catalogue-migration-target.json": {
+  "code": "R_UNKNOWN_NAME",
+  "path": ".catalogues[0].migration.steps[0].to",
+  "message": "unknown setting text.nowhere"
+ },
+ "change-set-catalogue-new.json": {
+  "code": "R_CATALOGUE_NEW",
+  "path": ".catalogues[0]",
+  "message": "there is no new setting catalogue; replaces_version must name the held version 1"
+ },
+ "change-set-catalogue-revise-group.json": {
+  "code": "R_CATALOGUE_REVISE_GROUP",
+  "path": ".catalogues[0].revise[0]",
+  "message": "setting appearance.opacity changes its group from appearance to layout"
+ },
+ "change-set-catalogue-revise-scope.json": {
+  "code": "R_CATALOGUE_REVISE_SCOPE",
+  "path": ".catalogues[0].revise[0]",
+  "message": "setting layout.width drops scope personal, which a stored value uses"
+ },
+ "change-set-catalogue-revise-since.json": {
+  "code": "R_CATALOGUE_REVISE_SINCE",
+  "path": ".catalogues[0].revise[0]",
+  "message": "setting appearance.opacity changes its since from 1 to 2"
+ },
+ "change-set-catalogue-revise-unknown.json": {
+  "code": "R_CATALOGUE_REVISE_UNKNOWN",
+  "path": ".catalogues[0].revise[0]",
+  "message": "setting appearance.nothing doesn't exist"
+ },
+ "change-set-catalogue-stale.json": {
+  "code": "R_CATALOGUE_REPLACES_VERSION",
+  "path": ".catalogues[0].replaces_version",
+  "message": "setting catalogue replaces version 2, held version 1"
+ },
+ "change-set-catalogue-twice.json": {
+  "code": "R_CATALOGUE_TWICE",
+  "path": ".catalogues[1]",
+  "message": "the setting catalogue occurs more than once in catalogues"
+ },
+ "change-set-catalogue-value-fit.json": {
+  "code": "T_VALUE",
+  "path": "examples/valid/value-override-opacity.json.value",
+  "message": "appearance.opacity: integer outside declared bounds: 90 is outside 0..50"
+ },
+ "change-set-catalogue-version-skip.json": {
+  "code": "R_CATALOGUE_NEXT_VERSION",
+  "path": ".catalogues[0].version",
+  "message": "setting catalogue has version 3, expected 2"
+ },
+ "change-set-delete-used.json": {
+  "code": "R_DELETE_USED",
+  "path": ".delete[0]",
+  "message": "capsule monitor.damp is still used by cells.humidity at home.capsule"
+ },
+ "change-set-reset-missing.json": {
+  "code": "R_RESET_MISSING",
+  "path": ".reset[0]",
+  "message": "setting value rooms.main/layout.width has no stored value to reset"
+ },
+ "change-set-reset-no-locale.json": {
+  "code": "R_RESET_SUBJECT",
+  "path": ".reset[0]",
+  "message": "a locale reset needs its locale"
+ },
+ "change-set-reset-stale.json": {
+  "code": "R_RESET_REVISION",
+  "path": ".reset[0].revision",
+  "message": "setting value rooms.main/layout.width resets revision 2, current revision 1"
+ },
+ "change-set-revision-lower.json": {
+  "code": "R_CAPSULE_REVISION",
+  "path": ".put[0].capsule.revision",
+  "message": "expected capsule revision 3"
+ },
+ "change-set-revision-same.json": {
+  "code": "R_CAPSULE_REVISION",
+  "path": ".put[0].capsule.revision",
+  "message": "expected capsule revision 3"
+ },
+ "change-set-schema-not-installed.json": {
+  "code": "R_SCHEMA_INSTALLED",
+  "path": ".schemas[0]",
+  "message": "urn:capsuleer:keymap:2 isn't an installed schema"
+ },
+ "change-set-schema-other-name.json": {
+  "code": "R_SCHEMA_NAME",
+  "path": ".schemas[0]",
+  "message": "adopts schema keymap, but replaces schema menu"
+ },
+ "change-set-schema-replaces-null.json": {
+  "code": "R_SCHEMA_HELD",
+  "path": ".schemas[0]",
+  "message": "schema keymap already has held version 1; replaces must name urn:capsuleer:keymap:1"
+ },
+ "change-set-schema-stale.json": {
+  "code": "R_SCHEMA_REPLACES",
+  "path": ".schemas[0]",
+  "message": "schema keymap replaces version 2, held version 1"
+ },
+ "change-set-schema-twice.json": {
+  "code": "R_SCHEMA_TWICE",
+  "path": ".schemas[1]",
+  "message": "schema keymap occurs more than once in schemas"
+ },
+ "change-set-schema-version-skip.json": {
+  "code": "R_SCHEMA_NEXT_VERSION",
+  "path": ".schemas[0]",
+  "message": "adopts version 3 after 1; expected 2"
+ },
+ "change-set-setting-enabled.json": {
+  "code": "A_VALUE_ENABLED",
+  "path": ".set[0].value.enabled",
+  "message": "only an override has enabled"
+ },
+ "change-set-setting-locked.json": {
+  "code": "A_VALUE_POLICY",
+  "path": ".set[0].value.setting",
+  "message": "setting is locked for this capsule's type"
+ },
+ "change-set-setting-no-person.json": {
+  "code": "A_VALUE_SUBJECT",
+  "path": ".set[0].value.person",
+  "message": "a personal value needs its person"
+ },
+ "change-set-setting-out-of-range.json": {
+  "code": "T_VALUE",
+  "path": ".set[0].value.value",
+  "message": "layout.width: integer outside declared bounds: 4001 is outside 40..4000"
+ },
+ "change-set-setting-override-locked.json": {
+  "code": "A_VALUE_POLICY",
+  "path": ".set[0].value.setting",
+  "message": "setting is locked for this capsule's type"
+ },
+ "change-set-setting-stale.json": {
+  "code": "R_REPLACES_REVISION",
+  "path": ".set[0].replaces_revision",
+  "message": "setting value rooms.main/layout.width replaces revision 2, current revision 1"
+ },
+ "change-set-setting-unknown-capsule.json": {
+  "code": "R_UNKNOWN_NAME",
+  "path": ".set[0].value.capsule",
+  "message": "unknown capsule rooms.absent"
+ },
+ "change-set-setting-unknown-setting.json": {
+  "code": "R_UNKNOWN_NAME",
+  "path": ".set[0].value.setting",
+  "message": "unknown setting layout.absent"
+ },
+ "change-set-setting-wrong-type.json": {
+  "code": "T_VALUE",
+  "path": ".set[0].value.value",
+  "message": "layout.width: expected a whole number"
+ },
+ "change-set-stale.json": {
+  "code": "R_REPLACES_REVISION",
+  "path": ".put[0].replaces_revision",
+  "message": "replaces revision 2, current revision 1"
+ },
+ "change-set-type-core.json": {
+  "code": "R_TYPE_CORE",
+  "path": ".types[0]",
+  "message": "type panel is a core type; core types change only with a release"
+ },
+ "change-set-type-host-removed.json": {
+  "code": "R_UNKNOWN_HOST",
+  "path": "examples/valid/status-line.json.capsules[1].home.host",
+  "message": "statusline.panel.main has no host \"children\""
+ },
+ "change-set-type-owner.json": {
+  "code": "R_TYPE_OWNER",
+  "path": ".types[0]",
+  "message": "type statusline.panel belongs to package statusline; only that package or the system may revise it"
+ },
+ "change-set-type-put-unrevised.json": {
+  "code": "R_TYPE_VERSION",
+  "path": ".put[0].capsule.type.version",
+  "message": "type statusline.panel is version 1, not 2"
+ },
+ "change-set-type-replaces-null.json": {
+  "code": "R_TYPE_REPLACES_VERSION",
+  "path": ".types[0].replaces_version",
+  "message": "type statusline.panel replaces version null, held version 1"
+ },
+ "change-set-type-stale.json": {
+  "code": "R_TYPE_REPLACES_VERSION",
+  "path": ".types[0].replaces_version",
+  "message": "type statusline.panel replaces version 2, held version 1"
+ },
+ "change-set-type-twice.json": {
+  "code": "R_DUPLICATE_TYPE",
+  "path": ".types[1]",
+  "message": "type statusline.panel occurs more than once in types"
+ },
+ "change-set-type-unpinned.json": {
+  "code": "R_TYPE_STILL_PINNED",
+  "path": ".types[0]",
+  "message": "capsule statusline.panel.main still pins type statusline.panel version 1"
+ },
+ "change-set-type-version-skip.json": {
+  "code": "R_TYPE_NEXT_VERSION",
+  "path": ".types[0].type.version",
+  "message": "type statusline.panel has version 3, expected 2"
+ },
+ "collapse-order-above.json": {
+  "code": "T_VALUE",
+  "path": ".values.layout.collapse_order",
+  "message": "integer outside declared bounds: 100 is outside 0..99"
+ },
+ "collapse-order-below.json": {
+  "code": "T_VALUE",
+  "path": ".values.layout.collapse_order",
+  "message": "integer outside declared bounds: -1 is outside 0..99"
+ },
+ "collapse-order-fraction.json": {
+  "code": "T_VALUE",
+  "path": ".values.layout.collapse_order",
+  "message": "expected a whole number"
+ },
+ "collapse-order-text.json": {
+  "code": "T_VALUE",
+  "path": ".values.layout.collapse_order",
+  "message": "expected a whole number"
+ },
+ "compare-type-mismatch.json": {
+  "code": "T_SHARED_TYPE",
+  "path": ".capsules[0].ports[1].value_type",
+  "message": "compare ports sharing T must have the same value type"
+ },
+ "contrast-alpha.json": {
+  "code": "T_CONTRAST",
+  "path": ".design.parts.title.base.text_colour",
+  "message": "T_CONTRAST: theme dark capsule contrast.alpha part title state base: text_colour #000000 against background #ffffff00 is 1.00:1; requires 4.5:1"
+ },
+ "contrast-border.json": {
+  "code": "T_CONTRAST",
+  "path": ".design.parts.title.base.border_colour",
+  "message": "T_CONTRAST: theme dark capsule contrast.border part title state base: border_colour #aaaaaa against background #ffffff is 2.32:1; requires 3:1"
+ },
+ "contrast-hover.json": {
+  "code": "T_CONTRAST",
+  "path": ".design.parts.title.hover.text_colour",
+  "message": "T_CONTRAST: theme dark capsule contrast.hover part title state hover: text_colour #777777 against background #ffffff is 4.48:1; requires 4.5:1"
+ },
+ "contrast-large.json": {
+  "code": "T_CONTRAST",
+  "path": ".design.parts.title.base.text_colour",
+  "message": "T_CONTRAST: theme dark capsule contrast.large part title state base: text_colour #959595 against background #ffffff is 3.00:1; requires 3:1"
+ },
+ "contrast-normal.json": {
+  "code": "T_CONTRAST",
+  "path": ".design.parts.title.base.text_colour",
+  "message": "T_CONTRAST: theme dark capsule contrast.normal part title state base: text_colour #777777 against background #ffffff is 4.48:1; requires 4.5:1"
+ },
+ "convert-across-dimensions.json": {
+  "code": "T_UNIT_DIMENSION",
+  "path": ".capsules[0].logic.op",
+  "message": "units convert only within one dimension"
+ },
+ "data-date-calendar.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.value",
+  "message": "invalid calendar date"
+ },
+ "data-date-format.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.value",
+  "message": "expected date YYYY-MM-DD"
+ },
+ "data-interval-best-disabled.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.value",
+  "message": "best requires with_best: true"
+ },
+ "data-interval-best-high.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.value",
+  "message": "interval best is outside hi bound"
+ },
+ "data-interval-best-low.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.value",
+  "message": "interval best is outside lo bound"
+ },
+ "data-interval-best-range.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.value.best",
+  "message": "decimal outside declared bounds"
+ },
+ "data-interval-bound-high.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.value.hi",
+  "message": "decimal outside declared bounds"
+ },
+ "data-interval-bound-low.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.value.lo",
+  "message": "decimal outside declared bounds"
+ },
+ "data-interval-exclusive.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.value",
+  "message": "interval best is outside lo bound"
+ },
+ "data-interval-number.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.value.lo",
+  "message": "expected an exact decimal string"
+ },
+ "data-interval-order.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.value",
+  "message": "interval lo is above hi"
+ },
+ "data-interval-precision-best.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.value",
+  "message": "interval best is outside lo bound"
+ },
+ "data-interval-precision-order.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.value",
+  "message": "interval lo is above hi"
+ },
+ "data-interval-precision-range.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.value.hi",
+  "message": "decimal outside declared bounds"
+ },
+ "data-interval-unit-wire.json": {
+  "code": "L_WIRE_TYPE",
+  "path": "examples/valid/data-value-types.json.capsules[0].wires[6]",
+  "message": "wire datatypes.p.interval -> datatypes.p.interval_cache joins different value types or units"
+ },
+ "data-list-duplicate.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.value",
+  "message": "items repeat"
+ },
+ "data-list-item.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.value[0]",
+  "message": "expected date YYYY-MM-DD"
+ },
+ "data-map-key.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.value",
+  "message": "invalid map key bad key"
+ },
+ "data-map-value.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.value.alpha",
+  "message": "unknown union case"
+ },
+ "data-nested-unit.json": {
+  "code": "T_UNIT",
+  "path": ".put[0].capsule.logic.op",
+  "message": "unit kelvin is not declared"
+ },
+ "data-optional-value.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.value",
+  "message": "expected a list"
+ },
+ "data-optional-wire.json": {
+  "code": "L_WIRE_TYPE",
+  "path": "examples/valid/data-value-types.json.capsules[0].wires[1]",
+  "message": "wire datatypes.p.optional_present -> datatypes.p.optional_present_cache joins different value types or units"
+ },
+ "data-record-extra.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.value",
+  "message": "unknown field extra"
+ },
+ "data-record-inherited-field.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.value",
+  "message": "unknown field constructor"
+ },
+ "data-record-missing.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.value",
+  "message": "missing \"reading\""
+ },
+ "data-time-fraction.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.value",
+  "message": "expected time_of_day 0..86399999 ms after midnight"
+ },
+ "data-time-high.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.value",
+  "message": "expected time_of_day 0..86399999 ms after midnight"
+ },
+ "data-time-low.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.value",
+  "message": "expected time_of_day 0..86399999 ms after midnight"
+ },
+ "data-union-case.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.value",
+  "message": "unknown union case"
+ },
+ "data-union-extra.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.value",
+  "message": "unknown union field"
+ },
+ "data-union-inherited-case.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.value",
+  "message": "unknown union case"
+ },
+ "data-union-missing-value.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.value",
+  "message": "union is missing value"
+ },
+ "data-union-payload.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.value.value",
+  "message": "missing \"at\""
+ },
+ "data-union-wire.json": {
+  "code": "L_WIRE_TYPE",
+  "path": "examples/valid/data-value-types.json.capsules[0].wires[2]",
+  "message": "wire datatypes.p.union -> datatypes.p.union_cache joins different value types or units"
+ },
+ "data-zone-shape.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.value",
+  "message": "expected an IANA-shaped zone name"
+ },
+ "data-zone-unknown.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.value",
+  "message": "zone Mars/Olympus is not in tzdata 2026f"
+ },
+ "design-unknown-part.json": {
+  "code": "A_SETTING_PART",
+  "path": ".values.design.parts.wings",
+  "message": "capsule type has no such style part"
+ },
+ "dock-wrong-host.json": {
+  "code": "R_UNKNOWN_HOST",
+  "path": ".capsules[2].home.host",
+  "message": "dh.dock has no host \"children\""
+ },
+ "effect-lowers-money.json": {
+  "code": "L_EFFECT_MONEY",
+  "path": ".capsules[2].logic.op",
+  "message": "effect cannot lower the catalogue's money-moving declaration"
+ },
+ "effect-missing-input.json": {
+  "code": "L_INPUT_REQUIRED",
+  "path": ".capsules[2].ports[2]",
+  "message": "required input amount needs a wire or binding"
+ },
+ "effect-money-unapproved.json": {
+  "code": "L_APPROVAL",
+  "path": ".capsules[2].logic.op",
+  "message": "a money-moving effect must need approval"
+ },
+ "effect-unknown-action.json": {
+  "code": "R_UNKNOWN_NAME",
+  "path": ".capsules[2].logic.op.action",
+  "message": "unknown effect send_email"
+ },
+ "emit-uncatalogued.json": {
+  "code": "R_UNKNOWN_NAME",
+  "path": ".capsules[1].logic.op.event",
+  "message": "unknown event eu.saved"
+ },
+ "error-call-capsule-timeout.json": {
+  "code": "L_TIMEOUT_LIMIT",
+  "path": "examples/valid/use-type-op.json.capsules[9].logic.op.timeout_ms",
+  "message": "timeout exceeds system limit 10"
+ },
+ "error-call-timeout-high.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.timeout_ms",
+  "message": "integer outside declared bounds: 300001 is outside 1..300000"
+ },
+ "error-call-timeout-low.json": {
+  "code": "S_RANGE",
+  "path": ".put[0].capsule.logic.op.timeout_ms",
+  "message": "outside minimum 1"
+ },
+ "error-catch-code.json": {
+  "code": "R_UNKNOWN_NAME",
+  "path": ".put[0].capsule.flow[6].codes[0]",
+  "message": "unknown error absent_code"
+ },
+ "error-catch-overlap.json": {
+  "code": "L_CATCH_OVERLAP",
+  "path": ".put[0].capsule.flow[18]",
+  "message": "catch exits from a step overlap"
+ },
+ "error-codes-on-next.json": {
+  "code": "L_CATCH_CODES",
+  "path": ".put[0].capsule.flow[0]",
+  "message": "codes are only allowed on a catch exit"
+ },
+ "error-compensation-action.json": {
+  "code": "R_UNKNOWN_NAME",
+  "path": ".put[0].capsule.logic.op.action",
+  "message": "unknown effect absent_action"
+ },
+ "error-compensation-approval.json": {
+  "code": "L_APPROVAL",
+  "path": ".put[0].capsule.logic.op",
+  "message": "a money-moving effect must need approval"
+ },
+ "error-compensation-budget.json": {
+  "code": "L_EFFECT_BUDGET",
+  "path": ".put[0].capsule.logic.op.max_effects",
+  "message": "may run up to 2 effects, over its max_effects of 1"
+ },
+ "error-compensation-cycle.json": {
+  "code": "L_COMPENSATION_CYCLE",
+  "path": ".put[0].capsule.logic.op",
+  "message": "compensation chain is recursive"
+ },
+ "error-compensation-input.json": {
+  "code": "L_INPUT_REQUIRED",
+  "path": ".put[0].capsule.ports[2]",
+  "message": "required input capsule needs a wire or binding"
+ },
+ "error-compensation-kind.json": {
+  "code": "L_COMPENSATION_OWNER",
+  "path": ".put[0].capsule.logic.op.compensate",
+  "message": "compensation must be an effect step in the same script"
+ },
+ "error-compensation-signature.json": {
+  "code": "T_UNKNOWN_PORT",
+  "path": ".put[0].capsule.ports[0].name",
+  "message": "\"effect\" has no port wrong"
+ },
+ "error-effect-capsule-timeout.json": {
+  "code": "L_TIMEOUT_LIMIT",
+  "path": "examples/valid/error-handling.json.capsules[26].logic.op.timeout_ms",
+  "message": "timeout exceeds system limit 10"
+ },
+ "error-effect-timeout-high.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.timeout_ms",
+  "message": "integer outside declared bounds: 300001 is outside 1..300000"
+ },
+ "error-effect-timeout-low.json": {
+  "code": "S_RANGE",
+  "path": ".put[0].capsule.logic.op.timeout_ms",
+  "message": "outside minimum 1"
+ },
+ "error-finally-entry.json": {
+  "code": "R_UNKNOWN_NAME",
+  "path": ".put[0].capsule.finally",
+  "message": "unknown capsule errorcases.s.absent"
+ },
+ "error-finally-normal-exit.json": {
+  "code": "L_FINALLY_COVERAGE",
+  "path": ".put[0].capsule.flow",
+  "message": "finally path can be skipped: errorcases.s.branch has no else exit"
+ },
+ "error-finally-skip-success.json": {
+  "code": "L_FINALLY_COVERAGE",
+  "path": ".put[0].capsule.flow",
+  "message": "finally path can be skipped: errorcases.s.success has no finally exit"
+ },
+ "error-finally-skip-wait.json": {
+  "code": "L_FINALLY_COVERAGE",
+  "path": ".put[0].capsule.flow",
+  "message": "finally path can be skipped: errorcases.s.wait has no finally exit"
+ },
+ "error-finally-target.json": {
+  "code": "L_FINALLY_ROUTE",
+  "path": ".put[0].capsule.flow[10]",
+  "message": "a finally exit must lead to the script finally entry"
+ },
+ "error-missing-reason.json": {
+  "code": "S_REQUIRED",
+  "path": ".put[0].capsule.logic.op",
+  "message": "missing \"reason_key\""
+ },
+ "error-reason-key.json": {
+  "code": "TXT_MISSING_KEY",
+  "path": ".put[0].capsule.logic.op.reason_key",
+  "message": "text key errorcases.reason.absent has no en-GB text"
+ },
+ "error-rule-call-timeout.json": {
+  "code": "L_TIMEOUT_KIND",
+  "path": ".put[0].capsule.logic.op.timeout_ms",
+  "message": "timeout_ms on a use is only for a script call"
+ },
+ "error-system-timeout.json": {
+  "code": "L_TIMEOUT_LIMIT",
+  "path": "examples/valid/error-handling.json.capsules[26].logic.op.timeout_ms",
+  "message": "timeout exceeds system limit 10"
+ },
+ "error-unknown-code.json": {
+  "code": "R_UNKNOWN_NAME",
+  "path": ".put[0].capsule.logic.op.code",
+  "message": "unknown error absent_code"
+ },
+ "error-wait-capsule-timeout.json": {
+  "code": "L_TIMEOUT_LIMIT",
+  "path": "examples/valid/use-type-op.json.capsules[5].logic.op.timeout_ms",
+  "message": "timeout exceeds system limit 10"
+ },
+ "error-wait-event.json": {
+  "code": "R_UNKNOWN_NAME",
+  "path": ".put[0].capsule.logic.op.event",
+  "message": "unknown event absent.event"
+ },
+ "error-wait-timeout-high.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.timeout_ms",
+  "message": "integer outside declared bounds: 300001 is outside 1..300000"
+ },
+ "error-wait-timeout-low.json": {
+  "code": "S_RANGE",
+  "path": ".put[0].capsule.logic.op.timeout_ms",
+  "message": "outside minimum 1"
+ },
+ "family-id-prefix.json": {
+  "code": "R_FAMILY_ID",
+  "path": ".id",
+  "message": "a family member's id must start with header.tabs."
+ },
+ "flow-cycle.json": {
+  "code": "L_FLOW_CYCLE",
+  "path": ".capsules[0].flow",
+  "message": "the flow loops back on itself; repeat steps with a loop step instead"
+ },
+ "group-host-refuses.json": {
+  "code": "R_HOST_TYPE",
+  "path": ".capsules[2].home.host",
+  "message": "host does not accept type table"
+ },
+ "home-loop.json": {
+  "code": "R_HOME_CYCLE",
+  "path": ".capsules[0].home",
+  "message": "home chain loops back"
+ },
+ "keymap-clash.json": {
+  "code": "T_KEYMAP",
+  "path": ".capsules[0].values.content.keymap.bindings.bindings[1]",
+  "message": "key trigger repeats in the same scope"
+ },
+ "keymap-global-clash.json": {
+  "code": "A_GLOBAL_BINDING",
+  "path": ".capsules[0].values.content.keymap.bindings.bindings[0]",
+  "message": "alt+ctrl+wheel is bound app-wide here and in keymaps.default"
+ },
+ "keymap-reserved.json": {
+  "code": "T_KEYMAP",
+  "path": ".capsules[0].values.content.keymap.bindings.bindings[0]",
+  "message": "key chord is reserved by the browser or operating system"
+ },
+ "keymap-setting-off.json": {
+  "code": "A_KEYMAP_SETTING_OFF",
+  "path": ".capsules[0].values.content.keymap.bindings.bindings[0].target.setting",
+  "message": "keymap changes a setting switched off for this type"
+ },
+ "keymap-toggle-not-bool.json": {
+  "code": "T_KEYMAP",
+  "path": ".capsules[0].values.content.keymap.bindings.bindings[0]",
+  "message": "setting action has incompatible value type"
+ },
+ "keymap-wheel-not-steppable.json": {
+  "code": "T_KEYMAP",
+  "path": ".capsules[0].values.content.keymap.bindings.bindings[0]",
+  "message": "wheel requires a stepping action"
+ },
+ "layout-lock-non-bool.json": {
+  "code": "T_VALUE",
+  "path": ".value",
+  "message": "layout.locked: expected true/false"
+ },
+ "layout-weight-fraction.json": {
+  "code": "T_VALUE",
+  "path": ".value",
+  "message": "layout.weight: expected a whole number"
+ },
+ "layout-weight-high.json": {
+  "code": "T_VALUE",
+  "path": ".value",
+  "message": "layout.weight: integer outside declared bounds: 101 is outside 0..100"
+ },
+ "layout-weight-low.json": {
+  "code": "T_VALUE",
+  "path": ".value",
+  "message": "layout.weight: integer outside declared bounds: -1 is outside 0..100"
+ },
+ "layout-weight-string.json": {
+  "code": "T_VALUE",
+  "path": ".value",
+  "message": "layout.weight: expected a whole number"
+ },
+ "locked-setting-value.json": {
+  "code": "A_SETTING_POLICY",
+  "path": ".values.behaviour.foldable",
+  "message": "setting behaviour.foldable is locked for type control"
+ },
+ "loop-exits-over-effects.json": {
+  "code": "L_EFFECT_BUDGET",
+  "path": ".capsules[0].logic.op.max_effects",
+  "message": "may run up to 4 effects, over its max_effects of 3"
+ },
+ "loop-max-iterations-over.json": {
+  "code": "S_RANGE",
+  "path": ".capsules[2].logic.op.max_iterations",
+  "message": "outside maximum 100000"
+ },
+ "loop-money-compensation-unbatched.json": {
+  "code": "L_LOOP_MONEY",
+  "path": ".capsules[0].flow",
+  "message": "effect batchundo.script.pay is undone by money-moving batchundo.script.refund, in loop batchundo.script.each, and no loop around it sets batch_approval"
+ },
+ "loop-money-nested-unbatched.json": {
+  "code": "L_LOOP_MONEY",
+  "path": ".capsules[0].flow",
+  "message": "money-moving effect batchnested.script.pay runs in loop batchnested.script.inner, and no loop around it sets batch_approval"
+ },
+ "loop-money-sibling-batched.json": {
+  "code": "L_LOOP_MONEY",
+  "path": ".capsules[0].flow",
+  "message": "money-moving effect batchsibling.script.pay runs in loop batchsibling.script.first, and no loop around it sets batch_approval"
+ },
+ "loop-money-unbatched.json": {
+  "code": "L_LOOP_MONEY",
+  "path": ".capsules[0].flow",
+  "message": "money-moving effect batchdirect.script.pay runs in loop batchdirect.script.each, and no loop around it sets batch_approval"
+ },
+ "loop-money-use-unbatched.json": {
+  "code": "L_LOOP_MONEY",
+  "path": ".capsules[3].flow",
+  "message": "batchuse.script.call uses batchuse.helper, which can move money, in loop batchuse.script.each, and no loop around it sets batch_approval"
+ },
+ "loop-no-limit.json": {
+  "code": "S_REQUIRED",
+  "path": ".capsules[2].logic.op",
+  "message": "missing \"max_iterations\""
+ },
+ "machine-action-control.json": {
+  "code": "L_MACHINE_ACTION",
+  "path": ".put[0].capsule.machine.states[0].entry[0]",
+  "message": "machine action cannot run a control op; call a component through use"
+ },
+ "machine-action-no-op.json": {
+  "code": "L_MACHINE_ACTION",
+  "path": ".put[0].capsule.machine.states[0].entry[0]",
+  "message": "machine action must run a catalogued op or effect"
+ },
+ "machine-budget.json": {
+  "code": "L_MACHINE_BUDGET",
+  "path": ".put[0].capsule.machine",
+  "message": "machine work per event exceeds logic.step_budget 2"
+ },
+ "machine-ceiling.json": {
+  "code": "L_MACHINE_CEILING",
+  "path": ".put[0].capsule.machine.max_steps_per_event",
+  "message": "machine max_steps_per_event exceeds catalogue ceiling 1000000"
+ },
+ "machine-cycle.json": {
+  "code": "L_MACHINE_CYCLE",
+  "path": ".put[0].capsule.machine",
+  "message": "machine has a cycle of unguarded transitions"
+ },
+ "machine-effect.json": {
+  "code": "R_UNKNOWN_NAME",
+  "path": ".put[0].capsule.logic.op.action",
+  "message": "unknown effect casmachines.absent"
+ },
+ "machine-entry.json": {
+  "code": "R_UNKNOWN_NAME",
+  "path": ".put[0].capsule.machine.states[0].entry[0]",
+  "message": "unknown capsule casmachines.absent"
+ },
+ "machine-event.json": {
+  "code": "R_UNKNOWN_NAME",
+  "path": ".put[0].capsule.machine.transitions[0].event",
+  "message": "unknown event casmachines.absent"
+ },
+ "machine-exit.json": {
+  "code": "R_UNKNOWN_NAME",
+  "path": ".put[0].capsule.machine.states[1].exit[0]",
+  "message": "unknown capsule casmachines.absent"
+ },
+ "machine-foreign-action.json": {
+  "code": "L_MACHINE_ACTION_OWNER",
+  "path": ".put[0].capsule.machine.states[0].entry[0]",
+  "message": "machine action must name an owned capsule"
+ },
+ "machine-foreign-guard.json": {
+  "code": "L_MACHINE_GUARD",
+  "path": ".put[0].capsule.machine.transitions[1].guard",
+  "message": "machine guard must read an owned boolean output port"
+ },
+ "machine-from.json": {
+  "code": "L_MACHINE_STATE",
+  "path": ".put[0].capsule.machine.transitions[0].from",
+  "message": "machine transition from names unknown state absent"
+ },
+ "machine-guard.json": {
+  "code": "L_MACHINE_GUARD",
+  "path": ".put[0].capsule.machine.transitions[1].guard",
+  "message": "machine guard must read an owned boolean output port"
+ },
+ "machine-initial.json": {
+  "code": "L_MACHINE_INITIAL",
+  "path": ".put[0].capsule.machine.initial",
+  "message": "machine initial names unknown state absent"
+ },
+ "machine-no-declaration.json": {
+  "code": "L_MACHINE_MISSING",
+  "path": ".put[0].capsule.machine",
+  "message": "state_machine requires a machine declaration"
+ },
+ "machine-nodes.json": {
+  "code": "L_NODE_LIMIT",
+  "path": ".put[0].capsule",
+  "message": "has 6 nodes, over logic.max_nodes 1"
+ },
+ "machine-priority.json": {
+  "code": "L_MACHINE_PRIORITY",
+  "path": ".put[0].capsule.machine.transitions[2]",
+  "message": "machine transitions have equal priority for the same state and event"
+ },
+ "machine-state-repeat.json": {
+  "code": "L_MACHINE_STATE_DUPLICATE",
+  "path": ".put[0].capsule.machine.states[2]",
+  "message": "machine state names repeat"
+ },
+ "machine-step-zero.json": {
+  "code": "S_RANGE",
+  "path": ".put[0].capsule.machine.max_steps_per_event",
+  "message": "outside minimum 1"
+ },
+ "machine-to.json": {
+  "code": "L_MACHINE_STATE",
+  "path": ".put[0].capsule.machine.transitions[0].to",
+  "message": "machine transition to names unknown state absent"
+ },
+ "machine-unlisted-action.json": {
+  "code": "L_MACHINE_ACTION_UNUSED",
+  "path": ".put[0].capsule.machine",
+  "message": "machine action casmachines.drag.reset is not named in any entry or exit"
+ },
+ "machine-unreachable.json": {
+  "code": "L_MACHINE_UNREACHABLE",
+  "path": ".put[0].capsule.machine",
+  "message": "machine state lost is unreachable from ready"
+ },
+ "machine-wrong-type.json": {
+  "code": "L_MACHINE_OWNER",
+  "path": ".put[0].capsule.machine",
+  "message": "only a state_machine capsule declares a machine"
+ },
+ "menu-link-loop.json": {
+  "code": "A_MENU_CYCLE",
+  "path": ".capsules[1].values.content.menu.items.items[0]",
+  "message": "menu links loop"
+ },
+ "menu-link-not-menu.json": {
+  "code": "A_MENU_TYPE",
+  "path": ".capsules[0].values.content.menu.items.items[0]",
+  "message": "rooms.main is not a menu"
+ },
+ "menu-missing.json": {
+  "code": "R_UNKNOWN_NAME",
+  "path": ".values.interaction.menu",
+  "message": "unknown capsule menus.nowhere"
+ },
+ "menu-setting-off.json": {
+  "code": "A_MENU_SETTING_OFF",
+  "path": "examples/valid/menu-tables.json.values.content.menu.items.items[1]",
+  "message": "menu offers content.table.page_size, which is off for type control"
+ },
+ "menu-toggle-not-bool.json": {
+  "code": "A_MENU_SETTING_SHOW",
+  "path": ".capsules[0].values.content.menu.items.items[0]",
+  "message": "menu display does not match the setting's value type"
+ },
+ "menu-too-deep.json": {
+  "code": "A_MENU_DEPTH",
+  "path": ".capsules[0].values.content.menu.items.items[0].items[0].items[0].items[0].items[0].items[0].items[0]",
+  "message": "menu is nested deeper than six levels"
+ },
+ "menu-unknown-setting.json": {
+  "code": "R_UNKNOWN_NAME",
+  "path": ".values.content.menu.items[0].setting",
+  "message": "unknown setting layout.wobble"
+ },
+ "migration-gap.json": {
+  "code": "E_MIGRATION_GAP",
+  "path": ".from_version",
+  "message": "migrations setting-catalogue: the chain has a gap: no migration from version 2"
+ },
+ "name-too-long.json": {
+  "code": "T_VALUE",
+  "path": ".value",
+  "message": "text.name: text exceeds byte limit: 46 bytes, over 40"
+ },
+ "named-layout-duplicate.json": {
+  "code": "T_LAYOUT_DUPLICATE",
+  "path": ".layout.entries[1]",
+  "message": "layout entry 1 repeats bar.left placement.order"
+ },
+ "named-layout-setting-outside.json": {
+  "code": "T_LAYOUT_SETTING",
+  "path": ".layout.entries[0].setting",
+  "message": "layout entry 0: appearance.opacity is not a placement or layout setting"
+ },
+ "named-layout-unknown-capsule.json": {
+  "code": "T_LAYOUT_CAPSULE",
+  "path": ".layout.entries[0].capsule",
+  "message": "layout entry 0 names unknown capsule absent.bar"
+ },
+ "named-layout-value-type.json": {
+  "code": "T_VALUE",
+  "path": ".layout.entries[0].value",
+  "message": "expected a whole number"
+ },
+ "nearest-effect.json": {
+  "code": "R_UNKNOWN_NAME",
+  "path": ".put[0].capsule.logic.op.action",
+  "message": "unknown effect open_capsul"
+ },
+ "nearest-event.json": {
+  "code": "R_UNKNOWN_NAME",
+  "path": ".put[0].capsule.logic.op.event",
+  "message": "unknown event lifetimes.inpt"
+ },
+ "nearest-type.json": {
+  "code": "R_UNKNOWN_NAME",
+  "path": ".type.id",
+  "message": "unknown type panl"
+ },
+ "observe-emit-approval.json": {
+  "code": "L_APPROVAL",
+  "path": ".put[0].capsule.logic.op",
+  "message": "emit cannot lower its event approval requirement"
+ },
+ "observe-emit-permission.json": {
+  "code": "S_REQUIRED",
+  "path": ".put[0].capsule.logic.op",
+  "message": "missing \"needs_approval\""
+ },
+ "observe-emit-volume.json": {
+  "code": "L_EFFECT_BUDGET",
+  "path": ".put[0].capsule.logic.op.max_effects",
+  "message": "program may emit 1 events, over its max_effects of 0"
+ },
+ "observe-event-context-secret.json": {
+  "code": "C_TRACE_VALUE",
+  "path": ".put[4].capsule.trace.steps[0].inputs.result",
+  "message": "trace must redact a secret or derived value"
+ },
+ "observe-log-key.json": {
+  "code": "TXT_MISSING_KEY",
+  "path": ".put[0].capsule.logic.op.message_key",
+  "message": "text key observability.missing has no en-GB text"
+ },
+ "observe-log-level.json": {
+  "code": "R_UNKNOWN_NAME",
+  "path": ".put[0].capsule.logic.op.level",
+  "message": "unknown log level verbose"
+ },
+ "observe-log-literal.json": {
+  "code": "S_PATTERN",
+  "path": ".put[0].capsule.logic.op.message_key",
+  "message": "does not match ^[a-z][a-z0-9_-]*(\\.[a-z0-9_-]+)*$"
+ },
+ "observe-script-each-volume.json": {
+  "code": "L_EFFECT_BUDGET",
+  "path": ".put[0].capsule.logic.op.max_effects",
+  "message": "may run up to 3 effects, over its max_effects of 2"
+ },
+ "observe-script-map-volume.json": {
+  "code": "L_EFFECT_BUDGET",
+  "path": ".put[0].capsule.logic.op.max_effects",
+  "message": "may run up to 3 effects, over its max_effects of 2"
+ },
+ "observe-script-nested-volume.json": {
+  "code": "L_EFFECT_BUDGET",
+  "path": ".put[0].capsule.logic.op.max_effects",
+  "message": "may run up to 1 effects, over its max_effects of 0"
+ },
+ "observe-script-program-volume.json": {
+  "code": "L_EFFECT_BUDGET",
+  "path": ".put[0].capsule.logic.op.max_effects",
+  "message": "may run up to 1 effects, over its max_effects of 0"
+ },
+ "observe-script-volume.json": {
+  "code": "S_REQUIRED",
+  "path": ".put[0].capsule.logic.op",
+  "message": "missing \"max_effects\""
+ },
+ "observe-secret-derived.json": {
+  "code": "C_TRACE_VALUE",
+  "path": ".put[0].capsule.trace.steps[2].outputs.out",
+  "message": "trace must redact a secret or derived value"
+ },
+ "observe-secret-direct.json": {
+  "code": "C_TRACE_VALUE",
+  "path": ".put[0].capsule.trace.steps[1].outputs.out",
+  "message": "trace must redact a secret or derived value"
+ },
+ "observe-secret-payload.json": {
+  "code": "S_FIELD",
+  "path": ".put[0].capsule.trace.steps[1].outputs.out",
+  "message": "unknown field value"
+ },
+ "observe-secret-setting.json": {
+  "code": "C_TRACE_VALUE",
+  "path": ".put[0].capsule.trace.steps[3].outputs.out",
+  "message": "trace must redact a secret or derived value"
+ },
+ "observe-state-write-secret.json": {
+  "code": "C_TRACE_VALUE",
+  "path": ".put[1].capsule.trace.steps[0].outputs.out",
+  "message": "trace must redact a secret or derived value"
+ },
+ "observe-test-binding.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.test.bindings[1].value",
+  "message": "expected true/false"
+ },
+ "observe-test-emit-stub.json": {
+  "code": "X_TEST_STUB_MISSING",
+  "path": ".put[0].capsule.test.effects.responses",
+  "message": "missing effect stub for observability.emitter.raise"
+ },
+ "observe-test-error.json": {
+  "code": "R_UNKNOWN_NAME",
+  "path": ".put[0].capsule.test.expect.error_code",
+  "message": "unknown error absent"
+ },
+ "observe-test-exit.json": {
+  "code": "X_RESULT_EXIT",
+  "path": ".put[0].capsule.test.expect.exits[0].exit",
+  "message": "unknown exit \"absent\""
+ },
+ "observe-test-expected.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.test.expect.outputs.out",
+  "message": "expected true/false"
+ },
+ "observe-test-input.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.test.inputs.value",
+  "message": "expected true/false"
+ },
+ "observe-test-missing-binding.json": {
+  "code": "X_TEST_BINDING_MISSING",
+  "path": ".put[0].capsule.test.bindings",
+  "message": "missing fixed binding observability.script.end.done"
+ },
+ "observe-test-no-expectation.json": {
+  "code": "X_TEST_EXPECTATION",
+  "path": ".put[0].capsule.test.expect",
+  "message": "test requires an output, exit or error expectation"
+ },
+ "observe-test-no-trigger.json": {
+  "code": "X_TEST_TRIGGER",
+  "path": ".put[0].capsule.test.triggers",
+  "message": "script tests need a fixed trigger and program tests cannot fire triggers"
+ },
+ "observe-test-port.json": {
+  "code": "T_UNKNOWN_PORT",
+  "path": ".put[0].capsule.test.inputs.absent",
+  "message": "undeclared in port absent"
+ },
+ "observe-test-real-effects.json": {
+  "code": "S_CONST",
+  "path": ".put[0].capsule.test.effects.mode",
+  "message": "must be \"stub\""
+ },
+ "observe-test-required-input.json": {
+  "code": "T_MISSING_INPUT",
+  "path": ".put[0].capsule.test.inputs",
+  "message": "missing fixed input \"value\""
+ },
+ "observe-test-revision.json": {
+  "code": "R_TARGET_REVISION",
+  "path": ".put[0].capsule.test.target.revision",
+  "message": "target revision must match an available snapshot"
+ },
+ "observe-test-signal-flag.json": {
+  "code": "S_CONST",
+  "path": ".put[0].capsule.test.bindings[0].signal",
+  "message": "must be true"
+ },
+ "observe-test-signal-port.json": {
+  "code": "T_SIGNAL",
+  "path": ".put[0].capsule.test.bindings[0]",
+  "message": "signal marker requires a signal port"
+ },
+ "observe-test-signal-value.json": {
+  "code": "T_SIGNAL",
+  "path": ".put[0].capsule.test.bindings[0]",
+  "message": "fixed signal binding requires signal: true"
+ },
+ "observe-test-stub-foreign.json": {
+  "code": "X_TEST_STUB_MEMBER",
+  "path": ".put[0].capsule.test.effects.responses[0]",
+  "message": "stub must name an effect or emit in the target call graph"
+ },
+ "observe-test-stub-missing.json": {
+  "code": "X_TEST_STUB_MISSING",
+  "path": ".put[0].capsule.test.effects.responses",
+  "message": "missing effect stub for observability.script.open"
+ },
+ "observe-test-stub-port.json": {
+  "code": "T_UNKNOWN_PORT",
+  "path": ".put[0].capsule.test.effects.responses[0].outputs.absent",
+  "message": "undeclared out port absent"
+ },
+ "observe-test-stub-type.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.test.effects.responses[0].outputs.error_reason",
+  "message": "expected text"
+ },
+ "observe-test-target.json": {
+  "code": "R_UNKNOWN_NAME",
+  "path": ".put[0].capsule.test.target.capsule",
+  "message": "unknown capsule observability.absent"
+ },
+ "observe-test-trigger.json": {
+  "code": "X_TEST_TRIGGER",
+  "path": ".put[0].capsule.test.triggers[0]",
+  "message": "fixed trigger must belong to the target script"
+ },
+ "observe-trace-access.json": {
+  "code": "A_ACCESS_TARGET",
+  "path": ".put[0].capsule.trace.access",
+  "message": "trace access must include its target"
+ },
+ "observe-trace-error.json": {
+  "code": "R_UNKNOWN_NAME",
+  "path": ".put[0].capsule.trace.steps[0].error_code",
+  "message": "unknown error absent"
+ },
+ "observe-trace-log.json": {
+  "code": "X_TRACE_LOG",
+  "path": ".put[0].capsule.trace.steps[0].log",
+  "message": "trace log differs from its log op"
+ },
+ "observe-trace-op.json": {
+  "code": "X_TRACE_OP",
+  "path": ".put[0].capsule.trace.steps[0].op",
+  "message": "trace step op differs from the loaded snapshot"
+ },
+ "observe-trace-port.json": {
+  "code": "T_SECRET_RECORD",
+  "path": ".put[0].capsule.trace.steps[0].outputs.absent",
+  "message": "trace names a source at observability.program.invert.absent that the wiring doesn't fix"
+ },
+ "observe-trace-value.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.trace.steps[0].outputs.out.value",
+  "message": "expected true/false"
+ },
+ "observe-trace-world.json": {
+  "code": "R_TRACE_WORLD_REVISION",
+  "path": ".put[0].capsule.trace.world_revision",
+  "message": "trace world_revision is newer than the loaded snapshot"
+ },
+ "observe-variable-binding-secret.json": {
+  "code": "C_TRACE_VALUE",
+  "path": ".put[0].capsule.trace.steps[0].outputs.out",
+  "message": "trace must redact a secret or derived value"
+ },
+ "observe-variable-write-secret.json": {
+  "code": "C_TRACE_VALUE",
+  "path": ".put[2].capsule.trace.steps[0].outputs.out",
+  "message": "trace must redact a secret or derived value"
+ },
+ "op-port-unknown.json": {
+  "code": "T_UNKNOWN_PORT",
+  "path": ".capsules[0].ports[2].name",
+  "message": "\"compare\" has no port result"
+ },
+ "ops-date-days-unit.json": {
+  "code": "T_OP_UNIT",
+  "path": ".put[0].capsule.ports[0].value_type.unit",
+  "message": "port unit differs from the op signature"
+ },
+ "ops-date_add.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "expected {\"kind\":\"date\"}, got {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"ms\"}"
+ },
+ "ops-each-bound.json": {
+  "code": "L_USE_EACH",
+  "path": ".put[0].capsule.logic.op",
+  "message": "use each and max_items must be declared together"
+ },
+ "ops-each-effects.json": {
+  "code": "L_EFFECT_BUDGET",
+  "path": ".put[0].capsule.logic.op.max_effects",
+  "message": "may run up to 4 effects, over its max_effects of 3"
+ },
+ "ops-each-units.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "expected {\"kind\":\"list\",\"item\":{\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"percent\"},\"max_items\":4}, got {\"kind\":\"list\",\"item\":{\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"ms\"},\"max_items\":4}"
+ },
+ "ops-filter-component.json": {
+  "code": "T_COMPONENT_INTERFACE",
+  "path": ".put[0].capsule.logic.op",
+  "message": "list component interface has mismatched types or units"
+ },
+ "ops-filter.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "expected {\"kind\":\"list\",\"item\":{\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"percent\"},\"max_items\":4}, got {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"ms\"}"
+ },
+ "ops-format-key.json": {
+  "code": "S_PATTERN",
+  "path": ".put[0].capsule.logic.op.text_key",
+  "message": "does not match ^[a-z][a-z0-9_-]*(\\.[a-z0-9_-]+)*$"
+ },
+ "ops-format-missing-key.json": {
+  "code": "TXT_MISSING_KEY",
+  "path": ".put[0].capsule.logic.op.text_key",
+  "message": "text key typeops.missing has no en-GB text"
+ },
+ "ops-format.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "expected {\"kind\":\"object\",\"fields\":{\"reading\":{\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"percent\"},\"note\":{\"kind\":\"date\"}},\"required\":[\"reading\"]}, got {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"ms\"}"
+ },
+ "ops-group-component.json": {
+  "code": "T_COMPONENT_INTERFACE",
+  "path": ".put[0].capsule.logic.op",
+  "message": "list component interface has mismatched types or units"
+ },
+ "ops-group.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "expected {\"kind\":\"list\",\"item\":{\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"percent\"},\"max_items\":4}, got {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"ms\"}"
+ },
+ "ops-index-outside-body.json": {
+  "code": "L_LOOP_INDEX",
+  "path": ".put[0].capsule.wires[0]",
+  "message": "loop index is only readable inside its body"
+ },
+ "ops-interval-best.json": {
+  "code": "T_UNKNOWN_PORT",
+  "path": ".put[0].capsule.bindings[0].port",
+  "message": "binding for unknown port"
+ },
+ "ops-interval-inner-unit.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "expected {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"percent\"}, got {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"ms\"}"
+ },
+ "ops-interval-output-unit.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "expected {\"kind\":\"interval\",\"of\":{\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"percent\"},\"with_best\":true}, got {\"kind\":\"interval\",\"of\":{\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"ms\"},\"with_best\":true}"
+ },
+ "ops-interval_contains.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "expected {\"kind\":\"interval\",\"of\":{\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"percent\"},\"with_best\":true}, got {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"ms\"}"
+ },
+ "ops-interval_make.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "expected {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"percent\"}, got {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"ms\"}"
+ },
+ "ops-interval_math.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "expected {\"kind\":\"interval\",\"of\":{\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"percent\"},\"with_best\":true}, got {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"ms\"}"
+ },
+ "ops-interval_read.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "expected {\"kind\":\"interval\",\"of\":{\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"percent\"},\"with_best\":true}, got {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"ms\"}"
+ },
+ "ops-loop-index.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "expected {\"kind\":\"int\",\"min\":0,\"max\":99999,\"unit\":\"count\"}, got {\"kind\":\"int\",\"min\":0,\"max\":99999,\"unit\":\"ms\"}"
+ },
+ "ops-map-component.json": {
+  "code": "T_COMPONENT_INTERFACE",
+  "path": ".put[0].capsule.logic.op",
+  "message": "list component interface has mismatched types or units"
+ },
+ "ops-map-cycle.json": {
+  "code": "L_USE_CYCLE",
+  "path": "examples/valid/new-type-ops.json.capsules[1]",
+  "message": "component uses itself, directly or through other components"
+ },
+ "ops-map.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "expected {\"kind\":\"list\",\"item\":{\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"percent\"},\"max_items\":4}, got {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"ms\"}"
+ },
+ "ops-optional_make.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "expected {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"percent\"}, got {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"ms\"}"
+ },
+ "ops-optional_read.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "expected {\"kind\":\"optional\",\"of\":{\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"percent\"}}, got {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"ms\"}"
+ },
+ "ops-range-bounds.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.ranges[0].interval",
+  "message": "interval lo is above hi"
+ },
+ "ops-ranges-default.json": {
+  "code": "L_BRANCH_ROUTE",
+  "path": ".put[0].capsule.flow",
+  "message": "multi-way branch typeops.ranges.branch needs its default exit"
+ },
+ "ops-ranges-exits.json": {
+  "code": "L_BRANCH_EXITS",
+  "path": ".put[0].capsule.logic.op",
+  "message": "branch exits must be unique and not reserved"
+ },
+ "ops-record-alias.json": {
+  "code": "T_RECORD_FIELD",
+  "path": ".put[0].capsule.logic.op",
+  "message": "record_make field ports must name declared fields, be unique and avoid output out"
+ },
+ "ops-record-field.json": {
+  "code": "T_RECORD_FIELD",
+  "path": ".put[0].capsule.logic.op.field",
+  "message": "record_get names unknown field"
+ },
+ "ops-record_get.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "expected {\"kind\":\"object\",\"fields\":{\"reading\":{\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"percent\"},\"note\":{\"kind\":\"date\"}},\"required\":[\"reading\"]}, got {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"ms\"}"
+ },
+ "ops-record_make.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "expected {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"percent\"}, got {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"ms\"}"
+ },
+ "ops-reduce-component.json": {
+  "code": "T_COMPONENT_INTERFACE",
+  "path": ".put[0].capsule.logic.op",
+  "message": "list component interface has mismatched types or units"
+ },
+ "ops-reduce.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "expected {\"kind\":\"list\",\"item\":{\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"percent\"},\"max_items\":4}, got {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"ms\"}"
+ },
+ "ops-return-port.json": {
+  "code": "T_UNKNOWN_PORT",
+  "path": ".put[0].capsule.ports[0].name",
+  "message": "\"return\" has no port value"
+ },
+ "ops-sort-records.json": {
+  "code": "T_OP_KIND",
+  "path": ".put[0].capsule.logic.op",
+  "message": "sort requires ordered scalar items"
+ },
+ "ops-sort.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "expected {\"kind\":\"list\",\"item\":{\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"percent\"},\"max_items\":4}, got {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"ms\"}"
+ },
+ "ops-time_add.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "expected {\"kind\":\"timestamp\"}, got {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"ms\"}"
+ },
+ "ops-time_at.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "expected {\"kind\":\"date\"}, got {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"ms\"}"
+ },
+ "ops-time_parts.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "expected {\"kind\":\"timestamp\"}, got {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"ms\"}"
+ },
+ "ops-union-case.json": {
+  "code": "T_UNION_CASE",
+  "path": ".put[0].capsule.logic.op.case",
+  "message": "unknown union case"
+ },
+ "ops-union-default.json": {
+  "code": "L_BRANCH_ROUTE",
+  "path": ".put[0].capsule.flow",
+  "message": "multi-way branch typeops.union.branch needs its default exit"
+ },
+ "ops-union-exits.json": {
+  "code": "L_BRANCH_EXITS",
+  "path": ".put[0].capsule.logic.op",
+  "message": "branch exits must be unique and not reserved"
+ },
+ "ops-union-undeclared-case.json": {
+  "code": "L_BRANCH_CASES",
+  "path": ".put[0].capsule.logic.op",
+  "message": "branch cases must be unique declared union cases"
+ },
+ "ops-union_make.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "expected {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"percent\"}, got {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"ms\"}"
+ },
+ "ops-union_read.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "expected {\"kind\":\"union\",\"cases\":{\"reading\":{\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"percent\"},\"ready\":{\"kind\":\"bool\"}}}, got {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"ms\"}"
+ },
+ "ops-unknown.json": {
+  "code": "S_ALTERNATIVE",
+  "path": ".put[0].capsule.logic.op",
+  "message": "matches 0 of oneOf"
+ },
+ "package-needs-renderer.json": {
+  "code": "R_UNKNOWN_NAME",
+  "path": ".requires.renderers[0]",
+  "message": "unknown renderer webgl_globe"
+ },
+ "package-with-script.json": {
+  "code": "S_FIELD",
+  "path": ".capsules[0]",
+  "message": "unknown field script"
+ },
+ "page-setting-off.json": {
+  "code": "A_SETTING_POLICY",
+  "path": ".capsules[0].values.layout.thickness",
+  "message": "setting layout.thickness is off for type page"
+ },
+ "parse-depth.json": {
+  "code": "P_JSON_DEPTH",
+  "path": "",
+  "message": "JSON nesting exceeds 64 container levels"
+ },
+ "parse-number-overflow-negative.json": {
+  "code": "P_JSON_NUMBER_RANGE",
+  "path": "",
+  "message": "JSON number exceeds finite double range"
+ },
+ "parse-number-overflow-positive.json": {
+  "code": "P_JSON_NUMBER_RANGE",
+  "path": "",
+  "message": "JSON number exceeds finite double range"
+ },
+ "parse-surrogate.json": {
+  "code": "P_JSON_SURROGATE",
+  "path": "",
+  "message": "unpaired UTF-16 surrogate escape"
+ },
+ "personal-system-setting.json": {
+  "code": "A_VALUE_SCOPE",
+  "path": ".scope",
+  "message": "setting does not allow this value scope"
+ },
+ "pop-out-machine-missing.json": {
+  "code": "R_MACHINE_SETTING",
+  "path": ".values.behaviour.pop_out_machine",
+  "message": "behaviour.pop_out_machine names machines.nowhere, which does not exist"
+ },
+ "pop-out-machine-not-machine.json": {
+  "code": "R_MACHINE_SETTING",
+  "path": ".values.behaviour.pop_out_machine",
+  "message": "behaviour.pop_out_machine names keymaps.default, a keymap, not a state_machine"
+ },
+ "pop-out-machine-wrong-states.json": {
+  "code": "R_MACHINE_SETTING",
+  "path": ".values.behaviour.pop_out_machine",
+  "message": "behaviour.pop_out_machine names casmachines.bar, whose states hidden, visible are not exactly docked, floating"
+ },
+ "request-action-no-approval.json": {
+  "code": "L_APPROVAL",
+  "path": ".effects[0]",
+  "message": "a money-moving effect or request handler must need approval"
+ },
+ "run-chain-length-high.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.values.logic.chain_length",
+  "message": "integer outside declared bounds: 1025 is outside 1..1024"
+ },
+ "run-chain-length-low.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.values.logic.chain_length",
+  "message": "integer outside declared bounds: 0 is outside 1..1024"
+ },
+ "run-chain-steps-high.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.values.logic.chain_steps",
+  "message": "integer outside declared bounds: 10000001 is outside 1..10000000"
+ },
+ "run-chain-steps-low.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.values.logic.chain_steps",
+  "message": "integer outside declared bounds: 0 is outside 1..10000000"
+ },
+ "run-memory-bytes-high.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.values.logic.memory_bytes",
+  "message": "integer outside declared bounds: 268435457 is outside 1..268435456"
+ },
+ "run-memory-bytes-low.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.values.logic.memory_bytes",
+  "message": "integer outside declared bounds: 0 is outside 1..268435456"
+ },
+ "run-p-timer-period.json": {
+  "code": "L_PERIOD",
+  "path": ".put[0].capsule.logic.op",
+  "message": "period 9 ms is below logic.min_period_ms 10"
+ },
+ "run-p-window-period.json": {
+  "code": "L_PERIOD",
+  "path": ".put[0].capsule.logic.op",
+  "message": "period 9 ms is below logic.min_period_ms 10"
+ },
+ "run-period-floor-high.json": {
+  "code": "T_VALUE",
+  "path": ".value",
+  "message": "logic.min_period_ms: integer outside declared bounds: 60001 is outside 1..60000"
+ },
+ "run-period-floor-low.json": {
+  "code": "T_VALUE",
+  "path": ".value",
+  "message": "logic.min_period_ms: integer outside declared bounds: 0 is outside 1..60000"
+ },
+ "run-program-max-fan-in.json": {
+  "code": "L_FAN_IN",
+  "path": ".put[0].capsule",
+  "message": "runrules.p.all fan in 2 is over logic.max_fan_in 1"
+ },
+ "run-program-max-fan-out.json": {
+  "code": "L_FAN_OUT",
+  "path": ".put[0].capsule",
+  "message": "runrules.p.source fan out 2 is over logic.max_fan_out 1"
+ },
+ "run-program-max-nodes.json": {
+  "code": "L_NODE_LIMIT",
+  "path": ".put[0].capsule",
+  "message": "has 5 nodes, over logic.max_nodes 1"
+ },
+ "run-program-no-logic-max-nodes.json": {
+  "code": "L_NODE_LIMIT",
+  "path": ".put[0].capsule",
+  "message": "has 5 nodes, over logic.max_nodes 1"
+ },
+ "run-queue-length-high.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.values.logic.queue_length",
+  "message": "integer outside declared bounds: 4097 is outside 0..4096"
+ },
+ "run-queue-length-low.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.values.logic.queue_length",
+  "message": "integer outside declared bounds: -1 is outside 0..4096"
+ },
+ "run-queue-policy.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.values.logic.queue_policy",
+  "message": "value is not a declared choice"
+ },
+ "run-s0-go-period.json": {
+  "code": "L_PERIOD",
+  "path": ".put[0].capsule.logic.op",
+  "message": "period 9 ms is below logic.min_period_ms 10"
+ },
+ "run-script-max-fan-in.json": {
+  "code": "L_FAN_IN",
+  "path": ".put[0].capsule",
+  "message": "runrules.s0.branch fan in 2 is over logic.max_fan_in 1"
+ },
+ "run-script-max-fan-out.json": {
+  "code": "L_FAN_OUT",
+  "path": ".put[0].capsule",
+  "message": "runrules.s0.branch fan out 2 is over logic.max_fan_out 1"
+ },
+ "run-script-max-nodes.json": {
+  "code": "L_NODE_LIMIT",
+  "path": ".put[0].capsule",
+  "message": "has 4 nodes, over logic.max_nodes 1"
+ },
+ "run-step-budget-high.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.values.logic.step_budget",
+  "message": "integer outside declared bounds: 1000001 is outside 1..1000000"
+ },
+ "run-step-budget-low.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.values.logic.step_budget",
+  "message": "integer outside declared bounds: 0 is outside 1..1000000"
+ },
+ "run-system-period-floor.json": {
+  "code": "L_PERIOD",
+  "path": "examples/valid/state-and-time.json.capsules[38].logic.op",
+  "message": "period 10 ms is below logic.min_period_ms 20"
+ },
+ "run-time-budget-ms-high.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.values.logic.time_budget_ms",
+  "message": "integer outside declared bounds: 60001 is outside 1..60000"
+ },
+ "run-time-budget-ms-low.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.values.logic.time_budget_ms",
+  "message": "integer outside declared bounds: 0 is outside 1..60000"
+ },
+ "run-use-depth.json": {
+  "code": "L_DEPTH_LIMIT",
+  "path": ".put[0].capsule",
+  "message": "use depth 2 is over logic.max_depth 1"
+ },
+ "run-value-bytes-high.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.values.logic.value_bytes",
+  "message": "integer outside declared bounds: 16777217 is outside 1..16777216"
+ },
+ "run-value-bytes-low.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.values.logic.value_bytes",
+  "message": "integer outside declared bounds: 0 is outside 1..16777216"
+ },
+ "schema-index-entry-unknown-field.json": {
+  "code": "S_FIELD",
+  "path": ".schemas[1]",
+  "message": "unknown field deprecated"
+ },
+ "schema-index-every-problem.json": {
+  "code": "S_INDEX",
+  "path": "",
+  "message": "lists nonexistent schema missing.schema.json"
+ },
+ "schema-index-missing.json": {
+  "code": "S_INDEX",
+  "path": "",
+  "message": "missing schema value-types.schema.json"
+ },
+ "schema-index-unknown-field.json": {
+  "code": "S_FIELD",
+  "path": "",
+  "message": "unknown field note"
+ },
+ "script-over-effects.json": {
+  "code": "L_EFFECT_BUDGET",
+  "path": ".capsules[0].logic.op.max_effects",
+  "message": "may run up to 3 effects, over its max_effects of 2"
+ },
+ "secret-chosen-source.json": {
+  "code": "T_SECRET_RECORD",
+  "path": ".capsules[8].trace.steps[1].inputs.token",
+  "message": "trace names a source at vaultchoice.report.post.token that the wiring doesn't fix"
+ },
+ "secret-compare.json": {
+  "code": "T_SECRET_READ",
+  "path": ".capsules[2]",
+  "message": "compare's a would read a secret"
+ },
+ "secret-convert.json": {
+  "code": "T_SECRET_READ",
+  "path": ".capsules[2]",
+  "message": "convert's value would read a secret"
+ },
+ "secret-format.json": {
+  "code": "T_SECRET_READ",
+  "path": ".capsules[2]",
+  "message": "format's args would read a secret"
+ },
+ "secret-log.json": {
+  "code": "T_VALUE",
+  "path": ".steps[1].inputs.token.value",
+  "message": "a secret has no value here; a record names only its handle and revision"
+ },
+ "secret-read.json": {
+  "code": "T_SECRET_READ",
+  "path": ".capsules[2]",
+  "message": "math's a would read a secret"
+ },
+ "secret-text.json": {
+  "code": "T_VALUE",
+  "path": ".capsules[4].test.inputs.key",
+  "message": "a secret has no value here; a record names only its handle and revision"
+ },
+ "secret-undeclared-effect.json": {
+  "code": "C_SECRET_EFFECT",
+  "path": ".capsules[3].logic.op.action",
+  "message": "secret leakeffect.run.key reaches effect action leakeffect.upload (token), which isn't among the effects it lists"
+ },
+ "secret-use-crossed.json": {
+  "code": "C_SECRET_EFFECT",
+  "path": ".capsules[8].logic.op.action",
+  "message": "secret relaycross.report.key_a reaches effect action relaycross.post_b (token), which isn't among the effects it lists"
+ },
+ "select-missing-input.json": {
+  "code": "L_INPUT_REQUIRED",
+  "path": ".capsules[0].ports[1]",
+  "message": "required input then needs a wire or binding"
+ },
+ "select-type-mismatch.json": {
+  "code": "T_SHARED_TYPE",
+  "path": ".capsules[0].ports[2].value_type",
+  "message": "select ports sharing T must have the same value type"
+ },
+ "setting-field-binds-record.json": {
+  "code": "F_BINDING_KIND",
+  "path": ".family.binding.kind",
+  "message": "members of type setting_field bind to setting, not record"
+ },
+ "setting-not-in-ledger.json": {
+  "code": "E_LEDGER_MISSING",
+  "path": ".settings[0].id",
+  "message": "setting layout.unledgered isn't in the setting ledger"
+ },
+ "setting-removed.json": {
+  "code": "E_SETTING_LOST",
+  "path": ".settings[76]",
+  "message": "setting layout.removed is in the ledger but gone from the catalogue"
+ },
+ "setting-since-ahead.json": {
+  "code": "E_SETTING_SINCE",
+  "path": ".settings[0].since",
+  "message": "setting layout.later is since version 2, but the catalogue is only at version 1"
+ },
+ "show-machine-missing.json": {
+  "code": "R_MACHINE_SETTING",
+  "path": ".values.behaviour.show_machine",
+  "message": "behaviour.show_machine names machines.nowhere, which does not exist"
+ },
+ "show-machine-not-machine.json": {
+  "code": "R_MACHINE_SETTING",
+  "path": ".values.behaviour.show_machine",
+  "message": "behaviour.show_machine names menus.default, a menu, not a state_machine"
+ },
+ "show-machine-wrong-states.json": {
+  "code": "R_MACHINE_SETTING",
+  "path": ".values.behaviour.show_machine",
+  "message": "behaviour.show_machine names casmachines.popout, whose states docked, floating are not exactly hidden, visible"
+ },
+ "state-all-writes-self-trigger.json": {
+  "code": "L_RETRIGGER",
+  "path": "examples/valid/state-and-time.json.capsules[1].flow",
+  "message": "script directly re-triggers itself through lifetimes.run.start"
+ },
+ "state-change-capsule.json": {
+  "code": "R_STATE_CAPSULE",
+  "path": ".state[0]",
+  "message": "state lifetimes.absent/person/ann: unknown capsule lifetimes.absent"
+ },
+ "state-change-duplicate.json": {
+  "code": "R_DUPLICATE_STATE",
+  "path": ".state_reset[0]",
+  "message": "state lifetimes.panel/person/ann occurs more than once in state/state_reset"
+ },
+ "state-change-field.json": {
+  "code": "R_UNKNOWN_STATE",
+  "path": ".put[0].capsule.logic.op.field",
+  "message": "undeclared state field lifetimes.panel.missing"
+ },
+ "state-change-lifetime.json": {
+  "code": "R_STATE_LIFETIME",
+  "path": ".state[0]",
+  "message": "state lifetimes.panel/session/ann: only person-lifetime state can be stored"
+ },
+ "state-change-private.json": {
+  "code": "L_TRIGGER_LOCAL",
+  "path": ".put[0].capsule.logic.op",
+  "message": "change trigger cannot observe local state in another instance"
+ },
+ "state-change-source.json": {
+  "code": "L_TRIGGER",
+  "path": ".put[0].capsule.logic.op",
+  "message": "a change trigger needs source variable or state"
+ },
+ "state-change-type.json": {
+  "code": "T_VALUE",
+  "path": ".state[0].value",
+  "message": "expected true/false"
+ },
+ "state-change-undeclared.json": {
+  "code": "R_STATE_FIELD",
+  "path": ".state[0]",
+  "message": "state lifetimes.panel/absent/ann: undeclared state field absent"
+ },
+ "state-change-variable.json": {
+  "code": "R_TARGET_KIND",
+  "path": ".put[0].capsule.logic.op.ref",
+  "message": "change trigger target is not a variable"
+ },
+ "state-debounce-event.json": {
+  "code": "R_UNKNOWN_NAME",
+  "path": ".put[0].capsule.logic.op.event",
+  "message": "unknown event lifetimes.missing"
+ },
+ "state-debounce-period.json": {
+  "code": "L_PERIOD",
+  "path": ".put[0].capsule.logic.op",
+  "message": "period 9 ms is below logic.min_period_ms 10"
+ },
+ "state-debounce-timeout.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.timeout_ms",
+  "message": "integer outside declared bounds: 300001 is outside 1..300000"
+ },
+ "state-event-self-trigger.json": {
+  "code": "L_RETRIGGER",
+  "path": "examples/valid/state-and-time.json.capsules[28].flow",
+  "message": "script directly re-triggers itself through lifetimes.watch_event.start"
+ },
+ "state-field-default.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.state_fields.person.default",
+  "message": "expected true/false"
+ },
+ "state-field-lifetime.json": {
+  "code": "S_ENUM",
+  "path": ".put[0].capsule.state_fields.person.lifetime",
+  "message": "value is not in [\"run\",\"session\",\"device\",\"person\",\"world\"]"
+ },
+ "state-field-no-audience.json": {
+  "code": "S_REQUIRED",
+  "path": ".put[0].capsule.state_fields.person",
+  "message": "missing \"audience\""
+ },
+ "state-field-no-default.json": {
+  "code": "S_REQUIRED",
+  "path": ".put[0].capsule.state_fields.person",
+  "message": "missing \"default\""
+ },
+ "state-field-no-lifetime.json": {
+  "code": "S_REQUIRED",
+  "path": ".put[0].capsule.state_fields.person",
+  "message": "missing \"lifetime\""
+ },
+ "state-field-self-trigger.json": {
+  "code": "L_RETRIGGER",
+  "path": ".put[0].capsule.flow",
+  "message": "script directly re-triggers itself through lifetimes.watch_state.start"
+ },
+ "state-get-private.json": {
+  "code": "L_LOCAL_STATE",
+  "path": ".put[0].capsule.logic.op",
+  "message": "cannot access a local state field from another instance"
+ },
+ "state-get-undeclared.json": {
+  "code": "R_UNKNOWN_STATE",
+  "path": ".put[0].capsule.logic.op.field",
+  "message": "undeclared state field lifetimes.panel.constructor"
+ },
+ "state-get-units.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "expected {\"kind\":\"decimal\",\"unit\":\"percent\"}, got {\"kind\":\"decimal\",\"unit\":\"ms\"}"
+ },
+ "state-set-undeclared.json": {
+  "code": "R_UNKNOWN_STATE",
+  "path": ".put[0].capsule.logic.op.field",
+  "message": "undeclared state field lifetimes.panel.missing"
+ },
+ "state-set-units.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "expected {\"kind\":\"decimal\",\"unit\":\"percent\"}, got {\"kind\":\"decimal\",\"unit\":\"ms\"}"
+ },
+ "state-throttle-edge.json": {
+  "code": "S_ENUM",
+  "path": ".put[0].capsule.logic.op.edge",
+  "message": "value is not in [\"leading\",\"trailing\"]"
+ },
+ "state-throttle-event.json": {
+  "code": "R_UNKNOWN_NAME",
+  "path": ".put[0].capsule.logic.op.event",
+  "message": "unknown event lifetimes.missing"
+ },
+ "state-throttle-period.json": {
+  "code": "L_PERIOD",
+  "path": ".put[0].capsule.logic.op",
+  "message": "period 9 ms is below logic.min_period_ms 10"
+ },
+ "state-throttle-timeout.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.timeout_ms",
+  "message": "integer outside declared bounds: 300001 is outside 1..300000"
+ },
+ "state-timer-cancel-bypass.json": {
+  "code": "L_TIMER_DOMINANCE",
+  "path": ".put[0].capsule.flow",
+  "message": "timer_cancel must follow a successful start of its timer on every path"
+ },
+ "state-timer-cancel-foreign.json": {
+  "code": "L_TIMER_OWNER",
+  "path": ".put[0].capsule.logic.op",
+  "message": "timer operation requires a timer owned by the same script"
+ },
+ "state-timer-cancel-unstarted.json": {
+  "code": "L_TIMER_DOMINANCE",
+  "path": ".put[1].capsule.flow",
+  "message": "timer_cancel must follow a successful start of its timer on every path"
+ },
+ "state-timer-period.json": {
+  "code": "L_PERIOD",
+  "path": ".put[0].capsule.logic.op",
+  "message": "period 9 ms is below logic.min_period_ms 10"
+ },
+ "state-timer-start-foreign.json": {
+  "code": "L_TIMER_OWNER",
+  "path": ".put[0].capsule.logic.op",
+  "message": "timer operation requires a timer owned by the same script"
+ },
+ "state-timer-start-wire.json": {
+  "code": "L_TIMER_START_WIRE",
+  "path": "examples/valid/state-and-time.json.capsules[10].logic.op",
+  "message": "timer_start must wire started to its timer start input"
+ },
+ "state-trigger-kind.json": {
+  "code": "S_ENUM",
+  "path": ".put[0].capsule.logic.op.on",
+  "message": "value is not in [\"call\",\"event\",\"button\",\"clock\",\"change\"]"
+ },
+ "state-variable-audience.json": {
+  "code": "S_ENUM",
+  "path": ".put[0].capsule.logic.op.audience",
+  "message": "value is not in [\"local\",\"shared\"]"
+ },
+ "state-variable-lifetime.json": {
+  "code": "S_ENUM",
+  "path": ".put[0].capsule.logic.op.lifetime",
+  "message": "value is not in [\"run\",\"session\",\"device\",\"person\",\"world\"]"
+ },
+ "state-variable-no-audience.json": {
+  "code": "S_REQUIRED",
+  "path": ".put[0].capsule.logic.op",
+  "message": "missing \"audience\""
+ },
+ "state-variable-no-lifetime.json": {
+  "code": "S_REQUIRED",
+  "path": ".put[0].capsule.logic.op",
+  "message": "missing \"lifetime\""
+ },
+ "state-variable-self-trigger.json": {
+  "code": "L_RETRIGGER",
+  "path": ".put[0].capsule.flow",
+  "message": "script directly re-triggers itself through lifetimes.watch_variable.start"
+ },
+ "status-port-duplicate.json": {
+  "code": "T_STATUS_PORT",
+  "path": ".ports[1]",
+  "message": "declare at most one status output per capsule"
+ },
+ "status-port-input.json": {
+  "code": "T_STATUS_PORT",
+  "path": ".ports[0]",
+  "message": "status must be an output port"
+ },
+ "status-port-no-part.json": {
+  "code": "T_STATUS_PORT",
+  "path": ".ports[0]",
+  "message": "status output requires a status_line part on its type"
+ },
+ "status-port-type.json": {
+  "code": "T_STATUS_PORT",
+  "path": ".ports[0]",
+  "message": "status output must have value type text"
+ },
+ "step-outside-script.json": {
+  "code": "R_HOST_TYPE",
+  "path": ".capsules[1].home.host",
+  "message": "host does not accept type step"
+ },
+ "step-unreachable.json": {
+  "code": "L_FLOW_UNREACHABLE",
+  "path": ".capsules[0].flow",
+  "message": "step su.s.end cannot be reached from a trigger"
+ },
+ "test-error-exit-unexpected.json": {
+  "code": "X_TEST_STUB_RESULT",
+  "path": ".put[0].capsule.test.expect.exits[0]",
+  "message": "expected exit of observability.script.open differs from its effect stub"
+ },
+ "test-recording-clock-backwards.json": {
+  "code": "X_TEST_RECORDING",
+  "path": ".put[0].capsule.test.recording.clock[1]",
+  "message": "clock readings must not go backwards: 1793059200004 is before 1793059200005"
+ },
+ "test-recording-event-before-start.json": {
+  "code": "X_TEST_RECORDING",
+  "path": ".put[0].capsule.test.recording.events[0].at",
+  "message": "event time is before the start 1793059200000"
+ },
+ "test-recording-payload-type.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.test.recording.events[0].payload.capsule",
+  "message": "recording event payload: invalid reference id"
+ },
+ "test-recording-time-out-of-range.json": {
+  "code": "S_RANGE",
+  "path": ".put[0].capsule.test.recording.events[0].at",
+  "message": "outside maximum 9007199254740991"
+ },
+ "test-recording-uncatalogued-event.json": {
+  "code": "R_UNKNOWN_NAME",
+  "path": ".put[0].capsule.test.recording.events[0].event",
+  "message": "unknown event gesture.tap"
+ },
+ "test-signal-input-value.json": {
+  "code": "T_SIGNAL",
+  "path": ".put[0].capsule.test.inputs.tick",
+  "message": "signal requires an occurrence, not a stored value"
+ },
+ "text-as-host.json": {
+  "code": "R_UNKNOWN_HOST",
+  "path": ".capsules[2].home.host",
+  "message": "th.note has no host \"children\""
+ },
+ "text-key-missing.json": {
+  "code": "TXT_MISSING_KEY",
+  "path": ".capsules[0].text.title_key",
+  "message": "text key capsule.tk.box.title has no en-GB text"
+ },
+ "token-wrong-kind.json": {
+  "code": "T_TOKEN",
+  "path": ".values.design.parts.title.base.font_size",
+  "message": "theme token accent must have kind font_size"
+ },
+ "trace-branch-outcome-secret.json": {
+  "code": "C_TRACE_OUTCOME",
+  "path": ".steps[1].exit",
+  "message": "trace must redact a secret or derived outcome"
+ },
+ "trace-old-unresolved-secret.json": {
+  "code": "T_SECRET_RECORD",
+  "path": ".steps[1].inputs.token",
+  "message": "trace names vault.report.post as the secret at vault.report.post.token; only vault.report.token can arrive there"
+ },
+ "trace-snapshot-misstated.json": {
+  "code": "R_TARGET_REVISION",
+  "path": ".target.revision",
+  "message": "target revision must match an available snapshot"
+ },
+ "trace-step-after-redacted-outcome.json": {
+  "code": "C_TRACE_PATH",
+  "path": ".steps[2].capsule",
+  "message": "trace must not record observability.branch_script.yes, reached through a redacted outcome"
+ },
+ "trigger-unknown-event.json": {
+  "code": "R_UNKNOWN_NAME",
+  "path": ".capsules[1].logic.op.ref",
+  "message": "unknown event gesture.tap"
+ },
+ "type-op-port-unknown.json": {
+  "code": "T_UNKNOWN_PORT",
+  "path": ".capsules[0].ports[0].name",
+  "message": "\"compare\" has no port result"
+ },
+ "type-unknown-setting.json": {
+  "code": "R_UNKNOWN_NAME",
+  "path": ".policy.layout.wobble",
+  "message": "unknown setting layout.wobble"
+ },
+ "unit-declared-twice.json": {
+  "code": "R_DUPLICATE",
+  "path": ".units[1]",
+  "message": "unit ut-lux is declared twice"
+ },
+ "unit-undeclared.json": {
+  "code": "T_UNIT",
+  "path": ".capsules[0].ports[0]",
+  "message": "unit kelvin is not declared"
+ },
+ "use-cycle.json": {
+  "code": "L_USE_CYCLE",
+  "path": ".capsules[0]",
+  "message": "component uses itself, directly or through other components"
+ },
+ "use-future-revision.json": {
+  "code": "R_COMPONENT_REVISION",
+  "path": ".capsules[1].logic.op.revision",
+  "message": "use pins a future component revision"
+ },
+ "use-max-items-over.json": {
+  "code": "S_RANGE",
+  "path": ".capsules[5].logic.op.max_items",
+  "message": "outside maximum 1024"
+ },
+ "value-types-different.json": {
+  "code": "T_SHARED_TYPE",
+  "path": ".capsules[0].ports[1].value_type",
+  "message": "cache ports sharing T must have the same value type"
+ },
+ "variable-local-binding.json": {
+  "code": "L_LOCAL_BINDING",
+  "path": ".capsules[2].bindings[0]",
+  "message": "a local variable must be wired inside its component"
+ },
+ "variable-two-writers.json": {
+  "code": "L_VARIABLE_WRITERS",
+  "path": "examples/valid/logic-script.json.capsules[0]",
+  "message": "set by more than one script; one script writes a variable"
+ },
+ "verdict-not-bool.json": {
+  "code": "L_VERDICT_TYPE",
+  "path": ".capsules[0].verdict",
+  "message": "the verdict must be a true/false output"
+ },
+ "width-out-of-range.json": {
+  "code": "T_VALUE",
+  "path": ".value",
+  "message": "layout.width: integer outside declared bounds: 99999 is outside 40..4000"
+ },
+ "wire-loop.json": {
+  "code": "L_WIRE_CYCLE",
+  "path": ".capsules[0].wires",
+  "message": "wires make a loop with no stateful op on it"
+ },
+ "wire-two-writers.json": {
+  "code": "L_WRITERS",
+  "path": ".capsules[0].wires[1].to",
+  "message": "input has more than one writer"
+ },
+ "wire-unit-mismatch.json": {
+  "code": "L_WIRE_TYPE",
+  "path": ".capsules[0].wires[0]",
+  "message": "wire unit.age -> unit.gate joins different value types or units"
+ }
+}

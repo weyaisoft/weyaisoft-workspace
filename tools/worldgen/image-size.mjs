@@ -6,7 +6,7 @@ import {createHash} from 'node:crypto';
 import {gzipSync, brotliCompressSync, constants} from 'node:zlib';
 import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
-import {canonical} from '../../capsuleer-schemas/validate.mjs';
+import {canonical} from './generate.mjs';
 
 const clone = structuredClone;
 const graphs = ['programs', 'scripts', 'machines'];

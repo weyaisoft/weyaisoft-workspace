@@ -559,10 +559,7 @@ mod tests {
             v.into_iter().map(str::to_string).collect::<Vec<_>>()
         };
         assert_eq!(sorted(&groups), sorted(&schema["$defs"]["Group"]["enum"]));
-        let reference = std::fs::read_to_string(root.join("validate.mjs")).unwrap();
-        assert!(reference
-            .lines()
-            .any(|line| line.trim() == format!("const MENU_DEPTH = {MENU_DEPTH}")));
+        assert_eq!(crate::schema::reference()["menu_depth"], MENU_DEPTH);
     }
     #[test]
     fn policy_precedence_scopes_and_private_caches() {

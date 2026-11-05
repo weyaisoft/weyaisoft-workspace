@@ -53,7 +53,7 @@
    "text": {
     "title_key": "capsule.vl.prog.v.title",
     "intent": "Test fixture: a variable capsule set up for one refused-example case.",
-    "description": "Part of a refused example in capsuleer-schemas. It holds a local named value, starting at \"1\"."
+    "description": "Part of a refused example in capsuleer-schemas. It holds a local named value, starting at true."
    },
    "home": {
     "capsule": "vl.prog",
@@ -63,10 +63,9 @@
     "op": {
      "name": "variable",
      "value_type": {
-      "kind": "decimal",
-      "unit": "ratio"
+      "kind": "bool"
      },
-     "value": "1",
+     "value": true,
      "audience": "local",
      "lifetime": "session"
     }
@@ -103,17 +102,16 @@
    },
    "ports": [
     {
-     "name": "a",
+     "name": "in",
      "direction": "in",
      "value_type": {
-      "kind": "decimal",
-      "unit": "ratio"
+      "kind": "bool"
      }
     }
    ],
    "bindings": [
     {
-     "port": "a",
+     "port": "in",
      "source": {
       "kind": "variable",
       "ref": "vl.prog.v"
