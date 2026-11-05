@@ -2,7 +2,8 @@
 //! Ticket 2665: a change set adopting the next installed version of a schema. The toolchain ships only version 1 of
 //! each schema, so the corpus can show only refusals. Each test here copies capsuleer-schemas to a temporary folder,
 //! installs a next version there (a copy of version 1 with the next $id, listed in that copy's index.json, then edited
-//! as the test says), and runs both checkers against the copy: validate.mjs from the copy, capc with the copy as its root.
+//! as the test says), and runs capc against the copy, the copy as its root. (validate.mjs ran beside it until ticket 2685;
+//! capc's assertions are the ones both checkers had.)
 mod support;
 use capsule_compiler::{Options, Session};
 use serde_json::{json, Value};
@@ -55,8 +56,8 @@ fn keymap_put() -> Value {
     capsule["values"]["content.keymap.bindings"]["bindings"][0]["enabled"] = json!(false);
     json!([{"replaces_revision": 1, "capsule": capsule}])
 }
-/// Both checkers' verdicts on one change set against the copy, with their output.
-fn verdicts(copy: &Installed, change: &Value) -> ((bool, String), (bool, String)) {
+/// capc's verdict on one change set against the copy, with its output.
+fn verdict(copy: &Installed, change: &Value) -> (bool, String) {
     let file = copy.0.join("adoption.json");
     fs::write(&file, serde_json::to_string_pretty(change).unwrap()).unwrap();
     let run = |command: &mut Command| {
@@ -68,17 +69,14 @@ fn verdicts(copy: &Installed, change: &Value) -> ((bool, String), (bool, String)
         let out = command.output().expect("the checker runs");
         (out.status.success(), format!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr)))
     };
-    let reference = run(Command::new("node").arg(copy.0.join("validate.mjs")).arg(&file));
-    let native = run(Command::new(env!("CARGO_BIN_EXE_capc")).arg("check").arg("--schemas").arg(&copy.0).arg(&file));
-    (reference, native)
+    run(Command::new(env!("CARGO_BIN_EXE_capc")).arg("check").arg("--schemas").arg(&copy.0).arg(&file))
 }
 
 #[test]
-fn an_installed_next_version_is_adopted_by_both_checkers() {
+fn an_installed_next_version_is_adopted() {
     let copy = install("plain", "keymap", true, |_| {});
     for (case, change) in [("alone", adoption("keymap", json!([]))), ("with a put", adoption("keymap", keymap_put()))] {
-        let ((reference, js), (native, rust)) = verdicts(&copy, &change);
-        assert!(reference, "validate.mjs, {case}: {js}");
+        let (native, rust) = verdict(&copy, &change);
         assert!(native, "capc, {case}: {rust}");
     }
     // The checked session checks the adoption in full and gets the full check's report; saving it is refused until
@@ -107,39 +105,35 @@ fn an_installed_next_version_is_adopted_by_both_checkers() {
 fn puts_in_the_set_are_checked_against_the_adopted_version() {
     // Keymap 2 allows only enabled bindings: no stored binding names enabled, but the put switches one off.
     let copy = install("puts", "keymap", true, |next| next["$defs"]["Binding"]["properties"]["enabled"] = json!({"const": true}));
-    let ((reference, js), (native, rust)) = verdicts(&copy, &adoption("keymap", json!([])));
-    assert!(reference && native, "the stored keymaps pass keymap 2: {js} {rust}");
-    let ((reference, js), (native, rust)) = verdicts(&copy, &adoption("keymap", keymap_put()));
-    assert!(!reference && js.contains("content.keymap.bindings") && js.contains("enabled"), "validate.mjs: {js}");
+    let (native, rust) = verdict(&copy, &adoption("keymap", json!([])));
+    assert!(native, "the stored keymaps pass keymap 2: {rust}");
+    let (native, rust) = verdict(&copy, &adoption("keymap", keymap_put()));
     assert!(!native && rust.contains("content.keymap.bindings") && rust.contains("enabled"), "capc: {rust}");
 }
 
 #[test]
-fn a_stored_value_the_adopted_version_refuses_is_refused_by_both() {
+fn a_stored_value_the_adopted_version_refuses_is_refused() {
     let copy = install("values", "keymap", true, |next| next["$defs"]["Keymap"]["properties"]["bindings"]["maxItems"] = json!(0));
-    let ((reference, js), (native, rust)) = verdicts(&copy, &adoption("keymap", json!([])));
-    assert!(!reference && js.contains("keymaps.tables") && js.contains("content.keymap.bindings"), "validate.mjs: {js}");
+    let (native, rust) = verdict(&copy, &adoption("keymap", json!([])));
     assert!(!native && rust.contains("keymaps.tables") && rust.contains("content.keymap.bindings"), "capc: {rust}");
 }
 
 #[test]
-fn a_stored_document_the_adopted_version_refuses_is_refused_by_both() {
+fn a_stored_document_the_adopted_version_refuses_is_refused() {
     // Text 2 takes a bare language, so the stored en-GB text documents fail it.
     let copy = install("documents", "text", true, |next| next["properties"]["locale"]["pattern"] = json!("^[a-z]{2,3}$"));
-    let ((reference, js), (native, rust)) = verdicts(&copy, &adoption("text", json!([])));
+    let (native, rust) = verdict(&copy, &adoption("text", json!([])));
     let reason = "fails urn:capsuleer:text:2";
-    assert!(!reference && js.contains("stored document text.en-GB.json") && js.contains(reason), "validate.mjs: {js}");
     assert!(!native && rust.contains("stored document ") && rust.contains("text.en-GB.json") && rust.contains(reason), "capc: {rust}");
     // An unedited copy of text 1 passes every stored document.
     let plain = install("documents-plain", "text", true, |_| {});
-    let ((reference, js), (native, rust)) = verdicts(&plain, &adoption("text", json!([])));
-    assert!(reference && native, "{js} {rust}");
+    let (native, rust) = verdict(&plain, &adoption("text", json!([])));
+    assert!(native, "{rust}");
 }
 
 #[test]
-fn a_next_version_the_index_does_not_list_is_refused_by_both() {
+fn a_next_version_the_index_does_not_list_is_refused() {
     let copy = install("unlisted", "keymap", false, |_| {});
-    let ((reference, js), (native, rust)) = verdicts(&copy, &adoption("keymap", json!([])));
-    assert!(!reference && js.contains("missing schema keymap-2.schema.json"), "validate.mjs: {js}");
+    let (native, rust) = verdict(&copy, &adoption("keymap", json!([])));
     assert!(!native && rust.contains("missing schema keymap-2.schema.json"), "capc: {rust}");
 }

@@ -2,18 +2,28 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
-import { pathToFileURL } from 'node:url'
-import { BASE, VALID, ROOT, canonical, newWorld, load } from '../../capsuleer-schemas/validate.mjs'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+// capc's baseline, in the order it reads it: the catalogue files and themes, then every valid example.
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../capsuleer-schemas')
+const jsonFiles = dir => readdirSync(dir).filter(f => f.endsWith('.json')).sort().map(f => join(dir, f))
+export const BASE = [...['settings', 'setting-ledger', 'text.en-GB', 'core'].map(n => join(ROOT, `catalogue/${n}.json`)), ...jsonFiles(join(ROOT, 'themes'))]
+export const VALID = jsonFiles(join(ROOT, 'examples/valid'))
+// Canonical JSON: keys sorted at every level, arrays in order (the encoding capc and its images use).
+export function canonical(value) {
+  if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`
+  if (value && typeof value === 'object') return `{${Object.keys(value).sort().map(k => `${JSON.stringify(k)}:${canonical(value[k])}`).join(',')}}`
+  return JSON.stringify(value)
+}
 
 const read = path => JSON.parse(readFileSync(path, 'utf8'))
 const example = name => read(join(ROOT, 'examples/valid', `${name}.json`))
 const raw = [...BASE, ...VALID].map(read)
+// The baseline's capsules: each capsule document and each catalogue's or package's list (capc's test proves the count).
 const originals = new Map(raw.flatMap(d => d.schema === 'capsuleer/capsule@1' ? [d] : d.capsules ?? []).map(c => [c.id, c]))
-const baseline = newWorld(), errors = []
-load([...BASE, ...VALID], baseline, errors)
-assert.deepEqual(errors, [])
-export const baselineCount = baseline.capsules.size
+assert.equal(originals.size, raw.reduce((n, d) => n + (d.schema === 'capsuleer/capsule@1' ? 1 : d.capsules?.length ?? 0), 0), 'capsule ids are unique')
+export const baselineCount = originals.size
 const packageLimit = read(join(ROOT, 'schemas/package.schema.json')).properties.capsules.maxItems
 
 function rewrite(value, names) {
@@ -101,7 +111,7 @@ export function generate(size, seed = 'cas-s4') {
   const edits = generated.slice(0, 10).map(c => ({ capsule: { ...structuredClone(c), revision: c.revision + 1, text: { ...c.text, description: (c.text.description ?? '') + ' Updated during the S4 change-set measurement.' } }, replaces_revision: c.revision }))
   const change = { schema: 'capsuleer/change-set@1', id: `wg${hash.slice(0, 8)}.edit`, made_by: { kind: 'agent', id: 'worldgen' }, intent: 'Measure ten capsule replacements in one private trial.', base_world_revision: 0, check_only: true, put: edits, delete: [], text: {} }
   const types = {}
-  for (const c of [...baseline.capsules.values(), ...generated]) types[c.type.id] = (types[c.type.id] ?? 0) + 1
+  for (const c of [...originals.values(), ...generated]) types[c.type.id] = (types[c.type.id] ?? 0) + 1
   return { documents, change, manifest: { format: 1, seed, capsules: size, baseline_capsules: baselineCount, generated_capsules: generated.length, profiles, types, packages_added: documents.length, change_capsules: edits.length } }
 }
 

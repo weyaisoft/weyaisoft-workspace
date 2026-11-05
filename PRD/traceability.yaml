@@ -7516,7 +7516,7 @@ files:
   - id: TST-0010
     reviewed_revision: 5
     review_note: Ticket 986 makes a stale demo image fail the CI check.
-  reviewed_sha256: caa0f7022c79e6cbdbc03784b28a2e5b8e2bf6abb57be1efb89965ab23911d8d
+  reviewed_sha256: 25655e3d0501b7a73e38008a55197dc6c71c054b0797897674ae2cdeef86c5d1
 - path: .gitignore
   role: support
   mode: inline
@@ -23196,7 +23196,7 @@ files:
   - id: TST-0014
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 985e68a60f126704df0d0872e4c1736bdae9daeacffc58643aa7a8e50898e78b
+  reviewed_sha256: 242545ce88b1f267ea6976e0a78fba158d4e5b6637cc3830fd5de661fd6efd1f
 - path: app/src/layouts.tsx
   role: implementation
   mode: inline
@@ -23316,7 +23316,7 @@ files:
   - id: TST-0014
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: f2451053a1d6cd148619043c4c8fcd096bbbe17950f855e72b7b22b571f68cfd
+  reviewed_sha256: fbf142c7290dc85f8322197a897122f69e3ca4a18c8b5fb450b124e122628541
 - path: app/src/text-keys.test.tsx
   role: test
   mode: inline
@@ -29769,7 +29769,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: acf1f5c0efb10851d1c89db09028d6111e1256ad53629b157f34cfc5ced87261
+  reviewed_sha256: 596850f9952f5fda18ec576165a17f88235ff855b6a960f368964a625ef3e51a
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline
@@ -32616,94 +32616,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: a4a110ec6f60af8e2f6f49379567ca179b945862245426cf8390dc2a5f595d43
-- path: capsuleer-schemas/catalogue-changes.test.mjs
-  role: test
-  mode: inline
-  reason: Ticket 2625 - validate.mjs's setting catalogue revisions on the corpus without its held migration.
-  references:
-  - id: BRN-0007
-    reviewed_revision: 1
-    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
-  - id: BRN-0010
-    reviewed_revision: 1
-    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
-  - id: BRN-0012
-    reviewed_revision: 1
-    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
-  - id: BRN-0015
-    reviewed_revision: 1
-    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
-  - id: BRN-0016
-    reviewed_revision: 1
-    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
-  - id: BRN-0019
-    reviewed_revision: 1
-    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
-  - id: BRN-0021
-    reviewed_revision: 2
-    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
-  - id: BRN-0023
-    reviewed_revision: 1
-    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
-  - id: BRN-0025
-    reviewed_revision: 1
-    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
-  - id: BRN-0038
-    reviewed_revision: 1
-    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
-  - id: BRN-0039
-    reviewed_revision: 1
-    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
-  - id: REQ-0025
-    reviewed_revision: 3
-    review_note: Ticket 2625 - a change set saves the setting catalogue's next version with its other writes, checked as one unit.
-  - id: REQ-0026
-    reviewed_revision: 2
-    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
-  - id: REQ-0037
-    reviewed_revision: 3
-    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
-  - id: REQ-0038
-    reviewed_revision: 2
-    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
-  - id: REQ-0039
-    reviewed_revision: 2
-    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
-  - id: REQ-0040
-    reviewed_revision: 3
-    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
-  - id: REQ-0041
-    reviewed_revision: 3
-    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
-  - id: REQ-0051
-    reviewed_revision: 1
-    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
-  - id: ARC-0018
-    reviewed_revision: 4
-    review_note: Ticket 2625 - the catalogue revision in the change set's write vocabulary.
-  - id: IMP-0022
-    reviewed_revision: 4
-    review_note: Ticket 2625 - setting catalogue revision writes in both checkers.
-  - id: TST-0008
-    reviewed_revision: 4
-    review_note: Ticket 2625 - checks setting catalogue revisions in a change set against a world without the held migration.
-  reviewed_sha256: 58d897b9d1660c576f9180de2577c0e3d6400b73314d37348996d25221d25d89
+  reviewed_sha256: 0de78e24a0f141065705892f6d48946116165dfcbc753343ea58cb2560f33ea8
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -33350,108 +33263,6 @@ files:
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: a69468993775aa26e48cfa7fc32f7dc0f5336baa94824fc50601cbc56973ecf7
-- path: capsuleer-schemas/collapse-order.test.mjs
-  role: test
-  mode: inline
-  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013
-    BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026
-    BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0030
-    IMP-0017 TST-0014).
-  references:
-  - id: BRN-0007
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0008
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0009
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0010
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0012
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
-  - id: BRN-0015
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0016
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0017
-    reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
-  - id: BRN-0019
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0020
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0021
-    reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0023
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0025
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0026
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0032
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0033
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0034
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0035
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0036
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0038
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0039
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: REQ-0030
-    reviewed_revision: 3
-    review_note: Mapped when the file was added; reviewed against revision 3.
-  - id: IMP-0017
-    reviewed_revision: 7
-    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  - id: TST-0014
-    reviewed_revision: 7
-    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 00c82703511cd0ac76ff19a466fb521227fa7d6840b24f103b490c2716325762
 - path: capsuleer-schemas/examples/app-image/invalid/missing-residual-pin.json
   role: support
   mode: manifest
@@ -89610,154 +89421,6 @@ files:
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0024; reviewed
       against revision 1.
   reviewed_sha256: 1dd27185b696d21ea050151053faa495d444282a5eec1a7d1d68506735055b1f
-- path: capsuleer-schemas/matrix.mjs
-  role: implementation
-  mode: inline
-  reason: Generate capability views with the checker; round 2 preserves probe dependencies, uses catalogued
-    type versions and distinguishes invalid probe setup.
-  references:
-  - id: ARC-0023
-    reviewed_revision: 2
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0007
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0008
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0009
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0010
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0012
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0015
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0016
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0017
-    reviewed_revision: 2
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0019
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0020
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0021
-    reviewed_revision: 2
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0023
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0025
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0026
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0032
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0033
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0034
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0035
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0036
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0038
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0039
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: IMP-0028
-    reviewed_revision: 4
-    review_note: Reviewed revision 4; matrix delivery is implemented with evidence, with no change to
-      this artifact.
-  - id: REQ-0050
-    reviewed_revision: 2
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: TST-0035
-    reviewed_revision: 3
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: ARC-0018
-    reviewed_revision: 4
-    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
-      timer tests.
-  - id: IMP-0022
-    reviewed_revision: 4
-    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
-      timer tests.
-  - id: REQ-0025
-    reviewed_revision: 3
-    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
-      timer tests.
-  - id: REQ-0026
-    reviewed_revision: 2
-    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
-      timer tests.
-  - id: REQ-0037
-    reviewed_revision: 3
-    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
-      timer tests.
-  - id: REQ-0038
-    reviewed_revision: 2
-    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
-      timer tests.
-  - id: REQ-0039
-    reviewed_revision: 2
-    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
-      timer tests.
-  - id: REQ-0040
-    reviewed_revision: 3
-    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
-      timer tests.
-  - id: REQ-0041
-    reviewed_revision: 3
-    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
-      timer tests.
-  - id: REQ-0051
-    reviewed_revision: 1
-    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
-      timer tests.
-  - id: TST-0026
-    reviewed_revision: 5
-    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
-      timer tests.
-  reviewed_sha256: c767085c79b16470d7e1fa2e4ed6721842746b33f5981544176a9a6a499e5ab5
 - path: capsuleer-schemas/example-coverage.test.mjs
   role: test
   mode: inline
@@ -89878,7 +89541,7 @@ files:
   - id: REQ-0051
     reviewed_revision: 1
     review_note: Ticket 2504 - a requirement IMP-0022 implements, cited with it.
-  reviewed_sha256: fb4dba9a9042b4553c8afb3b8d3b71b999edf32c0b53d07d6843d04b13461f2b
+  reviewed_sha256: f72461044cae97228b2e649ce4bdd41e515c1df0eaa06f9afefecc85646b1f8d
 - path: capsuleer-schemas/frame-examples.test.mjs
   role: test
   mode: inline
@@ -89978,214 +89641,7 @@ files:
   - id: TST-0012
     reviewed_revision: 6
     review_note: Ticket 2417 - a guard on the frame types' examples; TST-0012 is the frame's acceptance test (verified at revision 6).
-  reviewed_sha256: a552321a08f4909e5ca6ab5901651f6f3d350805851a07d33cc024e231613b2f
-- path: capsuleer-schemas/layout-lock.test.mjs
-  role: test
-  mode: inline
-  reason: Ticket 2248 spec - Catalogue and ledger contract, localized text, boolean scopes and refused non-booleans, plus shipped example coverage.
-  references:
-  - id: BRN-0007
-    reviewed_revision: 1
-    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
-  - id: BRN-0008
-    reviewed_revision: 1
-    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
-  - id: BRN-0009
-    reviewed_revision: 1
-    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
-  - id: BRN-0010
-    reviewed_revision: 1
-    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
-  - id: BRN-0012
-    reviewed_revision: 1
-    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
-  - id: BRN-0015
-    reviewed_revision: 1
-    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
-  - id: BRN-0016
-    reviewed_revision: 1
-    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
-  - id: BRN-0017
-    reviewed_revision: 2
-    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
-  - id: BRN-0019
-    reviewed_revision: 1
-    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
-  - id: BRN-0020
-    reviewed_revision: 1
-    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
-  - id: BRN-0021
-    reviewed_revision: 2
-    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
-  - id: BRN-0023
-    reviewed_revision: 1
-    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
-  - id: BRN-0025
-    reviewed_revision: 1
-    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
-  - id: BRN-0026
-    reviewed_revision: 1
-    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
-  - id: BRN-0032
-    reviewed_revision: 1
-    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
-  - id: BRN-0033
-    reviewed_revision: 1
-    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
-  - id: BRN-0034
-    reviewed_revision: 1
-    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
-  - id: BRN-0035
-    reviewed_revision: 1
-    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
-  - id: BRN-0036
-    reviewed_revision: 1
-    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
-  - id: BRN-0038
-    reviewed_revision: 1
-    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
-  - id: BRN-0039
-    reviewed_revision: 1
-    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
-  - id: REQ-0030
-    reviewed_revision: 3
-    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
-  - id: ARC-0015
-    reviewed_revision: 6
-    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
-  - id: IMP-0017
-    reviewed_revision: 7
-    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  - id: TST-0014
-    reviewed_revision: 7
-    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 9b19e00d6c507853035e05ec5690560c5043106e9bd0fd77900a02bb8b30fecf
-- path: capsuleer-schemas/matrix.test.mjs
-  role: test
-  mode: inline
-  reason: Exercise deterministic output, checker pairings, contracts and discovery gaps; round 2 covers
-    menu dependencies, invalid setup and versioned types, with temporary output outside the checkout.
-    Ticket 1546 keeps default machine references valid in the no-producer probe.
-  references:
-  - id: ARC-0023
-    reviewed_revision: 2
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0007
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0008
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0009
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0010
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0012
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0015
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0016
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0017
-    reviewed_revision: 2
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0019
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0020
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0021
-    reviewed_revision: 2
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0023
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0025
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0026
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0032
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0033
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0034
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0035
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0036
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0038
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: BRN-0039
-    reviewed_revision: 1
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: IMP-0028
-    reviewed_revision: 4
-    review_note: Reviewed revision 4; matrix delivery is implemented with evidence, with no change to
-      this artifact.
-  - id: REQ-0050
-    reviewed_revision: 2
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: TST-0035
-    reviewed_revision: 3
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: 114ad54f1950455e4b2660b1772a6f4e49352dbaf4a450397b7e123432a0c47f
+  reviewed_sha256: 7141dd954b3703b17386536869f86836bcd00d83a1fdcab09dced548fbeee04b
 - path: capsuleer-schemas/matrix/.gitattributes
   role: support
   mode: inline
@@ -90292,10 +89748,10 @@ files:
 - path: capsuleer-schemas/matrix/contains.json
   role: support
   mode: generated
-  reason: Canonical capability matrix generated by matrix.mjs from checked schema declarations and examples.
+  reason: Canonical capability matrix generated by capc matrix from checked schema declarations and examples.
   generated_from:
-  - capsuleer-schemas/matrix.mjs
-  - capsuleer-schemas/validate.mjs
+  - crates/capsule-compiler/src/matrix.rs
+  - crates/capsule-compiler/src/bin/capc.rs
   - capsuleer-schemas/catalogue/core.json
   - capsuleer-schemas/catalogue/setting-ledger.json
   - capsuleer-schemas/catalogue/settings.json
@@ -90528,10 +89984,10 @@ files:
 - path: capsuleer-schemas/matrix/drives.json
   role: support
   mode: generated
-  reason: Canonical capability matrix generated by matrix.mjs from checked schema declarations and examples.
+  reason: Canonical capability matrix generated by capc matrix from checked schema declarations and examples.
   generated_from:
-  - capsuleer-schemas/matrix.mjs
-  - capsuleer-schemas/validate.mjs
+  - crates/capsule-compiler/src/matrix.rs
+  - crates/capsule-compiler/src/bin/capc.rs
   - capsuleer-schemas/catalogue/core.json
   - capsuleer-schemas/catalogue/setting-ledger.json
   - capsuleer-schemas/catalogue/settings.json
@@ -90764,11 +90220,11 @@ files:
 - path: capsuleer-schemas/matrix/report.json
   role: support
   mode: generated
-  reason: Canonical capability matrix generated by matrix.mjs from checked schema declarations and examples. Ticket 852 regenerates
+  reason: Canonical capability matrix generated by capc matrix from checked schema declarations and examples. Ticket 852 regenerates
     the source inventory after adding the valid WCAG contrast-edge fixture.
   generated_from:
-  - capsuleer-schemas/matrix.mjs
-  - capsuleer-schemas/validate.mjs
+  - crates/capsule-compiler/src/matrix.rs
+  - crates/capsule-compiler/src/bin/capc.rs
   - capsuleer-schemas/catalogue/core.json
   - capsuleer-schemas/catalogue/setting-ledger.json
   - capsuleer-schemas/catalogue/settings.json
@@ -91011,10 +90467,10 @@ files:
 - path: capsuleer-schemas/matrix/types.json
   role: support
   mode: generated
-  reason: Canonical capability matrix generated by matrix.mjs from checked schema declarations and examples.
+  reason: Canonical capability matrix generated by capc matrix from checked schema declarations and examples.
   generated_from:
-  - capsuleer-schemas/matrix.mjs
-  - capsuleer-schemas/validate.mjs
+  - crates/capsule-compiler/src/matrix.rs
+  - crates/capsule-compiler/src/bin/capc.rs
   - capsuleer-schemas/catalogue/core.json
   - capsuleer-schemas/catalogue/setting-ledger.json
   - capsuleer-schemas/catalogue/settings.json
@@ -94614,7 +94070,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 477 - an origin of the capability matrix the section documents.
-  reviewed_sha256: 78dbe2fb695659abdfa6f4f3061c14b0a2c31a9119a05dba5c5a8e47618453f5
+  reviewed_sha256: 63453a1b1d2e57e450ee912c3541d7aec3488c7bf095dd68a7eed350aeaeb69f
 - path: crates/capsule-compiler/src/acceptance.rs
   role: implementation
   mode: inline
@@ -95011,7 +94467,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
       compilation, layer contracts and deterministic schema-checked output.
-  reviewed_sha256: ef52a2be6d68cae7d314974ffe48619328dd5903a571da70ff9243a4580e0d50
+  reviewed_sha256: a4d5a24d6d640366b42e275eb56e63ada7ab5bf2b8a4281cad514222d6bd47e3
 - path: crates/capsule-compiler/src/checkpoint.rs
   role: implementation
   mode: inline
@@ -95259,7 +94715,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental labels.
-  reviewed_sha256: 3ccffaa999f9c8ed28b29c8e9efb6109c560674b8b2aedf1c3d9888a475fa1cf
+  reviewed_sha256: e80d877c802fdcd22a02f622bc9fc0024326581394c31b1a7ed9510593cd8d98
 - path: crates/capsule-compiler/src/contrast.rs
   role: implementation
   mode: inline
@@ -95571,7 +95027,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: fdfeb06453ed78062deec8b6bbdd14fbd89c570989f8f52ffc16ca64d9e2bc6b
+  reviewed_sha256: 216130d22e188efd6fb4145d4216d2dd180ed8b62c19713a667d543216cc280d
 - path: crates/capsule-compiler/src/evolution.rs
   role: implementation
   mode: inline
@@ -96106,7 +95562,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: 27d6e228185ef5d27833177d38e00c02e1b8c8d4d5fcb51d0798c3b6491632dd
+  reviewed_sha256: fc137083c31a4a9187d38d3eaf8c80d633530c0d4cdc471b5294db3dcb8d0674
 - path: crates/capsule-compiler/src/manual.rs
   role: implementation
   mode: inline
@@ -96401,7 +95857,7 @@ files:
   - id: BRN-0028
     reviewed_revision: 2
     review_note: Retained compiler origin; this partial spike does not claim product acceptance.
-  reviewed_sha256: 295d2c9c8335ae863f3292f85b43785ea7452f9d9431f38d005926cd1c599c49
+  reviewed_sha256: 0b7d150009181fd571f3f5b9a875ccf4c030a8e6048aafb5cbddfab16f5f73fc
 - path: crates/capsule-compiler/src/policy.rs
   role: implementation
   mode: inline
@@ -96522,7 +95978,49 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental policy units.
-  reviewed_sha256: 2d1fa87041a00257f6de8d6d28979acfd3867a9c64c486ecbc6d4bfa09348be2
+  reviewed_sha256: 056b2f6dc9ae9c746efc2cf9cc62a33f62960ca207b7fbd5fc698b94e766bdf2
+- path: crates/capsule-compiler/src/reference.json
+  role: support
+  mode: manifest
+  reason: Ticket 2685 - JSON holds no trace comment. The reference checker's tables and constants as validate.mjs held them, for the compiler's mirrored unit tests.
+  references:
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2685 - the snapshot the mirrored unit tests read instead of validate.mjs's source.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 2685 - the snapshot the mirrored unit tests read instead of validate.mjs's source.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 2685 - the snapshot the mirrored unit tests read instead of validate.mjs's source.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 2685 - the snapshot the mirrored unit tests read instead of validate.mjs's source.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 2685 - the snapshot the mirrored unit tests read instead of validate.mjs's source.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 2685 - the snapshot the mirrored unit tests read instead of validate.mjs's source.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 2685 - the snapshot the mirrored unit tests read instead of validate.mjs's source.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2685 - the snapshot the mirrored unit tests read instead of validate.mjs's source.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2685 - the snapshot the mirrored unit tests read instead of validate.mjs's source.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 2685 - the snapshot the mirrored unit tests read instead of validate.mjs's source.
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Ticket 2685 - the snapshot the mirrored unit tests read instead of validate.mjs's source.
+  - id: IMP-0008
+    reviewed_revision: 4
+    review_note: Ticket 2685 - the snapshot the mirrored unit tests read instead of validate.mjs's source.
+  reviewed_sha256: fa2b9aa1a79949e68a331c0c6ae9d68c6eba2e1c73a508ea3a2555e6fb968937
 - path: crates/capsule-compiler/src/resolve.rs
   role: implementation
   mode: inline
@@ -96959,7 +96457,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
       trials rebuild it.
-  reviewed_sha256: 162511a2cc71c3f6f67ae8059a47e56870d4249c2d002aeeecc6168934794b61
+  reviewed_sha256: 497a2b1bd3c5da29d2e733b84e1d073ba995478ea673e033dfc4a3c02577a187
 - path: crates/capsule-compiler/src/text.rs
   role: implementation
   mode: inline
@@ -97094,7 +96592,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: f017303343814726daface359d7b87f142b6e54b6d39fd59aad25d51a2638b09
+  reviewed_sha256: 1a3854b8694612751751cc7f715de89059edea98efb966c626d7d2fe173f91ef
 - path: crates/capsule-compiler/src/types.rs
   role: implementation
   mode: inline
@@ -97550,7 +97048,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 56725dda091897de8a52db885623108de820952d2cfee5ae06392fb706031962
+  reviewed_sha256: 9122471cd507d98e41fca10d3eacca70439dd634c156054394f78f7015f69356
 - path: crates/capsule-compiler/tests/catalogue-change-cases.json
   role: implementation
   mode: manifest
@@ -97691,7 +97189,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Ticket 2625 - checks setting catalogue revisions in a change set against a world without the held migration.
-  reviewed_sha256: 6014b0ca8e6b5ac0106475420214146f143868ff76c69753c1c08c403606dec1
+  reviewed_sha256: b203521254542ef5dd4e4f56e2717fafcfea83aea506624ec5e0184b439d72b6
 - path: crates/capsule-compiler/tests/collapse_order.rs
   role: test
   mode: inline
@@ -97793,7 +97291,7 @@ files:
   - id: TST-0014
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 018caed5806452cacecd5b28c025c2194b7623718f119cb033a1187c318ed1eb
+  reviewed_sha256: b1ccdc7db5a8bcbc34066ccd247ab0da341f52470596a0e4ec0e3742f4dd0ffe
 - path: crates/capsule-compiler/tests/contrast.rs
   role: test
   mode: inline
@@ -98278,7 +97776,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: ea80b72736cd6c396e875d90797c5b8761418e7233238810198005d49379c934
+  reviewed_sha256: 4876497c7f2cf544fe875f2ea0ef6b36b2302895705c427ce717d3b642e04165
 - path: crates/capsule-compiler/tests/layout_lock.rs
   role: test
   mode: inline
@@ -98380,7 +97878,7 @@ files:
   - id: TST-0014
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: a808abc166556bced4cb925c604ca30cdb104bc8780240826cff34a1af78f862
+  reviewed_sha256: ccdb57af7441e0af89d07017caff3418686e08f0b481add6296db00007d4de39
 - path: crates/capsule-compiler/tests/machine_settings.rs
   role: test
   mode: inline
@@ -98762,7 +98260,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
       artifact's contract is unchanged.
-  reviewed_sha256: 191f94b229dfdbae643e17c75d54512bf8f726dccd4d67125af3246440bff3fd
+  reviewed_sha256: fc2fae2335fa3ceb19ef81c0983f9675c166754fbcbddcb4cbd9dbd42cdc3bb5
 - path: crates/capsule-compiler/tests/schema_adoption.rs
   role: test
   mode: inline
@@ -98849,7 +98347,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Ticket 2665 - a valid schema adoption, and stored documents, values and puts refused by the adopted version, in both checkers.
-  reviewed_sha256: ed9efc949ecdbfd98ff9712c16aacba9a04f27efbd72191d912f244b8f4af819
+  reviewed_sha256: 721d216f85cacf784eef826b1aa52fa161ea90cb971b47957a793804f91948c4
 - path: crates/capsule-compiler/tests/setting-change-cases.json
   role: test
   mode: manifest
@@ -99219,7 +98717,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Checks accepted and refused change-set entries.
-  reviewed_sha256: 99fb7df6d5629063efe15934c7199073adb4e7544072c6454db988c727539221
+  reviewed_sha256: e161c1906f9ed29e30a6521e14410af04bd7ead28285a64c301881c7fc05d4fd
 - path: crates/capsule-compiler/tests/state-change-cases.json
   role: test
   mode: manifest
@@ -99532,91 +99030,6 @@ files:
     reviewed_revision: 1
     review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
   reviewed_sha256: d005b9a9562c9898227e002f912f6d20e717bc9d878b2669770ef571b745b7c0
-- path: crates/capsule-compiler/tests/nearest_names.mjs
-  role: test
-  mode: inline
-  reason: Reference/native parity for every unknown-name entry point and ranking, including contextual candidates
-    and distant-name hints under the lead's 2026-10-31 no-cut-off decision for ticket 1748.
-  references:
-  - id: BRN-0010
-    reviewed_revision: 1
-    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
-  - id: BRN-0012
-    reviewed_revision: 1
-    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
-  - id: BRN-0015
-    reviewed_revision: 1
-    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
-  - id: BRN-0016
-    reviewed_revision: 1
-    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
-  - id: BRN-0019
-    reviewed_revision: 1
-    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
-  - id: BRN-0021
-    reviewed_revision: 2
-    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
-  - id: BRN-0038
-    reviewed_revision: 1
-    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
-  - id: BRN-0007
-    reviewed_revision: 1
-    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
-  - id: BRN-0025
-    reviewed_revision: 1
-    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
-  - id: REQ-0024
-    reviewed_revision: 3
-    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
-  - id: ARC-0011
-    reviewed_revision: 3
-    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
-  - id: IMP-0008
-    reviewed_revision: 4
-    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
-  - id: REQ-0025
-    reviewed_revision: 3
-    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
-  - id: REQ-0026
-    reviewed_revision: 2
-    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
-  - id: TST-0007
-    reviewed_revision: 4
-    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
-  - id: REQ-0007
-    reviewed_revision: 2
-    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
-  - id: REQ-0011
-    reviewed_revision: 1
-    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
-  - id: REQ-0012
-    reviewed_revision: 1
-    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
-  - id: REQ-0014
-    reviewed_revision: 1
-    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
-  reviewed_sha256: 97706b39caacfebdcc89cb8517a183575f6afda0f11c4243cde906a96c12800e
 - path: crates/capsule-compiler/tests/nearest_names.rs
   role: test
   mode: inline
@@ -99701,7 +99114,115 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
-  reviewed_sha256: c50d5fe952aa372de2d0ae39ce0d79b961b24c47438711ca72c2cffa7f74533e
+  reviewed_sha256: 9d64fdd5d223ca84baa589113170fd93ad6fadc97e2413a116e5624cf5f6368a
+- path: crates/capsule-compiler/tests/oneof_branches.rs
+  role: test
+  mode: inline
+  reason: Ticket 2685 - oneof-cases.mjs's oneOf branch cases on the compiler's schema checker, through check and check_image.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2685 - the oneOf branch cases the retired JS schema tests ran, now on capc's checker.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2685 - the oneOf branch cases the retired JS schema tests ran, now on capc's checker.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2685 - the oneOf branch cases the retired JS schema tests ran, now on capc's checker.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2685 - the oneOf branch cases the retired JS schema tests ran, now on capc's checker.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2685 - the oneOf branch cases the retired JS schema tests ran, now on capc's checker.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2685 - the oneOf branch cases the retired JS schema tests ran, now on capc's checker.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2685 - the oneOf branch cases the retired JS schema tests ran, now on capc's checker.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2685 - the oneOf branch cases the retired JS schema tests ran, now on capc's checker.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2685 - the oneOf branch cases the retired JS schema tests ran, now on capc's checker.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2685 - the oneOf branch cases the retired JS schema tests ran, now on capc's checker.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2685 - the oneOf branch cases the retired JS schema tests ran, now on capc's checker.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2685 - the oneOf branch cases the retired JS schema tests ran, now on capc's checker.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2685 - the oneOf branch cases the retired JS schema tests ran, now on capc's checker.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2685 - the oneOf branch cases the retired JS schema tests ran, now on capc's checker.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2685 - the oneOf branch cases the retired JS schema tests ran, now on capc's checker.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2685 - the oneOf branch cases the retired JS schema tests ran, now on capc's checker.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2685 - the oneOf branch cases the retired JS schema tests ran, now on capc's checker.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2685 - the oneOf branch cases the retired JS schema tests ran, now on capc's checker.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2685 - the oneOf branch cases the retired JS schema tests ran, now on capc's checker.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2685 - the oneOf branch cases the retired JS schema tests ran, now on capc's checker.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2685 - the oneOf branch cases the retired JS schema tests ran, now on capc's checker.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 2685 - the oneOf branch cases the retired JS schema tests ran, now on capc's checker.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 2685 - the oneOf branch cases the retired JS schema tests ran, now on capc's checker.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 2685 - the oneOf branch cases the retired JS schema tests ran, now on capc's checker.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 2685 - the oneOf branch cases the retired JS schema tests ran, now on capc's checker.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 2685 - the oneOf branch cases the retired JS schema tests ran, now on capc's checker.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 2685 - the oneOf branch cases the retired JS schema tests ran, now on capc's checker.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2685 - the oneOf branch cases the retired JS schema tests ran, now on capc's checker.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2685 - the oneOf branch cases the retired JS schema tests ran, now on capc's checker.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2685 - the oneOf branch cases the retired JS schema tests ran, now on capc's checker.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 2685 - the oneOf branch cases the retired JS schema tests ran, now on capc's checker.
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Ticket 2685 - the oneOf branch cases the retired JS schema tests ran, now on capc's checker.
+  - id: IMP-0008
+    reviewed_revision: 4
+    review_note: Ticket 2685 - the oneOf branch cases the retired JS schema tests ran, now on capc's checker.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 2685 - the oneOf branch cases the retired JS schema tests ran, now on capc's checker.
+  reviewed_sha256: 6afa8ea344d80c3a27c2fabe57bcf54f17c7b87c95d018c878a6fb5c6d79b5a7
 - path: crates/capsule-compiler/tests/person_state_seed.rs
   role: test
   mode: inline
@@ -99956,7 +99477,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
       and checked-session persistence.
-  reviewed_sha256: a409794120d9071a342bd5a685347cce1d8cc4b4a48d2532235cf3c2a0ba4fd7
+  reviewed_sha256: f6a8c989a2b77914bf2fcf62f8aeb77837a4cb5846d5d51601026e6692394aff
 - path: crates/capsule-compiler/tests/state_changes_edges.rs
   role: test
   mode: inline
@@ -100098,7 +99619,7 @@ files:
     reviewed_revision: 4
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
-  reviewed_sha256: 4b6747c57f6c331c1b4f61f633da64c811ac11989263958d93bc2986bc2888e3
+  reviewed_sha256: da5b1e6212a058dec297493eec1b2cff4c90a077f076b01e14888763da146309
 - path: crates/capsule-compiler/tests/state_memory.rs
   role: test
   mode: inline
@@ -100443,7 +99964,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  reviewed_sha256: 7ce21aeffd15a6a4fd4a3973f5f1e042ac4941e2a9d80fb0abf493fedf333dea
+  reviewed_sha256: 217d7dcc04813198e8927b88dfb9e6b8688e89d1c350c8ea0bcc715fa4de311c
 - path: crates/capsule-compiler/tests/test_recordings.rs
   role: test
   mode: inline
@@ -100566,545 +100087,7 @@ files:
   - id: TST-0026
     reviewed_revision: 5
     review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  reviewed_sha256: ce1f1a61314bf5e0c0159bd6329ef48613959b9772374f56326fd8460a271713
-- path: capsuleer-schemas/state-changes-held.test.mjs
-  role: test
-  mode: inline
-  reason: 'Ticket 1624 round 2: held rows survive edits only when valid or explicitly reset; affected-capsule
-    scope and one-sided bounds regressions.'
-  references:
-  - id: BRN-0007
-    reviewed_revision: 1
-    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
-      matching resets, independent profiles and bounds diagnostics.'
-  - id: BRN-0008
-    reviewed_revision: 1
-    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
-      matching resets, independent profiles and bounds diagnostics.'
-  - id: BRN-0009
-    reviewed_revision: 1
-    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
-      matching resets, independent profiles and bounds diagnostics.'
-  - id: BRN-0010
-    reviewed_revision: 1
-    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
-      matching resets, independent profiles and bounds diagnostics.'
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
-      matching resets, independent profiles and bounds diagnostics.'
-  - id: BRN-0012
-    reviewed_revision: 1
-    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
-      matching resets, independent profiles and bounds diagnostics.'
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
-      matching resets, independent profiles and bounds diagnostics.'
-  - id: BRN-0015
-    reviewed_revision: 1
-    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
-      matching resets, independent profiles and bounds diagnostics.'
-  - id: BRN-0016
-    reviewed_revision: 1
-    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
-      matching resets, independent profiles and bounds diagnostics.'
-  - id: BRN-0017
-    reviewed_revision: 2
-    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
-      matching resets, independent profiles and bounds diagnostics.'
-  - id: BRN-0019
-    reviewed_revision: 1
-    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
-      matching resets, independent profiles and bounds diagnostics.'
-  - id: BRN-0020
-    reviewed_revision: 1
-    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
-      matching resets, independent profiles and bounds diagnostics.'
-  - id: BRN-0021
-    reviewed_revision: 2
-    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
-      matching resets, independent profiles and bounds diagnostics.'
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
-      matching resets, independent profiles and bounds diagnostics.'
-  - id: BRN-0023
-    reviewed_revision: 1
-    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
-      matching resets, independent profiles and bounds diagnostics.'
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
-      matching resets, independent profiles and bounds diagnostics.'
-  - id: BRN-0025
-    reviewed_revision: 1
-    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
-      matching resets, independent profiles and bounds diagnostics.'
-  - id: BRN-0026
-    reviewed_revision: 1
-    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
-      matching resets, independent profiles and bounds diagnostics.'
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
-      matching resets, independent profiles and bounds diagnostics.'
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
-      matching resets, independent profiles and bounds diagnostics.'
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
-      matching resets, independent profiles and bounds diagnostics.'
-  - id: BRN-0032
-    reviewed_revision: 1
-    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
-      matching resets, independent profiles and bounds diagnostics.'
-  - id: BRN-0033
-    reviewed_revision: 1
-    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
-      matching resets, independent profiles and bounds diagnostics.'
-  - id: BRN-0034
-    reviewed_revision: 1
-    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
-      matching resets, independent profiles and bounds diagnostics.'
-  - id: BRN-0035
-    reviewed_revision: 1
-    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
-      matching resets, independent profiles and bounds diagnostics.'
-  - id: BRN-0036
-    reviewed_revision: 1
-    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
-      matching resets, independent profiles and bounds diagnostics.'
-  - id: BRN-0038
-    reviewed_revision: 1
-    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
-      matching resets, independent profiles and bounds diagnostics.'
-  - id: BRN-0039
-    reviewed_revision: 1
-    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
-      matching resets, independent profiles and bounds diagnostics.'
-  - id: REQ-0022
-    reviewed_revision: 9
-    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
-      matching resets, independent profiles and bounds diagnostics.'
-  - id: REQ-0025
-    reviewed_revision: 3
-    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
-      matching resets, independent profiles and bounds diagnostics.'
-  - id: REQ-0026
-    reviewed_revision: 2
-    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
-      matching resets, independent profiles and bounds diagnostics.'
-  - id: ARC-0014
-    reviewed_revision: 4
-    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
-      matching resets, independent profiles and bounds diagnostics.'
-  - id: IMP-0010
-    reviewed_revision: 4
-    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
-      matching resets, independent profiles and bounds diagnostics.'
-  - id: TST-0008
-    reviewed_revision: 4
-    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
-      matching resets, independent profiles and bounds diagnostics.'
-  reviewed_sha256: 7a104c49fea57eb4cb5f0be2f0f70933a42221fdce49bf49d0e64494620ecd9d
-- path: capsuleer-schemas/state-changes.test.mjs
-  role: test
-  mode: inline
-  reason: Ticket 1624 - shared reference-checker cases, state-entry schema contracts, documentation and
-    example-corpus acceptance.
-  references:
-  - id: BRN-0007
-    reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
-      and checked-session persistence.
-  - id: BRN-0008
-    reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
-      and checked-session persistence.
-  - id: BRN-0009
-    reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
-      and checked-session persistence.
-  - id: BRN-0010
-    reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
-      and checked-session persistence.
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
-      and checked-session persistence.
-  - id: BRN-0012
-    reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
-      and checked-session persistence.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
-      and checked-session persistence.
-  - id: BRN-0015
-    reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
-      and checked-session persistence.
-  - id: BRN-0016
-    reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
-      and checked-session persistence.
-  - id: BRN-0017
-    reviewed_revision: 2
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
-      and checked-session persistence.
-  - id: BRN-0019
-    reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
-      and checked-session persistence.
-  - id: BRN-0020
-    reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
-      and checked-session persistence.
-  - id: BRN-0021
-    reviewed_revision: 2
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
-      and checked-session persistence.
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
-      and checked-session persistence.
-  - id: BRN-0023
-    reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
-      and checked-session persistence.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
-      and checked-session persistence.
-  - id: BRN-0025
-    reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
-      and checked-session persistence.
-  - id: BRN-0026
-    reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
-      and checked-session persistence.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
-      and checked-session persistence.
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
-      and checked-session persistence.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
-      and checked-session persistence.
-  - id: BRN-0032
-    reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
-      and checked-session persistence.
-  - id: BRN-0033
-    reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
-      and checked-session persistence.
-  - id: BRN-0034
-    reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
-      and checked-session persistence.
-  - id: BRN-0035
-    reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
-      and checked-session persistence.
-  - id: BRN-0036
-    reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
-      and checked-session persistence.
-  - id: BRN-0038
-    reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
-      and checked-session persistence.
-  - id: BRN-0039
-    reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
-      and checked-session persistence.
-  - id: REQ-0022
-    reviewed_revision: 9
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
-      and checked-session persistence.
-  - id: REQ-0025
-    reviewed_revision: 3
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
-      and checked-session persistence.
-  - id: REQ-0026
-    reviewed_revision: 2
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
-      and checked-session persistence.
-  - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
-      and checked-session persistence.
-  - id: IMP-0010
-    reviewed_revision: 4
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
-      and checked-session persistence.
-  - id: TST-0008
-    reviewed_revision: 4
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
-      and checked-session persistence.
-  reviewed_sha256: ea13732ad45f6faaf1697f6b254ab24f154178cfc41edb9a8b7ea9c3ddb1cf7d
-- path: capsuleer-schemas/status-ports.test.mjs
-  role: test
-  mode: inline
-  reason: Status output schema and reference-checker acceptance tests.
-  references:
-  - id: BRN-0007
-    reviewed_revision: 1
-    review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  - id: BRN-0008
-    reviewed_revision: 1
-    review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  - id: BRN-0009
-    reviewed_revision: 1
-    review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  - id: BRN-0010
-    reviewed_revision: 1
-    review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  - id: BRN-0012
-    reviewed_revision: 1
-    review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  - id: BRN-0015
-    reviewed_revision: 1
-    review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  - id: BRN-0016
-    reviewed_revision: 1
-    review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  - id: BRN-0017
-    reviewed_revision: 2
-    review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  - id: BRN-0019
-    reviewed_revision: 1
-    review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  - id: BRN-0020
-    reviewed_revision: 1
-    review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  - id: BRN-0021
-    reviewed_revision: 2
-    review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  - id: BRN-0023
-    reviewed_revision: 1
-    review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  - id: BRN-0025
-    reviewed_revision: 1
-    review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  - id: BRN-0026
-    reviewed_revision: 1
-    review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  - id: BRN-0032
-    reviewed_revision: 1
-    review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  - id: BRN-0033
-    reviewed_revision: 1
-    review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  - id: BRN-0034
-    reviewed_revision: 1
-    review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  - id: BRN-0035
-    reviewed_revision: 1
-    review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  - id: BRN-0036
-    reviewed_revision: 1
-    review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  - id: BRN-0038
-    reviewed_revision: 1
-    review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  - id: BRN-0039
-    reviewed_revision: 1
-    review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  - id: IMP-0015
-    reviewed_revision: 5
-    review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  - id: IMP-0022
-    reviewed_revision: 4
-    review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  - id: REQ-0025
-    reviewed_revision: 3
-    review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  - id: REQ-0026
-    reviewed_revision: 2
-    review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  - id: REQ-0027
-    reviewed_revision: 2
-    review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  - id: REQ-0029
-    reviewed_revision: 2
-    review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  - id: REQ-0037
-    reviewed_revision: 3
-    review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  - id: REQ-0038
-    reviewed_revision: 2
-    review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  - id: REQ-0039
-    reviewed_revision: 2
-    review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  - id: REQ-0040
-    reviewed_revision: 3
-    review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  - id: REQ-0041
-    reviewed_revision: 3
-    review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  - id: REQ-0051
-    reviewed_revision: 1
-    review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  - id: TST-0013
-    reviewed_revision: 5
-    review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  reviewed_sha256: b86e2390ea7808a1b3e10c8fcfbba9c0035240293c01b3bf3d8d5288076283bb
-- path: capsuleer-schemas/test-recordings.test.mjs
-  role: test
-  mode: inline
-  reason: Ticket 1278 - validate.mjs checks test-capsule recordings on the cases the compiler also checks.
-  references:
-  - id: BRN-0007
-    reviewed_revision: 1
-    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  - id: BRN-0008
-    reviewed_revision: 1
-    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  - id: BRN-0009
-    reviewed_revision: 1
-    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  - id: BRN-0010
-    reviewed_revision: 1
-    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  - id: BRN-0012
-    reviewed_revision: 1
-    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  - id: BRN-0015
-    reviewed_revision: 1
-    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  - id: BRN-0016
-    reviewed_revision: 1
-    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  - id: BRN-0017
-    reviewed_revision: 2
-    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  - id: BRN-0019
-    reviewed_revision: 1
-    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  - id: BRN-0020
-    reviewed_revision: 1
-    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  - id: BRN-0021
-    reviewed_revision: 2
-    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  - id: BRN-0023
-    reviewed_revision: 1
-    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  - id: BRN-0025
-    reviewed_revision: 1
-    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  - id: BRN-0026
-    reviewed_revision: 1
-    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  - id: BRN-0032
-    reviewed_revision: 1
-    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  - id: BRN-0033
-    reviewed_revision: 1
-    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  - id: BRN-0034
-    reviewed_revision: 1
-    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  - id: BRN-0035
-    reviewed_revision: 1
-    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  - id: BRN-0036
-    reviewed_revision: 1
-    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  - id: BRN-0038
-    reviewed_revision: 1
-    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  - id: BRN-0039
-    reviewed_revision: 1
-    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  - id: REQ-0025
-    reviewed_revision: 3
-    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  - id: REQ-0026
-    reviewed_revision: 2
-    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  - id: REQ-0037
-    reviewed_revision: 3
-    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  - id: REQ-0038
-    reviewed_revision: 2
-    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  - id: REQ-0039
-    reviewed_revision: 2
-    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  - id: REQ-0040
-    reviewed_revision: 3
-    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  - id: REQ-0041
-    reviewed_revision: 3
-    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  - id: REQ-0051
-    reviewed_revision: 1
-    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  - id: ARC-0018
-    reviewed_revision: 4
-    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  - id: IMP-0022
-    reviewed_revision: 4
-    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  - id: TST-0026
-    reviewed_revision: 5
-    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  reviewed_sha256: ec1c5ef5363217ce5700772b2af054e71721b2e4fb22bdc187c5d16dee62be94
+  reviewed_sha256: 916caa12e7633ce9b592591058f16b6e692ec04cfbd241aefa8861ecd1aa4b91
 - path: crates/capsule-runtime/tests/test_recordings.rs
   role: test
   mode: inline
@@ -115536,7 +114519,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1144 - the CAS image the renderer draws is checked current in CI, as the demo
       image is.
-  reviewed_sha256: 31a83af42c43854c8be64d2cc7ae4029fabced9cf745b2edfb17009d6c8991da
+  reviewed_sha256: 3fa3457e5f509f7aef32091c4f1590ca119ca73e9319007c1b1b45c8c81a38b9
 - path: scripts/tests/test_dev_store.py
   role: test
   mode: inline
@@ -117551,470 +116534,6 @@ files:
     reviewed_revision: 2
     review_note: Ticket 123 - builders look up what each renderer reads from content.props.
   reviewed_sha256: 17d43f92b0d75211b5bc1b0b641f27ad31622129ef0b117afe4e6706f5f3bb4c
-- path: capsuleer-schemas/setting-changes.test.mjs
-  role: test
-  mode: inline
-  reason: Runs the JavaScript checker against scoped setting change cases.
-  references:
-  - id: BRN-0007
-    reviewed_revision: 1
-    review_note: Origin of the change-set acceptance work.
-  - id: BRN-0008
-    reviewed_revision: 1
-    review_note: Origin retained for the scoped setting change acceptance tests.
-  - id: BRN-0009
-    reviewed_revision: 1
-    review_note: Origin retained for the scoped setting change acceptance tests.
-  - id: BRN-0010
-    reviewed_revision: 1
-    review_note: Origin retained for the scoped setting change acceptance tests.
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Origin retained for the scoped setting change acceptance tests.
-  - id: BRN-0012
-    reviewed_revision: 1
-    review_note: Origin retained for the scoped setting change acceptance tests.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Origin retained for the scoped setting change acceptance tests.
-  - id: BRN-0015
-    reviewed_revision: 1
-    review_note: Origin retained for the scoped setting change acceptance tests.
-  - id: BRN-0016
-    reviewed_revision: 1
-    review_note: Origin retained for the scoped setting change acceptance tests.
-  - id: BRN-0017
-    reviewed_revision: 2
-    review_note: Origin retained for the scoped setting change acceptance tests.
-  - id: BRN-0019
-    reviewed_revision: 1
-    review_note: Origin retained for the scoped setting change acceptance tests.
-  - id: BRN-0020
-    reviewed_revision: 1
-    review_note: Origin retained for the scoped setting change acceptance tests.
-  - id: BRN-0021
-    reviewed_revision: 2
-    review_note: Origin retained for the scoped setting change acceptance tests.
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Origin retained for the scoped setting change acceptance tests.
-  - id: BRN-0023
-    reviewed_revision: 1
-    review_note: Origin retained for the scoped setting change acceptance tests.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Origin retained for the scoped setting change acceptance tests.
-  - id: BRN-0025
-    reviewed_revision: 1
-    review_note: Origin retained for the scoped setting change acceptance tests.
-  - id: BRN-0026
-    reviewed_revision: 1
-    review_note: Origin retained for the scoped setting change acceptance tests.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Origin retained for the scoped setting change acceptance tests.
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Origin retained for the scoped setting change acceptance tests.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Origin retained for the scoped setting change acceptance tests.
-  - id: BRN-0032
-    reviewed_revision: 1
-    review_note: Origin retained for the scoped setting change acceptance tests.
-  - id: BRN-0033
-    reviewed_revision: 1
-    review_note: Origin retained for the scoped setting change acceptance tests.
-  - id: BRN-0034
-    reviewed_revision: 1
-    review_note: Origin retained for the scoped setting change acceptance tests.
-  - id: BRN-0035
-    reviewed_revision: 1
-    review_note: Origin retained for the scoped setting change acceptance tests.
-  - id: BRN-0036
-    reviewed_revision: 1
-    review_note: Origin retained for the scoped setting change acceptance tests.
-  - id: BRN-0038
-    reviewed_revision: 1
-    review_note: Origin retained for the scoped setting change acceptance tests.
-  - id: BRN-0039
-    reviewed_revision: 1
-    review_note: Origin retained for the scoped setting change acceptance tests.
-  - id: REQ-0025
-    reviewed_revision: 3
-    review_note: Checks scoped value and reset change sets.
-  - id: REQ-0026
-    reviewed_revision: 2
-    review_note: Retains compatible setting resolution contracts in fixtures.
-  - id: REQ-0037
-    reviewed_revision: 3
-    review_note: Keeps run-setting definitions valid in the test world.
-  - id: REQ-0038
-    reviewed_revision: 2
-    review_note: Keeps error contracts available in the baseline corpus.
-  - id: REQ-0039
-    reviewed_revision: 2
-    review_note: Keeps value-type contracts in the baseline corpus.
-  - id: REQ-0040
-    reviewed_revision: 3
-    review_note: Keeps event and lifetime definitions in the baseline corpus.
-  - id: REQ-0041
-    reviewed_revision: 3
-    review_note: Keeps effect and observability definitions in the baseline corpus.
-  - id: REQ-0051
-    reviewed_revision: 1
-    review_note: Keeps secret setting contracts in the baseline corpus.
-  - id: ARC-0018
-    reviewed_revision: 4
-    review_note: Exercises both checkers against the schema revision.
-  - id: IMP-0022
-    reviewed_revision: 4
-    review_note: Tests the missing setting-value write vocabulary.
-  - id: TST-0008
-    reviewed_revision: 4
-    review_note: Checks accepted and refused change-set entries.
-  reviewed_sha256: 0ac2f3fbac579a635965b8afc50e3afcb419f9287d6ed8e1987112c4121cc166
-- path: capsuleer-schemas/oneof-cases.mjs
-  role: test
-  mode: inline
-  reason: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss names
-    its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
-    report. Additional cases cover property refs, absent optional refs, numeric/null constants, dotted
-    keys and multi-value enums whose nested data must not identify an unknown op.
-  references:
-  - id: BRN-0007
-    reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
-      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
-      report.
-  - id: BRN-0008
-    reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
-      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
-      report.
-  - id: BRN-0009
-    reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
-      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
-      report.
-  - id: BRN-0010
-    reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
-      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
-      report.
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
-      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
-      report.
-  - id: BRN-0012
-    reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
-      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
-      report.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
-      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
-      report.
-  - id: BRN-0015
-    reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
-      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
-      report.
-  - id: BRN-0016
-    reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
-      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
-      report.
-  - id: BRN-0019
-    reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
-      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
-      report.
-  - id: BRN-0020
-    reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
-      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
-      report.
-  - id: BRN-0021
-    reviewed_revision: 2
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
-      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
-      report.
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
-      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
-      report.
-  - id: BRN-0023
-    reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
-      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
-      report.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
-      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
-      report.
-  - id: BRN-0025
-    reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
-      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
-      report.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
-      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
-      report.
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
-      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
-      report.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
-      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
-      report.
-  - id: BRN-0038
-    reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
-      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
-      report.
-  - id: BRN-0039
-    reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
-      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
-      report.
-  - id: REQ-0007
-    reviewed_revision: 2
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
-      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
-      report.
-  - id: REQ-0010
-    reviewed_revision: 2
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
-      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
-      report.
-  - id: REQ-0011
-    reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
-      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
-      report.
-  - id: REQ-0012
-    reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
-      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
-      report.
-  - id: REQ-0014
-    reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
-      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
-      report.
-  - id: REQ-0024
-    reviewed_revision: 3
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
-      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
-      report.
-  - id: REQ-0037
-    reviewed_revision: 3
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
-      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
-      report.
-  - id: ARC-0009
-    reviewed_revision: 3
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
-      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
-      report.
-  - id: IMP-0007
-    reviewed_revision: 4
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
-      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
-      report.
-  - id: TST-0022
-    reviewed_revision: 4
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
-      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
-      report.
-  reviewed_sha256: c836130700260d8bbee157904ee5cb4d745dca0a8e026b67cc13f381612886e5
-- path: capsuleer-schemas/oneof.mjs
-  role: implementation
-  mode: inline
-  reason: Ticket 1606 ports capc's intended_alternative into one shared helper for image and renderer-props
-    oneOf diagnostics; no unique discriminator leaves each checker's fallback unchanged.
-  references:
-  - id: BRN-0007
-    reviewed_revision: 1
-    review_note: Select schema branches consistently for image and renderer diagnostics.
-  - id: BRN-0010
-    reviewed_revision: 1
-    review_note: Follow local and external schema references when collecting property constants.
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Preserve validation while exposing the intended branch's specific failure.
-  - id: BRN-0012
-    reviewed_revision: 1
-    review_note: The diagnostic helper reads schemas without changing capsule organisation rules.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: The diagnostic helper preserves typed property checks and their reasons.
-  - id: BRN-0015
-    reviewed_revision: 1
-    review_note: Renderer contracts retain their existing validation and fallback reports.
-  - id: BRN-0016
-    reviewed_revision: 1
-    review_note: Renderer contract constants select their declared input branch.
-  - id: BRN-0019
-    reviewed_revision: 1
-    review_note: Canonical JSON equality compares shared and matching constants.
-  - id: BRN-0021
-    reviewed_revision: 2
-    review_note: Refusals retain the intended field and reason for diagnostic callers.
-  - id: BRN-0025
-    reviewed_revision: 1
-    review_note: Port the compiler's branch selection without changing capc or schemas.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Match the compiler's specific refusal rather than an unrelated branch's error.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Expose schema-owned bounds without changing run limits.
-  - id: BRN-0038
-    reviewed_revision: 1
-    review_note: Keep the image and renderer checkers aligned with compiler diagnostics.
-  - id: REQ-0007
-    reviewed_revision: 2
-    review_note: Image diagnostics retain schema validation and only select the reason reported.
-  - id: REQ-0010
-    reviewed_revision: 2
-    review_note: Follow schema refs with cycle protection when collecting discriminators.
-  - id: REQ-0011
-    reviewed_revision: 1
-    review_note: Keep admission unchanged while identifying the branch whose constraint failed.
-  - id: REQ-0012
-    reviewed_revision: 1
-    review_note: Schema traversal changes diagnostic selection only, preserving organisation checks.
-  - id: REQ-0014
-    reviewed_revision: 1
-    review_note: Missing discriminator values supply no matching evidence.
-  - id: REQ-0024
-    reviewed_revision: 3
-    review_note: Share one JavaScript selector that ports capc's property/ref/allOf rules.
-  - id: REQ-0037
-    reviewed_revision: 3
-    review_note: Report the intended branch's specific constraint while preserving validation.
-  - id: ARC-0009
-    reviewed_revision: 3
-    review_note: Compare constants and prefer shallow distinguishing paths exactly as capc does.
-  - id: IMP-0007
-    reviewed_revision: 4
-    review_note: Bring the two remaining JavaScript diagnostic paths into agreement with capc.
-  reviewed_sha256: 658ec1c3e0dbe217c03c4e250b77899937a6aeb23a1825b115c5ff54cfae240a
-- path: capsuleer-schemas/renderer-props-checkers.test.mjs
-  role: test
-  mode: inline
-  reason: Ticket 2507 spec - validate.mjs refuses a capsule's content.props that its renderer's contract does not name
-    (naming the capsule, the prop and the contract), accepts none or empty props, and the three refused renderer-props examples are pinned in an
-    expect.json beside them.
-  references:
-  - id: BRN-0007
-    reviewed_revision: 1
-    review_note: Ticket 2507 - renderer contracts checked by validate.mjs.
-  - id: BRN-0010
-    reviewed_revision: 1
-    review_note: Ticket 2507 - renderer contracts checked by validate.mjs.
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Ticket 2507 - renderer contracts checked by validate.mjs.
-  - id: BRN-0012
-    reviewed_revision: 1
-    review_note: Ticket 2507 - renderer contracts checked by validate.mjs.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Ticket 2507 - renderer contracts checked by validate.mjs.
-  - id: BRN-0015
-    reviewed_revision: 1
-    review_note: Ticket 2507 - renderer contracts checked by validate.mjs.
-  - id: BRN-0016
-    reviewed_revision: 1
-    review_note: Ticket 2507 - renderer contracts checked by validate.mjs.
-  - id: BRN-0019
-    reviewed_revision: 1
-    review_note: Ticket 2507 - renderer contracts checked by validate.mjs.
-  - id: BRN-0021
-    reviewed_revision: 2
-    review_note: Ticket 2507 - renderer contracts checked by validate.mjs.
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Ticket 2507 - renderer contracts checked by validate.mjs.
-  - id: BRN-0023
-    reviewed_revision: 1
-    review_note: Ticket 2507 - renderer contracts checked by validate.mjs.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Ticket 2507 - renderer contracts checked by validate.mjs.
-  - id: BRN-0025
-    reviewed_revision: 1
-    review_note: Ticket 2507 - renderer contracts checked by validate.mjs.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Ticket 2507 - renderer contracts checked by validate.mjs.
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Ticket 2507 - renderer contracts checked by validate.mjs.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Ticket 2507 - renderer contracts checked by validate.mjs.
-  - id: BRN-0038
-    reviewed_revision: 1
-    review_note: Ticket 2507 - renderer contracts checked by validate.mjs.
-  - id: REQ-0023
-    reviewed_revision: 2
-    review_note: Ticket 2507 - a renderer's props are checked against its contract.
-  - id: REQ-0025
-    reviewed_revision: 3
-    review_note: Ticket 2507 - a renderer's props are checked against its contract.
-  - id: REQ-0026
-    reviewed_revision: 2
-    review_note: Ticket 2507 - a renderer's props are checked against its contract.
-  - id: REQ-0037
-    reviewed_revision: 3
-    review_note: Ticket 2507 - a renderer's props are checked against its contract.
-  - id: IMP-0022
-    reviewed_revision: 4
-    review_note: Ticket 2507 - the renderer contracts wired into validate.mjs.
-  - id: TST-0022
-    reviewed_revision: 4
-    review_note: Ticket 2507 - refused props, naming capsule, prop and contract.
-  - id: BRN-0008
-    reviewed_revision: 1
-    review_note: Ticket 2507 implement - an origin of TST-0022, cited with it.
-  - id: BRN-0009
-    reviewed_revision: 1
-    review_note: Ticket 2507 implement - an origin of TST-0022, cited with it.
-  - id: BRN-0020
-    reviewed_revision: 1
-    review_note: Ticket 2507 implement - an origin of TST-0022, cited with it.
-  - id: BRN-0039
-    reviewed_revision: 1
-    review_note: Ticket 2507 implement - an origin of TST-0022, cited with it.
-  - id: REQ-0038
-    reviewed_revision: 2
-    review_note: Ticket 2507 implement - a requirement IMP-0022 implements, cited with it.
-  - id: REQ-0039
-    reviewed_revision: 2
-    review_note: Ticket 2507 implement - a requirement IMP-0022 implements, cited with it.
-  - id: REQ-0040
-    reviewed_revision: 3
-    review_note: Ticket 2507 implement - a requirement IMP-0022 implements, cited with it.
-  - id: REQ-0041
-    reviewed_revision: 3
-    review_note: Ticket 2507 implement - a requirement IMP-0022 implements, cited with it.
-  - id: REQ-0051
-    reviewed_revision: 1
-    review_note: Ticket 2507 implement - a requirement IMP-0022 implements, cited with it.
-  reviewed_sha256: 90610dd30f2de4cdf91b5881a567df1e54b099af193ae32cee5581686cc2f474
 - path: crates/capsule-compiler/tests/renderer_props_checkers.rs
   role: test
   mode: inline
@@ -118117,107 +116636,7 @@ files:
   - id: REQ-0051
     reviewed_revision: 1
     review_note: Ticket 2507 implement - a requirement IMP-0022 implements, cited with it.
-  reviewed_sha256: 369f2ad56a26855efa53891937341c74db132f6ac1c36146373a76d3ee82f958
-- path: capsuleer-schemas/renderer-props.test.mjs
-  role: test
-  mode: inline
-  reason: Ticket 1606 uses the shared intended-branch selector for renderer contract oneOf misses; optional-without-default
-    now names its missing default, preserving all other refusal and fix controls.
-  references:
-  - id: BRN-0007
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of IMP-0022 or TST-0009; reviewed against revision 1.
-  - id: BRN-0010
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of IMP-0022 or TST-0009; reviewed against revision 1.
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of IMP-0022 or TST-0009; reviewed against revision 1.
-  - id: BRN-0012
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of IMP-0022 or TST-0009; reviewed against revision 1.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Ticket 123 - an origin of IMP-0022 or TST-0009; reviewed against revision 2.
-  - id: BRN-0015
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of IMP-0022 or TST-0009; reviewed against revision 1.
-  - id: BRN-0016
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of IMP-0022 or TST-0009; reviewed against revision 1.
-  - id: BRN-0019
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of IMP-0022 or TST-0009; reviewed against revision 1.
-  - id: BRN-0021
-    reviewed_revision: 2
-    review_note: Ticket 123 - an origin of IMP-0022 or TST-0009; reviewed against revision 2.
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of IMP-0022 or TST-0009; reviewed against revision 1.
-  - id: BRN-0023
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of IMP-0022 or TST-0009; reviewed against revision 1.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of IMP-0022 or TST-0009; reviewed against revision 1.
-  - id: BRN-0025
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of IMP-0022 or TST-0009; reviewed against revision 1.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Ticket 123 - checks renderer inputs can be looked up rather than guessed.
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Ticket 123 - an origin of IMP-0022 or TST-0009; reviewed against revision 2.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Ticket 123 - checks renderer inputs can be looked up rather than guessed.
-  - id: BRN-0038
-    reviewed_revision: 1
-    review_note: Ticket 123 - an origin of IMP-0022 or TST-0009; reviewed against revision 1.
-  - id: REQ-0023
-    reviewed_revision: 2
-    review_note: Ticket 123 - checks there is one contract per catalogue renderer id and none for anything
-      else.
-  - id: REQ-0025
-    reviewed_revision: 3
-    review_note: Ticket 123 - implemented by IMP-0022; this file still fits revision 3.
-  - id: REQ-0026
-    reviewed_revision: 2
-    review_note: Ticket 123 - checks every renderer's inputs can be looked up in its contract.
-  - id: REQ-0037
-    reviewed_revision: 3
-    review_note: Ticket 123 - implemented by IMP-0022; this file still fits revision 3.
-  - id: REQ-0038
-    reviewed_revision: 2
-    review_note: Ticket 123 - implemented by IMP-0022; this file still fits revision 2.
-  - id: REQ-0039
-    reviewed_revision: 2
-    review_note: Ticket 123 - implemented by IMP-0022; this file still fits revision 2.
-  - id: REQ-0040
-    reviewed_revision: 3
-    review_note: Ticket 123 - implemented by IMP-0022; this file still fits revision 3.
-  - id: REQ-0041
-    reviewed_revision: 3
-    review_note: Ticket 123 - implemented by IMP-0022; this file still fits revision 3.
-  - id: REQ-0051
-    reviewed_revision: 1
-    review_note: Ticket 123 - implemented by IMP-0022; this file still fits revision 1.
-  - id: ARC-0012
-    reviewed_revision: 3
-    review_note: Ticket 123 - the renderer engine is bound to the catalogue; its inputs are now a checked
-      contract.
-  - id: ARC-0018
-    reviewed_revision: 4
-    review_note: Ticket 123 - the eighth item of revision 4, renderer input contracts, checked here.
-  - id: IMP-0022
-    reviewed_revision: 4
-    review_note: Ticket 123 - tests the renderer contracts added to the schema set.
-  - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
-      artifact's contract is unchanged.
-  reviewed_sha256: 1922213328224fccd36f7e2eabe00409c7f2e15b4e72a471f52848f95d8ec940
+  reviewed_sha256: f7280234f6501911aa206a02eab3ad8b41e187597cff35dfe794b092dd9fb016
 - path: capsuleer-schemas/schemas/renderer-contracts.json
   role: implementation
   mode: manifest
@@ -118408,215 +116827,6 @@ files:
     reviewed_revision: 4
     review_note: Ticket 123 - adds the renderer input contracts to the schema set.
   reviewed_sha256: 39c47afcfd4b9d20f5de1ac5eadaa8b741b55ccec1267c042690d911912380e1
-- path: capsuleer-schemas/app-image.test.mjs
-  role: test
-  mode: inline
-  reason: Ticket 1606 uses the shared intended-branch selector for image oneOf misses; locked-own-value
-    now names the locked branch's missing closed layer, preserving other image refusal and fix controls.
-  references:
-  - id: ARC-0009
-    reviewed_revision: 3
-    review_note: Ticket 689 - embed the checked theme and preserve named Design tokens in the app image.
-  - id: ARC-0012
-    reviewed_revision: 3
-    review_note: Ticket 689 - embed the checked theme and preserve named Design tokens in the app image.
-  - id: BRN-0007
-    reviewed_revision: 1
-    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 1.
-  - id: BRN-0010
-    reviewed_revision: 1
-    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 1.
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 1.
-  - id: BRN-0012
-    reviewed_revision: 1
-    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 1.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 2.
-  - id: BRN-0015
-    reviewed_revision: 1
-    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 1.
-  - id: BRN-0016
-    reviewed_revision: 1
-    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 1.
-  - id: BRN-0019
-    reviewed_revision: 1
-    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 1.
-  - id: BRN-0021
-    reviewed_revision: 2
-    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 2.
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 1.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
-      and regenerated digests preserve main's trace and test schema dependencies.
-  - id: BRN-0025
-    reviewed_revision: 1
-    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 1.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 1.
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 2.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 1.
-  - id: BRN-0038
-    reviewed_revision: 1
-    review_note: Ticket 117 - an origin of IMP-0009 and TST-0007; reviewed against revision 1.
-  - id: REQ-0007
-    reviewed_revision: 2
-    review_note: Ticket 117 - verified by TST-0007; the test checks the image schema with the checker's
-      keyword subset.
-  - id: REQ-0011
-    reviewed_revision: 1
-    review_note: Ticket 117 - verified by TST-0007; the example image holds a script's flow graph.
-  - id: REQ-0012
-    reviewed_revision: 1
-    review_note: Ticket 117 - verified by TST-0007; the example image holds a program's evaluation order
-      and wires.
-  - id: REQ-0014
-    reviewed_revision: 1
-    review_note: Ticket 117 - verified by TST-0007; refusals name the field path and reason.
-  - id: REQ-0023
-    reviewed_revision: 2
-    review_note: Ticket 117 - checks each capsule's renderer id against its type and refuses a malformed
-      one.
-  - id: REQ-0024
-    reviewed_revision: 3
-    review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
-      and regenerated digests preserve main's trace and test schema dependencies.
-  - id: ARC-0011
-    reviewed_revision: 3
-    review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
-      and regenerated digests preserve main's trace and test schema dependencies.
-  - id: IMP-0009
-    reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - emission status and evidence changed; the image contract
-      and capability-list handover remain unchanged.
-  - id: TST-0007
-    reviewed_revision: 4
-    review_note: Ticket 184 round 2 - observed schema lookups replace source scraping; version-bump controls
-      and regenerated digests preserve main's trace and test schema dependencies.
-  - id: ARC-0018
-    reviewed_revision: 4
-    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
-      (ticket 103 round 5).
-  - id: BRN-0008
-    reviewed_revision: 1
-    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
-      (ticket 103 round 5).
-  - id: BRN-0009
-    reviewed_revision: 1
-    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
-      (ticket 103 round 5).
-  - id: BRN-0017
-    reviewed_revision: 2
-    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
-      (ticket 103 round 5).
-  - id: BRN-0020
-    reviewed_revision: 1
-    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
-      (ticket 103 round 5).
-  - id: BRN-0023
-    reviewed_revision: 1
-    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
-      (ticket 103 round 5).
-  - id: BRN-0026
-    reviewed_revision: 1
-    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
-      (ticket 103 round 5).
-  - id: BRN-0032
-    reviewed_revision: 1
-    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
-      (ticket 103 round 5).
-  - id: BRN-0033
-    reviewed_revision: 1
-    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
-      (ticket 103 round 5).
-  - id: BRN-0034
-    reviewed_revision: 1
-    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
-      (ticket 103 round 5).
-  - id: BRN-0035
-    reviewed_revision: 1
-    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
-      (ticket 103 round 5).
-  - id: BRN-0036
-    reviewed_revision: 1
-    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
-      (ticket 103 round 5).
-  - id: BRN-0039
-    reviewed_revision: 1
-    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
-      (ticket 103 round 5).
-  - id: IMP-0022
-    reviewed_revision: 4
-    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
-      (ticket 103 round 5).
-  - id: REQ-0025
-    reviewed_revision: 3
-    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
-      (ticket 103 round 5).
-  - id: REQ-0026
-    reviewed_revision: 2
-    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
-      (ticket 103 round 5).
-  - id: REQ-0037
-    reviewed_revision: 3
-    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
-      (ticket 103 round 5).
-  - id: REQ-0038
-    reviewed_revision: 2
-    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
-      (ticket 103 round 5).
-  - id: REQ-0039
-    reviewed_revision: 2
-    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
-      (ticket 103 round 5).
-  - id: REQ-0040
-    reviewed_revision: 3
-    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
-      (ticket 103 round 5).
-  - id: REQ-0041
-    reviewed_revision: 3
-    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
-      (ticket 103 round 5).
-  - id: REQ-0051
-    reviewed_revision: 1
-    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
-      (ticket 103 round 5).
-  - id: TST-0026
-    reviewed_revision: 5
-    review_note: Reviewed merge compatibility for trace, test and secret declarations and the schema registry
-      (ticket 103 round 5).
-  - id: REQ-0008
-    reviewed_revision: 1
-    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  - id: REQ-0009
-    reviewed_revision: 1
-    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  - id: REQ-0010
-    reviewed_revision: 2
-    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  - id: REQ-0015
-    reviewed_revision: 1
-    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  - id: ARC-0013
-    reviewed_revision: 4
-    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  - id: IMP-0011
-    reviewed_revision: 4
-    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  - id: TST-0022
-    reviewed_revision: 4
-    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 3e00b82afee1783985c5eca5e22b903d7fbc83a5be0660472aff9aa03474f07a
 - path: capsuleer-schemas/examples/app-image/.gitattributes
   role: support
   mode: inline
@@ -120807,7 +119017,7 @@ files:
   - id: BRN-0028
     reviewed_revision: 2
     review_note: Ticket 423 reviews image origins when linking the format experiment.
-  reviewed_sha256: 6dbd74c98cbbe216f12d19c751a55eb4ac1ad048787a3f64a310b055006ddb86
+  reviewed_sha256: 92f5dc157d215891ecf96f48762a11749872be509faece7131b3525d32bd85c1
 - path: tools/worldgen/capacity.py
   role: implementation
   mode: inline
@@ -121277,7 +119487,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 375 - CAS-scale corpus workloads and native compiler measurements prepare spike
       S4.
-  reviewed_sha256: 0916c574f75ac85426a869ca25d42890500a1586467c4fa614adfb11a3fd9509
+  reviewed_sha256: 32b78640e2ad75c135ab2c9763be917d158f183dd664a998387471e4fd09e1ec
 - path: tools/worldgen/image-capacity-b72eb04.json
   role: support
   mode: generated
@@ -121903,7 +120113,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
       no contract change.
-  reviewed_sha256: 41c2d9dda5bc6ae1e27d16add009b132433eee44897b9f1afefd0e978235933f
+  reviewed_sha256: c3024fa954e7f7c9ce43de769b45dc7a3eabc4a7e60c26cb56ec257f6b9ecc98
 - path: tools/worldgen/image-size.test.mjs
   role: test
   mode: inline
@@ -122715,7 +120925,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 375 - CAS-scale corpus workloads and native compiler measurements prepare spike
       S4.
-  reviewed_sha256: 1fcd284b31b9bc0db6577fa673952bd8b9862d921d36fead5165897ba5e24f02
+  reviewed_sha256: 15937d91b689099dc28f2d1086ab16887914ea01520e25566065339aec00488a
 - path: tools/worldgen/incremental-e994c31.json
   role: support
   mode: generated
@@ -124630,7 +122840,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 375 - CAS-scale corpus workloads and native compiler measurements prepare spike
       S4.
-  reviewed_sha256: 8c581a70b1f2ff87bf220f9749162609ec6ddd7dd5546d8de8853b49a9081e67
+  reviewed_sha256: f8f47993545cc2a88c5cb5da47ab384ed34bb30a46e11b10b700089ae0d95d13
 - path: crates/capsule-runtime-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -127144,105 +125354,6 @@ files:
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 9c95f5c58ffe2720a6d12b706b5a6289e7a536c4daa09008057606802eee2814
-- path: capsuleer-schemas/layout-weight.test.mjs
-  role: test
-  mode: inline
-  reason: Checker acceptance covers the weight catalogue, ledger, English words, endpoints, integer spellings and isolated value refusals.
-  references:
-  - id: BRN-0007
-    reviewed_revision: 1
-    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
-  - id: BRN-0008
-    reviewed_revision: 1
-    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
-  - id: BRN-0009
-    reviewed_revision: 1
-    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
-  - id: BRN-0010
-    reviewed_revision: 1
-    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
-  - id: BRN-0012
-    reviewed_revision: 1
-    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
-  - id: BRN-0015
-    reviewed_revision: 1
-    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
-  - id: BRN-0016
-    reviewed_revision: 1
-    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
-  - id: BRN-0017
-    reviewed_revision: 2
-    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
-  - id: BRN-0019
-    reviewed_revision: 1
-    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
-  - id: BRN-0020
-    reviewed_revision: 1
-    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
-  - id: BRN-0021
-    reviewed_revision: 2
-    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
-  - id: BRN-0025
-    reviewed_revision: 1
-    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
-  - id: BRN-0026
-    reviewed_revision: 1
-    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
-  - id: BRN-0032
-    reviewed_revision: 1
-    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
-  - id: BRN-0033
-    reviewed_revision: 1
-    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
-  - id: BRN-0034
-    reviewed_revision: 1
-    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
-  - id: BRN-0035
-    reviewed_revision: 1
-    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
-  - id: BRN-0036
-    reviewed_revision: 1
-    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
-  - id: BRN-0038
-    reviewed_revision: 1
-    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
-  - id: BRN-0023
-    reviewed_revision: 1
-    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
-  - id: BRN-0039
-    reviewed_revision: 1
-    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
-  - id: REQ-0030
-    reviewed_revision: 3
-    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
-  - id: IMP-0017
-    reviewed_revision: 7
-    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  - id: TST-0014
-    reviewed_revision: 7
-    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: f5254e8adf314f6a85790e62ac697ac17fa13ff236cd627790f2aec6facdbb01
 - path: crates/capsule-compiler/tests/layout_weight.rs
   role: test
   mode: inline
@@ -127341,7 +125452,7 @@ files:
   - id: TST-0014
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: c32915b2f6570575466f702e9f006bf51e07deb733b928f1aa57cf3436980945
+  reviewed_sha256: 19293058844b17e27bcf2547de9f924e8dcfd76d962a76f67bc9b92339dc3e01
 - path: capsuleer-schemas/examples/valid/layout-weight.json
   role: test
   mode: manifest

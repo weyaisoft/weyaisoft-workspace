@@ -1,5 +1,5 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0022 REQ-0025 REQ-0026 ARC-0014 IMP-0010 TST-0008
-//! Ticket 1624 spec: the shared cases also run against validate.mjs in state-changes.test.mjs. The base refuses
+//! Ticket 1624 spec, with state-changes.test.mjs's cases since ticket 2685. The base refuses
 //! state/state_reset as unknown properties, rather than accepting writes or naming each semantic refusal.
 //! Persisted revisions are seeded only through the existing check_change_set/advance boundary; no new loading API
 //! or standalone state document is prescribed. These tests concern the compiler session, not database writes.
@@ -96,6 +96,42 @@ fn case(name: &str) {
         let unchecked = c["prepare"] == "failed-put" && format!("{:?} {:?}", support::reasons(&full), full.skipped)
             .contains(path) && format!("{:?} {:?}", support::reasons(&full), full.skipped).to_lowercase().contains("unchecked");
         assert!(found || unchecked, "{name}: expected {path} with {}; got {:?}", c["reason"], support::reasons(&full));
+        assert!(!support::reasons(&full).iter().any(|r| r.contains("unknown field state")), "{name}: an envelope refusal is not the specified state refusal");
+    }
+}
+
+#[test]
+fn change_set_descriptions_and_readme_explain_state_state_reset_and_local_profiles() {
+    let schema = support::read("schemas/change-set.schema.json");
+    for key in ["state", "state_reset"] {
+        assert_eq!(schema["properties"][key]["type"], "array", "{key}");
+        assert!(!schema["required"].as_array().unwrap().contains(&json!(key)), "{key} is optional");
+        let description = schema["properties"][key]["description"].as_str().unwrap_or("").to_lowercase();
+        assert!(description.contains("state") || description.contains("profile"), "{key} has a useful description");
+    }
+    let readme = std::fs::read_to_string(support::root().join("README.md")).unwrap();
+    for word in ["state_reset", "replaces_revision", "profile"] {
+        assert!(readme.contains(word), "README explains {word}");
+    }
+}
+
+#[test]
+fn the_example_corpus_covers_state_writes_resets_and_each_semantic_refusal_with_expect_json_reasons() {
+    let examples = |kind: &str| -> Vec<(String, Value)> {
+        support::json_in(format!("examples/{kind}")).into_iter().filter(|n| n != "expect.json")
+            .filter_map(|n| { let text = std::fs::read_to_string(support::root().join(format!("examples/{kind}/{n}"))).unwrap(); serde_json::from_str(&text).ok().map(|d| (n, d)) })
+            .filter(|(_, d): &(String, Value)| d["schema"] == "capsuleer/change-set@1").collect()
+    };
+    let has = |d: &Value, key: &str| d[key].as_array().is_some_and(|a| !a.is_empty());
+    let valid = examples("valid");
+    assert!(valid.iter().any(|(_, d)| has(d, "state")), "a valid state write example");
+    assert!(valid.iter().any(|(_, d)| has(d, "state_reset")), "a valid state reset example");
+    let expected = support::read("examples/invalid/expect.json");
+    let refused: Vec<String> = examples("invalid").into_iter().filter(|(_, d)| has(d, "state") || has(d, "state_reset"))
+        .map(|(n, _)| expected[n.as_str()].as_str().unwrap_or("").to_lowercase()).collect();
+    for reason in [&["unknown capsule", "does not exist"][..], &["undeclared", "unknown state field", "not declared", "does not declare"],
+        &["person"], &["expected", "outside", "out of range"], &["duplicate", "occurs more than once"]] {
+        assert!(refused.iter().any(|r| reason.iter().any(|w| r.contains(w))), "a refused example and specific expect.json reason for {reason:?}");
     }
 }
 macro_rules! cases { ($($name:ident => $case:literal),* $(,)?) => {$ (#[test] fn $name() { case($case); })*}; }
@@ -147,6 +183,9 @@ fn schema_requires_profile_tokens_values_and_positive_revisions() {
             let errors = support::schema_errors(&schemas, "urn:capsuleer:change-set:1", "", &bad, LABEL);
             assert!(errors.iter().any(|s| s.contains(&format!("{key}[0].{field}"))), "{errors:?}");
         }
+        let mut bad = good.clone(); bad[key][0]["other"] = json!(true);
+        let errors = support::schema_errors(&schemas, "urn:capsuleer:change-set:1", "", &bad, LABEL);
+        assert!(errors.iter().any(|s| s.contains(&format!("{key}[0]")) && s.contains("other")), "unknown entry fields are refused: {errors:?}");
     }
 }
 

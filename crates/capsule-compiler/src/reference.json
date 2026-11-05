@@ -1,0 +1,258 @@
+{
+  "note": "Ticket 2685: the reference checker's tables and constants as validate.mjs held them when capc became the only checker (base 9eff5883). The compiler's mirrored unit tests compare their native tables with these.",
+  "tables": {
+    "GROUPS": [
+      "identity",
+      "text",
+      "content",
+      "structure",
+      "placement",
+      "layout",
+      "behaviour",
+      "lifecycle",
+      "appearance",
+      "design",
+      "interaction",
+      "attention",
+      "data",
+      "logic",
+      "settings",
+      "access",
+      "state"
+    ],
+    "RESERVED": [
+      "ctrl+w",
+      "ctrl+t",
+      "ctrl+n",
+      "ctrl+shift+n",
+      "ctrl+shift+t",
+      "ctrl+shift+w",
+      "ctrl+tab",
+      "ctrl+shift+tab",
+      "alt+f4",
+      "ctrl+alt+delete",
+      "meta+l",
+      "meta+d",
+      "meta+tab",
+      "alt+tab",
+      "ctrl+escape",
+      "ctrl+shift+escape"
+    ],
+    "STEPPABLE_ACTIONS": [
+      "switch_layout",
+      "switch_page",
+      "switch_tab",
+      "switch_theme",
+      "zoom"
+    ],
+    "EVENT_WAITS": [
+      "wait",
+      "debounce",
+      "throttle"
+    ],
+    "LIST_CALLS": [
+      "map",
+      "filter",
+      "reduce",
+      "group"
+    ],
+    "ordered": [
+      "int",
+      "decimal",
+      "duration",
+      "timestamp",
+      "date",
+      "time_of_day"
+    ],
+    "ORDER": [
+      "ctrl",
+      "alt",
+      "shift",
+      "meta"
+    ],
+    "DESIGN_TOKEN_KIND": {
+      "background": "colour",
+      "text_colour": "colour",
+      "border_colour": "colour",
+      "border_width": "px",
+      "radius": "px",
+      "padding": "px",
+      "shadow": "shadow",
+      "font_family": "font",
+      "font_size": "font_size",
+      "animation": "animation"
+    },
+    "KEYWORDS": [
+      "$schema",
+      "$id",
+      "$defs",
+      "$ref",
+      "$comment",
+      "title",
+      "description",
+      "type",
+      "properties",
+      "required",
+      "additionalProperties",
+      "propertyNames",
+      "patternProperties",
+      "enum",
+      "const",
+      "minimum",
+      "maximum",
+      "minLength",
+      "maxLength",
+      "pattern",
+      "items",
+      "minItems",
+      "maxItems",
+      "uniqueItems",
+      "oneOf",
+      "anyOf",
+      "allOf",
+      "not",
+      "minProperties",
+      "maxProperties"
+    ]
+  },
+  "value_formats": [
+    "^(?:(\\d+)(px|%)|auto)$",
+    "^(\\d{4})-(\\d{2})-(\\d{2})$",
+    "^[A-Za-z][A-Za-z0-9_+-]*(\\/[A-Za-z][A-Za-z0-9_+-]*)*$",
+    "^https:\\/\\/[^\\s]+$"
+  ],
+  "press": "gesture.press",
+  "changed": "state.changed",
+  "components": [
+    "program",
+    "script",
+    "state_machine"
+  ],
+  "menu_depth": 6,
+  "text": {
+    "locale": "en-GB",
+    "keys": [
+      "title_key",
+      "purpose_key",
+      "help_key",
+      "label_key",
+      "locked_reason_key",
+      "reason_key",
+      "text_key",
+      "message_key"
+    ],
+    "settings": [
+      "content.menu.items",
+      "content.keymap.bindings"
+    ],
+    "words": [
+      "todo",
+      "tbd",
+      "tba",
+      "test",
+      "testing",
+      "placeholder",
+      "n/a",
+      "none"
+    ],
+    "runs": [
+      "x",
+      "-",
+      ".",
+      "?"
+    ],
+    "upper": [
+      "TODO",
+      "TBD",
+      "FIXME"
+    ],
+    "lower": [
+      "lorem ipsum",
+      "fill this in",
+      "fill me in"
+    ],
+    "results": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      false,
+      false,
+      true,
+      false
+    ],
+    "cases": [
+      "TODO",
+      " todo . ",
+      "TODO . .",
+      "tbd",
+      "test",
+      "Test fixture",
+      "Uses TODO later",
+      "Uses ToDo later",
+      "x",
+      "xxx .",
+      ".",
+      "...",
+      ". .",
+      "?.",
+      "???",
+      "-",
+      "--",
+      "n/a",
+      "none",
+      "None available",
+      "FIXME",
+      "FIXMEs",
+      "_TODO",
+      "TODO_",
+      "lorem ipsum",
+      "A LOREM IPSUM passage",
+      "fill this in",
+      "Fill me in later",
+      "fulfill me in",
+      "﻿TODO .",
+      "todo",
+      "étodo",
+      "éTODOé",
+      "A real description."
+    ]
+  },
+  "value_schemas": {
+    "menu": [
+      "urn:capsuleer:menu:1"
+    ],
+    "keymap": [
+      "urn:capsuleer:keymap:1"
+    ],
+    "style": [
+      "urn:capsuleer:design:1"
+    ]
+  }
+}

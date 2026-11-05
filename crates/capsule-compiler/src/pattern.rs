@@ -446,68 +446,9 @@ mod tests {
         for name in ["schemas", "catalogue", "themes"] {
             directory(&root.join(name), &mut patterns);
         }
-        // Value-format regex literals live between TOKEN and MENU_DEPTH in the reference.
-        // Skip quoted JS strings and comments; keep escaped slashes and slashes inside classes.
-        let reference = std::fs::read_to_string(root.join("validate.mjs")).unwrap();
-        let formats = reference
-            .split_once("const TOKEN = ")
-            .unwrap()
-            .1
-            .split_once("const MENU_DEPTH = ")
-            .unwrap()
-            .0;
-        let chars: Vec<_> = formats.chars().collect();
-        let mut at = 0;
-        while at < chars.len() {
-            let c = chars[at];
-            at += 1;
-            if ['\'', '"', '`'].contains(&c) {
-                while at < chars.len() {
-                    let next = chars[at];
-                    at += 1;
-                    if next == '\\' {
-                        at += 1;
-                    } else if next == c {
-                        break;
-                    }
-                }
-            } else if c == '/' {
-                if chars.get(at) == Some(&'/') {
-                    while at < chars.len() && chars[at] != '\n' {
-                        at += 1;
-                    }
-                    continue;
-                }
-                if chars.get(at) == Some(&'*') {
-                    at += 1;
-                    while at + 1 < chars.len() && !(chars[at] == '*' && chars[at + 1] == '/') {
-                        at += 1;
-                    }
-                    at += 2;
-                    continue;
-                }
-                let start = at;
-                let mut class = false;
-                loop {
-                    let next = *chars.get(at).expect("unclosed reference regex");
-                    at += 1;
-                    match next {
-                        '\\' => at += 1,
-                        '[' => class = true,
-                        ']' => class = false,
-                        '/' if !class => break,
-                        _ => {}
-                    }
-                }
-                patterns.insert(chars[start..at - 1].iter().collect());
-                let flags = at;
-                while chars.get(at).is_some_and(|c| c.is_ascii_alphabetic()) {
-                    at += 1;
-                }
-                let flags: String = chars[flags..at].iter().collect();
-                assert!(flags.is_empty() || flags == "u", "unsupported regex flags: {flags}");
-            }
-        }
+        // The reference checker's value-format regexes the installed files don't hold (reference.json, ticket 2685).
+        let formats = crate::schema::reference()["value_formats"].clone();
+        patterns.extend(formats.as_array().unwrap().iter().map(|p| p.as_str().unwrap().to_string()));
         assert!(patterns.contains(r"^https:\/\/[^\s]+$"));
         assert!(patterns.contains(r"^(\d{4})-(\d{2})-(\d{2})$"));
         for pattern in patterns {

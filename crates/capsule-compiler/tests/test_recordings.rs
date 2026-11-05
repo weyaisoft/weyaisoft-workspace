@@ -1,6 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0025 REQ-0026 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0051 ARC-0018 IMP-0022 TST-0026
 //! Ticket 1278 acceptance tests: the compiler checks a test capsule's recording. The cases are shared with
-//! capsuleer-schemas/test-recordings.test.mjs, so both checkers give the same verdict on each (done line 2).
+//! test-recordings.test.mjs, which ran them on validate.mjs until ticket 2685 left them here alone.
 //!
 //! Each case puts a copy of script-tests.json's scriptchecks.case_2 (target errorcases.s, which waits for
 //! gesture.press and stubs two effects) under a new id, with the case's `recording` and its stubs' completion times

@@ -1239,26 +1239,9 @@ mod tests {
     }
     #[test]
     fn value_schema_dependencies_match_reference() {
-        let mut command = std::process::Command::new("node");
-        command.current_dir(root().parent().unwrap()).args(["--input-type=module","-e",r#"
-import {newWorld,meaning} from './capsuleer-schemas/validate.mjs'
-const probe=(kind,value)=>{const get=Map.prototype.get, ids=new Set();try{Map.prototype.get=function(key){const v=get.call(this,key);if(typeof v?.$id==='string'&&key.startsWith('urn:capsuleer:'))ids.add(v.$id);return v};const w=newWorld();w.settings.set('content.probe',{id:'content.probe',group:'content',value_type:{kind},default:value});meaning(w);return ids}finally{Map.prototype.get=get}}
-const baseline=probe('bool',false), samples={menu:{items:[]},keymap:{bindings:[]},style:{base:{text_colour:'#123456'}}}, table={}
-for(const [kind,value] of Object.entries(samples))table[kind]=[...probe(kind,value)].filter(id=>!baseline.has(id)).sort()
-process.stdout.write(JSON.stringify(table))
-"#]);
-        #[cfg(windows)]
-        {
-            use std::os::windows::process::CommandExt;
-            command.creation_flags(0x08000000);
-        }
-        let out = command.output().unwrap();
-        assert!(
-            out.status.success(),
-            "{}",
-            String::from_utf8_lossy(&out.stderr)
-        );
-        let expected: Value = serde_json::from_slice(&out.stdout).unwrap();
+        // The schema the reference checker checked a menu, keymap or style value against, observed when it was retired
+        // (reference.json, ticket 2685).
+        let expected = crate::schema::reference()["value_schemas"].clone();
         let actual = json!({"menu":[value_schema("menu").unwrap()],"keymap":[value_schema("keymap").unwrap()],"style":[value_schema("style").unwrap()]});
         assert_eq!(expected, actual);
     }

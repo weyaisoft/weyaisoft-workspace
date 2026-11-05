@@ -129,6 +129,34 @@ fn held_delete_requires_every_profile_and_field_reset_at_the_right_revision() {
 }
 
 #[test]
+fn only_held_rows_for_changed_capsules_are_checked() {
+    // state-changes-held.test.mjs (ticket 2685): rows on another capsule aren't the change's; a compatible put leaves
+    // them alone, and an incompatible one names only its own capsule's rows.
+    let mut docs = support::base();
+    let mut other = fixture(); other["id"] = json!("stateprobe.other");
+    docs.push(("stateprobe.panel.json".into(), fixture()));
+    docs.push(("stateprobe.other.json".into(), other));
+    let mut session = support::session(&docs);
+    assert!(session.check_documents(&[], 0).accepted());
+    let row = entry("folded", json!(true), Value::Null);
+    let mut other_row = row.clone(); other_row["capsule"] = json!("stateprobe.other");
+    let (report, token) = session.check_change_set("seed.json", &change(json!([row, other_row]), 0), 0);
+    assert!(report.accepted(), "{:?}", support::reasons(&report));
+    session.advance(token.unwrap()).unwrap();
+    let mut compatible = redeclare("type", false);
+    compatible["put"][0]["capsule"]["state_fields"]["folded"] = fixture()["state_fields"]["folded"].clone();
+    let (report, _) = session.check_change_set("compatible.json", &compatible.to_string(), 1);
+    assert!(report.accepted(), "{:?}", support::reasons(&report));
+    let (report, _) = session.check_change_set("type.json", &redeclare("type", false).to_string(), 1);
+    assert!(report.refusals.iter().any(|e| e.message.contains("stateprobe.panel/folded/ann")), "{:?}", support::reasons(&report));
+    assert!(!report.refusals.iter().any(|e| e.message.contains("stateprobe.other")), "{:?}", support::reasons(&report));
+}
+
+// state-changes-held.test.mjs's "one-sided integer bounds name the existing limit" probed the value helper with a type
+// the capsule schema refuses (an int with only min or only max), so no world can hold it; the compiler's own probe of
+// that helper is types.rs's integer_spellings_preserve_all_value_limits, which asserts "below"/"above" and no null.
+
+#[test]
 fn compatible_put_preserves_state_but_replacement_cannot_hide_an_incompatible_held_row() {
     let mut session=seeded();
     let mut compatible=redeclare("type",false);

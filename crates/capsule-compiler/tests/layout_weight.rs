@@ -1,8 +1,59 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0030 IMP-0017 TST-0014
 //! Ticket 2250 spec: real capc accepts weight values and refuses bad values for their type/range, not as unknown.
+//! Ticket 2685: layout-weight.test.mjs's catalogue and CAS cases moved here too.
 mod support;
-use serde_json::json;
+use serde_json::{json, Value};
 use support::*;
+
+#[test]
+fn d1_catalogue_has_the_whole_number_weight_contract_ledger_entry_label_and_help() {
+    let definition = read("catalogue/settings.json")["settings"].as_array().unwrap().iter()
+        .find(|s| s["id"] == "layout.weight").cloned().expect("layout.weight is declared");
+    assert_eq!(definition["group"], "layout");
+    assert_eq!(definition["value_type"]["kind"], "int");
+    assert_eq!(definition["value_type"]["min"], 0);
+    assert_eq!(definition["value_type"]["max"], 100);
+    assert_eq!(definition["default"], 1);
+    let mut scopes: Vec<&str> = definition["scopes"].as_array().unwrap().iter().map(|s| s.as_str().unwrap()).collect();
+    scopes.sort();
+    assert_eq!(scopes, ["personal", "shared"]);
+    assert_eq!(read("catalogue/setting-ledger.json")["settings"].as_array().unwrap().iter().filter(|s| *s == "layout.weight").count(), 1);
+    let words = read("catalogue/text.en-GB.json")["entries"].clone();
+    assert!(words[definition["label_key"].as_str().unwrap()].as_str().unwrap().to_lowercase().contains("weight"));
+    assert!(words[definition["help_key"].as_str().unwrap()].as_str().is_some_and(|w| !w.trim().is_empty()));
+}
+
+/// Every JSON file under a folder, recursively.
+fn json_files(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
+    for entry in std::fs::read_dir(dir).unwrap() {
+        let path = entry.unwrap().path();
+        if path.is_dir() { json_files(&path, out) } else if path.extension().is_some_and(|e| e == "json") { out.push(path) }
+    }
+}
+
+#[test]
+fn d4_cas_declares_no_own_weight_values() {
+    let image: Value = serde_json::from_str(&std::fs::read_to_string(root().join("../app/cas-image.json")).unwrap()).unwrap();
+    // The emitted image also holds the valid-example world, including the deliberate weight-three fixture.
+    let mut files = vec![];
+    json_files(&root().join("../packages/cas"), &mut files);
+    let capsules: Vec<Value> = files.iter().map(|p| serde_json::from_str::<Value>(&std::fs::read_to_string(p).unwrap()).unwrap())
+        .filter(|d| d["schema"] == "capsuleer/capsule@1").collect();
+    assert!(!capsules.is_empty(), "CAS capsule documents are present");
+    for doc in capsules {
+        let id = doc["id"].as_str().unwrap();
+        let capsule = &image["capsules"][id];
+        assert!(capsule.is_object(), "CAS image contains {id}");
+        assert!(doc["values"].get("layout.weight").is_none(), "{id}");
+        assert!(capsule["declaration"]["values"].get("layout.weight").is_none(), "{id}");
+        let layers = &capsule["settings"]["layout.weight"]["layers"];
+        if layers.is_object() {
+            assert!(layers["own"]["value"].is_null(), "{id}");
+            assert!(layers["type_default"]["value"].is_null() || layers["type_default"]["value"] == 1, "{id}");
+            assert_eq!(layers["catalogue_default"]["value"], 1, "{id}");
+        }
+    }
+}
 
 fn baseline() -> Vec<(String, serde_json::Value)> {
     corpus().into_iter().filter(|(name, _)| !name.ends_with("/layout-weight.json")).collect()

@@ -367,19 +367,19 @@ A contract error (a catalogued event no type can raise, or an action with no hel
 refuses both commands. Discovery gaps are counted and listed in `report.json`. Ports
 come from the types phase. Each capability probe (can a type emit an event, can a
 script type hear it) checks a trial world with every compiler phase. For the current
-schemas the output is byte for byte what `node capsuleer-schemas/matrix.mjs` writes;
-`tests/matrix.rs` checks the committed folder and a changed copy. `matrix.mjs` and its
-CI step stay until a later ticket retires them.
+schemas the output is byte for byte the committed matrix, which `matrix.mjs` wrote until
+ticket 2685 retired it; `tests/matrix.rs` checks the committed folder and a changed copy, and
+CI runs `capc matrix --check`.
 
 ## Ported schema tests
 
-The three JavaScript suites that still use validate.mjs (`capsuleer-schemas/app-image.test.mjs`,
-`renderer-props.test.mjs` and `matrix.test.mjs`) have cargo ports in `tests/`. They use the same fixtures, with
+The JavaScript suites that ran on validate.mjs (`capsuleer-schemas/app-image.test.mjs`, `renderer-props.test.mjs`,
+`matrix.test.mjs` and, since ticket 2685, the rest) are cargo tests in `tests/`. They use the same fixtures, with
 compiler coverage and helper-only coverage distinguished below. A world a test edits is given to
 `Session::from_documents` as documents, and each probe is a
 world the compiler checks. Images and contracts are checked by `Schemas::check_image` and `Schemas::check`, and values
 by the compiler's value checker (a probe setting and capsule, as the JS suite does). Matrices come from
-`Session::matrix`. The JS suites, validate.mjs and their CI steps stay until a later ticket retires them.
+`Session::matrix`.
 
 | JS check | Rust test |
 |---|---|
