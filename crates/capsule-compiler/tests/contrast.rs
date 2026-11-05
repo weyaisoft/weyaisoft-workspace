@@ -23,9 +23,10 @@ fn contrast_fixtures_refuse_exact_pairs_and_unrounded_edges() {
     ] {
         let path = format!("examples/invalid/contrast-{name}.json");
         let report = check(&docs, &[(path.clone(), read(&path))]);
+        // A literal pair fails in every shipped theme alike, so each is refused once per theme (ticket 2679).
         assert_eq!(
             report.refusals.len(),
-            count,
+            count * 2,
             "{name}: {:?}",
             reasons(&report)
         );
@@ -33,11 +34,12 @@ fn contrast_fixtures_refuse_exact_pairs_and_unrounded_edges() {
             let state = if name == "hover" {
                 "hover"
             } else {
-                ["base", "hover", "focus", "selected"][i]
+                ["base", "hover", "focus", "selected"][i % count]
             };
+            let theme = ["dark", "light"][i / count];
             assert_eq!(error.code, "T_CONTRAST");
             assert!(error.message.contains(&format!(
-                "theme dark capsule contrast.{name} part title state {state}"
+                "theme {theme} capsule contrast.{name} part title state {state}"
             )));
             assert!(error
                 .message
@@ -75,10 +77,13 @@ fn contrast_merges_type_and_capsule_properties_before_each_state() {
         .iter()
         .filter(|d| d.code == "T_CONTRAST")
         .collect();
-    assert_eq!(pairs.len(), 1, "{:?}", reasons(&report));
-    assert!(pairs[0]
-        .message
-        .contains("capsule contrast.probe part title state hover"));
+    // One pair, refused in each shipped theme (ticket 2679).
+    assert_eq!(pairs.len(), 2, "{:?}", reasons(&report));
+    for (pair, theme) in pairs.iter().zip(["dark", "light"]) {
+        assert!(pair
+            .message
+            .contains(&format!("theme {theme} capsule contrast.probe part title state hover")));
+    }
     let mut good = bad;
     good["values"]["design.parts"]["title"]["hover"]["text_colour"] = json!("#000000");
     let report = check(&docs, &[("layered".into(), good)]);
@@ -153,4 +158,26 @@ fn contrast_resolves_each_theme_independently() {
         .refusals
         .iter()
         .all(|d| !d.message.contains("theme dark")));
+}
+
+// Ticket 2679: the shipped light theme is checked with every other theme, and a light theme failing contrast is refused,
+// by check and by emit, naming its failing pair.
+#[test]
+fn the_shipped_light_theme_passes_and_a_failing_one_is_refused_with_its_pair() {
+    let mut docs = corpus();
+    assert!(docs.iter().any(|(path, _)| path == "themes/light.json"));
+    let report = check(&docs, &[]);
+    assert!(report.accepted(), "{:?}", reasons(&report));
+    docs.iter_mut().find(|(path, _)| path == "themes/light.json").unwrap().1["tokens"]["text"]["value"] = json!("#f3f5f8");
+    let report = check(&docs, &[]);
+    let pairs: Vec<_> = report.refusals.iter().filter(|d| d.code == "T_CONTRAST").collect();
+    assert!(!pairs.is_empty() && pairs.iter().all(|d| d.message.contains("theme light ")), "{:?}", reasons(&report));
+    assert!(pairs.iter().any(|d| d.message.contains("theme light capsule contrast.edges part cell state base")
+        && d.message.contains("text_colour token(text) against background token(surface) is 1.00:1; requires 4.5:1")),
+        "{:?}", reasons(&report));
+    let mut docs = world(&["contrast-edges", "text.en-GB"]);
+    docs.iter_mut().find(|(path, _)| path == "themes/light.json").unwrap().1["tokens"]["text"]["value"] = json!("#f3f5f8");
+    let refused = reasons(&emit(&docs).unwrap_err());
+    assert!(refused.iter().any(|r| r.contains("T_CONTRAST") && r.contains("theme light")
+        && r.contains("token(text) against background token(surface)")), "{refused:?}");
 }

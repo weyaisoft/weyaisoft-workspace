@@ -305,6 +305,10 @@ export namespace app_image {
      */
     theme: theme.Theme;
     /**
+     * Every shipped theme keyed by its id, the default theme among them: the themes a person can pick with appearance.theme, which the renderer applies live. theme is appearance.theme's default. An image written before themes were a choice has only theme.
+     */
+    themes?: Record<string, theme.Theme>;
+    /**
      * What the image was compiled against. The runtime refuses an image whose catalogue or core version differs from its own.
      */
     built_against: AppImageBuiltAgainst;

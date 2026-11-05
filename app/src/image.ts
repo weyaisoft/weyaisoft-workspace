@@ -24,6 +24,8 @@ export interface AppImage {
   format_version: 1
   built_against: { core: number; setting_catalogue: number; schema_index: string }
   theme: Theme
+  // Every shipped theme by id, the one appearance.theme picks drawn (theme.ts activeTheme); an older image has only theme.
+  themes?: Record<string, Theme>
   settings?: Record<string, { definition: { value_type: Fields; default: unknown }; layers: Record<string, Fields> }>
   capsules: Record<string, Capsule>
   text: Record<string, Record<string, { text: string }>>
@@ -50,7 +52,12 @@ export async function readImage(value: unknown): Promise<AppImage> {
     throw Error('The image and renderer catalogue versions differ. Recompile the image.')
   if (typeof against.schema_index !== 'string' || !/^[a-f0-9]{64}$/.test(against.schema_index))
     throw Error('The image has no valid schema digest. Recompile the image.')
-  readTheme(value.theme)
+  const theme = readTheme(value.theme)
+  if (value.themes !== undefined) {
+    if (!object(value.themes) || !Object.hasOwn(value.themes, theme.id)) throw Error('The image has no valid theme list. Recompile the image.')
+    for (const [id, each] of Object.entries(value.themes))
+      if (readTheme(each).id !== id) throw Error(`The image theme ${id} is filed under another id. Recompile the image.`)
+  }
   if (!object(value.capsules) || !object(value.text)) throw Error('The image has no capsule or text table.')
   for (const [id, entry] of Object.entries(value.capsules)) {
     if (!object(entry) || !object(entry.declaration) || entry.declaration.id !== id)

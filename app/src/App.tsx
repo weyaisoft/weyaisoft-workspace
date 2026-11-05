@@ -17,7 +17,7 @@ import { withTargets } from './place-in'
 import { DockMoveContext, useDockMoves } from './drag-move'
 import { capsuleTitle } from './rename'
 import { outerPart, renderers, type Renderer } from './renderers'
-import { capsuleOpacity, designSheet, framelessStyle, opacitySheet, themeStyle, useReducedMotion } from './theme'
+import { activeTheme, capsuleOpacity, designSheet, framelessStyle, opacitySheet, themeStyle, useReducedMotion } from './theme'
 import { collapseSequence, drawnForm, flowed } from './forms'
 import { attachKeys } from './keys'
 import { arrange, BarGrip, BarSlot, barSettings, FrameContext, FrameHost, frameProps, useFrame, useFrameState, type Form, type Frame } from './frame'
@@ -211,9 +211,9 @@ export function ImageView({ image: source, locale = 'en-GB', appId, pageId, barR
     const detach = attachKeys(placed, elements.current, root)
     return () => { detach(); if (window.capsuleBoxes === measure) delete window.capsuleBoxes }
   }, [placed, root, locale, pageId, registry, contracts])
-  // The theme's tokens are custom properties on the app root, which every capsule's style reads.
-  const theme = useMemo(() => { try { return { style: themeStyle(image.theme) } } catch (error) { return { error: (error as Error).message } } },
-    [image.theme])
+  // The picked theme's tokens are custom properties on the app root, which every capsule's style reads (ticket 2679).
+  const theme = useMemo(() => { try { return { style: themeStyle(activeTheme(image, root)) } } catch (error) { return { error: (error as Error).message } } },
+    [image, root])
   // The drawn app capsule's state.reduced_motion, published on the document root for style.css's motion rules (ticket 2317).
   useReducedMotion(image, root)
   const help = useHelp(image, root, elements.current)
