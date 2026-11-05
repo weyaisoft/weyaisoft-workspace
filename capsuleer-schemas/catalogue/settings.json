@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/setting-catalogue@1",
- "version": 1,
+ "version": 2,
  "settings": [
   {
    "id": "logic.wait_timeout_ms",
@@ -629,7 +629,7 @@
    "default": false,
    "scopes": ["shared", "personal"],
    "label_key": "setting.layout.locked.label",
-   "since": 1,
+   "since": 2,
    "help_key": "setting.layout.locked.help"
   },
   {
@@ -741,7 +741,7 @@
    "default": 1,
    "scopes": [ "shared", "personal" ],
    "label_key": "setting.layout.weight.label",
-   "since": 1,
+   "since": 2,
    "help_key": "setting.layout.weight.help"
   },
   {
@@ -751,7 +751,7 @@
    "default": 50,
    "scopes": [ "shared", "personal" ],
    "label_key": "setting.layout.collapse_order.label",
-   "since": 1,
+   "since": 2,
    "help_key": "setting.layout.collapse_order.help"
   },
   {
@@ -1527,7 +1527,7 @@
     "personal"
    ],
    "label_key": "setting.appearance.theme.label",
-   "since": 1,
+   "since": 2,
    "help_key": "setting.appearance.theme.help"
   },
   {

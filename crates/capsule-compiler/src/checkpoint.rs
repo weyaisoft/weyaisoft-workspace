@@ -540,6 +540,15 @@ impl crate::Session {
                 None => appended.push((format!("{name}.types[{i}].type"), entry["type"].clone())),
             }
         }
+        // Ticket 2697: a theme replaces the held document that declares it, as the store replaces its row, and a new theme
+        // is a document of its own named as a new type is.
+        let mut rethemed = vec![];
+        for (i, theme) in crate::list(&change_set["themes"]).iter().enumerate() {
+            match self.theme_source(crate::s(&theme["id"])) {
+                Some(source) => rethemed.push((source, theme.clone())),
+                None => appended.push((format!("{name}.themes[{i}].theme"), theme.clone())),
+            }
+        }
         // Ticket 2649: a setting catalogue revision rewrites the catalogue and ledger documents where the world holds
         // them, as the store rewrites their rows, and a carried migration is a document of its own named as a new type is.
         let mut revisions = vec![];
@@ -555,12 +564,13 @@ impl crate::Session {
                 return Err(duplicate_document_name(source, first, self.documents.len() + offset).json().to_string());
             }
         }
-        let revised = !crate::list(&change_set["types"]).is_empty() || !revisions.is_empty();
+        let revised = !crate::list(&change_set["types"]).is_empty() || !crate::list(&change_set["themes"]).is_empty() || !revisions.is_empty();
         let before = revised.then(|| self.documents.clone());
         for (source, slot, value) in retyped {
             let doc = &mut self.documents[self.checks_cache.document_position(&source)].1;
             match slot { Some(slot) => doc["types"][slot] = value, None => *doc = value }
         }
+        for (source, value) in rethemed { self.documents[self.checks_cache.document_position(&source)].1 = value; }
         // The step's migration moves the held capsules' own values before the puts replace theirs, which stay as written,
         // as the trial checked them. Held stored values move with the trial's below.
         for revision in revisions {
@@ -614,7 +624,7 @@ impl crate::Session {
         let revision = if let Some(before) = before {
             // A type revision changes what every capsule of the type inherits, which the incremental indexes don't
             // follow, so the held world becomes a full check of the saved documents, holding the trial's person state.
-            // So does a setting catalogue revision (ticket 2649).
+            // So does a setting catalogue revision (ticket 2649) and a theme (ticket 2697).
             let revision = change.trial.base_revision() + 1;
             // The documents hold the stored values the world was loaded with; values saved since, and this set's sets,
             // resets and migrated values, are the trial's. Each stored value document becomes the trial's value of that
@@ -658,6 +668,11 @@ impl crate::Session {
     /// The held document that declares a type and, for a type in a package or core document, its slot in that
     /// document's types; None for a type the world doesn't hold. A store writes a revised type there (ticket 2608).
     pub fn type_source(&self, id: &str) -> Option<(String, Option<usize>)> { self.checks_cache.type_source(id) }
+    /// The held document that declares a theme, the last one when several do, as the world reads them; None for a theme
+    /// the world doesn't hold. A store writes a saved theme there (ticket 2697).
+    pub fn theme_source(&self, id: &str) -> Option<String> {
+        self.documents.iter().rev().find(|(_, doc)| doc["schema"] == "capsuleer/theme@1" && crate::s(&doc["id"]) == id).map(|(name, _)| name.clone())
+    }
     /// What saving one accepted `catalogues` entry writes, read from the held documents (ticket 2649): the setting
     /// catalogue's document with the added settings appended, the revised ones in their places and the new version; the
     /// ledger's with the added ids appended; and the step's migration, carried or held, whose map_value and

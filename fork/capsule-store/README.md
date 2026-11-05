@@ -37,7 +37,9 @@ The load and write reducers are:
   `change_set` is the original JSON string. The compiler checks before any writes. A refusal returns its complete
   report JSON as the reducer error, with no table changes. A saving call writes every put, delete, locale entry,
   stored setting value (`set`) and reset, person-state write (`state`) and reset (`state_reset`), and advances the
-  world revision once, in the same Fork transaction.
+  world revision once, in the same Fork transaction. A set's `themes` (ticket 2697) are written in the same
+  transaction: a new theme as a document row of its own, a newer version in place of the held theme's row, so the
+  next emit carries it.
   `check_only: true` returns the same verdict with no writes or revision increment. Backend errors propagate, so
   the Fork rolls back earlier writes as well.
 - `setting_values(capsule, person)` (a procedure): returns every non-personal stored value (system, shared, locale

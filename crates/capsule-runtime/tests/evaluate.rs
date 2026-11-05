@@ -165,7 +165,8 @@ fn refuses_an_image_it_cannot_trust() {
     assert_eq!(refusal(&no_keymap), Some("R_DIGEST"));
     for part in ["core", "setting_catalogue"] {
         let mut other = fixture();
-        other["built_against"][part] = json!(2);
+        // A version this runtime doesn't ship: one above the fixture's, which is the shipped one (ticket 2697).
+        other["built_against"][part] = json!(other["built_against"][part].as_u64().unwrap() + 1);
         assert_eq!(refusal(&other), Some("R_CATALOGUE"));
     }
     let mut shape = fixture();

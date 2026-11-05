@@ -1062,7 +1062,7 @@ export namespace app_image {
 export namespace change_set {
 
   /**
-   * Checks capsule puts, type, setting catalogue and schema revisions, deletions, locale text, stored setting values, person-lifetime state and their resets together against one base world revision. Every refusal names its item; a refused set changes nothing. check_only requests validation without saving. This validator always checks without saving, for either check_only value; persistence and atomic commits belong to the store (IMP-0010).
+   * Checks capsule puts, type, theme, setting catalogue and schema revisions, deletions, locale text, stored setting values, person-lifetime state and their resets together against one base world revision. Every refusal names its item; a refused set changes nothing. check_only requests validation without saving. This validator always checks without saving, for either check_only value; persistence and atomic commits belong to the store (IMP-0010).
    */
   export interface ChangeSet {
     schema: ChangeSetSchema;
@@ -1079,6 +1079,10 @@ export namespace change_set {
      * Types to add or save at their next version. The world holds one version per type id: every capsule that survives the set pinned to the replaced version must be re-put in it, pinned to the new one. A core type changes only with a release; a package's type only in a set made by that package or the system. Each type id may occur only once.
      */
     types?: Array<ChangeSetTypesItem>;
+    /**
+     * Themes to add, or to save at a newer version than the held one, each a whole theme document checked as a shipped theme is: the theme schema, the same token names and kinds as the world's default theme, and contrast in every theme. Applied before catalogues, so a catalogue step can offer a theme the same set brings. Each theme id may occur only once.
+     */
+    themes?: Array<theme.Theme>;
     /**
      * The setting catalogue's next version, as a delta: settings added and settings revised, with the migration for the step when the world doesn't already hold it. The core catalogue changes only with a release, and there is no new setting catalogue. Applied before set, reset and state; every stored and own value must still fit, unless the step's migration maps or retires it.
      */
@@ -3155,9 +3159,18 @@ export namespace setting_ledger {
   export interface SettingLedger {
     schema: SettingLedgerSchema;
     settings: Array<string>;
+    /**
+     * Each shipped setting catalogue version from 2 on, with the SHA-256 of the catalogue document's canonical JSON at that version. A catalogue at a recorded version must hash to its record, so a setting can't be added or revised without raising the version, recording the new one here and adding its migration. Version 1's content is gone, so it has no record.
+     */
+    versions?: Array<SettingLedgerVersionsItem>;
   }
 
   export type SettingLedgerSchema = "capsuleer/setting-ledger@1";
+
+  export interface SettingLedgerVersionsItem {
+    version: number;
+    sha256: string;
+  }
 }
 
 /**

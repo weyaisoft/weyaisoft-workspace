@@ -18,7 +18,7 @@ fn named(paths: &[PathBuf]) -> Vec<(String, String)> {
 /// The request for capc run with `inputs`, its documents read in capc's order under the names capc gives them.
 fn request(root: &Path, inputs: &[PathBuf]) -> Vec<u8> {
     let schemas: Vec<(String, String)> = json_files(&root.join("schemas")).iter().map(|p| (p.file_name().unwrap().to_string_lossy().into_owned(), fs::read_to_string(p).unwrap())).collect();
-    let mut baseline: Vec<PathBuf> = ["settings", "setting-ledger", "text.en-GB", "core"].iter().map(|n| root.join(format!("catalogue/{n}.json"))).collect();
+    let mut baseline: Vec<PathBuf> = ["settings", "setting-ledger", "text.en-GB", "core", "setting-migration-2"].iter().map(|n| root.join(format!("catalogue/{n}.json"))).collect();
     baseline.extend(json_files(&root.join("themes")));
     baseline.extend(json_files(&root.join("examples/valid")));
     serde_json::to_vec(&json!({

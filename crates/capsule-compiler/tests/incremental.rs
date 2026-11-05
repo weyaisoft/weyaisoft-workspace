@@ -233,7 +233,7 @@ fn document_session(options: &Options, revise: bool, invalid: bool) -> (Session,
     let schemas: Vec<_> = json_paths(&options.root.join("schemas")).into_iter()
         .filter(|p| p.file_name().unwrap() != "index.json")
         .map(|p| (p.file_name().unwrap().to_string_lossy().into_owned(), fs::read_to_string(p).unwrap())).collect();
-    let mut paths: Vec<_> = ["settings.json", "setting-ledger.json", "text.en-GB.json", "core.json"]
+    let mut paths: Vec<_> = ["settings.json", "setting-ledger.json", "text.en-GB.json", "core.json", "setting-migration-2.json"]
         .iter().map(|p| options.root.join("catalogue").join(p)).collect();
     paths.extend(json_paths(&options.root.join("themes")));
     paths.extend(json_paths(&options.root.join("examples/valid")));
@@ -1087,6 +1087,39 @@ fn catalogue_revisions_fall_back_to_the_full_check() {
     }
 }
 
+/// Ticket 2697: the corpus as a store built at setting catalogue version 1 holds it: the catalogue without the settings
+/// since version 2 and the ledger without their ids or any version record, and without the examples that use them.
+fn old_world(documents: Vec<(String, String)>) -> Vec<(String, String)> {
+    // The examples that use them, and the corpus change set that steps from version 2.
+    const USERS: [&str; 4] = ["examples/valid/layout-lock.json", "examples/valid/collapse-order.json", "examples/valid/layout-weight.json",
+        "examples/valid/change-set-catalogue-revision.json"];
+    let catalogue: Value = documents.iter().map(|(_, t)| serde_json::from_str::<Value>(t).unwrap())
+        .find(|d| d["schema"] == "capsuleer/setting-catalogue@1").unwrap();
+    let added: Vec<Value> = catalogue["settings"].as_array().unwrap().iter().filter(|s| s["since"] != 1).map(|s| s["id"].clone()).collect();
+    assert!(!added.is_empty(), "the shipped catalogue has settings since version 2");
+    documents.into_iter().filter(|(n, _)| !USERS.iter().any(|u| n.replace('\\', "/").ends_with(u))).map(|(n, t)| {
+        let mut doc: Value = serde_json::from_str(&t).unwrap();
+        if doc["schema"] == "capsuleer/setting-catalogue@1" {
+            doc["version"] = json!(1);
+            doc["settings"].as_array_mut().unwrap().retain(|s| !added.contains(&s["id"]));
+        } else if doc["schema"] == "capsuleer/setting-ledger@1" {
+            doc["settings"].as_array_mut().unwrap().retain(|id| !added.contains(id));
+            doc.as_object_mut().unwrap().remove("versions");
+        } else {
+            return (n, t);
+        }
+        (n, doc.to_string())
+    }).collect()
+}
+/// The corpus example's step as an old store at version 1 takes it: from 1 to 2, under the migration the world holds.
+fn old_step(mut change: Value) -> Value {
+    let entry = &mut change["catalogues"][0];
+    entry["replaces_version"] = json!(1); entry["version"] = json!(2);
+    for def in entry["add"].as_array_mut().unwrap() { def["since"] = json!(2); }
+    entry.as_object_mut().unwrap().remove("migration");
+    change
+}
+
 // Ticket 2649: saving a set with catalogues rewrites the setting catalogue and the ledger where the world holds them, keeps
 // a carried migration as a document named as a new capsule is, and moves the held values the step's migration maps or
 // retires: capsules' own values and stored values alike, including values an earlier set saved, which the documents
@@ -1117,11 +1150,13 @@ fn catalogue_revisions_save_as_a_full_check_of_the_saved_world() {
     };
     let read = |file: &str| -> Value { serde_json::from_str(&fs::read_to_string(examples.join("valid").join(file)).unwrap()).unwrap() };
 
-    // The corpus example adds appearance.badge; the corpus world already holds the step's migration, so none is added.
-    let mut session = Session::with_world(&options);
+    // The corpus example adds appearance.badge. On an old store's world at version 1 (ticket 2697), which already holds
+    // the step's migration from 1 to 2, it steps from 1 and carries none, so none is added.
+    let old = old_world(Session::with_world(&options).world_documents());
+    let mut session = Session::from_documents(&schema_docs, &index, &document_pairs(&old));
     assert!(session.check_documents(&[], 0).accepted());
     let held = session.save_state(0).unwrap();
-    let mut change = read("change-set-catalogue-revision.json");
+    let mut change = old_step(read("change-set-catalogue-revision.json"));
     assert!(session.check_change_set("catalogue-save", &change.to_string(), 0).1.is_none(), "a dry run has no token");
     let mut stale = change.clone(); stale["catalogues"][0]["replaces_version"] = json!(7); stale["check_only"] = json!(false);
     let (refused, token) = session.check_change_set("catalogue-save", &stale.to_string(), 0);
@@ -1141,10 +1176,11 @@ fn catalogue_revisions_save_as_a_full_check_of_the_saved_world() {
     full_check(&session, 1, "example");
     assert!(session.state_binding(1) != Session::with_world(&options).state_binding(1), "the catalogue is part of the binding");
 
-    // A world without the held step: a set first saves stored values the documents don't hold, then the revision caps
-    // opacity at 50 and carries a migration that maps the saved override of 90 to 50 and weight.panel's own weight of 3
-    // to 2, and retires every layout.width value.
-    let held = ["migration-catalogue-2.json", "change-set-catalogue-revision.json"];
+    // A world without the held step: the shipped corpus at version 2, which holds no migration from 2 (ticket 2697). A
+    // set first saves stored values the documents don't hold, then the revision to 3 caps opacity at 50 and carries a
+    // migration that maps the saved override of 90 to 50 and weight.panel's own weight of 3 to 2, and retires every
+    // layout.width value.
+    let held = ["change-set-catalogue-revision.json"];
     let corpus: Vec<(String, String)> = Session::with_world(&options).world_documents().into_iter()
         .filter(|(n, _)| !held.iter().any(|h| n.replace('\\', "/").ends_with(h))).collect();
     let mut session = Session::from_documents(&schema_docs, &index, &document_pairs(&corpus));
@@ -1156,7 +1192,7 @@ fn catalogue_revisions_save_as_a_full_check_of_the_saved_world() {
     assert_eq!(session.advance(token.unwrap()), Ok(1));
     let opacity = json!({"id":"appearance.opacity","group":"appearance","value_type":{"kind":"int","min":0,"max":50,"unit":"percent"},
         "default":50,"scopes":["shared","personal"],"label_key":"setting.appearance.opacity.label","since":1,"help_key":"setting.appearance.opacity.help"});
-    let migration = json!({"schema":"capsuleer/migration@1","layer":"setting-catalogue","from_version":1,"to_version":2,"steps":[
+    let migration = json!({"schema":"capsuleer/migration@1","layer":"setting-catalogue","from_version":2,"to_version":3,"steps":[
         {"op":"map_value","setting":"appearance.opacity","map":[{"from":90,"to":50}]},
         {"op":"map_value","setting":"layout.weight","map":[{"from":3,"to":2}]},
         {"op":"retire_values","setting":"layout.width","reason":"Widths are set by the layout now."}]});

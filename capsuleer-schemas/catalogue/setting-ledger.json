@@ -132,5 +132,11 @@
   "state.show_empty",
   "text.keywords",
   "text.name"
+ ],
+ "versions": [
+  {
+   "version": 2,
+   "sha256": "74bf011283443f61a77bf1228161aae81fd39fb5e538d1505d58682c4c92eecf"
+  }
  ]
 }
