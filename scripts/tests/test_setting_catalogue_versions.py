@@ -1,0 +1,106 @@
+# trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0025 REQ-0031 REQ-0033 TST-0008
+"""Ticket 2697: every change to the shipped setting catalogue is a version step.
+
+capsuleer-schemas/catalogue/setting-ledger.json records, for each shipped catalogue version from 2 on, the SHA-256 of
+the catalogue document's canonical JSON (capc's: keys in UTF-16 order, no spaces, JavaScript number spelling). The
+shipped catalogue must match the record for its version, so adding or revising a setting without raising the version
+fails here as capc's E_CATALOGUE_UNSTEPPED does. Each version from 2 also ships its migration beside the catalogue.
+"""
+import copy
+import hashlib
+import json
+from pathlib import Path
+import unittest
+
+CATALOGUE = Path(__file__).resolve().parents[2] / "capsuleer-schemas" / "catalogue"
+
+
+def canonical(value):
+    """capc's canonical JSON for catalogue content. A non-integral number has no spelling here, so it's refused."""
+    if isinstance(value, dict):
+        keys = sorted(value, key=lambda key: key.encode("utf-16-be"))
+        return "{" + ",".join(json.dumps(key, ensure_ascii=False) + ":" + canonical(value[key]) for key in keys) + "}"
+    if isinstance(value, list):
+        return "[" + ",".join(canonical(item) for item in value) + "]"
+    if isinstance(value, float):
+        raise ValueError(f"no canonical spelling for the number {value!r} in a catalogue")
+    return json.dumps(value, ensure_ascii=False)
+
+
+def sha256(catalogue):
+    return hashlib.sha256(canonical(catalogue).encode("utf-8")).hexdigest()
+
+
+def unstepped(catalogue, ledger):
+    """Why a shipped catalogue isn't a version step from what its ledger records, or None."""
+    version = catalogue["version"]
+    records = {record["version"]: record["sha256"] for record in ledger.get("versions", [])}
+    if len(records) != len(ledger.get("versions", [])):
+        return "the ledger records a version twice"
+    if any(v > version for v in records):
+        return f"the ledger records a version above the catalogue's {version}"
+    if version >= 2 and version not in records:
+        return f"setting catalogue version {version} has no ledger record; record its sha256"
+    if version in records and records[version] != sha256(catalogue):
+        return (f"setting catalogue version {version} doesn't match the content the ledger records for it: raise the "
+                f"version to {version + 1}, record its sha256 in the ledger and add its migration")
+    return None
+
+
+def read(name):
+    return json.loads((CATALOGUE / name).read_text(encoding="utf-8"))
+
+
+class ShippedCatalogueTests(unittest.TestCase):
+    def setUp(self):
+        self.catalogue, self.ledger = read("settings.json"), read("setting-ledger.json")
+
+    def test_the_shipped_catalogue_matches_its_ledger_record(self):
+        self.assertGreaterEqual(self.catalogue["version"], 2)
+        self.assertIsNone(unstepped(self.catalogue, self.ledger))
+
+    def test_each_version_ships_its_migration_beside_the_catalogue(self):
+        for version in range(2, self.catalogue["version"] + 1):
+            migration = read(f"setting-migration-{version}.json")
+            self.assertEqual((migration["schema"], migration["layer"], migration["from_version"], migration["to_version"]),
+                             ("capsuleer/migration@1", "setting-catalogue", version - 1, version))
+
+    def test_settings_since_the_version_are_in_the_ledger_and_none_is_ahead(self):
+        ids = set(self.ledger["settings"])
+        for setting in self.catalogue["settings"]:
+            self.assertLessEqual(setting["since"], self.catalogue["version"], setting["id"])
+            self.assertIn(setting["id"], ids)
+        # The settings that reached stores built at version 1 only through this step.
+        since = {setting["id"] for setting in self.catalogue["settings"] if setting["since"] == 2}
+        self.assertTrue({"layout.locked", "layout.collapse_order", "appearance.theme"} <= since, since)
+
+    def test_a_setting_added_or_revised_without_a_version_step_is_refused(self):
+        added = copy.deepcopy(self.catalogue)
+        added["settings"].append(dict(added["settings"][0], id="appearance.badge", since=added["version"]))
+        revised = copy.deepcopy(self.catalogue)
+        revised["settings"][0]["default"] = 20000
+        for case, catalogue in (("added", added), ("revised", revised)):
+            with self.subTest(case=case):
+                reason = unstepped(catalogue, self.ledger)
+                self.assertIn(f"setting catalogue version {self.catalogue['version']} doesn't match", reason or "")
+                self.assertIn(f"raise the version to {self.catalogue['version'] + 1}", reason)
+
+    def test_a_new_version_needs_its_record(self):
+        stepped = copy.deepcopy(self.catalogue)
+        stepped["version"] += 1
+        stepped["settings"].append(dict(stepped["settings"][0], id="appearance.badge", since=stepped["version"]))
+        self.assertIn("has no ledger record", unstepped(stepped, self.ledger))
+        ledger = copy.deepcopy(self.ledger)
+        ledger["versions"].append(dict(version=stepped["version"], sha256=sha256(stepped)))
+        self.assertIsNone(unstepped(stepped, ledger))
+        ledger["versions"].append(dict(version=stepped["version"] + 1, sha256="0" * 64))
+        self.assertIn("above the catalogue's", unstepped(stepped, ledger))
+
+    def test_canonical_json_is_capcs(self):
+        self.assertEqual(canonical({"b": [1, True, None], "a": "café \"x\"\n"}), '{"a":"café \\"x\\"\\n","b":[1,true,null]}')
+        with self.assertRaises(ValueError):
+            canonical({"a": 0.5})
+
+
+if __name__ == "__main__":
+    unittest.main()

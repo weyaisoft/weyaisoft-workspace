@@ -1,0 +1,19 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.control",
+  "type": { "id": "control", "version": 1 },
+  "revision": 1,
+  "owner": { "kind": "system", "id": "capsuleer" },
+  "text": {
+    "title_key": "cas.pages.gallery.control.title",
+    "help_key": "cas.pages.showcase.control.help",
+    "intent": "Show the control form.",
+    "description": "A control drawn as a single control: its label and nothing else."
+  },
+  "home": { "capsule": "cas.pages.showcase", "host": "main" },
+  "values": { "placement.order": 6, "placement.display": "control" },
+  "state_fields": {
+    "folded": { "value_type": { "kind": "bool" }, "default": false, "lifetime": "person", "audience": "local" }
+  },
+  "origin": { "made_by": { "kind": "agent", "id": "cap-dev" }, "created_ms": 1793836800000 }
+}

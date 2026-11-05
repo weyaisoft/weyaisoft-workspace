@@ -247,6 +247,13 @@
 - Intent: Brand, title and page tabs for CAS.
 - Description: The top bar holds the app title and one tab for each page.
 
+### cas.header.gallery
+
+- Type: tab
+- Title: Gallery
+- Intent: Brand, title and page tabs for CAS.
+- Description: The top bar holds the app title and one tab for each page.
+
 ### cas.header.help
 
 - Type: tab
@@ -279,29 +286,36 @@
 
 - Type: bar
 - Title: Navigation
-- Intent: Find the three CAS pages.
-- Description: The left bar lists Home, Settings and Help.
+- Intent: Find the four CAS pages.
+- Description: The left bar lists Home, Settings, Help and Gallery.
+
+### cas.navigation.gallery
+
+- Type: tab
+- Title: Gallery
+- Intent: Find the four CAS pages.
+- Description: The left bar lists Home, Settings, Help and Gallery.
 
 ### cas.navigation.help
 
 - Type: tab
 - Title: Help
-- Intent: Find the three CAS pages.
-- Description: The left bar lists Home, Settings and Help.
+- Intent: Find the four CAS pages.
+- Description: The left bar lists Home, Settings, Help and Gallery.
 
 ### cas.navigation.home
 
 - Type: tab
 - Title: Home
-- Intent: Find the three CAS pages.
-- Description: The left bar lists Home, Settings and Help.
+- Intent: Find the four CAS pages.
+- Description: The left bar lists Home, Settings, Help and Gallery.
 
 ### cas.navigation.settings
 
 - Type: tab
 - Title: Settings
-- Intent: Find the three CAS pages.
-- Description: The left bar lists Home, Settings and Help.
+- Intent: Find the four CAS pages.
+- Description: The left bar lists Home, Settings, Help and Gallery.
 
 ### cas.pages.home
 
@@ -365,6 +379,153 @@
 - Title: Theme
 - Intent: Configure the capsule workspace.
 - Description: Settings is the page for workspace preferences.
+
+### cas.pages.showcase
+
+- Type: page
+- Title: Gallery
+- Intent: Show one capsule in each form a capsule can take.
+- Description: The Gallery page holds a capsule in every display form, and one floating, one that pops out and one frameless. Its id sorts after Home, so Home stays the first page.
+
+### cas.pages.showcase.compact
+
+- Type: program
+- Title: Compact
+- Intent: Show the compact form with a status line and a count badge.
+- Description: A program drawn compact: only its heading, its count badge and its status line. Its own outputs status and count, each wired from a constant rule inside it, supply the line and the badge.
+
+### cas.pages.showcase.compact.count
+
+- Type: rule
+- Title: Count
+- Intent: Supply the compact program's count badge.
+- Description: A whole-number constant wired to the program's count output.
+
+### cas.pages.showcase.compact.status
+
+- Type: rule
+- Title: Status text
+- Intent: Supply the compact program's status line.
+- Description: A text constant wired to the program's status output.
+
+### cas.pages.showcase.control
+
+- Type: control
+- Title: Control, a single control
+- Intent: Show the control form.
+- Description: A control drawn as a single control: its label and nothing else.
+
+### cas.pages.showcase.floating
+
+- Type: panel
+- Title: Floating
+- Intent: Show a floating capsule.
+- Description: A panel placed to float over the Gallery at its own position, width and layer.
+
+### cas.pages.showcase.floating.text
+
+- Type: text
+- Title: Floating sits over the page at its own place.
+- Intent: Give the floating panel a line of content.
+- Description: The floating panel's content.
+
+### cas.pages.showcase.frameless
+
+- Type: panel
+- Title: Frameless
+- Intent: Show a frameless capsule.
+- Description: A panel drawn in full with appearance.frameless on: its title and content without the frame.
+
+### cas.pages.showcase.frameless.text
+
+- Type: text
+- Title: Frameless keeps the title and this content, without the frame.
+- Intent: Give the frameless panel a line of content.
+- Description: The frameless panel's content.
+
+### cas.pages.showcase.full
+
+- Type: panel
+- Title: Full
+- Intent: Show the full form, which folds.
+- Description: A foldable panel drawn in full: its frame, title and body.
+
+### cas.pages.showcase.full.text
+
+- Type: text
+- Title: Full draws the frame, the title and this content.
+- Intent: Give the full panel a line of content.
+- Description: The body of the full panel; folding the panel hides it.
+
+### cas.pages.showcase.icon
+
+- Type: panel
+- Title: Icon
+- Intent: Show the icon form.
+- Description: A panel drawn as its icon, named by its title.
+
+### cas.pages.showcase.icon.text
+
+- Type: text
+- Title: Icon draws only the icon, so this content is hidden.
+- Intent: Give the icon panel a line of content.
+- Description: The icon panel's content, which its form doesn't draw.
+
+### cas.pages.showcase.inline
+
+- Type: control
+- Title: Inline, in the flow of text
+- Intent: Show the inline form.
+- Description: A control drawn inline: its label flows in the text around it.
+
+### cas.pages.showcase.line
+
+- Type: panel
+- Title: Line
+- Intent: Show the line form.
+- Description: A panel drawn on one line.
+
+### cas.pages.showcase.line.text
+
+- Type: text
+- Title: Line draws one line, so this content is hidden.
+- Intent: Give the line panel a line of content.
+- Description: The line panel's content, which its form doesn't draw.
+
+### cas.pages.showcase.plain
+
+- Type: panel
+- Title: Plain
+- Intent: Show the plain form.
+- Description: A panel drawn plain: its content without a frame or title.
+
+### cas.pages.showcase.plain.text
+
+- Type: text
+- Title: Plain draws this content with no frame and no title.
+- Intent: Give the plain panel a line of content.
+- Description: The plain panel's content, drawn without its frame.
+
+### cas.pages.showcase.pop-out
+
+- Type: panel
+- Title: Pops out
+- Intent: Show a capsule that pops out.
+- Description: A panel with behaviour.pop_out on: its menu's Pop out floats it over the page through its pop-out machine.
+
+### cas.pages.showcase.pop-out.text
+
+- Type: text
+- Title: Choose Pop out from this capsule's menu to float it.
+- Intent: Give the pop-out panel a line of content.
+- Description: The pop-out panel's content.
+
+### cas.pages.showcase.toolbar
+
+- Type: control
+- Title: Toolbar, a row
+- Intent: Show the toolbar form.
+- Description: A control drawn in the toolbar form: its parts laid out as one row.
 
 ### cas.pages.support
 

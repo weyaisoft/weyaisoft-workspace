@@ -19,6 +19,9 @@ owner can open, see and use, not tickets merged.
 - **One checker.** `crates/capsule-compiler` (capc) is the one implementation of the rules (decision
   `capsule_compiler`). `capsuleer-schemas/validate.mjs` is being retired (owner, 2026-11-04): no ticket adds a rule
   to it, and once it's gone a rule is written once.
+- **Check the brief on main before a ticket opens.** The lead greps every caller of what it changes, runs its key
+  command once on main, and writes every decision the work needs into the ticket. A seat that stops on the brief cost
+  the lead's check, not the seat's turn (2685 lost about 2 h 16 min this way; pattern `probe_the_brief_on_main`).
 - **Enforced:** `scripts/ticket_check.py` refuses a draft without an `Advances:` or `Critical:` line, an audit without
   `Critical:`, and Planning IDs that name no item. The lead opens no ticket the check refuses.
 

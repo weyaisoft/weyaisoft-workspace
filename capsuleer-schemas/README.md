@@ -87,7 +87,7 @@ run before any example is checked.
 | `schemas/setting-definition.schema.json` | One setting: id, group, value type, default, allowed scopes, labels, dependencies, summonable, versioning |
 | `schemas/setting-catalogue.schema.json` | The single list of every setting (`catalogue/settings.json`) |
 | `schemas/text.schema.json` | One locale's words for every text key (`catalogue/text.en-GB.json`); every key must resolve in en-GB |
-| `schemas/setting-ledger.schema.json` | Every setting id ever shipped (`catalogue/setting-ledger.json`), so a removed setting is caught |
+| `schemas/setting-ledger.schema.json` | Every setting id ever shipped (`catalogue/setting-ledger.json`), so a removed setting is caught, and the SHA-256 of each shipped catalogue version's canonical JSON from version 2 on, so a setting added or revised without a version step is caught (capc's `E_CATALOGUE_UNSTEPPED`). Each version's migration ships beside the catalogue (`catalogue/setting-migration-2.json`) and loads with it |
 | `schemas/setting-value.schema.json` | One stored value, sparse, with scope, person / locale, revision (compare-and-swap) |
 | `schemas/capsule.schema.json` | **The First Capsule**: identity, family, text keys, home, renderer inputs, ports, bindings, logic op, wires, verdict, script flow, instance values |
 | `schemas/capsule-type.schema.json` | A capsule type: renderer, forms, defaults, policy, Design parts, hosts, fixed ports, family, logic op |

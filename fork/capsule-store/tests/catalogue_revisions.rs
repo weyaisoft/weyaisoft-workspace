@@ -26,7 +26,9 @@ fn load(sources: Vec<(String, String)>, ships: Option<u64>) -> MemoryStore {
 /// settings since version 2 and the ledger without their ids or any version record, and without the examples that use
 /// them. It holds the migration from 1 to 2.
 fn old(ships: Option<u64>) -> MemoryStore {
-    const USERS: [&str; 3] = ["examples/valid/layout-lock.json", "examples/valid/collapse-order.json", "examples/valid/layout-weight.json"];
+    // The examples that use them, and the corpus change set that steps from version 2.
+    const USERS: [&str; 4] = ["examples/valid/layout-lock.json", "examples/valid/collapse-order.json", "examples/valid/layout-weight.json",
+        "examples/valid/change-set-catalogue-revision.json"];
     let catalogue: Value = serde_json::from_str(embedded::BASELINE.iter().find(|(n, _)| n.replace('\\', "/").ends_with("catalogue/settings.json")).unwrap().1).unwrap();
     let added: Vec<Value> = catalogue["settings"].as_array().unwrap().iter().filter(|s| s["since"] != 1).map(|s| s["id"].clone()).collect();
     assert!(!added.is_empty(), "the shipped catalogue has settings since version 2");

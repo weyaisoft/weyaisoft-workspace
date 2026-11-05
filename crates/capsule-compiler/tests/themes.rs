@@ -71,6 +71,8 @@ fn emit_refuses_a_theme_choice_that_isnt_shipped() {
     let settings = doc(&mut docs, "catalogue/settings.json");
     let choice = settings["settings"].as_array_mut().unwrap().iter_mut().find(|s| s["id"] == "appearance.theme").unwrap();
     choice["value_type"]["values"].as_array_mut().unwrap().push(json!("sepia"));
+    // A test-only catalogue is no shipped version, so the ledger records no hash for it (ticket 2697).
+    doc(&mut docs, "catalogue/setting-ledger.json").as_object_mut().unwrap().remove("versions");
     let reasons = refused(&docs);
     assert!(reasons.iter().any(|r| r.contains("E_EMIT_THEME") && r.contains("appearance.theme offers the theme sepia, which isn't shipped")),
         "{reasons:?}");

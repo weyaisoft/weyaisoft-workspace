@@ -30,6 +30,13 @@ pool failing.
   it a new idle watch. Retire it once the round is finished. On 2026-11-04, 2625's round 2 failed because the bus
   needs a non-empty `where` and `regression` in every `fixed` blocker answer, and a non-blocking doc-comment finding
   had no test to name.
+- **Seat first, checks after.** When a seat's idle notice or a stage-failed mail arrives, the first thing in that
+  turn is the next seat (or, for a brief stop, the amendment and `ticket_retry`). Pre-checks, screenshots and
+  records come after. On 2026-11-05 2685's review waited about 5 minutes and 2697 about 10 while the lead finished
+  other work first.
+- **one_turn removes a failed seat too.** A turn that failed with saved work still leaves the seat removed from both
+  lists; re-add the same name (it picks up its kept work under `refs/interchat/unfinished/NAME/...`), give it a new
+  idle watch, then retry (cap-w29 on 2697, 2026-11-05).
 - **After every turn:** when a seat's stage finishes or fails, retire that seat: `seat_config remove`, then
   `team_member remove`. Then, if a stage is waiting, add a fresh seat for the oldest one under the next unused name
   (`cap-w01`, `cap-w02`, ...): `seat_config add`, then `team_member add` with its one role. Never reuse a name.

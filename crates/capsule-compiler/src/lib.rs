@@ -422,7 +422,7 @@ impl Matrix {
 /// The capability matrix of the schemas root's baseline, generated only after the complete checker accepts it.
 pub fn matrix(options: &Options) -> Result<Matrix, Report> {
     let root = &options.root;
-    let mut sources: Vec<String> = ["catalogue/settings.json", "catalogue/setting-ledger.json", "catalogue/text.en-GB.json", "catalogue/core.json"]
+    let mut sources: Vec<String> = ["catalogue/settings.json", "catalogue/setting-ledger.json", "catalogue/text.en-GB.json", "catalogue/core.json", "catalogue/setting-migration-2.json"]
         .map(String::from)
         .into();
     for folder in ["themes", "examples/valid", "schemas"] {
@@ -491,7 +491,8 @@ impl Session {
     }
     /// As new, from documents instead of a schemas root, for a host without a file system (the compiler in
     /// WebAssembly): the schema set as (file name, JSON text), schemas/index.json's text, and the baseline documents as
-    /// (name, JSON text) in the order new reads them - the four catalogue files, the themes, then the valid examples.
+    /// (name, JSON text) in the order new reads them - the catalogue files with the shipped migration, the themes, then
+    /// the valid examples.
     pub fn from_documents(schemas: &[(&str, &str)], index: &str, baseline: &[(&str, &str)]) -> Self {
         let mut errors = vec![];
         let schemas = schema::Schemas::from_documents(schemas, &mut errors);
@@ -514,6 +515,7 @@ impl Session {
             options.root.join("catalogue/setting-ledger.json"),
             options.root.join("catalogue/text.en-GB.json"),
             options.root.join("catalogue/core.json"),
+            options.root.join("catalogue/setting-migration-2.json"),
         ];
         paths.extend(json_files(&options.root.join("themes")));
         let valid = json_files(&options.root.join("examples/valid"));

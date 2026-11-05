@@ -203,7 +203,10 @@ package renderers, so these checks are not duplicated.
 
 Catalogue checks setting versions, the last declared setting ledger, per-layer and
 per-subject migration chains and one-version migration steps. It reports the first
-missing catalogue migration link without walking an arbitrarily large version range.
+missing catalogue migration link without walking an arbitrarily large version range. A
+catalogue at a version the ledger records must match that record's SHA-256 of its canonical
+JSON (`E_CATALOGUE_UNSTEPPED`), so a setting added or revised without raising the version is
+refused; an unrecorded version, such as one a change set steps to, isn't compared.
 Package settings, units, events, effects, types and capsules must use their namespaces;
 package events are logic-raised and package types declare their renderers. Package
 capsules must be owned by their package: this membership rule is included here,

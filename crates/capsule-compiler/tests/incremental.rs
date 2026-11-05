@@ -233,7 +233,7 @@ fn document_session(options: &Options, revise: bool, invalid: bool) -> (Session,
     let schemas: Vec<_> = json_paths(&options.root.join("schemas")).into_iter()
         .filter(|p| p.file_name().unwrap() != "index.json")
         .map(|p| (p.file_name().unwrap().to_string_lossy().into_owned(), fs::read_to_string(p).unwrap())).collect();
-    let mut paths: Vec<_> = ["settings.json", "setting-ledger.json", "text.en-GB.json", "core.json"]
+    let mut paths: Vec<_> = ["settings.json", "setting-ledger.json", "text.en-GB.json", "core.json", "setting-migration-2.json"]
         .iter().map(|p| options.root.join("catalogue").join(p)).collect();
     paths.extend(json_paths(&options.root.join("themes")));
     paths.extend(json_paths(&options.root.join("examples/valid")));
@@ -1090,7 +1090,9 @@ fn catalogue_revisions_fall_back_to_the_full_check() {
 /// Ticket 2697: the corpus as a store built at setting catalogue version 1 holds it: the catalogue without the settings
 /// since version 2 and the ledger without their ids or any version record, and without the examples that use them.
 fn old_world(documents: Vec<(String, String)>) -> Vec<(String, String)> {
-    const USERS: [&str; 3] = ["examples/valid/layout-lock.json", "examples/valid/collapse-order.json", "examples/valid/layout-weight.json"];
+    // The examples that use them, and the corpus change set that steps from version 2.
+    const USERS: [&str; 4] = ["examples/valid/layout-lock.json", "examples/valid/collapse-order.json", "examples/valid/layout-weight.json",
+        "examples/valid/change-set-catalogue-revision.json"];
     let catalogue: Value = documents.iter().map(|(_, t)| serde_json::from_str::<Value>(t).unwrap())
         .find(|d| d["schema"] == "capsuleer/setting-catalogue@1").unwrap();
     let added: Vec<Value> = catalogue["settings"].as_array().unwrap().iter().filter(|s| s["since"] != 1).map(|s| s["id"].clone()).collect();

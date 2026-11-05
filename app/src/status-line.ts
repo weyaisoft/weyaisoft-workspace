@@ -1,4 +1,5 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0029 IMP-0015 TST-0013
+import core from '../../capsuleer-schemas/catalogue/core.json'
 import { setting, type AppImage, type Capsule } from './image'
 
 // A capsule's status line text: the value of its own interface output named status. The schema set declares that port
@@ -16,4 +17,20 @@ export function statusLine(image: AppImage, capsule: Capsule, status: (program: 
   if (!programs || !Object.hasOwn(programs, capsule.declaration.id)) return undefined
   const text = status(capsule.declaration.id)
   return typeof text === 'string' && text !== '' ? text : undefined
+}
+
+// A capsule's count badge (REQ-0029, ticket 2682): the value of its own interface output named count, an int, read
+// through the runtime as the status line is. Only a type whose catalogue entry has a count_badge part draws one; a
+// package type's parts aren't in the image, so it draws none. No port, no program, or a value that isn't a whole
+// number of at least 0 draws no badge.
+export function countBadge(image: AppImage, capsule: Capsule, count: (program: string) => number | undefined): number | undefined {
+  if (!core.types.find(type => type.id === capsule.declaration.type.id)?.parts?.some(part => part.name === 'count_badge'))
+    return undefined
+  if (!Array.isArray(capsule.ports) ||
+      !capsule.ports.some(port => port.name === 'count' && port.direction === 'out' && port.value_type?.kind === 'int'))
+    return undefined
+  const programs = (image as unknown as { programs?: Record<string, unknown> }).programs
+  if (!programs || !Object.hasOwn(programs, capsule.declaration.id)) return undefined
+  const value = count(capsule.declaration.id)
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : undefined
 }

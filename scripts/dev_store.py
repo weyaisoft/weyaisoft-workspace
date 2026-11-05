@@ -18,7 +18,10 @@ In order, it:
 4. waits for the scheduled image emit, checks app_image returns an image, and prints the app address.
 
 A database it published and loaded is refreshed on the next run through one checked change set containing only
-CAS package differences. Saved values and person state are never reset. `--reset` publishes over its own database
+CAS package differences. Before that, when the checkout ships a newer setting catalogue than the store holds, it
+republishes the store module over the database without clearing it and steps the catalogue through one checked change
+set with `catalogues` and the catalogue text it needs (ticket 2697). Saved values and person state are never reset.
+`--reset` publishes over its own database
 with its data cleared and loads it again; a new `--db` name
 starts a new one. It refuses to publish over, or reset, a database it didn't create (one it has no record of, or
 whose identity differs from the one it recorded). `--stop` checks the recorded PID and creation time, independent
@@ -81,12 +84,20 @@ def request(server, route, args=None, *, token=None):
 
 FRAME = "packages/cas/frame/"
 REFRESH_NAME = FRAME + "refresh"
+CATALOGUE = "capsuleer-schemas/catalogue/"
+CATALOGUE_NAME = CATALOGUE + "refresh"
 
 
 def package_source(name):
     """Original direct frame files, or sources created by our own normal change sets."""
     return bool(re.fullmatch(r"packages/cas/frame/[^/]+\.json", name)
                 or re.fullmatch(r"packages/cas/frame/refresh@[0-9]+\.(?:put\[[0-9]+\]\.capsule|text\.[^/]+)", name))
+
+
+def catalogue_source(name):
+    """The shipped catalogue's text files, or text our own catalogue steps added."""
+    return bool(re.fullmatch(r"capsuleer-schemas/catalogue/text\.[^/]+\.json", name)
+                or re.fullmatch(r"capsuleer-schemas/catalogue/refresh@[0-9]+\.text\.[^/]+", name))
 
 
 def owner_name(name):
@@ -144,7 +155,8 @@ def owner_rows(result):
 
 
 def refresh_cas(args, data, server):
-    """Diff actual owner tables, then let apply_change_set decide atomically. Never write saved rows."""
+    """Step the setting catalogue when the checkout ships a newer one, then diff actual owner tables against CAS's
+    package; apply_change_set decides each set atomically. Never write saved rows."""
     config = data / f"cli-{args.port}.toml"
     try:
         token = tomllib.loads(config.read_text(encoding="utf-8"))["spacetimedb_token"]
@@ -153,8 +165,40 @@ def refresh_cas(args, data, server):
     except (OSError, ValueError, KeyError):
         raise Refused(f"CAS refresh needs the owner login in {config}; no store writes attempted") from None
     route = f"/v1/database/{quote(args.db, safe='')}"
-    # Revision comes first: if another writer commits during these reads, the store rejects our stale set.
-    # The real Fork host refuses more than one statement per request, so read each table on its own.
+    rows = owner_tables(server, route, token)
+    # Both plans are made before any write, so a package or catalogue this can't read writes nothing.
+    revision, change, summary, notes = package_change(rows)
+    step = catalogue_step(rows, revision)
+    stepped = None
+    if step:
+        catalogue, proposed = step
+        # The step needs a module that ships the new catalogue version; an old store's module may predate catalogues.
+        republish(args, data, server)
+        status, body, _ = request(server, route + "/call/apply_change_set",
+                                  [CATALOGUE_NAME, json.dumps(catalogue, ensure_ascii=False)], token=token)
+        if status != 200:
+            raise Refused(f"CAS refresh catalogue step refused (HTTP {status}); proposed {proposed}; store reason: {body}")
+        print(f"CAS refresh stepped the setting catalogue; {proposed}.")
+        stepped = revision + 1
+        rows = owner_tables(server, route, token)
+        revision, change, summary, notes = package_change(rows)
+    for note in notes:
+        print(note)
+    if change is None:
+        print(f"CAS refresh unchanged; {summary}.")
+        return stepped
+    status, body, _ = request(server, route + "/call/apply_change_set",
+                              [REFRESH_NAME, json.dumps(change, ensure_ascii=False)], token=token)
+    if status != 200:
+        raise Refused(f"CAS refresh refused (HTTP {status}); proposed {summary}; store reason: {body}")
+    print(f"CAS refresh applied; {summary}.")
+    return revision + 1
+
+
+def owner_tables(server, route, token):
+    """Every owner table, read as the database owner. Revision comes first: if another writer commits during these
+    reads, the store rejects our stale set. The real Fork host refuses more than one statement per request, so each
+    table is read on its own."""
     tables = ("world", "document", "capsule", "text_entry", "setting_value")
     rows = {}
     for table in tables:
@@ -168,6 +212,12 @@ def refresh_cas(args, data, server):
             rows[table] = owner_rows(results[0])
         except (ValueError, KeyError, TypeError, IndexError, AttributeError):
             raise Refused(f"CAS refresh owner read of {table} was malformed; no store writes attempted") from None
+    return rows
+
+
+def package_change(rows):
+    """CAS's package against the owner tables: (world revision, the change set or None, its summary, lines to print)."""
+    notes = []
     try:
         revision = rows["world"][0]["revision"]
         if type(revision) is not int or not 0 <= revision < 2 ** 64:
@@ -214,7 +264,7 @@ def refresh_cas(args, data, server):
         before = old["revision"] if old else None
         next_revision = (before or 0) + 1
         if capsule["revision"] != next_revision:
-            print(f"CAS refresh {key}: package revision {capsule['revision']}; supplying revision {next_revision}.")
+            notes.append(f"CAS refresh {key}: package revision {capsule['revision']}; supplying revision {next_revision}.")
         put.append({"capsule": dict(capsule, revision=next_revision), "replaces_revision": before})
     for key in sorted(owned - desired.keys()):
         delete.append({"id": key, "revision": stored[key]["revision"]})
@@ -236,22 +286,81 @@ def refresh_cas(args, data, server):
                 settings.update(setting["id"] for setting in doc["settings"])
     for row in rows["setting_value"]:
         if row["capsule"] in affected or row["capsule"] not in stored or row["setting"] not in settings:
-            print(f"CAS refresh retained saved value: {row['capsule']} {row['setting']} scope {row['scope']}; store checks it.")
+            notes.append(f"CAS refresh retained saved value: {row['capsule']} {row['setting']} scope {row['scope']}; store checks it.")
     text_put = sum(len(entries) for entries in changed_text.values())
     summary = (f"capsules: put {len(put)}, deleted {len(delete)}, unchanged {len(desired) - len(put)}; "
                f"text: put {text_put}, deleted 0, unchanged {len(text.keys() | owned_text) - text_put}")
     if not (put or delete or changed_text):
-        print(f"CAS refresh unchanged; {summary}.")
-        return
+        return revision, None, summary, notes
     change = dict(schema="capsuleer/change-set@1", id="cas.refresh", made_by={"kind": "agent", "id": "dev-store"},
                   intent="Refresh packages/cas/frame without resetting saved values or person state",
                   base_world_revision=revision, check_only=False, put=put, delete=delete, text=changed_text)
-    status, body, _ = request(server, route + "/call/apply_change_set",
-                              [REFRESH_NAME, json.dumps(change, ensure_ascii=False)], token=token)
-    if status != 200:
-        raise Refused(f"CAS refresh refused (HTTP {status}); proposed {summary}; store reason: {body}")
-    print(f"CAS refresh applied; {summary}.")
-    return revision + 1
+    return revision, change, summary, notes
+
+
+def catalogue_step(rows, revision):
+    """The change set stepping the store's held setting catalogue to the checkout's, with a summary, or None when the
+    store holds the shipped version (ticket 2697). It adds the settings the store lacks and revises the ones whose
+    definitions differ, keeping each held setting's since, which a revision can't change. The step's migration is the
+    store's when it holds one, otherwise the one shipped beside the catalogue; the catalogue text the store lacks or
+    holds otherwise comes with it. The store decides whether the step fits."""
+    try:
+        documents = {row["ordinal"]: row for row in rows["document"]}
+        active = [json.loads(row["template"]) for row in rows["document"] if row["active"]]
+        held = [doc for doc in active if isinstance(doc, dict) and doc.get("schema") == "capsuleer/setting-catalogue@1"]
+        if len(held) != 1:
+            raise Refused(f"CAS refresh found {len(held)} setting catalogues in the store, expected 1; no store writes attempted")
+        held = held[0]
+        folder = ROOT / CATALOGUE
+        shipped = json.loads((folder / "settings.json").read_text(encoding="utf-8"))
+        held_version, version = held["version"], shipped["version"]
+        if any(type(v) is not int or v < 1 for v in (held_version, version)):
+            raise ValueError("invalid catalogue version")
+        if version == held_version:
+            return None
+        if version < held_version:
+            raise Refused(f"CAS refresh: the store holds setting catalogue version {held_version}, newer than the shipped "
+                          f"{version}; no store writes attempted")
+        if version != held_version + 1:
+            raise Refused(f"CAS refresh steps the setting catalogue one version at a time, but the store holds "
+                          f"{held_version} and the checkout ships {version}; no store writes attempted")
+        old = {setting["id"]: setting for setting in held["settings"]}
+        add = [setting for setting in shipped["settings"] if setting["id"] not in old]
+        revise = [dict(setting, since=old[setting["id"]]["since"]) for setting in shipped["settings"]
+                  if setting["id"] in old and capsule_content(dict(setting, since=old[setting["id"]]["since"]))
+                  != capsule_content(old[setting["id"]])]
+        entry = dict(catalogue="setting_catalogue", replaces_version=held_version, version=version, add=add, revise=revise)
+
+        def step_migration(doc):
+            return (isinstance(doc, dict) and doc.get("schema") == "capsuleer/migration@1"
+                    and doc.get("layer") == "setting-catalogue" and not doc.get("subject")
+                    and doc.get("from_version") == held_version)
+        if not any(step_migration(doc) for doc in active):
+            carried = [doc for doc in (json.loads(path.read_text(encoding="utf-8"))
+                                       for path in sorted(folder.glob("*.json"))) if step_migration(doc)]
+            if carried:
+                entry["migration"] = carried[0]
+        stored_text = {(row["locale"], row["key"]): row for row in rows["text_entry"]}
+        text = {}
+        for path in sorted(folder.glob("text.*.json")):
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            for key, value in doc["entries"].items():
+                stored = stored_text.get((doc["locale"], key))
+                if stored is not None and stored["value"] == value:
+                    continue
+                if stored is not None and not catalogue_source(documents[stored["document"]]["name"]):
+                    raise Refused(f"CAS refresh catalogue text {(doc['locale'], key)} belongs to another source; "
+                                  "no store writes attempted")
+                text.setdefault(doc["locale"], {})[key] = value
+    except (ValueError, KeyError, TypeError, IndexError, AttributeError, OSError):
+        raise Refused("CAS refresh could not read the setting catalogue or the owner tables; no store writes attempted") from None
+    summary = (f"setting catalogue {held_version} to {version}: added {len(add)}, revised {len(revise)}, migration "
+               f"{'carried' if 'migration' in entry else 'held'}; text: put {sum(len(e) for e in text.values())}")
+    change = dict(schema="capsuleer/change-set@1", id="cas.catalogue", made_by={"kind": "agent", "id": "dev-store"},
+                  intent=f"Step the setting catalogue from {held_version} to {version} without resetting saved values "
+                         "or person state",
+                  base_world_revision=revision, check_only=False, catalogues=[entry], put=[], delete=[], text=text)
+    return change, summary
 
 
 def capsule_content(capsule):
@@ -540,24 +649,45 @@ def wait_for_image(server, db, *, min_revision=0):
         time.sleep(1)
 
 
-def publish_and_load(args, data, server, state, clear):
+def build_store(data):
     print(f"Building fork/capsule-store for wasm32 (log {data / 'build.log'}).")
     # Cargo discovers the Fork's vendored sources and build environment from cwd, not --manifest-path.
     hidden_run(["cargo", "build", "--release", "--offline", "--target", "wasm32-unknown-unknown",
                 "--manifest-path", STORE / "Cargo.toml"], data / "build.log", cwd=STORE)
     if not Path(WASM).is_file():
         raise Refused(f"the build left no module at {WASM}")
-    config = data / f"cli-{args.port}.toml"
-    log = data / "cli.log"
 
-    def cli(*arguments):
-        return hidden_run([args.cli, "--config-path", config, *arguments], log, report_output=True)
 
-    if not config.is_file():
-        cli("login", "--server-issued-login", server)
-    print(f"Publishing the store to {args.db}{' with its data cleared' if clear else ''} (log {log}).")
-    cli("publish", "--no-config", "--server", server, "--bin-path", WASM, "--yes=all" if clear else "--yes=skip-login",
-        *(["-c"] if clear else []), args.db)
+def cli_call(args, data, *arguments):
+    return hidden_run([args.cli, "--config-path", data / f"cli-{args.port}.toml", *arguments], data / "cli.log",
+                      report_output=True)
+
+
+def publish(args, data, server, clear):
+    print(f"Publishing the store to {args.db}{' with its data cleared' if clear else ''} (log {data / 'cli.log'}).")
+    cli_call(args, data, "publish", "--no-config", "--server", server, "--bin-path", WASM,
+             "--yes=all" if clear else "--yes=skip-login", *(["-c"] if clear else []), args.db)
+
+
+def republish(args, data, server):
+    """Publish this checkout's store module over the database, keeping its data (ticket 2697). It never clears: the
+    host refuses a module whose tables don't fit the held data, and then the old module and every row stay."""
+    before = identity(server, args.db)
+    try:
+        build_store(data)
+        publish(args, data, server, clear=False)
+    except Refused as error:
+        raise Refused(f"CAS refresh could not republish the store module without clearing it; no store writes "
+                      f"attempted. {error}") from None
+    if identity(server, args.db) != before:
+        raise Refused(f"CAS refresh republished {args.db}, but its identity changed; stopping before any store write")
+
+
+def publish_and_load(args, data, server, state, clear):
+    build_store(data)
+    if not (data / f"cli-{args.port}.toml").is_file():
+        cli_call(args, data, "login", "--server-issued-login", server)
+    publish(args, data, server, clear)
     state["databases"][args.db] = {"identity": identity(server, args.db), "loaded": False}
     write_state(data, state)
     documents = world_documents(ROOT)

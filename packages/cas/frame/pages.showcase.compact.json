@@ -1,0 +1,27 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.compact",
+  "type": { "id": "program", "version": 1 },
+  "revision": 1,
+  "owner": { "kind": "system", "id": "capsuleer" },
+  "text": {
+    "title_key": "cas.pages.gallery.compact.title",
+    "help_key": "cas.pages.showcase.compact.help",
+    "intent": "Show the compact form with a status line and a count badge.",
+    "description": "A program drawn compact: only its heading, its count badge and its status line. Its own outputs status and count, each wired from a constant rule inside it, supply the line and the badge."
+  },
+  "home": { "capsule": "cas.pages.showcase", "host": "main" },
+  "ports": [
+    { "name": "status", "direction": "out", "value_type": { "kind": "text", "max_bytes": 128, "format": "plain" } },
+    { "name": "count", "direction": "out", "value_type": { "kind": "int", "min": 0, "max": 999, "unit": "count" } }
+  ],
+  "wires": [
+    { "from": { "capsule": "cas.pages.showcase.compact.status", "port": "out" }, "to": { "capsule": "cas.pages.showcase.compact", "port": "status" } },
+    { "from": { "capsule": "cas.pages.showcase.compact.count", "port": "out" }, "to": { "capsule": "cas.pages.showcase.compact", "port": "count" } }
+  ],
+  "values": { "placement.order": 2, "placement.display": "compact", "behaviour.foldable": false, "behaviour.pop_out": false },
+  "state_fields": {
+    "folded": { "value_type": { "kind": "bool" }, "default": false, "lifetime": "person", "audience": "local" }
+  },
+  "origin": { "made_by": { "kind": "agent", "id": "cap-dev" }, "created_ms": 1793836800000 }
+}

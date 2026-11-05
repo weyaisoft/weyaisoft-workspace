@@ -112,3 +112,18 @@ fn a_catalogue_change_without_a_version_step_is_refused() {
     let report = support::check(&old, &[]);
     assert!(!report.refusals.iter().any(|d| d.code == "E_CATALOGUE_UNSTEPPED"), "{:?}", support::reasons(&report));
 }
+
+/// Ticket 2697: the step from 1 to 2 ships beside the catalogue (catalogue/setting-migration-2.json) and loads with it, so
+/// the catalogue files alone are a valid world; without it the version-2 catalogue is refused with E_CATALOGUE_MIGRATION.
+#[test]
+fn the_shipped_migration_loads_with_the_catalogue() {
+    let base = support::base();
+    assert!(base.iter().any(|(n, d)| n == "catalogue/setting-migration-2.json" && d["layer"] == "setting-catalogue"
+        && d["from_version"] == 1 && d["to_version"] == 2), "the migration loads with the catalogue files");
+    let report = support::check(&base, &[]);
+    assert!(report.accepted(), "{:?}", support::reasons(&report));
+    let missing: Vec<(String, Value)> = base.into_iter().filter(|(n, _)| n != "catalogue/setting-migration-2.json").collect();
+    let report = support::check(&missing, &[]);
+    assert!(report.refusals.iter().any(|d| d.code == "E_CATALOGUE_MIGRATION" && d.message.contains("has no migration from 1 to 2")),
+        "{:?}", support::reasons(&report));
+}

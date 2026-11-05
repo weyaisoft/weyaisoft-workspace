@@ -16,6 +16,8 @@ fn check_case(name: &str) {
     let setting = catalogue.1["settings"].as_array_mut().unwrap().iter_mut()
         .find(|v| v["id"] == "layout.width").unwrap();
     setting["scopes"].as_array_mut().unwrap().push(json!("locale"));
+    // A test-only catalogue is no shipped version, so the ledger records no hash for it (ticket 2697).
+    docs.iter_mut().find(|(n, _)| n == "catalogue/setting-ledger.json").unwrap().1.as_object_mut().unwrap().remove("versions");
     let baseline = support::check(&docs, &[]);
     assert!(baseline.accepted(), "baseline: {:?}", support::reasons(&baseline));
     let change = json!({"schema":"capsuleer/change-set@1", "id":"spec.settings",

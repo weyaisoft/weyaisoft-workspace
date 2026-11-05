@@ -28,6 +28,7 @@ export interface CapsuleMachines {
   errors: CapsuleStates
   draw(id: string): boolean
   status(program: string): string | undefined
+  count(program: string): number | undefined
   state(id: string, kind: MachineKind): string | undefined
   states(): CapsuleStates
   press(id: string, kind: MachineKind): void
@@ -98,21 +99,28 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     snapshot = undefined
     checked(session.event(machine, event, inputsFor(machine, id), id), kind)
   }
-  // A program's own interface output named status, evaluated once for this session: the app draws its text as the
-  // capsule's status line (src/status-line.ts). A refused or failed program has no value and draws no line.
-  const statuses = new Map<string, string | undefined>()
-  const status = (program: string) => {
-    if (!statuses.has(program)) {
-      let text: string | undefined
-      try {
-        const output = session.evaluate(program).outputs?.status
-        if (output?.state === 'known' && typeof output.value === 'string' && output.value !== '') text = output.value
-      } catch { /* A refused program has no status text. */ }
-      statuses.set(program, text)
+  // A program's own interface outputs, evaluated once for this session. The app draws the one named status as the
+  // capsule's status line and the one named count as its count badge (src/status-line.ts). A refused or failed program
+  // has no values and draws neither.
+  const evaluations = new Map<string, Record<string, unknown>>()
+  const output = (program: string, name: string) => {
+    if (!evaluations.has(program)) {
+      let outputs: Record<string, unknown> = {}
+      try { outputs = session.evaluate(program).outputs ?? {} } catch { /* A refused program has no outputs. */ }
+      evaluations.set(program, outputs)
     }
-    return statuses.get(program)
+    const value = evaluations.get(program)![name] as { state?: string; value?: unknown } | undefined
+    return value?.state === 'known' ? value.value : undefined
   }
-  return { bindings, errors, draw, status, state,
+  const status = (program: string) => {
+    const text = output(program, 'status')
+    return typeof text === 'string' && text !== '' ? text : undefined
+  }
+  const count = (program: string) => {
+    const value = output(program, 'count')
+    return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : undefined
+  }
+  return { bindings, errors, draw, status, count, state,
     states: () => Object.fromEntries([...active].map(([id, kinds]) => [id,
       Object.fromEntries(Object.keys(kinds).map(kind => [kind, state(id, kind as MachineKind)]))])),
     press: (id, kind) => event(id, kind, 'gesture.press'),
