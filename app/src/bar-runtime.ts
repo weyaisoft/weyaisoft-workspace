@@ -14,6 +14,8 @@ export interface BarRuntime {
   draw(id: string): void
   // A capsule program's interface output named status, or undefined when it has none (src/status-line.ts).
   status?(program: string): string | undefined
+  // Its interface output named count, a whole number of at least 0, or undefined (src/status-line.ts).
+  count?(program: string): number | undefined
   isOpen(id: string): boolean
   setOpen(id: string, open: boolean): void
   error?: string
@@ -70,6 +72,7 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
     has: id => Object.hasOwn(bindings.show, id),
     draw,
     status: program => machines?.status(program),
+    count: program => machines?.count(program),
     isOpen: id => isShown(machines?.state(id, 'show')),
     setOpen(id, open) { run(current => { current.draw(id); if (isShown(current.state(id, 'show')) !== open) current.press(id, 'show') }) },
     error,

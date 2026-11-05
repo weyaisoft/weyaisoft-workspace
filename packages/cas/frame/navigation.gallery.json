@@ -1,0 +1,46 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.navigation.gallery",
+  "type": {
+    "id": "tab",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.navigation.gallery.title",
+    "help_key": "cas.navigation.gallery.help"
+  },
+  "home": {
+    "capsule": "cas.navigation",
+    "host": "body"
+  },
+  "family": {
+    "of": "cas.navigation",
+    "binding": {
+      "kind": "record",
+      "key": "cas.pages.showcase"
+    }
+  },
+  "values": { "placement.order": 4 },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1793836800000
+  }
+}
