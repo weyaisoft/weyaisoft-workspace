@@ -33419,7 +33419,7 @@ files:
   - id: TST-0009
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 2a7d173c3ab6b8a5905700247477d12c97a3a1355ad0eb0878db3370da5b9fdb
+  reviewed_sha256: d2091cebd3c43f5045a03bdaf70530a7d45d88b9e630aaaa375b508e61cdf4e1
 - path: capsuleer-schemas/examples/invalid/app-with-home.json
   role: support
   mode: manifest
@@ -33605,7 +33605,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 24736b4430832a911ea6894ac818f39844c324558df137683a6e0846b3443332
+  reviewed_sha256: 7e1c8c29199e121657e8d4a544cbbdb087ec2c5a2addc50f1ee147354bcc79f0
 - path: capsuleer-schemas/examples/invalid/change-set-bad-capsule.json
   role: test
   mode: manifest
@@ -42837,7 +42837,7 @@ files:
     reviewed_revision: 1
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
-  reviewed_sha256: 098ced030d1b9f8e205daf3ceea60516966a60777109786a51d24044efdc33eb
+  reviewed_sha256: 7b5bd7864cdd1375c7ed50ae7f43986bf94a146e6eedbabf0661ab0dd82c07fe
 - path: capsuleer-schemas/examples/invalid/effect-unknown-action.json
   role: test
   mode: manifest
@@ -52083,7 +52083,7 @@ files:
     reviewed_revision: 5
     review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
       contracts.
-  reviewed_sha256: 0d16360fd330e0ada2b751e7ec05470af387834baca5278e90aa475036bafe2e
+  reviewed_sha256: 5fa1abf94908aeb67e1f0c2355f81ec3d662b5d5907f7fb3bb4b155808b5ca2b
 - path: capsuleer-schemas/examples/invalid/menu-link-loop.json
   role: support
   mode: manifest
@@ -73504,7 +73504,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: c391f804971317d7c6626ef5a142163d57c943f08e6c12353a30e2059cf96307
+  reviewed_sha256: 77170c678215358660e35a8fa3ff27e915e388db912f68210c8380281d8dcac9
 - path: capsuleer-schemas/examples/invalid/setting-removed.json
   role: support
   mode: manifest
@@ -73542,7 +73542,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: e9e5689ef564a5857934ac083fb2bb80e1d8a7e861e78b68d1230d285464122d
+  reviewed_sha256: 84b0eded1bf45368123847f1e2af312dfdab4a3de9dd9c0f2adb8756c2ae374c
 - path: capsuleer-schemas/examples/invalid/show-machine-missing.json
   role: support
   mode: manifest
@@ -74154,7 +74154,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
       retention and execution remain IMP-0011.
-  reviewed_sha256: 6ae23be12208d762b80c5f1981b6ae660fcfcad28cacef525751c84b68ac7e54
+  reviewed_sha256: af51abf02a65b276ae2acc2eb090c0aff2cd4e78938b67210145e510f6e57a42
 - path: capsuleer-schemas/examples/invalid/state-change-capsule.json
   role: test
   mode: manifest
@@ -83589,7 +83589,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
       retention and execution remain IMP-0011.
-  reviewed_sha256: 6be5959d1d057a9db3a48d1da67683db9c7b0bff21bf0575ca71c1739cd578bf
+  reviewed_sha256: 686f93a87bdb885d6b2462e87771419447009d13e09567eb3290e3c943d388d3
 - path: capsuleer-schemas/examples/invalid/variable-two-writers.json
   role: test
   mode: manifest

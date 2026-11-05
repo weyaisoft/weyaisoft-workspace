@@ -39,6 +39,11 @@
   "path": ".capsules[0].text.description",
   "message": "its description is a placeholder"
  },
+ "catalogue-version-no-migration.json": {
+  "code": "E_CATALOGUE_MIGRATION",
+  "path": ".version",
+  "message": "setting catalogue is at version 3 but has no migration from 2 to 3"
+ },
  "change-set-bad-capsule.json": {
   "code": "R_UNKNOWN_NAME",
   "path": ".put[1].capsule.type.id",
@@ -529,6 +534,11 @@
   "path": ".capsules[2].ports[2]",
   "message": "required input amount needs a wire or binding"
  },
+ "effect-money-unapproved.json": {
+  "code": "L_APPROVAL",
+  "path": ".capsules[2].logic.op",
+  "message": "a money-moving effect must need approval"
+ },
  "effect-unknown-action.json": {
   "code": "R_UNKNOWN_NAME",
   "path": ".capsules[2].logic.op.action",
@@ -918,6 +928,11 @@
   "code": "L_MACHINE_UNREACHABLE",
   "path": ".put[0].capsule.machine",
   "message": "machine state lost is unreachable from ready"
+ },
+ "machine-wrong-type.json": {
+  "code": "L_MACHINE_OWNER",
+  "path": ".put[0].capsule.machine",
+  "message": "only a state_machine capsule declares a machine"
  },
  "menu-link-loop.json": {
   "code": "A_MENU_CYCLE",
@@ -1774,10 +1789,20 @@
   "path": ".family.binding.kind",
   "message": "members of type setting_field bind to setting, not record"
  },
+ "setting-not-in-ledger.json": {
+  "code": "E_LEDGER_MISSING",
+  "path": ".settings[0].id",
+  "message": "setting layout.unledgered isn't in the setting ledger"
+ },
  "setting-removed.json": {
   "code": "E_SETTING_LOST",
   "path": ".settings[76]",
   "message": "setting layout.removed is in the ledger but gone from the catalogue"
+ },
+ "setting-since-ahead.json": {
+  "code": "E_SETTING_SINCE",
+  "path": ".settings[0].since",
+  "message": "setting layout.later is since version 2, but the catalogue is only at version 1"
  },
  "show-machine-missing.json": {
   "code": "R_MACHINE_SETTING",
@@ -1793,6 +1818,11 @@
   "code": "R_MACHINE_SETTING",
   "path": ".values.behaviour.show_machine",
   "message": "behaviour.show_machine names casmachines.popout, whose states docked, floating are not exactly hidden, visible"
+ },
+ "state-all-writes-self-trigger.json": {
+  "code": "L_RETRIGGER",
+  "path": "examples/valid/state-and-time.json.capsules[1].flow",
+  "message": "script directly re-triggers itself through lifetimes.run.start"
  },
  "state-change-capsule.json": {
   "code": "R_STATE_CAPSULE",
@@ -2138,6 +2168,11 @@
   "code": "T_SHARED_TYPE",
   "path": ".capsules[0].ports[1].value_type",
   "message": "cache ports sharing T must have the same value type"
+ },
+ "variable-local-binding.json": {
+  "code": "L_LOCAL_BINDING",
+  "path": ".capsules[2].bindings[0]",
+  "message": "a local variable must be wired inside its component"
  },
  "variable-two-writers.json": {
   "code": "L_VARIABLE_WRITERS",

@@ -7,6 +7,16 @@
   "schema_versions": {},
   "renderers": []
  },
+ "effects": [
+  {
+   "id": "em.pay_invoice",
+   "purpose": "Test fixture: an action declared for one refused-example case.",
+   "handler": "notice",
+   "ports": [],
+   "moves_money": false,
+   "needs_approval": false
+  }
+ ],
  "capsules": [
   {
    "schema": "capsuleer/capsule@1",
@@ -96,7 +106,7 @@
    "text": {
     "title_key": "capsule.em.s.pay.title",
     "intent": "Test fixture: a step capsule set up for one refused-example case.",
-    "description": "Part of a refused example in capsuleer-schemas. It performs the pay_invoice action."
+    "description": "Part of a refused example in capsuleer-schemas. It performs the em.pay_invoice action."
    },
    "home": {
     "capsule": "em.s",
@@ -105,7 +115,7 @@
    "logic": {
     "op": {
      "name": "effect",
-     "action": "pay_invoice",
+     "action": "em.pay_invoice",
      "moves_money": true,
      "needs_approval": false
     }

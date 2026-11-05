@@ -13,7 +13,7 @@
     "shared",
     "personal"
    ],
-   "label_key": "setting.layout.unledgered.label",
+   "label_key": "setting.layout.locked.label",
    "since": 1
   }
  ]
