@@ -3,9 +3,9 @@
 import { act, cleanup, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { ImageView } from './App'
-import { catalogueRenderers, readImage } from './image'
+import { catalogueRenderers, readImage, settingEntry, type AppImage } from './image'
 import { outerParts } from './renderers'
-import { contrast, designSheet, readTheme, themeStyle, type Theme } from './theme'
+import { activeTheme, contrast, designSheet, readTheme, themeStyle, type Theme } from './theme'
 import { frameImage } from './fixtures/frame'
 import cas from '../cas-image.json'
 
@@ -136,12 +136,80 @@ for (const form of ['full', 'rail', 'strip']) test(`capsule opacity composes wit
   expect(getComputedStyle(bar).opacity).toBe('0.125')
 })
 
-test('body text, secondary text, the accent and errors meet WCAG AA (4.5:1) on the surfaces they are drawn on', () => {
-  const colour = (name: string) => dark.tokens[name].value as string
-  for (const [text, surface] of [['text', 'surface'], ['text', 'surface_2'], ['text_2', 'surface'], ['text_2', 'surface_2'],
-    ['accent', 'surface_2'], ['loss', 'surface']])
-    expect(contrast(colour(text), colour(surface)), `${text} on ${surface}`).toBeGreaterThanOrEqual(4.5)
+test('in every shipped theme, body text, secondary text, the accent and errors meet WCAG AA (4.5:1) on the surfaces they are drawn on', () => {
+  expect(Object.keys(cas.themes).sort()).toEqual(['dark', 'light'])
+  for (const theme of Object.values(cas.themes).map(readTheme)) {
+    const colour = (name: string) => theme.tokens[name].value as string
+    for (const [text, surface] of [['text', 'surface'], ['text', 'surface_2'], ['text_2', 'surface'], ['text_2', 'surface_2'],
+      ['accent', 'surface_2'], ['loss', 'surface']])
+      expect(contrast(colour(text), colour(surface)), `${theme.id}: ${text} on ${surface}`).toBeGreaterThanOrEqual(4.5)
+  }
   expect(contrast('#ffffff', '#000000')).toBeCloseTo(21)
+})
+
+// Ticket 2679: the image carries every shipped theme and the app capsule's appearance.theme picks the one drawn.
+test('the light theme has the dark theme\'s token names and kinds, and the light colour scheme', () => {
+  const light = readTheme(cas.themes.light)
+  expect(light.colour_scheme).toBe('light')
+  const kinds = (theme: Theme) => Object.fromEntries(Object.entries(theme.tokens).map(([name, token]) => [name, token.kind]))
+  expect(kinds(light)).toEqual(kinds(dark))
+  expect(cas.theme).toEqual(cas.themes.dark)
+})
+
+test('the app capsule\'s appearance.theme picks the theme; an image with no theme list draws its one theme', () => {
+  const picked = (value: unknown) => {
+    const image = structuredClone(cas) as unknown as AppImage
+    const entry = settingEntry(image, image.capsules['cas.app'], 'appearance.theme')!
+    entry.layers!.personal = { store: 'personal', value } as never
+    image.capsules['cas.app'].settings['appearance.theme'] = entry
+    return image
+  }
+  const image = structuredClone(cas) as unknown as AppImage
+  expect(activeTheme(image, 'cas.app').id).toBe('dark')
+  expect(activeTheme(picked('light'), 'cas.app')).toEqual(cas.themes.light)
+  expect(activeTheme(picked('dark'), 'cas.app')).toEqual(cas.themes.dark)
+  // The image's theme is its default and stands for its own id, as a reader of theme alone draws it.
+  const edited = picked('dark')
+  edited.theme = { ...edited.theme, tokens: { ...edited.theme.tokens, surface: { kind: 'colour', value: '#223344' } } }
+  expect(activeTheme(edited, 'cas.app')).toBe(edited.theme)
+  // A root the image doesn't draw carries no setting, so the default theme is drawn.
+  expect(activeTheme(picked('light'), 'nowhere').id).toBe('dark')
+  // A pick the image doesn't carry is an error, never a fallback.
+  expect(() => activeTheme(picked('sepia'), 'cas.app')).toThrow('The image has no theme sepia. Recompile the image.')
+  const { themes: _, ...older } = picked('dark')
+  expect(activeTheme(older as AppImage, 'cas.app').id).toBe('dark')
+  const { themes: __, ...olderLight } = picked('light')
+  expect(() => activeTheme(olderLight as AppImage, 'cas.app')).toThrow('The image has no theme light.')
+})
+
+test('picking light restyles the drawn app root from the light tokens', async () => {
+  const image = await readImage(structuredClone(cas))
+  const light = structuredClone(image)
+  const entry = settingEntry(light, light.capsules['cas.app'], 'appearance.theme')!
+  entry.layers!.personal = { store: 'personal', value: 'light' } as never
+  light.capsules['cas.app'].settings['appearance.theme'] = entry
+  const { container, rerender } = render(<ImageView image={image} appId="cas.app" />)
+  const root = container.querySelector<HTMLElement>('[data-capsule-id="cas.app"]')!
+  expect(root.style.getPropertyValue('--theme-surface')).toBe(dark.tokens.surface.value)
+  rerender(<ImageView image={light} appId="cas.app" />)
+  const redrawn = container.querySelector<HTMLElement>('[data-capsule-id="cas.app"]')!
+  for (const [name, token] of Object.entries(cas.themes.light.tokens).filter(([, token]) => token.kind === 'colour'))
+    expect(redrawn.style.getPropertyValue(`--theme-${name}`)).toBe(token.value)
+  expect(redrawn.style.colorScheme).toBe('light')
+})
+
+test('the reader refuses a theme list without the default theme or with a theme filed under another id', async () => {
+  const { themes: _, ...older } = structuredClone(cas)
+  await expect(readImage(older)).resolves.toBeTruthy()
+  const missing = structuredClone(cas) as Record<string, unknown>
+  missing.themes = { light: cas.themes.light }
+  await expect(readImage(missing)).rejects.toThrow('The image has no valid theme list. Recompile the image.')
+  const misfiled = structuredClone(cas) as Record<string, unknown>
+  misfiled.themes = { dark: cas.themes.dark, sepia: cas.themes.light }
+  await expect(readImage(misfiled)).rejects.toThrow('The image theme sepia is filed under another id. Recompile the image.')
+  const broken = structuredClone(cas)
+  broken.themes.light.tokens.surface.value = 'white'
+  await expect(readImage(broken)).rejects.toThrow('token surface has an invalid value')
 })
 
 // A stand-in for the device's prefers-reduced-motion answer, which jsdom has no matchMedia for.

@@ -11670,7 +11670,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 documents compiled bound fields in the Settings dialog, app membership, ordering, shared editing and modal focus.
-  reviewed_sha256: 8f4b981fbc3bac8754baa3e4ba8645adaf286a3f1f167eb1364973b2337c63b9
+  reviewed_sha256: 69d6672bea1091b212197dbf5a2b022ac6109831a2a1a64a2a6331db8f3b0c59
 - path: app/bar-size-browser.test.mjs
   role: test
   mode: inline
@@ -12448,7 +12448,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 9e1acf04ee296212b89c6cc96f8730cdccb30abc3bda914d3b3572f6ebcf4e00
+  reviewed_sha256: 13c775da37b1390b350b35f96e0f1a448a7db9f964e3170b3a460935c0d940a6
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -12828,7 +12828,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: 151b8d40a7bbdb8186aa74d8639ca3e605bf41e46aefc80a3387dcc1bee3a3d0
+  reviewed_sha256: 0afb271bc2108ad66362d26e4800e44ddadcd8ee5cffb828a77fe1fe1c231165
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -18539,7 +18539,7 @@ files:
   - id: TST-0014
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 0037c0f8e27448340656657b7245cdcf4302363271fc1892e48eaee81992020c
+  reviewed_sha256: b8d1a5970408bd495d866cac2b85ee533ddccabda943f4f61632c5ac199280af
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -23840,7 +23840,7 @@ files:
   - id: IMP-0016
     reviewed_revision: 5
     review_note: Ticket 1877 - provenance follows the same six-layer order setting() resolves in.
-  reviewed_sha256: 3334e034aaa6dc28a6fd5e37dfe75ba5a0df8bfea8d39897a0c9617696af0149
+  reviewed_sha256: 67ac628ad3fb7a42364e2d19e466bd416666b6eb146c662ce868b9f942b8d188
 - path: app/src/keep-focus-edges.test.tsx
   role: test
   mode: inline
@@ -30533,7 +30533,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 - the contrast check computes WCAG AA ratios from the dark theme's tokens;
       switching themes, theme rules and reduced motion are later IMP-0019 work.
-  reviewed_sha256: 3775b5017eddd4d267dd80cfd98b39b7f48223c07fda50cf8392c8255e4004a5
+  reviewed_sha256: c70dec663e626f96bd97b89b5ede57f112b4eca020a4b9a49f03c1845652328b
 - path: app/src/theme.ts
   role: implementation
   mode: inline
@@ -30687,7 +30687,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: f38edd9a568aae1a657f10f07af3185f79716a5ee98d658f87148a6de65d6b07
+  reviewed_sha256: 43fca4d9127c59d5b5c3df190a47ec2367cd2d22e33303e7b1baa5461eb8fe8d
 - path: app/setting-field-edit-browser.test.mjs
   role: test
   mode: inline
@@ -31933,6 +31933,102 @@ files:
     review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
       deadlines.
   reviewed_sha256: a99a85a6d3b92c846d4a1949a1f6eebb649c2f53eeb24760137981b22c793020
+- path: app/theme-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 2679 - the browser acceptance test for picking a theme in Settings.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 2679 - switching theme restyles every capsule with no reload; reviewed against revision 3.
+  - id: TST-0017
+    reviewed_revision: 5
+    review_note: Ticket 2679 - picks Light from Settings at 1440 and 375 px; frame, page, bar and floating note restyle at once, a reload keeps it, Reset brings dark back.
+  reviewed_sha256: 6d978b47cb60872ddd105b2b1297359b1cad97a890582f6a54c29dc7d2b027b9
 - path: app/test-scheduling.test.mjs
   role: test
   mode: inline
@@ -32616,7 +32712,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: a4a110ec6f60af8e2f6f49379567ca179b945862245426cf8390dc2a5f595d43
+  reviewed_sha256: 51b13b4e76fcabadfa79c96b5442676fd1217c1eabdf87ea954959d9842738ca
 - path: capsuleer-schemas/catalogue-changes.test.mjs
   role: test
   mode: inline
@@ -33043,7 +33139,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 82cea11e09bb550f1227fecb82d0b7f40b9a11d4a8fbca1f5c9125cde1bc569c
+  reviewed_sha256: b8bd39c1993cb247976c682b4c49eb2b61e87ea96a8ab7ef14c9d0ebf0f53a53
 - path: capsuleer-schemas/catalogue/settings.json
   role: support
   mode: manifest
@@ -33181,7 +33277,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: faa44c934d1d8a97df9dfe576e0cbdd1b0c8f2d72cf5ee02f482b443e79a5c13
+  reviewed_sha256: da4cb5d314f36477cf7958313bb761ac4a47784eaea9aee2aef3dd826b413461
 - path: capsuleer-schemas/catalogue/text.en-GB.json
   role: support
   mode: manifest
@@ -33349,7 +33445,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: a69468993775aa26e48cfa7fc32f7dc0f5336baa94824fc50601cbc56973ecf7
+  reviewed_sha256: ed9c71a4467a18cd8a03b0da8a07245a03db1a514c769acb572f13136b66451f
 - path: capsuleer-schemas/collapse-order.test.mjs
   role: test
   mode: inline
@@ -91007,7 +91103,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: 478451e8996606f8edf859bbfad06355980439e464c4ca4238bf241bd0c88b91
+  reviewed_sha256: d163453e0b2e437ce48e30e9d143f37b89b9b741dec5509bac211c8ccb379da8
 - path: capsuleer-schemas/matrix/types.json
   role: support
   mode: generated
@@ -91240,7 +91336,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: 92fee7d615f940fc8049d910fdcf1977970255c743848ef2ed7db6345193d5d4
+  reviewed_sha256: 80cda9367db46e04b61cf0556fe99f58fc5efea1c0dfb03f3cb40c29866edce7
 - path: capsuleer-schemas/schemas/capsule-type.schema.json
   role: support
   mode: manifest
@@ -93300,6 +93396,21 @@ files:
     review_note: Reviewed REQ-0007 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here.
   reviewed_sha256: 8ae52c0a70ac02c8f3110e54480c84fec045792ab9227c362f0e9acbd0fe73c9
+- path: capsuleer-schemas/themes/light.json
+  role: support
+  mode: manifest
+  reason: Ticket 2679 - the shipped light theme appearance.theme can pick; JSON can't hold a trace comment
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2679 - a second theme in the capsuleer-schemas set.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2679 - the appearance origin of REQ-0033.
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 2679 - switching theme restyles every capsule with no reload; reviewed against revision 3.
+  reviewed_sha256: aa650d5595592ab3c5b524bf04058256e0cbb77f5bc8b55c957854b9166df6eb
 - path: capsuleer-schemas/tzdata/zones.json
   role: support
   mode: generated
@@ -95571,7 +95682,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: fdfeb06453ed78062deec8b6bbdd14fbd89c570989f8f52ffc16ca64d9e2bc6b
+  reviewed_sha256: 644a8ba8616851418a04e934222b421b6d920880288b304a39d9acde7509d505
 - path: crates/capsule-compiler/src/evolution.rs
   role: implementation
   mode: inline
@@ -97927,7 +98038,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: 0c17765f757aeca2d3fc88f6c8f31cb72a265f89eaf6aa349f4c18dccf94cc73
+  reviewed_sha256: 8ddeec2d85dc7591493ede34c119bdda76d9de2be0f1383902723bc1eb944fd4
 - path: crates/capsule-compiler/tests/differential.mjs
   role: test
   mode: inline
@@ -101319,6 +101430,102 @@ files:
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
   reviewed_sha256: 26cff3229431f10050ec6e31ac433857aef9ab087af6d3f439e7bbe1f391d34c
+- path: crates/capsule-compiler/tests/themes.rs
+  role: test
+  mode: inline
+  reason: Ticket 2679 - the compiler test that the image carries every shipped theme.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 2679 - switching theme restyles every capsule with no reload; reviewed against revision 3.
+  - id: TST-0017
+    reviewed_revision: 5
+    review_note: Ticket 2679 - the image carries every shipped theme; emit refuses an unshipped choice or mismatched tokens.
+  reviewed_sha256: 0601b9f7c7746b3c1976e47e36e5e71f5e857591e1859952ddf6f90d4e742657
 - path: crates/capsule-compiler/tests/value_formats.rs
   role: test
   mode: inline
@@ -105745,7 +105952,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: cc9b6c4ad352441bf534b740608514f3eb7b3f6b2dbb8ae440cfeeb15e821785
+  reviewed_sha256: 1c91917dea4ecf95f6ff8f8dbf9a241276b87257d471f9db9f849a1815c30b65
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -106131,7 +106338,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 9b1c8967cff7a58bbf48ec9c3119c2a8506704f1d9824c101e189ded899106a3
+  reviewed_sha256: 6693454193cc86dffb965b21842b7eafb8bf9488682f2b2afa41d081429390e8
 - path: decisions.yaml
   role: support
   mode: inline
@@ -106259,7 +106466,7 @@ files:
   - id: REQ-0034
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 050c7b963fe07c7e903513d79208b0411e8581f195cb8c1ec506fcd3f87326e0
+  reviewed_sha256: 20d173625c87309d998f8f2935ab07694e4aa27e5272e2b5c493f0f71365aa65
 - path: docs/manual/img/cas-about-1440.png
   role: support
   mode: manifest
@@ -112787,6 +112994,102 @@ files:
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 533027d6ceb2fcc0e51c8e1f90211c5ae3112d5fc3de5088548fef49b9fed968
+- path: packages/cas/frame/pages.settings.theme.json
+  role: implementation
+  mode: manifest
+  reason: Ticket 2679 - the CAS Settings field for the app's appearance.theme; JSON cannot contain trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2679 - an origin of IMP-0019 and TST-0017, which this file serves.
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 2679 - switching theme restyles every capsule with no reload; reviewed against revision 3.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Ticket 2679 - the Settings field a person picks the theme with; reviewed against revision 5.
+  reviewed_sha256: 062339dd39afd655f459cc0a97759f874f42a2be1a3e32270451b8fbcb762a8c
 - path: packages/cas/frame/pages.support.json
   role: implementation
   mode: manifest
@@ -113837,7 +114140,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 adds cas.setting.none, the localized no-bound-fields reason.
-  reviewed_sha256: 4e640b1b9762dfbf21a3c6742eec0578f7efa499890b71aa1b7051b6e3031f45
+  reviewed_sha256: 85a95b5b967e10007ca8dbaa054204079ad658fb63bb6b7b6a2977f7e8df9320
 - path: packages/cas/manual.md
   role: support
   mode: generated
@@ -113989,7 +114292,7 @@ files:
   - packages/cas/frame/pages.support.text.json
   - packages/cas/frame/text.en-GB.json
   - packages/cas/frame/pages.settings.layout-lock.json
-  reviewed_sha256: d1619573ee5d43a958c599829eca8cd2ea1e4927e73daa7512a93fa674aae4fc
+  reviewed_sha256: 5c860f85ed1dc9972fa9fc0d745fb6d9d9cf42f98b48c7b65c7ffed86950bdc4
 - path: patterns.yaml
   role: support
   mode: inline
@@ -120692,7 +120995,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 6d33d86c385a348fd0b97a4f10d0622dc0618af73850264fafe01333c284c05f
+  reviewed_sha256: d3506a7a7307cc83607f66a25498f3dd41742ab33a05b8da403435bb9fdbe7d4
 - path: tools/worldgen/README.md
   role: support
   mode: inline

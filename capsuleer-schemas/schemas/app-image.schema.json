@@ -14,6 +14,13 @@
       "$ref": "urn:capsuleer:theme:1",
       "required": ["colour_scheme"]
     },
+    "themes": {
+      "description": "Every shipped theme keyed by its id, the default theme among them: the themes a person can pick with appearance.theme, which the renderer applies live. theme is appearance.theme's default. An image written before themes were a choice has only theme.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+      "additionalProperties": { "$ref": "urn:capsuleer:theme:1", "required": ["colour_scheme"] }
+    },
     "built_against": {
       "description": "What the image was compiled against. The runtime refuses an image whose catalogue or core version differs from its own.",
       "type": "object", "additionalProperties": false, "required": ["setting_catalogue", "core", "schema_index"],

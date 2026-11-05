@@ -359,6 +359,13 @@
 - Intent: Explain the purpose of Settings.
 - Description: This base-locale text describes the workspace preferences page.
 
+### cas.pages.settings.theme
+
+- Type: setting_field
+- Title: Theme
+- Intent: Configure the capsule workspace.
+- Description: Settings is the page for workspace preferences.
+
 ### cas.pages.support
 
 - Type: page

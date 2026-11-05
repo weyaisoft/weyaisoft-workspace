@@ -120,6 +120,19 @@ export function reducedMotion(image: AppImage, root: string, device: boolean): b
   const value = capsule ? setting(capsule, 'state.reduced_motion') : undefined
   return value === 'on' ? true : value === 'off' ? false : device
 }
+// The theme the drawn app capsule's appearance.theme picks from the image's themes (ticket 2679), so a stored value
+// (a pick in Settings, or a live update) restyles every capsule through the root's custom properties with no reload.
+// The image's theme is its default and stands for its own id, so a reader of theme alone draws what this draws; an image
+// without a theme list carries only that one. A pick the image lacks is an error, never a fallback; a root the image
+// doesn't draw, or whose type turns the setting off, draws the default theme.
+export function activeTheme(image: AppImage, root: string): Theme {
+  const capsule = Object.hasOwn(image.capsules, root) ? image.capsules[root] : undefined
+  const picked = capsule ? setting(capsule, 'appearance.theme') : undefined
+  if (picked === undefined) return image.theme
+  const themes = { ...image.themes, [image.theme.id]: image.theme }
+  if (typeof picked !== 'string' || !Object.hasOwn(themes, picked)) throw Error(`The image has no theme ${String(picked)}. Recompile the image.`)
+  return themes[picked]
+}
 const reduceQuery = '(prefers-reduced-motion: reduce)'
 // jsdom has no matchMedia; a host without it answers no preference, as the stylesheet's media rule does.
 const motionQuery = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function'

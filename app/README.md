@@ -190,11 +190,12 @@ value; such a setting resolves through its definition's default layers (the imag
 setting, the catalogue's scopes otherwise), so the field shows its default, and a stored value for it applies. A binding of another kind, to a capsule or setting that doesn't exist, or to
 a setting the bound capsule's type turns off shows one error on the field, and the rest of the page still draws.
 
-CAS's Settings page has three fields: the navigation bar's `layout.thickness`, the app's `appearance.show_status_line`
-and the floating note's `appearance.opacity` (`packages/cas/frame/pages.settings.navigation-thickness.json`,
-`pages.settings.status-line.json` and `pages.settings.note-opacity.json`). The app and the floating note
-set those two settings to their catalogue defaults as their own values, so the compiled image carries their store layers
-and a stored value for them applies. `src/setting-field.test.tsx` checks the controls, provenance from each layer, a
+CAS's Settings page has five fields: the navigation bar's `layout.thickness`, the app's `appearance.show_status_line`,
+the floating note's `appearance.opacity`, the app's `layout.locked` and the app's `appearance.theme`
+(`packages/cas/frame/pages.settings.navigation-thickness.json`, `pages.settings.status-line.json`,
+`pages.settings.note-opacity.json`, `pages.settings.layout-lock.json` and `pages.settings.theme.json`). The app and the
+floating note set `appearance.show_status_line` and `appearance.opacity` to their catalogue defaults as their own values,
+so the compiled image carries their store layers and a stored value for them applies. `src/setting-field.test.tsx` checks the controls, provenance from each layer, a
 refused value and bad bindings; `setting-field-browser.test.mjs` checks the three CAS fields at 1440 and 375 px.
 
 The capsule's Settings action opens these same compiled fields in a dialog, ordered by `placement.order`, then id.
@@ -283,8 +284,13 @@ ABI and machine-start failures.
 ## Theme and Design values
 <!-- trace: BRN-0007 BRN-0017 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0023 REQ-0033 ARC-0012 IMP-0012 IMP-0019 -->
 
-`src/theme.ts` draws the image's `theme` (capc writes it; see `capsuleer-schemas/README.md`). The reader refuses an
-image without a valid theme: one with no colour scheme, an unknown token kind, or a value outside its kind's range.
+`src/theme.ts` draws the theme the drawn app capsule's `appearance.theme` picks from the image's `themes` (capc writes
+them, with the default as `theme`; see `capsuleer-schemas/README.md`). A stored value, from the Settings field or a
+live update, restyles every capsule at once with no reload, since only the root's custom properties change. An image
+without `themes` carries only its default theme, and a pick the image doesn't carry is an error in place of the app,
+never a fallback. The reader refuses an image without a valid theme: one with no colour scheme, an unknown token kind,
+or a value outside its kind's range, in `theme` or any of `themes`, and a theme list without the default theme or with a
+theme filed under another id.
 The drawn app root gets `color-scheme` from the theme's colour scheme and one custom property per token,
 `--theme-<name>`, by kind:
 
@@ -299,9 +305,11 @@ The drawn app root gets `color-scheme` from the theme's colour scheme and one cu
 `style.css` draws every capsule from these properties: backgrounds (`surface`, `surface_2`), text (`text`,
 `text_2`), borders and edge zones (`line_2`), focus and selection (`accent`), errors (`loss`), spacing (`pad`),
 corners (`radius`), type (`body_font`, `title_size`) and floating bars' shadow (`panel_shadow`). A theme without one
-of these tokens, at its kind, is an error in place of the app, never a fallback. A test computes contrast from the
-image's dark tokens: body and secondary text, the accent and error text all meet WCAG AA (4.5:1) on the surfaces
-they're drawn on.
+of these tokens, at its kind, is an error in place of the app, never a fallback. A test computes contrast from each
+shipped theme's tokens: body and secondary text, the accent and error text all meet WCAG AA (4.5:1) on the surfaces
+they're drawn on. `theme-browser.test.mjs` picks Light from the app's Settings at 1440 and 375 px, checks the frame, a
+page, a bar and the floating note change at once with no navigation, that a reload keeps Light and that the Settings
+page's Reset brings dark back.
 
 A capsule's `design.parts` (its fixed layers, as for every setting) reaches the parts it names. Each drawn part
 is marked `data-part` with `data-part-of` naming its capsule: the outer element (`frame` for framed renderers,

@@ -576,10 +576,26 @@ fn build_inner(
     if let Some(e) = errors.into_iter().next() {
         return Err(error("E_EMIT_PORTS", &e.capsule, &e.path, e.message));
     }
-    let theme = w.themes.get("dark").ok_or_else(|| {
-        error("E_EMIT_THEME", "", "$.theme", "the app's dark theme is unavailable")
+    // The image carries every shipped theme; `theme` is appearance.theme's default, so readers of one theme keep
+    // working. Each theme a person can pick must be one the image carries.
+    let choice = w.get("setting", "appearance.theme").ok_or_else(|| {
+        error("E_EMIT_THEME", "", "$.theme", "the catalogue has no appearance.theme setting")
     })?;
-    let mut image = json!({"schema":"capsuleer/app-image@1","format_version":1,"built_against":{"core":core,"setting_catalogue":catalogue,"schema_index":""},"theme":theme,"capsules":{},"programs":{},"scripts":{},"machines":{},"text":text});
+    for id in list(&choice["value_type"]["values"]).iter().chain([&choice["default"]]) {
+        if !w.themes.contains_key(s(id)) {
+            return Err(error("E_EMIT_THEME", "", "$.themes", format!("appearance.theme offers the theme {}, which isn't shipped", s(id))));
+        }
+    }
+    let theme = &w.themes[s(&choice["default"])];
+    // A switch restyles through the same token names, so every theme declares the default theme's tokens and kinds.
+    let kinds = |t: &Value| entries(&t["tokens"]).map(|(name, token)| (name.clone(), token["kind"].clone())).collect::<BTreeMap<_, _>>();
+    for (id, other) in &w.themes {
+        if kinds(other) != kinds(theme) {
+            return Err(error("E_EMIT_THEME", "", &format!("$.themes.{id}.tokens"), format!(
+                "the theme {id} must declare the same tokens, of the same kinds, as the default theme {}", s(&choice["default"]))));
+        }
+    }
+    let mut image = json!({"schema":"capsuleer/app-image@1","format_version":1,"built_against":{"core":core,"setting_catalogue":catalogue,"schema_index":""},"theme":theme,"themes":w.themes,"capsules":{},"programs":{},"scripts":{},"machines":{},"text":text});
     let mut kinds = BTreeSet::new();
     let mut zones = BTreeSet::new();
     let mut package_settings = serde_json::Map::new();
