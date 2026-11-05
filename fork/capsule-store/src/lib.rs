@@ -750,11 +750,24 @@ pub fn adopt_shipped_core(store: &mut impl Backend) -> Result<String,String> {
     // at the new revision.
     let trials: Vec<Document> = std::mem::take(&mut world.trials).into_iter().filter_map(|o| store.document(o))
         .map(|d| Document { active:false, ..d }).collect();
+    // The words a new core names ship with it, in the catalogue's text documents: each entry the world's copy lacks joins
+    // it. An entry the world holds is kept as it is, so no saved wording is overwritten.
+    let mut text = Vec::new();
+    for (name, shipped_text) in embedded::BASELINE.iter().filter(|(n, _)| n.replace('\\', "/").contains("capsuleer-schemas/catalogue/text.")) {
+        let suffix = name.replace('\\', "/");
+        let suffix = &suffix[suffix.find("capsuleer-schemas/catalogue/").unwrap()..];
+        let document = rows.documents.iter().find(|d| d.active && d.name.replace('\\', "/").ends_with(suffix))
+            .ok_or_else(|| format!("the world holds no {suffix}, which carries the shipped core's words"))?;
+        let mut entries = Rows::default();
+        split(document.ordinal, document.name.clone(), shipped_text.to_string(), &mut entries)?;
+        text.extend(entries.text.into_iter().filter(|t| !rows.text.iter().any(|held| held.id == t.id)));
+    }
     let mut adopted = rows;
     adopted.documents.retain(|d| d.ordinal != held.ordinal && !trials.iter().any(|t| t.ordinal == d.ordinal));
     adopted.capsules.retain(|c| c.document != held.ordinal);
     adopted.documents.extend(core.documents.iter().cloned());
     adopted.capsules.extend(core.capsules.iter().cloned());
+    adopted.text.extend(text.iter().cloned());
     let documents = materialize(adopted)?;
     let revision = world.revision + 1;
     let mut session = Session::from_documents(embedded::SCHEMAS, embedded::INDEX, &borrowed(&documents));
@@ -776,7 +789,7 @@ pub fn adopt_shipped_core(store: &mut impl Backend) -> Result<String,String> {
     let mut documents = core.documents;
     documents.extend(trials);
     let patch = Patch {
-        rows: Rows { documents, capsules: core.capsules, ..Rows::default() },
+        rows: Rows { documents, capsules: core.capsules, text, ..Rows::default() },
         delete_documents,
         delete_capsules: dropped,
         checkpoint: Some(checkpoint(&session, revision)?),

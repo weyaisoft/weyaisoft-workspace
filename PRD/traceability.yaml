@@ -108184,7 +108184,7 @@ files:
     reviewed_revision: 9
     review_note: Ticket 1685 publishes only numeric revision metadata; profile payloads and every other
       table remain private.
-  reviewed_sha256: afeab1a105579dad2e0bd351c8ec8dee86b0a52d93d7355e3b473d783a27b0ff
+  reviewed_sha256: 1f8847d2f072d5b14b8b935d982f29e2f80da41113b8364d01c0d5deccd39e62
 - path: app/test-fonts/DejaVuSans.ttf
   role: support
   mode: manifest
@@ -108964,7 +108964,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 7f8c662221741d6fed8feae75dfb186e5be979afb9e83710fe8052a3b2acb8e5
+  reviewed_sha256: ffe43c11185d299486d37cb27365acf3f3d04e807fb77d6d9902f420472fedd3
 - path: fork/capsule-store/tests/image_edges.rs
   role: test
   mode: inline

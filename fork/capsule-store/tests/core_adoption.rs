@@ -9,10 +9,25 @@ fn shipped_core() -> Value {
     let (_, text) = embedded::BASELINE.iter().find(|(n, _)| n.replace('\\', "/").ends_with("catalogue/core.json")).unwrap();
     serde_json::from_str(text).unwrap()
 }
-/// The embedded world with its core at `version`, less the app_map renderer and type.
+/// The text keys the shipped app_map type names, which a world from before it lacks.
+fn app_map_keys() -> Vec<String> {
+    let core = shipped_core();
+    let t = core["types"].as_array().unwrap().iter().find(|t| t["id"] == "app_map").unwrap();
+    t.as_object().unwrap().iter().filter(|(k, _)| k.ends_with("_key")).map(|(_, v)| v.as_str().unwrap().to_string()).collect()
+}
+/// The embedded world with its core at `version`, less the app_map renderer and type and the catalogue words they name,
+/// as owner's store holds it (built 2026-11-01).
 fn old(version: u64) -> MemoryStore {
+    let keys = app_map_keys();
+    assert!(!keys.is_empty(), "the shipped app_map type names its words");
     let sources: Vec<(String, String)> = embedded::BASELINE.iter().map(|(n, t)| {
-        if !n.replace('\\', "/").ends_with("catalogue/core.json") { return (n.to_string(), t.to_string()); }
+        let path = n.replace('\\', "/");
+        if path.ends_with("catalogue/text.en-GB.json") {
+            let mut text: Value = serde_json::from_str(t).unwrap();
+            for key in &keys { text["entries"].as_object_mut().unwrap().remove(key); }
+            return (n.to_string(), text.to_string());
+        }
+        if !path.ends_with("catalogue/core.json") { return (n.to_string(), t.to_string()); }
         let mut core: Value = serde_json::from_str(t).unwrap();
         core["version"] = json!(version);
         for list in ["renderers", "types"] {
@@ -49,6 +64,9 @@ fn an_old_world_adopts_the_shipped_core_once_and_keeps_its_rows() {
     assert_eq!(store.metadata.revision, revision + 1);
     assert_eq!(held_core(&store)["version"], version);
     assert!(store.metadata.image_pending, "the next emit carries the new core");
+    for key in app_map_keys() {
+        assert!(store.text.contains_key(&text_id("en-GB", &key)), "the core's words come with it: {key}");
+    }
     assert_eq!((store.settings.clone(), store.states.clone()), (settings, states), "saved values and person state are kept");
     // Once is enough: a second call changes nothing.
     let after = store.clone();
