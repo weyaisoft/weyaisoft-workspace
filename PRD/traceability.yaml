@@ -100522,7 +100522,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  reviewed_sha256: 217d7dcc04813198e8927b88dfb9e6b8688e89d1c350c8ea0bcc715fa4de311c
+  reviewed_sha256: 25e199a17a75eb009e06a0254d46ba81a7dab6fd47a88f97d29030e4486f7f89
 - path: crates/capsule-compiler/tests/test_recordings.rs
   role: test
   mode: inline

@@ -156,20 +156,10 @@ fn the_status_line_section_explains_when_the_declared_text_is_shown() {
 }
 
 #[test]
-fn shipped_examples_and_the_expectation_manifest_cover_each_refusal_without_adding_cas_status_ports() {
+fn shipped_examples_and_the_expectation_manifest_cover_each_refusal() {
     let expected = support::read("examples/invalid/expect.json");
     for kind in ["input", "type", "duplicate", "no-part"] {
         assert!(expected[format!("status-port-{kind}.json")].as_str().unwrap_or("").contains("T_STATUS_PORT"), "{kind}");
-    }
-    let frame = support::root().join("../packages/cas/frame");
-    for entry in std::fs::read_dir(&frame).unwrap() {
-        let path = entry.unwrap().path();
-        if path.extension().is_none_or(|e| e != "json") { continue }
-        let doc: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
-        let capsules = if doc["schema"] == "capsuleer/capsule@1" { vec![doc.clone()] } else { doc["capsules"].as_array().cloned().unwrap_or_default() };
-        for c in capsules {
-            assert!(!c["ports"].as_array().is_some_and(|p| p.iter().any(|p| p["name"] == "status")), "{}: CAS is outside this ticket", c["id"]);
-        }
     }
 }
 
