@@ -73,7 +73,7 @@ const core = JSON.parse(await readFile('../capsuleer-schemas/catalogue/core.json
 // matches any filling. Visible text inside a capsule that has a letter and is none of its words is unkeyed text, so a
 // word only another capsule owns (or a table word no part of this capsule reaches) fails the check.
 const definitions = new Map(catalogue.map(setting => [setting.id, setting]))
-const shared = { setting_field: ['cas.setting.'] }
+const shared = { setting_field: ['cas.setting.'], app_map: ['cas.map.'] }
 // Ticket 2618: while Ctrl+Alt is held over the wheel, the app root's caption names the layout it previews, or why it
 // can't switch (src/layouts.tsx heldSwitch), so the root may draw those table words too.
 const caption = { app: ['cas.layouts.switching', 'cas.layouts.own', 'cas.layouts.none', 'cas.layout.locked'] }
@@ -107,6 +107,10 @@ const drawable = image => {
     // of the logic wired into that port.
     for (const wire of capsule.declaration?.wires ?? [])
       if (wire?.to?.capsule === id && wire.to.port === 'status') walk(image.capsules[wire.from?.capsule]?.declaration?.logic)
+    // Ticket 2707: an app map draws every capsule in the image, each by its title (its id when it has none) and its id.
+    if (capsule.renderer === 'app_map') for (const [other, each] of Object.entries(image.capsules)) {
+      add(other); tableWords(each.text?.title_key).forEach(add)
+    }
     const words = [...found].filter(Boolean)
     out[id] = { words, templates: words.filter(word => /\{[^{}]+\}/.test(word)) }
   }
@@ -443,11 +447,14 @@ try {
       const state = await page.evaluate(({ capsuleIds, zeroOpacity }) => {
         const element = document.activeElement, style = getComputedStyle(element)
         // A focus stop is a capsule, a closed bar's edge zone, a capsule's fold control (src/fold.tsx), a floating
-        // capsule's move grip (src/stacking.tsx), or the header's About brand (src/about.tsx).
+        // capsule's move grip (src/stacking.tsx), the header's About brand (src/about.tsx), or an app map's search field
+        // or its tree, one stop at its current row (src/app-map.tsx).
         const identify = e => e.getAttribute('data-capsule-id') ?? (e.hasAttribute('data-zone-for') ? `zone:${e.getAttribute('data-zone-for')}` :
           e.classList.contains('fold-toggle') ? `fold:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` :
           e.classList.contains('move-grip') ? `move:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` :
-          e.hasAttribute('data-about-brand') ? `brand:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` : null)
+          e.hasAttribute('data-about-brand') ? `brand:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` :
+          e.hasAttribute('data-map-search') ? `map-search:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` :
+          e.hasAttribute('data-map-row') ? `map-tree:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` : null)
         const id = identify(element)
         const visible = e => {
           let r = e.getBoundingClientRect(), left = r.left, right = r.right, top = r.top, bottom = r.bottom

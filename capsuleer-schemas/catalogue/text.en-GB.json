@@ -388,6 +388,8 @@
   "theme.light": "Light",
   "type.app": "App",
   "type.app.locked_reason": "Fixed for app capsules: the type sets this, so it can't be changed here.",
+  "type.app_map": "App map",
+  "type.app_map.locked_reason": "Fixed for app map capsules: the type sets this, so it can't be changed here.",
   "type.bar": "Bar",
   "type.bar.locked_reason": "Fixed for bar capsules: the type sets this, so it can't be changed here.",
   "type.cell": "Cell",

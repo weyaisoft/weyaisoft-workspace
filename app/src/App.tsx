@@ -9,6 +9,7 @@
 // trace: REQ-0031 IMP-0016
 // trace: TST-0014
 // trace: REQ-0032 IMP-0018
+// trace: REQ-0035 ARC-0016 IMP-0021
 import { Component, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 import { floatingPriorities, keepStacking, movable, MoveContext, MoveGrip, ResizeGrip, StackSurface, stackingPriority, useFloatingGeometry,
   useFloatMoves, useMoved } from './stacking'
@@ -17,6 +18,7 @@ import { withTargets } from './place-in'
 import { DockMoveContext, useDockMoves } from './drag-move'
 import { capsuleTitle } from './rename'
 import { outerPart, renderers, type Renderer } from './renderers'
+import { mapRows, type MapRow } from './app-map'
 import { activeTheme, capsuleOpacity, designSheet, framelessStyle, opacitySheet, themeStyle, useReducedMotion } from './theme'
 import { collapseSequence, drawnForm, flowed } from './forms'
 import { attachKeys } from './keys'
@@ -452,6 +454,9 @@ function SpacingHost({ owner, host, gap, structure, image, sequence, framed = fa
 function drawing(image: AppImage, layout: Scene, locale: string, registry: Record<string, Renderer>,
   contracts: Record<string, Contract>, elements: Map<string, HTMLElement>) {
   const floatRanks = floatingPriorities(image)
+  // An app_map draws every capsule in this image (src/app-map.tsx); its rows are worked out once per drawing.
+  let mapped: MapRow[] | undefined
+  const map = () => mapped ??= mapRows(image, locale)
   function Content({ id, ancestors, form, problem }: { id: string; ancestors: string[]; form: Form; problem?: string }) {
     const frame = useFrame(), folds = useContext(FoldContext), stored = useContext(StoredContext)
     const capsule = image.capsules[id]
@@ -579,7 +584,7 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
       <RendererComponent title={title} inputs={inputs} hosts={hosts} form={form}
         readSetting={name => setting(capsule, name)} word={key => text(image, locale, key)}
         op={opName(capsule)} ports={capsule.ports} binding={capsule.family?.binding} setting={bound}
-        status={status} count={count}
+        status={status} count={count} map={renderer === 'app_map' ? map() : undefined}
         part={name => ({ 'data-part': name, 'data-part-of': id })}
         folded={folds.folded(id)} fold={foldable(capsule) ? () => folds.toggle(id) : undefined} /></>
   }

@@ -283,8 +283,8 @@ test('at 375 px CAS\'s navigation, moved to the bottom, lays its tabs in a row a
     })
     expect(layout.edge).toBe('bottom')
     expect(layout.styled).toBe('')
-    // Home, Settings, Help and Gallery (ticket 2682).
-    expect(layout.tops).toHaveLength(4)
+    // Home, Settings, Help, Gallery (ticket 2682) and Map (ticket 2707).
+    expect(layout.tops).toHaveLength(5)
     expect(new Set(layout.tops).size).toBe(1)
     // No empty block: only the bar's own padding and border lie between its edges and its contents.
     expect(layout.below).toBeLessThanOrEqual(16)
@@ -317,11 +317,12 @@ for (const width of [320, 375, 1440]) test(`at ${width} px CAS's header keeps it
         overflow: [bar.scrollWidth - bar.clientWidth, bar.scrollHeight - bar.clientHeight,
           document.documentElement.scrollWidth - document.documentElement.clientWidth] }
     })
+    console.log('PROBE', width, JSON.stringify(layout))
     // The whole name on one line box.
     expect(layout.lines).toBe(1)
     expect(layout.name.height).toBeCloseTo(layout.lineHeight, 0)
     expect(layout.clipped).toBe(false)
-    expect(layout.controls.map(control => control.id)).toEqual(['cas.header.title', 'cas.header.home', 'cas.header.settings', 'cas.header.help', 'cas.header.gallery'])
+    expect(layout.controls.map(control => control.id)).toEqual(['cas.header.title', 'cas.header.home', 'cas.header.settings', 'cas.header.help', 'cas.header.gallery', 'cas.header.map'])
     for (const control of layout.controls) {
       expect(control.width).toBeGreaterThanOrEqual(24)
       expect(control.height).toBeGreaterThanOrEqual(24)

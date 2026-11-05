@@ -1,0 +1,165 @@
+// trace: BRN-0017 BRN-0023 BRN-0032 REQ-0035 ARC-0016 IMP-0021 TST-0019
+// @vitest-environment node
+// Ticket 2707: CAS's Map page (packages/cas/frame/pages.map*.json) in the real browser with the real image, at 1440 and
+// 375 px. Its header tab and navigation entry open it, and its app_map capsule draws one row for every capsule in the
+// image, each under its home, with its title and id. Search keeps the rows whose title or id contains the text,
+// ignoring case, and their ancestors; clearing it shows them all. The search field and the tree are reached by Tab,
+// and the arrow keys move between rows.
+import { afterAll, beforeAll, expect, test } from 'vitest'
+import { readFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { chromium } from 'playwright-core'
+import { build, preview } from 'vite'
+
+const MAP = 'cas.pages.map', TREE = 'cas.pages.map.tree'
+const outDir = join(tmpdir(), `capsuleer-map-browser-${process.pid}`)
+let cas, server, browser, origin
+
+beforeAll(async () => {
+  cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
+  await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } })
+  server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir },
+    preview: { host: '127.0.0.1', port: 0 } })
+  origin = `http://127.0.0.1:${server.httpServer.address().port}`
+  browser = await chromium.launch({ headless: true, ...(process.platform === 'win32' || process.env.CAPSULEER_CHROME === '1' ? { channel: 'chrome' } : {}) })
+}, 120000)
+afterAll(async () => {
+  await browser?.close()
+  if (server) await new Promise((resolve, reject) => server.httpServer.close(error => error ? reject(error) : resolve()))
+})
+
+const word = key => cas.text['en-GB'][key].text
+const titleOf = id => cas.text['en-GB'][cas.capsules[id].text?.title_key]?.text ?? id
+const homeOf = id => cas.capsules[id].home?.capsule
+// What the search should keep, worked out from the image: the matching capsules and their homes, up to the root.
+const kept = query => {
+  const out = new Set()
+  for (const id of Object.keys(cas.capsules))
+    if (titleOf(id).toLowerCase().includes(query.toLowerCase()) || id.toLowerCase().includes(query.toLowerCase()))
+      for (let at = id; at !== undefined && !out.has(at); at = homeOf(at)) out.add(at)
+  return out
+}
+
+async function open(width) {
+  const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 } })
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
+  await page.goto(`${origin}/`)
+  await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+  return { page, errors }
+}
+const shown = page => page.evaluate(() => [...document.querySelectorAll('[data-renderer="page"]')].map(element => element.dataset.capsuleId))
+// The rows drawn: each one's id, title, id text and level, and its parent row (the nearest earlier row a level up).
+const rows = page => page.evaluate(TREE => [...document.querySelectorAll(`[data-capsule-id="${TREE}"] [data-map-row]`)].map(row => ({
+  id: row.dataset.mapRow, title: row.querySelector('.app-map-title').textContent, shownId: row.querySelector('.app-map-id').textContent,
+  level: Number(row.getAttribute('aria-level')) })), TREE)
+const parents = list => Object.fromEntries(list.map((row, index) => {
+  let at = index - 1
+  while (at >= 0 && list[at].level >= row.level) at--
+  return [row.id, row.level === 1 ? undefined : list[at]?.id]
+}))
+
+for (const width of [1440, 375]) {
+  test(`at ${width} px the header tab and the navigation entry open the Map`, async () => {
+    const { page, errors } = await open(width)
+    try {
+      expect(await shown(page)).toEqual(['cas.pages.home'])
+      await page.locator('[data-capsule-id="cas.header.map"]').click()
+      await expect.poll(() => shown(page)).toEqual([MAP])
+      await page.locator('[data-capsule-id="cas.header.home"]').click()
+      await expect.poll(() => shown(page)).toEqual(['cas.pages.home'])
+      await page.locator('[data-capsule-id="cas.navigation.map"]').click()
+      await expect.poll(() => shown(page)).toEqual([MAP])
+      expect(await page.locator(`[data-capsule-id="${TREE}"]`).getAttribute('data-renderer')).toBe('app_map')
+      expect(errors).toEqual([])
+    } finally { await page.close() }
+  })
+
+  test(`at ${width} px the Map draws every capsule in the image once, under its home, with its title and id`, async () => {
+    const { page, errors } = await open(width)
+    try {
+      await page.locator('[data-capsule-id="cas.header.map"]').click()
+      await expect.poll(() => shown(page)).toEqual([MAP])
+      const drawn = await rows(page)
+      const ids = Object.keys(cas.capsules)
+      expect(drawn).toHaveLength(ids.length)
+      expect(drawn.map(row => row.id).toSorted()).toEqual(ids.toSorted())
+      const parent = parents(drawn)
+      for (const row of drawn) {
+        expect({ title: row.title, id: row.shownId, parent: parent[row.id] }, row.id)
+          .toEqual({ title: titleOf(row.id), id: row.id, parent: homeOf(row.id) })
+      }
+      // Nothing is wider than the page, at 375 px too.
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
+      expect(errors).toEqual([])
+    } finally { await page.close() }
+  })
+
+  test(`at ${width} px search finds a capsule by name or id, keeps its ancestors and clears`, async () => {
+    const { page, errors } = await open(width)
+    try {
+      await page.locator('[data-capsule-id="cas.header.map"]').click()
+      await expect.poll(() => shown(page)).toEqual([MAP])
+      const search = page.getByLabel(word('cas.map.search'))
+      expect(await search.count()).toBe(1)
+      const ids = async () => (await rows(page)).map(row => row.id).toSorted()
+      // By name, ignoring case: "note" finds the floating note (titled Floating note) and every other match.
+      await search.fill('note')
+      await expect.poll(ids).toEqual([...kept('note')].toSorted())
+      expect(await ids()).toContain('cas.floating')
+      expect(titleOf('cas.floating').toLowerCase()).toContain('note')
+      await search.fill('NOTE')
+      await expect.poll(ids).toEqual([...kept('note')].toSorted())
+      // By id: only that capsule and the capsules it lives in.
+      const id = 'cas.pages.showcase.compact.count'
+      await search.fill(id)
+      await expect.poll(ids).toEqual([id, 'cas.pages.showcase.compact', 'cas.pages.showcase', 'cas.app'].toSorted())
+      expect([...kept(id)].toSorted()).toEqual(await ids())
+      // Text nothing contains leaves no row and says so.
+      await search.fill('zz-no-capsule-has-this')
+      await expect.poll(ids).toEqual([])
+      expect(await page.getByText(word('cas.map.none')).count()).toBe(1)
+      // Clearing shows every row again.
+      await search.fill('')
+      await expect.poll(async () => (await ids()).length).toBe(Object.keys(cas.capsules).length)
+      expect(errors).toEqual([])
+    } finally { await page.close() }
+  })
+
+  test(`at ${width} px the search field and the tree are reached by Tab, and the arrow keys move between rows`, async () => {
+    const { page, errors } = await open(width)
+    try {
+      await page.locator('[data-capsule-id="cas.header.map"]').click()
+      await expect.poll(() => shown(page)).toEqual([MAP])
+      const focused = () => page.evaluate(() => {
+        const element = document.activeElement
+        return element?.dataset.mapRow !== undefined ? `row:${element.dataset.mapRow}` : element?.hasAttribute('data-map-search') ? 'search' : element?.dataset.capsuleId ?? element?.tagName
+      })
+      await page.locator(`[data-capsule-id="${TREE}"]`).focus()
+      await page.keyboard.press('Tab')
+      expect(await focused()).toBe('search')
+      await page.keyboard.type('note')
+      await expect.poll(async () => (await rows(page)).length).toBe(kept('note').size)
+      const drawn = await rows(page)
+      await page.keyboard.press('Tab')
+      expect(await focused()).toBe(`row:${drawn[0].id}`)
+      await page.keyboard.press('ArrowDown')
+      expect(await focused()).toBe(`row:${drawn[1].id}`)
+      await page.keyboard.press('End')
+      expect(await focused()).toBe(`row:${drawn.at(-1).id}`)
+      await page.keyboard.press('ArrowUp')
+      expect(await focused()).toBe(`row:${drawn.at(-2).id}`)
+      await page.keyboard.press('Home')
+      expect(await focused()).toBe(`row:${drawn[0].id}`)
+      // The tree is one Tab stop: Tab leaves it, and Shift+Tab comes back to the row last focused.
+      await page.keyboard.press('ArrowDown')
+      await page.keyboard.press('Tab')
+      expect(await focused()).not.toMatch(/^row:/)
+      await page.keyboard.press('Shift+Tab')
+      expect(await focused()).toBe(`row:${drawn[1].id}`)
+      expect(errors).toEqual([])
+    } finally { await page.close() }
+  })
+}

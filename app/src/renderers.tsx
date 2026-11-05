@@ -4,6 +4,7 @@
 // trace: REQ-0031 IMP-0016
 // trace: REQ-0034 IMP-0020 TST-0018
 // trace: REQ-0032 IMP-0018 TST-0016
+// trace: REQ-0035 ARC-0016 IMP-0021
 import type { ComponentType, ReactNode } from 'react'
 import type { Fields } from './image'
 import type { Form } from './frame'
@@ -11,6 +12,7 @@ import { drawsBody, Icon } from './forms'
 import { FoldToggle } from './fold'
 import { SettingField, type BoundSetting } from './setting-field'
 import { aboutBrandName } from './about'
+import { AppMap, type MapRow } from './app-map'
 
 // A renderer never receives the declaration's content.props. Only the contract reader can supply inputs.
 export interface RendererView {
@@ -37,12 +39,14 @@ export interface RendererView {
   // Its count badge's number, when it declares an int output named count with a value and its type has a count_badge
   // part (src/status-line.ts). Surface draws it in the heading, or beside the icon; plain draws no heading.
   count?: number
+  // An app_map's rows: every capsule in the image, in tree order by its home, resolved by the engine (src/app-map.tsx).
+  map?: readonly MapRow[]
 }
 export type Renderer = ComponentType<RendererView>
 
 // The Design part each renderer's outer element is; the engine marks it.
 export const outerParts: Record<string, string> = {
-  app: 'page', bar: 'bar', cell: 'cell', chart: 'frame', control: 'control', dock: 'frame', frame: 'frame',
+  app: 'page', app_map: 'frame', bar: 'bar', cell: 'cell', chart: 'frame', control: 'control', dock: 'frame', frame: 'frame',
   group: 'frame', keymap: 'sheet', logic_graph: 'frame', logic_node: 'node', menu: 'menu', page: 'page',
   setting_field: 'field', tab: 'tab', table: 'frame', text: 'frame',
 }
@@ -116,10 +120,11 @@ function MenuRenderer(v: RendererView) {
   return <Surface view={v}><ul>{menu?.items?.filter(i => i.label_key).map((item, n) => <li key={n} {...v.part('item')}>{v.word(item.label_key!)}</li>)}</ul></Surface>
 }
 function KeymapRenderer(v: RendererView) { return <Surface view={v} /> }
+function AppMapRenderer(v: RendererView) { return <Surface view={v} head="head" title="title"><AppMap view={v} /></Surface> }
 
 // This is the actual registry the engine uses, and the build checks it against both catalogue tables.
 export const renderers: Record<string, Renderer> = {
-  app: AppRenderer, bar: BarRenderer, cell: CellRenderer, chart: ChartRenderer, control: ControlRenderer,
+  app: AppRenderer, app_map: AppMapRenderer, bar: BarRenderer, cell: CellRenderer, chart: ChartRenderer, control: ControlRenderer,
   dock: DockRenderer, frame: FrameRenderer, group: GroupRenderer, keymap: KeymapRenderer,
   logic_graph: LogicGraphRenderer, logic_node: LogicNodeRenderer, menu: MenuRenderer, page: PageRenderer,
   setting_field: SettingFieldRenderer, tab: TabRenderer, table: TableRenderer, text: TextRenderer,

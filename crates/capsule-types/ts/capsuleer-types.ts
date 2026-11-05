@@ -2880,6 +2880,11 @@ export namespace renderer_contracts {
         props: Record<string, never>;
         no_props: "Takes no props. It draws the capsules in its contents host, its current page and bars, each by its own renderer, and reads its look and behaviour from its settings.";
       };
+      app_map: {
+        version: 1;
+        props: Record<string, never>;
+        no_props: "Takes no props. It draws the image's compiled capsules, not a host: one row each, as a tree by its home, labelled by its text.title_key (its id when it has none) and its id, with a search field over them.";
+      };
       bar: {
         version: 1;
         props: Record<string, never>;

@@ -195,6 +195,14 @@ body { margin: 0; }
 .capsule-count-badge { display: inline-block; min-width: 1.6em; margin-left: 6px; padding: 0 6px; border: 1px solid var(--theme-accent); border-radius: 999px; color: var(--theme-text); background: var(--theme-surface); font-size: 0.85em; line-height: 1.4; text-align: center; }
 [data-form="icon"]:has(> .capsule-count-badge) { position: relative; }
 [data-form="icon"] > .capsule-count-badge { position: absolute; top: 0; right: 0; min-width: 0; margin: 0; padding: 0 3px; font-size: 0.65em; }
+/* The app map (src/app-map.tsx, ticket 2707): its labelled search field, then one row per capsule, indented under its
+   home. A long id wraps rather than widen the page at 375 px; each row is at least 24 px high to point at. */
+.app-map-search { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 8px; }
+.app-map-search > input { flex: 1 1 12em; min-width: 0; max-width: 100%; min-height: 24px; font: inherit; color: var(--theme-text); background: var(--theme-surface); border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); padding: 2px 6px; }
+.app-map-tree { list-style: none; margin: 0; padding: 0; }
+.app-map-tree > li { min-height: 24px; padding-block: 2px; overflow-wrap: anywhere; border-radius: var(--theme-radius); }
+.app-map-id { margin-left: 8px; font-size: 0.85em; color: var(--theme-text_2); }
+.app-map-search > input:focus-visible, .app-map-tree > li:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 1px; }
 [data-form="toolbar"] { display: flex; flex-wrap: wrap; align-items: center; gap: var(--theme-pad); }
 [data-form="toolbar"] > .capsule-host { display: flex; flex-wrap: wrap; align-items: center; margin-top: 0; }
 [data-selected="true"] > .capsule-heading { color: var(--theme-accent); }

@@ -14,6 +14,12 @@
 - Label: App
 - Purpose: The root of an app: every capsule the app is made of sits under it. It has no home of its own.
 
+### app_map
+
+- Version: 1
+- Label: App map
+- Purpose: The app map: the shell's capsules as a tree, with search.
+
 ### bar
 
 - Version: 1
@@ -268,6 +274,13 @@
 - Intent: Brand, title and page tabs for CAS.
 - Description: The top bar holds the app title and one tab for each page.
 
+### cas.header.map
+
+- Type: tab
+- Title: Map
+- Intent: Brand, title and page tabs for CAS.
+- Description: The top bar holds the app title and one tab for each page.
+
 ### cas.header.settings
 
 - Type: tab
@@ -286,36 +299,43 @@
 
 - Type: bar
 - Title: Navigation
-- Intent: Find the four CAS pages.
-- Description: The left bar lists Home, Settings, Help and Gallery.
+- Intent: Find the five CAS pages.
+- Description: The left bar lists Home, Settings, Help, Gallery and Map.
 
 ### cas.navigation.gallery
 
 - Type: tab
 - Title: Gallery
-- Intent: Find the four CAS pages.
-- Description: The left bar lists Home, Settings, Help and Gallery.
+- Intent: Find the five CAS pages.
+- Description: The left bar lists Home, Settings, Help, Gallery and Map.
 
 ### cas.navigation.help
 
 - Type: tab
 - Title: Help
-- Intent: Find the four CAS pages.
-- Description: The left bar lists Home, Settings, Help and Gallery.
+- Intent: Find the five CAS pages.
+- Description: The left bar lists Home, Settings, Help, Gallery and Map.
 
 ### cas.navigation.home
 
 - Type: tab
 - Title: Home
-- Intent: Find the four CAS pages.
-- Description: The left bar lists Home, Settings, Help and Gallery.
+- Intent: Find the five CAS pages.
+- Description: The left bar lists Home, Settings, Help, Gallery and Map.
+
+### cas.navigation.map
+
+- Type: tab
+- Title: Map
+- Intent: Find the five CAS pages.
+- Description: The left bar lists Home, Settings, Help, Gallery and Map.
 
 ### cas.navigation.settings
 
 - Type: tab
 - Title: Settings
-- Intent: Find the four CAS pages.
-- Description: The left bar lists Home, Settings, Help and Gallery.
+- Intent: Find the five CAS pages.
+- Description: The left bar lists Home, Settings, Help, Gallery and Map.
 
 ### cas.pages.home
 
@@ -330,6 +350,20 @@
 - Title: Home is the starting point for your workspace. Use the header tabs or navigation to find Settings and Help.
 - Intent: Explain the purpose of Home.
 - Description: This base-locale text introduces the workspace without trading content.
+
+### cas.pages.map
+
+- Type: page
+- Title: Map
+- Intent: Show every capsule the workspace is made of, and find one by name or id.
+- Description: The Map page holds the app map: every compiled capsule in the image as a tree by its home, with search. Its id sorts after Home, so Home stays the first page.
+
+### cas.pages.map.tree
+
+- Type: app_map
+- Title: Capsules
+- Intent: Draw the shell's capsules as a tree and find one by name or id.
+- Description: The app map's structure view: one row for each compiled capsule in the image, under its home, with a search field that keeps the matching rows and their ancestors.
 
 ### cas.pages.settings
 
