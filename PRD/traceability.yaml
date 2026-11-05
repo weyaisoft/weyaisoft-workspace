@@ -11671,7 +11671,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 documents compiled bound fields in the Settings dialog, app membership, ordering, shared editing and modal focus.
-  reviewed_sha256: 0eb5c2b1f1510cef304139304cffcdfa8bec7e48f633f6b23ecefb693dfbab2b
+  reviewed_sha256: 12d71ea1114c42011396390b63fea2178a8a2704f9d321bb92f4771406fe4b37
 - path: app/bar-size-browser.test.mjs
   role: test
   mode: inline
@@ -105470,7 +105470,7 @@ files:
   - id: REQ-0034
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 20d173625c87309d998f8f2935ab07694e4aa27e5272e2b5c493f0f71365aa65
+  reviewed_sha256: e7c9f8309f9182dd85ab0fec6905d7c49574fe20249a122d27958ab5cb522d86
 - path: docs/manual/img/cas-about-1440.png
   role: support
   mode: manifest
@@ -116255,7 +116255,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1884 - builds the store module for wasm32, publishes it with a disposable CLI
       config and loads it with run-fork.py's chunked request planning.
-  reviewed_sha256: 138cb465dcaa6e6cce8ddec1f6926a1fe6177d59a4aea121868248ee1f6c9cc0
+  reviewed_sha256: 79dd33c37c61ea7f1303e017e08b1769ebf86683d11b5e9a9cd9237ad7163923
 - path: scripts/cas_pipeline.py
   role: implementation
   mode: inline
@@ -117978,7 +117978,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 9685bd39f4abc8793de9fc8126330e713ef6339a2523218ab6e2cbcaeed9daf1
+  reviewed_sha256: 2bfbc2aa44e591dbe4eb8de149ff0598e9301280f196c555258ffe075eab7ece
 - path: scripts/tests/test_cas_help.py
   role: test
   mode: inline

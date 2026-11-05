@@ -513,17 +513,13 @@ temp/traceability-venv/Scripts/python.exe -B scripts/cas.py
 ```
 
 It prints the address to open (by default `http://127.0.0.1:5173/?store=...&db=capsuleer-dev&profile=...`). Add
-`--stop` to stop both. Before the first start, install the app's packages and build the runtime:
+`--stop` to stop both. Before the first start, install the app's packages in `app/`:
 
 ```bash
 npm ci --offline --cache vendor/npm
 ```
 
-```bash
-cargo build -p capsule-runtime-wasm --target wasm32-unknown-unknown --release --offline
-```
-
-The first command runs in `app/`, the second in the repository root. Without a store, `npm run dev` in `app/` draws
+Each start builds the runtime the app loads from this checkout, so it always matches the store's image. Without a store, `npm run dev` in `app/` draws
 CAS from its compiled image, read-only; add `?image=/demo-image.json` for the climate example compiled from the
 schema examples:
 

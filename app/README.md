@@ -86,9 +86,10 @@ before stopping it. No browser opens. Logs and process records live in `temp/cas
 Use `--app-port` to change Vite's default 5173, or `--port`, `--db` and `--profile` for the store connection.
 An occupied port without a matching process record is refused before either server starts.
 
-Before the first start, run `npm ci --offline --cache vendor/npm` in `app/`, and
-`cargo build -p capsule-runtime-wasm --target wasm32-unknown-unknown --release --offline` from the repository
-root. The launcher reports missing dependencies or runtime builds without starting either server.
+Before the first start, run `npm ci --offline --cache vendor/npm` in `app/`. Each start builds the runtime the app
+loads (`cargo build -p capsule-runtime-wasm --target wasm32-unknown-unknown --release --offline`, which does nothing
+when it is current), so the app never runs a runtime older than the store's image. The launcher reports missing
+dependencies or a failed runtime build without starting either server.
 The Fork executables must be installed as described in `fork/capsule-store/README.md`.
 
 `/?store=<url>&db=<database>&profile=<local profile id>` loads the image from the capsule store's `app_image`
