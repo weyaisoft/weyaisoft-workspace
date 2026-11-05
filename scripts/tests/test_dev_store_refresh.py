@@ -34,6 +34,7 @@ dev_store = support.dev_store
 FRAME = "packages/cas/frame/"
 NAV = "cas.navigation"
 LIGHT = "capsuleer-schemas/themes/light.json"
+MAP_TREE = "cas.pages.map.tree"
 
 
 class RefreshHost(support.FakeHost):
@@ -46,6 +47,7 @@ class RefreshHost(support.FakeHost):
         self.refusal = None
         self.module_old = False  # ticket 2697: a module published before catalogues and themes refuses both fields
         self.emitted = None  # the world revision of the last image the store emitted
+        self.core_refusal = None  # a reason adopt_shipped_core refuses with
 
     def fork_cli(self, argv):
         super().fork_cli(argv)
@@ -235,6 +237,12 @@ class RefreshHost(support.FakeHost):
             self.requests.append((server, route, args))
             return self.sql(args)
         call = route.rsplit("/call/", 1)[-1] if "/call/" in route else None
+        if call == "adopt_shipped_core":
+            if token != support.TOKEN:
+                raise AssertionError("Refresh writes must use the isolated owner login too")
+            self.requests.append((server, route, args))
+            self.events.append("adopt_shipped_core")
+            return self.adopt_core()
         if call in ("apply_change_set", "read_world_revision", "setting_values", "person_state"):
             if call == "apply_change_set" and token != support.TOKEN:
                 raise AssertionError("Refresh writes must use the isolated owner login too")
@@ -298,9 +306,31 @@ class RefreshHost(support.FakeHost):
             self.seed()
         return result
 
+    def shipped_core(self):
+        return json.loads((self.package / "capsuleer-schemas/catalogue/core.json").read_text(encoding="utf-8"))
+
+    def adopt_core(self):
+        """As the store adopts the core its module ships: one revision, or nothing when the world holds it."""
+        if self.module_old:
+            return 530, "no such reducer: adopt_shipped_core", {}
+        if self.core_refusal:
+            return 530, self.core_refusal, {}
+        row, core = self.held("capsuleer/core@1")
+        shipped = self.shipped_core()
+        if core["version"] != shipped["version"]:
+            row["template"] = json.dumps(shipped)
+            self.revision += 1
+        return 200, "", {}
+
     def check_change(self, change):
         if change.get("schema") != "capsuleer/change-set@1" or change.get("base_world_revision") != self.revision:
             raise AssertionError("Refresh must use the normal write path at the current world revision")
+        # A capsule of a core type the world's core lacks is refused, as the store's checker refuses it.
+        _, core = self.held("capsuleer/core@1")
+        missing = {t["id"] for t in self.shipped_core()["types"]} - {t["id"] for t in core["types"]}
+        for entry in change["put"]:
+            if entry["capsule"]["type"]["id"] in missing:
+                return f"R_UNKNOWN_NAME {entry['capsule']['id']}: unknown type {entry['capsule']['type']['id']}"
         for entry in change["put"]:
             body = entry["capsule"]
             old = self.capsules.get(body["id"])
@@ -891,6 +921,71 @@ class CatalogueStepTests(unittest.TestCase):
         self.assertIn(self.host.refusal, output)
         self.assertIn("catalogue step refused", output)
 
+    def old_core(self, *, version=1):
+        """A world loaded before the Map page: its core at `version` without the app_map renderer and type."""
+        row, core = self.host.held("capsuleer/core@1")
+        core["version"] = version
+        for field in ("renderers", "types"):
+            core[field] = [entry for entry in core[field] if entry["id"] != "app_map"]
+        row["template"] = json.dumps(core)
+
+    def test_core_old_core_is_adopted_once_before_the_cas_set_keeping_saved_values(self):
+        self.loaded()
+        self.old_core()
+        self.seed_saved_rows()
+        self.host.capsules.pop(MAP_TREE)
+        self.host.sources.pop(MAP_TREE)
+        saved = copy.deepcopy((self.host.settings, self.host.states))
+        output = self.run_refresh()
+        self.assertEqual(len(self.publishes()), 1, "one republish, without clearing")
+        self.assertEqual([e for e in self.host.events if e in ("adopt_shipped_core", "apply_change_set")],
+                         ["adopt_shipped_core", "apply_change_set"])
+        _, core = self.host.held("capsuleer/core@1")
+        self.assertEqual(core["version"], self.host.shipped_core()["version"])
+        (cas,) = self.host.changes
+        self.assertEqual(cas["base_world_revision"], 18, "the CAS set follows the adoption's revision")
+        self.assertIn(MAP_TREE, [entry["capsule"]["id"] for entry in cas["put"]])
+        self.assertIn(MAP_TREE, self.host.capsules)
+        self.assertEqual((self.host.settings, self.host.states), saved, "saved values and person state are kept")
+        self.assertIn("CAS refresh adopted the shipped core catalogue; version 1 to", output)
+        # A second refresh: the world holds the shipped core, so nothing is published or written.
+        self.fresh()
+        self.host.changes.clear()
+        self.host.events.clear()
+        before = self.state()
+        self.run_refresh()
+        self.assertEqual((self.host.changes, self.publishes(), self.host.events.count("adopt_shipped_core")), ([], [], 0))
+        self.assertEqual(self.state(), before)
+
+    def test_core_and_catalogue_steps_share_one_republish(self):
+        self.old_store()
+        self.old_core()
+        self.run_refresh()
+        self.assertEqual(len(self.publishes()), 1)
+        self.assertEqual([e for e in self.host.events if e in ("adopt_shipped_core", "apply_change_set")][:2],
+                         ["adopt_shipped_core", "apply_change_set"])
+        self.assertIn("catalogues", self.host.changes[0])
+
+    def test_core_refused_adoption_writes_nothing_more_and_reports_the_store_reason(self):
+        self.loaded()
+        self.old_core()
+        self.host.core_refusal = "E_TEST_CORE: a stored capsule doesn't fit the shipped core"
+        before = self.state()
+        output = self.run_refresh()
+        self.assertEqual(self.host.changes, [], "no change set follows a refused adoption")
+        self.assertEqual(self.state(), before)
+        self.assertIn(self.host.core_refusal, output)
+        self.assertIn("couldn't adopt the shipped core", output)
+
+    def test_core_newer_than_the_checkout_is_refused_before_any_write(self):
+        self.loaded()
+        self.old_core(version=self.host.shipped_core()["version"] + 1)
+        before = self.state()
+        output = self.run_refresh()
+        self.assertEqual((self.host.changes, self.publishes()), ([], []))
+        self.assertEqual(self.state(), before)
+        self.assertIn("newer than the shipped", output)
+
     def test_2697_refused_publish_writes_nothing(self):
         self.old_store()
         self.host.prompt_at = "publish"
@@ -1065,26 +1160,3 @@ class RefreshTransportTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
-
-class HeldBackTests(unittest.TestCase):
-    """A store made before a core type was added refuses CAS capsules of that type (R_UNKNOWN_NAME); refresh sends the
-    rest and names what waits (2697, the lead's live run on a copy of owner's store, 2026-11-05)."""
-
-    def refusal(self, *refusals):
-        return json.dumps({"refusals": list(refusals), "skipped": [], "documents": 88})
-
-    def test_capsules_of_an_unknown_type_and_their_children_are_held_back(self):
-        body = self.refusal({"phase": "resolve", "code": "R_UNKNOWN_NAME", "capsule": "cas.pages.map.tree",
-                             "message": "unknown type app_map"})
-        held = dev_store.held_back(body)
-        self.assertIn("cas.pages.map.tree", held)
-        self.assertNotIn("cas.pages.map", held, "the page itself has a type the store holds")
-        children = {path.stem for path in (dev_store.ROOT / dev_store.FRAME).glob("*.json")
-                    if json.loads(path.read_text(encoding="utf-8")).get("home", {}).get("capsule") == "cas.pages.map.tree"}
-        self.assertTrue(children <= held)
-
-    def test_any_other_refusal_holds_nothing_back(self):
-        for body in (self.refusal({"code": "R_UNKNOWN_NAME", "message": "unknown setting x.y"}),
-                     self.refusal({"code": "T_CONTRAST", "message": "unknown type app_map"}), "not json", "{}"):
-            self.assertEqual(dev_store.held_back(body), frozenset(), body)
