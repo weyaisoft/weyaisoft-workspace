@@ -43,7 +43,8 @@ pool failing.
   Every working seat runs on `host: linux-host` with `sandbox: worktree`, `checks: true`, `mail: false` and
   `one_turn: true` (InterChat #4408, 2026-11-05): after its first finished turn the supervisor takes no more offers
   for it and removes it from the settings, so a finishing seat can't grab the next stage on its old conversation. A
-  failed turn that saved work keeps the seat for the retry. Still remove its team member and add the next seat. Its
+  failed turn that saved work keeps the seat for the retry. On its first live use (2026-11-05) the seats stayed in both
+  lists after their turn, so check `seat_config list` and `team_member list` and remove what's left. Its
   charter names its model and role, says "This seat lives for one turn and is replaced by a fresh one afterwards",
   and points at `.agents/skills/capsuleer-seat-basics/SKILL.md` and the stage's role skill. Copy a live seat's entry
   from `seat_config list` and change only the name, model, role line and lanes.
