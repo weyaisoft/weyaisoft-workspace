@@ -4166,7 +4166,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: f44b094055783a6723f2bb23581dea62628f7a27afda216b78610f44bdc8732a
+  reviewed_sha256: afbe292ccb038dfe0f58b897c9cff5f78d56652b44ea0635b42f50d9fb3aeaf5
 - path: .claude/skills/housekeeping/SKILL.md
   role: implementation
   mode: inline
@@ -7580,7 +7580,7 @@ files:
   - id: IMP-0006
     reviewed_revision: 1
     review_note: Reviewed against the delivered hooks, script and tests.
-  reviewed_sha256: 9d0d39f6eb7635e02cb92197a8bb2502e6307e8627d6f86e15b2fbf0814f472f
+  reviewed_sha256: 77bf2f2870aa565206ff197939aa16bdc2bf894d2265cc0e2d638634422456a8
 - path: CLAUDE.md
   role: support
   mode: inline
@@ -110758,7 +110758,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: a94648939c76ee71d73707f655ed1f375f0d2c46fc6f46d2ee2fec6a6c4fdc23
+  reviewed_sha256: f839b19ea9b3fef84e87994edd95f1be219178d8f9c0ac5af93f39d4c5e71472
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -114310,7 +114310,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: c2d07d190b87c7cec2e0afc97f639211d0208ee6c8505fd3d4f6d2fc031726b3
+  reviewed_sha256: 884f6f5a80bf2c6233ecb284b04e3b3c34ed54e3019b1117f0599d56c57cc779
 - path: scripts/README.md
   role: support
   mode: inline
