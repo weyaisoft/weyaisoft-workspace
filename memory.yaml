@@ -64,7 +64,7 @@ preferences:
     description: Use GBP for selected UK display values and 24-hour Europe/London times where applicable. Preserve source currency and UTC timestamps in exports; label conversions and timezone boundaries.
 open_questions:
   - id: ticket_pause_2026_11_05
-    question: "owner paused new tickets on 2026-11-05 (\"no new tickets merge what we have when its ready\"). Both open tickets have since merged, 2707 (2349f60c) and 2697 (cf3d6298), so the board is empty. No ticket opens until owner lifts the pause. Waiting on his call: a core-type step so the Map page's tree (core type app_map) reaches stores made before 2707; refresh holds it back and names it (PRD/triage.md)."
+    question: "owner paused new tickets on 2026-11-05 (\"no new tickets merge what we have when its ready\"). 2707 (2349f60c) and 2697 (cf3d6298) merged; then owner allowed one more (\"do that one ticket\"), 2737, merged as 2eadeccc: a store made before a core change adopts the shipped core, so the Map tree reaches his store. The board is empty, and no ticket opens until owner lifts the pause."
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
