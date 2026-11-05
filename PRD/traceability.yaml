@@ -101326,7 +101326,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  reviewed_sha256: b86e2390ea7808a1b3e10c8fcfbba9c0035240293c01b3bf3d8d5288076283bb
+  reviewed_sha256: 73ef4d43237a958ba9110b7c9e7fb48874fd88eb0f86246250d944b765babf9c
 - path: capsuleer-schemas/test-recordings.test.mjs
   role: test
   mode: inline
