@@ -487,3 +487,10 @@ patterns:
     approach: Read every arm's raw engine log with one script (temp/exp2484/measure.py - wall time from runner start to exit, input as new plus cache-written plus cache-read, output with reasoning shown), start every arm as a fresh replay from the same commit, and run every arm's quality checks with its own build folder.
     examples:
       - 2026-11-03 - owner caught the 2484 experiment's first table mixing measures; the Opus reference had run in a resumed session. Re-run and re-measured the same morning.
+  - id: probe_the_brief_on_main
+    name: Check a ticket's scope against main before opening it, and put every decision in the ticket
+    context: A brief written from memory sends a seat into an hour of work that stops on what a two-minute check on main would have shown, and the seat is right to stop.
+    approach: Before ticket_add, git grep every caller, importer and reader of what the ticket changes or removes and name each in Scope or Out of scope; run the change's key command once on main and read what it touches (pinned versions, generated files, other suites); write each decision the work needs (republish or not, what a check compares against, which side wins) into the ticket. Answer a brief stop in the turn it arrives, with decisions, then retry. capsuleer-lead's "Probe the change on main before opening" holds the steps.
+    examples:
+      - 2026-11-05 - 2685 (validate.mjs callers onto capc) stopped three times on its brief, about 2 h 16 min of seat time - callers missing from the list (1 min), capc's refusal reasons differing from validate.mjs's for 191 of 441 examples though the differential reported 0 disagreements (1 h 33 min), and 7 examples with a second defect (42 min). The fourth attempt passed.
+      - 2026-11-05 - 2697 (store catalogue step) stopped once (31 min) - the catalogue version was pinned in examples, suites, the runtime and the store module, and the module predated catalogue revisions.
