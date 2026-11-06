@@ -82,8 +82,12 @@ test('every catalogue renderer draws through its own registry component', () => 
   fixture.text['en-GB']['setting.appearance.show_status_line.label'] = { text: 'Show status line' }
   // Ticket 2497: so are its button words.
   // Ticket 2707: and the app map's search field.
+  // Ticket 2763: and its zoom's words.
   for (const [key, text] of [['cas.setting.reset', 'Reset'], ['cas.setting.reset_all', 'Reset all ({count})'], ['cas.setting.make_default', 'Make default'],
-    ['cas.map.search', 'Search by name or id']])
+    ['cas.map.search', 'Search by name or id'], ['cas.map.zoom_in', 'Zoom in'], ['cas.map.all', 'Map'], ['cas.map.path', 'Zoom path'],
+    ['cas.map.no_children', 'This capsule has no children.'], ['cas.map.in', 'In: {ports}'], ['cas.map.out', 'Out: {ports}'],
+    ['cas.map.wires', 'Wires'], ['cas.map.wire', '{from} to {to}'], ['cas.map.stub_in', '{port} from outside: {end}'],
+    ['cas.map.stub_out', '{port} to outside: {end}']])
     fixture.text['en-GB'][key] = { text }
   const { container } = render(<ImageView image={fixture} />)
   for (const id of Object.keys(renderers)) expect(element(container, id)?.dataset.renderer).toBe(id)
