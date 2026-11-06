@@ -448,13 +448,14 @@ try {
         const element = document.activeElement, style = getComputedStyle(element)
         // A focus stop is a capsule, a closed bar's edge zone, a capsule's fold control (src/fold.tsx), a floating
         // capsule's move grip (src/stacking.tsx), the header's About brand (src/about.tsx), or an app map's search field
-        // or its tree, one stop at its current row (src/app-map.tsx).
+        // or its tree, one stop at its current row, and that row's Zoom in (src/app-map.tsx, ticket 2763).
         const identify = e => e.getAttribute('data-capsule-id') ?? (e.hasAttribute('data-zone-for') ? `zone:${e.getAttribute('data-zone-for')}` :
           e.classList.contains('fold-toggle') ? `fold:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` :
           e.classList.contains('move-grip') ? `move:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` :
           e.hasAttribute('data-about-brand') ? `brand:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` :
           e.hasAttribute('data-map-search') ? `map-search:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` :
-          e.hasAttribute('data-map-row') ? `map-tree:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` : null)
+          e.hasAttribute('data-map-row') ? `map-tree:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` :
+          e.classList.contains('app-map-zoom') ? `map-zoom:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` : null)
         const id = identify(element)
         const visible = e => {
           let r = e.getBoundingClientRect(), left = r.left, right = r.right, top = r.top, bottom = r.bottom

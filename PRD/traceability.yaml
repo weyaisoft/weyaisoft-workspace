@@ -12448,7 +12448,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 5e57c2373f4939a3260fe9809f6d0732ae69d79bf0e62f7f467d804772fe3b53
+  reviewed_sha256: 5da58af47e3387879822dbd571e326167966c685b6070fdee97965a666006cb2
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -14550,6 +14550,111 @@ files:
     reviewed_revision: 5
     review_note: Ticket 2707 - the app map shows every capsule and search finds any by name or id.
   reviewed_sha256: e644e64c127445e2646b0408c100c6ed3601eee355206e7fa5f526216647e859
+- path: app/map-zoom-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013
+    BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026
+    BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0035
+    ARC-0016 IMP-0021 TST-0019).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2763 - zooming into a capsule shows what it holds and how it is wired.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2763 - the CAS Map zooms into a capsule and back by breadcrumbs and Escape.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2763 - a scoped view, zooming into a capsule to see its children, wires and stubs.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: REQ-0035
+    reviewed_revision: 2
+    review_note: Ticket 2763 - zooming into a capsule shows its direct children, their wires and a stub for each wire leaving it.
+  - id: ARC-0016
+    reviewed_revision: 3
+    review_note: Ticket 2763 - a zoom level is a capsule id, drawn from the image as children with ports, wires and boundary stubs.
+  - id: IMP-0021
+    reviewed_revision: 5
+    review_note: Ticket 2763 - tests the zoom slice of the app map (in the real browser at 1440 and 375 px), with breadcrumbs.
+  - id: TST-0019
+    reviewed_revision: 5
+    review_note: Ticket 2763 - the app map zooms into a capsule and back.
+  reviewed_sha256: 173ee3ce9dd41e2131e5f5cb3875330ae88cdada1af3b6e8dcd114ef4137c606
 - path: app/help-browser.test.mjs
   role: test
   mode: inline
@@ -17366,7 +17471,7 @@ files:
   - id: TST-0018
     reviewed_revision: 6
     review_note: Ticket 2095 - exercise the header brand alongside the other focus stops in forward and reverse walks.
-  reviewed_sha256: f1c8a254eee5758a63bafa40e1d1f600d38c4150edf7a842cf329d4409ba06f9
+  reviewed_sha256: 97503379b92bf0fb61eb21cddf41154a30484243a3f5202c41a69fc9a340d040
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -18645,7 +18750,7 @@ files:
   - id: TST-0014
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: abfb7e9640b50556feebb1da61b1cf9c01f4edda43cc978046ebab72afd5a881
+  reviewed_sha256: d106f5005b8e753d4ebab784a81016fbe8fd3edb5f9c98abefc79ae37a3a91c4
 - path: app/src/App.tsx
   role: implementation
   mode: inline
@@ -19102,7 +19207,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 2707 - first slice of the app map, the structure view with search. Ticket 2745 - second
       slice, the Hidden mark and Restore.
-  reviewed_sha256: 3ae00cdb55ed43ea6956f1ba3f3f97d5d55bd0b6aed579eca28af48fa6263889
+  reviewed_sha256: 1fbf00a72bf16eca7e4748a58b008a90495080e0119e22dc7943d8b4b18ee45d
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -25210,6 +25315,111 @@ files:
     reviewed_revision: 4
     review_note: Ticket 555 - Mount the image renderer app without placeholder product content.
   reviewed_sha256: d24697db61572f1ff54013cd5157d52682746028929ec11b71f53f7c5ce706ca
+- path: app/src/map-zoom.test.ts
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013
+    BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026
+    BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0035
+    ARC-0016 IMP-0021 TST-0019).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2763 - zooming into a capsule shows what it holds and how it is wired.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2763 - the CAS Map zooms into a capsule and back by breadcrumbs and Escape.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2763 - a scoped view, zooming into a capsule to see its children, wires and stubs.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2763 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: REQ-0035
+    reviewed_revision: 2
+    review_note: Ticket 2763 - zooming into a capsule shows its direct children, their wires and a stub for each wire leaving it.
+  - id: ARC-0016
+    reviewed_revision: 3
+    review_note: Ticket 2763 - a zoom level is a capsule id, drawn from the image as children with ports, wires and boundary stubs.
+  - id: IMP-0021
+    reviewed_revision: 5
+    review_note: Ticket 2763 - tests the zoom slice of the app map (its pure zoom function on the CAS image), with breadcrumbs.
+  - id: TST-0019
+    reviewed_revision: 5
+    review_note: Ticket 2763 - the app map zooms into a capsule and back.
+  reviewed_sha256: 7f86dc40addb336afd367f6bed1b7bfe3676e059c9a304b6505c4f98e1bef817
 - path: app/src/menu.css
   role: implementation
   mode: inline
@@ -31222,7 +31432,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 keeps Close outside the scrolling fields and bounds controls at narrow widths.
-  reviewed_sha256: 6d2b4faac3b76e17e6dd4d4b66430f7d58f827bd074cfb1c03a2b409d1b1bebc
+  reviewed_sha256: 2db19cfe113db811e40b3d16873114929c5068564860bf267b476ff8b550b466
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
@@ -116565,7 +116775,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: b0ef9fc153c0d374e2899103421248d5db0b5632a5d23e1e48f2891152601d99
+  reviewed_sha256: 98a780b78829093a6ffe4d39fa9d1bf443b4e0dbdb21917d1d6b4625b64f08f7
 - path: packages/cas/manual.md
   role: support
   mode: generated
