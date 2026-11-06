@@ -51,7 +51,7 @@ Advances: <REQ-NNNN: the acceptance line it moves forward>   (or Critical: block
 Planning IDs: <BRN-, REQ-, ARC-, IMP-, TST- the work serves, named; never "the IDs a file already cites">
 Done when: <checkable statements; each one something QA can run or see>
 Scope: <files or areas it may change>, plus any generated file the change makes stale; out of scope: <what it must not touch>
-Tests: <the tests to add or change, and the commands that must pass>
+Tests: <the tests to add or change, and the scoped commands that cover the changed files (vitest --findRelatedTests, cargo test -p CRATE --test FILE, the screen check, the validator); never a whole suite, which the lead's pre-check and GitHub run>
 Traceability: map every new or changed file in PRD/traceability.yaml with those IDs, refresh hashes, validator passes
 Output: <tracked file the seat writes its findings to; required for audit, check, verify, probe or measure tickets>
 Builds on: <ticket N | none>

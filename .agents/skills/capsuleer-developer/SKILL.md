@@ -44,9 +44,9 @@ ran, and timeouts that only happen under load.
 - If the ticket can't be done as written (a contradiction, a missing ID, a file outside its scope), finish with
   outcome `fail` and say exactly what is missing. A guess that passes review today becomes a bug later.
 - **Find out in the first ten minutes, not the last.** Make the smallest version of the riskiest done line first
-  (the version bump, the new renderer with one capsule, the deleted file), then run the full gates it can affect:
-  cargo test --offline, node --test in capsuleer-schemas, and npm test without --bail, so you see every failure at
-  once. If anything outside the ticket's Scope breaks, or the change needs a decision the ticket doesn't make, stop
+  (the version bump, the new renderer with one capsule, the deleted file), then run the tests that cover what it
+  touches (see "Pick tests by impact"), so you see those failures at once. If anything outside the ticket's Scope
+  breaks, or the change needs a decision the ticket doesn't make, stop
   then with outcome `fail` and the list (each file, the failing test and what it needs). Don't build the rest first:
   on 2026-11-05 seats found the same gaps after 30 to 93 minutes (pattern `probe_the_brief_on_main`).
 
@@ -181,8 +181,12 @@ These come from owner's standing instructions and `AGENTS.md`; reviewers fail a 
 
 - **Fix the cause.** A stub, a skipped case or a workaround that hides the symptom isn't done. If the real fix is
   outside the ticket, say so and finish with `fail`.
-- **Pick tests by impact.** Follow what the change touches (imports, callers) to the tests that cover it. The
-  validator and the merge suite are the repository's gates and always run; say what the impact check found, what you
+- **Pick tests by impact, never whole suites.** Follow what the change touches (imports, callers) to the tests that
+  cover it: `npx vitest run --findRelatedTests <changed app files>`, `cargo test -p <crate> --test <file>`, the
+  script tests for the scripts you changed, the screen check when the images or app change, and the validator. Don't
+  run the whole `npm test`, the whole workspace `cargo test` or `unittest discover`: the lead's Windows pre-check and
+  GitHub's check run every suite before merge (owner, 2026-11-06: three turns ran over an hour on repeated full
+  suites). This holds even where a ticket's Tests line lists a full suite. Say what the impact check found, what you
   ran and why anything else didn't need to.
 - **Refuse bad input.** Unknown or malformed input is rejected with a clear error, never guessed at.
 - **No visible windows, ever (hard rule).** Nothing you run and nothing your code starts may open a terminal, console,

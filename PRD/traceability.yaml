@@ -22,7 +22,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: d6a2eb7f4230afbcf3602e3488db3e21aa05c39698a761040b7960ffbd04ea4f
+  reviewed_sha256: c99edf96af109fae2a9eda25b9adfc80d33d13108422ba896cc4ed9049796b92
 - path: .agents/skills/capsuleer-developer/evals/fixes-review-findings/case.yaml
   role: test
   mode: inline
@@ -3261,7 +3261,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: 7b9fcef46c737f08b5496099f150f956f66bf05488daef5f5353aa086b0fdd50
+  reviewed_sha256: 88cd457aa75260a7150edc8e545ce497c5a5410901210703a4b183ff42e43bca
 - path: .claude/skills/capsuleer-lead/evals/signoff-codex-non-p1-goes-to-backlog/case.yaml
   role: test
   mode: inline
