@@ -1,4 +1,5 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0034 REQ-0036 ARC-0012 IMP-0012 IMP-0020 TST-0018
+// trace: REQ-0047 ARC-0022 TST-0032
 // @vitest-environment node
 // Real-browser regressions for the Help panel: F1 (keymaps.default's help binding) on a focused dock tab of CAS opens
 // a dialog with the tab's title and help text, which fits the viewport without moving the frame behind it, and Escape
@@ -202,6 +203,43 @@ for (const width of [1440, 375, 320]) test(`at ${width} px F1 on a dock tab open
     }
     expect(await bar.getAttribute('data-state')).toBe('open')
     expect(await boxes(page)).toEqual(before)
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+})
+
+// Ticket 2748: the floating note's Help lists what it accepts, Reset and Set by their catalogue words, each with how many
+// settings it can change, inside a panel that still fits the viewport.
+for (const width of [1440, 375]) test(`at ${width} px the floating note's Help shows What you can do with Set and Reset`, async () => {
+  const page = await browser.newPage({ viewport: { width, height: heights[width] }, deviceScaleFactor: 1 })
+  await page.bringToFront()
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  try {
+    await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
+    await page.route(`${origin}/__frame__.json`, route => route.fulfill({ json: cas }))
+    await page.goto(`${origin}/?image=/__frame__.json&locale=en-GB`)
+    await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+    const word = key => cas.text['en-GB'][key].text
+    await page.locator('[data-capsule-id="cas.floating"]').focus()
+    await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute('data-capsule-id'))).toBe('cas.floating')
+    await page.keyboard.press('F1')
+    const dialog = page.getByRole('dialog', { name: word('cas.floating.title') })
+    await expect.poll(() => dialog.count()).toBe(1)
+    const section = dialog.getByRole('region', { name: word('cas.help.can_do') })
+    expect(word('cas.help.can_do')).toBe('What you can do')
+    const rows = await section.getByRole('listitem').evaluateAll(items => items.map(item => ({
+      name: item.querySelector('.help-action-name')?.textContent, count: item.querySelector('.help-action-count')?.textContent,
+      help: item.querySelector('p')?.textContent })))
+    expect(rows.map(row => row.name)).toEqual(['Reset', 'Set'])
+    expect(rows.map(row => row.help)).toEqual([word('action.reset.help'), word('action.set.help')])
+    for (const row of rows) expect(row.count).toMatch(/^\d+ settings$/)
+    const shown = await dialog.evaluate(element => ({ text: element.innerText, box: element.getBoundingClientRect().toJSON(),
+      overflow: [element.scrollWidth - element.clientWidth, document.documentElement.scrollWidth - document.documentElement.clientWidth] }))
+    expect(shown.text).not.toMatch(/action\.|cas\./)
+    expect(shown.box.left).toBeGreaterThanOrEqual(0)
+    expect(shown.box.right).toBeLessThanOrEqual(width)
+    expect(shown.box.bottom).toBeLessThanOrEqual(heights[width])
+    expect(shown.overflow).toEqual([0, 0])
     expect(errors).toEqual([])
   } finally { await page.close() }
 })

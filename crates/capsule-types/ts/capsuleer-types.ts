@@ -532,7 +532,7 @@ export namespace app_image {
      */
     settings: Record<string, Setting>;
     /**
-     * The capsule's capability list (ARC-0022), sorted; empty until capability lists exist (IMP-0026).
+     * The capsule's capability list (ARC-0022, REQ-0047): the sorted ids of the core catalogue's actions it accepts, those whose every argument has allowed values for it. The allowed values are read from the image's settings and the catalogue, never copied here; a capsule whose type turns every setting off or locks it lists neither set nor reset.
      */
     capabilities: Array<value_types.DottedId>;
     source: Source;
@@ -2206,6 +2206,10 @@ export namespace core_schema {
      */
     effects: Array<EffectAction>;
     /**
+     * The actions a capsule can accept (REQ-0047, decision 6), each defined once here with its arguments, where each argument's allowed values come from and the change it makes. A compiled capsule's capabilities list the ids of the actions it accepts: those whose every argument has allowed values for it. The words are the text keys action.<id>.label and action.<id>.help.
+     */
+    actions?: Array<Action>;
+    /**
      * Built-in capsules every app has, such as the default right-click menu.
      */
     capsules?: Array<capsule.Capsule>;
@@ -2403,6 +2407,29 @@ export namespace core_schema {
     value_type: value_types.PortType;
     purpose?: string;
   }
+
+  /**
+   * An action a capsule can accept: its id, what it's for, its arguments and the change set it makes.
+   */
+  export interface Action {
+    id: value_types.DottedId;
+    purpose: string;
+    arguments: Array<ActionArgument>;
+    /**
+     * The change set the action makes.
+     */
+    change: string;
+  }
+
+  /**
+   * One argument of an action, named, with where its allowed values come from: settings_on is the capsule's settings its type has at policy on; setting_value is a value of the setting the setting argument names, typed by that setting's definition. Neither is copied into a capsule.
+   */
+  export interface ActionArgument {
+    name: value_types.Token;
+    values: ActionArgumentValues;
+  }
+
+  export type ActionArgumentValues = "settings_on" | "setting_value";
 }
 
 /**

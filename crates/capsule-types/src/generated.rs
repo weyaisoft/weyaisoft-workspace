@@ -800,7 +800,7 @@ pub mod app_image {
         /// Keyed by setting id. Lists every setting the type turns off, locks or hides, and every setting with a type default or an own value. Any other setting resolves plainly: policy on, the catalogue default, no type default or own value, and the stored layers its scopes allow.
         #[serde(rename = "settings")]
         pub settings: std::collections::BTreeMap<String, Setting>,
-        /// The capsule's capability list (ARC-0022), sorted; empty until capability lists exist (IMP-0026).
+        /// The capsule's capability list (ARC-0022, REQ-0047): the sorted ids of the core catalogue's actions it accepts, those whose every argument has allowed values for it. The allowed values are read from the image's settings and the catalogue, never copied here; a capsule whose type turns every setting off or locks it lists neither set nor reset.
         #[serde(rename = "capabilities")]
         pub capabilities: Vec<super::value_types::DottedId>,
         #[serde(rename = "source")]
@@ -3408,6 +3408,9 @@ pub mod core_schema {
         /// The effect actions a script's effect step can take, each run by one of the engine's fixed handlers. Packages declare more in their own effects, on the same handlers.
         #[serde(rename = "effects")]
         pub effects: Vec<EffectAction>,
+        /// The actions a capsule can accept (REQ-0047, decision 6), each defined once here with its arguments, where each argument's allowed values come from and the change it makes. A compiled capsule's capabilities list the ids of the actions it accepts: those whose every argument has allowed values for it. The words are the text keys action.<id>.label and action.<id>.help.
+        #[serde(rename = "actions", default, deserialize_with = "crate::present")]
+        pub actions: Option<Vec<Action>>,
         /// Built-in capsules every app has, such as the default right-click menu.
         #[serde(rename = "capsules", default, deserialize_with = "crate::present")]
         pub capsules: Option<Vec<super::capsule::Capsule>>,
@@ -3802,6 +3805,39 @@ pub mod core_schema {
         pub value_type: super::value_types::PortType,
         #[serde(rename = "purpose", default, deserialize_with = "crate::present")]
         pub purpose: Option<String>,
+    }
+
+    /// An action a capsule can accept: its id, what it's for, its arguments and the change set it makes.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct Action {
+        #[serde(rename = "id")]
+        pub id: super::value_types::DottedId,
+        #[serde(rename = "purpose")]
+        pub purpose: String,
+        #[serde(rename = "arguments")]
+        pub arguments: Vec<ActionArgument>,
+        /// The change set the action makes.
+        #[serde(rename = "change")]
+        pub change: String,
+    }
+
+    /// One argument of an action, named, with where its allowed values come from: settings_on is the capsule's settings its type has at policy on; setting_value is a value of the setting the setting argument names, typed by that setting's definition. Neither is copied into a capsule.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct ActionArgument {
+        #[serde(rename = "name")]
+        pub name: super::value_types::Token,
+        #[serde(rename = "values")]
+        pub values: ActionArgumentValues,
+    }
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+    pub enum ActionArgumentValues {
+        #[serde(rename = "settings_on")]
+        SettingsOn,
+        #[serde(rename = "setting_value")]
+        SettingValue,
     }
 }
 

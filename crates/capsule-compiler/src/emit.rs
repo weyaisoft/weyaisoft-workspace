@@ -1,6 +1,7 @@
 // trace: BRN-0008 BRN-0009 BRN-0020 BRN-0039 REQ-0008 REQ-0009 REQ-0015 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0013 IMP-0011 TST-0022
 // trace: BRN-0025 REQ-0024 ARC-0011 IMP-0009 TST-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0022 BRN-0024 BRN-0027 BRN-0028 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 REQ-0023
 // trace: ARC-0009 ARC-0012 BRN-0023
+// trace: REQ-0047 REQ-0048 REQ-0050 ARC-0022 IMP-0026 BRN-0017 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036
 //! The app image is derived from one checked snapshot; no runtime settings cache or secret values are stored here.
 use super::{policy, types, World};
 use crate::{
@@ -474,6 +475,12 @@ fn default_layers(definition: &Value, source: &Value) -> Value {
         "personal":if list(&definition["scopes"]).iter().any(|v|v == "personal") {json!({"store":"personal","source":scopes})} else {json!({"closed":"scope","source":scopes})},
         "global_override":{"store":"override","source":scopes}})
 }
+/// Whether a capsule with `on` settings at policy on accepts an action: each argument has allowed values for it.
+/// settings_on names one of those settings and setting_value is a value of the one named, so both need one; an
+/// unknown source has none.
+fn accepts(action: &Value, on: usize) -> bool {
+    list(&action["arguments"]).iter().all(|arg| matches!(s(&arg["values"]), "settings_on" | "setting_value") && on > 0)
+}
 pub(super) fn build(
     w: &World,
     documents: &[(String, Value)],
@@ -692,8 +699,10 @@ fn build_inner(
         // Bulk collection packs the sorted setting map instead of keeping the
         // half-filled B-tree nodes produced by repeated sorted insertion.
         let mut settings = Vec::new();
+        let mut on = 0;
         for (key, e) in w.table("setting") {
             let pol = policy(t, key);
+            on += usize::from(pol == "on");
             let own = c["values"].get(key);
             let td = t["defaults"].get(key);
             if pol == "on" && own.is_none() && td.is_none() {
@@ -752,6 +761,9 @@ fn build_inner(
             settings.push((key.clone(), setting));
         }
         out["settings"] = Value::Object(settings.into_iter().collect());
+        // Decision 6 (ticket 2748): the sorted ids of the catalogue's actions the capsule accepts. Their allowed values
+        // stay in the image's settings and the catalogue; none are copied here.
+        out["capabilities"] = json!(w.table("action").iter().filter(|(_, a)| accepts(&a.value, on)).map(|(id, _)| id).collect::<Vec<_>>());
         capsules.push((id.clone(), out));
         match s(&w.op(c)["name"]) {
             "program" => image["programs"][id] = program(w, c)?,
@@ -870,6 +882,7 @@ mod tests {
             "event",
             "effect",
             "error",
+            "action",
             "capsule",
             "renderer",
             "log level",
@@ -1004,7 +1017,11 @@ mod tests {
             );
             for (id, entry) in entries(&image["capsules"]) {
                 assert_eq!(entry["declaration"], w.table("capsule")[id].value);
-                assert!(entry["capabilities"].as_array().unwrap().is_empty());
+                // Ticket 2748: set and reset when the capsule's type has a setting at policy on, else none.
+                let t = w.get("type", s(&entry["declaration"]["type"]["id"])).unwrap();
+                let on = w.table("setting").keys().any(|key| policy(t, key) == "on");
+                assert_eq!(entry["capabilities"], if on { json!(["reset", "set"]) } else { json!([]) }, "{fixture}: {id}");
+                assert_eq!(entry["capabilities"], expected["capsules"][id]["capabilities"], "{fixture}: {id}");
                 if entry["family"].is_object() {
                     for p in list(&entry["family"]["provides"]) {
                         assert_eq!(
@@ -1154,6 +1171,32 @@ mod tests {
         for layer in ["own", "shared", "personal", "global_override"] {
             assert_eq!(setting["layers"][layer]["closed"], "locked");
         }
+    }
+    #[test]
+    fn capabilities_list_the_actions_whose_arguments_have_values() {
+        // Ticket 2748, decision 6: set and reset each need a setting at policy on; a locked or off one gives them none.
+        let docs = documents(&["package-acme", "text.en-GB"]);
+        let mut w = world(&docs);
+        let schemas = schemas();
+        let (id, e) = w.table("capsule").iter().next().unwrap();
+        let (id, tid) = (id.clone(), s(&e.value["type"]["id"]).to_string());
+        for (policy, expected) in [
+            (json!({"*": "on"}), json!(["reset", "set"])),
+            (json!({"*": "off", "layout.width": "on"}), json!(["reset", "set"])),
+            (json!({"*": "off"}), json!([])),
+            (json!({"*": "locked"}), json!([])),
+            (json!({"*": "off", "layout.width": "locked"}), json!([])),
+        ] {
+            w.tables.get_mut("type").unwrap().get_mut(&tid).unwrap().value["policy"] = policy.clone();
+            let image = build(&w, &docs, &schemas).unwrap_or_else(|e| panic!("{policy}: {e:?}"));
+            assert_eq!(image["capsules"][&id]["capabilities"], expected, "{policy}");
+        }
+        // An action whose source of values is unknown has none, so no capsule lists it; one with no arguments needs none.
+        let actions = w.tables.get_mut("action").unwrap();
+        actions.get_mut("set").unwrap().value["arguments"][1]["values"] = json!("elsewhere");
+        actions.get_mut("reset").unwrap().value["arguments"] = json!([]);
+        let image = build(&w, &docs, &schemas).unwrap();
+        assert_eq!(image["capsules"][&id]["capabilities"], json!(["reset"]));
     }
     #[test]
     fn descriptor_positions_follow_the_schemas() {

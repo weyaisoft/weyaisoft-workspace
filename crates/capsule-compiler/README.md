@@ -310,8 +310,11 @@ wires, edges, states, transitions and text entries carry their source pointers.
 Declarations remain exactly as written. Residual capsule references are walked by
 their declared value types and pinned; ordinary data that happens to look like an
 id remains data. Family intent and description are expanded without replacing a
-member's title. Renderer ids come from the type; capabilities are empty as the
-image contract requires until IMP-0026 supplies them.
+member's title. Renderer ids come from the type. A capsule's capabilities are the
+sorted ids of the core catalogue's `actions` it accepts: those whose every argument
+has allowed values for it, so `set` and `reset` when its type has a setting at
+policy on, and neither when the type turns every setting off or locks it (ticket
+2748). The allowed values stay in the image's settings and the catalogue.
 
 Settings carry the six ordered layer descriptors and lock/scope closures, rather
 than a stored resolved-value cache. The shared/personal/override stores remain
