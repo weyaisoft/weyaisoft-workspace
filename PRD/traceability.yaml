@@ -109164,7 +109164,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1573 spec - accepted saves reach the emitted image; refusals, dry runs and failed
       writes do not.
-  reviewed_sha256: dc9717dc7094188fd6fb392812ef592294b4e22a41c91fd3560f05b2319e1998
+  reviewed_sha256: 0e13a3f182d089c22466ea164d112fac502d61842433747df1023427f0d9423c
 - path: fork/capsule-store/tests/catalogue_revisions.rs
   role: test
   mode: inline

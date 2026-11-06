@@ -53,7 +53,7 @@ fn apply(store: &mut MemoryStore, change: &Value) -> Result<String, String> {
 
 /// Done 1, 2 and 5: no image exists until the scheduled emit runs after the load seals; the image it writes is the
 /// compiler's emit of the same documents at revision 0, byte for byte, and equals capc's committed output for this
-/// corpus (app/demo-image.json, compared with CRLF normalized for Windows checkouts).
+/// corpus (app/demo-image.json, written one entry per line, compared with CRLF normalized for Windows checkouts).
 #[test]
 fn the_image_after_load_is_capc_emit_of_the_same_documents() {
     let mut store = loaded();
@@ -63,7 +63,9 @@ fn the_image_after_load_is_capc_emit_of_the_same_documents() {
     assert_eq!(revision, 0);
     assert_eq!(bytes, emitted(&baseline(), 0));
     let committed = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../app/demo-image.json")).unwrap();
-    assert_eq!(bytes, committed.replace("\r\n", "\n"), "the store's image is capc emit's app/demo-image.json");
+    // The committed file is the same image one entry per line (capsule_compiler::image_file), so tickets merge.
+    let written = String::from_utf8(capsule_compiler::image_file(bytes.as_bytes()).unwrap()).unwrap();
+    assert_eq!(written, committed.replace("\r\n", "\n"), "the store's image is capc emit's app/demo-image.json");
 }
 
 /// Edge: a store whose load hasn't sealed has no image to emit, and the emit writes none.
