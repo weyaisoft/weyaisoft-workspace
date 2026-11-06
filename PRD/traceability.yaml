@@ -12448,7 +12448,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: aef4986ca41a284f55667c0741ad0d11d4be34569b14c05c8a009bcbd4a774db
+  reviewed_sha256: 31300ae0646e3b8b5bebef9c31824f36dfd3310a1db88006ef826905816b2d96
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -14970,10 +14970,14 @@ files:
   - id: REQ-0045
     reviewed_revision: 2
     review_note: Ticket 2759 - a saved change set is listed at the top of History with its maker and revision.
+  - id: REQ-0046
+    reviewed_revision: 2
+    review_note: Ticket 2782 - Undo on the first of two saves restores only that setting, and the undo tops History by
+      its maker.
   - id: TST-0030
     reviewed_revision: 3
     review_note: Ticket 2759 - the first content-history slice of TST-0030; reviewed against revision 3.
-  reviewed_sha256: eb4a46e15c65f2a3c157ad6e9069eb66e56abf933355388613244e702ef84561
+  reviewed_sha256: df5a844ff04001ec9d8ef0963e4557f8572e319336cb5a4ed7305f230314d169
 - path: app/index.html
   role: implementation
   mode: inline
@@ -20912,10 +20916,14 @@ files:
   - id: REQ-0045
     reviewed_revision: 2
     review_note: Ticket 2759 - every saved change set is kept with its maker and store sequence number.
+  - id: REQ-0046
+    reviewed_revision: 2
+    review_note: Ticket 2782 - the fake's undo_change_set undoes a profile's own set and reset entries as a new change set,
+      as the store does, or refuses.
   - id: TST-0030
     reviewed_revision: 3
     review_note: Ticket 2759 - the first content-history slice of TST-0030.
-  reviewed_sha256: bc3261dd23e6da2291ee4aac1152358d9bfe89bbb54c5ed1c746e55c57cf18c3
+  reviewed_sha256: b20611223c864b957dcbb8d77a02cea4260415e8055c7474e69aadcd67a2dc61
 - path: app/src/fixtures/swap.ts
   role: test
   mode: inline
@@ -24627,10 +24635,14 @@ files:
   - id: REQ-0045
     reviewed_revision: 2
     review_note: Ticket 2759 - each saved change set's row shows its revision, time and maker, never its values.
+  - id: REQ-0046
+    reviewed_revision: 2
+    review_note: Ticket 2782 - only the person's own setting saves offer Undo; an undo tops History and a refusal shows on
+      its row.
   - id: TST-0030
     reviewed_revision: 3
     review_note: Ticket 2759 - the first content-history slice of TST-0030; reviewed against revision 3.
-  reviewed_sha256: 31c14ff884f080abdbed773e108695d21c7c6292d225caaa1511955417b934c6
+  reviewed_sha256: 6e87f1186fd03f68397c3bbe3a62590e338de4441f247c75b1c408ce9eeb2158
 - path: app/src/history.tsx
   role: implementation
   mode: inline
@@ -24720,7 +24732,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: ca2e3cd3f8ea70f864ad721441f7ddafd433df90fab26d6a36dc86d770b822fd
+  reviewed_sha256: 216eddf6d70831e78b069d3277f57091ed8be13ebb78fb3b8ebb276d138b9fd8
 - path: app/src/image.ts
   role: implementation
   mode: inline
@@ -31213,7 +31225,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 009f5304065d7f76948a1eeed78a774ae13b92a8757bcd905f0c50b0e773546d
+  reviewed_sha256: f32d3c825c5aedca15cee9942ea74eec84d5407bbac36d32a2a256d8f1cca090
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline
@@ -31732,7 +31744,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: a30f3af19ae916ee049caecdae4d11ff6ca83597c172765d3c354a2301d29814
+  reviewed_sha256: 4eb97e66809e66cd190ec7426a36251ac8c3a52738756b92e5a23db50db4a049
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
@@ -109129,7 +109141,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: bc585fff86867e24a94a59c872b79392fcfedb0f4e8246d1a503e8331342259e
+  reviewed_sha256: 94055f83536ea19d3b129b355fab26d9d82655b9596d2936008a00e8695eadff
 - path: app/test-fonts/DejaVuSans.ttf
   role: support
   mode: manifest
@@ -109427,7 +109439,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 7f92db2c68736b2f8ee8d0278f795b2a8d41bbb4e7d13c184264ab74e734ba37
+  reviewed_sha256: d66940ccf0465b5144552b448a63ffba9354b4b41fd1d42029858ef258d7a764
 - path: fork/capsule-store/src/native.rs
   role: implementation
   mode: inline
@@ -110597,6 +110609,92 @@ files:
     reviewed_revision: 4
     review_note: Ticket 2608 - saves each valid type example, restarts, interrupts the save, and checks dry runs and refusals.
   reviewed_sha256: 955fd81289c1259095e503439dbab95e30f7fb325a9bfdd82f019f53e00fc25b
+- path: fork/capsule-store/tests/undo.rs
+  role: test
+  mode: inline
+  reason: Ticket 2782 - the store undoes a person's own logged setting saves as a new, logged change set, or refuses with
+    nothing written.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2782 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2782 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2782 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2782 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2782 - an origin of REQ-0046, rollback from history; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2782 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2782 - an origin of IMP-0025, content history; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2782 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2782 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2782 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2782 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2782 - an origin of IMP-0025, content history; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2782 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2782 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2782 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2782 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2782 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2782 - an origin of IMP-0025, content history; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2782 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2782 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2782 - an origin of REQ-0046, selective rollback; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2782 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2782 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: REQ-0045
+    reviewed_revision: 2
+    review_note: Ticket 2782 - the undo reads the kept change set log and is itself logged with its maker.
+  - id: REQ-0046
+    reviewed_revision: 2
+    review_note: Ticket 2782 - undoing one change set restores exactly its values, as a new revision in history with its
+      maker; any refusal writes nothing.
+  - id: TST-0030
+    reviewed_revision: 3
+    review_note: Ticket 2782 - the undo slice beside TST-0030's content-history tests; reviewed against revision 3.
+  reviewed_sha256: 9ebf28bdb4cc84c984b9151bc75c564a0bcff2b3a0543e7e1bf85f44e0fd4bb0
 - path: fork/capsule-store/tests/world_revision.rs
   role: test
   mode: inline
@@ -117562,7 +117660,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: 5a8abebe9772a3e0469ec3077bba896d248b1b8867048c56bfa4112997e93c40
+  reviewed_sha256: 67ad24df890b8a861246e2e446129740aec25b7080adae2263bf7389700357f2
 - path: packages/cas/manual.md
   role: support
   mode: generated

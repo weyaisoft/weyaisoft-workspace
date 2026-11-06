@@ -176,6 +176,16 @@ pub fn adopt_shipped_core(ctx: &ReducerContext) -> Result<(),String> {
     log::info!("CORE_ADOPT {}", json!({"outcome":match &outcome { Ok(o) => o.clone(), Err(e) => e.clone() },"accepted":outcome.is_ok()}));
     outcome.map(|_| ())
 }
+/// Undo (ticket 2782): the logged change set at `revision`, the profile's own, undone as one new checked change set that
+/// puts back what its set and reset entries replaced, or a refusal with the reason and nothing written. The store builds
+/// it from the log itself, so no client reads another change set's text.
+#[reducer]
+pub fn undo_change_set(ctx: &ReducerContext, revision: u64, profile: String) -> Result<(),String> {
+    log::info!("UNDO_BEGIN {}", json!({"revision":revision,"linear_bytes":linear_bytes()}));
+    let outcome = super::undo_change_set(&mut Tables(ctx), revision, &profile, &mut Timers::default());
+    log::info!("UNDO_END {}", json!({"revision":revision,"accepted":outcome.is_ok(),"linear_bytes":linear_bytes()}));
+    outcome.map(|_| ())
+}
 #[reducer]
 pub fn apply_change_set(ctx: &ReducerContext, name: String, change_set: String) -> Result<(),String> {
     log::info!("S4_BEGIN {}", json!({"name":name,"linear_bytes":linear_bytes()}));

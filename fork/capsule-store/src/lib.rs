@@ -306,6 +306,96 @@ pub fn history(store: &impl Backend, limit: u32) -> Result<Vec<HistoryEntry>,Str
     }).collect()
 }
 
+/// What an undo can't hold yet (ticket 2782), by the change set field and as its refusal names it.
+const UNDO_REFUSES: [(&str, &str); 8] = [("put","capsules put"), ("delete","capsules deleted"), ("text","text"), ("state","person state"),
+    ("state_reset","person state"), ("themes","themes"), ("catalogues","setting catalogues"), ("types","types")];
+fn text_keys(change: &Value) -> usize { change["text"].as_object().map_or(0, |locales| locales.values().filter_map(Value::as_object).map(|keys| keys.len()).sum()) }
+fn logged(row: &ChangeSetLog) -> Option<Value> { serde_json::from_str(&row.change_set).ok().filter(Value::is_object) }
+fn stored_revision(v: &Value) -> Option<u64> { v.as_f64().filter(|r| *r >= 1.0 && r.fract() == 0.0).map(|r| r as u64) }
+/// The value the log's newest set before `before` wrote at `address` as its stored revision `stored`: the value that
+/// revision held, since a stored revision is only ever written once until a reset starts the address again.
+fn written(log: &[ChangeSetLog], address: &str, stored: u64, before: u64) -> Option<Value> {
+    log.iter().rev().filter(|row| row.revision < before).find_map(|row| {
+        list(&logged(row)?["set"]).iter().map(|e| &e["value"]).find(|v| setting_id(v) == address && stored_revision(&v["revision"]) == Some(stored)).cloned()
+    })
+}
+/// The newest logged revision after `after` that wrote or removed `address`, or migrated values with a catalogue step.
+fn changed_at(log: &[ChangeSetLog], address: &str, after: u64) -> Option<u64> {
+    log.iter().rev().filter(|row| row.revision > after).find(|row| logged(row).is_some_and(|change| !list(&change["catalogues"]).is_empty()
+        || list(&change["set"]).iter().any(|e| setting_id(&e["value"]) == address) || list(&change["reset"]).iter().any(|e| setting_id(e) == address)))
+        .map(|row| row.revision)
+}
+/// Undo (REQ-0046, ticket 2782): the logged change set at `revision`, made by the person `profile`, undone as one new
+/// change set named undo.<revision> that puts back what its set and reset entries replaced. apply_change_set checks and
+/// saves it like any other, so it is a new revision, logged with the person as its maker and the log is never
+/// rewritten. A set that replaced nothing becomes a reset of the value it wrote; one that replaced a stored revision,
+/// and a reset, become a set back to the value written at that revision, found in the log. An undo is undone the same
+/// way (a redo). It is refused, as a report like the compiler's and with nothing written, when the set isn't the
+/// person's own, holds anything but set and reset entries, a value it wrote or removed has changed since, or a value it
+/// replaced was written before the log began.
+pub fn undo_change_set(store: &mut impl Backend, revision: u64, profile: &str, meter: &mut impl Meter) -> Result<String,String> {
+    let name = format!("undo.{revision}");
+    let refuse = |message: String| {
+        let error = capsule_compiler::Diagnostic::new(capsule_compiler::Phase::Resolve, "R_UNDO", "", &name, message);
+        json!({"refusals":[error.json()],"skipped":[],"documents":0}).to_string()
+    };
+    let mut log = store.log();
+    log.sort_by_key(|row| row.revision);
+    let row = log.iter().find(|row| row.revision == revision).ok_or_else(|| refuse(format!("No saved change has revision {revision}")))?;
+    let change = logged(row).ok_or_else(|| refuse(format!("logged change set {revision} is not a JSON object")))?;
+    let maker: Value = serde_json::from_str(&row.made_by).unwrap_or(Value::Null);
+    if maker["kind"] != "person" || maker["id"] != profile {
+        return Err(refuse(format!("Revision {revision} isn't {profile}'s own change; only the person who made a change can undo it")));
+    }
+    let mut kinds: Vec<&str> = vec![];
+    for (field, kind) in UNDO_REFUSES {
+        let held = if field == "text" { text_keys(&change) > 0 } else { !list(&change[field]).is_empty() };
+        if held && !kinds.contains(&kind) { kinds.push(kind); }
+    }
+    if !kinds.is_empty() { return Err(refuse(format!("This change can't be undone yet: it changes {}", kinds.join(", ")))); }
+    if list(&change["set"]).is_empty() && list(&change["reset"]).is_empty() {
+        return Err(refuse(format!("Revision {revision} changes no values, so there is nothing to undo")));
+    }
+    let world = store.world();
+    let changed = |v: &Value, address: &str| refuse(format!("{} {} changed again at revision {}; undo that first", v["capsule"].as_str().unwrap_or(""),
+        v["setting"].as_str().unwrap_or(""), changed_at(&log, address, revision).unwrap_or(world.revision)));
+    let before = || refuse(format!("History doesn't reach back to the value before revision {revision}"));
+    let now = store.now_ms();
+    // The value put back is the one written then, saved now by the person undoing it.
+    let back = |mut value: Value, stored: u64| { value["revision"] = json!(stored); value["changed_ms"] = json!(now); value["changed_by"] = json!(profile); value };
+    let (mut set, mut reset) = (vec![], vec![]);
+    for entry in list(&change["set"]) {
+        let value = &entry["value"];
+        let address = setting_id(value);
+        let wrote = stored_revision(&value["revision"]).ok_or_else(|| refuse(format!("logged change set {revision} sets a value with no revision")))?;
+        // Unchanged means the stored row is the one this entry wrote: its revision, and its whole document, which a catalogue
+        // step's migration rewrites in place.
+        let held = store.setting(&address).filter(|row| row.revision == wrote && serde_json::from_str::<Value>(&row.body).ok().as_ref() == Some(value));
+        if held.is_none() { return Err(changed(value, &address)); }
+        match entry["replaces_revision"].as_f64() {
+            None => {
+                let mut gone = json!({"capsule":value["capsule"],"setting":value["setting"],"scope":value["scope"],"revision":wrote});
+                for (scope, field) in [("personal","person"), ("locale","locale")] { if value["scope"] == scope { gone[field] = value[field].clone(); } }
+                reset.push(gone);
+            }
+            Some(replaced) => {
+                let old = written(&log, &address, replaced as u64, revision).ok_or_else(before)?;
+                set.push(json!({"value":back(old, wrote + 1),"replaces_revision":wrote}));
+            }
+        }
+    }
+    for entry in list(&change["reset"]) {
+        let address = setting_id(entry);
+        if store.setting(&address).is_some() { return Err(changed(entry, &address)); }
+        let removed = stored_revision(&entry["revision"]).ok_or_else(|| refuse(format!("logged change set {revision} resets a value with no revision")))?;
+        let old = written(&log, &address, removed, revision).ok_or_else(before)?;
+        set.push(json!({"value":back(old, 1),"replaces_revision":null}));
+    }
+    let undo = json!({"schema":"capsuleer/change-set@1","id":name.as_str(),"made_by":{"kind":"person","id":profile},"intent":format!("Undo revision {revision}"),
+        "base_world_revision":world.revision,"check_only":false,"put":[],"delete":[],"text":{},"state":[],"set":set,"reset":reset});
+    apply_change_set(store, &name, &undo.to_string(), meter)
+}
+
 pub fn app_image(store: &impl Backend) -> Option<AppImage> { store.image() }
 
 /// The same persisted notification read by the module and the native harness.
