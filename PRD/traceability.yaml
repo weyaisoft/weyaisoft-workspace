@@ -13903,7 +13903,7 @@ files:
     reviewed_revision: 5
     review_note: 'Ticket 1640: one app-level load/open error, normal initial capsule forms at desktop
       and phone widths, inert machine gestures; per-capsule start errors remain contained.'
-  reviewed_sha256: f5a0a51b789de37ff9119d8513e6f825775b3be0b017190aba57182038673af1
+  reviewed_sha256: 99be2432c07fbda0d21c8b3c29acfeaf8fedbdb60598208447cbe8207dfb87ea
 - path: app/frameless-browser.test.mjs
   role: test
   mode: inline
@@ -17447,7 +17447,7 @@ files:
   - id: TST-0018
     reviewed_revision: 6
     review_note: Ticket 2095 - exercise the header brand alongside the other focus stops in forward and reverse walks.
-  reviewed_sha256: f1c8a254eee5758a63bafa40e1d1f600d38c4150edf7a842cf329d4409ba06f9
+  reviewed_sha256: 54f0b41dfa6283e01f820b5a6597bf4c802fcfdc5c18b59bebd8e219267ceccd
 - path: app/screen-harness.html
   role: test
   mode: inline

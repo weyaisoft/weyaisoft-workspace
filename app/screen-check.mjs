@@ -73,7 +73,7 @@ const core = JSON.parse(await readFile('../capsuleer-schemas/catalogue/core.json
 // matches any filling. Visible text inside a capsule that has a letter and is none of its words is unkeyed text, so a
 // word only another capsule owns (or a table word no part of this capsule reaches) fails the check.
 const definitions = new Map(catalogue.map(setting => [setting.id, setting]))
-const shared = { setting_field: ['cas.setting.'], app_map: ['cas.map.'] }
+const shared = { setting_field: ['cas.setting.'], app_map: ['cas.map.'], history: ['cas.history.', 'cas.setting.no_store'] }
 // Ticket 2618: while Ctrl+Alt is held over the wheel, the app root's caption names the layout it previews, or why it
 // can't switch (src/layouts.tsx heldSwitch), so the root may draw those table words too.
 const caption = { app: ['cas.layouts.switching', 'cas.layouts.own', 'cas.layouts.none', 'cas.layout.locked'] }
