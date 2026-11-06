@@ -393,6 +393,57 @@ pub fn emit(options: &Options) -> Result<Vec<u8>, Report> {
     Session::new(options).emit(&options.inputs, options.world_revision)
 }
 
+/// An emitted image as a committed file holds it (app/cas-image.json, app/demo-image.json): the same canonical JSON,
+/// with the objects of its first three levels written one entry per line (the image's sections, each capsule, program
+/// and locale, and each text key), so tickets that change different capsules or text keys merge cleanly in Git. Every
+/// deeper value stays canonical on its entry's line, so the file is about 1% larger than the canonical image.
+pub fn image_file(bytes: &[u8]) -> Result<Vec<u8>, String> {
+    fn write(value: &serde_json::Value, depth: usize, out: &mut String) {
+        match value {
+            serde_json::Value::Object(map) if depth < 3 && !map.is_empty() => {
+                out.push_str("{\n");
+                for (index, (key, entry)) in map.iter().enumerate() {
+                    if index > 0 { out.push_str(",\n") }
+                    out.push_str(&" ".repeat(depth + 1));
+                    out.push_str(&canonical::json(&serde_json::Value::String(key.clone())));
+                    out.push_str(": ");
+                    write(entry, depth + 1, out);
+                }
+                out.push('\n');
+                out.push_str(&" ".repeat(depth));
+                out.push('}');
+            }
+            _ => out.push_str(&canonical::json(value)),
+        }
+    }
+    let value: serde_json::Value = serde_json::from_slice(bytes).map_err(|error| format!("an image is JSON: {error}"))?;
+    let mut out = String::new();
+    write(&value, 0, &mut out);
+    out.push('\n');
+    Ok(out.into_bytes())
+}
+
+#[cfg(test)]
+mod image_file_tests {
+    use serde_json::json;
+
+    #[test]
+    fn each_capsule_and_text_key_takes_a_line_and_the_value_is_unchanged() {
+        let image = json!({"capsules": {"a": {"ports": [{"name": "x"}]}, "b": {}}, "format_version": 1,
+            "text": {"en-GB": {"k.one": {"text": "One"}, "k.two": {"text": "Two"}}}});
+        let file = String::from_utf8(super::image_file(super::canonical::json(&image).as_bytes()).unwrap()).unwrap();
+        assert_eq!(serde_json::from_str::<serde_json::Value>(&file).unwrap(), image);
+        assert!(file.ends_with("}\n"));
+        // Below the third level a value stays canonical on its entry's line.
+        assert!(file.lines().any(|line| line == "  \"a\": {" ));
+        assert!(file.lines().any(|line| line == "   \"ports\": [{\"name\":\"x\"}]"));
+        assert!(file.lines().any(|line| line == "   \"k.one\": {\"text\":\"One\"},"));
+        assert!(file.lines().any(|line| line == "   \"k.two\": {\"text\":\"Two\"}"));
+        assert!(file.lines().any(|line| line == "  \"b\": {}"));
+        assert!(super::image_file(b"not json").is_err());
+    }
+}
+
 // trace: BRN-0017 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0050 ARC-0023 IMP-0028
 /// The capability matrix's four files as canonical JSON, with the contract errors that fail it and how many discovery
 /// gaps it reports (capsuleer-schemas/matrix, which matrix.mjs also writes).
