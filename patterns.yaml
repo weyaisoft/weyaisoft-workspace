@@ -509,3 +509,15 @@ patterns:
     examples:
       - 2026-11-05 - 2737's live run found two gaps its tests missed - the world's catalogue text lacked the new core types' words (TXT_MISSING_KEY), and cas.py served a runtime built before the core step (R_CATALOGUE). Both were fixed in the ticket before review.
       - 2026-11-05 - 2697's live run found that core types an old store lacks refused the CAS set (unknown type app_map), which led to 2737.
+  - id: hosted_steer_restarts_the_turn
+    name: A steer to a hosted seat restarts its turn
+    context: seat_steer reaches a running linux-host seat by stopping its turn and starting it again in the same conversation. Work the bus has kept (refs/interchat/unfinished/SEAT/...) carries on; anything else is lost.
+    approach: Don't steer a running seat to pass on news. Write it into the brief before the ticket opens, or ticket_amend without urgent so the next stage carries it. Steer only a turn that must change course now.
+    examples:
+      - 2026-11-06 07:53 GMT - the lead steered cap-w55 (2759), cap-w56 (2763) and cap-w57 (2755 merge round) that PR 417 had landed. cap-w55 and cap-w56 had nothing kept and lost about 40 minutes each ("hosted turn process vanished", no commit); fresh seats cap-w58 and cap-w59 restarted both. cap-w57 had kept work and carried on.
+  - id: generated_files_merge_by_line
+    name: A committed generated file must merge line by line
+    context: Two tickets that each rebuild one generated file conflict on every merge when the file is one long line, and the bus can't accept a lead's rebuilt merge at sign-off, so each clash cost a merge round or a GitHub merge outside the bus.
+    approach: Write committed generated files so that independent changes land on different lines (capc emit's image_file writes the images' first three object levels one entry per line), and check a real past clash merges cleanly with git merge-file before relying on it.
+    examples:
+      - 2026-11-06 - 2748 (merged on GitHub, ticket cancelled) and 2755 (merge round) both clashed on app/cas-image.json. PR 417 (8ac9998c) wrote both images one entry per line; replaying the 2745/2748 clash merged byte for byte, and 2763 then merged onto 2755 with only trace hashes to set.
