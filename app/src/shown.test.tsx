@@ -1,0 +1,247 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0035 ARC-0016 IMP-0021 TST-0019
+// Ticket 2745: Hide in a capsule's menu and Restore in the Map (src/shown.ts, menu.tsx, app-map.tsx), on the real CAS
+// image against the store's fake, as rename.test.tsx does. Hide saves the person's placement.shown = false for the
+// menu's capsule as one change set, the capsule leaves the shell and its host takes focus; Restore saves true and the
+// capsule is drawn again in its place. Both are disabled with the store's, the layout lock's or the setting's reason,
+// and a refused save says why. A hidden capsule's descendants keep their own rows and marks.
+import '@testing-library/jest-dom/vitest'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { App, ImageView } from './App'
+import { mapRows } from './app-map'
+import type { AppImage } from './image'
+import { schemaDigests } from './schema-digest'
+import { shownReason } from './shown'
+import { setFixed } from './fixtures/compiled'
+import { live } from './fixtures/live-connection'
+import { fakeStore, PROFILE, stored, storeQuery, type FakeStore } from './fixtures/store'
+import cas from '../cas-image.json'
+
+vi.mock('./module_bindings', async original => {
+  const actual = await original<typeof import('./module_bindings')>()
+  const fake = await import('./fixtures/live-connection')
+  fake.live.tables = actual.tables
+  return { ...actual, DbConnection: fake.DbConnection }
+})
+vi.mock('./bar-runtime', () => ({ useBarRuntime: () => ({ ready: true, hasBindings: false,
+  has: () => false, draw() {}, isOpen: () => false, setOpen() {}, errorFor: () => undefined,
+  popOut: () => undefined, floating: () => false, hasPopOut: () => false, press() {}, longPress() {} }) }))
+
+beforeEach(async () => {
+  live.reset()
+  vi.stubGlobal('crypto', (await vi.importActual<{ webcrypto: Crypto }>('node:crypto')).webcrypto)
+  vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1440)
+})
+afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); window.history.replaceState(null, '', '/') })
+
+const NOTE = 'cas.floating', SHOWN = 'placement.shown', MAP = 'cas.pages.map'
+const words = (cas as unknown as AppImage).text['en-GB']
+const word = (key: string) => words[key].text
+const at = (id: string) => document.querySelector<HTMLElement>(`[data-capsule-id="${id}"]`)
+const casImage = (change?: (image: AppImage) => void) => {
+  const image = structuredClone(cas) as unknown as AppImage
+  change?.(image)
+  return image
+}
+// placement.shown's entry with one layer changed, keeping the compiler's other layers.
+const shownLayer = (image: AppImage, layer: string, value: Record<string, unknown>, policy?: string) => {
+  setFixed(image.capsules[NOTE], SHOWN, true)
+  const entry = image.capsules[NOTE].settings[SHOWN]
+  image.capsules[NOTE].settings[SHOWN] = { ...entry, ...(policy ? { policy } : {}), layers: { ...entry.layers, [layer]: value } } as typeof entry
+}
+async function withStore(change?: (image: AppImage) => void, overrides: Partial<FakeStore> = {}, page = '') {
+  const image = casImage(change)
+  image.built_against = { ...image.built_against, schema_index: [...await schemaDigests(image)][0] }
+  const source: FakeStore = { image, values: [], ...overrides }
+  const fake = fakeStore(source)
+  window.history.replaceState(null, '', storeQuery(page && `&page=${page}`))
+  vi.stubGlobal('fetch', fake.fetch)
+  const view = render(<App />)
+  await waitFor(() => expect(at('cas.app')).not.toBeNull())
+  return { ...view, fake, source }
+}
+const hideItem = (id = NOTE) => {
+  fireEvent.contextMenu(at(id)!, { button: 2, clientX: 40, clientY: 30 })
+  return within(screen.getAllByRole('menu')[0]).getByRole('menuitem', { name: new RegExp(`^${word('action.hide.label')}`) })
+}
+const reasonOf = (element: HTMLElement) => (element.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean)
+  .map(id => document.getElementById(id)?.textContent ?? '').join(' ')
+const row = (id: string) => document.querySelector<HTMLElement>(`[data-map-row="${id}"]`)!
+const restoreOf = (id: string) => within(row(id)).queryByRole('button', { name: word('action.restore.label') })
+const personalShown = (value: boolean, replaces: number | null) => [{ replaces_revision: replaces, value: {
+  schema: 'capsuleer/setting-value@1', capsule: NOTE, setting: SHOWN, scope: 'personal', person: PROFILE, value,
+  revision: (replaces ?? 0) + 1, changed_ms: expect.any(Number), changed_by: PROFILE } }]
+
+test('the reasons come in order: the store\'s, then the layout lock\'s, then the setting\'s, with fallbacks', () => {
+  const said = (key: string) => ({ 'cas.setting.no_store': 'No store here', 'cas.layout.locked': 'Locked layout' })[key] ?? (() => { throw Error('missing') })()
+  expect(shownReason(said, undefined, true, 'Locked by its type')).toBe('No store here')
+  const store = { address: { store: 'x', db: 'y', profile: PROFILE }, revision: 1, rows: [] }
+  expect(shownReason(said, store, true, 'Locked by its type')).toBe('Locked layout')
+  expect(shownReason(said, store, false, 'Locked by its type')).toBe('Locked by its type')
+  expect(shownReason(said, store, false, undefined)).toBeUndefined()
+  const none = () => { throw Error('missing') }
+  expect(shownReason(none, undefined, false, undefined)).toBe('Read-only without a store')
+  expect(shownReason(none, store, true, undefined)).toBe('The layout is locked')
+})
+
+test('Hide saves the person\'s placement.shown = false as one change set; the capsule leaves the shell and its host takes focus', async () => {
+  const { fake, source } = await withStore()
+  await waitFor(() => expect(at(NOTE)).not.toBeNull())
+  const host = at(NOTE)!.parentElement!.closest<HTMLElement>('[data-capsule-id]')!.dataset.capsuleId!
+  const item = hideItem()
+  expect(item).not.toHaveAttribute('aria-disabled')
+  fireEvent.click(item)
+  await waitFor(() => expect(fake.changeSets()).toHaveLength(1))
+  const change = fake.changeSets()[0] as Record<string, unknown>
+  expect(change).toMatchObject({ schema: 'capsuleer/change-set@1', made_by: { kind: 'person', id: PROFILE }, check_only: false,
+    put: [], delete: [], state: [], intent: `Hide ${NOTE}` })
+  expect(change.reset ?? []).toEqual([])
+  expect(change.set).toEqual(personalShown(false, null))
+  await waitFor(() => expect(at(NOTE)).toBeNull())
+  expect(screen.queryAllByRole('menu')).toEqual([])
+  await waitFor(() => expect(document.activeElement).toBe(at(host)))
+  expect(screen.queryAllByRole('alert')).toEqual([])
+  // Nothing else is kept: no other setting and no other capsule's value.
+  expect(source.values?.map(v => [v.capsule, v.setting, v.scope, v.value])).toEqual([[NOTE, SHOWN, 'personal', false]])
+})
+
+test.each([
+  ['no store', 'cas.setting.no_store', undefined],
+  ['the layout lock', 'cas.layout.locked', (image: AppImage) => setFixed(image.capsules['cas.app'], 'layout.locked', true)],
+  ['a type lock on placement.shown', 'cas.setting.locked', (image: AppImage) =>
+    shownLayer(image, 'personal', { closed: 'locked' }, 'locked')],
+  ['a closed personal layer', 'cas.setting.not_personal', (image: AppImage) => shownLayer(image, 'personal', { closed: 'scope' })],
+  ['a global override', 'cas.setting.overridden', (image: AppImage) => shownLayer(image, 'global_override', { value: true })],
+])('Hide is disabled with the reason under %s, and choosing it saves nothing', async (_, key, change) => {
+  let changeSets = () => [] as unknown[]
+  if (change && key !== 'cas.setting.no_store') ({ fake: { changeSets } } = await withStore(change))
+  else { vi.stubGlobal('fetch', vi.fn()); render(<ImageView image={casImage()} />) }
+  await waitFor(() => expect(at(NOTE)).not.toBeNull())
+  const item = hideItem()
+  expect(item).toHaveAttribute('aria-disabled', 'true')
+  expect(reasonOf(item)).toBe(word(key))
+  fireEvent.click(item)
+  await act(async () => {})
+  expect(changeSets()).toEqual([])
+  expect(at(NOTE)).not.toBeNull()
+})
+
+test('a Hide the store refuses keeps the capsule drawn and says why in the menu', async () => {
+  const { fake, source } = await withStore(undefined, { reply: { apply_change_set: { status: 530,
+    body: JSON.stringify({ refusals: [{ code: 'R_WORLD_REVISION', path: 'settings', message: 'Another window changed things.' }] }) } } })
+  await waitFor(() => expect(at(NOTE)).not.toBeNull())
+  fireEvent.click(hideItem())
+  await waitFor(() => expect(fake.changeSets()).toHaveLength(1))
+  await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(/not hidden.*Another window changed things\./))
+  expect(at(NOTE)).not.toBeNull()
+  expect(source.values).toEqual([])
+  fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
+  await waitFor(() => expect(document.activeElement).toBe(at(NOTE)))
+})
+
+test('the Map marks a hidden capsule Hidden; Restore saves placement.shown = true and the capsule is drawn again in its place', async () => {
+  const { fake, source } = await withStore(undefined, { values: [stored(NOTE, SHOWN, 'personal', false)] }, MAP)
+  await waitFor(() => expect(row(NOTE)).not.toBeNull())
+  expect(at(NOTE)).toBeNull()
+  // Only the hidden capsule's row is marked, and only it offers Restore.
+  const marked = [...document.querySelectorAll<HTMLElement>('[data-map-row]')].filter(r => r.querySelector('.app-map-hidden'))
+  expect(marked.map(r => r.dataset.mapRow)).toEqual([NOTE])
+  expect(within(row(NOTE)).getByText(word('cas.map.hidden'))).toBeInTheDocument()
+  expect(document.querySelectorAll('.app-map-restore')).toHaveLength(1)
+  const search = screen.getByRole('searchbox', { name: word('cas.map.search') })
+  fireEvent.change(search, { target: { value: 'note' } })
+  fireEvent.focus(row(NOTE))
+  const before = row(NOTE)
+  const button = restoreOf(NOTE)!
+  expect(button).not.toHaveAttribute('aria-disabled')
+  button.focus()
+  expect(document.activeElement).toBe(button)
+  fireEvent.click(button)
+  await waitFor(() => expect(fake.changeSets()).toHaveLength(1))
+  const change = fake.changeSets()[0] as Record<string, unknown>
+  expect(change).toMatchObject({ put: [], delete: [], state: [], intent: `Restore ${NOTE}` })
+  expect(change.reset ?? []).toEqual([])
+  expect(change.set).toEqual(personalShown(true, 1))
+  await waitFor(() => expect(row(NOTE).querySelector('.app-map-hidden')).toBeNull())
+  expect(restoreOf(NOTE)).toBeNull()
+  expect(screen.queryAllByRole('alert')).toEqual([])
+  // The Map drawn anew for the store's new image keeps the search text, and focus is back on the row.
+  expect(row(NOTE)).not.toBe(before)
+  expect(screen.getByRole('searchbox', { name: word('cas.map.search') })).toHaveValue('note')
+  await waitFor(() => expect(document.activeElement).toBe(row(NOTE)))
+  expect(source.values?.map(v => [v.capsule, v.setting, v.scope, v.value, v.revision])).toEqual([[NOTE, SHOWN, 'personal', true, 2]])
+  // Back on Home the note floats where it was.
+  fireEvent.click(at('cas.header.home')!)
+  await waitFor(() => expect(at(NOTE)).not.toBeNull())
+  expect(at(NOTE)).toHaveAttribute('data-floating', 'true')
+})
+
+test('Restore brings back a capsule its own value hides: the person\'s true is saved with no revision to replace', async () => {
+  const { fake } = await withStore(image => setFixed(image.capsules[NOTE], SHOWN, false), {}, MAP)
+  await waitFor(() => expect(restoreOf(NOTE)).not.toBeNull())
+  fireEvent.click(restoreOf(NOTE)!)
+  await waitFor(() => expect(fake.changeSets()).toHaveLength(1))
+  expect((fake.changeSets()[0] as Record<string, unknown>).set).toEqual(personalShown(true, null))
+  await waitFor(() => expect(row(NOTE).querySelector('.app-map-hidden')).toBeNull())
+  fireEvent.click(at('cas.header.home')!)
+  await waitFor(() => expect(at(NOTE)).not.toBeNull())
+})
+
+test('the focused row\'s Restore is the Tab stop after it; other rows\' are not stops', async () => {
+  const hidden = (image: AppImage) => { for (const id of [NOTE, 'cas.pages.showcase.compact']) setFixed(image.capsules[id], SHOWN, false) }
+  await withStore(hidden, {}, MAP)
+  await waitFor(() => expect(row(NOTE)).not.toBeNull())
+  const stops = () => [...document.querySelectorAll<HTMLElement>('.app-map-restore')].map(b => [b.closest<HTMLElement>('[data-map-row]')!.dataset.mapRow,
+    b.tabIndex, b.hasAttribute('data-focus-stop')])
+  expect(stops()).toEqual([[NOTE, -1, false], ['cas.pages.showcase.compact', -1, false]])
+  fireEvent.focus(row(NOTE))
+  await waitFor(() => expect(stops()).toEqual([[NOTE, 0, true], ['cas.pages.showcase.compact', -1, false]]))
+})
+
+test.each([
+  ['no store', 'cas.setting.no_store', undefined],
+  ['the layout lock', 'cas.layout.locked', (image: AppImage) => setFixed(image.capsules['cas.app'], 'layout.locked', true)],
+  ['a type lock on placement.shown', 'cas.setting.locked', (image: AppImage) => {
+    setFixed(image.capsules[NOTE], SHOWN, false)
+    image.capsules[NOTE].settings[SHOWN].policy = 'locked'
+  }],
+])('Restore is disabled with the reason under %s, and pressing it saves nothing', async (_, key, change) => {
+  const hide = (image: AppImage) => { if (!image.capsules[NOTE].settings[SHOWN]) setFixed(image.capsules[NOTE], SHOWN, false); change?.(image) }
+  let changeSets = () => [] as unknown[]
+  if (change) ({ fake: { changeSets } } = await withStore(hide, { values: [stored(NOTE, SHOWN, 'personal', false)] }, MAP))
+  else { vi.stubGlobal('fetch', vi.fn()); render(<ImageView image={casImage(hide)} pageId={MAP} />) }
+  await waitFor(() => expect(restoreOf(NOTE)).not.toBeNull())
+  const button = restoreOf(NOTE)!
+  expect(button).toHaveAttribute('aria-disabled', 'true')
+  expect(reasonOf(button)).toBe(word(key))
+  fireEvent.click(button)
+  await act(async () => {})
+  expect(changeSets()).toEqual([])
+  expect(row(NOTE).querySelector('.app-map-hidden')).not.toBeNull()
+})
+
+test('a Restore the store refuses keeps the mark and says why on the row', async () => {
+  const { fake } = await withStore(undefined, { values: [stored(NOTE, SHOWN, 'personal', false)], reply: { apply_change_set: { status: 530,
+    body: JSON.stringify({ refusals: [{ code: 'R_WORLD_REVISION', path: 'settings', message: 'Another window changed things.' }] }) } } }, MAP)
+  await waitFor(() => expect(restoreOf(NOTE)).not.toBeNull())
+  fireEvent.click(restoreOf(NOTE)!)
+  await waitFor(() => expect(fake.changeSets()).toHaveLength(1))
+  await waitFor(() => expect(within(row(NOTE)).getByRole('alert')).toHaveTextContent(/not restored.*Another window changed things\./))
+  expect(row(NOTE).querySelector('.app-map-hidden')).not.toBeNull()
+})
+
+test('a hidden capsule\'s descendants stay listed and keep their own marks', () => {
+  const PARENT = 'cas.pages.showcase.compact', CHILD = 'cas.pages.showcase.compact.count'
+  const image = casImage(image => setFixed(image.capsules[PARENT], SHOWN, false))
+  const rows = mapRows(image, 'en-GB')
+  expect(rows.map(r => r.id).sort()).toEqual(Object.keys(image.capsules).sort())
+  expect(rows.filter(r => r.hidden).map(r => r.id)).toEqual([PARENT])
+  expect(rows.find(r => r.id === CHILD)).toMatchObject({ parent: PARENT })
+  expect(rows.find(r => r.id === CHILD)?.hidden).toBeUndefined()
+  // The child hidden too: both marked, each on its own row.
+  setFixed(image.capsules[CHILD], SHOWN, false)
+  expect(mapRows(image, 'en-GB').filter(r => r.hidden).map(r => r.id)).toEqual([PARENT, CHILD])
+  render(<ImageView image={image} pageId={MAP} />)
+  expect([...document.querySelectorAll<HTMLElement>('[data-map-row]')].filter(r => r.querySelector('.app-map-hidden'))
+    .map(r => r.dataset.mapRow)).toEqual([PARENT, CHILD])
+})

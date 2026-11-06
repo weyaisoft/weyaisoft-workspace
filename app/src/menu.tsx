@@ -1,6 +1,7 @@
 // trace: REQ-0030 IMP-0017
 // trace: TST-0016
 // trace: REQ-0031 IMP-0016 TST-0015
+// trace: REQ-0035 ARC-0016 IMP-0021
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0029 REQ-0032 REQ-0036 ARC-0012 ARC-0015 IMP-0012 IMP-0018
 import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { object, setting, text, type AppImage } from './image'
@@ -11,6 +12,7 @@ import { SettingEditContext } from './setting-field'
 import { fieldsFor, noSettingsReason, SettingsPanel } from './settings-dialog'
 import { capsuleOpacity, designSheet, framelessStyle, opacitySheet } from './theme'
 import { foldable } from './fold'
+import { saveShown, SHOWN, shownReason } from './shown'
 import { useFrame } from './frame'
 import type { Raised } from './keys'
 import { LayoutContext, layoutWord, ownLayouts, SaveLayoutPanel } from './layouts'
@@ -25,8 +27,10 @@ import './menu.css'
 // the capsule one place within its host; Swap with (ticket 2083) comes last, a submenu of capsules in other hosts to
 // exchange places with. Move is disabled where placement.moves is "nowhere", or where no step, drawn place
 // or swap partner is left (its target and order can't take a personal value, say). Rename edits personal text.name.
-// Settings opens the compiled fields bound to this capsule. Every other item needs the store or a setting editor,
-// so it shows as disabled with the text table's reason. The default menu (menus.default) has Layouts straight after its
+// Settings opens the compiled fields bound to this capsule. Hide (ticket 2745, src/shown.ts) saves the person's own
+// placement.shown = false, so the capsule is no longer drawn and its host takes focus; it is disabled with the store's,
+// the layout lock's or the setting's reason, and a refused save shows in the menu. Every other item needs the store or
+// a setting editor, so it shows as disabled with the text table's reason. The default menu (menus.default) has Layouts straight after its
 // Move item (ticket 2580, src/layouts.tsx): Save layout, then the person's layouts by name, each previewed while it is
 // focused or hovered.
 // Without a store Save layout gives the store's reason and no layout is listed; under the layout lock the layouts give
@@ -81,14 +85,16 @@ export function useMenu(image: AppImage, root: string, elements: ReadonlyMap<str
     setOpen(undefined)
   }, [open, elements])
   // Ticket 2529: Pop out and Dock draw the capsule anew in its other place, so the focus the menu gave back to it follows
-  // it there, as a moved capsule's does (stacking.tsx).
-  const following = useRef<string>()
+  // it there, as a moved capsule's does (stacking.tsx). Ticket 2745: after Hide, focus goes to the host once the hidden
+  // capsule is no longer drawn (after), in the draw that brings the store's new image.
+  const following = useRef<{ id: string; after?: string }>()
   useLayoutEffect(() => {
-    const id = following.current
+    const at = following.current
+    if (at?.after && elements.get(at.after)?.isConnected) return
     following.current = undefined
-    if (id && (!document.activeElement || document.activeElement === document.body)) elements.get(id)?.focus()
+    if (at && (!document.activeElement || document.activeElement === document.body)) elements.get(at.id)?.focus()
   })
-  const follow = useCallback((id: string) => { following.current = id }, [])
+  const follow = useCallback((id: string, after?: string) => { following.current = { id, after } }, [])
   // A live update (ticket 1741) whose image no longer has the menu's capsule drops the menu quietly.
   const gone = open !== undefined && !Object.hasOwn(image.capsules, open.capsule)
   useEffect(() => { if (gone) setOpen(undefined) }, [gone])
@@ -104,7 +110,7 @@ const items = (value: unknown): Item[] => object(value) && Array.isArray(value.i
 interface Acts {
   run: (action: string) => void; folds: boolean; places?: Place[]; moveReason?: string; place: (target: string) => void
   steps: Step[]; reorder: (step: Step) => void; swaps: Swap[]; swap: (swap: Swap) => void
-  renameReason?: string; layoutReason?: string
+  renameReason?: string; layoutReason?: string; hideReason?: string
   settingsReason?: string
 }
 function level(image: AppImage, locale: string, owner: string, title: string, list: Item[], act: Acts, path: string[]): Level {
@@ -120,6 +126,7 @@ function level(image: AppImage, locale: string, owner: string, title: string, li
           : { label, run: () => act.run(action) }
         if (action === 'settings') return act.settingsReason ? { label, reason: act.settingsReason }
           : { label, run: () => act.run(action) }
+        if (action === 'hide') return act.hideReason ? { label, reason: act.hideReason } : { label, run: () => act.run(action) }
         if (action === 'move') {
           if (act.layoutReason) return { label, reason: act.layoutReason }
           // Earlier and Later (ticket 2058) come first, then the places, then Swap with (ticket 2083) when a partner exists.
@@ -158,7 +165,7 @@ function level(image: AppImage, locale: string, owner: string, title: string, li
 // Right, Enter or Space open a submenu, Left or Escape close it, and Enter, Space or a click activate an item.
 export function MenuLayer({ image, locale, open, style, elements, close, follow }: {
   image: AppImage; locale: string; open: Opening; style?: CSSProperties
-  elements: ReadonlyMap<string, HTMLElement>; close: () => void; follow: (capsule: string) => void
+  elements: ReadonlyMap<string, HTMLElement>; close: () => void; follow: (capsule: string, after?: string) => void
 }) {
   const [renaming, setRenaming] = useState(false)
   const [settings, setSettings] = useState(false)
@@ -177,15 +184,32 @@ export function MenuLayer({ image, locale, open, style, elements, close, follow 
   // The entry opened as a submenu at each level, and the entry to focus after the next draw (its first item when none).
   const [stack, setStack] = useState<number[]>([])
   const focus = useRef<{ level: number; entry?: number }>({ level: 0 })
+  // Hide's save, once at a time; the menu stays open until the store keeps it, and shows a refusal in its place.
+  const [failure, setFailure] = useState<string>()
+  const hiding = useRef(false)
+  const hide = useCallback(async () => {
+    if (hiding.current || !store) return
+    hiding.current = true
+    // The drawn capsule it sits in takes focus once it is gone.
+    let host = elements.get(open.capsule)?.parentElement?.closest<HTMLElement>('[data-capsule-id]') ?? null
+    while (host && elements.get(host.dataset.capsuleId!) !== host) host = host.parentElement?.closest<HTMLElement>('[data-capsule-id]') ?? null
+    try {
+      await saveShown(store, open.capsule, false)
+      if (host) follow(host.dataset.capsuleId!, open.capsule)
+      close()
+    } catch (error) { setFailure(`The capsule was not hidden. ${(error as Error).message}`) }
+    finally { hiding.current = false }
+  }, [store, elements, open.capsule, close, follow])
   const run = useCallback((action: string) => {
     if (action === 'rename') { setRenaming(true); return }
     if (action === 'settings') { setSettings(true); return }
+    if (action === 'hide') { void hide(); return }
     const element = elements.get(open.capsule)
     close()
     // The same action the keymap raises (keys.ts), so fold.tsx and help.tsx act on it as they do for a key.
     element?.dispatchEvent(new CustomEvent('capsule-dispatch', { bubbles: true,
       detail: { capsule: open.capsule, target: { kind: 'action', action, capsule: open.capsule } } }))
-  }, [elements, open.capsule, close])
+  }, [elements, open.capsule, close, hide])
   const moves = useContext(MoveContext)
   // Ticket 2529: a capsule whose pop-out machine runs offers Pop out while docked and Dock while floating; choosing one
   // raises menu.pop_out or menu.dock into that machine. Its words are the cas.menu.pop_out and cas.menu.dock text keys.
@@ -235,6 +259,7 @@ export function MenuLayer({ image, locale, open, style, elements, close, follow 
         items(setting(menu, 'content.menu.items')), { run, folds, places, moveReason: blocked, place, steps, reorder,
           swaps, swap, layoutReason: moves.locked ? layoutLockReason(image, locale) : undefined,
           renameReason: renameReason(image, locale, open.capsule, store),
+          hideReason: shownReason(key => text(image, locale, key), store, moves.locked, moveReason(image, capsule, locale, SHOWN)),
           settingsReason: fields.length ? undefined : noSettingsReason(image, locale) }, [id as string])
       const extra = popOutEntry()
       let entries = top.entries
@@ -334,6 +359,7 @@ export function MenuLayer({ image, locale, open, style, elements, close, follow 
       !wanted?.querySelector('[role="menuitem"]:not([data-index="-1"])')
     ;(onlyBack ? wanted : first ?? wanted)?.focus()
   }, [stack, open])
+  useLayoutEffect(() => { if (failure) lists.current[0]?.focus() }, [failure])
 
   // A press outside every open menu closes them all and gives focus back to the capsule, before the press can move it.
   useEffect(() => {
@@ -391,12 +417,12 @@ export function MenuLayer({ image, locale, open, style, elements, close, follow 
   try { backWord = text(image, locale, 'cas.menu.back') } catch { /* The image predates the key. */ }
   return <div ref={layer} className="menu-layer" style={style} data-over-frame="" onContextMenu={event => event.preventDefault()}>
     {sheets && <style>{sheets}</style>}
-    {model.error !== undefined
+    {failure !== undefined || model.error !== undefined
       ? <div ref={element => { lists.current[0] = element }} className="capsule-menu" role="alert" tabIndex={-1} onKeyDown={key(0)}
         data-part="menu" data-part-of={model.owner}
         data-frameless={model.owner && setting(image.capsules[model.owner], 'appearance.frameless') === true ? 'true' : undefined}
         style={{ ...(model.owner ? framelessStyle(image.capsules[model.owner]) : {}), '--capsule-opacity': model.owner ? opacity.get(model.owner) : undefined } as CSSProperties}>
-        <p className="capsule-error">{model.error}</p></div>
+        <p className="capsule-error">{failure ?? model.error}</p></div>
       : levels.map((l, n) => <div key={n} ref={element => { lists.current[n] = element }} className="capsule-menu" role="menu" tabIndex={-1}
         style={{ ...framelessStyle(image.capsules[l.owner]), '--capsule-opacity': opacity.get(l.owner) } as CSSProperties}
         data-frameless={setting(image.capsules[l.owner], 'appearance.frameless') === true ? 'true' : undefined}

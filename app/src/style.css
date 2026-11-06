@@ -208,6 +208,13 @@ body { margin: 0; }
 .app-map-tree > li { min-height: 24px; padding-block: 2px; overflow-wrap: anywhere; border-radius: var(--theme-radius); }
 .app-map-id { margin-left: 8px; font-size: 0.85em; color: var(--theme-text_2); }
 .app-map-search > input:focus-visible, .app-map-tree > li:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 1px; }
+/* Ticket 2745: a hidden capsule's row says Hidden, then offers Restore, at least 24 px high; a refused Restore keeps its
+   place and says why beside it. */
+.app-map-hidden { margin-left: 8px; padding: 0 6px; border: 1px solid var(--theme-line_2); border-radius: 999px; font-size: 0.85em; color: var(--theme-text); }
+.app-map-restore { min-height: 24px; margin-left: 8px; font: inherit; color: var(--theme-text); background: var(--theme-surface); border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); padding: 0 8px; }
+.app-map-restore[aria-disabled="true"] { color: var(--theme-text_2); cursor: not-allowed; }
+.app-map-restore:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 1px; }
+.app-map-reason { margin-left: 8px; font-size: 0.85em; color: var(--theme-text_2); }
 [data-form="toolbar"] { display: flex; flex-wrap: wrap; align-items: center; gap: var(--theme-pad); }
 [data-form="toolbar"] > .capsule-host { display: flex; flex-wrap: wrap; align-items: center; margin-top: 0; }
 [data-selected="true"] > .capsule-heading { color: var(--theme-accent); }
