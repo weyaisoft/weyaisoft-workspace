@@ -107,7 +107,8 @@ class ShippedCatalogueTests(unittest.TestCase):
 # (fork/capsule-store adopt_shipped_core, scripts/dev_store.py core_step), so a change at the same version would never
 # reach an existing store: version 1 gained the layout type, the menu pop-out and dock events and the app_map renderer
 # and type in place after owner's store was built (1 Nov 2026), and his store never saw them.
-CORE_VERSIONS = {2: "14c68d5284992fad2963b70406d77ed2c083ce0889373d89ccc09bc72ab4639f"}
+CORE_VERSIONS = {2: "14c68d5284992fad2963b70406d77ed2c083ce0889373d89ccc09bc72ab4639f",
+                 3: "038758027e5724442eb4c3e18519ffdc255ae65f5ba58b89e1e2edf4723461c0"}
 
 
 class ShippedCoreTests(unittest.TestCase):
