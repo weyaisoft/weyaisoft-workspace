@@ -12448,7 +12448,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: fade94c99ddbf22d33e9dd3da8c8bbf9617d98f3d78172ae4ae6143958bb2fd8
+  reviewed_sha256: 5da58af47e3387879822dbd571e326167966c685b6070fdee97965a666006cb2
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -14886,7 +14886,13 @@ files:
   - id: TST-0019
     reviewed_revision: 5
     review_note: Ticket 2745 - restore brings a hidden capsule back to its place, reached by keyboard.
-  reviewed_sha256: e12f74cdb0179333ff9bb4277cb8970ca6fad2f907fd211cf7d8d66da93c0958
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
+  reviewed_sha256: fc11c7e222f4f288a69b56f9dbbc900e3f2a43acedc07814ee470cc2341e97ef
 - path: app/index.html
   role: implementation
   mode: inline
@@ -26135,7 +26141,10 @@ files:
   - id: IMP-0021
     reviewed_revision: 5
     review_note: Ticket 2745 - second slice of the app map, hide from the menu and restore from the map.
-  reviewed_sha256: 20a12ace9277d67e43ab83c19f2f659251e07975a1f4c0fe4e09c32bd4efe173
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
+  reviewed_sha256: 472e7138496fb78215c94df4475547aae17b079f6e92457c53ec03a39caf70f5
 - path: app/src/module_bindings/app_image_procedure.ts
   role: implementation
   mode: generated
@@ -30171,7 +30180,13 @@ files:
   - id: TST-0019
     reviewed_revision: 5
     review_note: Ticket 2745 - restore brings a hidden capsule back to its place.
-  reviewed_sha256: 9cb65629f86fa5b4efdff182f8960f549ef8d3e78905e96dc6cbeb83f38d2504
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
+  reviewed_sha256: 582d8730f5b5ef75cea2650aad5e554be152f34aa981547d4b264430d682b6a2
 - path: app/src/shown.ts
   role: implementation
   mode: inline
@@ -30273,7 +30288,13 @@ files:
   - id: IMP-0021
     reviewed_revision: 5
     review_note: Ticket 2745 - second slice of the app map, hide and restore.
-  reviewed_sha256: 7da7ebb41292d9252037590b3cc36be62e733f49c7e3503a19db8cc50a7b022f
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
+  reviewed_sha256: 3d35d5f4307d65a0b33ede74786d6a32d3fcb3615338a62bf533c956de6e3fe9
 - path: app/src/stacking.tsx
   role: implementation
   mode: inline
@@ -112199,7 +112220,13 @@ files:
   - id: IMP-0021
     reviewed_revision: 5
     review_note: Ticket 2707 - first slice of the app map page.
-  reviewed_sha256: 13261e3bb7b2c0ab864c5167ffffccbf274bb31cf9765329d72f6a9dee30b82e
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
+  reviewed_sha256: 24c053be2ea1bdbb1fbfb9c63ef42f1c9e2bfaca117bd7a5d1533a9dd5ae7a59
 - path: packages/cas/frame/header.settings.json
   role: implementation
   mode: manifest
@@ -112907,7 +112934,13 @@ files:
   - id: IMP-0021
     reviewed_revision: 5
     review_note: Ticket 2707 - first slice of the app map page.
-  reviewed_sha256: eb8f6f5e153674efe75321bd7ff14919ef08d1f237aa108597a674b45e1a2b4c
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
+  reviewed_sha256: ee3fa4a14bf35bcd1ae6eced96d937af3c335e87e86490264c5e8416380b289c
 - path: packages/cas/frame/navigation.settings.json
   role: implementation
   mode: manifest
@@ -115185,6 +115218,204 @@ files:
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
   reviewed_sha256: 3adcdbd053f8373438cbab6585147a0940a2fba4716018e7e0737e2c87547b32
+- path: packages/cas/frame/pages.showcase.protected.json
+  role: implementation
+  mode: manifest
+  reason: CAS capsule or base-locale text table; JSON cannot contain trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  reviewed_sha256: 7cedb0e9ef0f71556883eeb3bb837b83fd960afc0e5aa127de3b56a5fadd87ee
+- path: packages/cas/frame/pages.showcase.protected.text.json
+  role: implementation
+  mode: manifest
+  reason: CAS capsule or base-locale text table; JSON cannot contain trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2755 - the Gallery's Protected capsule, whose own lifecycle.protected is true.
+  reviewed_sha256: bf1cd9fa78685b62bc79388e7bec2090ddadd9fb1866ff94d877d712e21d9b35
 - path: packages/cas/frame/pages.showcase.toolbar.json
   role: implementation
   mode: manifest
@@ -115889,7 +116120,13 @@ files:
   - id: IMP-0021
     reviewed_revision: 5
     review_note: Ticket 2707 - first slice of the app map, the structure view with search.
-  reviewed_sha256: 1923ba6fe5f4977dcbbad8043dd87cb41a5ee4ff7eb3eaf72469cf232da3f9a2
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
+  reviewed_sha256: a283a549346eb540feb2f9077d54bca6436e66bec33eca4f0fb7318b20370dc4
 - path: packages/cas/frame/pages.settings.json
   role: implementation
   mode: manifest
@@ -116532,7 +116769,13 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 adds cas.setting.none, the localized no-bound-fields reason.
-  reviewed_sha256: ab63ebb5257774794950cf07bda5ef94fff89b6120103d54046a2aa5978a0613
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
+  reviewed_sha256: 98a780b78829093a6ffe4d39fa9d1bf443b4e0dbdb21917d1d6b4625b64f08f7
 - path: packages/cas/manual.md
   role: support
   mode: generated
@@ -116684,7 +116927,7 @@ files:
   - packages/cas/frame/pages.support.text.json
   - packages/cas/frame/text.en-GB.json
   - packages/cas/frame/pages.settings.layout-lock.json
-  reviewed_sha256: 50613f36fffca7620c57294c165786db3ed793a9c0adfd4e121f3fa37c4c2e61
+  reviewed_sha256: 189af6bc1f8ace3c4913698986a65e28b30668cfa610feac107670d0f9a5e515
 - path: patterns.yaml
   role: support
   mode: inline

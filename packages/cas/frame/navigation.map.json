@@ -25,7 +25,7 @@
       "key": "cas.pages.map"
     }
   },
-  "values": { "placement.order": 5 },
+  "values": { "placement.order": 5, "lifecycle.protected": true },
   "state_fields": {
     "folded": {
       "value_type": {

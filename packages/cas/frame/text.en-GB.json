@@ -133,6 +133,10 @@
     "cas.pages.gallery.floating.title": "Floating",
     "cas.pages.showcase.floating.help": "A floating capsule sits over the page at its own position.",
     "cas.pages.gallery.floating.text.title": "Floating sits over the page at its own place.",
+    "cas.pages.gallery.protected.title": "Protected, so it can't be hidden",
+    "cas.pages.showcase.protected.help": "A protected capsule stays in the shell: its menu's Hide is disabled.",
+    "cas.pages.gallery.protected.text.title": "Protected keeps this capsule in the shell, so its menu can't hide it.",
+    "cas.pages.showcase.protected.text.help": "This line is the protected capsule's content.",
     "cas.app.help": "This is your workspace. Use the navigation to move between pages and the tools beside them.",
     "cas.header.help": "The header names the workspace and contains page tabs. Select a tab to change pages.",
     "cas.header.title.help": "This shows the name of your workspace.",
@@ -185,6 +189,7 @@
     "cas.setting.layer.own": "Set by this capsule",
     "cas.setting.layer.shared": "Shared",
     "cas.setting.layer.personal": "Yours",
-    "cas.setting.layer.global_override": "Set for everyone"
+    "cas.setting.layer.global_override": "Set for everyone",
+    "cas.setting.protected": "Protected"
   }
 }
