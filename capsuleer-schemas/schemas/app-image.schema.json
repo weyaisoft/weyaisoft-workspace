@@ -154,7 +154,7 @@
           "propertyNames": { "type": "string", "maxLength": 96 },
           "additionalProperties": { "$ref": "#/$defs/Setting" }
         },
-        "capabilities": { "description": "The capsule's capability list (ARC-0022), sorted; empty until capability lists exist (IMP-0026).", "type": "array", "uniqueItems": true, "items": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" } },
+        "capabilities": { "description": "The capsule's capability list (ARC-0022, REQ-0047): the sorted ids of the core catalogue's actions it accepts, those whose every argument has allowed values for it. The allowed values are read from the image's settings and the catalogue, never copied here; a capsule whose type turns every setting off or locks it lists neither set nor reset.", "type": "array", "uniqueItems": true, "items": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" } },
         "source": { "$ref": "#/$defs/Source" }
       }
     },

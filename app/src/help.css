@@ -14,3 +14,10 @@
 .help-body h3 { margin: 0 0 4px; font-size: inherit; font-weight: 600; color: var(--theme-text_2); }
 .help-body p { margin: 0; }
 .help-body p + p { margin-top: 8px; }
+/* Ticket 2748: the capsule's actions, each named with its count of settings, and its help line under it. */
+.help-actions { margin-top: var(--theme-pad); }
+.help-body > .help-actions:first-child { margin-top: 0; }
+.help-actions ul { margin: 0; padding: 0; list-style: none; }
+.help-actions li + li { margin-top: 8px; }
+.help-action-name { font-weight: 600; }
+.help-action-count { margin-left: 8px; color: var(--theme-text_2); }

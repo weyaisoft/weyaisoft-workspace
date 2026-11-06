@@ -132,6 +132,14 @@
         "$ref": "#/$defs/EffectAction"
       }
     },
+    "actions": {
+      "description": "The actions a capsule can accept (REQ-0047, decision 6), each defined once here with its arguments, where each argument's allowed values come from and the change it makes. A compiled capsule's capabilities list the ids of the actions it accepts: those whose every argument has allowed values for it. The words are the text keys action.<id>.label and action.<id>.help.",
+      "type": "array",
+      "maxItems": 512,
+      "items": {
+        "$ref": "#/$defs/Action"
+      }
+    },
     "capsules": {
       "description": "Built-in capsules every app has, such as the default right-click menu.",
       "type": "array",
@@ -142,7 +150,61 @@
     }
   },
   "$defs": {
-    "TriggerKindName": { "enum": ["call", "event", "button", "clock", "change"] },
+    "Action": {
+      "description": "An action a capsule can accept: its id, what it's for, its arguments and the change set it makes.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "purpose",
+        "arguments",
+        "change"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "arguments": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/ActionArgument"
+          }
+        },
+        "change": {
+          "description": "The change set the action makes.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        }
+      }
+    },
+    "ActionArgument": {
+      "description": "One argument of an action, named, with where its allowed values come from: settings_on is the capsule's settings its type has at policy on; setting_value is a value of the setting the setting argument names, typed by that setting's definition. Neither is copied into a capsule.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "values"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+        },
+        "values": {
+          "enum": [
+            "settings_on",
+            "setting_value"
+          ]
+        }
+      }
+    },
+    "TriggerKindName":{ "enum": ["call", "event", "button", "clock", "change"] },
     "TypeVarName": {
       "description": "A type variable: one capital letter, then letters or digits (T, From, To).",
       "type": "string",

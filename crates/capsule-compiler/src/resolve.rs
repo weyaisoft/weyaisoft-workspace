@@ -142,6 +142,11 @@ impl CheckCache {
         }
     }
     pub(crate) fn revision(&self) -> Option<u64> { self.held.as_ref().map(|(r,_)| *r) }
+    /// The ids in one of the held world's tables; None when it has no such table.
+    #[cfg(test)]
+    pub(crate) fn held_ids(&self, kind: &str) -> Option<Vec<String>> {
+        self.held.as_ref()?.1.tables.get(kind).map(|table| table.keys().cloned().collect())
+    }
     fn accepted(world: World, typed: Arc<types::Typed>, dependencies: BTreeMap<String, BTreeSet<String>>, summary: Option<incremental::Summary>) -> Self {
         let r = world.revision;
         Self { held: Some((r, world)), dependencies: Some((r, dependencies)), resolved: Some((r, vec![])),
@@ -583,6 +588,7 @@ impl World {
                 ("events", "event"),
                 ("effects", "effect"),
                 ("errors", "error"),
+                ("actions", "action"),
                 ("capsules", "capsule"),
             ],
             "capsuleer/package@1" => vec![
@@ -1857,6 +1863,7 @@ pub fn check(
         "event",
         "effect",
         "error",
+        "action",
         "capsule",
         "renderer",
         "log level",

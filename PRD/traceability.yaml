@@ -12448,7 +12448,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: c85da75f3b74f990eb6705cdd659e6590ea229216459b89b657afc01b3c47c76
+  reviewed_sha256: 8ae8f1b0a0a55dc75f30c0f6a6353ce9054a47eb22abdff0dcea84d21911c216
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -12827,7 +12827,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: 35d4dea651ddd946c1f0ab0eeeb8d0e2deb7049e344c66db1788610821c3063e
+  reviewed_sha256: 9fa9534ce771c566a1b64275b3a94c10ef05b05b8b96d0594ef3c4b1f67ecec7
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -14555,6 +14555,15 @@ files:
   mode: inline
   reason: Real-browser Help targets, modal behavior, viewport fit and focus return.
   references:
+  - id: REQ-0047
+    reviewed_revision: 2
+    review_note: Ticket 2748 - the floating note's Help shows What you can do with Reset and Set at 1440 and 375 px.
+  - id: ARC-0022
+    reviewed_revision: 3
+    review_note: Ticket 2748 - the section reads the capability list the compiler writes into the image.
+  - id: TST-0032
+    reviewed_revision: 5
+    review_note: Ticket 2748 - a CAS capsule's published capability list is shown in its Help in a real browser.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
@@ -14667,7 +14676,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Required origin of the renderer and Help items exercised by ticket 821.
-  reviewed_sha256: 81ff0a9d509ce3a379fc78b3f502c5d8d8aa1c4c1b50a21aed14dacb06381b32
+  reviewed_sha256: 44954e3b9951f0732f7a80ce39c5d23c5a95929970914dc98eb7d930c61e7117
 - path: app/hide-restore-browser.test.mjs
   role: test
   mode: inline
@@ -23424,7 +23433,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Required origin of the renderer and Help items exercised by ticket 821.
-  reviewed_sha256: cab9bf17b2bf2b485440b7fef04224f3ee00091fe579f2bfd41ba8a503fb8461
+  reviewed_sha256: 517bd5ebf4f49cefd82db9ebfdb19dcdff6264016714ac87ca3d127d9fc1cf98
 - path: app/src/about.tsx
   role: implementation
   mode: inline
@@ -23653,6 +23662,16 @@ files:
   mode: inline
   reason: Help text lookup, intent fallback and missing text errors.
   references:
+  - id: REQ-0047
+    reviewed_revision: 2
+    review_note: Ticket 2748 - the Help section lists each capability by its words with its count of settings, and none
+      for an empty list.
+  - id: ARC-0022
+    reviewed_revision: 3
+    review_note: Ticket 2748 - the counts come from the catalogue and the capsule's policies, not a copied list.
+  - id: TST-0032
+    reviewed_revision: 5
+    review_note: Ticket 2748 - the capability list CAS publishes is drawn in Help with its words and counts.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
@@ -23765,7 +23784,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Required origin of the renderer and Help items exercised by ticket 821.
-  reviewed_sha256: 76fcbb37bc51bdb7b0490eae4289c4976a6cec716db9bac023f806fa16c78778
+  reviewed_sha256: 73fd1b80708f4fb8a704f273b244ea546ea4dc898c4161aa866dbc1ac9e3da1c
 - path: app/src/layouts.test.tsx
   role: test
   mode: inline
@@ -24215,6 +24234,21 @@ files:
   mode: inline
   reason: Capsule Help lookup, keymap action handling and accessible modal dialog.
   references:
+  - id: REQ-0047
+    reviewed_revision: 2
+    review_note: Ticket 2748 - Help's What you can do section lists the capsule's capability list.
+  - id: REQ-0048
+    reviewed_revision: 2
+    review_note: Required by IMP-0026, which implements it; this file only shows the capability list the preview will use.
+  - id: REQ-0050
+    reviewed_revision: 2
+    review_note: Required by IMP-0026, which implements it; the section shows capabilities, not the matrix.
+  - id: ARC-0022
+    reviewed_revision: 3
+    review_note: Ticket 2748 - reads capability lists from the image and counts settings from the catalogue and policies.
+  - id: IMP-0026
+    reviewed_revision: 5
+    review_note: Ticket 2748 - first slice of capability lists, shown in each capsule's Help.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
@@ -24323,7 +24357,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Required origin of the renderer and Help items exercised by ticket 821.
-  reviewed_sha256: a318113ad37b57ee426e87e8b4fd70b36cd581a68534d39e9753ff92c9cc5e8e
+  reviewed_sha256: 3482c1ff9131b921550d35a9f4413246ad7d5a95bcaee1ea9e8080de66e53b5a
 - path: app/src/image.ts
   role: implementation
   mode: inline
@@ -33821,7 +33855,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: 20d654b4b75b74716a6fa1ad56c0b56e09858e64055a55cfd2b631e49012fcf3
+  reviewed_sha256: bb10de6e764eabe8d3be57f869522a9ab632ac303f164fa48a1f706050131902
 - path: capsuleer-schemas/catalogue/setting-ledger.json
   role: support
   mode: manifest
@@ -34299,7 +34333,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 1e75c572bc4b3f5d307f37eb418bcd133880b97841def8530db4839d6ab48416
+  reviewed_sha256: 3e4a8911fa32504de390f39922a7f10347018fe6b767fdefb722a88c32b4bf1b
 - path: capsuleer-schemas/examples/app-image/invalid/missing-residual-pin.json
   role: support
   mode: manifest
@@ -92329,7 +92363,7 @@ files:
     reviewed_revision: 1
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
-  reviewed_sha256: b9f1b1a5d44d62bcb848195488cacb9fb94c9d0b5b0bb51dd87d9fcbf867da58
+  reviewed_sha256: 84f8a5809245e8462682f65ffb3bc89a01239c299122e90710fa1a294c67c73f
 - path: capsuleer-schemas/schemas/design.schema.json
   role: support
   mode: manifest
@@ -94677,7 +94711,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 477 - an origin of the capability matrix the section documents.
-  reviewed_sha256: 9bdcbdbedfa76a0004b36b77260d2f9c43b698b2426842722f1ba8e2d3b445f5
+  reviewed_sha256: db7d759f7522b4cc5fa0c91991f0c28c74d85b62600b6699d52446c0f0119b54
 - path: crates/capsule-compiler/src/acceptance.rs
   role: implementation
   mode: inline
@@ -95227,7 +95261,7 @@ files:
     reviewed_revision: 9
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
-  reviewed_sha256: 0bfa9b2a3385268bc7f81eedb27fa2427086649de9569db78208ffad3b9aab6b
+  reviewed_sha256: 4ea50656e06c004eeeb16a77cb3d9dfd483df4579f73bdee262ddc8c289b445c
 - path: crates/capsule-compiler/src/confidentiality.rs
   role: implementation
   mode: inline
@@ -95485,6 +95519,42 @@ files:
   reason: Ticket 1051 round 2 - carry package definitions and default layers once in the image-level settings
     table; retain sparse per-capsule entries and the finished-image schema cache.
   references:
+  - id: REQ-0047
+    reviewed_revision: 2
+    review_note: Ticket 2748 - each capsule's capabilities are the sorted ids of the catalogue actions it accepts.
+  - id: REQ-0048
+    reviewed_revision: 2
+    review_note: Required by IMP-0026, which implements it; emit writes the lists the preview will parse against.
+  - id: REQ-0050
+    reviewed_revision: 2
+    review_note: Required by IMP-0026, which implements it; the matrix's action columns are not filled here.
+  - id: ARC-0022
+    reviewed_revision: 3
+    review_note: Ticket 2748 - the compiler derives each capability list from the type's policies and the catalogue.
+  - id: IMP-0026
+    reviewed_revision: 5
+    review_note: Ticket 2748 - first slice of capability lists in the app image (decision 6's set and reset).
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Required origin of IMP-0026, which ticket 2748's capability lists start.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Required origin of IMP-0026, which ticket 2748's capability lists start.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Required origin of IMP-0026, which ticket 2748's capability lists start.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Required origin of IMP-0026, which ticket 2748's capability lists start.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Required origin of IMP-0026, which ticket 2748's capability lists start.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2748 - capability lists are the first step to semantic commands.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Required origin of IMP-0026, which ticket 2748's capability lists start.
   - id: BRN-0023
     reviewed_revision: 1
     review_note: Ticket 689 - origin of ARC-0012 for the renderer's image-only theme input.
@@ -95642,7 +95712,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 2cf5055e835f5dcf18244a038520547827ab261d1d09195a0ac1ef5b915d3086
+  reviewed_sha256: 6cc2a616da8c191cbda251ee676c617e79c6b44414d595fd40891f16cfd6cdc4
 - path: crates/capsule-compiler/src/evolution.rs
   role: implementation
   mode: inline
@@ -96176,7 +96246,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: 770773ad2440a599d9c983e18c683f5018c565e331737c3dee7ec27e00518a56
+  reviewed_sha256: 46a5bf0b9af62a663e49b23244235708f252457ad279ed884cd82b5c3248ac0b
 - path: crates/capsule-compiler/src/manual.rs
   role: implementation
   mode: inline
@@ -96907,7 +96977,7 @@ files:
   - id: REQ-0051
     reviewed_revision: 1
     review_note: Ticket 2507 - a requirement IMP-0022 implements, cited with it.
-  reviewed_sha256: 19b2bec6c7fdc2d6b91e120bea932d3d43b864d479fec47d81e896ccc1324f3a
+  reviewed_sha256: 15115179351017fdaedce83cf54a9638e60c61adc683b6114a944c04af6e0545
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -105307,7 +105377,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: a1cec59d9fdbd355e9bfaf711878df75ee12a8ae240157621673a538265a041a
+  reviewed_sha256: 0f6b5500d97c264f2cd90ad0e6a5e79117ca87670539c7d2079ea7f6ac16d8f4
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -105692,7 +105762,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: c4a74a0e8f5442212f4486fc53378b8e9065c36ab33fa218c7e38d0e8f8bee34
+  reviewed_sha256: f5e97e9c3d5069a98f1d87740c749f7018ea5c16009990ff0ca0d09439434135
 - path: decisions.yaml
   role: support
   mode: inline
@@ -116495,7 +116565,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: e112be50412ee012b66e790075cf49fd1045043dc46c06b7cc63832ec83d68b8
+  reviewed_sha256: b0ef9fc153c0d374e2899103421248d5db0b5632a5d23e1e48f2891152601d99
 - path: packages/cas/manual.md
   role: support
   mode: generated
@@ -119100,7 +119170,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Ticket 2697 - the shipped-files version-step check beside capc's E_CATALOGUE_UNSTEPPED.
-  reviewed_sha256: 45251a02cb55af01403a2b3c2cce303946c6fe2fb008008aa7a52d6fe30893b0
+  reviewed_sha256: 0d00d806e8764c2efb9208be01940a7e8da2fc4988eec0d29e3f2fc48594e323
 - path: scripts/tests/test_tzdata_table.py
   role: test
   mode: inline
@@ -121885,7 +121955,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 739748e94cbe9043320d50abac3bd1cf51cd1c9c07bb71d24439a35fa546158e
+  reviewed_sha256: dad55c0e656d781940f6e13cc101320bab7d7ba8a47d79ef8619443a32b28347
 - path: capsuleer-schemas/examples/app-image/valid/confidential-ports.json
   role: support
   mode: manifest
@@ -122024,7 +122094,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 6114a10a3a243b26b5f346d6259ccdb0a5333d427fa11155b1f32210b2ab2443
+  reviewed_sha256: 4d50895c951e449efae6c60665bc23ef8bd2f7ae0ffe4bf8c169fa4186fa1eff
 - path: capsuleer-schemas/examples/app-image/valid/damp-and-loop.json
   role: support
   mode: manifest
@@ -122215,7 +122285,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: d2ba627bae1767743b652508b96ba3191700d316439aa2c9f2da67fa68618dc4
+  reviewed_sha256: 4c99925b0acc7172df7817aa4ba98afffb2dd95a590037eda77530d06ebc6de1
 - path: capsuleer-schemas/examples/app-image/valid/machines.json
   role: support
   mode: manifest
@@ -122406,7 +122476,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: dfd268fd9ccc982e2d09988c6cb8b8e32d28f6bdee6abde1dc2fc57a768a4522
+  reviewed_sha256: 9b38ce228f213cc6d538b358aa5c45af7752433eb3cf4dc488c502da7e4634f5
 - path: capsuleer-schemas/examples/app-image/valid/package-units.json
   role: support
   mode: manifest
@@ -122474,7 +122544,7 @@ files:
   - id: IMP-0009
     reviewed_revision: 6
     review_note: Reviewed IMP-0009 revision 6 (ticket 2685) - only its evidence moved to tests/app_image.rs; no change needed here.
-  reviewed_sha256: 51649d61fdf57c2d877a828e68683f782bd0d429c4bb5ffc464c2b826dbfcc05
+  reviewed_sha256: 697ca292111340a02fb978b2f79190277ac46ff0e69c42d7b8f78227410670aa
 - path: capsuleer-schemas/schemas/app-image.schema.json
   role: implementation
   mode: manifest
@@ -122664,7 +122734,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 9c64a39746dc44d9f756e75f3dc7ca98da5b8e8dba13a83980d6eed2e5a21889
+  reviewed_sha256: f13e8fa7f384714b58ae7990b391f57b1078255694a6a0b688b4872e3c961f59
 - path: tools/worldgen/README.md
   role: support
   mode: inline

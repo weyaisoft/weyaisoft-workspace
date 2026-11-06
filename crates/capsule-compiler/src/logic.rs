@@ -1819,6 +1819,7 @@ mod tests {
             "event",
             "effect",
             "error",
+            "action",
             "capsule",
             "renderer",
             "log level",

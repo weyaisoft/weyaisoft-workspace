@@ -1,7 +1,7 @@
 {
  "schema": "capsuleer/core@1",
  "log_levels": ["debug", "info", "warning", "error"],
- "version": 2,
+ "version": 3,
  "errors": [
   {
    "id": "unknown_input",
@@ -5309,6 +5309,25 @@
    "moves_money": false,
    "needs_approval": false,
    "request_lifetime_ms": 3600000
+  }
+ ],
+ "actions": [
+  {
+   "id": "reset",
+   "purpose": "Reset one of the capsule's settings to the value it inherits.",
+   "arguments": [
+    {"name": "setting", "values": "settings_on"}
+   ],
+   "change": "A change set that removes the capsule's own value for the setting, as the setting field's Reset does."
+  },
+  {
+   "id": "set",
+   "purpose": "Set one of the capsule's settings to a value.",
+   "arguments": [
+    {"name": "setting", "values": "settings_on"},
+    {"name": "value", "values": "setting_value"}
+   ],
+   "change": "A change set that stores the value as the capsule's own, as the setting field does."
   }
  ],
  "capsules": [
