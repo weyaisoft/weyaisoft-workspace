@@ -12448,7 +12448,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: b9ba86aa3aae7ffee41cf66f2f715a447f74f8dd8f0daf2482feb1efecf1767b
+  reviewed_sha256: 6bd29ba76af7d7256a4b47a671ed06b8ee12dfd0fac67a0ba46ac64b0a7fef0c
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -12827,7 +12827,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: 9fa9534ce771c566a1b64275b3a94c10ef05b05b8b96d0594ef3c4b1f67ecec7
+  reviewed_sha256: 7f48eaf248841a3582da94cfe12b574ae1c9e111d02fe049998ef6cc2a6bb70d
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -94986,7 +94986,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 725 documents the catalogue and capsule manual.
-  reviewed_sha256: 92a06ce7fc1a1a6fbe82f5d92bee512e9ff54dd8606752028614057244a4d119
+  reviewed_sha256: af7a22fd204e4fdf45b1b6b8a362819be3b01cc1957e1ef77ffaee26538209ab
 - path: crates/capsule-compiler/src/canonical.rs
   role: implementation
   mode: inline
@@ -96099,7 +96099,7 @@ files:
   - id: REQ-0051
     reviewed_revision: 1
     review_note: Ticket 2507 - a requirement IMP-0022 implements, cited with it.
-  reviewed_sha256: 1bf90c8fbd306b9dabdc4b96565a223cb2de011e05a6851dfa69d3f94c996933
+  reviewed_sha256: eac710b2facda68bf4d54693d9d95876c8c028e725d8488206b84bc3901454e9
 - path: crates/capsule-compiler/src/logic.rs
   role: implementation
   mode: inline
@@ -109164,7 +109164,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1573 spec - accepted saves reach the emitted image; refusals, dry runs and failed
       writes do not.
-  reviewed_sha256: dc9717dc7094188fd6fb392812ef592294b4e22a41c91fd3560f05b2319e1998
+  reviewed_sha256: 0e13a3f182d089c22466ea164d112fac502d61842433747df1023427f0d9423c
 - path: fork/capsule-store/tests/catalogue_revisions.rs
   role: test
   mode: inline

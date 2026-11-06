@@ -161,6 +161,8 @@ fn main() {
         let path = output.unwrap_or_else(|| { eprintln!("emit requires --output FILE (image with embedded source map)"); std::process::exit(2) });
         match capsule_compiler::emit(&options) {
             Ok(bytes) => {
+                // The committed images are written one entry per line (capsule_compiler::image_file), so they merge.
+                let bytes = capsule_compiler::image_file(&bytes).expect("emit writes JSON");
                 if let Err(error) = std::fs::write(&path, bytes) {
                     eprintln!("cannot write {}: {error}", path.display()); std::process::exit(2);
                 }
