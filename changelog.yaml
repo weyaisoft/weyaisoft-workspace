@@ -1734,3 +1734,28 @@ entries:
       - scripts/tests/test_cas.py
     remaining_work:
       - "owner's own store adopts the core the next time he starts CAS (python scripts/cas.py); the lead ran only copies."
+  - date: "2026-11-06"
+    task_id: night_2026_11_05_to_06
+    summary: Four tickets and three lead PRs merged from 5 Nov 10:38 to 6 Nov 09:16 GMT - Hide and the Map's Restore, capability lists, protected Map capsules and the Map's zoom view, plus generated images that merge line by line
+    status: verified
+    changes:
+      - "Tickets - 2745 (c5efbf2d, Hide from a capsule's menu, and the Map restores a hidden capsule), 2748 (845a3789, every capsule lists the actions it accepts and Help shows them, core 3; merged on GitHub after a generated-image clash and cancelled on the bus), 2755 (94e7b4a8, the Map's tabs and tree are protected and can't be hidden, and the Gallery shows a protected capsule), 2763 (e12a3e96, zoom into a capsule in the Map to see its children, ports, wires and stubs)."
+      - "Lead PRs - 412 (f76e3b66, seat checkouts are the lead's to clear), 413 (542193da, the GPT relief lead is gone), 417 (8ac9998c, capc writes the CAS and demo images one entry per line)."
+      - "owner asked why only one ticket ran at a time (6 Nov); the cause was the one-line generated image every CAS ticket rebuilt. PR 417 fixed it and the pool ran three tickets. A lead steer cost 2759 and 2763 their first turns (pattern hosted_steer_restarts_the_turn)."
+      - "This change - team-ops says never to steer a running seat with news and to land a doc-only clash with land.sh merge; patterns hosted_steer_restarts_the_turn and generated_files_merge_by_line; triage rows for review notes on 2745, 2748, 2755 and 2763."
+    verification:
+      - "Each merge commit above is on origin/main (git log --first-parent origin/main, checked 2026-11-06 09:3x GMT)."
+      - "2745 - lead pre-check on 9abdcb24 + main 542193da: trace, tsc, screen, scripts unittest and the app suite (107 files, 2080 passed, 3 skipped); live run on a copy of owner's store: Hide removed the floating note, the Map's Restore brought it back and it stayed after a reload."
+      - "2748 - lead pre-check on 0ccb9c94 + main: trace, node, tsc, screen, cargo, store, storewasm, unittest and the app suite (107 files, 2086 tests); live run adopted core 1 to 3 and Help showed What you can do at 1440 and 320 px."
+      - "PR 417 - pre-check on 78a38133 + main 845a3789: trace, store, unittest and the app suite (107 files, 2086 passed, 3 skipped); node, tsc, screen and cargo on d3e8266e; Traceability passed on the PR."
+      - "2755 round 2 - pre-check on fe34fac4 + main 8ac9998c: trace, tsc, screen, node and the app suite (108 files, 2107 passed, 3 skipped); live run at 1440 and 320 px: Hide disabled with Protected on both Map tabs, the Map tree and the Gallery's Protected capsule; the floating note's Hide enabled."
+      - "2763 - pre-check on 3a5ae02c + main 94e7b4a8: trace, tsc, screen, node and the app suite (110 files, 2120 passed, 3 skipped); live run at 1440 and 320 px zoomed into lib.min_level (two children with ports, one wire, two stubs) and Escape returned to the tree."
+      - "Main's push runs on 8ac9998c, 94e7b4a8 and e12a3e96 were in progress when this was written."
+    evidence:
+      - crates/capsule-compiler/src/lib.rs
+      - app/src/shown.test.tsx
+      - app/map-zoom-browser.test.mjs
+      - PRD/triage.md
+    remaining_work:
+      - "2759 (History) is with cap-w58. The command line (goal 4) and rollback (goal 7) are drafted to open when it merges."
+      - "Check main's push runs on 8ac9998c, 94e7b4a8 and e12a3e96 pass."
