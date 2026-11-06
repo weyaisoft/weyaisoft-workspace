@@ -1,6 +1,7 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039
 // trace: REQ-0022 REQ-0023 REQ-0025 REQ-0026 REQ-0036 ARC-0012 ARC-0014 IMP-0010 IMP-0012 TST-0008
 // trace: REQ-0045 TST-0030
+// trace: REQ-0046
 // A fake Fork host for the app's store client (ticket 1596). It answers the capsule store's two read procedures on
 // the route fork/capsule-store/run-fork.py calls, POST <store>/v1/database/<db>/call/<name> with a JSON array of
 // arguments, in the host's JSON encoding of the module's return types (fork/capsule-store/src/lib.rs): an Option is
@@ -16,6 +17,9 @@
 // one (no renderer, ports or hosts; every setting off, as the image's other layout capsules have them) and its title text.
 // Ticket 2759 adds history(limit): the store's change set log, newest first, at most limit entries, as the Result the
 // module returns ([0, entries]); each accepted change set adds an entry at the revision it makes, stamped Date.now().
+// Ticket 2782 adds undo_change_set(revision, profile), as the store's (fork/capsule-store/src/lib.rs undo_change_set):
+// it works out the inverse of the profile's own logged set and reset entries from the change sets it accepted, and
+// applies it through apply_change_set as undo.<revision> (so changeSets() lists it), or refuses with the reason.
 import { vi } from 'vitest'
 import { HISTORY_COUNTS, type HistoryEntry } from '../store'
 
@@ -61,7 +65,10 @@ export function row(doc: ValueDocument, index = 0) {
 
 // A stored person-state row (ticket 1643): one per capsule, field and profile, as the store keeps it.
 export interface StateRow { capsule: string; field: string; profile: string; value: unknown; revision: number }
-type Procedure = 'app_image' | 'setting_values' | 'person_state' | 'apply_change_set' | 'read_world_revision' | 'history'
+type Procedure = 'app_image' | 'setting_values' | 'person_state' | 'apply_change_set' | 'read_world_revision' | 'history' | 'undo_change_set'
+// What an undo can't hold yet, by history count, as the store's refusal names it.
+const UNDO_REFUSES: [keyof HistoryEntry['counts'], string][] = [['put', 'capsules put'], ['delete', 'capsules deleted'], ['text', 'text'],
+  ['state', 'person state'], ['themes', 'themes'], ['catalogues', 'setting catalogues'], ['types', 'types']]
 export interface FakeStore {
   image?: unknown | null // The compiled image JSON; null when the store has emitted none yet.
   values?: ValueDocument[]
@@ -89,8 +96,10 @@ export function fakeStore(store: FakeStore) {
   const calls: Call[] = []
   // The store's mutable world: its revision and person-state rows, changed only by an accepted apply_change_set.
   const world = { revision: store.revision ?? 3, state: (store.state ?? []).map(r => ({ ...r })), log: [...store.history ?? []] }
+  // The text of each change set it accepted, by the revision it made; entries given in history have none.
+  const kept = new Map<number, Record<string, unknown>>()
   const at = store.at ?? STORE
-  const fetch = vi.fn(async (input: RequestInfo | URL, init: RequestInit = {}) => {
+  const fetch = vi.fn(async (input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
     const body = typeof init.body === 'string' ? JSON.parse(init.body) : init.body
     calls.push({ url, method: init.method, body, headers: Object.fromEntries(new Headers(init.headers).entries()) })
@@ -98,8 +107,9 @@ export function fakeStore(store: FakeStore) {
     if (store.unreachable) throw new TypeError('Failed to fetch')
     const name = /\/v1\/database\/[^/]+\/call\/([a-z_]+)$/.exec(url)?.[1] as Procedure | undefined
     if (!url.startsWith(at + '/v1/database/') || init.method !== 'POST' || !name ||
-        !['app_image', 'setting_values', 'person_state', 'apply_change_set', 'read_world_revision', 'history'].includes(name)) return new Response('not found', { status: 404 })
-    if (name === 'apply_change_set' && store.unreachableWrites) throw new TypeError('Failed to fetch')
+        !['app_image', 'setting_values', 'person_state', 'apply_change_set', 'read_world_revision', 'history', 'undo_change_set'].includes(name))
+      return new Response('not found', { status: 404 })
+    if ((name === 'apply_change_set' || name === 'undo_change_set') && store.unreachableWrites) throw new TypeError('Failed to fetch')
     const raw = store.reply?.[name]
     if (raw) return new Response(raw.body, { status: raw.status ?? 200, headers: { 'Content-Type': 'application/json' } })
     if (name === 'app_image' && store.image === undefined) throw Error('fakeStore: no image configured')
@@ -117,6 +127,56 @@ export function fakeStore(store: FakeStore) {
         return new Response('history takes one u32 limit', { status: 400 })
       reply = [0, [...world.log].reverse().slice(0, body[0]).map(e => [e.revision, e.name, [e.made_by.kind, e.made_by.id], e.saved_ms,
         e.intent, HISTORY_COUNTS.map(count => e.counts[count])])]
+    } else if (name === 'undo_change_set') {
+      if (!Array.isArray(body) || body.length !== 2 || !Number.isSafeInteger(body[0]) || body[0] < 1 || typeof body[1] !== 'string')
+        return new Response('undo_change_set takes a u64 revision and a profile', { status: 400 })
+      const [revision, profile] = body as [number, string], at = `undo.${revision}`
+      const entry = world.log.find(e => e.revision === revision)
+      if (!entry) return refused('R_UNDO', at, `No saved change has revision ${revision}`)
+      if (entry.made_by.kind !== 'person' || entry.made_by.id !== profile)
+        return refused('R_UNDO', at, `Revision ${revision} isn't ${profile}'s own change; only the person who made a change can undo it`)
+      const kinds = [...new Set(UNDO_REFUSES.filter(([count]) => entry.counts[count] > 0).map(([, kind]) => kind))]
+      if (kinds.length) return refused('R_UNDO', at, `This change can't be undone yet: it changes ${kinds.join(', ')}`)
+      if (!entry.counts.set && !entry.counts.reset) return refused('R_UNDO', at, `Revision ${revision} changes no values, so there is nothing to undo`)
+      const address = (doc: Partial<ValueDocument>) => JSON.stringify([doc.capsule, doc.setting, doc.scope, doc.scope === 'personal' ? doc.person : null,
+        doc.scope === 'locale' ? doc.locale : null])
+      const sets = (change: Record<string, unknown> | undefined) => (Array.isArray(change?.set) ? change.set : []) as { value: ValueDocument; replaces_revision: number | null }[]
+      const resets = (change: Record<string, unknown> | undefined) => (Array.isArray(change?.reset) ? change.reset : []) as (Partial<ValueDocument> & { revision: number })[]
+      const before = () => refused('R_UNDO', at, `History doesn't reach back to the value before revision ${revision}`)
+      const change = kept.get(revision)
+      if (!change) return before()
+      // The value the newest kept set before the entry wrote at the address as that stored revision.
+      const written = (key: string, stored: number) => [...kept].filter(([made]) => made < revision).reverse()
+        .map(([, c]) => sets(c).find(e => address(e.value) === key && e.value.revision === stored)?.value).find(Boolean)
+      const changed = (doc: Partial<ValueDocument>) => {
+        const key = address(doc), later = [...kept].filter(([made]) => made > revision).reverse()
+          .find(([, c]) => sets(c).some(e => address(e.value) === key) || resets(c).some(e => address(e) === key))
+        return refused('R_UNDO', at, `${doc.capsule} ${doc.setting} changed again at revision ${later?.[0] ?? world.revision}; undo that first`)
+      }
+      const values = store.values ??= [], now = Date.now(), set: unknown[] = [], reset: unknown[] = []
+      const back = (doc: ValueDocument, stored: number) => ({ ...doc, revision: stored, changed_ms: now, changed_by: profile })
+      for (const { value, replaces_revision } of sets(change)) {
+        const held = values.find(v => address(v) === address(value))
+        if (!held || held.revision !== value.revision || JSON.stringify(held) !== JSON.stringify(value)) return changed(value)
+        if (replaces_revision === null) {
+          reset.push({ capsule: value.capsule, setting: value.setting, scope: value.scope, ...(value.scope === 'personal' ? { person: value.person } : {}),
+            ...(value.scope === 'locale' ? { locale: value.locale } : {}), revision: value.revision })
+          continue
+        }
+        const old = written(address(value), replaces_revision)
+        if (!old) return before()
+        set.push({ value: back(old, value.revision + 1), replaces_revision: value.revision })
+      }
+      for (const gone of resets(change)) {
+        if (values.some(v => address(v) === address(gone))) return changed(gone)
+        const old = written(address(gone), gone.revision)
+        if (!old) return before()
+        set.push({ value: back(old, 1), replaces_revision: null })
+      }
+      const undo = { schema: 'capsuleer/change-set@1', id: at, made_by: { kind: 'person', id: profile }, intent: `Undo revision ${revision}`,
+        base_world_revision: world.revision, check_only: false, put: [], delete: [], text: {}, state: [], set, reset }
+      return fetch(url.replace(/undo_change_set$/, 'apply_change_set'), { method: 'POST', headers: init.headers,
+        body: JSON.stringify([at, JSON.stringify(undo)]) })
     } else if (name === 'person_state') {
       // person_state(profile, capsule) returns only that profile's rows, optionally for one capsule; with no profile,
       // nothing (ticket 1643, REQ-0022).
@@ -217,6 +277,7 @@ export function fakeStore(store: FakeStore) {
         intent: String(change.intent), counts: { put: count('put'), delete: count('delete'), set: count('set'), reset: count('reset'),
           text: Object.values(change.text as Record<string, Record<string, string>>).reduce((n, keys) => n + Object.keys(keys).length, 0),
           state: count('state') + count('state_reset'), themes: count('themes'), catalogues: count('catalogues'), types: count('types') } })
+      kept.set(world.revision, change)
       return new Response('', { status: 200 })
     } else {
       // setting_values(capsule, person) filters as the store does (lead's rule, ticket 1596): by capsule when given;

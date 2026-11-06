@@ -192,6 +192,16 @@ export async function loadHistory(address: StoreAddress, limit: number, fetcher:
   return entries
 }
 
+// Undo (ticket 2782): the store undoes the profile's own saved change set at revision through its undo_change_set
+// reducer, as one new change set that puts back what that set replaced. The store builds it from its log, so the app
+// never reads a change set's text. It resolves when the store accepted it; a refusal (a value changed since, say) or an
+// unreachable store rejects with the reason, and the store writes nothing.
+export async function undoChangeSet(address: StoreAddress, revision: number, fetcher: Fetcher = (input, init) => fetch(input, init)):
+  Promise<void> {
+  if (!unsigned(revision, 1)) throw Error('A revision is a whole number from 1.')
+  await post(address, 'undo_change_set', [revision, address.profile], fetcher)
+}
+
 // A person-state row the store keeps for the profile (ticket 1643): one per capsule and state field.
 export interface StoredState { capsule: string; field: string; value: unknown; revision: number }
 // The profile's person state, read once at load through person_state(profile, none). The store returns only that

@@ -1,9 +1,12 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0034 BRN-0038 BRN-0039 REQ-0045 TST-0030
+// trace: REQ-0046
 // @vitest-environment node
 // Ticket 2759: CAS's History page (packages/cas/frame/pages.revisions*.json) in the built app against the store's fake
 // (as make-default-browser.test.mjs), at 1440 and 375 px. Without a store the page says the store's reason. With one,
 // the person saves their own navigation thickness on Settings, opens History from its header tab, and sees that save at
 // the top: its revision, its time, the person as its maker, its intent and its count. The rows fit the viewport.
+// Ticket 2782: the person saves two settings, reaches the first save's Undo by keyboard (its focus visible), presses it,
+// and sees the undo at the top by them; back on Settings only that setting is restored and the other keeps its save.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -92,6 +95,76 @@ for (const width of [1440, 375]) {
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
       expect(await page.getByRole('alert').allTextContents()).toEqual([])
+      expect(errors).toEqual([])
+    } finally { await context.close() }
+  })
+
+  test(`at ${width} px Undo on the first of two saves restores only that setting`, async () => {
+    const context = await browser.newContext({ viewport: { width, height: width === 375 ? 812 : 900 } })
+    const field = key => Object.values(cas.capsules).find(c => c.renderer === 'setting_field' && c.family?.binding?.key === key).declaration.id
+    const fake = fakeStore({ image: cas, values: [], at: origin }), errors = []
+    await context.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
+    await context.route(`${origin}/v1/database/**`, async route => {
+      const request = route.request(), response = await fake.fetch(request.url(), { method: request.method(),
+        headers: request.headers(), body: request.postData() })
+      await route.fulfill({ status: response.status, body: await response.text(), contentType: 'application/json' })
+    })
+    const page = await context.newPage()
+    page.on('pageerror', error => errors.push(error.message))
+    const thickness = page.locator(`[data-capsule-id="${field(`${NAV}/${THICKNESS}`)}"]`).getByRole('spinbutton')
+    const opacity = page.locator(`[data-capsule-id="${field('cas.floating/appearance.opacity')}"]`).getByRole('spinbutton')
+    const type = async (input, value) => {
+      await input.click(); await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.type(value); await page.keyboard.press('Enter')
+    }
+    try {
+      await page.goto(`${origin}/?store=${encodeURIComponent(origin)}&db=capsules&profile=${PERSON}&page=cas.pages.settings`)
+      await thickness.waitFor()
+      const unsaved = await thickness.inputValue()
+      expect(unsaved).not.toBe('320')
+      await type(thickness, '320')
+      await expect.poll(() => fake.changeSets().length).toBe(1)
+      // The shell reads the store again after a save; the second edit starts once it has.
+      const read = () => fake.procedures().lastIndexOf('setting_values') > fake.procedures().lastIndexOf('apply_change_set')
+      await expect.poll(read).toBe(true)
+      await type(opacity, '55')
+      await expect.poll(() => fake.changeSets().length).toBe(2)
+      const [first, second] = fake.world.log
+      await page.locator('[data-capsule-id="cas.header.history"]').click()
+      await expect.poll(() => shown(page)).toEqual([HISTORY])
+      const rows = page.locator(`[data-capsule-id="${LIST}"] li`)
+      const revisions = () => rows.evaluateAll(list => list.map(row => row.dataset.revision))
+      await expect.poll(revisions).toEqual([String(second.revision), String(first.revision)])
+      // The Undo of the first save is the next stop after its row's text, and its focus shows.
+      const row = rows.nth(1), undo = row.getByRole('button', { name: `Undo revision ${first.revision}` })
+      await row.locator('.history-intent').click()
+      // A keyboard person Tabs from the list's capsule through the rows' Undo buttons, newest first.
+      expect(await page.evaluate(() => document.activeElement?.dataset.capsuleId)).toBe(LIST)
+      for (const name of [`Undo revision ${second.revision}`, `Undo revision ${first.revision}`]) {
+        await page.keyboard.press('Tab')
+        expect(await page.evaluate(() => document.activeElement?.getAttribute('aria-label'))).toBe(name)
+      }
+      const ring = await undo.evaluate(button => { const style = getComputedStyle(button); return [style.outlineStyle, style.outlineWidth] })
+      expect(ring).toEqual(['solid', '3px'])
+      const box = await undo.boundingBox()
+      expect(box.x).toBeGreaterThanOrEqual(0); expect(box.x + box.width).toBeLessThanOrEqual(width)
+      expect(box.height).toBeGreaterThanOrEqual(24)
+      await page.keyboard.press('Enter')
+      await expect.poll(revisions).toEqual([String(second.revision + 1), String(second.revision), String(first.revision)])
+      const top = rows.first()
+      expect(await top.locator('.history-intent').textContent()).toBe(`Undo revision ${first.revision}`)
+      expect(await top.locator('.history-maker').textContent()).toBe(PERSON)
+      expect(await top.locator('.history-counts').textContent()).toBe(`${word('cas.history.count.reset')}: 1`)
+      expect(fake.changeSets().at(-1)).toMatchObject({ id: `undo.${first.revision}`, made_by: { kind: 'person', id: PERSON } })
+      for (const box of await rows.evaluateAll(list => list.map(row => row.getBoundingClientRect().toJSON()))) {
+        expect(box.x).toBeGreaterThanOrEqual(-1); expect(box.x + box.width).toBeLessThanOrEqual(width + 1)
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+      expect(await page.getByRole('alert').allTextContents()).toEqual([])
+      // Back on Settings the thickness is as it was before its save; the opacity keeps its own.
+      await page.locator('[data-capsule-id="cas.header.settings"]').click()
+      await thickness.waitFor()
+      await expect.poll(() => thickness.inputValue()).toBe(unsaved)
+      expect(await opacity.inputValue()).toBe('55')
       expect(errors).toEqual([])
     } finally { await context.close() }
   })

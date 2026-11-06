@@ -5,10 +5,13 @@
 // each kind it held. The store never sends a change set's text. It reads again whenever the store's world revision
 // moves, so a save shows at the top. Without a store it says the store's reason (cas.setting.no_store), and a failed
 // read says why.
+// Ticket 2782: each of the person's own entries that holds only setting values set and reset has an Undo button. Pressing
+// it asks the store to undo that entry (src/store.ts undoChangeSet); the undo is a new entry at the top, and a refusal
+// shows its reason on that row. Others' entries, and entries holding anything else, have none.
 import { useContext, useEffect, useState } from 'react'
 import type { RendererView } from './renderers'
 import { SettingEditContext } from './setting-field'
-import { HISTORY_COUNTS, loadHistory, type HistoryEntry } from './store'
+import { HISTORY_COUNTS, loadHistory, undoChangeSet, type HistoryEntry } from './store'
 
 // The page shows this many of the newest entries; older ones stay in the store for the rollback slice.
 export const HISTORY_LIMIT = 100
@@ -23,6 +26,8 @@ const WORDS = {
   revision: ['cas.history.revision', 'Revision {revision}'], none: ['cas.history.none', 'Nothing has been saved yet.'],
   loading: ['cas.history.loading', 'Reading the history…'], failed: ['cas.history.failed', 'The history could not be read: {reason}'],
   no_store: ['cas.setting.no_store', 'Read-only without a store'], no_counts: ['cas.history.count.none', 'No entries'],
+  undo: ['cas.history.undo', 'Undo'], undo_label: ['cas.history.undo.label', 'Undo revision {revision}'],
+  refused: ['cas.history.undo.refused', 'Not undone. {reason}'],
 } satisfies Record<string, [string, string]>
 const COUNT_WORDS: Record<typeof HISTORY_COUNTS[number], string> = { put: 'Capsules put', delete: 'Capsules deleted',
   set: 'Values set', reset: 'Values reset', text: 'Text keys', state: 'State', themes: 'Themes', catalogues: 'Catalogue steps', types: 'Types' }
@@ -48,9 +53,17 @@ export function historyRows(entries: readonly HistoryEntry[], word: Word): Histo
   })
 }
 
+// Whether an entry offers Undo to the profile: the person's own, holding setting values set or reset and nothing else,
+// as the store's undo_change_set allows (fork/capsule-store/src/lib.rs). The store checks again when it is pressed.
+export const offersUndo = (entry: HistoryEntry, profile: string) => entry.made_by.kind === 'person' && entry.made_by.id === profile &&
+  entry.counts.set + entry.counts.reset > 0 && HISTORY_COUNTS.every(count => count === 'set' || count === 'reset' || entry.counts[count] === 0)
+
 export function History({ view }: { view: RendererView }) {
   const store = useContext(SettingEditContext).store
   const [read, setRead] = useState<{ at: string; entries?: HistoryEntry[]; error?: string }>()
+  // Each pressed row's undo: on its way, or refused with the reason. The count reads the history again after an undo.
+  const [undoing, setUndoing] = useState<ReadonlyMap<number, { error?: string }>>(new Map())
+  const [undone, setUndone] = useState(0)
   const at = store && JSON.stringify([store.address.store, store.address.db, store.address.profile, store.revision])
   useEffect(() => {
     if (!store || !at) return
@@ -58,7 +71,22 @@ export function History({ view }: { view: RendererView }) {
     loadHistory(store.address, HISTORY_LIMIT).then(entries => { if (live) setRead({ at, entries }) },
       (error: Error) => { if (live) setRead({ at, error: error.message }) })
     return () => { live = false }
-  }, [at])
+  }, [at, undone])
+  const undo = async (revision: number) => {
+    if (!store || (undoing.has(revision) && !undoing.get(revision)!.error)) return
+    setUndoing(previous => new Map(previous).set(revision, {}))
+    try {
+      await undoChangeSet(store.address, revision)
+    } catch (error) {
+      setUndoing(previous => new Map(previous).set(revision, { error: (error as Error).message }))
+      return
+    }
+    setUndoing(previous => { const next = new Map(previous); next.delete(revision); return next })
+    // The shell reads the store again, so the values put back show (a failed read says so where the shell shows it);
+    // the history reads again either way.
+    await store.refresh?.().catch(() => undefined)
+    setUndone(n => n + 1)
+  }
   if (!store) return <p className="history-note">{said(view.word, WORDS.no_store)}</p>
   // The last read stays drawn while the next one is on its way, so a save doesn't blank the list.
   if (!read) return <p className="history-note" role="status">{said(view.word, WORDS.loading)}</p>
@@ -66,12 +94,20 @@ export function History({ view }: { view: RendererView }) {
   const rows = historyRows(read.entries!, view.word)
   if (!rows.length) return <p className="history-note">{said(view.word, WORDS.none)}</p>
   return <ol className="history-list" aria-label={view.title}>
-    {rows.map(row => <li key={row.revision} className="history-entry" data-revision={row.revision}>
-      <span className="history-revision">{row.label}</span>
-      <time className="history-saved" dateTime={row.iso}>{row.saved}</time>
-      <span className="history-maker">{row.maker}</span>
-      <span className="history-intent">{row.intent}</span>
-      <span className="history-counts">{row.counts}</span>
-    </li>)}
+    {rows.map((row, n) => {
+      const refusal = undoing.get(row.revision)?.error
+      return <li key={row.revision} className="history-entry" data-revision={row.revision}>
+        <span className="history-revision">{row.label}</span>
+        <time className="history-saved" dateTime={row.iso}>{row.saved}</time>
+        <span className="history-maker">{row.maker}</span>
+        <span className="history-intent">{row.intent}</span>
+        <span className="history-counts">{row.counts}</span>
+        {offersUndo(read.entries![n], store.address.profile) && <button type="button" className="history-undo" data-focus-stop=""
+          aria-label={fill(said(view.word, WORDS.undo_label), { revision: row.revision })}
+          aria-busy={undoing.has(row.revision) && refusal === undefined} onClick={() => { void undo(row.revision) }}>
+          {said(view.word, WORDS.undo)}</button>}
+        {refusal !== undefined && <p className="history-refusal" role="alert">{fill(said(view.word, WORDS.refused), { reason: refusal })}</p>}
+      </li>
+    })}
   </ol>
 }

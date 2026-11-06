@@ -1,16 +1,19 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0034 BRN-0038 BRN-0039 REQ-0045 TST-0030
+// trace: REQ-0046
 // Ticket 2759: the History page's rows (src/history.tsx) and the store read behind them (src/store.ts loadHistory), on
 // the real CAS image against the store's fake. Each row shows its revision, its saved time (24-hour, Europe/London), its
 // maker, its intent and its counts; the page says so when nothing is saved, without a store it says the store's reason,
 // and a store that can't read its history, or sends a malformed reply, is refused with why.
+// Ticket 2782: only the person's own entries of setting values set and reset offer Undo; pressing it undoes the entry as
+// a new one at the top, and a refusal shows its reason on that row alone.
 import '@testing-library/jest-dom/vitest'
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App, ImageView } from './App'
-import { historyRows, HISTORY_LIMIT, savedTime } from './history'
+import { historyRows, HISTORY_LIMIT, offersUndo, savedTime } from './history'
 import type { AppImage } from './image'
 import { schemaDigests } from './schema-digest'
-import { loadHistory, type HistoryEntry } from './store'
+import { loadHistory, loadStoredValues, saveSettings, undoChangeSet, type HistoryEntry } from './store'
 import { live } from './fixtures/live-connection'
 import { fakeStore, STORE, DB, PROFILE, storeQuery, type FakeStore } from './fixtures/store'
 import cas from '../cas-image.json'
@@ -37,10 +40,12 @@ const entry = (revision: number, extra: Partial<HistoryEntry> = {}): HistoryEntr
   counts: { ...none, set: 1 }, ...extra })
 const list = () => document.querySelector<HTMLElement>(`[data-capsule-id="${LIST}"]`)
 
-async function withStore(overrides: Partial<FakeStore> = {}) {
+// The page against the fake store, after `before` (saves made through the fake, say) has run.
+async function withStore(overrides: Partial<FakeStore> = {}, before?: (fake: ReturnType<typeof fakeStore>) => Promise<void>) {
   const image = structuredClone(cas) as unknown as AppImage
   image.built_against = { ...image.built_against, schema_index: [...await schemaDigests(image)][0] }
   const fake = fakeStore({ image, values: [], ...overrides })
+  await before?.(fake)
   window.history.replaceState(null, '', storeQuery(`&page=${PAGE}`))
   vi.stubGlobal('fetch', fake.fetch)
   render(<App />)
@@ -107,6 +112,70 @@ test.each([
   await withStore({ reply: { history: { body } } })
   await waitFor(() => expect(within(list()!).getByRole('alert')).toHaveTextContent(why))
   expect(list()!.querySelector('li')).toBeNull()
+})
+
+test('only the person\'s own entries of setting values set and reset offer Undo', () => {
+  const own = (counts: Partial<HistoryEntry['counts']>, made_by = { kind: 'person', id: 'owner' }) =>
+    offersUndo(entry(1, { made_by, counts: { ...none, ...counts } }), 'owner')
+  expect([own({ set: 1 }), own({ reset: 2 }), own({ set: 1, reset: 1 })]).toEqual([true, true, true])
+  expect(own({ set: 1 }, { kind: 'person', id: 'ann' })).toBe(false)
+  // An agent or the system with the person's id isn't the person.
+  expect(own({ set: 1 }, { kind: 'agent', id: 'owner' })).toBe(false)
+  expect(own({}, { kind: 'system', id: 'capsuleer' })).toBe(false)
+  expect(own({})).toBe(false)
+  for (const count of ['put', 'delete', 'text', 'state', 'themes', 'catalogues', 'types'] as const)
+    expect(own({ set: 1, [count]: 1 }), count).toBe(false)
+})
+
+test('the page offers Undo on the person\'s own rows alone, by keyboard, and names the revision', async () => {
+  await withStore({ history: [entry(1, { made_by: { kind: 'person', id: PROFILE } }), entry(2, { made_by: { kind: 'person', id: 'ann' } }),
+    entry(3, { made_by: { kind: 'person', id: PROFILE }, counts: { ...none, put: 1, set: 1 } }), entry(4, { made_by: { kind: 'system', id: 'capsuleer' }, counts: none })] })
+  await waitFor(() => expect(list()!.querySelectorAll('li')).toHaveLength(4))
+  const buttons = [...list()!.querySelectorAll<HTMLButtonElement>('li button')]
+  expect(buttons.map(button => button.closest('li')!.dataset.revision)).toEqual(['1'])
+  expect(buttons[0]).toHaveAccessibleName('Undo revision 1')
+  expect(buttons[0]).toHaveTextContent(word('cas.history.undo'))
+  // A Tab stop of its own (keys.ts honours data-focus-stop inside a capsule).
+  expect(buttons[0].tabIndex).toBe(0)
+  expect(buttons[0]).toHaveAttribute('data-focus-stop')
+})
+
+test('Undo saves the undo as a new entry at the top, and a refusal shows its reason on that row', async () => {
+  const address = { store: STORE, db: DB, profile: PROFILE }
+  const fake = await withStore({ revision: 3 }, async fake => {
+    await saveSettings(address, 3, [{ capsule: 'cas.navigation', setting: 'layout.thickness', value: 300, replaces_revision: null }], 'Set thickness', fake.fetch)
+    await saveSettings(address, 4, [{ capsule: 'cas.floating', setting: 'appearance.opacity', value: 70, replaces_revision: null }], 'Set opacity', fake.fetch)
+  })
+  await waitFor(() => expect(list()!.querySelectorAll('li')).toHaveLength(2))
+  const row = (revision: number) => list()!.querySelector<HTMLElement>(`li[data-revision="${revision}"]`)!
+  within(row(4)).getByRole('button').click()
+  await waitFor(() => expect(list()!.querySelectorAll('li')).toHaveLength(3))
+  const top = list()!.querySelector<HTMLElement>('li')!
+  expect(top.dataset.revision).toBe('6')
+  expect(top).toHaveTextContent('Undo revision 4')
+  expect(top).toHaveTextContent(PROFILE)
+  expect(top).toHaveTextContent('Values reset: 1')
+  expect(fake.changeSets().at(-1)).toMatchObject({ id: 'undo.4', made_by: { kind: 'person', id: PROFILE }, base_world_revision: 5 })
+  // Only the undone value (the thickness, saved at revision 4) went; the opacity saved at 5 stands.
+  expect((await loadStoredValues(address, fake.fetch)).map(v => [v.capsule, v.setting, v.value])).toEqual([['cas.floating', 'appearance.opacity', 70]])
+  expect(within(list()!).queryAllByRole('alert')).toEqual([])
+  // Undoing it again is refused: the value changed again at revision 6. The reason shows on that row, and nothing is written.
+  const changes = fake.changeSets().length
+  within(row(4)).getByRole('button').click()
+  await waitFor(() => expect(within(row(4)).getByRole('alert')).toHaveTextContent(
+    'Not undone. The store refused the change: cas.navigation layout.thickness changed again at revision 6; undo that first.'))
+  expect(within(row(5)).queryByRole('alert')).toBeNull()
+  expect(fake.changeSets()).toHaveLength(changes)
+  expect(fake.world.revision).toBe(6)
+})
+
+test('undoChangeSet calls the store\'s reducer with the revision and profile, and refuses a bad revision first', async () => {
+  const address = { store: STORE, db: DB, profile: PROFILE }
+  const fake = fakeStore({ history: [entry(1, { made_by: { kind: 'person', id: 'ann' } })] })
+  await expect(undoChangeSet(address, 1, fake.fetch)).rejects.toThrow(/Revision 1 isn't person.one's own change/)
+  expect(fake.calls.map(call => [call.url.split('/').at(-1), call.body])).toEqual([['undo_change_set', [1, PROFILE]]])
+  for (const revision of [0, 1.5, -1]) await expect(undoChangeSet(address, revision, fake.fetch)).rejects.toThrow(/whole number/)
+  expect(fake.calls).toHaveLength(1)
 })
 
 test('loadHistory asks for its limit, refuses a bad one before any request, and refuses a reply over it', async () => {
