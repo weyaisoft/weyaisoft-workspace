@@ -1,0 +1,30 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0035 ARC-0016 IMP-0021
+// Ticket 2745: Hide (a capsule's menu) and Restore (the Map, src/app-map.tsx) save the person's own placement.shown for
+// one capsule, false and true. Both are refused with the same reasons, in this order: the store's (there is no store),
+// the layout lock's (as Move is), and place-in.ts's moveReason when the capsule's placement.shown can't take a personal
+// value (as Rename is for its name). A save is one change set through the store's write path, as Rename's is: it names
+// the person's stored revision in the snapshot the app holds, then reads the store again so the shell draws what it
+// keeps. A refused save reads nothing, so the shell (and the Map's rows) stay as they were and can show why.
+import { saveSettings } from './store'
+import type { FoldStore } from './fold'
+
+export const SHOWN = 'placement.shown'
+
+// word reads the image's text table and throws for a key it lacks; refused is moveReason(image, capsule, locale, SHOWN).
+export function shownReason(word: (key: string) => string, store: FoldStore | undefined, locked: boolean | undefined,
+  refused: string | undefined): string | undefined {
+  const said = (key: string, fallback: string) => { try { return word(key) } catch { return fallback } }
+  if (!store) return said('cas.setting.no_store', 'Read-only without a store')
+  if (locked) return said('cas.layout.locked', 'The layout is locked')
+  return refused
+}
+
+// Saves shown as the person's own placement.shown for capsule id. It rejects with the reason when the store refuses
+// the change set (and keeps nothing) or can't be read after it.
+export async function saveShown(store: FoldStore, id: string, shown: boolean): Promise<void> {
+  const revision = store.values?.find(v => v.capsule === id && v.setting === SHOWN && v.scope === 'personal'
+    && v.person === store.address.profile)?.revision ?? null
+  await saveSettings(store.address, store.revision, [{ capsule: id, setting: SHOWN, value: shown, replaces_revision: revision }],
+    `${shown ? 'Restore' : 'Hide'} ${id}`)
+  if (store.refresh && !await store.refresh()) throw Error('The store could not be read after saving.')
+}

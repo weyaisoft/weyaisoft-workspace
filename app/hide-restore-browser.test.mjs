@@ -1,0 +1,116 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0035 ARC-0016 IMP-0021 TST-0019
+// @vitest-environment node
+// Ticket 2745: hide a capsule and bring it back from the Map, in the real browser with the real CAS image against the
+// store's fake (src/fixtures/store.ts), at 1440 and 375 px. The floating note's menu Hide saves its placement.shown =
+// false and it leaves the shell, with focus on its host; the Map marks its row Hidden; the keyboard reaches the row's
+// Restore, which saves true, and the note is back where it was.
+import { afterAll, beforeAll, expect, test } from 'vitest'
+import { readFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { chromium } from 'playwright-core'
+import { build, preview } from 'vite'
+import { schemaDigests } from './src/schema-digest'
+import { fakeStore, PROFILE, STORE } from './src/fixtures/store'
+
+const NOTE = 'cas.floating', MAP = 'cas.pages.map', TREE = 'cas.pages.map.tree', SHOWN = 'placement.shown'
+const outDir = join(tmpdir(), `capsuleer-hide-restore-${process.pid}`)
+let cas, server, browser, origin
+
+beforeAll(async () => {
+  cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
+  await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } })
+  server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir },
+    preview: { host: '127.0.0.1', port: 0 } })
+  origin = `http://127.0.0.1:${server.httpServer.address().port}`
+  browser = await chromium.launch({ headless: true, ...(process.platform === 'win32' || process.env.CAPSULEER_CHROME === '1' ? { channel: 'chrome' } : {}) })
+}, 120000)
+afterAll(async () => {
+  await browser?.close()
+  if (server) await new Promise((resolve, reject) => server.httpServer.close(error => error ? reject(error) : resolve()))
+})
+
+const word = key => cas.text['en-GB'][key].text
+
+for (const width of [1440, 375]) test(`at ${width} px the note hidden from its menu is marked Hidden in the Map and Restore brings it back`, async () => {
+  const image = structuredClone(cas)
+  image.built_against = { ...image.built_against, schema_index: [...await schemaDigests(image)][0] }
+  const source = { image, values: [] }, fake = fakeStore(source)
+  const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 } }), errors = []
+  // The fake answers the store's calls, not its live socket, so only page errors count (as rename-browser.test.mjs).
+  page.on('pageerror', error => errors.push(error.message))
+  await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
+  await page.route(`${origin}/v1/database/**/call/*`, async route => {
+    const request = route.request(), response = await fake.fetch(request.url().replace(origin, STORE),
+      { method: request.method(), headers: request.headers(), body: request.postData() })
+    await route.fulfill({ status: response.status, headers: Object.fromEntries(response.headers), body: await response.text() })
+  })
+  const note = page.locator(`[data-capsule-id="${NOTE}"]`)
+  const focused = () => page.evaluate(() => {
+    const element = document.activeElement
+    return element?.dataset.mapRow !== undefined ? `row:${element.dataset.mapRow}` : element?.classList.contains('app-map-restore')
+      ? `restore:${element.closest('[data-map-row]').dataset.mapRow}` : element?.hasAttribute('data-map-search') ? 'search'
+        : element?.dataset.capsuleId ?? element?.tagName
+  })
+  const shown = () => page.evaluate(() => [...document.querySelectorAll('[data-renderer="page"]')].map(element => element.dataset.capsuleId))
+  const box = async () => { const b = await note.boundingBox(); return b && [b.x, b.y, b.width, b.height].map(Math.round) }
+  const set = n => fake.changeSets()[n].set.map(entry => [entry.value.capsule, entry.value.setting, entry.value.scope,
+    entry.value.value, entry.replaces_revision])
+  try {
+    await page.goto(`${origin}/?store=${encodeURIComponent(origin)}&db=capsules&profile=${PROFILE}`)
+    await note.waitFor()
+    await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+    await expect.poll(box).not.toBeNull()
+    const place = await box()
+    const host = await note.evaluate(element => element.parentElement.closest('[data-capsule-id]').dataset.capsuleId)
+
+    // Hide from the note's own menu.
+    await note.focus()
+    await page.keyboard.press('Shift+F10')
+    const hide = page.getByRole('menuitem', { name: new RegExp(`^${word('action.hide.label')}`) })
+    await hide.waitFor()
+    expect(await hide.getAttribute('aria-disabled')).not.toBe('true')
+    await hide.click()
+    await expect.poll(() => note.count()).toBe(0)
+    expect(fake.changeSets()).toHaveLength(1)
+    expect(set(0)).toEqual([[NOTE, SHOWN, 'personal', false, null]])
+    await expect.poll(focused).toBe(host)
+    expect(await page.getByRole('menu').count()).toBe(0)
+
+    // The Map lists it, marked Hidden, and the keyboard reaches its Restore.
+    await page.locator('[data-capsule-id="cas.header.map"]').click()
+    await expect.poll(shown).toEqual([MAP])
+    const row = page.locator(`[data-map-row="${NOTE}"]`)
+    expect(await row.locator('.app-map-hidden').innerText()).toBe(word('cas.map.hidden'))
+    expect(await page.locator('.app-map-hidden').count()).toBe(1)
+    const restore = row.getByRole('button', { name: word('action.restore.label') })
+    expect(await restore.getAttribute('aria-disabled')).toBeNull()
+    expect((await restore.boundingBox()).height).toBeGreaterThanOrEqual(24)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
+    await page.locator(`[data-capsule-id="${TREE}"]`).focus()
+    await page.keyboard.press('Tab')
+    expect(await focused()).toBe('search')
+    await page.keyboard.type(NOTE)
+    await page.keyboard.press('Tab')
+    await expect.poll(focused).toMatch(/^row:/)
+    await page.keyboard.press('End')
+    await expect.poll(focused).toBe(`row:${NOTE}`)
+    await page.keyboard.press('Tab')
+    await expect.poll(focused).toBe(`restore:${NOTE}`)
+    await page.keyboard.press('Enter')
+    await expect.poll(() => row.locator('.app-map-hidden').count()).toBe(0)
+    expect(fake.changeSets()).toHaveLength(2)
+    expect(set(1)).toEqual([[NOTE, SHOWN, 'personal', true, 1]])
+    await expect.poll(focused).toBe(`row:${NOTE}`)
+    expect(await page.getByLabel(word('cas.map.search')).inputValue()).toBe(NOTE)
+    expect(source.values.map(v => [v.capsule, v.setting, v.value])).toEqual([[NOTE, SHOWN, true]])
+
+    // Back on Home it is drawn again where it was.
+    await page.locator('[data-capsule-id="cas.header.home"]').click()
+    await expect.poll(shown).toEqual(['cas.pages.home'])
+    await note.waitFor()
+    await expect.poll(box).toEqual(place)
+    expect(await note.getAttribute('data-floating')).toBe('true')
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+})
