@@ -59,9 +59,9 @@ pool failing.
   | implement, fix | Claude Opus 5.5 (`claude-opus-5-5`), high | `developer` | none |
   | review | Claude Sonnet 5.5 (`claude-sonnet-5-5`), high | `reviewer` | `[review]` |
 
-  Every working seat runs on `host: linux-host` with `sandbox: worktree`, `checks: true`, `mail: false` and
-  `one_turn: true` (InterChat #4408, 2026-11-05): after its first finished turn the supervisor takes no more offers
-  for it and removes it from the settings, so a finishing seat can't grab the next stage on its old conversation. A
+  Every working seat runs on `host: linux-host` with `sandbox: worktree`, `checks: true`, `network: true` (owner,
+  2026-11-06: seats get the tools their jobs need), `mail: false` and `one_turn: true` (InterChat #4408, 2026-11-05):
+  after its first finished turn the supervisor takes no more offers for it and removes it from the settings, so a finishing seat can't grab the next stage on its old conversation. A
   failed turn that saved work keeps the seat for the retry. On its first live use (2026-11-05) the seats stayed in both
   lists after their turn, so check `seat_config list` and `team_member list` and remove what's left. Its
   charter names its model and role, says "This seat lives for one turn and is replaced by a fresh one afterwards",
