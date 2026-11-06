@@ -12448,7 +12448,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 6b75888e9a426517ef62114ba05cb801dff044c89f05032e521c2c4eee67fdac
+  reviewed_sha256: b9ba86aa3aae7ffee41cf66f2f715a447f74f8dd8f0daf2482feb1efecf1767b
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -14677,6 +14677,111 @@ files:
     reviewed_revision: 1
     review_note: Required origin of the renderer and Help items exercised by ticket 821.
   reviewed_sha256: 44954e3b9951f0732f7a80ce39c5d23c5a95929970914dc98eb7d930c61e7117
+- path: app/hide-restore-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013
+    BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026
+    BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0035
+    ARC-0016 IMP-0021 TST-0019).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2745 - hiding and restoring change only the person's own placement.shown.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2745 - the map restores a capsule hidden from its menu.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2745 - the hidden note keeps its row under its home in the map.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: REQ-0035
+    reviewed_revision: 2
+    review_note: Ticket 2745 - hide a capsule from its menu and bring it back from the map, at 1440 and 375 px.
+  - id: ARC-0016
+    reviewed_revision: 3
+    review_note: Ticket 2745 - the map lists the hidden capsule and restores it through the store.
+  - id: IMP-0021
+    reviewed_revision: 5
+    review_note: Ticket 2745 - second slice of the app map, Hide and Restore in the real browser.
+  - id: TST-0019
+    reviewed_revision: 5
+    review_note: Ticket 2745 - restore brings a hidden capsule back to its place, reached by keyboard.
+  reviewed_sha256: e12f74cdb0179333ff9bb4277cb8970ca6fad2f907fd211cf7d8d66da93c0958
 - path: app/index.html
   role: implementation
   mode: inline
@@ -15373,7 +15478,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 enables Settings for the compiled field without weakening disabled-action assertions.
-  reviewed_sha256: 5313152f77fbe1fe62c2b68104bfb6fffb998c7eed326f4f4295d078d0569d7c
+  reviewed_sha256: 0e19cc9d4405cabfbe0668ca51860c138f254df854a41e19538470325fe35631
 - path: app/motion-browser.test.mjs
   role: test
   mode: inline
@@ -18921,7 +19026,8 @@ files:
     review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
   - id: BRN-0017
     reviewed_revision: 2
-    review_note: Ticket 2707 - the map reads the shell and edits nothing.
+    review_note: Ticket 2707 - the map reads the shell. Ticket 2745 - its one edit is Restore, the person's own
+      placement.shown = true for a hidden capsule.
   - id: BRN-0019
     reviewed_revision: 1
     review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
@@ -18936,7 +19042,8 @@ files:
     review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
   - id: BRN-0023
     reviewed_revision: 1
-    review_note: Ticket 2707 - the app map's structure view, with search by name or id.
+    review_note: Ticket 2707 - the app map's structure view, with search by name or id. Ticket 2745 - a hidden
+      capsule's row is marked Hidden and offers Restore.
   - id: BRN-0024
     reviewed_revision: 1
     review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
@@ -18958,6 +19065,7 @@ files:
   - id: BRN-0032
     reviewed_revision: 1
     review_note: Ticket 2707 - the tree nests each capsule under its home; zoom and stubs are later slices.
+      Ticket 2745 - a hidden capsule's descendants keep their rows and their own marks.
   - id: BRN-0033
     reviewed_revision: 1
     review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
@@ -18978,14 +19086,17 @@ files:
     review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
   - id: REQ-0035
     reviewed_revision: 2
-    review_note: Ticket 2707 - one row for every compiled capsule; search keeps matches by title or id and their ancestors.
+    review_note: Ticket 2707 - one row for every compiled capsule; search keeps matches by title or id and their
+      ancestors. Ticket 2745 - restoring from the map brings a hidden capsule back.
   - id: ARC-0016
     reviewed_revision: 3
     review_note: Ticket 2707 - the structure view draws the capsule tree from the image; search reads the image.
+      Ticket 2745 - restore writes the person's placement.shown through the store.
   - id: IMP-0021
     reviewed_revision: 5
-    review_note: Ticket 2707 - first slice of the app map, the structure view with search.
-  reviewed_sha256: 1ce8e6aa814e8d030fdac96b6e78a340ad2f85ffafba5c8493107c7dde711379
+    review_note: Ticket 2707 - first slice of the app map, the structure view with search. Ticket 2745 - second
+      slice, the Hidden mark and Restore.
+  reviewed_sha256: 3ae00cdb55ed43ea6956f1ba3f3f97d5d55bd0b6aed579eca28af48fa6263889
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -25666,7 +25777,9 @@ files:
     Ticket 2083 ends Place-in with a Swap with submenu of partners when one exists, and runs the chosen swap.
     Ticket 2224 enables Settings for valid compiled fields in this app and opens their modal; no-field actions use cas.setting.none. Ticket 2287 draws a Back entry first in every submenu, labelled cas.menu.back, which leaves it for the entry that opened it.
     Ticket 2408 puts the right-click and open_menu listeners on the root in a layout effect, so a right-click in the
-    commit that first draws the app opens the menu.'
+    commit that first draws the app opens the menu. Ticket 2745 makes Hide save the person''s placement.shown =
+    false, with focus going to the host once the capsule is gone, and disables it with the store''s, the layout
+    lock''s or the setting''s reason.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -25803,7 +25916,16 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 enables Settings for valid compiled fields in this app and opens their modal; no-field actions use cas.setting.none.
-  reviewed_sha256: e908206efb59935614cb7fb382039e73b34abd9b5e722fed44ed4670700dd70b
+  - id: REQ-0035
+    reviewed_revision: 2
+    review_note: Ticket 2745 - Hide saves the person's placement.shown = false, so the map can bring the capsule back.
+  - id: ARC-0016
+    reviewed_revision: 3
+    review_note: Ticket 2745 - the menu's Hide is the other half of the map's restore; both write through the store.
+  - id: IMP-0021
+    reviewed_revision: 5
+    review_note: Ticket 2745 - second slice of the app map, hide from the menu and restore from the map.
+  reviewed_sha256: 20a12ace9277d67e43ab83c19f2f659251e07975a1f4c0fe4e09c32bd4efe173
 - path: app/src/module_bindings/app_image_procedure.ts
   role: implementation
   mode: generated
@@ -29735,6 +29857,213 @@ files:
     reviewed_revision: 5
     review_note: Ticket 2224 draws compiled bound setting fields through their existing renderer and editing context, with app membership, live values, drafts and modal focus.
   reviewed_sha256: 3f0e0ef385e986ab048851931eace74506a18f3c8c5dfd3c333c8ec8b0ae3c48
+- path: app/src/shown.test.tsx
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013
+    BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026
+    BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0035
+    ARC-0016 IMP-0021 TST-0019).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2745 - each change set holds only the person's placement.shown for that capsule.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2745 - the map marks a hidden capsule and restores it.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2745 - a hidden capsule's descendants keep their rows and their own marks.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: REQ-0035
+    reviewed_revision: 2
+    review_note: Ticket 2745 - Hide and Restore save the person's placement.shown, or are refused with a reason.
+  - id: ARC-0016
+    reviewed_revision: 3
+    review_note: Ticket 2745 - the change set each sends, against the store's fake.
+  - id: IMP-0021
+    reviewed_revision: 5
+    review_note: Ticket 2745 - the Hide and Restore reasons, change sets, refusals and focus.
+  - id: TST-0019
+    reviewed_revision: 5
+    review_note: Ticket 2745 - restore brings a hidden capsule back to its place.
+  reviewed_sha256: 9cb65629f86fa5b4efdff182f8960f549ef8d3e78905e96dc6cbeb83f38d2504
+- path: app/src/shown.ts
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013
+    BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026
+    BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0035
+    ARC-0016 IMP-0021).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2745 - an origin of IMP-0021, the app map; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2745 - one write, the person's own placement.shown for one capsule.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2745 - an origin of IMP-0021, the app map; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2745 - the save behind the map's Restore.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2745 - an origin of IMP-0021, the app map; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2745 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: REQ-0035
+    reviewed_revision: 2
+    review_note: Ticket 2745 - the reasons and the save shared by the menu's Hide and the map's Restore.
+  - id: ARC-0016
+    reviewed_revision: 3
+    review_note: Ticket 2745 - one change set through the store's write path, then a fresh read.
+  - id: IMP-0021
+    reviewed_revision: 5
+    review_note: Ticket 2745 - second slice of the app map, hide and restore.
+  reviewed_sha256: 7da7ebb41292d9252037590b3cc36be62e733f49c7e3503a19db8cc50a7b022f
 - path: app/src/stacking.tsx
   role: implementation
   mode: inline
@@ -30872,7 +31201,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 keeps Close outside the scrolling fields and bounds controls at narrow widths.
-  reviewed_sha256: a6e93e94353abe900ea048b71df75b710d6b9cecac1cf0be2454dd18663ddcf4
+  reviewed_sha256: 6d2b4faac3b76e17e6dd4d4b66430f7d58f827bd074cfb1c03a2b409d1b1bebc
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
@@ -115993,7 +116322,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 adds cas.setting.none, the localized no-bound-fields reason.
-  reviewed_sha256: cddea5916547baffdf24b91d6f0db166bc3157ff9ae51e5b4ac874082c6906e7
+  reviewed_sha256: d53647e5e5aeab866659e38dd0541940a21e2a79d6d91863dacd8c353e72c6bc
 - path: packages/cas/manual.md
   role: support
   mode: generated

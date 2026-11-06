@@ -81,6 +81,7 @@
     "cas.pages.map.tree.title": "Capsules",
     "cas.pages.map.tree.help": "Each row is one capsule, under the capsule it lives in, with its name and id. Type in the search field to keep only the capsules whose name or id contains the text.",
     "cas.map.search": "Search by name or id",
+    "cas.map.hidden": "Hidden",
     "cas.map.none": "No capsule's name or id contains this text.",
     "cas.pages.showcase.full.text.help": "This line is the full capsule's content; folding the capsule hides it.",
     "cas.pages.showcase.compact.status.help": "This rule supplies the compact capsule's status line.",

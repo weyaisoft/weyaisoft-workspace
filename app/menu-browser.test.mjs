@@ -320,7 +320,8 @@ for (const { width, run } of [
       const said = await entry.evaluate(element => [element.textContent, ...(element.getAttribute('aria-describedby') ?? '')
         .split(/\s+/).filter(Boolean).map(id => document.getElementById(id)?.textContent ?? '')].join(' '))
       expect(await entry.getAttribute('aria-disabled') === 'true', action).toBe(!working.includes(action))
-      expect(said.includes(word(action === 'rename' ? 'cas.setting.no_store' : 'action.unavailable')), action).toBe(!working.includes(action))
+      // Ticket 2745: Hide, like Rename, gives the store's reason without a store.
+      expect(said.includes(word(['rename', 'hide'].includes(action) ? 'cas.setting.no_store' : 'action.unavailable')), action).toBe(!working.includes(action))
       // A target at least 24 px tall (WCAG 2.2).
       expect((await box(entry)).height).toBeGreaterThanOrEqual(24)
     }
