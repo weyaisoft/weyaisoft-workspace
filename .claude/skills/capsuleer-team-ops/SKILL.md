@@ -59,9 +59,9 @@ pool failing.
   | implement, fix | Claude Opus 5.5 (`claude-opus-5-5`), high | `developer` | none |
   | review | Claude Sonnet 5.5 (`claude-sonnet-5-5`), high | `reviewer` | `[review]` |
 
-  Every working seat runs on `host: linux-host` with `sandbox: worktree`, `checks: true`, `mail: false` and
-  `one_turn: true` (InterChat #4408, 2026-11-05): after its first finished turn the supervisor takes no more offers
-  for it and removes it from the settings, so a finishing seat can't grab the next stage on its old conversation. A
+  Every working seat runs on `host: linux-host` with `sandbox: worktree`, `checks: true`, `network: true` (owner,
+  2026-11-06: seats get the tools their jobs need), `mail: false` and `one_turn: true` (InterChat #4408, 2026-11-05):
+  after its first finished turn the supervisor takes no more offers for it and removes it from the settings, so a finishing seat can't grab the next stage on its old conversation. A
   failed turn that saved work keeps the seat for the retry. On its first live use (2026-11-05) the seats stayed in both
   lists after their turn, so check `seat_config list` and `team_member list` and remove what's left. Its
   charter names its model and role, says "This seat lives for one turn and is replaced by a fresh one afterwards",
@@ -123,12 +123,12 @@ seat given a spec stage for one stops with "conflicting instructions".
 - **Merge what's ready.** Never hold a signed-off ticket back to protect another that touches the same README; owner
   rejects that. A clash that's only docs or a trace-map hash is yours to fix (owner, 2026-10-31: "just edit the readme
 yourself and merge it").
-- **Fixing a doc-only clash yourself:**
-  1. Merge origin/main into the PR's branch and set the cleared hash in place.
-  2. Push the branch, then merge the PR on GitHub.
-  3. Cancel the ticket on InterChat, with the evidence in the note.
-  Don't leave the ticket running stages on that branch: the bus treats your commit as unreported work, and its review
-  or QA can't start (pattern `lead_commit_on_seat_branch_blocks_the_bus`). Never force-push.
+- **Fixing a doc-only clash yourself:** after the sign-off passes, run `bash temp/lead/land.sh merge TICKET PR` from
+  the merge worktree. When GitHub can't merge the PR (behind main, or the `PRD/traceability.yaml` clash GitHub shows
+  because it can't run the trace-map merge driver), it merges origin/main into the PR's branch in the check worktree,
+  validates, pushes, merges on GitHub and records the ticket as merged (2763, 2026-11-06). Never push a lead merge
+  before the sign-off: the bus treats your commit as unreported work and refuses the sign-off on a head it didn't see
+  (pattern `lead_commit_on_seat_branch_blocks_the_bus`). Never force-push.
 - **Code clashes** get a merge round: `ticket_rework` with the resolution spelled out. A merge round has no QA stage
   (decision `merge_rounds_skip_qa`). Tickets that touch the same README section or `PRD/traceability.yaml` entry
   always collide; a clash in only those is the doc-only case above, not a merge round.
@@ -153,6 +153,10 @@ happens.
 
 ## Writing to a seat or a ticket
 
+- **Never steer a running seat with news.** `seat_steer` on a hosted seat stops its turn and starts it again; a seat
+  with no saved work loses everything it did. On 2026-11-06 a steer about a lead PR landing cost 2759 and 2763 about
+  40 minutes each. Put news in the brief, or `ticket_amend` without `urgent` (the next stage carries it); a moved main
+  is handled by a merge round at sign-off. Steer only a turn that must change course now.
 - **Ticket amendments strip fenced code blocks.** Give a patch as a file path in the repo or as indented lines, never
   inside triple backticks.
 - **Lead reviews:** a lead review with only note text makes seats cite blocker IDs that don't exist. Give findings in

@@ -216,6 +216,23 @@ body { margin: 0; }
 .app-map-restore[aria-disabled="true"] { color: var(--theme-text_2); cursor: not-allowed; }
 .app-map-restore:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 1px; }
 .app-map-reason { margin-left: 8px; font-size: 0.85em; color: var(--theme-text_2); }
+/* Ticket 2763: the focused row's Zoom in, and a zoom level: breadcrumbs, then one box per child with its ports and stubs,
+   then the wires between them. Long ids and wire names wrap rather than widen the page at 375 px. */
+.app-map-zoom, .app-map-path button { min-height: 24px; font: inherit; color: var(--theme-text); background: var(--theme-surface); border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); padding: 0 8px; max-width: 100%; overflow-wrap: anywhere; text-align: start; }
+.app-map-zoom { margin-left: 8px; }
+.app-map-zoom:focus-visible, .app-map-path button:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 1px; }
+.app-map-path > ol { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; list-style: none; margin: 0 0 8px; padding: 0; }
+.app-map-path li { display: flex; align-items: center; gap: 4px; min-width: 0; max-width: 100%; }
+.app-map-path li + li::before { content: "›"; color: var(--theme-text_2); }
+.app-map-path [aria-current="location"] { border-color: var(--theme-accent); }
+.app-map-nodes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16em), 1fr)); gap: 8px; list-style: none; margin: 0; padding: 0; }
+.app-map-node { min-width: 0; padding: 6px 8px; overflow-wrap: anywhere; border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); background: var(--theme-surface); }
+.app-map-node .app-map-id { display: block; margin-left: 0; }
+.app-map-ports { margin: 4px 0 0; font-size: 0.85em; }
+.app-map-stubs { margin: 4px 0 0; padding-inline-start: 16px; font-size: 0.85em; color: var(--theme-text_2); }
+.app-map-wires { margin-top: 8px; overflow-wrap: anywhere; }
+.app-map-wires-title { margin: 0 0 4px; font-weight: 600; }
+.app-map-wires > ul { margin: 0; padding-inline-start: 16px; }
 /* The history (src/history.tsx, ticket 2759): one row per saved change set, its revision, time, maker, intent and
    counts wrapping onto more lines on a narrow screen rather than overflowing it. */
 .history-list { list-style: none; margin: 0; padding: 0; }

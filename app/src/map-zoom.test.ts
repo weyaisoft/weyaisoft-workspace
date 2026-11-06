@@ -1,0 +1,100 @@
+// @vitest-environment node
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0035 ARC-0016 IMP-0021 TST-0019
+// Ticket 2763: the Map's zoom level (mapZoom in src/app-map.tsx), on the example world's program capsules in the real CAS
+// image. A zoom draws the capsule's direct children with their ports, the wires its declaration draws between two of
+// them, and one stub per wire anywhere in the image with exactly one end inside it, on the child that is or holds that
+// end; a wire wholly inside or wholly outside gives none. The capsule's own ports are outside it.
+import { expect, test } from 'vitest'
+import casImage from '../cas-image.json'
+import { mapZoom } from './app-map'
+import type { AppImage } from './image'
+
+const cas = () => structuredClone(casImage) as unknown as AppImage
+const wire = (from: string, fromPort: string, to: string, toPort: string) =>
+  ({ from: { capsule: from, port: fromPort }, to: { capsule: to, port: toPort } })
+const declared = (image: AppImage, id: string) => (image.capsules[id].declaration as unknown as { wires: unknown[] }).wires
+const byId = (zoom: ReturnType<typeof mapZoom>) => Object.fromEntries(zoom.nodes.map(node => [node.id, node]))
+
+test('a program capsule zooms to its direct children, their ports by name and the wires between them', () => {
+  const zoom = mapZoom(cas(), 'climate.guard')
+  expect(zoom.id).toBe('climate.guard')
+  expect(zoom.path).toEqual(['climate.app', 'climate.guard'])
+  expect(zoom.nodes.map(node => node.id)).toEqual(['climate.guard.checks', 'climate.guard.default', 'climate.guard.limit',
+    'climate.guard.pick', 'climate.guard.tight'])
+  const nodes = byId(zoom)
+  expect(nodes['climate.guard.limit'].ports).toEqual({ in: ['otherwise', 'value'], out: ['out'] })
+  expect(nodes['climate.guard.pick'].ports).toEqual({ in: ['else', 'then', 'when'], out: ['out'] })
+  expect(nodes['climate.guard.checks'].ports).toEqual({ in: [], out: [] })
+  // Its fourth wire ends on climate.guard.check, a grandchild: wholly inside, so neither a wire here nor a stub.
+  expect(declared(cas(), 'climate.guard')).toContainEqual(wire('climate.guard.pick', 'out', 'climate.guard.check', 'b'))
+  expect(zoom.wires).toEqual([wire('climate.guard.default', 'out', 'climate.guard.limit', 'otherwise'),
+    wire('climate.guard.limit', 'out', 'climate.guard.pick', 'then'), wire('climate.guard.tight', 'out', 'climate.guard.pick', 'else')])
+  // Every other wire in the image is wholly outside it.
+  expect(zoom.nodes.flatMap(node => node.stubs)).toEqual([])
+})
+
+test('a wire from outside into a child is a stub on that child, naming the outside end', () => {
+  const zoom = mapZoom(cas(), 'climate.guard.checks')
+  expect(zoom.path).toEqual(['climate.app', 'climate.guard', 'climate.guard.checks'])
+  expect(zoom.nodes).toEqual([{ id: 'climate.guard.check', ports: { in: ['a', 'b'], out: ['out'] },
+    stubs: [{ direction: 'in', inside: { capsule: 'climate.guard.check', port: 'b' }, outside: { capsule: 'climate.guard.pick', port: 'out' } }] }])
+  // The wire is declared by climate.guard, not by the zoomed capsule, so it is no wire here.
+  expect(zoom.wires).toEqual([])
+})
+
+test('stubs go both ways: the capsule\'s own ports are outside it, in to a child and out from one', () => {
+  const zoom = mapZoom(cas(), 'lib.min_level')
+  expect(zoom.path).toEqual(['lib.min_level'])
+  expect(zoom.nodes.map(node => node.id)).toEqual(['lib.min_level.cmp', 'lib.min_level.floor'])
+  expect(zoom.wires).toEqual([wire('lib.min_level.floor', 'out', 'lib.min_level.cmp', 'b')])
+  const nodes = byId(zoom)
+  expect(nodes['lib.min_level.cmp'].ports).toEqual({ in: ['a', 'b'], out: ['out'] })
+  expect(nodes['lib.min_level.cmp'].stubs).toEqual([
+    { direction: 'in', inside: { capsule: 'lib.min_level.cmp', port: 'a' }, outside: { capsule: 'lib.min_level', port: 'level' } },
+    { direction: 'out', inside: { capsule: 'lib.min_level.cmp', port: 'out' }, outside: { capsule: 'lib.min_level', port: 'ok' } }])
+  expect(nodes['lib.min_level.floor'].stubs).toEqual([])
+})
+
+test('a wire from a deeper descendant is a stub on the child that holds it, wherever the wire is declared', () => {
+  // A wire monitor.damp declares from climate.guard.check (climate.app > climate.guard > checks > check) into its gate.
+  const image = cas()
+  declared(image, 'monitor.damp').push(wire('climate.guard.check', 'out', 'monitor.damp.gate', 'b'))
+  const out = { direction: 'out', inside: { capsule: 'climate.guard.check', port: 'out' }, outside: { capsule: 'monitor.damp.gate', port: 'b' } }
+  expect(byId(mapZoom(image, 'climate.app'))['climate.guard'].stubs).toEqual([out])
+  expect(byId(mapZoom(image, 'climate.guard'))['climate.guard.checks'].stubs).toEqual([out])
+  expect(byId(mapZoom(image, 'climate.guard.checks'))['climate.guard.check'].stubs).toContainEqual(out)
+  expect(byId(mapZoom(image, 'monitor.damp'))['monitor.damp.gate'].stubs).toEqual([{ direction: 'in',
+    inside: { capsule: 'monitor.damp.gate', port: 'b' }, outside: { capsule: 'climate.guard.check', port: 'out' } }])
+  // Both of monitor.damp's own wires are between its children, cells.humidity being one.
+  expect(mapZoom(image, 'monitor.damp').wires).toEqual([wire('cells.humidity', 'value', 'monitor.damp.gate', 'a'),
+    wire('monitor.damp.minimum', 'out', 'monitor.damp.gate', 'b')])
+})
+
+test('a capsule with no children draws no node, wire or stub', () => {
+  const zoom = mapZoom(cas(), 'climate.guard.pick')
+  expect(zoom).toEqual({ id: 'climate.guard.pick', path: ['climate.app', 'climate.guard', 'climate.guard.pick'], nodes: [], wires: [] })
+})
+
+test('every capsule in the CAS image zooms to exactly the capsules whose home it is', () => {
+  const image = cas()
+  for (const id of Object.keys(image.capsules)) {
+    const zoom = mapZoom(image, id)
+    expect(zoom.nodes.map(node => node.id), id).toEqual(Object.keys(image.capsules)
+      .filter(other => other !== id && image.capsules[other].home?.capsule === id).sort())
+    expect(zoom.path.at(-1)).toBe(id)
+  }
+})
+
+test('a malformed wire, a wire to a capsule the image lacks, missing ports and a home cycle draw nothing wrong', () => {
+  const capsule = (id: string, home?: string, wires?: unknown): [string, unknown] => [id, { declaration: { id, ...(wires === undefined ? {} : { wires }) },
+    ...(home === undefined ? {} : { home: { capsule: home, revision: 1, host: 'main' } }) }]
+  const image = { capsules: Object.fromEntries([
+    capsule('a', undefined, [null, 'wire', { from: { capsule: 'a.x' }, to: { capsule: 'a.y', port: 'in' } },
+      wire('a.x', 'out', 'a.y', 'in'), wire('a.x', 'out', 'gone', 'in'), wire('a', 'out', 'a', 'in')]),
+    capsule('a.x', 'a'), capsule('a.y', 'a', 'not a list'), capsule('b', 'c'), capsule('c', 'b')]), text: {} } as unknown as AppImage
+  const zoom = mapZoom(image, 'a')
+  expect(zoom.nodes).toEqual([{ id: 'a.x', ports: { in: [], out: [] }, stubs: [{ direction: 'out', inside: { capsule: 'a.x', port: 'out' },
+    outside: { capsule: 'gone', port: 'in' } }] }, { id: 'a.y', ports: { in: [], out: [] }, stubs: [] }])
+  expect(zoom.wires).toEqual([wire('a.x', 'out', 'a.y', 'in')])
+  expect(mapZoom(image, 'b')).toEqual({ id: 'b', path: ['c', 'b'], nodes: [{ id: 'c', ports: { in: [], out: [] }, stubs: [] }], wires: [] })
+})

@@ -1,0 +1,181 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0035 ARC-0016 IMP-0021 TST-0019
+// @vitest-environment node
+// Ticket 2763: zooming in CAS's Map in the real browser with the real image, at 1440 and 375 px. Enter on a row, or the
+// focused row's Zoom in, zooms to that capsule: breadcrumbs from the whole tree down to it, its children with their
+// ports, the wires between them and a stub on a child for each wire crossing its edge. A breadcrumb zooms back there,
+// Map returns to the tree with its search text, and Escape zooms out one level. Every control is reached by keyboard,
+// shows its focus, and nothing is wider than the page.
+import { afterAll, beforeAll, expect, test } from 'vitest'
+import { readFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { chromium } from 'playwright-core'
+import { build, preview } from 'vite'
+
+const MAP = 'cas.pages.map', TREE = 'cas.pages.map.tree'
+const outDir = join(tmpdir(), `capsuleer-map-zoom-browser-${process.pid}`)
+let cas, server, browser, origin
+
+beforeAll(async () => {
+  cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
+  await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } })
+  server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir },
+    preview: { host: '127.0.0.1', port: 0 } })
+  origin = `http://127.0.0.1:${server.httpServer.address().port}`
+  browser = await chromium.launch({ headless: true, ...(process.platform === 'win32' || process.env.CAPSULEER_CHROME === '1' ? { channel: 'chrome' } : {}) })
+}, 120000)
+afterAll(async () => {
+  await browser?.close()
+  if (server) await new Promise((resolve, reject) => server.httpServer.close(error => error ? reject(error) : resolve()))
+})
+
+const word = key => cas.text['en-GB'][key].text
+const fill = (key, gaps) => Object.entries(gaps).reduce((words, [gap, value]) => words.replaceAll(`{${gap}}`, value), word(key))
+const titleOf = id => cas.text['en-GB'][cas.capsules[id].text?.title_key]?.text ?? id
+
+async function open(width) {
+  const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 } })
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
+  await page.goto(`${origin}/`)
+  await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+  await page.locator('[data-capsule-id="cas.header.map"]').click()
+  await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('[data-renderer="page"]')].map(e => e.dataset.capsuleId))).toEqual([MAP])
+  return { page, errors }
+}
+// What has focus: a tree row, the search field, a row's Zoom in, a breadcrumb (all for Map), or else its tag.
+const focused = page => page.evaluate(() => {
+  const element = document.activeElement
+  return element?.dataset.mapRow !== undefined ? `row:${element.dataset.mapRow}` : element?.hasAttribute('data-map-search') ? 'search'
+    : element?.classList.contains('app-map-zoom') ? `zoom:${element.closest('[data-map-row]').dataset.mapRow}`
+    : element?.closest('.app-map-path') ? `crumb:${element.dataset.mapCrumb ?? 'all'}` : element?.dataset.capsuleId ?? element?.tagName
+})
+// The focused element draws a visible outline.
+const outlined = page => page.evaluate(() => {
+  const style = getComputedStyle(document.activeElement)
+  return style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0
+})
+// The zoom view as drawn: its breadcrumbs, each child's id, port lines and stubs, the wires, and the tree's rows.
+const drawn = page => page.evaluate(TREE => {
+  const map = document.querySelector(`[data-capsule-id="${TREE}"]`)
+  const text = element => element.textContent.replace(/\s+/g, ' ').trim()
+  return {
+    crumbs: [...map.querySelectorAll('.app-map-path button')].map(button => ({ text: text(button), current: button.getAttribute('aria-current') })),
+    nodes: [...map.querySelectorAll('[data-map-node]')].map(node => ({ id: node.dataset.mapNode,
+      ports: [...node.querySelectorAll('.app-map-ports')].map(text), stubs: [...node.querySelectorAll('[data-map-stub]')].map(text) })),
+    wires: [...map.querySelectorAll('[data-map-wire]')].map(text),
+    none: map.querySelector('.app-map-none') ? text(map.querySelector('.app-map-none')) : undefined,
+    rows: map.querySelectorAll('[data-map-row]').length, search: map.querySelectorAll('[data-map-search]').length,
+  }
+}, TREE)
+const fits = page => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)
+
+for (const width of [1440, 375]) {
+  test(`at ${width} px Enter on a row zooms into a program capsule: its children, their ports, a wire and stubs both ways`, async () => {
+    const { page, errors } = await open(width)
+    try {
+      await page.locator(`[data-capsule-id="${TREE}"]`).focus()
+      await page.keyboard.press('Tab')
+      expect(await focused(page)).toBe('search')
+      await page.keyboard.type('lib.min_level')
+      await expect.poll(async () => (await drawn(page)).rows).toBe(3)
+      await page.keyboard.press('Tab')
+      expect(await focused(page)).toBe('row:lib.min_level')
+      // The focused row's Zoom in is the Tab stop after it.
+      await page.keyboard.press('Tab')
+      expect(await focused(page)).toBe('zoom:lib.min_level')
+      expect(await page.locator('.app-map-zoom').innerText()).toBe(word('cas.map.zoom_in'))
+      expect(await page.locator('.app-map-zoom').count()).toBe(1)
+      expect(await outlined(page)).toBe(true)
+      expect((await page.locator('.app-map-zoom').boundingBox()).height).toBeGreaterThanOrEqual(24)
+      await page.keyboard.press('Shift+Tab')
+      expect(await focused(page)).toBe('row:lib.min_level')
+      await page.keyboard.press('Enter')
+      await expect.poll(focused.bind(null, page)).toBe('crumb:lib.min_level')
+      expect(await outlined(page)).toBe(true)
+      expect(await drawn(page)).toEqual({
+        crumbs: [{ text: word('cas.map.all'), current: null }, { text: titleOf('lib.min_level'), current: 'location' }],
+        nodes: [
+          { id: 'lib.min_level.cmp', ports: [fill('cas.map.in', { ports: 'a, b' }), fill('cas.map.out', { ports: 'out' })], stubs: [
+            fill('cas.map.stub_in', { port: 'lib.min_level.cmp.a', end: 'lib.min_level.level' }),
+            fill('cas.map.stub_out', { port: 'lib.min_level.cmp.out', end: 'lib.min_level.ok' })] },
+          { id: 'lib.min_level.floor', ports: [fill('cas.map.out', { ports: 'out' })], stubs: [] }],
+        wires: [fill('cas.map.wire', { from: 'lib.min_level.floor.out', to: 'lib.min_level.cmp.b' })],
+        none: undefined, rows: 0, search: 0,
+      })
+      expect(await page.locator(`[data-capsule-id="${TREE}"] .app-map-wires-title`).innerText()).toBe(word('cas.map.wires'))
+      expect(await fits(page)).toBe(true)
+      // The breadcrumbs are Tab stops; Map goes back to the tree, with the search text, on the row it zoomed into.
+      await page.keyboard.press('Shift+Tab')
+      expect(await focused(page)).toBe('crumb:all')
+      expect(await outlined(page)).toBe(true)
+      await page.keyboard.press('Enter')
+      await expect.poll(focused.bind(null, page)).toBe('row:lib.min_level')
+      expect((await drawn(page)).rows).toBe(3)
+      expect(await page.getByLabel(word('cas.map.search')).inputValue()).toBe('lib.min_level')
+      expect(errors).toEqual([])
+    } finally { await page.close() }
+  })
+
+  test(`at ${width} px Zoom in on a deeper capsule, a breadcrumb back up, then Escape out one level at a time`, async () => {
+    const { page, errors } = await open(width)
+    try {
+      await page.getByLabel(word('cas.map.search')).fill('climate.guard.checks')
+      await expect.poll(async () => (await drawn(page)).rows).toBe(3)
+      await page.keyboard.press('Tab')
+      expect(await focused(page)).toBe('row:climate.app')
+      await page.keyboard.press('End')
+      expect(await focused(page)).toBe('row:climate.guard.checks')
+      await page.keyboard.press('Tab')
+      expect(await focused(page)).toBe('zoom:climate.guard.checks')
+      await page.keyboard.press('Enter')
+      await expect.poll(focused.bind(null, page)).toBe('crumb:climate.guard.checks')
+      // A wire climate.guard declares from pick into check: a stub on check, naming pick's end.
+      expect(await drawn(page)).toMatchObject({
+        crumbs: [{ text: word('cas.map.all'), current: null }, { text: titleOf('climate.app'), current: null },
+          { text: titleOf('climate.guard'), current: null }, { text: titleOf('climate.guard.checks'), current: 'location' }],
+        nodes: [{ id: 'climate.guard.check', ports: [fill('cas.map.in', { ports: 'a, b' }), fill('cas.map.out', { ports: 'out' })],
+          stubs: [fill('cas.map.stub_in', { port: 'climate.guard.check.b', end: 'climate.guard.pick.out' })] }],
+        wires: [], rows: 0,
+      })
+      expect(await fits(page)).toBe(true)
+      // A breadcrumb zooms back up to climate.guard: its five children and the three wires between them.
+      await page.locator('[data-map-crumb="climate.guard"]').click()
+      await expect.poll(focused.bind(null, page)).toBe('crumb:climate.guard')
+      const guard = await drawn(page)
+      expect(guard.crumbs.map(crumb => crumb.text)).toEqual([word('cas.map.all'), titleOf('climate.app'), titleOf('climate.guard')])
+      expect(guard.nodes.map(node => node.id)).toEqual(['climate.guard.checks', 'climate.guard.default', 'climate.guard.limit',
+        'climate.guard.pick', 'climate.guard.tight'])
+      expect(guard.wires).toEqual([['climate.guard.default.out', 'climate.guard.limit.otherwise'], ['climate.guard.limit.out', 'climate.guard.pick.then'],
+        ['climate.guard.tight.out', 'climate.guard.pick.else']].map(([from, to]) => fill('cas.map.wire', { from, to })))
+      expect(await fits(page)).toBe(true)
+      // Escape zooms out one level, to climate.app, then to the tree on the row it left; on the tree it does nothing.
+      await page.keyboard.press('Escape')
+      await expect.poll(focused.bind(null, page)).toBe('crumb:climate.app')
+      expect((await drawn(page)).nodes.map(node => node.id)).toEqual(['climate.guard'])
+      await page.keyboard.press('Escape')
+      await expect.poll(focused.bind(null, page)).toBe('row:climate.app')
+      expect((await drawn(page)).rows).toBe(3)
+      await page.keyboard.press('Escape')
+      expect((await drawn(page)).rows).toBe(3)
+      expect(await page.getByLabel(word('cas.map.search')).inputValue()).toBe('climate.guard.checks')
+      expect(errors).toEqual([])
+    } finally { await page.close() }
+  })
+
+  test(`at ${width} px a capsule with no children says so`, async () => {
+    const { page, errors } = await open(width)
+    try {
+      await page.getByLabel(word('cas.map.search')).fill('climate.guard.pick')
+      await page.keyboard.press('Tab')
+      await page.keyboard.press('End')
+      expect(await focused(page)).toBe('row:climate.guard.pick')
+      await page.keyboard.press('Enter')
+      await expect.poll(focused.bind(null, page)).toBe('crumb:climate.guard.pick')
+      expect(await drawn(page)).toMatchObject({ nodes: [], wires: [], none: word('cas.map.no_children'), rows: 0 })
+      expect(await fits(page)).toBe(true)
+      expect(errors).toEqual([])
+    } finally { await page.close() }
+  })
+}
