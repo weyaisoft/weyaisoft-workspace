@@ -1,6 +1,6 @@
 {
  "built_against": {
-  "core": 3,
+  "core": 4,
   "schema_index": "e9a7908235110337c25b338948bc91cf5277bd25f3102803eeae14d03de1b267",
   "setting_catalogue": 2
  },
@@ -6357,6 +6357,8 @@
    "type.dock.locked_reason": {"source":{"path":"/entries/type.dock.locked_reason","text":"en-GB"},"text":"Fixed for dock capsules: the type sets this, so it can't be changed here."},
    "type.group": {"source":{"path":"/entries/type.group","text":"en-GB"},"text":"Group"},
    "type.group.locked_reason": {"source":{"path":"/entries/type.group.locked_reason","text":"en-GB"},"text":"Fixed for group capsules: the type sets this, so it can't be changed here."},
+   "type.history": {"source":{"path":"/entries/type.history","text":"en-GB"},"text":"History"},
+   "type.history.locked_reason": {"source":{"path":"/entries/type.history.locked_reason","text":"en-GB"},"text":"Fixed for history capsules: the type sets this, so it can't be changed here."},
    "type.keymap": {"source":{"path":"/entries/type.keymap","text":"en-GB"},"text":"Keymap"},
    "type.keymap.locked_reason": {"source":{"path":"/entries/type.keymap.locked_reason","text":"en-GB"},"text":"Fixed for keymap capsules: the type sets this, so it can't be changed here."},
    "type.layout": {"source":{"path":"/entries/type.layout","text":"en-GB"},"text":"Named layout"},

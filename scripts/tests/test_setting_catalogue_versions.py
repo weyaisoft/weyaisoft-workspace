@@ -108,7 +108,8 @@ class ShippedCatalogueTests(unittest.TestCase):
 # reach an existing store: version 1 gained the layout type, the menu pop-out and dock events and the app_map renderer
 # and type in place after owner's store was built (1 Nov 2026), and his store never saw them.
 CORE_VERSIONS = {2: "14c68d5284992fad2963b70406d77ed2c083ce0889373d89ccc09bc72ab4639f",
-                 3: "038758027e5724442eb4c3e18519ffdc255ae65f5ba58b89e1e2edf4723461c0"}
+                 3: "038758027e5724442eb4c3e18519ffdc255ae65f5ba58b89e1e2edf4723461c0",
+                 4: "fa763ace8577c6d49223d9baf7ea2df559b1f52abb8a46598b260747b51d1c33"}
 
 
 class ShippedCoreTests(unittest.TestCase):

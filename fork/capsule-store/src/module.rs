@@ -1,5 +1,6 @@
 // trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0024 REQ-0025 REQ-0026 ARC-0014 IMP-0010
 // trace: BRN-0008 BRN-0009 BRN-0017 BRN-0020 BRN-0022 BRN-0026 BRN-0028 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0022
+// trace: REQ-0044 REQ-0045 REQ-0046 ARC-0021 IMP-0025
 //! Fork adapters: table reads and one reducer transaction, with host-side timers.
 use super::*;
 use spacetimedb::{procedure, reducer, ProcedureContext, ReducerContext, Table, log, log_stopwatch::LogStopwatch};
@@ -39,6 +40,8 @@ impl Backend for Tables<'_> {
     fn checkpoint(&self) -> Option<CheckedState> { self.0.db.checked_state().singleton().find(0) }
     fn image(&self) -> Option<AppImage> { self.0.db.latest_app_image().singleton().find(0) }
     fn notification(&self) -> Option<WorldRevision> { self.0.db.world_revision().singleton().find(0) }
+    fn log(&self) -> Vec<ChangeSetLog> { self.0.db.change_set_log().iter().collect() }
+    fn now_ms(&self) -> u64 { u64::try_from(self.0.timestamp.to_micros_since_unix_epoch() / 1000).unwrap_or(0) }
     fn take_cache(&mut self) -> SessionCache { CACHE.with(|cache| std::mem::take(&mut *cache.borrow_mut())) }
     fn put_cache(&mut self, value: SessionCache) { CACHE.with(|cache| *cache.borrow_mut() = value); }
     fn commit(&mut self, patch: Patch) -> Result<(),String> {
@@ -74,6 +77,8 @@ impl Backend for Tables<'_> {
             self.0.db.latest_app_image().singleton().delete(0);
             self.0.db.latest_app_image().try_insert(image).map_err(|e| e.to_string())?;
         }
+        // A log entry is only ever inserted: one at a revision already logged fails, and the transaction with it.
+        if let Some(row) = patch.log { self.0.db.change_set_log().try_insert(row).map_err(|e| e.to_string())?; }
         if let Some(row) = patch.notification {
             if self.0.db.world_revision().singleton().find(0).is_some() {
                 self.0.db.world_revision().singleton().update(row);
@@ -148,6 +153,12 @@ pub fn setting_values(ctx: &mut ProcedureContext, capsule: Option<String>, perso
 #[procedure]
 pub fn person_state(ctx: &mut ProcedureContext, profile: Option<String>, capsule: Option<String>) -> Vec<PersonState> {
     ctx.with_tx(|tx| super::person_states(&Tables(tx), profile.as_deref(), capsule.as_deref()))
+}
+/// Clients read content history through this procedure (ticket 2759): at most `limit` saved change sets, newest first, each
+/// summarised by its revision, name, maker, saved time, intent and counts. It never returns a change set's text.
+#[procedure]
+pub fn history(ctx: &mut ProcedureContext, limit: u32) -> Result<Vec<HistoryEntry>,String> {
+    ctx.with_tx(|tx| super::history(&Tables(tx), limit))
 }
 #[procedure]
 pub fn app_image(ctx: &mut ProcedureContext) -> Option<AppImage> {

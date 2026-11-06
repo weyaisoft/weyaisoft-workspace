@@ -1,5 +1,6 @@
 // trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0024 REQ-0025 REQ-0026 ARC-0014 IMP-0010
 // trace: BRN-0008 BRN-0009 BRN-0017 BRN-0020 BRN-0022 BRN-0026 BRN-0028 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0022
+// trace: REQ-0044 REQ-0045 REQ-0046 ARC-0021 IMP-0025
 //! S4's table-backed write path. The compiler alone decides whether a change set is sound.
 use capsule_compiler::{Report, Session, StateBinding};
 use serde_json::{json, Value};
@@ -74,6 +75,30 @@ pub struct PersonState {
     pub revision: u64,
     pub value: String,
 }
+/// Content history (REQ-0045, ticket 2759): every accepted change set and every core adoption, kept whole with its maker
+/// (made_by's JSON text) at the world revision it made and the time it was saved, in the same transaction as its rows.
+/// Never rewritten or deleted. Clients read it only through `history`, which never returns a change set's text.
+#[table(accessor = change_set_log)]
+#[derive(Clone, Debug, PartialEq)]
+pub struct ChangeSetLog {
+    #[primary_key]
+    pub revision: u64,
+    pub name: String,
+    pub made_by: String,
+    pub saved_ms: u64,
+    pub change_set: String,
+}
+/// Who made a logged change set, as its made_by names them.
+#[derive(spacetimedb::SpacetimeType, Clone, Debug, PartialEq)]
+pub struct Maker { pub kind: String, pub id: String }
+/// How many entries of each kind a logged change set holds: text counts its keys across locales, state its state and
+/// state_reset entries.
+#[derive(spacetimedb::SpacetimeType, Clone, Debug, Default, PartialEq)]
+pub struct ChangeCounts { pub put: u64, pub delete: u64, pub set: u64, pub reset: u64, pub text: u64, pub state: u64, pub themes: u64, pub catalogues: u64, pub types: u64 }
+/// One history entry as clients read it: a summary of a logged change set, never its text, since a change set can carry
+/// another person's personal values (REQ-0022).
+#[derive(spacetimedb::SpacetimeType, Clone, Debug, PartialEq)]
+pub struct HistoryEntry { pub revision: u64, pub name: String, pub made_by: Maker, pub saved_ms: u64, pub intent: String, pub counts: ChangeCounts }
 /// The last successfully emitted image. Its revision belongs to the world snapshot, not the image format.
 #[table(accessor = latest_app_image)]
 #[derive(Clone, Debug, PartialEq)]
@@ -159,6 +184,8 @@ pub struct Patch {
     pub checkpoint: Option<CheckedState>,
     pub image: Option<AppImage>,
     pub notification: Option<WorldRevision>,
+    /// The change set log entry this revision adds; its revision must be new.
+    pub log: Option<ChangeSetLog>,
 }
 /// commit must be one transaction, including the world revision, or leave all rows unchanged on error.
 pub trait Backend {
@@ -183,6 +210,10 @@ pub trait Backend {
     fn checkpoint(&self) -> Option<CheckedState>;
     fn image(&self) -> Option<AppImage>;
     fn notification(&self) -> Option<WorldRevision>;
+    /// Every change set log entry, for the history read path.
+    fn log(&self) -> Vec<ChangeSetLog>;
+    /// The transaction's time in ms since 1970: the module's timestamp.
+    fn now_ms(&self) -> u64;
     fn take_cache(&mut self) -> SessionCache;
     fn put_cache(&mut self, cache: SessionCache);
     fn commit(&mut self, patch: Patch) -> Result<(), String>;
@@ -249,6 +280,29 @@ fn seed_rows(store: &impl Backend) -> Result<Vec<Value>,String> {
     store.person_rows().into_iter().map(|row| {
         let value: Value = serde_json::from_str(&row.value).map_err(|e| format!("person state {} has no JSON value: {e}", row.id))?;
         Ok(json!({"capsule":row.capsule,"field":row.field,"profile":row.profile,"value":value,"revision":row.revision}))
+    }).collect()
+}
+
+/// The read path for content history (ticket 2759): at most `limit` logged change sets, newest first, each summarised as
+/// its revision, name, maker, saved time, intent and entry counts. A change set's text is never returned: it can carry
+/// another person's personal values (REQ-0022). A logged entry that isn't a JSON object, or whose maker isn't one, is
+/// refused rather than guessed at.
+pub fn history(store: &impl Backend, limit: u32) -> Result<Vec<HistoryEntry>,String> {
+    let mut log = store.log();
+    log.sort_by(|a,b| b.revision.cmp(&a.revision));
+    log.into_iter().take(limit as usize).map(|row| {
+        let change: Value = serde_json::from_str(&row.change_set).ok().filter(Value::is_object)
+            .ok_or_else(|| format!("logged change set {} is not a JSON object", row.revision))?;
+        let maker: Value = serde_json::from_str(&row.made_by).map_err(|e| format!("logged change set {} has no maker: {e}", row.revision))?;
+        let (Some(kind), Some(id)) = (maker["kind"].as_str(), maker["id"].as_str()) else {
+            return Err(format!("logged change set {}'s maker has no kind and id", row.revision));
+        };
+        let count = |field: &str| list(&change[field]).len() as u64;
+        let text = change["text"].as_object().map_or(0, |locales| locales.values().filter_map(Value::as_object).map(|keys| keys.len() as u64).sum());
+        Ok(HistoryEntry { revision:row.revision, name:row.name, made_by:Maker { kind:kind.into(), id:id.into() }, saved_ms:row.saved_ms,
+            intent:change["intent"].as_str().unwrap_or("").into(),
+            counts:ChangeCounts { put:count("put"), delete:count("delete"), set:count("set"), reset:count("reset"), text,
+                state:count("state") + count("state_reset"), themes:count("themes"), catalogues:count("catalogues"), types:count("types") } })
     }).collect()
 }
 
@@ -694,6 +748,9 @@ fn apply_cached(store: &mut impl Backend, name: &str, text: &str, meter: &mut im
             None => store.image().map(|image| image.revision),
         };
         patch.notification = revision_update(store, patch.world.revision, image_revision);
+        // Ticket 2759: the set is kept whole, with its maker, at the revision it makes, in the same transaction.
+        patch.log = Some(ChangeSetLog { revision:patch.world.revision, name:name.into(), made_by:change["made_by"].to_string(),
+            saved_ms:store.now_ms(), change_set:text.into() });
         store.commit(patch)?;
         cache.0 = Some((revision, session));
         Ok::<_,String>(())
@@ -788,12 +845,18 @@ pub fn adopt_shipped_core(store: &mut impl Backend) -> Result<String,String> {
     delete_documents.extend(trials.iter().map(|t| t.ordinal));
     let mut documents = core.documents;
     documents.extend(trials);
+    // Ticket 2759: the adoption isn't a change set, but it makes a revision, so the log keeps a small entry naming the
+    // core versions, made by the system.
+    let body = json!({"intent":format!("Adopt the core catalogue version {version} this build ships, replacing version {held_version}"),
+        "core":version,"replaced":held_version});
     let patch = Patch {
         rows: Rows { documents, capsules: core.capsules, text, ..Rows::default() },
         delete_documents,
         delete_capsules: dropped,
         checkpoint: Some(checkpoint(&session, revision)?),
         notification: revision_update(store, revision, image_revision),
+        log: Some(ChangeSetLog { revision, name:"core adoption".into(), made_by:json!({"kind":"system","id":"capsuleer"}).to_string(),
+            saved_ms:store.now_ms(), change_set:body.to_string() }),
         world,
         ..Patch::default()
     };

@@ -56,6 +56,12 @@
 - Label: Group
 - Purpose: Organises a set of capsules into a neat container. It adds no behaviour: its members count as its parent's for hosts and for programs and scripts.
 
+### history
+
+- Version: 1
+- Label: History
+- Purpose: History: the store's saved change sets, newest first, each with its maker.
+
 ### keymap
 
 - Version: 1
@@ -267,6 +273,13 @@
 - Intent: Brand, title and page tabs for CAS.
 - Description: The top bar holds the app title and one tab for each page.
 
+### cas.header.history
+
+- Type: tab
+- Title: History
+- Intent: Brand, title and page tabs for CAS.
+- Description: The top bar holds the app title and one tab for each page.
+
 ### cas.header.home
 
 - Type: tab
@@ -299,43 +312,50 @@
 
 - Type: bar
 - Title: Navigation
-- Intent: Find the five CAS pages.
-- Description: The left bar lists Home, Settings, Help, Gallery and Map.
+- Intent: Find the six CAS pages.
+- Description: The left bar lists Home, Settings, Help, Gallery, Map and History.
 
 ### cas.navigation.gallery
 
 - Type: tab
 - Title: Gallery
-- Intent: Find the five CAS pages.
-- Description: The left bar lists Home, Settings, Help, Gallery and Map.
+- Intent: Find the six CAS pages.
+- Description: The left bar lists Home, Settings, Help, Gallery, Map and History.
 
 ### cas.navigation.help
 
 - Type: tab
 - Title: Help
-- Intent: Find the five CAS pages.
-- Description: The left bar lists Home, Settings, Help, Gallery and Map.
+- Intent: Find the six CAS pages.
+- Description: The left bar lists Home, Settings, Help, Gallery, Map and History.
+
+### cas.navigation.history
+
+- Type: tab
+- Title: History
+- Intent: Find the six CAS pages.
+- Description: The left bar lists Home, Settings, Help, Gallery, Map and History.
 
 ### cas.navigation.home
 
 - Type: tab
 - Title: Home
-- Intent: Find the five CAS pages.
-- Description: The left bar lists Home, Settings, Help, Gallery and Map.
+- Intent: Find the six CAS pages.
+- Description: The left bar lists Home, Settings, Help, Gallery, Map and History.
 
 ### cas.navigation.map
 
 - Type: tab
 - Title: Map
-- Intent: Find the five CAS pages.
-- Description: The left bar lists Home, Settings, Help, Gallery and Map.
+- Intent: Find the six CAS pages.
+- Description: The left bar lists Home, Settings, Help, Gallery, Map and History.
 
 ### cas.navigation.settings
 
 - Type: tab
 - Title: Settings
-- Intent: Find the five CAS pages.
-- Description: The left bar lists Home, Settings, Help, Gallery and Map.
+- Intent: Find the six CAS pages.
+- Description: The left bar lists Home, Settings, Help, Gallery, Map and History.
 
 ### cas.pages.home
 
@@ -364,6 +384,20 @@
 - Title: Capsules
 - Intent: Draw the shell's capsules as a tree and find one by name or id.
 - Description: The app map's structure view: one row for each compiled capsule in the image, under its home, with a search field that keeps the matching rows and their ancestors.
+
+### cas.pages.revisions
+
+- Type: page
+- Title: History
+- Intent: Show every change saved to the store, newest first, and who made it.
+- Description: The History page holds the store's history: its saved change sets, newest first, each with its revision, time, maker and what it changed. Its id sorts after Home, so Home stays the first page.
+
+### cas.pages.revisions.list
+
+- Type: history
+- Title: Saved changes
+- Intent: List the store's saved change sets, newest first, with who made each.
+- Description: The store's content history: one row for each saved change set, newest first, with its revision, the time it was saved, its maker, its intent and how many entries of each kind it held. It never shows a change set's values.
 
 ### cas.pages.settings
 

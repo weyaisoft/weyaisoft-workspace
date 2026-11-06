@@ -1,7 +1,7 @@
 {
  "schema": "capsuleer/core@1",
  "log_levels": ["debug", "info", "warning", "error"],
- "version": 3,
+ "version": 4,
  "errors": [
   {
    "id": "unknown_input",
@@ -242,6 +242,14 @@
     "full"
    ],
    "purpose": "The app map's structure view, drawn from the image: every compiled capsule as a tree by its home, with search."
+  },
+  {
+   "id": "history",
+   "version": 1,
+   "forms": [
+    "full"
+   ],
+   "purpose": "The history view, read from the store, not the image: its saved change sets, newest first, each with its revision, saved time, maker, intent and counts."
   }
  ],
  "units": [
@@ -1749,6 +1757,70 @@
     }
    ],
    "locked_reason_key": "type.app_map.locked_reason"
+  },
+  {
+   "schema": "capsuleer/capsule-type@1",
+   "id": "history",
+   "version": 1,
+   "label_key": "type.history",
+   "purpose": "History: the store's saved change sets, newest first, each with its maker.",
+   "renderer": "history",
+   "forms": [
+    "full"
+   ],
+   "defaults": {},
+   "policy": {
+    "*": "on",
+    "group:logic": "off",
+    "layout.edge": "off",
+    "layout.edge_order": "off",
+    "layout.thickness": "off",
+    "layout.min_thickness": "off",
+    "layout.max_thickness": "off",
+    "layout.length": "off",
+    "layout.length_px": "off",
+    "layout.align": "off",
+    "layout.layer": "off",
+    "layout.on_top": "off",
+    "layout.space_above": "off",
+    "layout.space_below": "off",
+    "behaviour.show": "off",
+    "behaviour.opens": "off",
+    "behaviour.closed": "off",
+    "behaviour.push": "off",
+    "behaviour.expand": "off",
+    "behaviour.splittable": "off",
+    "content.menu.items": "off",
+    "content.menu.opens": "off",
+    "content.chart.height": "off",
+    "content.chart.legend": "off",
+    "content.chart.crosshair": "off",
+    "content.chart.range": "off",
+    "content.chart.max_lines": "off",
+    "logic.bypassed": "off",
+    "content.keymap.bindings": "off",
+    "content.keymap.show_hints": "off"
+   },
+   "parts": [
+    {
+     "name": "frame",
+     "label_key": "part.frame",
+     "states": [
+      "hover",
+      "focus",
+      "selected"
+     ]
+    },
+    {
+     "name": "head",
+     "label_key": "part.head"
+    },
+    {
+     "name": "title",
+     "label_key": "part.title"
+    }
+   ],
+   "locked_reason_key": "type.history.locked_reason"
   },
   {
    "schema": "capsuleer/capsule-type@1",
