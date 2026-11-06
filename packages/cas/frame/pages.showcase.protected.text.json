@@ -1,0 +1,19 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.protected.text",
+  "type": { "id": "text", "version": 1 },
+  "revision": 1,
+  "owner": { "kind": "system", "id": "capsuleer" },
+  "text": {
+    "title_key": "cas.pages.gallery.protected.text.title",
+    "help_key": "cas.pages.showcase.protected.text.help",
+    "intent": "Give the protected panel a line of content.",
+    "description": "The body of the protected panel."
+  },
+  "home": { "capsule": "cas.pages.showcase.protected", "host": "children" },
+  "values": { "behaviour.foldable": false, "behaviour.pop_out": false },
+  "state_fields": {
+    "folded": { "value_type": { "kind": "bool" }, "default": false, "lifetime": "person", "audience": "local" }
+  },
+  "origin": { "made_by": { "kind": "agent", "id": "cap-dev" }, "created_ms": 1793923200000 }
+}

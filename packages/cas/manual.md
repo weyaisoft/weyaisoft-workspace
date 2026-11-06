@@ -588,6 +588,20 @@
 - Intent: Give the pop-out panel a line of content.
 - Description: The pop-out panel's content.
 
+### cas.pages.showcase.protected
+
+- Type: panel
+- Title: Protected, so it can't be hidden
+- Intent: Show the protected lifecycle, which can't be hidden.
+- Description: A panel whose own lifecycle.protected is true, so its menu's Hide is disabled with the reason Protected.
+
+### cas.pages.showcase.protected.text
+
+- Type: text
+- Title: Protected keeps this capsule in the shell, so its menu can't hide it.
+- Intent: Give the protected panel a line of content.
+- Description: The body of the protected panel.
+
 ### cas.pages.showcase.toolbar
 
 - Type: control
