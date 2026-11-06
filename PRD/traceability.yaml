@@ -12448,7 +12448,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 6bd29ba76af7d7256a4b47a671ed06b8ee12dfd0fac67a0ba46ac64b0a7fef0c
+  reviewed_sha256: ce468bc615fd51e6c104f99de5c2507898daeb91e822e16b0218d72bf328a886
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -12827,7 +12827,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: 7f48eaf248841a3582da94cfe12b574ae1c9e111d02fe049998ef6cc2a6bb70d
+  reviewed_sha256: 9a2ec82cf97d291cc34b55575322bbeca5056d9ae548a7040f2d11b1b28199c1
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -14782,6 +14782,87 @@ files:
     reviewed_revision: 5
     review_note: Ticket 2745 - restore brings a hidden capsule back to its place, reached by keyboard.
   reviewed_sha256: e12f74cdb0179333ff9bb4277cb8970ca6fad2f907fd211cf7d8d66da93c0958
+- path: app/history-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 2759 - the History page in the built app against the store's fake at 1440 and 375 px.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: REQ-0045
+    reviewed_revision: 2
+    review_note: Ticket 2759 - a saved change set is listed at the top of History with its maker and revision.
+  - id: TST-0030
+    reviewed_revision: 3
+    review_note: Ticket 2759 - the first content-history slice of TST-0030; reviewed against revision 3.
+  reviewed_sha256: eb4a46e15c65f2a3c157ad6e9069eb66e56abf933355388613244e702ef84561
 - path: app/index.html
   role: implementation
   mode: inline
@@ -20717,7 +20798,13 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
       and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
-  reviewed_sha256: 70309719ea0f8f3256969e68dae0c91dd6ea01c0292abe39786122b4f38f10e3
+  - id: REQ-0045
+    reviewed_revision: 2
+    review_note: Ticket 2759 - every saved change set is kept with its maker and store sequence number.
+  - id: TST-0030
+    reviewed_revision: 3
+    review_note: Ticket 2759 - the first content-history slice of TST-0030.
+  reviewed_sha256: bc3261dd23e6da2291ee4aac1152358d9bfe89bbb54c5ed1c746e55c57cf18c3
 - path: app/src/fixtures/swap.ts
   role: test
   mode: inline
@@ -24352,6 +24439,177 @@ files:
     reviewed_revision: 1
     review_note: Required origin of the renderer and Help items exercised by ticket 821.
   reviewed_sha256: 3482c1ff9131b921550d35a9f4413246ad7d5a95bcaee1ea9e8080de66e53b5a
+- path: app/src/history.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 2759 - the history rows (time, maker, counts), the empty, no-store and refused states, and loadHistory.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: REQ-0045
+    reviewed_revision: 2
+    review_note: Ticket 2759 - each saved change set's row shows its revision, time and maker, never its values.
+  - id: TST-0030
+    reviewed_revision: 3
+    review_note: Ticket 2759 - the first content-history slice of TST-0030; reviewed against revision 3.
+  reviewed_sha256: 31c14ff884f080abdbed773e108695d21c7c6292d225caaa1511955417b934c6
+- path: app/src/history.tsx
+  role: implementation
+  mode: inline
+  reason: Ticket 2759 - the history renderer, drawing the store's saved change sets newest first.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: REQ-0045
+    reviewed_revision: 2
+    review_note: Ticket 2759 - shows every saved change set with its maker and store sequence number.
+  - id: ARC-0021
+    reviewed_revision: 3
+    review_note: Ticket 2759 - the store keeps every change set as the content history; this draws it.
+  - id: IMP-0025
+    reviewed_revision: 3
+    review_note: Ticket 2759 - the first slice of content-history lookup from kept change sets.
+  - id: REQ-0044
+    reviewed_revision: 2
+    review_note: Ticket 2759 - cited because IMP-0025 implements it; this content-history slice keeps no token or state signal.
+  - id: REQ-0046
+    reviewed_revision: 2
+    review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
+  reviewed_sha256: ca2e3cd3f8ea70f864ad721441f7ddafd433df90fab26d6a36dc86d770b822fd
 - path: app/src/image.ts
   role: implementation
   mode: inline
@@ -28478,7 +28736,22 @@ files:
   - id: IMP-0021
     reviewed_revision: 5
     review_note: Ticket 2707 - first slice of the app map, the structure view with search.
-  reviewed_sha256: 2b4573a125beb4ef82c68265df642ebe5a429fd3b98d76b75c357098d630ae1b
+  - id: REQ-0045
+    reviewed_revision: 2
+    review_note: Ticket 2759 - every saved change set is kept with its maker and store sequence number.
+  - id: ARC-0021
+    reviewed_revision: 3
+    review_note: Ticket 2759 - the capsule store keeps every change set as the content history.
+  - id: IMP-0025
+    reviewed_revision: 3
+    review_note: Ticket 2759 - the first slice of content-history lookup from kept change sets.
+  - id: REQ-0044
+    reviewed_revision: 2
+    review_note: Ticket 2759 - cited because IMP-0025 implements it; this content-history slice keeps no token or state signal.
+  - id: REQ-0046
+    reviewed_revision: 2
+    review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
+  reviewed_sha256: 0a02e5cc08676baaf634751a65ffd020d4013ef77721d5ddfa35c128c55d2d65
 - path: app/src/reset-all.test.tsx
   role: test
   mode: inline
@@ -30694,7 +30967,22 @@ files:
   - id: IMP-0017
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 596850f9952f5fda18ec576165a17f88235ff855b6a960f368964a625ef3e51a
+  - id: REQ-0045
+    reviewed_revision: 2
+    review_note: Ticket 2759 - every saved change set is kept with its maker and store sequence number.
+  - id: ARC-0021
+    reviewed_revision: 3
+    review_note: Ticket 2759 - the capsule store keeps every change set as the content history.
+  - id: IMP-0025
+    reviewed_revision: 3
+    review_note: Ticket 2759 - the first slice of content-history lookup from kept change sets.
+  - id: REQ-0044
+    reviewed_revision: 2
+    review_note: Ticket 2759 - cited because IMP-0025 implements it; this content-history slice keeps no token or state signal.
+  - id: REQ-0046
+    reviewed_revision: 2
+    review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
+  reviewed_sha256: 009f5304065d7f76948a1eeed78a774ae13b92a8757bcd905f0c50b0e773546d
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline
@@ -31201,7 +31489,19 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 keeps Close outside the scrolling fields and bounds controls at narrow widths.
-  reviewed_sha256: 6d2b4faac3b76e17e6dd4d4b66430f7d58f827bd074cfb1c03a2b409d1b1bebc
+  - id: REQ-0045
+    reviewed_revision: 2
+    review_note: Ticket 2759 - every saved change set is kept with its maker and store sequence number.
+  - id: IMP-0025
+    reviewed_revision: 3
+    review_note: Ticket 2759 - the first slice of content-history lookup from kept change sets.
+  - id: REQ-0044
+    reviewed_revision: 2
+    review_note: Ticket 2759 - cited because IMP-0025 implements it; this content-history slice keeps no token or state signal.
+  - id: REQ-0046
+    reviewed_revision: 2
+    review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
+  reviewed_sha256: 9f6d9fe7f4e0ff2cecdd70af5b063fcc636a86dcc55990142700880629a08538
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
@@ -33834,7 +34134,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: bb10de6e764eabe8d3be57f869522a9ab632ac303f164fa48a1f706050131902
+  reviewed_sha256: 407d6002cb7cfc6cbb2b8aa63f0a866e595563c4c9949379e5c61e3fc575a299
 - path: capsuleer-schemas/catalogue/setting-ledger.json
   role: support
   mode: manifest
@@ -34312,7 +34612,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 3e4a8911fa32504de390f39922a7f10347018fe6b767fdefb722a88c32b4bf1b
+  reviewed_sha256: 64940a4d7b889794a66b94d6835eab21494e2896594d1f032dec5fb790b0fa4e
 - path: capsuleer-schemas/examples/app-image/invalid/missing-residual-pin.json
   role: support
   mode: manifest
@@ -90890,7 +91190,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: f462a7efe87c3da6a51e20ff17b470aa8a4c83672617899f4486385cb3dcdf30
+  reviewed_sha256: c34f0cc7a2d7f90826547fb87dc5486c16fe4f66f26aaf89cee971b268cf2d49
 - path: capsuleer-schemas/matrix/drives.json
   role: support
   mode: generated
@@ -91125,7 +91425,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: a937a2e3960616645b19f71d05578e826358969d557c68429ad71c7ea4a0af6f
+  reviewed_sha256: 2a629d20705999297a1065161613551b703594e99056a1a60d4476894a27e372
 - path: capsuleer-schemas/matrix/report.json
   role: support
   mode: generated
@@ -91605,7 +91905,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: d92a9347f4b6bd4564ec15bfaa2b2d7d363aef8ad6bfc103d0714dd7b225f359
+  reviewed_sha256: fc67dd4c6dff7f4a07fc34fac731c33dcfecebc82da6c5929ff375af99fb1371
 - path: capsuleer-schemas/schemas/capsule-type.schema.json
   role: support
   mode: manifest
@@ -105356,7 +105656,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 0f6b5500d97c264f2cd90ad0e6a5e79117ca87670539c7d2079ea7f6ac16d8f4
+  reviewed_sha256: c18fab88c96108e3f355e5e4a7364016e3c7f5bac63bf0322f2bb433862ad5e1
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -105741,7 +106041,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: f5e97e9c3d5069a98f1d87740c749f7018ea5c16009990ff0ca0d09439434135
+  reviewed_sha256: 6b105fb6d1071cd50b0743e45ac310c80a99b64b108caa4d4a7eda22a9017cbc
 - path: decisions.yaml
   role: support
   mode: inline
@@ -108583,7 +108883,22 @@ files:
     reviewed_revision: 9
     review_note: Ticket 1685 publishes only numeric revision metadata; profile payloads and every other
       table remain private.
-  reviewed_sha256: 1f8847d2f072d5b14b8b935d982f29e2f80da41113b8364d01c0d5deccd39e62
+  - id: REQ-0045
+    reviewed_revision: 2
+    review_note: Ticket 2759 - every saved change set is kept with its maker and store sequence number.
+  - id: ARC-0021
+    reviewed_revision: 3
+    review_note: Ticket 2759 - the capsule store keeps every change set as the content history.
+  - id: IMP-0025
+    reviewed_revision: 3
+    review_note: Ticket 2759 - the first slice of content-history lookup from kept change sets.
+  - id: REQ-0044
+    reviewed_revision: 2
+    review_note: Ticket 2759 - cited because IMP-0025 implements it; this content-history slice keeps no token or state signal.
+  - id: REQ-0046
+    reviewed_revision: 2
+    review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
+  reviewed_sha256: bc585fff86867e24a94a59c872b79392fcfedb0f4e8246d1a503e8331342259e
 - path: app/test-fonts/DejaVuSans.ttf
   role: support
   mode: manifest
@@ -108866,7 +109181,22 @@ files:
     reviewed_revision: 9
     review_note: Ticket 1685 publishes only numeric revision metadata; profile payloads and every other
       table remain private.
-  reviewed_sha256: c7a89eccc6013f85f1be5468e77892977ef5b0819302263c0ce655d0743cdd5a
+  - id: REQ-0045
+    reviewed_revision: 2
+    review_note: Ticket 2759 - every saved change set is kept with its maker and store sequence number.
+  - id: ARC-0021
+    reviewed_revision: 3
+    review_note: Ticket 2759 - the capsule store keeps every change set as the content history.
+  - id: IMP-0025
+    reviewed_revision: 3
+    review_note: Ticket 2759 - the first slice of content-history lookup from kept change sets.
+  - id: REQ-0044
+    reviewed_revision: 2
+    review_note: Ticket 2759 - cited because IMP-0025 implements it; this content-history slice keeps no token or state signal.
+  - id: REQ-0046
+    reviewed_revision: 2
+    review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
+  reviewed_sha256: 7f92db2c68736b2f8ee8d0278f795b2a8d41bbb4e7d13c184264ab74e734ba37
 - path: fork/capsule-store/src/native.rs
   role: implementation
   mode: inline
@@ -108998,7 +109328,22 @@ files:
     reviewed_revision: 9
     review_note: Ticket 1685 publishes only numeric revision metadata; profile payloads and every other
       table remain private.
-  reviewed_sha256: 1cca3b30f57fa92766f6bfc2e5f0fbf171d567fb10486e937ca80f31180a5c87
+  - id: REQ-0045
+    reviewed_revision: 2
+    review_note: Ticket 2759 - every saved change set is kept with its maker and store sequence number.
+  - id: ARC-0021
+    reviewed_revision: 3
+    review_note: Ticket 2759 - the capsule store keeps every change set as the content history.
+  - id: IMP-0025
+    reviewed_revision: 3
+    review_note: Ticket 2759 - the first slice of content-history lookup from kept change sets.
+  - id: REQ-0044
+    reviewed_revision: 2
+    review_note: Ticket 2759 - cited because IMP-0025 implements it; this content-history slice keeps no token or state signal.
+  - id: REQ-0046
+    reviewed_revision: 2
+    review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
+  reviewed_sha256: 07ff665efc4b2504aad064f92002b551d546e55c98ae2e9b37dff1d33f23ccb4
 - path: fork/capsule-store/test_probe.py
   role: test
   mode: inline
@@ -109364,6 +109709,88 @@ files:
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
   reviewed_sha256: ffe43c11185d299486d37cb27365acf3f3d04e807fb77d6d9902f420472fedd3
+- path: fork/capsule-store/tests/history.rs
+  role: test
+  mode: inline
+  reason: Ticket 2759 - the change set log and the history read path in the native store.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: REQ-0045
+    reviewed_revision: 2
+    review_note: Ticket 2759 - every saved change set and core adoption is kept with its maker and revision; history
+      never returns a set's values.
+  - id: TST-0030
+    reviewed_revision: 3
+    review_note: Ticket 2759 - the first content-history slice of TST-0030; reviewed against revision 3.
+  reviewed_sha256: 70848f6f60708b4b6131fc516246b5c93cfbdc87633a5598002e5ec7d60d0ae8
 - path: fork/capsule-store/tests/image_edges.rs
   role: test
   mode: inline
@@ -111687,6 +112114,96 @@ files:
     reviewed_revision: 6
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   reviewed_sha256: f92730190d85722edc98e33fa4b32e7fbaf4fc7987ed9678604000266541f8c5
+- path: packages/cas/frame/header.history.json
+  role: implementation
+  mode: manifest
+  reason: CAS capsule or base-locale text table; JSON cannot contain trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: REQ-0045
+    reviewed_revision: 2
+    review_note: Ticket 2759 - the header tab that opens History.
+  - id: ARC-0021
+    reviewed_revision: 3
+    review_note: Ticket 2759 - the store keeps every change set as the content history; this tab opens its page.
+  - id: IMP-0025
+    reviewed_revision: 3
+    review_note: Ticket 2759 - the first slice of content-history lookup from kept change sets.
+  - id: REQ-0044
+    reviewed_revision: 2
+    review_note: Ticket 2759 - cited because IMP-0025 implements it; this content-history slice keeps no token or state signal.
+  - id: REQ-0046
+    reviewed_revision: 2
+    review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
+  reviewed_sha256: 2f96453c7ce5e9e2a2c334ff43545dadb639250ae95d7d552c1e3ed2ccbc5c99
 - path: packages/cas/frame/header.home.json
   role: implementation
   mode: manifest
@@ -112395,6 +112912,96 @@ files:
     reviewed_revision: 6
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   reviewed_sha256: 78054dbe980f6902592d9795e1feb78c62cac717f647c05d3a6fa49fe454771c
+- path: packages/cas/frame/navigation.history.json
+  role: implementation
+  mode: manifest
+  reason: CAS capsule or base-locale text table; JSON cannot contain trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: REQ-0045
+    reviewed_revision: 2
+    review_note: Ticket 2759 - the navigation entry that opens History.
+  - id: ARC-0021
+    reviewed_revision: 3
+    review_note: Ticket 2759 - the store keeps every change set as the content history; this entry opens its page.
+  - id: IMP-0025
+    reviewed_revision: 3
+    review_note: Ticket 2759 - the first slice of content-history lookup from kept change sets.
+  - id: REQ-0044
+    reviewed_revision: 2
+    review_note: Ticket 2759 - cited because IMP-0025 implements it; this content-history slice keeps no token or state signal.
+  - id: REQ-0046
+    reviewed_revision: 2
+    review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
+  reviewed_sha256: eee9e6893375b8d25839425470eab4f0ab53f6b9d354e6956957c3484cb883ff
 - path: packages/cas/frame/navigation.home.json
   role: implementation
   mode: manifest
@@ -112598,7 +113205,7 @@ files:
   - id: TST-0012
     reviewed_revision: 6
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  reviewed_sha256: 9304fe6bb26717820ba825edba2899b51d45b0cf3d5cbf3e18bfa453397b8ad2
+  reviewed_sha256: f6a90ef23c44b5d3e390e6a2fc4b4e77f007968795f68206ccd55e7c237120da
 - path: packages/cas/frame/navigation.map.json
   role: implementation
   mode: manifest
@@ -115680,6 +116287,186 @@ files:
     reviewed_revision: 5
     review_note: Ticket 2707 - first slice of the app map, the structure view with search.
   reviewed_sha256: 1923ba6fe5f4977dcbbad8043dd87cb41a5ee4ff7eb3eaf72469cf232da3f9a2
+- path: packages/cas/frame/pages.revisions.json
+  role: implementation
+  mode: manifest
+  reason: CAS capsule or base-locale text table; JSON cannot contain trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: REQ-0045
+    reviewed_revision: 2
+    review_note: Ticket 2759 - the History page, holding the store's saved change sets.
+  - id: ARC-0021
+    reviewed_revision: 3
+    review_note: Ticket 2759 - the store keeps every change set as the content history; this page shows it.
+  - id: IMP-0025
+    reviewed_revision: 3
+    review_note: Ticket 2759 - the first slice of content-history lookup from kept change sets.
+  - id: REQ-0044
+    reviewed_revision: 2
+    review_note: Ticket 2759 - cited because IMP-0025 implements it; this content-history slice keeps no token or state signal.
+  - id: REQ-0046
+    reviewed_revision: 2
+    review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
+  reviewed_sha256: aec1491002b870cb9effc63bc6eb1a001f5af19ee87f6e5ba417ece5ad0114b7
+- path: packages/cas/frame/pages.revisions.list.json
+  role: implementation
+  mode: manifest
+  reason: CAS capsule or base-locale text table; JSON cannot contain trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: REQ-0045
+    reviewed_revision: 2
+    review_note: Ticket 2759 - the history capsule listing every saved change set with its maker and revision.
+  - id: ARC-0021
+    reviewed_revision: 3
+    review_note: Ticket 2759 - the store keeps every change set as the content history; this capsule draws it.
+  - id: IMP-0025
+    reviewed_revision: 3
+    review_note: Ticket 2759 - the first slice of content-history lookup from kept change sets.
+  - id: REQ-0044
+    reviewed_revision: 2
+    review_note: Ticket 2759 - cited because IMP-0025 implements it; this content-history slice keeps no token or state signal.
+  - id: REQ-0046
+    reviewed_revision: 2
+    review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
+  reviewed_sha256: 059807fef543a7f4f4328b64e43877f44d4d0d5ac5953dd2e122d97b975eebed
 - path: packages/cas/frame/pages.settings.json
   role: implementation
   mode: manifest
@@ -116322,7 +117109,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 adds cas.setting.none, the localized no-bound-fields reason.
-  reviewed_sha256: d53647e5e5aeab866659e38dd0541940a21e2a79d6d91863dacd8c353e72c6bc
+  reviewed_sha256: 7adfbee9f339b14f9e23f74c64d1980bc222492e3c1bc3fb8f54c45bb7137a1b
 - path: packages/cas/manual.md
   role: support
   mode: generated
@@ -116474,7 +117261,7 @@ files:
   - packages/cas/frame/pages.support.text.json
   - packages/cas/frame/text.en-GB.json
   - packages/cas/frame/pages.settings.layout-lock.json
-  reviewed_sha256: 50613f36fffca7620c57294c165786db3ed793a9c0adfd4e121f3fa37c4c2e61
+  reviewed_sha256: 9530044409271ae22d7c17ee43dd5108b4c8fd3517844c0b5eaf4d8d35eade83
 - path: patterns.yaml
   role: support
   mode: inline
@@ -116981,7 +117768,43 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1678 - builds the store module for wasm32, publishes it with a disposable CLI
       config and loads it with run-fork.py's chunked request planning.
-  reviewed_sha256: d97b7cebb23b24b95f7ffc49e9c228350bcff7350d562a277e9783781366b5c8
+  - id: REQ-0045
+    reviewed_revision: 2
+    review_note: Ticket 2759 - every saved change set is kept with its maker and store sequence number.
+  - id: ARC-0021
+    reviewed_revision: 3
+    review_note: Ticket 2759 - the capsule store keeps every change set as the content history.
+  - id: IMP-0025
+    reviewed_revision: 3
+    review_note: Ticket 2759 - the first slice of content-history lookup from kept change sets.
+  - id: REQ-0044
+    reviewed_revision: 2
+    review_note: Ticket 2759 - cited because IMP-0025 implements it; this content-history slice keeps no token or state signal.
+  - id: REQ-0046
+    reviewed_revision: 2
+    review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 2.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  reviewed_sha256: ba3a82a229917c73771fb3716662cce75493418fe5aca5c683442e99a46a8575
 - path: scripts/docs_dashboard.py
   role: implementation
   mode: inline
@@ -118190,7 +119013,34 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Added refused mixed-refresh, saved-row preservation and retry acceptance cases for ticket 2244.
-  reviewed_sha256: c80c9e1934641dbb54e54197649454e4a6767a05c660ca0315b496dbd136908a
+  - id: REQ-0045
+    reviewed_revision: 2
+    review_note: Ticket 2759 - every saved change set is kept with its maker and store sequence number.
+  - id: TST-0030
+    reviewed_revision: 3
+    review_note: Ticket 2759 - the first content-history slice of TST-0030.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 2.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
+  reviewed_sha256: d6f0aaec628f4b0a342285c876ad561d07d723501e245693f2a75a98d0b31362
 - path: scripts/tests/test_docs_dashboard.py
   role: test
   mode: inline
@@ -118927,7 +119777,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Ticket 2697 - the shipped-files version-step check beside capc's E_CATALOGUE_UNSTEPPED.
-  reviewed_sha256: 0d00d806e8764c2efb9208be01940a7e8da2fc4988eec0d29e3f2fc48594e323
+  reviewed_sha256: ab7e0751c8c43d3a1db68cd4ed5f423eb379426ee103d09e00de1236b8ccf7ef
 - path: scripts/tests/test_tzdata_table.py
   role: test
   mode: inline
@@ -120339,7 +121189,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Ticket 123 - adds the renderer input contracts to the schema set.
-  reviewed_sha256: 4b7187afda1763dec65a69f5552d5139568a2fe06bbd46894b46224b875f7d16
+  reviewed_sha256: e361419215cd074e2e7c60fdaab406173ff7a0a754d84eb7d0881d0c1c595eb1
 - path: capsuleer-schemas/schemas/renderer-props.schema.json
   role: implementation
   mode: manifest
@@ -121712,7 +122562,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: dad55c0e656d781940f6e13cc101320bab7d7ba8a47d79ef8619443a32b28347
+  reviewed_sha256: b727d86c34c70b737ac2952262bc664019b8365c30192d23c9a40c9bb6a6a323
 - path: capsuleer-schemas/examples/app-image/valid/confidential-ports.json
   role: support
   mode: manifest
@@ -121851,7 +122701,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 4d50895c951e449efae6c60665bc23ef8bd2f7ae0ffe4bf8c169fa4186fa1eff
+  reviewed_sha256: c4032185ecaf4bb35408c6b92d32c25694f6d7ff2a03cf310a6ba85156d16a11
 - path: capsuleer-schemas/examples/app-image/valid/damp-and-loop.json
   role: support
   mode: manifest
@@ -122042,7 +122892,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 4c99925b0acc7172df7817aa4ba98afffb2dd95a590037eda77530d06ebc6de1
+  reviewed_sha256: 8ceafd249384dcba55f926f7ceb8b27aefd98e93438624d20b497de5c824b790
 - path: capsuleer-schemas/examples/app-image/valid/machines.json
   role: support
   mode: manifest
@@ -122233,7 +123083,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 9b38ce228f213cc6d538b358aa5c45af7752433eb3cf4dc488c502da7e4634f5
+  reviewed_sha256: cfd7a31047cf65e6f45663885ecf522c197391390e7fb52d995cfa52245f9edf
 - path: capsuleer-schemas/examples/app-image/valid/package-units.json
   role: support
   mode: manifest
@@ -122301,7 +123151,7 @@ files:
   - id: IMP-0009
     reviewed_revision: 6
     review_note: Reviewed IMP-0009 revision 6 (ticket 2685) - only its evidence moved to tests/app_image.rs; no change needed here.
-  reviewed_sha256: 697ca292111340a02fb978b2f79190277ac46ff0e69c42d7b8f78227410670aa
+  reviewed_sha256: 0c3be8acfb140c312816a8cfe109084cb08acf8ec3da605840185d8699b28458
 - path: capsuleer-schemas/schemas/app-image.schema.json
   role: implementation
   mode: manifest

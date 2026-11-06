@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0025 REQ-0026 ARC-0014 IMP-0010
+# trace: BRN-0008 BRN-0009 BRN-0020 BRN-0022 BRN-0028 BRN-0033 BRN-0034 REQ-0044 REQ-0045 REQ-0046 ARC-0021 IMP-0025
 """Start a local Fork capsule store loaded with CAS, and print the app address that uses it (ticket 1678).
 
 Usage (from the repository root, with the validation venv's Python):
@@ -23,8 +24,11 @@ republishes the store module over the database without clearing it and steps the
 set with `catalogues` and the catalogue text it needs (ticket 2697). Every shipped theme the store's world lacks or
 holds at an older version comes in that set's `themes`, or in a set of its own when the catalogue needs no step, also
 after the republish. First of all, when the checkout ships a newer core catalogue than the store's world holds, the
-republished module adopts it (adopt_shipped_core: the core changes only with a release, never by change set). Saved
-values and person state are never reset.
+republished module adopts it (adopt_shipped_core: the core changes only with a release, never by change set). The
+module is also republished, without clearing, whenever the one this checkout builds differs from the one last published
+to that database (ticket 2759): each publish records the module's sha256 in <data-dir>/dev-store.json, and a database
+with no record is republished once. A refused republish stops the refresh with the host's reason and writes nothing.
+Saved values and person state are never reset.
 `--reset` publishes over its own database
 with its data cleared and loads it again; a new `--db` name
 starts a new one. It refuses to publish over, or reset, a database it didn't create (one it has no record of, or
@@ -39,6 +43,7 @@ nothing prints a token or a key. CLI calls have no stdin; a failure also reports
 The live run needs the Fork host and is the lead's; scripts/tests/test_dev_store.py checks it against a fake host.
 """
 import argparse
+import hashlib
 import importlib.util
 import json
 import os
@@ -177,12 +182,13 @@ def refresh_cas(args, data, server):
     revision, change, summary, notes = package_change(rows)
     step = catalogue_step(rows, revision)
     themes, brought = theme_step(rows)
-    stepped = published = None
+    stepped = None
+    # A core, catalogue or theme step needs the module this checkout builds; without one, it replaces the published module
+    # only when they differ (ticket 2759), so a store at the shipped versions still gains what a new module adds.
+    published = republish(args, data, server, due=bool(core or step or themes))
     if core:
         # The core changes only with a release: the republished module adopts the core it ships, checked against the
         # whole world, before any set that may use what the new core adds. Then every plan is made again.
-        republish(args, data, server)
-        published = True
         status, body, _ = request(server, route + "/call/adopt_shipped_core", [], token=token)
         if status != 200:
             raise Refused(f"CAS refresh couldn't adopt the shipped core version {core[1]} over the store's {core[0]} "
@@ -751,18 +757,33 @@ def publish(args, data, server, clear):
              "--yes=all" if clear else "--yes=skip-login", *(["-c"] if clear else []), args.db)
 
 
-def republish(args, data, server):
-    """Publish this checkout's store module over the database, keeping its data (ticket 2697). It never clears: the
-    host refuses a module whose tables don't fit the held data, and then the old module and every row stay."""
+def module_hash():
+    """The sha256 of the store module the last build left."""
+    return hashlib.sha256(Path(WASM).read_bytes()).hexdigest()
+
+
+def republish(args, data, server, *, due=True):
+    """Publish this checkout's store module over the database, keeping its data (ticket 2697), and return whether it
+    did. It never clears: the host refuses a module whose tables don't fit the held data, and then the old module and
+    every row stay. Not `due`, it publishes only when the module built differs from the one last published to the
+    database, by the sha256 recorded in the data folder's state (ticket 2759), which a publish records."""
     before = identity(server, args.db)
     try:
         build_store(data)
+        module = module_hash()
+        state = read_state(data)
+        if not due and state["databases"].get(args.db, {}).get("module") == module:
+            return False
         publish(args, data, server, clear=False)
-    except Refused as error:
+    except (Refused, OSError) as error:
         raise Refused(f"CAS refresh could not republish the store module without clearing it; no store writes "
                       f"attempted. {error}") from None
     if identity(server, args.db) != before:
         raise Refused(f"CAS refresh republished {args.db}, but its identity changed; stopping before any store write")
+    state["databases"].setdefault(args.db, {})["module"] = module
+    write_state(data, state)
+    print(f"CAS refresh republished the store module without clearing {args.db}.")
+    return True
 
 
 def publish_and_load(args, data, server, state, clear):
@@ -770,7 +791,7 @@ def publish_and_load(args, data, server, state, clear):
     if not (data / f"cli-{args.port}.toml").is_file():
         cli_call(args, data, "login", "--server-issued-login", server)
     publish(args, data, server, clear)
-    state["databases"][args.db] = {"identity": identity(server, args.db), "loaded": False}
+    state["databases"][args.db] = {"identity": identity(server, args.db), "loaded": False, "module": module_hash()}
     write_state(data, state)
     documents = world_documents(ROOT)
     plan = list(load_plan(documents))

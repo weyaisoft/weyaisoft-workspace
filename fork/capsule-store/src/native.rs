@@ -1,5 +1,6 @@
 // trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0024 REQ-0025 REQ-0026 ARC-0014 IMP-0010
 // trace: BRN-0008 BRN-0009 BRN-0017 BRN-0020 BRN-0022 BRN-0026 BRN-0028 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0022
+// trace: REQ-0044 REQ-0045 REQ-0046 ARC-0021 IMP-0025
 //! Native table model for the same reducer logic, including injected transaction failures.
 use super::*;
 
@@ -119,6 +120,11 @@ pub struct MemoryStore {
     pub checked: Option<CheckedState>,
     pub image: Option<AppImage>,
     pub notification: Option<WorldRevision>,
+    /// The change set log by revision (ticket 2759).
+    pub log: BTreeMap<u64,ChangeSetLog>,
+    /// The time a save is stamped with, in ms. The module stamps its transaction's time; this model keeps a fixed clock
+    /// that tests set, so two stores given the same calls stay equal.
+    pub clock_ms: u64,
     pub cache: SessionCache,
     /// Plays a build that ships another setting catalogue version (ticket 2649); None ships this build's.
     pub ships_catalogue: Option<u64>,
@@ -139,6 +145,8 @@ impl Backend for MemoryStore {
     fn checkpoint(&self) -> Option<CheckedState> { self.checked.clone() }
     fn image(&self) -> Option<AppImage> { self.image.clone() }
     fn notification(&self) -> Option<WorldRevision> { self.notification.clone() }
+    fn log(&self) -> Vec<ChangeSetLog> { self.log.values().cloned().collect() }
+    fn now_ms(&self) -> u64 { self.clock_ms }
     fn take_cache(&mut self) -> SessionCache { std::mem::take(&mut self.cache) }
     fn put_cache(&mut self, cache: SessionCache) { self.cache = cache; }
     fn commit(&mut self, patch: Patch) -> Result<(),String> {
@@ -164,6 +172,10 @@ impl Backend for MemoryStore {
             || !inserted.insert(d.ordinal)) {
             return Err(format!("document ordinal {} is already stored; delete it in the same patch to replace it", d.ordinal));
         }
+        // The module only inserts log entries, so one at a revision already logged fails there, before any write here.
+        if let Some(row) = patch.log.as_ref().filter(|row| self.log.contains_key(&row.revision)) {
+            return Err(format!("change set log revision {} is already kept; the log is never rewritten", row.revision));
+        }
         // Fault injection alone needs a recovery copy; measured calls use ordinary point writes.
         let backup = self.fail_after.map(|_| self.clone());
         let mut count = 0;
@@ -185,6 +197,7 @@ impl Backend for MemoryStore {
         for r in patch.states { self.states.insert(r.id.clone(),r); wrote!(); }
         if let Some(state) = patch.checkpoint { self.checked = Some(state); wrote!(); }
         if let Some(image) = patch.image { self.image = Some(image); wrote!(); }
+        if let Some(row) = patch.log { self.log.insert(row.revision,row); wrote!(); }
         if let Some(row) = patch.notification { self.notification = Some(row); wrote!(); }
         self.metadata = patch.world;
         wrote!();

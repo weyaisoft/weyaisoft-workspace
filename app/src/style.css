@@ -6,6 +6,7 @@
 /* trace: REQ-0031 IMP-0016 */
 /* trace: TST-0015 */
 /* trace: TST-0014 */
+/* trace: REQ-0044 REQ-0045 REQ-0046 IMP-0025 */
 :root { font-family: system-ui, sans-serif; }
 * { box-sizing: border-box; }
 body { margin: 0; }
@@ -215,6 +216,13 @@ body { margin: 0; }
 .app-map-restore[aria-disabled="true"] { color: var(--theme-text_2); cursor: not-allowed; }
 .app-map-restore:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 1px; }
 .app-map-reason { margin-left: 8px; font-size: 0.85em; color: var(--theme-text_2); }
+/* The history (src/history.tsx, ticket 2759): one row per saved change set, its revision, time, maker, intent and
+   counts wrapping onto more lines on a narrow screen rather than overflowing it. */
+.history-list { list-style: none; margin: 0; padding: 0; }
+.history-entry { display: flex; flex-wrap: wrap; gap: 2px 12px; padding-block: 4px; border-bottom: 1px solid var(--theme-line_2); overflow-wrap: anywhere; }
+.history-revision { font-weight: 600; }
+.history-saved, .history-maker, .history-counts { color: var(--theme-text_2); font-size: 0.85em; }
+.history-intent { flex-basis: 100%; }
 [data-form="toolbar"] { display: flex; flex-wrap: wrap; align-items: center; gap: var(--theme-pad); }
 [data-form="toolbar"] > .capsule-host { display: flex; flex-wrap: wrap; align-items: center; margin-top: 0; }
 [data-selected="true"] > .capsule-heading { color: var(--theme-accent); }

@@ -1,5 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039
 // trace: REQ-0022 REQ-0023 REQ-0025 REQ-0026 REQ-0036 ARC-0012 ARC-0014 IMP-0010 IMP-0012 TST-0008
+// trace: REQ-0045 TST-0030
 // A fake Fork host for the app's store client (ticket 1596). It answers the capsule store's two read procedures on
 // the route fork/capsule-store/run-fork.py calls, POST <store>/v1/database/<db>/call/<name> with a JSON array of
 // arguments, in the host's JSON encoding of the module's return types (fork/capsule-store/src/lib.rs): an Option is
@@ -13,7 +14,10 @@
 // Ticket 2580 adds reset entries (each removes the stored value at exactly its revision) and the put of a named layout
 // capsule owned by the person who makes the change: the store emits its image with the layout compiled as capc compiles
 // one (no renderer, ports or hosts; every setting off, as the image's other layout capsules have them) and its title text.
+// Ticket 2759 adds history(limit): the store's change set log, newest first, at most limit entries, as the Result the
+// module returns ([0, entries]); each accepted change set adds an entry at the revision it makes, stamped Date.now().
 import { vi } from 'vitest'
+import { HISTORY_COUNTS, type HistoryEntry } from '../store'
 
 export const STORE = 'http://127.0.0.1:3000'
 export const DB = 'capsules'
@@ -57,7 +61,7 @@ export function row(doc: ValueDocument, index = 0) {
 
 // A stored person-state row (ticket 1643): one per capsule, field and profile, as the store keeps it.
 export interface StateRow { capsule: string; field: string; profile: string; value: unknown; revision: number }
-type Procedure = 'app_image' | 'setting_values' | 'person_state' | 'apply_change_set' | 'read_world_revision'
+type Procedure = 'app_image' | 'setting_values' | 'person_state' | 'apply_change_set' | 'read_world_revision' | 'history'
 export interface FakeStore {
   image?: unknown | null // The compiled image JSON; null when the store has emitted none yet.
   values?: ValueDocument[]
@@ -73,6 +77,8 @@ export interface FakeStore {
   latency?: number
   // The store's origin; STORE unless given (a browser test serves the store from the app's own origin).
   at?: string
+  // Ticket 2759: the change set log the store already holds, oldest first.
+  history?: HistoryEntry[]
 }
 const TOKEN = /^[a-z][a-z0-9_-]{0,63}$/
 // A refusal as the store's reducer returns it: HTTP 530 with the compiler's report (fork/capsule-store/run-fork.py).
@@ -82,7 +88,7 @@ export interface Call { url: string; method?: string; body: unknown; headers: Re
 export function fakeStore(store: FakeStore) {
   const calls: Call[] = []
   // The store's mutable world: its revision and person-state rows, changed only by an accepted apply_change_set.
-  const world = { revision: store.revision ?? 3, state: (store.state ?? []).map(r => ({ ...r })) }
+  const world = { revision: store.revision ?? 3, state: (store.state ?? []).map(r => ({ ...r })), log: [...store.history ?? []] }
   const at = store.at ?? STORE
   const fetch = vi.fn(async (input: RequestInfo | URL, init: RequestInit = {}) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
@@ -92,7 +98,7 @@ export function fakeStore(store: FakeStore) {
     if (store.unreachable) throw new TypeError('Failed to fetch')
     const name = /\/v1\/database\/[^/]+\/call\/([a-z_]+)$/.exec(url)?.[1] as Procedure | undefined
     if (!url.startsWith(at + '/v1/database/') || init.method !== 'POST' || !name ||
-        !['app_image', 'setting_values', 'person_state', 'apply_change_set', 'read_world_revision'].includes(name)) return new Response('not found', { status: 404 })
+        !['app_image', 'setting_values', 'person_state', 'apply_change_set', 'read_world_revision', 'history'].includes(name)) return new Response('not found', { status: 404 })
     if (name === 'apply_change_set' && store.unreachableWrites) throw new TypeError('Failed to fetch')
     const raw = store.reply?.[name]
     if (raw) return new Response(raw.body, { status: raw.status ?? 200, headers: { 'Content-Type': 'application/json' } })
@@ -105,6 +111,12 @@ export function fakeStore(store: FakeStore) {
       // Ticket 1741: the store's WorldRevision row; the fake emits its image at every world revision, as app_image says.
       if (!Array.isArray(body) || body.length !== 0) return new Response('read_world_revision takes no arguments', { status: 400 })
       reply = option([0, world.revision, option(store.image === null ? undefined : world.revision)])
+    } else if (name === 'history') {
+      // history(limit): the newest entries first, never a change set's text (REQ-0022).
+      if (!Array.isArray(body) || body.length !== 1 || !Number.isSafeInteger(body[0]) || body[0] < 0 || body[0] > 0xffffffff)
+        return new Response('history takes one u32 limit', { status: 400 })
+      reply = [0, [...world.log].reverse().slice(0, body[0]).map(e => [e.revision, e.name, [e.made_by.kind, e.made_by.id], e.saved_ms,
+        e.intent, HISTORY_COUNTS.map(count => e.counts[count])])]
     } else if (name === 'person_state') {
       // person_state(profile, capsule) returns only that profile's rows, optionally for one capsule; with no profile,
       // nothing (ticket 1643, REQ-0022).
@@ -200,6 +212,11 @@ export function fakeStore(store: FakeStore) {
         if (index < 0) values.push(doc); else values[index] = doc
       }
       world.revision += 1
+      const made = change.made_by as { kind: string; id: string }, count = (field: string) => Array.isArray(change[field]) ? (change[field] as unknown[]).length : 0
+      world.log.push({ revision: world.revision, name: body[0], made_by: { kind: made.kind, id: made.id }, saved_ms: Date.now(),
+        intent: String(change.intent), counts: { put: count('put'), delete: count('delete'), set: count('set'), reset: count('reset'),
+          text: Object.values(change.text as Record<string, Record<string, string>>).reduce((n, keys) => n + Object.keys(keys).length, 0),
+          state: count('state') + count('state_reset'), themes: count('themes'), catalogues: count('catalogues'), types: count('types') } })
       return new Response('', { status: 200 })
     } else {
       // setting_values(capsule, person) filters as the store does (lead's rule, ticket 1596): by capsule when given;

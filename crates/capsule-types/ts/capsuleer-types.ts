@@ -2951,6 +2951,11 @@ export namespace renderer_contracts {
         props: Record<string, never>;
         no_props: "Takes no props. It draws the capsules in its members host, with its optional label from text.title_key and its fold and look from settings.";
       };
+      history: {
+        version: 1;
+        props: Record<string, never>;
+        no_props: "Takes no props. It draws the store's history, not the image or a host: the saved change sets read through the store's history procedure, newest first, each with its revision, saved time, maker, intent and counts; without a store it says why.";
+      };
       keymap: {
         version: 1;
         props: Record<string, never>;

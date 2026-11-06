@@ -1,4 +1,5 @@
 # trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0025 REQ-0026 ARC-0014 IMP-0010 TST-0008
+# trace: BRN-0008 BRN-0009 BRN-0020 BRN-0022 BRN-0028 BRN-0033 BRN-0034 REQ-0045 TST-0030
 """Ticket 2244: refresh a script-owned CAS database, without resetting saved rows.
 
 Run with unittest discovery. These drive the real dev_store.main twice against a
@@ -394,7 +395,8 @@ class CasRefreshTests(unittest.TestCase):
 
     def start_cas(self):
         # Keep cas.run and dev_store.main real, isolating only ports, the runtime build (test_cas.py covers it, and the
-        # script tests run before any Rust toolchain on GitHub) and app startup.
+        # script tests run before any Rust toolchain on GitHub) and app startup. Ticket 2759: every refresh builds the
+        # store module to compare it with the published one, through the same fake build and CLI.
         args = cas.parse_args(["--data-dir", str(self.data), "--port", str(support.PORT),
                                "--standalone", str(self.standalone), "--cli", str(self.cli)])
         out, err = io.StringIO(), io.StringIO()
@@ -402,6 +404,7 @@ class CasRefreshTests(unittest.TestCase):
                 mock.patch.object(cas, "build_runtime") as runtime, \
                 mock.patch.object(cas, "start_app") as app, \
                 mock.patch.object(dev_store, "request", self.host.request), \
+                mock.patch.object(dev_store, "WASM", self.wasm), mock.patch.object(subprocess, "run", self.host.run), \
                 contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             self.assertEqual(cas.run(args), 0)
             runtime.assert_called_once_with(self.data)
@@ -905,8 +908,7 @@ class CatalogueStepTests(unittest.TestCase):
         self.old_store()
         self.edit_navigation()
         # The one-command start republishes through the same fake build and CLI.
-        with mock.patch.object(dev_store, "WASM", self.wasm), mock.patch.object(subprocess, "run", self.host.run):
-            output = self.start_cas()
+        output = self.start_cas()
         self.assertEqual(len(self.publishes()), 1)
         self.assertEqual([("catalogues" in c, c["base_world_revision"]) for c in self.host.changes], [(True, 17), (False, 18)])
         self.assertEqual(self.host.capsules[NAV]["values"]["layout.thickness"], 248)
@@ -1134,6 +1136,84 @@ class CatalogueStepTests(unittest.TestCase):
         self.assertEqual((self.host.changes, self.publishes()), ([], []))
         self.assertEqual(self.state(), before)
         self.assertIn("could not read the shipped themes", output)
+
+
+class ModuleRepublishTests(unittest.TestCase):
+    """Ticket 2759 (decision c): a refresh republishes the store module, without clearing, whenever the module it builds
+    differs from the one it last published to that database, by the sha256 recorded in the data folder's state, so a
+    store at the shipped versions still gains a new module's tables and procedures."""
+    main = support.DevStoreTests.main
+    fresh = support.DevStoreTests.fresh
+    setUp = CasRefreshTests.setUp
+    write = CasRefreshTests.write
+    loaded = CasRefreshTests.loaded
+    seed_saved_rows = CasRefreshTests.seed_saved_rows
+    state = CatalogueStepTests.state
+    publishes = CatalogueStepTests.publishes
+    run_refresh = CatalogueStepTests.run_refresh
+
+    def recorded(self):
+        return json.loads((self.data / "dev-store.json").read_text(encoding="utf-8"))["databases"]["capsuleer-dev"].get("module")
+
+    def built(self, module):
+        """The module the next build leaves: the fake cargo writes nothing, so the file is the build's output."""
+        self.wasm.write_bytes(module)
+        return dev_store.hashlib.sha256(module).hexdigest()
+
+    def test_the_first_publish_records_the_module_and_an_unchanged_one_is_not_republished(self):
+        self.loaded()
+        self.assertEqual(self.recorded(), dev_store.hashlib.sha256(self.wasm.read_bytes()).hexdigest())
+        before = self.state()
+        output = self.run_refresh()
+        self.assertEqual((self.publishes(), self.host.changes), ([], []))
+        self.assertEqual(self.state(), before)
+        self.assertNotIn("republished", output)
+
+    def test_a_changed_module_is_republished_without_clearing_keeping_every_row(self):
+        self.loaded()
+        self.seed_saved_rows()
+        module = self.built(b"\0asm a module with the change set log")
+        before = self.state()
+        output = self.run_refresh()
+        (publish,) = self.publishes()
+        self.assertFalse(any(a == "-c" or a.startswith(("--delete-data", "--clear-database", "--yes=all")) for a in publish),
+                         publish)
+        self.assertEqual([(name, clear) for name, clear, _ in self.host.published], [("capsuleer-dev", False)])
+        self.assertEqual(self.host.changes, [], "the shipped versions and CAS are current, so nothing else is written")
+        self.assertEqual(self.state(), before, "every row is kept")
+        self.assertEqual(self.recorded(), module)
+        self.assertIn("republished the store module without clearing", output)
+        # Published once: the next refresh with the same module leaves it.
+        self.fresh()
+        self.run_refresh()
+        self.assertEqual(self.publishes(), [])
+
+    def test_a_database_with_no_recorded_module_is_republished_once(self):
+        # A store published before ticket 2759, such as owner's, has no record of its module.
+        self.loaded()
+        state = json.loads((self.data / "dev-store.json").read_text(encoding="utf-8"))
+        del state["databases"]["capsuleer-dev"]["module"]
+        (self.data / "dev-store.json").write_text(json.dumps(state), encoding="utf-8")
+        self.run_refresh()
+        self.assertEqual([(name, clear) for name, clear, _ in self.host.published], [("capsuleer-dev", False)])
+        self.assertEqual(self.recorded(), dev_store.hashlib.sha256(self.wasm.read_bytes()).hexdigest())
+        self.fresh()
+        self.run_refresh()
+        self.assertEqual(self.publishes(), [])
+
+    def test_a_refused_republish_writes_nothing_and_reports_the_hosts_reason(self):
+        self.loaded()
+        recorded = self.recorded()
+        self.built(b"\0asm a module whose tables don't fit")
+        self.host.prompt_at = "publish"
+        self.host.prompt_message = "Error: the module's tables don't fit the database's; publish with --delete-data\n"
+        before = self.state()
+        output = self.run_refresh()
+        self.assertEqual(self.host.changes, [], "no change set is sent when the module couldn't be republished")
+        self.assertEqual(self.state(), before)
+        self.assertEqual(self.recorded(), recorded, "the refused module isn't recorded as published")
+        self.assertIn("could not republish the store module without clearing it", output)
+        self.assertIn("tables don't fit", output)
 
 
 class RefreshTransportTests(unittest.TestCase):

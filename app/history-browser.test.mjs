@@ -1,0 +1,98 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0034 BRN-0038 BRN-0039 REQ-0045 TST-0030
+// @vitest-environment node
+// Ticket 2759: CAS's History page (packages/cas/frame/pages.revisions*.json) in the built app against the store's fake
+// (as make-default-browser.test.mjs), at 1440 and 375 px. Without a store the page says the store's reason. With one,
+// the person saves their own navigation thickness on Settings, opens History from its header tab, and sees that save at
+// the top: its revision, its time, the person as its maker, its intent and its count. The rows fit the viewport.
+import { afterAll, beforeAll, expect, test } from 'vitest'
+import { readFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { chromium } from 'playwright-core'
+import { build, preview } from 'vite'
+import { fakeStore } from './src/fixtures/store'
+
+const NAV = 'cas.navigation', THICKNESS = 'layout.thickness', PERSON = 'ann'
+const HISTORY = 'cas.pages.revisions', LIST = 'cas.pages.revisions.list'
+const outDir = join(tmpdir(), `capsuleer-history-browser-${process.pid}`)
+let browser, server, origin, cas
+beforeAll(async () => {
+  cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
+  await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } })
+  server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir },
+    preview: { host: '127.0.0.1', port: 0 } })
+  origin = `http://127.0.0.1:${server.httpServer.address().port}`
+  browser = await chromium.launch({ headless: true,
+    ...(process.platform === 'win32' || process.env.CAPSULEER_CHROME === '1' ? { channel: 'chrome' } : {}) })
+}, 120000)
+afterAll(async () => {
+  await browser?.close()
+  if (server) await new Promise((resolve, reject) => server.httpServer.close(error => error ? reject(error) : resolve()))
+})
+
+const word = key => cas.text['en-GB'][key].text
+const shown = page => page.evaluate(() => [...document.querySelectorAll('[data-renderer="page"]')].map(element => element.dataset.capsuleId))
+
+for (const width of [1440, 375]) {
+  test(`at ${width} px History without a store says the store's reason`, async () => {
+    const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 } })
+    const errors = []
+    page.on('pageerror', error => errors.push(error.message))
+    try {
+      await page.goto(`${origin}/?page=${HISTORY}`)
+      const list = page.locator(`[data-capsule-id="${LIST}"]`)
+      await list.waitFor()
+      expect(await list.getAttribute('data-renderer')).toBe('history')
+      await expect.poll(() => list.textContent()).toContain(word('cas.setting.no_store'))
+      expect(await list.locator('li').count()).toBe(0)
+      expect(errors).toEqual([])
+    } finally { await page.close() }
+  })
+
+  test(`at ${width} px a saved setting is at the top of History with its maker`, async () => {
+    const context = await browser.newContext({ viewport: { width, height: width === 375 ? 812 : 900 } })
+    const [thickness] = Object.values(cas.capsules).filter(c => c.renderer === 'setting_field' &&
+      c.family?.binding?.key === `${NAV}/${THICKNESS}`)
+    const older = { revision: 3, name: 'core adoption', made_by: { kind: 'system', id: 'capsuleer' }, saved_ms: Date.UTC(2026, 10, 5, 8, 0),
+      intent: 'Adopt the core catalogue version 4 this build ships, replacing version 3',
+      counts: { put: 0, delete: 0, set: 0, reset: 0, text: 0, state: 0, themes: 0, catalogues: 0, types: 0 } }
+    const fake = fakeStore({ image: cas, values: [], at: origin, history: [older] }), errors = []
+    await context.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
+    await context.route(`${origin}/v1/database/**`, async route => {
+      const request = route.request(), response = await fake.fetch(request.url(), { method: request.method(),
+        headers: request.headers(), body: request.postData() })
+      await route.fulfill({ status: response.status, body: await response.text(), contentType: 'application/json' })
+    })
+    const page = await context.newPage()
+    page.on('pageerror', error => errors.push(error.message))
+    const field = page.locator(`[data-capsule-id="${thickness.declaration.id}"]`)
+    try {
+      await page.goto(`${origin}/?store=${encodeURIComponent(origin)}&db=capsules&profile=${PERSON}&page=cas.pages.settings`)
+      await field.getByRole('spinbutton').waitFor()
+      await field.getByRole('spinbutton').click()
+      await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.type('320'); await page.keyboard.press('Enter')
+      await expect.poll(() => fake.changeSets().length).toBe(1)
+      const saved = fake.world.log.at(-1)
+      // At 375 px the header keeps its tabs, as it does at 1440 (frame-browser.test.mjs).
+      await page.locator('[data-capsule-id="cas.header.history"]').click()
+      await expect.poll(() => shown(page)).toEqual([HISTORY])
+      const rows = page.locator(`[data-capsule-id="${LIST}"] li`)
+      await expect.poll(() => rows.count()).toBe(2)
+      const top = rows.first()
+      expect(await top.getAttribute('data-revision')).toBe(String(saved.revision))
+      expect(await top.locator('.history-revision').textContent()).toBe(`Revision ${saved.revision}`)
+      expect(await top.locator('.history-maker').textContent()).toBe(PERSON)
+      expect(await top.locator('.history-intent').textContent()).toBe(fake.changeSets()[0].intent)
+      expect(await top.locator('.history-counts').textContent()).toBe(`${word('cas.history.count.set')}: 1`)
+      expect(await top.locator('time').getAttribute('datetime')).toBe(new Date(saved.saved_ms).toISOString())
+      expect(await rows.nth(1).locator('.history-maker').textContent()).toBe('capsuleer (system)')
+      // The rows fit the viewport: no sideways scroll, and each row inside it.
+      for (const box of await rows.evaluateAll(list => list.map(row => row.getBoundingClientRect().toJSON()))) {
+        expect(box.x).toBeGreaterThanOrEqual(-1); expect(box.x + box.width).toBeLessThanOrEqual(width + 1)
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+      expect(await page.getByRole('alert').allTextContents()).toEqual([])
+      expect(errors).toEqual([])
+    } finally { await context.close() }
+  })
+}

@@ -2,6 +2,7 @@
 // trace: REQ-0040
 // trace: REQ-0030 ARC-0015 IMP-0017
 // trace: REQ-0031 IMP-0016
+// trace: REQ-0044 REQ-0045 REQ-0046 ARC-0021 IMP-0025
 // The capsule store client (ticket 1596). A loopback store's read procedures give the app its image and the stored
 // setting values the active profile resolves with. Later write tickets add their calls here.
 import catalogue from '../../capsuleer-schemas/catalogue/settings.json'
@@ -153,6 +154,42 @@ export async function loadWorldRevision(address: StoreAddress, fetcher: Fetcher 
   const row = optional(await call(address, 'read_world_revision', [], fetcher), value => worldRevisionRow(value, message), message)
   if (!row) throw Error(message)
   return row
+}
+
+// One saved change set as the store's history procedure summarises it (ticket 2759): never its text, which can carry
+// another person's personal values (REQ-0022).
+export const HISTORY_COUNTS = ['put', 'delete', 'set', 'reset', 'text', 'state', 'themes', 'catalogues', 'types'] as const
+export interface HistoryEntry {
+  revision: number; name: string; made_by: { kind: string; id: string }; saved_ms: number; intent: string
+  counts: Record<typeof HISTORY_COUNTS[number], number>
+}
+// HistoryEntry in fork/capsule-store/src/lib.rs, positionally: revision, name, made_by [kind, id], saved_ms, intent and
+// counts in HISTORY_COUNTS' order.
+function historyRow(value: unknown): HistoryEntry {
+  const message = 'A store history entry is malformed.'
+  if (!Array.isArray(value) || value.length !== 6 || !unsigned(value[0], 1) || typeof value[1] !== 'string' ||
+      !Array.isArray(value[2]) || value[2].length !== 2 || !value[2].every(v => typeof v === 'string') || !unsigned(value[3]) ||
+      typeof value[4] !== 'string' || !Array.isArray(value[5]) || value[5].length !== HISTORY_COUNTS.length || !value[5].every(v => unsigned(v)))
+    throw Error(message)
+  const [revision, name, [kind, id], saved_ms, intent, counts] = value as [number, string, [string, string], number, string, number[]]
+  return { revision, name, made_by: { kind, id }, saved_ms, intent,
+    counts: Object.fromEntries(HISTORY_COUNTS.map((count, n) => [count, counts[n]])) as HistoryEntry['counts'] }
+}
+// The store's newest saved change sets, at most limit, newest first, through its history procedure (ticket 2759). Its
+// reply is a Result: [0, entries], or [1, reason] when the store can't read its log. Anything malformed, or not newest
+// first, is refused.
+export async function loadHistory(address: StoreAddress, limit: number, fetcher: Fetcher = (input, init) => fetch(input, init)):
+  Promise<HistoryEntry[]> {
+  if (!unsigned(limit, 1) || limit > 0xffffffff) throw Error('A history limit is a whole number from 1.')
+  const reply = await call(address, 'history', [limit], fetcher)
+  if (Array.isArray(reply) && reply.length === 2 && reply[0] === 1 && typeof reply[1] === 'string')
+    throw Error(`The store could not read its history: ${reply[1]}`)
+  if (!Array.isArray(reply) || reply.length !== 2 || reply[0] !== 0 || !Array.isArray(reply[1]))
+    throw Error('The store\'s history reply is not a list of entries.')
+  const entries = reply[1].map(historyRow)
+  if (entries.length > limit || entries.some((entry, n) => n > 0 && entry.revision >= entries[n - 1].revision))
+    throw Error('The store\'s history is not newest first within its limit.')
+  return entries
 }
 
 // A person-state row the store keeps for the profile (ticket 1643): one per capsule and state field.

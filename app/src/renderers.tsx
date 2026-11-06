@@ -5,6 +5,7 @@
 // trace: REQ-0034 IMP-0020 TST-0018
 // trace: REQ-0032 IMP-0018 TST-0016
 // trace: REQ-0035 ARC-0016 IMP-0021
+// trace: REQ-0044 REQ-0045 REQ-0046 ARC-0021 IMP-0025
 import type { ComponentType, ReactNode } from 'react'
 import type { Fields } from './image'
 import type { Form } from './frame'
@@ -13,6 +14,7 @@ import { FoldToggle } from './fold'
 import { SettingField, type BoundSetting } from './setting-field'
 import { aboutBrandName } from './about'
 import { AppMap, type MapRow } from './app-map'
+import { History } from './history'
 
 // A renderer never receives the declaration's content.props. Only the contract reader can supply inputs.
 export interface RendererView {
@@ -47,7 +49,7 @@ export type Renderer = ComponentType<RendererView>
 // The Design part each renderer's outer element is; the engine marks it.
 export const outerParts: Record<string, string> = {
   app: 'page', app_map: 'frame', bar: 'bar', cell: 'cell', chart: 'frame', control: 'control', dock: 'frame', frame: 'frame',
-  group: 'frame', keymap: 'sheet', logic_graph: 'frame', logic_node: 'node', menu: 'menu', page: 'page',
+  group: 'frame', history: 'frame', keymap: 'sheet', logic_graph: 'frame', logic_node: 'node', menu: 'menu', page: 'page',
   setting_field: 'field', tab: 'tab', table: 'frame', text: 'frame',
 }
 // A bar closed to a rail or a strip is drawn as that part instead.
@@ -121,11 +123,13 @@ function MenuRenderer(v: RendererView) {
 }
 function KeymapRenderer(v: RendererView) { return <Surface view={v} /> }
 function AppMapRenderer(v: RendererView) { return <Surface view={v} head="head" title="title"><AppMap view={v} /></Surface> }
+// The store's saved change sets, newest first (src/history.tsx).
+function HistoryRenderer(v: RendererView) { return <Surface view={v} head="head" title="title"><History view={v} /></Surface> }
 
 // This is the actual registry the engine uses, and the build checks it against both catalogue tables.
 export const renderers: Record<string, Renderer> = {
   app: AppRenderer, app_map: AppMapRenderer, bar: BarRenderer, cell: CellRenderer, chart: ChartRenderer, control: ControlRenderer,
-  dock: DockRenderer, frame: FrameRenderer, group: GroupRenderer, keymap: KeymapRenderer,
+  dock: DockRenderer, frame: FrameRenderer, group: GroupRenderer, history: HistoryRenderer, keymap: KeymapRenderer,
   logic_graph: LogicGraphRenderer, logic_node: LogicNodeRenderer, menu: MenuRenderer, page: PageRenderer,
   setting_field: SettingFieldRenderer, tab: TabRenderer, table: TableRenderer, text: TextRenderer,
 }
