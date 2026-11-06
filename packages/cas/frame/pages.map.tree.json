@@ -11,7 +11,7 @@
     "description": "The app map's structure view: one row for each compiled capsule in the image, under its home, with a search field that keeps the matching rows and their ancestors."
   },
   "home": { "capsule": "cas.pages.map", "host": "main" },
-  "values": { "behaviour.foldable": false, "behaviour.pop_out": false },
+  "values": { "behaviour.foldable": false, "behaviour.pop_out": false, "lifecycle.protected": true },
   "state_fields": {
     "folded": { "value_type": { "kind": "bool" }, "default": false, "lifetime": "person", "audience": "local" }
   },

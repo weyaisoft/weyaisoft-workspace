@@ -2,9 +2,10 @@
 // trace: TST-0016
 // trace: REQ-0031 IMP-0016 TST-0015
 // trace: REQ-0035 ARC-0016 IMP-0021
+// trace: IMP-0015
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0029 REQ-0032 REQ-0036 ARC-0012 ARC-0015 IMP-0012 IMP-0018
 import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
-import { object, setting, text, type AppImage } from './image'
+import { object, resolvedSetting, setting, text, type AppImage } from './image'
 import { layoutLockReason, moveReason, placesFor, stepsFor, swapsFor, type Place, type Step, type Swap } from './place-in'
 import { MoveContext } from './stacking'
 import { capsuleLabel, renameReason, RenamePanel } from './rename'
@@ -259,7 +260,8 @@ export function MenuLayer({ image, locale, open, style, elements, close, follow 
         items(setting(menu, 'content.menu.items')), { run, folds, places, moveReason: blocked, place, steps, reorder,
           swaps, swap, layoutReason: moves.locked ? layoutLockReason(image, locale) : undefined,
           renameReason: renameReason(image, locale, open.capsule, store),
-          hideReason: shownReason(key => text(image, locale, key), store, moves.locked, moveReason(image, capsule, locale, SHOWN)),
+          hideReason: shownReason(key => text(image, locale, key), store, moves.locked, moveReason(image, capsule, locale, SHOWN),
+            resolvedSetting(image, capsule, 'lifecycle.protected')?.value === true),
           settingsReason: fields.length ? undefined : noSettingsReason(image, locale) }, [id as string])
       const extra = popOutEntry()
       let entries = top.entries

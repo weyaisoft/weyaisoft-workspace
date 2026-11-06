@@ -1,15 +1,19 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0035 ARC-0016 IMP-0021 TST-0019
+// trace: REQ-0029 IMP-0015
 // Ticket 2745: Hide in a capsule's menu and Restore in the Map (src/shown.ts, menu.tsx, app-map.tsx), on the real CAS
 // image against the store's fake, as rename.test.tsx does. Hide saves the person's placement.shown = false for the
 // menu's capsule as one change set, the capsule leaves the shell and its host takes focus; Restore saves true and the
 // capsule is drawn again in its place. Both are disabled with the store's, the layout lock's or the setting's reason,
 // and a refused save says why. A hidden capsule's descendants keep their own rows and marks.
+// Ticket 2755: Hide is disabled with Protected for a capsule whose lifecycle.protected resolves true (the Map's tree,
+// both Map tabs and the Gallery's Protected capsule), after the store's and the layout lock's reasons; every other
+// entry of their menus is as it is unprotected, and Restore still brings back a protected capsule a stored value hides.
 import '@testing-library/jest-dom/vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App, ImageView } from './App'
 import { mapRows } from './app-map'
-import type { AppImage } from './image'
+import { resolvedSetting, type AppImage } from './image'
 import { schemaDigests } from './schema-digest'
 import { shownReason } from './shown'
 import { setFixed } from './fixtures/compiled'
@@ -244,4 +248,86 @@ test('a hidden capsule\'s descendants stay listed and keep their own marks', () 
   render(<ImageView image={image} pageId={MAP} />)
   expect([...document.querySelectorAll<HTMLElement>('[data-map-row]')].filter(r => r.querySelector('.app-map-hidden'))
     .map(r => r.dataset.mapRow)).toEqual([PARENT, CHILD])
+})
+
+const PROTECTED = 'lifecycle.protected'
+const unprotect = (id: string) => (image: AppImage) => setFixed(image.capsules[id], PROTECTED, false)
+// The open menu's entries, each with its disabled mark and the reason it gives.
+const entriesOf = (id: string) => {
+  fireEvent.contextMenu(at(id)!, { button: 2, clientX: 40, clientY: 30 })
+  const items = within(screen.getAllByRole('menu')[0]).getAllByRole('menuitem')
+    .map(item => [item.textContent, item.getAttribute('aria-disabled'), reasonOf(item)])
+  fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
+  return items
+}
+
+test('Protected comes after the store\'s and the layout lock\'s reasons and before the setting\'s, with a fallback', () => {
+  const said = (key: string) => ({ 'cas.setting.no_store': 'No store here', 'cas.layout.locked': 'Locked layout',
+    'cas.setting.protected': 'Kept' })[key] ?? (() => { throw Error('missing') })()
+  const store = { address: { store: 'x', db: 'y', profile: PROFILE }, revision: 1, rows: [] }
+  expect(shownReason(said, undefined, true, 'Locked by its type', true)).toBe('No store here')
+  expect(shownReason(said, store, true, 'Locked by its type', true)).toBe('Locked layout')
+  expect(shownReason(said, store, false, 'Locked by its type', true)).toBe('Kept')
+  expect(shownReason(said, store, false, undefined, true)).toBe('Kept')
+  expect(shownReason(said, store, false, 'Locked by its type', false)).toBe('Locked by its type')
+  expect(shownReason(said, store, false, undefined, false)).toBeUndefined()
+  expect(shownReason(() => { throw Error('missing') }, store, false, undefined, true)).toBe('Protected')
+})
+
+test('the Map\'s tree, both Map tabs and the Gallery\'s Protected capsule resolve lifecycle.protected true from their own values', () => {
+  const image = casImage()
+  const protectedIds = Object.keys(image.capsules).filter(id => resolvedSetting(image, image.capsules[id], PROTECTED)?.value === true)
+  expect(protectedIds.sort()).toEqual(['cas.header.map', 'cas.navigation.map', 'cas.pages.map.tree', 'cas.pages.showcase.protected'])
+  for (const id of protectedIds) expect(resolvedSetting(image, image.capsules[id], PROTECTED)?.layer).toBe('own')
+})
+
+test.each([
+  ['cas.header.map', ''],
+  ['cas.navigation.map', ''],
+  ['cas.pages.map.tree', MAP],
+  ['cas.pages.showcase.protected', 'cas.pages.showcase'],
+])('%s\'s Hide is disabled with Protected and saves nothing; its other entries are as they are unprotected', async (id, page) => {
+  await withStore(unprotect(id), {}, page)
+  await waitFor(() => expect(at(id)).not.toBeNull())
+  const open = entriesOf(id)
+  cleanup()
+  const { fake } = await withStore(undefined, {}, page)
+  await waitFor(() => expect(at(id)).not.toBeNull())
+  const kept = entriesOf(id)
+  const isHide = (entry: (string | null)[]) => entry[0]!.startsWith(word('action.hide.label'))
+  expect(open.filter(isHide)).toHaveLength(1)
+  expect(open.find(isHide)![1]).toBeNull()
+  expect(kept.filter(entry => !isHide(entry))).toEqual(open.filter(entry => !isHide(entry)))
+  const item = hideItem(id)
+  expect(item).toHaveAttribute('aria-disabled', 'true')
+  expect(reasonOf(item)).toBe(word('cas.setting.protected'))
+  fireEvent.click(item)
+  await act(async () => {})
+  expect(fake.changeSets()).toEqual([])
+  expect(at(id)).not.toBeNull()
+})
+
+test.each([
+  ['no store', 'cas.setting.no_store', undefined],
+  ['the layout lock', 'cas.layout.locked', (image: AppImage) => setFixed(image.capsules['cas.app'], 'layout.locked', true)],
+])('a protected capsule\'s Hide gives the reason under %s first', async (_, key, change) => {
+  const TAB = 'cas.header.map'
+  if (change) await withStore(change)
+  else { vi.stubGlobal('fetch', vi.fn()); render(<ImageView image={casImage()} />) }
+  await waitFor(() => expect(at(TAB)).not.toBeNull())
+  expect(reasonOf(hideItem(TAB))).toBe(word(key))
+})
+
+test.each(['cas.header.map', 'cas.pages.showcase.protected'])('Restore brings back protected %s that a stored value hides', async id => {
+  const { fake } = await withStore(undefined, { values: [stored(id, SHOWN, 'personal', false)] }, MAP)
+  await waitFor(() => expect(restoreOf(id)).not.toBeNull())
+  expect(at(id)).toBeNull()
+  const button = restoreOf(id)!
+  expect(button).not.toHaveAttribute('aria-disabled')
+  fireEvent.click(button)
+  await waitFor(() => expect(fake.changeSets()).toHaveLength(1))
+  expect((fake.changeSets()[0] as { set: { value: Record<string, unknown> }[] }).set.map(entry => [entry.value.capsule, entry.value.value]))
+    .toEqual([[id, true]])
+  await waitFor(() => expect(row(id).querySelector('.app-map-hidden')).toBeNull())
+  if (id === 'cas.header.map') await waitFor(() => expect(at(id)).not.toBeNull())
 })

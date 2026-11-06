@@ -1,9 +1,12 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0035 ARC-0016 IMP-0021 TST-0019
+// trace: REQ-0029 IMP-0015
 // @vitest-environment node
 // Ticket 2745: hide a capsule and bring it back from the Map, in the real browser with the real CAS image against the
 // store's fake (src/fixtures/store.ts), at 1440 and 375 px. The floating note's menu Hide saves its placement.shown =
 // false and it leaves the shell, with focus on its host; the Map marks its row Hidden; the keyboard reaches the row's
 // Restore, which saves true, and the note is back where it was.
+// Ticket 2755: the Gallery's Protected capsule, the Map's tree and both Map tabs offer Hide disabled with Protected, and
+// choosing it keeps them; the note's Hide still works.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -32,7 +35,8 @@ afterAll(async () => {
 
 const word = key => cas.text['en-GB'][key].text
 
-for (const width of [1440, 375]) test(`at ${width} px the note hidden from its menu is marked Hidden in the Map and Restore brings it back`, async () => {
+// A page at width against a fresh store fake holding the CAS image.
+async function open(width) {
   const image = structuredClone(cas)
   image.built_against = { ...image.built_against, schema_index: [...await schemaDigests(image)][0] }
   const source = { image, values: [] }, fake = fakeStore(source)
@@ -45,6 +49,11 @@ for (const width of [1440, 375]) test(`at ${width} px the note hidden from its m
       { method: request.method(), headers: request.headers(), body: request.postData() })
     await route.fulfill({ status: response.status, headers: Object.fromEntries(response.headers), body: await response.text() })
   })
+  return { page, source, fake, errors }
+}
+
+for (const width of [1440, 375]) test(`at ${width} px the note hidden from its menu is marked Hidden in the Map and Restore brings it back`, async () => {
+  const { page, source, fake, errors } = await open(width)
   const note = page.locator(`[data-capsule-id="${NOTE}"]`)
   const focused = () => page.evaluate(() => {
     const element = document.activeElement
@@ -111,6 +120,48 @@ for (const width of [1440, 375]) test(`at ${width} px the note hidden from its m
     await note.waitFor()
     await expect.poll(box).toEqual(place)
     expect(await note.getAttribute('data-floating')).toBe('true')
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+})
+
+for (const width of [1440, 375]) test(`at ${width} px the Gallery's Protected capsule, the Map's tree and both Map tabs can't be hidden; the note can`, async () => {
+  const { page, fake, errors } = await open(width)
+  const capsule = id => page.locator(`[data-capsule-id="${id}"]`)
+  const hide = page.getByRole('menuitem', { name: new RegExp(`^${word('action.hide.label')}`) })
+  // Opens id's menu from the keyboard and reads its Hide: disabled or not, and the reason it gives.
+  const hideOf = async id => {
+    await capsule(id).focus()
+    await page.keyboard.press('Shift+F10')
+    await hide.waitFor()
+    return hide.evaluate(item => [item.getAttribute('aria-disabled'), (item.getAttribute('aria-describedby') ?? '').split(/\s+/)
+      .filter(Boolean).map(id => document.getElementById(id)?.textContent ?? '').join(' ')])
+  }
+  const shown = () => page.evaluate(() => [...document.querySelectorAll('[data-renderer="page"]')].map(element => element.dataset.capsuleId))
+  const kept = async id => {
+    expect(await hideOf(id)).toEqual(['true', word('cas.setting.protected')])
+    await hide.click({ force: true })
+    expect(await capsule(id).count()).toBe(1)
+    await page.keyboard.press('Escape')
+    await expect.poll(() => page.getByRole('menu').count()).toBe(0)
+  }
+  try {
+    await page.goto(`${origin}/?store=${encodeURIComponent(origin)}&db=capsules&profile=${PROFILE}`)
+    await capsule(NOTE).waitFor()
+    await capsule('cas.header.gallery').click()
+    await expect.poll(shown).toEqual(['cas.pages.showcase'])
+    await kept('cas.pages.showcase.protected')
+    await capsule('cas.header.map').click()
+    await expect.poll(shown).toEqual([MAP])
+    for (const id of [TREE, 'cas.header.map', 'cas.navigation.map']) await kept(id)
+    expect(fake.changeSets()).toEqual([])
+
+    // The note's Hide still works.
+    await capsule('cas.header.home').click()
+    await expect.poll(shown).toEqual(['cas.pages.home'])
+    expect(await hideOf(NOTE)).toEqual([null, ''])
+    await hide.click()
+    await expect.poll(() => capsule(NOTE).count()).toBe(0)
+    expect(fake.changeSets().map(change => change.set.map(entry => [entry.value.capsule, entry.value.value]))).toEqual([[[NOTE, false]]])
     expect(errors).toEqual([])
   } finally { await page.close() }
 })
