@@ -18,10 +18,15 @@
 //! text.name, else its title key's text) case-insensitively; a title two capsules share is refused with their ids. A
 //! step whose first word is an action of the previous step's capsule is a follow-up on that capsule; a quoted first
 //! token is always a capsule; the first step names one. An action's arguments come in the core catalogue's order, each
-//! once. A setting is one of the capsule's settings at policy on; its value is read by the setting's value type: bool
+//! once. A setting is one of the capsule's settings at policy on that the action can change, as the store would take
+//! it: a set's setting has a personal scope and a value type a command can write, and a reset's is one the person holds
+//! a value of their own of (a personal value in the stores given). Its value is read by the setting's value type: bool
 //! true or false, int and duration (ms) in decimal, a choice by its value id, text, ref and colour as a word or quoted
 //! text, then checked at the value boundary. Anything else is refused with the token's index, the reason and the
-//! valid choices.
+//! valid choices. A missing token's choices are the valid next tokens, which the command bar suggests (REQ-0048): every
+//! capsule's id where a capsule comes (after a ":", the previous capsule's actions first), and where a value comes, the
+//! values the setting's value type reads from a word: a choice's value ids, a bool's false and true, and none for a
+//! number or text.
 use crate::{admit, entries, list, s, Image, Input, Resolved, Runtime, Session, Stores, CORE};
 use serde_json::{json, Value as Json};
 use std::collections::BTreeSet;
@@ -134,6 +139,12 @@ fn core() -> &'static Json {
     static PARSED: std::sync::OnceLock<Json> = std::sync::OnceLock::new();
     PARSED.get_or_init(|| serde_json::from_str(CORE).expect("the shipped core catalogue is JSON"))
 }
+/// Every capsule's id, sorted: the choices where a capsule comes.
+fn capsule_ids(image: &Image) -> Vec<String> {
+    let mut ids: Vec<String> = image.capsules().map(str::to_string).collect();
+    ids.sort();
+    ids
+}
 fn capabilities(image: &Image, capsule: &str) -> Vec<String> {
     list(&image.json["capsules"][capsule]["capabilities"]).iter().map(|a| s(a).to_string()).collect()
 }
@@ -202,10 +213,49 @@ fn range(min: &Json, max: &Json) -> String {
         (None, None) => String::new(),
     }
 }
+fn definition<'a>(image: &'a Image, setting: &str) -> Option<&'a Json> {
+    image.json["settings"].get(setting).map(|entry| &entry["definition"]).or_else(|| image.settings.get(setting))
+}
+fn value_type<'a>(image: &'a Image, setting: &str) -> Option<&'a Json> {
+    definition(image, setting).map(|d| &d["value_type"])
+}
+/// The value types value() reads from a word or quoted text.
+const WRITTEN: [&str; 7] = ["bool", "int", "duration", "choice", "text", "ref", "colour"];
+/// Why an action can't change a setting the capsule has at policy on, or None when it can: a set stores the person's
+/// own value, so its setting needs a personal scope and a value type a command can write (the store refuses a value
+/// outside the setting's scopes); a reset removes the person's own value, so they must hold one (store.ts commandPlan).
+fn unchangeable(image: &Image, stores: &dyn Stores, action: &str, capsule: &str, setting: &str) -> Option<String> {
+    match action {
+        "set" => {
+            let scopes = definition(image, setting).map(|d| list(&d["scopes"])).unwrap_or_default();
+            let kind = value_type(image, setting).map_or("", |vt| s(&vt["kind"]));
+            if !scopes.iter().any(|scope| *scope == "personal") {
+                let scopes: Vec<&str> = scopes.iter().map(|scope| s(scope)).collect();
+                Some(format!("{setting} takes no value of your own (only {} values), so a command can't set it.", scopes.join(" and ")))
+            } else if !WRITTEN.contains(&kind) {
+                Some(format!("A {kind} value can't be written in a command; change {setting} in its setting field."))
+            } else {
+                None
+            }
+        }
+        "reset" => stores.value("personal", capsule, setting).is_none()
+            .then(|| format!("You have no value of your own of {setting} on {capsule} to reset.")),
+        _ => None,
+    }
+}
+/// The words a setting's value can be, as value() reads them: a choice's value ids and a bool's false and true. A number
+/// or text has no fixed list, so it offers none.
+fn value_choices(image: &Image, setting: &str) -> Vec<String> {
+    let Some(vt) = value_type(image, setting) else { return vec![] };
+    match s(&vt["kind"]) {
+        "bool" => vec!["false".into(), "true".into()],
+        "choice" => list(&vt["values"]).iter().map(|v| s(v).to_string()).collect(),
+        _ => vec![],
+    }
+}
 /// A setting's value from its token, by the setting's value type, then checked at the value boundary.
 fn value(image: &Image, setting: &str, token: &Token, at: usize) -> Result<Json, CommandRefusal> {
-    let definition = image.json["settings"].get(setting).map(|entry| &entry["definition"]).or_else(|| image.settings.get(setting));
-    let Some(vt) = definition.map(|d| &d["value_type"]) else {
+    let Some(vt) = value_type(image, setting) else {
         return refuse(at, format!("{setting} has no value type in the image."), vec![]);
     };
     let word = (token.kind == Kind::Word).then_some(token.text.as_str());
@@ -213,7 +263,7 @@ fn value(image: &Image, setting: &str, token: &Token, at: usize) -> Result<Json,
         "bool" => match word {
             Some("true") => json!(true),
             Some("false") => json!(false),
-            _ => return refuse(at, "The value must be true or false.", vec!["false".into(), "true".into()]),
+            _ => return refuse(at, "The value must be true or false.", value_choices(image, setting)),
         },
         kind @ ("int" | "duration") => {
             let (min, max) = if kind == "int" { (&vt["min"], &vt["max"]) } else { (&vt["min_ms"], &vt["max_ms"]) };
@@ -225,7 +275,7 @@ fn value(image: &Image, setting: &str, token: &Token, at: usize) -> Result<Json,
             }
         }
         "choice" => {
-            let choices: Vec<String> = list(&vt["values"]).iter().map(|v| s(v).to_string()).collect();
+            let choices = value_choices(image, setting);
             match word.filter(|w| choices.iter().any(|c| c == w)) {
                 Some(w) => json!(w),
                 None => return refuse(at, format!("The value must be one of {setting}'s choices."), choices),
@@ -252,8 +302,8 @@ pub fn parse(image: &Image, locale: &str, text: &str, stores: &dyn Stores) -> Re
         let capsule = match (follow_up, kind(at)) {
             (Some(p), _) => p.clone(),
             (None, None | Some(Kind::Colon)) => match &previous {
-                None => return incomplete(at, "a capsule's id or title", vec![]),
-                Some(p) => return incomplete(at, &format!("a capsule, or an action of {p}"), capabilities(image, p)),
+                None => return incomplete(at, "a capsule's id or title", capsule_ids(image)),
+                Some(p) => return incomplete(at, &format!("a capsule, or an action of {p}"), [capabilities(image, p), capsule_ids(image)].concat()),
             },
             (None, Some(_)) => {
                 at += 1;
@@ -287,18 +337,27 @@ pub fn parse(image: &Image, locale: &str, text: &str, stores: &dyn Stores) -> Re
             match s(&argument["values"]) {
                 "settings_on" => {
                     let on = settings_on(image, &capsule);
+                    let changeable: Vec<String> = on.iter().filter(|id| unchangeable(image, stores, &action, &capsule, id).is_none()).cloned().collect();
+                    // With nothing the action can change, the next token has no choices: a dead end, so say why at once.
+                    let none_left = || refuse(at, if action == "reset" { format!("You have no values of your own on {capsule} to reset.") }
+                        else { format!("{capsule} has no setting {action} can change.") }, vec![]);
                     match tokens.get(at) {
-                        None => return incomplete(at, "the setting's id", on),
-                        Some(t) if t.kind == Kind::Colon => return incomplete(at, "the setting's id", on),
-                        Some(t) if t.kind == Kind::Word && on.contains(&t.text) => setting = Some(t.text.clone()),
-                        Some(t) => return refuse(at, format!("No setting {} on {capsule}.", t.text), on),
+                        None | Some(Token { kind: Kind::Colon, .. }) if changeable.is_empty() => return none_left(),
+                        None => return incomplete(at, "the setting's id", changeable),
+                        Some(t) if t.kind == Kind::Colon => return incomplete(at, "the setting's id", changeable),
+                        Some(t) if t.kind == Kind::Word && changeable.contains(&t.text) => setting = Some(t.text.clone()),
+                        Some(t) if t.kind == Kind::Word && on.contains(&t.text) => {
+                            let why = unchangeable(image, stores, &action, &capsule, &t.text).unwrap_or_default();
+                            return refuse(at, why, changeable);
+                        }
+                        Some(t) => return refuse(at, format!("No setting {} on {capsule}.", t.text), changeable),
                     }
                 }
                 "setting_value" => {
                     let Some(id) = &setting else { return refuse(at, format!("{action} names no setting before its {name}."), vec![]) };
                     match tokens.get(at) {
-                        None => return incomplete(at, &format!("the value of {id}"), vec![]),
-                        Some(t) if t.kind == Kind::Colon => return incomplete(at, &format!("the value of {id}"), vec![]),
+                        None => return incomplete(at, &format!("the value of {id}"), value_choices(image, id)),
+                        Some(t) if t.kind == Kind::Colon => return incomplete(at, &format!("the value of {id}"), value_choices(image, id)),
                         Some(t) => stored = Some(value(image, id, t, at)?),
                     }
                 }

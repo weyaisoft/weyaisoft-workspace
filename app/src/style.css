@@ -263,6 +263,13 @@ body { margin: 0; }
 .command-said, .command-refusal { flex-basis: 100%; margin: 0; overflow-wrap: anywhere; }
 .command-refusal { color: var(--theme-loss); }
 .command-refusal > p { margin: 0; }
+/* Goal 5: the command line's suggestions, a list under the field inside the bar that scrolls past about eight rows. The
+   active option is outlined as well as shaded, so it doesn't rely on colour alone. */
+.command-suggestions { flex-basis: 100%; box-sizing: border-box; max-height: calc(8 * (1.5em + 4px) + 2px); overflow: hidden auto; margin: 0; padding: 0; list-style: none; border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); background: var(--theme-surface); }
+.command-suggestions[hidden] { display: none; }
+.command-suggestions > li { min-height: calc(1.5em + 4px); box-sizing: border-box; padding: 2px 6px; line-height: 1.5; overflow-wrap: anywhere; cursor: pointer; }
+.command-suggestions > li:hover { background: var(--theme-surface_2); }
+.command-suggestions > li[aria-selected="true"] { background: var(--theme-surface_2); box-shadow: inset 0 0 0 2px var(--theme-accent); }
 [data-form="toolbar"] { display: flex; flex-wrap: wrap; align-items: center; gap: var(--theme-pad); }
 [data-form="toolbar"] > .capsule-host { display: flex; flex-wrap: wrap; align-items: center; margin-top: 0; }
 [data-selected="true"] > .capsule-heading { color: var(--theme-accent); }

@@ -1,0 +1,188 @@
+// trace: BRN-0026 REQ-0047 REQ-0048 ARC-0022 TST-0033
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039
+// Goal 5 (REQ-0048): the command line (src/command.tsx) in the frame's keeping, reading its text through the runtime module
+// built from crates/capsule-runtime-wasm against the store's fake. Suggestions show under the field as an ARIA combobox:
+// the arrows move the active option, Tab or a click accepts it, and Escape closes the list before it clears the text.
+// Text that reads to steps is the frame's preview and the status says so; incomplete text previews nothing; nothing is
+// saved before Enter, and Enter saves one change set, after which nothing is previewed.
+import '@testing-library/jest-dom/vitest'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { useContext } from 'react'
+import { afterEach, beforeAll, expect, test, vi } from 'vitest'
+import cas from '../cas-image.json'
+import { CommandLine, CommandLineContext, useCommandLines, type CommandLines } from './command'
+import type { FoldStore } from './fold'
+import { readImage, type AppImage } from './image'
+import type { RendererView } from './renderers'
+import { SettingEditContext } from './setting-field'
+import { loadStoredValues } from './store'
+import { DB, PROFILE, STORE, fakeStore, stored } from './fixtures/store'
+
+const LINE = 'cas.bar.bottom.command', address = { store: STORE, db: DB, profile: PROFILE }
+const modulePath = '../target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm'
+const words = (cas as unknown as AppImage).text['en-GB']
+const word = (key: string) => { if (!Object.hasOwn(words, key)) throw Error(`no text ${key}`); return words[key].text }
+let module: Uint8Array, compiled: AppImage
+beforeAll(async () => {
+  const { readFile } = await vi.importActual<{ readFile: (path: string) => Promise<Uint8Array> }>('node:fs/promises')
+  module = await readFile(modulePath)
+  compiled = await readImage(structuredClone(cas))
+})
+afterEach(() => { cleanup(); vi.unstubAllGlobals() })
+
+const view = { title: word('cas.bar.bottom.command.title'), inputs: {}, hosts: {}, form: 'full', readSetting: () => undefined, word, ports: [],
+  part: (name: string) => ({ 'data-part': name, 'data-part-of': LINE }) } as unknown as RendererView
+let lines: CommandLines
+function Frame({ store }: { store: FoldStore }) {
+  lines = useCommandLines(compiled, store, 'en-GB')
+  const edits = useContext(SettingEditContext)
+  return <SettingEditContext.Provider value={{ ...edits, store }}><CommandLineContext.Provider value={lines}>
+    <section data-capsule-id={LINE}><CommandLine view={view} locale="en-GB" /></section>
+  </CommandLineContext.Provider></SettingEditContext.Provider>
+}
+// The line against the store's fake, the runtime module served where the field fetches it, once it can read text.
+async function line() {
+  const fake = fakeStore({ image: cas, revision: 3, values: [stored('cas.floating', 'placement.order', 'personal', 7, { revision: 2 })] })
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) =>
+    String(input).endsWith('.wasm') ? new Response(module) : fake.fetch(input, init)))
+  const values = await loadStoredValues(address, fake.fetch)
+  const store: FoldStore = { address, revision: 3, rows: [], values, refresh: vi.fn(async () => undefined) }
+  render(<Frame store={store} />)
+  const input = screen.getByRole('combobox')
+  const type = (text: string) => fireEvent.change(input, { target: { value: text } })
+  // The frame opens no runtime session until the person starts typing.
+  await new Promise(resolve => setTimeout(resolve, 50))
+  expect(lines.parse).toBeUndefined()
+  type(' '); type('')
+  await waitFor(() => expect(lines.parse).toBeDefined())
+  const key = (name: string) => fireEvent.keyDown(input, { key: name })
+  const list = () => document.getElementById(input.getAttribute('aria-controls')!)!
+  const options = () => within(list()).queryAllByRole('option', { hidden: true }).map(option => option.textContent)
+  return { fake, input, type, key, list, options }
+}
+
+test('suggestions show under the field as a combobox; the arrows move the active option and Tab or a click accepts it', async () => {
+  const { fake, input, type, key, list, options } = await line()
+  expect(input).toHaveAttribute('aria-expanded', 'false')
+  expect(list()).toHaveAttribute('role', 'listbox')
+  expect(list()).not.toBeVisible()
+  // A partial setting id offers the capsule's settings that start with it; none is active yet.
+  type('cas.floating set setting behaviour.folda')
+  expect(input).toHaveAttribute('aria-expanded', 'true')
+  expect(list()).toBeVisible()
+  expect(options()).toEqual(['behaviour.foldable'])
+  expect(input).not.toHaveAttribute('aria-activedescendant')
+  key('ArrowDown')
+  const [option] = within(list()).getAllByRole('option')
+  expect(option).toHaveAttribute('aria-selected', 'true')
+  expect(input).toHaveAttribute('aria-activedescendant', option.id)
+  // Tab accepts it in place of the partial token, adds a space, and takes the key from the keymap.
+  expect(fireEvent.keyDown(input, { key: 'Tab' })).toBe(false)
+  expect(input).toHaveValue('cas.floating set setting behaviour.foldable ')
+  expect(options()).toEqual(['value'])
+  type('cas.floating set setting behaviour.foldable value ')
+  expect(options()).toEqual(['false', 'true'])
+  // ArrowUp from none is the last option, and the arrows wrap.
+  key('ArrowUp')
+  expect(within(list()).getByRole('option', { name: 'true' })).toHaveAttribute('aria-selected', 'true')
+  key('ArrowDown')
+  expect(within(list()).getByRole('option', { name: 'false' })).toHaveAttribute('aria-selected', 'true')
+  // A click accepts an option too; a finished command suggests nothing more.
+  fireEvent.click(within(list()).getByRole('option', { name: 'true' }))
+  expect(input).toHaveValue('cas.floating set setting behaviour.foldable value true ')
+  expect(input).toHaveAttribute('aria-expanded', 'false')
+  // Tab with no active option is the keymap's, and accepts nothing.
+  type('cas.floating ')
+  expect(options()).toEqual(['reset', 'set'])
+  expect(fireEvent.keyDown(input, { key: 'Tab' })).toBe(true)
+  expect(input).toHaveValue('cas.floating ')
+  expect(fake.changeSets()).toEqual([])
+})
+
+test('Escape closes the suggestions first, then clears the text, and the arrows open them again', async () => {
+  const { fake, input, type, key, list } = await line()
+  type('cas.floating ')
+  expect(list()).toBeVisible()
+  key('Escape')
+  expect(list()).not.toBeVisible()
+  expect(input).toHaveAttribute('aria-expanded', 'false')
+  expect(input).toHaveValue('cas.floating ')
+  key('ArrowDown')
+  expect(list()).toBeVisible()
+  expect(within(list()).getByRole('option', { name: 'reset' })).toHaveAttribute('aria-selected', 'true')
+  key('Escape')
+  key('Escape')
+  expect(input).toHaveValue('')
+  expect(list()).not.toBeVisible()
+  expect(fake.changeSets()).toEqual([])
+})
+
+test('text that reads to steps is previewed and said to be; incomplete text previews nothing; Enter alone saves', async () => {
+  const { fake, input, type, key } = await line()
+  const status = () => screen.queryByRole('status')
+  type('cas.floating set setting appearance.opacity value')
+  expect(lines.preview).toBeUndefined()
+  expect(status()).toBeNull()
+  type('cas.floating set setting appearance.opacity value 60 : reset setting placement.order')
+  expect(lines.preview).toEqual([{ capsule: 'cas.floating', action: 'set', setting: 'appearance.opacity', value: 60 },
+    { capsule: 'cas.floating', action: 'reset', setting: 'placement.order' }])
+  expect(status()).toHaveTextContent(word('cas.command.preview'))
+  expect(input.getAttribute('aria-describedby')).toBe(status()!.id)
+  // A keystroke that keeps the same steps keeps the same preview, so the shell isn't drawn anew.
+  const shown = lines.preview
+  type('cas.floating set setting appearance.opacity value 60 : reset setting placement.order ')
+  expect(lines.preview).toBe(shown)
+  // Refused text previews nothing either.
+  type('cas.floating set setting appearance.opacity value 600')
+  expect(lines.preview).toBeUndefined()
+  expect(status()).toBeNull()
+  // So does text the save would refuse: a valid step, then a reset of a value the person doesn't hold, or a set of a
+  // setting with no value of their own. The parser refuses the whole of it.
+  for (const text of ['cas.floating set setting appearance.opacity value 60 : reset setting text.name',
+    'cas.floating set setting appearance.opacity value 60 : set setting lifecycle.protected value true']) {
+    type(text)
+    expect(lines.parse!(text)).toMatchObject({ refused: { at: 9 } })
+    expect(lines.preview).toBeUndefined()
+    expect(status()).toBeNull()
+  }
+  expect(lines.preview).toBeUndefined()
+  expect(status()).toBeNull()
+  expect(fake.changeSets()).toEqual([])
+  // Escape clears the text and the preview.
+  type('cas.floating set setting appearance.opacity value 60')
+  expect(lines.preview).toHaveLength(1)
+  key('Escape')
+  expect(input).toHaveValue('')
+  expect(lines.preview).toBeUndefined()
+  expect(fake.changeSets()).toEqual([])
+  // Enter saves one change set, and the preview gives way to the saved world.
+  type('cas.floating set setting appearance.opacity value 60')
+  await act(async () => { key('Enter') })
+  await waitFor(() => expect(status()).toHaveTextContent(word('cas.command.saved')))
+  expect(fake.changeSets()).toHaveLength(1)
+  expect(fake.changeSets()[0].intent).toBe('Command: cas.floating set setting appearance.opacity value 60')
+  expect(input).toHaveValue('')
+  expect(lines.preview).toBeUndefined()
+})
+
+test('editing the text clears an earlier refusal, so a preview never shows beside an old Not saved', async () => {
+  const { fake, input, type, key } = await line()
+  type('cas.floating rename value x')
+  await act(async () => { key('Enter') })
+  await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('cas.floating has no action rename.'))
+  expect(input).toHaveAttribute('aria-invalid', 'true')
+  type('cas.floating set setting appearance.opacity value 60')
+  expect(screen.queryByRole('alert')).toBeNull()
+  expect(input).not.toHaveAttribute('aria-invalid')
+  expect(screen.getByRole('status')).toHaveTextContent(word('cas.command.preview'))
+  expect(input.getAttribute('aria-describedby')).toBe(screen.getByRole('status').id)
+  // Accepting a suggestion is an edit too.
+  type('cas.floating ')
+  await act(async () => { key('Enter') })
+  await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('the next expected token is an action of cas.floating'))
+  key('ArrowDown')
+  expect(fireEvent.keyDown(input, { key: 'Tab' })).toBe(false)
+  expect(input).toHaveValue('cas.floating reset ')
+  expect(screen.queryByRole('alert')).toBeNull()
+  expect(fake.changeSets()).toEqual([])
+})
