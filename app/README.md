@@ -113,7 +113,7 @@ in the Rust structs' field order. The client decodes AppImage, SettingValue, Per
 `read_world_revision` reply a saved fold is read back at) separately, checks their
 fields and JSON payloads, and refuses named-object replies. The fake host uses the same wire encoding.
 The store client is `src/store.ts`; tests use a fake Fork host
-(`src/fixtures/store.ts`), and live runs against a Fork host are the lead's. Without `store`, the app reads its static
+(`src/fixtures/store.ts`), and live runs against a Fork host are done by hand. Without `store`, the app reads its static
 image as above.
 
 For store-only development, `scripts/dev_store.py` remains available with its own data directory
@@ -860,13 +860,14 @@ build 94), so the Fork's TypeScript SDK can be added later without a React upgra
 ## A real browser for checks
 
 `playwright-core` (no bundled browsers) drives a headless browser for the screen check. On Windows it uses the
-installed Google Chrome (`channel: 'chrome'`). On Linux the `node` toolchain is Microsoft's Playwright
-image (`mcr.microsoft.com/playwright:v1.64.1-noble`, pinned by digest), which carries Node 24 and the matching
-Chromium under `PLAYWRIGHT_BROWSERS_PATH=/ms-playwright`. Keep `playwright-core` at the image's version.
+installed Google Chrome (`channel: 'chrome'`), and so does CI on Linux, which sets `CAPSULEER_CHROME=1`. Other
+Linux runs use Playwright's own Chromium; Microsoft's Playwright image (`mcr.microsoft.com/playwright:v1.64.1-noble`,
+pinned by digest) carries Node 24 and the matching Chromium under `PLAYWRIGHT_BROWSERS_PATH=/ms-playwright`. Keep
+`playwright-core` at the image's version.
 
 ## Changing a dependency
 
-This needs the network, so it's the lead's job: change `package.json`, run `npm install`, then rebuild
+This needs the network: change `package.json`, run `npm install`, then rebuild
 `vendor/npm` from the lockfile's `resolved` URLs (`npm cache add <url> --cache vendor/npm`), adding the other
 platform's esbuild and Rollup binaries, and update `vendor/LICENSES.md`. Check with `npm ci --offline` in a fresh
 copy, on Windows and with `--os linux --cpu x64 --libc glibc`.

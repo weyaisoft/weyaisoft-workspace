@@ -1796,3 +1796,7 @@ entries:
     evidence:
       - memory.yaml
       - PRD/README.md
+      - PRD/fork-capabilities.md
+      - app/README.md
+      - fork/capsule-store/README.md
+      - changelog.yaml

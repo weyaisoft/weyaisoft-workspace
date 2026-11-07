@@ -224,7 +224,7 @@ release, run `python -B scripts/failure_log.py --release` to refuse open entries
 check does not run tests.
 
 Register the file map's merge driver once per clone as well. `.gitattributes` already sends `PRD/traceability.yaml`
-to it, and the clone's config applies to every worktree, seat checkouts included. Give the environment's Python by
+to it, and the clone's config applies to every worktree. Give the environment's Python by
 its absolute path (`.../temp/traceability-venv/bin/python` on Linux), since worktrees have no `temp/` venv of their
 own. Name the script by the absolute path of a checkout that stays on `main` too: a relative path, or a checkout
 left on an old branch, runs an old driver for every merge in every worktree (pattern

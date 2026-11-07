@@ -11,8 +11,8 @@ agents build around themselves while people watch or join in. This maps the Fork
 - Live state from the wiki's release pages (updated 2026-10-26): production is build 92. Build 94, which the Fork
   calls the **Capsuleer hosting line**, is in source and not yet live.
 
-Not checked here: how far each feature scales for Capsuleer's own workloads. Those questions are at the end, for the
-Fork's lead (fork-claude2).
+Not checked here: how far each feature scales for Capsuleer's own workloads. Those questions are at the end; they go
+to the Fork repo and its wiki first, then owner.
 
 ## The world itself
 
@@ -112,7 +112,7 @@ grantee must own the matching databases. A prefix limits what a grant authorises
 (unverified that nothing else does). Grants are off in production (`[grants] enabled` false; switching on needs a
 restart). Once grants are used, going back to build 92 needs a data restore, since 92 can't read them.
 
-fork-claude2 will post when build 94 is live and approve and promote are on. Follow-up Fork questions: read the Fork repo and its
+Build 94 went live on 2026-10-27. Follow-up Fork questions: read the Fork repo and its
 wiki first; take what they don't answer to owner (InterChat is off here, decision `solo_build_internal_review`).
 
 ## What the answers mean for Capsuleer

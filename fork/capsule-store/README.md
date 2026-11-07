@@ -273,7 +273,7 @@ removed text entries are retained and the text deletion count is zero. No differ
 Saved setting values and all profiles' person state are never reset by the script. It reports affected saved
 setting addresses (capsule, setting and scope), leaving the store to accept or refuse them. A refusal prints
 the store's reason, saves none of the set, and still opens the app against the existing world. An accepted
-refresh waits for the new image before printing the address. The live old-store check is the lead's sign-off.
+refresh waits for the new image before printing the address. The live old-store check is done by hand before merging.
 `--reset` publishes over its own database with the data cleared and loads it again; a new `--db` starts another. It
 refuses to publish over, or reset, a database it didn't create: it records each database it publishes, with its
 identity, in `temp/dev-store/dev-store.json`. A standalone it starts is recorded by PID and OS creation time.
