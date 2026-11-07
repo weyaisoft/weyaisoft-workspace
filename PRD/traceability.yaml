@@ -18432,7 +18432,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 05242e864bf01ef5ffcdfaf9b84d880089fe74cf57fabd95287adb9b83377467
+  reviewed_sha256: 9372296d21f39fb9e65f25c797654cfa434692e1ecd46ca53349d1e8064d78f4
 - path: app/src/command.test.ts
   role: test
   mode: inline
@@ -18531,7 +18531,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
-  reviewed_sha256: 602d1d0b4f1ec911da6d38010515c111dee58d314071b333bdf545ed43dc2bc2
+  reviewed_sha256: 3e0c1f614092bec5b8dfc7a8ed3057d1b05464ce9b945677b0b14ba9f12a69db
 - path: app/src/command.tsx
   role: implementation
   mode: inline
@@ -18636,7 +18636,7 @@ files:
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
-  reviewed_sha256: 54ef5c93455f171789190bc0419454c884b058f342d273f4e7a541fe21975c7c
+  reviewed_sha256: 1dd12fe0b0afc86102f94827a3da6d99f3617048e1c125c137fa2a7d6551c960
 - path: app/src/fixtures/compiled.ts
   role: test
   mode: inline
@@ -30073,7 +30073,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: cb262c799c59ab7c117969bafe125ef5ed5485535fa41ef2db0185394de15d62
+  reviewed_sha256: 62280720120c251583cb1d1465153ab5a0e362edd42b75ee9f1d3d4642578079
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline
@@ -102616,7 +102616,7 @@ files:
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
-  reviewed_sha256: d95964773c2a2f55859e8a5bd9f3eeb4f09bea7972e274a5e6cc47a04e756574
+  reviewed_sha256: ff35230214be6bbde93f86fb18387e9190f401aa588905acae50bd1380a4d61c
 - path: crates/capsule-runtime/src/digest.rs
   role: implementation
   mode: inline
@@ -103854,7 +103854,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
-  reviewed_sha256: e81e8aa8c2b642bd52fd04a07114697a2c7919e205c0a39d909ba9811cc023c5
+  reviewed_sha256: c64042fe7ac68807beb056a831403dc2b0c9dd6a70158b4bfb73af980a0e78d9
 - path: crates/capsule-runtime/tests/corpus.rs
   role: test
   mode: inline
@@ -128148,7 +128148,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
-  reviewed_sha256: 2abfd4eff9c62d1f41910706761d1d991e2bc0d326afddd75bf6e618dfe7f0ff
+  reviewed_sha256: 9807299bbabc0c5714b156f91ee0fe15e6a407cec504d7e171f74eb22f372600
 - path: crates/capsule-runtime-wasm/tests/edges.rs
   role: test
   mode: inline

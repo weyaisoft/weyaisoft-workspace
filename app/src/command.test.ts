@@ -162,7 +162,7 @@ test('suggestions are the parser\'s choices for the token being typed, kept by i
   for (const value of display) expect('steps' in parse(`cas.floating set setting placement.display value ${value}`)!).toBe(true)
   expect(suggestions('cas.floating set setting appearance.opacity value ', parse).items).toEqual([])
   // After a ":", the previous capsule's actions, then any capsule.
-  const next = suggestions('cas.floating reset setting text.name : ', parse).items
+  const next = suggestions('cas.floating set setting text.name value x : ', parse).items
   expect(next.slice(0, 2)).toEqual(['reset', 'set'])
   expect(next).toContain('cas.header.home')
   // Nothing for empty text, a refusal earlier in the text, a finished command, or a token running on from a quote.
@@ -194,4 +194,45 @@ test('the preview is withStoredValues with the values saving the same steps leav
   expect(commandPreview(compiled, before, [{ capsule: 'cas.floating', action: 'set', setting: 'appearance.opacity', value: 60 },
     { capsule: 'cas.floating', action: 'reset', setting: 'text.name' }], PROFILE)).toBeUndefined()
   expect(fake.changeSets()).toHaveLength(1)
+})
+
+test('a set and a reset of one setting, in each order, held and not held: the parser takes what the save takes, and the preview is what it saves', async () => {
+  const compiled = await readImage(structuredClone(cas))
+  for (const held of [true, false]) for (const order of ['set first', 'reset first']) {
+    const fake = fakeStore({ image: cas, revision: 3, values: held ? [stored('cas.floating', 'appearance.opacity', 'personal', 30, { revision: 2 })] : [] })
+    const before = await loadStoredValues(address, fake.fetch), parse = await parser(before)
+    const set = 'set setting appearance.opacity value 60', reset = 'reset setting appearance.opacity'
+    const text = `cas.floating ${order === 'set first' ? `${set} : ${reset}` : `${reset} : ${set}`}`
+    const reply = parse(text)!, label = `${held ? 'held' : 'not held'}, ${order}`
+    if (!held) {
+      // An unheld reset is refused at its setting, so nothing previews, and the save refuses the same steps.
+      expect(reply, label).toMatchObject({ refused: { at: order === 'set first' ? 9 : 3,
+        reason: 'You have no value of your own of appearance.opacity on cas.floating to reset.' } })
+      const steps = [{ capsule: 'cas.floating', action: 'set', setting: 'appearance.opacity', value: 60 },
+        { capsule: 'cas.floating', action: 'reset', setting: 'appearance.opacity' }]
+      for (const both of [steps, [...steps].reverse()]) {
+        expect(commandPreview(compiled, before, both, PROFILE), label).toBeUndefined()
+        await expect(saveCommand(address, 3, text, both, before, fake.fetch), label).rejects.toThrow(/no value of your own/)
+      }
+      expect(fake.changeSets(), label).toEqual([])
+      continue
+    }
+    if (!('steps' in reply)) throw Error(`${label}: refused ${JSON.stringify(reply)}`)
+    const preview = commandPreview(compiled, before, reply.steps, PROFILE)
+    await saveCommand(address, 3, text, reply.steps, before, fake.fetch)
+    expect(fake.changeSets(), label).toHaveLength(1)
+    expect(preview, label).toEqual(withStoredValues(compiled, await loadStoredValues(address, fake.fetch), PROFILE).image)
+  }
+})
+
+test('a valid step chained before a set the store would refuse, or an unheld reset, is refused whole and previews nothing', async () => {
+  const parse = await parser()
+  expect(parse('cas.floating set setting appearance.opacity value 60 : set setting lifecycle.protected value true')).toEqual({ refused: {
+    at: 9, reason: 'lifecycle.protected takes no value of your own (only system values), so a command can\'t set it.',
+    choices: suggestions('cas.floating set setting ', parse).items } })
+  expect(parse('cas.floating set setting appearance.opacity value 60 : reset setting placement.order')).toEqual({ refused: {
+    at: 9, reason: 'You have no value of your own of placement.order on cas.floating to reset.', choices: [] } })
+  // Neither is suggested.
+  expect(suggestions('cas.floating set setting lifecycle.', parse).items).not.toContain('lifecycle.protected')
+  expect(suggestions('cas.floating reset setting ', parse).items).toEqual([])
 })

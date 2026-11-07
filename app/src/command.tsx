@@ -92,6 +92,8 @@ export async function runCommand(text: string, store: FoldStore, locale: string,
 }
 
 type Said = { kind: 'running' } | { kind: 'saved' } | { kind: 'refused'; reason: string; choices: string[] }
+// An edit of the text clears what Enter said about the text before it, Saved or a refusal, but not a command still running.
+const cleared = (shown: Said | undefined): Partial<Line> => shown && shown.kind !== 'running' ? { shown: undefined } : {}
 // A line's text, what it said, its active suggestion (-1 for none), whether Escape closed its suggestions, and where the
 // caret was, so a field drawn anew (a preview draws every capsule anew) keeps its place.
 interface Line { text: string; shown?: Said; active?: number; closed?: boolean; caret?: number }
@@ -181,7 +183,7 @@ export function CommandLine({ view, locale = new URLSearchParams(window.location
   const accept = (choice: string) => {
     const { text: now, offered: { from } } = latest.current, next = `${now.slice(0, from)}${choice} `
     lines.set(capsule, { text: next, active: -1, closed: false, caret: next.length,
-      ...latest.current.shown?.kind === 'saved' ? { shown: undefined } : {} })
+      ...cleared(latest.current.shown) })
   }
   useEffect(() => {
     const input = field.current, section = input?.closest('[data-capsule-id]')
@@ -248,7 +250,7 @@ export function CommandLine({ view, locale = new URLSearchParams(window.location
       aria-label={titled ? undefined : view.title}
       aria-describedby={described || undefined} aria-invalid={refused ? true : undefined} aria-busy={shown?.kind === 'running'}
       onChange={event => lines.set(capsule, { text: event.target.value, active: -1, closed: false,
-        caret: event.target.selectionStart ?? undefined, ...shown?.kind === 'saved' ? { shown: undefined } : {} })}
+        caret: event.target.selectionStart ?? undefined, ...cleared(shown) })}
       onKeyDown={keyDown}
       {...view.part('value')} />
     <ul id={`${id}-suggestions`} className="command-suggestions" role="listbox" aria-label={said(view.word, WORDS.suggestions)} hidden={!open}>

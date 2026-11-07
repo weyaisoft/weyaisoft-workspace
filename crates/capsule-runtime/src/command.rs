@@ -18,7 +18,9 @@
 //! text.name, else its title key's text) case-insensitively; a title two capsules share is refused with their ids. A
 //! step whose first word is an action of the previous step's capsule is a follow-up on that capsule; a quoted first
 //! token is always a capsule; the first step names one. An action's arguments come in the core catalogue's order, each
-//! once. A setting is one of the capsule's settings at policy on; its value is read by the setting's value type: bool
+//! once. A setting is one of the capsule's settings at policy on that the action can change, as the store would take
+//! it: a set's setting has a personal scope and a value type a command can write, and a reset's is one the person holds
+//! a value of their own of (a personal value in the stores given). Its value is read by the setting's value type: bool
 //! true or false, int and duration (ms) in decimal, a choice by its value id, text, ref and colour as a word or quoted
 //! text, then checked at the value boundary. Anything else is refused with the token's index, the reason and the
 //! valid choices. A missing token's choices are the valid next tokens, which the command bar suggests (REQ-0048): every
@@ -211,9 +213,35 @@ fn range(min: &Json, max: &Json) -> String {
         (None, None) => String::new(),
     }
 }
+fn definition<'a>(image: &'a Image, setting: &str) -> Option<&'a Json> {
+    image.json["settings"].get(setting).map(|entry| &entry["definition"]).or_else(|| image.settings.get(setting))
+}
 fn value_type<'a>(image: &'a Image, setting: &str) -> Option<&'a Json> {
-    let definition = image.json["settings"].get(setting).map(|entry| &entry["definition"]).or_else(|| image.settings.get(setting));
-    definition.map(|d| &d["value_type"])
+    definition(image, setting).map(|d| &d["value_type"])
+}
+/// The value types value() reads from a word or quoted text.
+const WRITTEN: [&str; 7] = ["bool", "int", "duration", "choice", "text", "ref", "colour"];
+/// Why an action can't change a setting the capsule has at policy on, or None when it can: a set stores the person's
+/// own value, so its setting needs a personal scope and a value type a command can write (the store refuses a value
+/// outside the setting's scopes); a reset removes the person's own value, so they must hold one (store.ts commandPlan).
+fn unchangeable(image: &Image, stores: &dyn Stores, action: &str, capsule: &str, setting: &str) -> Option<String> {
+    match action {
+        "set" => {
+            let scopes = definition(image, setting).map(|d| list(&d["scopes"])).unwrap_or_default();
+            let kind = value_type(image, setting).map_or("", |vt| s(&vt["kind"]));
+            if !scopes.iter().any(|scope| *scope == "personal") {
+                let scopes: Vec<&str> = scopes.iter().map(|scope| s(scope)).collect();
+                Some(format!("{setting} takes no value of your own (only {} values), so a command can't set it.", scopes.join(" and ")))
+            } else if !WRITTEN.contains(&kind) {
+                Some(format!("A {kind} value can't be written in a command; change {setting} in its setting field."))
+            } else {
+                None
+            }
+        }
+        "reset" => stores.value("personal", capsule, setting).is_none()
+            .then(|| format!("You have no value of your own of {setting} on {capsule} to reset.")),
+        _ => None,
+    }
 }
 /// The words a setting's value can be, as value() reads them: a choice's value ids and a bool's false and true. A number
 /// or text has no fixed list, so it offers none.
@@ -309,11 +337,16 @@ pub fn parse(image: &Image, locale: &str, text: &str, stores: &dyn Stores) -> Re
             match s(&argument["values"]) {
                 "settings_on" => {
                     let on = settings_on(image, &capsule);
+                    let changeable: Vec<String> = on.iter().filter(|id| unchangeable(image, stores, &action, &capsule, id).is_none()).cloned().collect();
                     match tokens.get(at) {
-                        None => return incomplete(at, "the setting's id", on),
-                        Some(t) if t.kind == Kind::Colon => return incomplete(at, "the setting's id", on),
-                        Some(t) if t.kind == Kind::Word && on.contains(&t.text) => setting = Some(t.text.clone()),
-                        Some(t) => return refuse(at, format!("No setting {} on {capsule}.", t.text), on),
+                        None => return incomplete(at, "the setting's id", changeable),
+                        Some(t) if t.kind == Kind::Colon => return incomplete(at, "the setting's id", changeable),
+                        Some(t) if t.kind == Kind::Word && changeable.contains(&t.text) => setting = Some(t.text.clone()),
+                        Some(t) if t.kind == Kind::Word && on.contains(&t.text) => {
+                            let why = unchangeable(image, stores, &action, &capsule, &t.text).unwrap_or_default();
+                            return refuse(at, why, changeable);
+                        }
+                        Some(t) => return refuse(at, format!("No setting {} on {capsule}.", t.text), changeable),
                     }
                 }
                 "setting_value" => {

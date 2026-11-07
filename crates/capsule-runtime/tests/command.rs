@@ -10,8 +10,15 @@ fn image() -> &'static Image {
     static IMAGE: OnceLock<Image> = OnceLock::new();
     IMAGE.get_or_init(|| Image::load(include_bytes!("../../../app/cas-image.json")).unwrap())
 }
+/// The person's own values the tables reset: a reset needs one (goal 5). cas.floating's name is its title.
+fn held() -> Inputs {
+    Inputs::new().stored("personal", "cas.floating", "placement.order", json!(1))
+        .stored("personal", "cas.floating", "text.name", json!("Floating note"))
+        .stored("personal", "cas.bar.bottom", "placement.order", json!(1))
+        .stored("personal", "cas.bar.bottom.command", "placement.order", json!(1))
+}
 fn run(text: &str) -> Result<Vec<Step>, CommandRefusal> {
-    Session::new(image(), "en-GB").command(text, &Inputs::new())
+    Session::new(image(), "en-GB").command(text, &held())
 }
 fn step(capsule: &str, action: &str, setting: &str, value: Option<Json>) -> Step {
     Step { capsule: capsule.into(), action: action.into(), setting: setting.into(), value }
@@ -19,7 +26,7 @@ fn step(capsule: &str, action: &str, setting: &str, value: Option<Json>) -> Step
 fn refused(at: usize, reason: &str, choices: &[&str]) -> Result<Vec<Step>, CommandRefusal> {
     Err(CommandRefusal { at, reason: reason.into(), choices: choices.iter().map(|c| c.to_string()).collect() })
 }
-/// The settings cas.floating has at policy on: those of a text capsule.
+/// The settings a command can set on cas.floating: those of a text capsule at policy on with a personal scope.
 fn floating_on() -> Vec<String> {
     let Err(refusal) = run("cas.floating set setting") else { panic!("an incomplete command was accepted") };
     refusal.choices
@@ -130,12 +137,16 @@ fn follow_ups_and_chains() {
         step("cas.floating", "reset", "text.name", None),
         step("cas.floating", "reset", "placement.order", None),
     ]));
-    // A trailing or leading colon is an empty step; its choices are the valid next tokens (the last test).
-    let at = |text: &str| run(text).map_err(|r| (r.at, r.reason));
-    assert_eq!(at("cas.floating reset setting text.name :"),
-        Err((5, "Incomplete: the next expected token is a capsule, or an action of cas.floating.".into())));
+    // A trailing or leading colon is an empty step, and so is empty text; the choices are the valid next tokens: every
+    // capsule's id, after a step's ":" its capsule's actions first.
+    let mut ids: Vec<String> = image().capsules().map(str::to_string).collect();
+    ids.sort();
+    let ids: Vec<&str> = ids.iter().map(String::as_str).collect();
+    let next: Vec<&str> = ["reset", "set"].into_iter().chain(ids.iter().copied()).collect();
+    assert_eq!(run("cas.floating reset setting text.name :"),
+        refused(5, "Incomplete: the next expected token is a capsule, or an action of cas.floating.", &next));
     for empty in [": cas.floating reset setting text.name", "", "   "] {
-        assert_eq!(at(empty), Err((0, "Incomplete: the next expected token is a capsule's id or title.".into())), "{empty:?}");
+        assert_eq!(run(empty), refused(0, "Incomplete: the next expected token is a capsule's id or title.", &ids), "{empty:?}");
     }
 }
 
@@ -154,8 +165,8 @@ fn arguments_come_in_the_catalogues_order_and_nothing_follows_them() {
     let on = floating_on();
     let on: Vec<&str> = on.iter().map(String::as_str).collect();
     assert_eq!(run("cas.floating set setting \"placement.order\" value 2"), refused(3, "No setting placement.order on cas.floating.", &on));
-    // A setting the type turns off is no setting of the capsule's.
-    assert_eq!(run("cas.floating reset setting layout.edge"), refused(3, "No setting layout.edge on cas.floating.", &on));
+    // A setting the type turns off is no setting of the capsule's; a reset's choices are the values the person holds.
+    assert_eq!(run("cas.floating reset setting layout.edge"), refused(3, "No setting layout.edge on cas.floating.", &["placement.order", "text.name"]));
 }
 
 #[test]
@@ -186,9 +197,11 @@ fn values_are_read_by_the_settings_value_type() {
     let Err(refusal) = name(&format!("\"{}\"", "x".repeat(41))) else { panic!("a 41-byte name was accepted") };
     assert_eq!(refusal.at, 5);
     assert!(refusal.reason.starts_with("The value doesn't fit text.name: "), "{}", refusal.reason);
-    // A structured value has no spelling in the grammar.
-    assert_eq!(run("cas.floating set setting text.keywords value x"),
-        refused(5, "A list value can't be written in a command; change text.keywords in its setting field.", &[]));
+    // A structured value has no spelling in the grammar, so a set doesn't offer or take its setting.
+    assert!(!floating_on().contains(&"text.keywords".to_string()));
+    let Err(refusal) = run("cas.floating set setting text.keywords value x") else { panic!("accepted") };
+    assert_eq!((refusal.at, refusal.reason.as_str()), (3, "A list value can't be written in a command; change text.keywords in its setting field."));
+    assert_eq!(refusal.choices, floating_on());
 }
 
 #[test]
@@ -248,4 +261,37 @@ fn an_incomplete_command_offers_the_valid_next_tokens() {
         refused(5, "Incomplete: the next expected token is the value of appearance.opacity.", &[]));
     assert_eq!(run("cas.floating set setting text.name value"),
         refused(5, "Incomplete: the next expected token is the value of text.name.", &[]));
+}
+
+/// Goal 5, review round 1: the parser takes only the steps the store takes, so text it reads to steps is never refused
+/// on Enter and its preview is what saving gives. A set needs a setting with a personal scope (the store refuses any
+/// other scope, A_VALUE_SCOPE); a reset needs a value of the person's own (store.ts commandPlan). Each is refused at the
+/// setting with the reason and the settings the action can change, alone or after a valid step.
+#[test]
+fn a_command_names_only_settings_its_action_can_change() {
+    let set = floating_on();
+    for system in ["lifecycle.protected", "logic.queue_policy"] {
+        assert!(!set.contains(&system.to_string()), "{system} is offered to set");
+    }
+    let protected = "lifecycle.protected takes no value of your own (only system values), so a command can't set it.";
+    let set: Vec<&str> = set.iter().map(String::as_str).collect();
+    assert_eq!(run("cas.floating set setting lifecycle.protected value true"), refused(3, protected, &set));
+    assert_eq!(run("cas.floating set setting appearance.opacity value 60 : set setting lifecycle.protected value true"),
+        refused(9, protected, &set));
+    // A reset offers and takes only the values the person holds.
+    let held = ["placement.order", "text.name"];
+    assert_eq!(run("cas.floating reset setting"), refused(3, "Incomplete: the next expected token is the setting's id.", &held));
+    let unheld = "You have no value of your own of appearance.opacity on cas.floating to reset.";
+    assert_eq!(run("cas.floating reset setting appearance.opacity"), refused(3, unheld, &held));
+    assert_eq!(run("cas.floating set setting appearance.opacity value 60 : reset setting appearance.opacity"), refused(9, unheld, &held));
+    assert_eq!(run("cas.floating reset setting placement.order : reset setting appearance.opacity"), refused(7, unheld, &held));
+    assert_eq!(Session::new(image(), "en-GB").command("cas.floating reset setting", &Inputs::new()),
+        refused(3, "Incomplete: the next expected token is the setting's id.", &[]));
+    // A set and a reset of the same setting, in each order: a held value takes both; an unheld one refuses the reset,
+    // as the store would refuse it before sending anything.
+    assert_eq!(run("cas.floating set setting placement.order value 2 : reset setting placement.order"), Ok(vec![
+        step("cas.floating", "set", "placement.order", Some(json!(2))), step("cas.floating", "reset", "placement.order", None)]));
+    assert_eq!(run("cas.floating reset setting placement.order : set setting placement.order value 2"), Ok(vec![
+        step("cas.floating", "reset", "placement.order", None), step("cas.floating", "set", "placement.order", Some(json!(2)))]));
+    assert_eq!(run("cas.floating reset setting appearance.opacity : set setting appearance.opacity value 60"), refused(3, unheld, &held));
 }

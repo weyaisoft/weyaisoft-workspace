@@ -308,25 +308,26 @@ export interface CommandStep { capsule: string; action: string; setting: string;
 // it replaces, and each reset step removes the profile's own value at its stored revision, as the setting field's save and
 // Reset write them. values are the store's values at base. A later step on the same setting replaces an earlier one, so
 // the plan holds one entry per setting: the last step's. A command with no steps, an action other than set and reset, a
-// set without a value and a reset of a setting the profile holds no value of are refused (thrown) with the reason.
+// set without a value and a reset step of a setting the profile holds no value of in values (whatever the command's other
+// steps do, as the runtime's parser reads it) are refused (thrown) with the reason.
 export function commandPlan(steps: readonly CommandStep[], values: readonly StoredValue[], profile: string) {
   if (!steps.length) throw Error('The command has no steps.')
+  const own = (step: CommandStep) => values.find(v => v.capsule === step.capsule && v.setting === step.setting && v.scope === 'personal'
+    && v.person === profile)?.revision ?? null
   const last = new Map<string, CommandStep>()
   for (const step of steps) {
     if (step.action !== 'set' && step.action !== 'reset') throw Error(`A command can only set and reset settings, not ${step.action}.`)
     if (step.action === 'set' && !Object.hasOwn(step, 'value')) throw Error(`The set of ${step.capsule}/${step.setting} has no value.`)
+    if (step.action === 'reset' && own(step) === null) throw Error(`There is no value of your own of ${step.capsule}/${step.setting} to reset.`)
     const key = JSON.stringify([step.capsule, step.setting])
     last.delete(key); last.set(key, step)
   }
-  const own = (step: CommandStep) => values.find(v => v.capsule === step.capsule && v.setting === step.setting && v.scope === 'personal'
-    && v.person === profile)?.revision ?? null
   const set: { capsule: string; setting: string; value: unknown; replaces_revision: number | null }[] = []
   const reset: { capsule: string; setting: string; revision: number }[] = []
   for (const step of last.values()) {
     const revision = own(step)
     if (step.action === 'set') set.push({ capsule: step.capsule, setting: step.setting, value: step.value, replaces_revision: revision })
-    else if (revision === null) throw Error(`There is no value of your own of ${step.capsule}/${step.setting} to reset.`)
-    else reset.push({ capsule: step.capsule, setting: step.setting, revision })
+    else reset.push({ capsule: step.capsule, setting: step.setting, revision: revision! })
   }
   return { set, reset }
 }

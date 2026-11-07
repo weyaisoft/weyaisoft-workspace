@@ -136,9 +136,15 @@ test('text that reads to steps is previewed and said to be; incomplete text prev
   type('cas.floating set setting appearance.opacity value 600')
   expect(lines.preview).toBeUndefined()
   expect(status()).toBeNull()
-  // So does text the save would refuse before sending: a reset of a value the person doesn't hold.
-  type('cas.floating set setting appearance.opacity value 60 : reset setting text.name')
-  expect(lines.parse!('cas.floating set setting appearance.opacity value 60 : reset setting text.name')).toHaveProperty('steps')
+  // So does text the save would refuse: a valid step, then a reset of a value the person doesn't hold, or a set of a
+  // setting with no value of their own. The parser refuses the whole of it.
+  for (const text of ['cas.floating set setting appearance.opacity value 60 : reset setting text.name',
+    'cas.floating set setting appearance.opacity value 60 : set setting lifecycle.protected value true']) {
+    type(text)
+    expect(lines.parse!(text)).toMatchObject({ refused: { at: 9 } })
+    expect(lines.preview).toBeUndefined()
+    expect(status()).toBeNull()
+  }
   expect(lines.preview).toBeUndefined()
   expect(status()).toBeNull()
   expect(fake.changeSets()).toEqual([])
@@ -157,4 +163,26 @@ test('text that reads to steps is previewed and said to be; incomplete text prev
   expect(fake.changeSets()[0].intent).toBe('Command: cas.floating set setting appearance.opacity value 60')
   expect(input).toHaveValue('')
   expect(lines.preview).toBeUndefined()
+})
+
+test('editing the text clears an earlier refusal, so a preview never shows beside an old Not saved', async () => {
+  const { fake, input, type, key } = await line()
+  type('cas.floating rename value x')
+  await act(async () => { key('Enter') })
+  await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('cas.floating has no action rename.'))
+  expect(input).toHaveAttribute('aria-invalid', 'true')
+  type('cas.floating set setting appearance.opacity value 60')
+  expect(screen.queryByRole('alert')).toBeNull()
+  expect(input).not.toHaveAttribute('aria-invalid')
+  expect(screen.getByRole('status')).toHaveTextContent(word('cas.command.preview'))
+  expect(input.getAttribute('aria-describedby')).toBe(screen.getByRole('status').id)
+  // Accepting a suggestion is an edit too.
+  type('cas.floating ')
+  await act(async () => { key('Enter') })
+  await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('the next expected token is an action of cas.floating'))
+  key('ArrowDown')
+  expect(fireEvent.keyDown(input, { key: 'Tab' })).toBe(false)
+  expect(input).toHaveValue('cas.floating reset ')
+  expect(screen.queryByRole('alert')).toBeNull()
+  expect(fake.changeSets()).toEqual([])
 })
