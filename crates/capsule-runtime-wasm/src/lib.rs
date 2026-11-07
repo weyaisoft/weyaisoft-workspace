@@ -1,5 +1,12 @@
 // trace: ARC-0013 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 IMP-0011 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041
+// trace: BRN-0026 REQ-0047 ARC-0022 IMP-0026
+// trace: BRN-0017 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036
+// trace: REQ-0048 REQ-0050
 //! A JSON host boundary for the runtime, using the compiler WASM crate's allocation and result framing.
+//! command (ticket 2785) reads command text against the session's image and the stored values given, as
+//! {"op":"command","session":N,"text":"...","stored":[[store,capsule,setting,JSON]]}. Its reply is a result either
+//! way: {"steps":[{capsule,action,setting,value?}]}, or {"refused":{at,reason,choices}} for text the grammar or the
+//! image refuses. It saves nothing.
 use capsule_runtime::{Effect, Emit, Image, Inputs, MachineRun, Refusal, Runtime, ScriptRun, Session, Value};
 use serde_json::{json, Value as Json};
 use std::{cell::RefCell, collections::BTreeMap, mem::ManuallyDrop};
@@ -161,6 +168,7 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
         "machine_event" => &["op","session","machine","instance","event","inputs"],
         "run" => &["op","session","script","trigger","inputs"],
         "evaluate" => &["op","session","program","inputs"],
+        "command" => &["op","session","text","stored"],
         "inspect" | "close" => &["op","session"],
         _ => return Err(bad("unknown op")),
     };
@@ -185,6 +193,7 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
         "start_machine" | "machine_event" => text(&v,"machine")?,
         "run" => text(&v,"script")?,
         "evaluate" => text(&v,"program")?,
+        "command" => text(&v,"text")?,
         _ => "",
     };
     let argument = match op {
@@ -199,13 +208,16 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
             return sessions.entries.remove(&id).map(|_| json!({"closed":id})).ok_or_else(missing_session);
         }
         let hosted = sessions.entries.get_mut(&id).ok_or_else(missing_session)?;
-        let inputs = inputs(v.get("inputs"),hosted.image())?;
+        // A command reads only the stored values it is given: no ports, state or clock.
+        let inputs = if op == "command" { inputs(v.get("stored").map(|stored| json!({"stored":stored})).as_ref(),hosted.image())? }
+            else { inputs(v.get("inputs"),hosted.image())? };
         let session = &mut hosted.session;
         match op {
             "start_machine" => session.start_machine_instance(name,instance,&inputs).map(machine).map_err(refused),
             "machine_event" => session.machine_event_instance(name,instance,argument,&inputs).map(machine).map_err(refused),
             "run" => session.run(name,argument,&inputs).map(script).map_err(refused),
             "evaluate" => session.evaluate(name,&inputs).map(|e| e.to_json()).map_err(refused),
+            "command" => Ok(capsule_runtime::command::reply(&session.command(name,&inputs))),
             "inspect" => {
                 let mut machines = serde_json::Map::new();
                 for (id,instance,state,locals) in session.machine_instances() {

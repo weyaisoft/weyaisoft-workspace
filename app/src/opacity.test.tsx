@@ -23,7 +23,7 @@ for (const id of [TEXT, 'cas.header', 'cas.app']) for (const value of [0, 50, 10
     expect(at(container, id).tabIndex).toBe(0)
     expect(at(container, id).hasAttribute('hidden')).toBe(false)
     expect(at(container, id).getAttribute('aria-hidden')).not.toBe('true')
-    if (id === 'cas.header') expect(at(container, id).style.height).toBe('72px')
+    if (id === 'cas.header') expect(at(container, id).style.minHeight).toBe('72px')
     if (id === 'cas.app') expect(at(container, id).style.getPropertyValue('--theme-pad')).toBe('12px')
   })
 }

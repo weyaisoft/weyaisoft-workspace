@@ -1,7 +1,7 @@
 {
  "schema": "capsuleer/core@1",
  "log_levels": ["debug", "info", "warning", "error"],
- "version": 4,
+ "version": 5,
  "errors": [
   {
    "id": "unknown_input",
@@ -250,6 +250,14 @@
     "full"
    ],
    "purpose": "The history view, read from the store, not the image: its saved change sets, newest first, each with its revision, saved time, maker, intent and counts."
+  },
+  {
+   "id": "command",
+   "version": 1,
+   "forms": [
+    "full"
+   ],
+   "purpose": "A command line: a labelled text field whose text, on Enter, runs as one strict command, saved as one change set (REQ-0047)."
   }
  ],
  "units": [
@@ -1821,6 +1829,75 @@
     }
    ],
    "locked_reason_key": "type.history.locked_reason"
+  },
+  {
+   "schema": "capsuleer/capsule-type@1",
+   "id": "command",
+   "version": 1,
+   "label_key": "type.command",
+   "purpose": "Command: a text field that runs a strict command as one change set.",
+   "renderer": "command",
+   "forms": [
+    "full"
+   ],
+   "defaults": {},
+   "policy": {
+    "*": "on",
+    "group:logic": "off",
+    "layout.edge": "off",
+    "layout.edge_order": "off",
+    "layout.thickness": "off",
+    "layout.min_thickness": "off",
+    "layout.max_thickness": "off",
+    "layout.length": "off",
+    "layout.length_px": "off",
+    "layout.align": "off",
+    "layout.layer": "off",
+    "layout.on_top": "off",
+    "layout.space_above": "off",
+    "layout.space_below": "off",
+    "behaviour.show": "off",
+    "behaviour.opens": "off",
+    "behaviour.closed": "off",
+    "behaviour.push": "off",
+    "behaviour.expand": "off",
+    "behaviour.splittable": "off",
+    "content.menu.items": "off",
+    "content.menu.opens": "off",
+    "content.chart.height": "off",
+    "content.chart.legend": "off",
+    "content.chart.crosshair": "off",
+    "content.chart.range": "off",
+    "content.chart.max_lines": "off",
+    "logic.bypassed": "off",
+    "content.keymap.bindings": "off",
+    "content.keymap.show_hints": "off"
+   },
+   "parts": [
+    {
+     "name": "field",
+     "label_key": "part.field",
+     "states": [
+      "focus"
+     ]
+    },
+    {
+     "name": "label",
+     "label_key": "part.label"
+    },
+    {
+     "name": "value",
+     "label_key": "part.value",
+     "states": [
+      "focus"
+     ]
+    },
+    {
+     "name": "refusal",
+     "label_key": "part.refusal"
+    }
+   ],
+   "locked_reason_key": "type.command.locked_reason"
   },
   {
    "schema": "capsuleer/capsule-type@1",

@@ -6,6 +6,8 @@
 // trace: REQ-0032 IMP-0018 TST-0016
 // trace: REQ-0035 ARC-0016 IMP-0021
 // trace: REQ-0044 REQ-0045 REQ-0046 ARC-0021 IMP-0025
+// trace: REQ-0047 ARC-0022 IMP-0026
+// trace: REQ-0048 REQ-0050
 import type { ComponentType, ReactNode } from 'react'
 import type { Fields } from './image'
 import type { Form } from './frame'
@@ -15,6 +17,7 @@ import { SettingField, type BoundSetting } from './setting-field'
 import { aboutBrandName } from './about'
 import { AppMap, type MapRow } from './app-map'
 import { History } from './history'
+import { CommandLine } from './command'
 
 // A renderer never receives the declaration's content.props. Only the contract reader can supply inputs.
 export interface RendererView {
@@ -48,7 +51,7 @@ export type Renderer = ComponentType<RendererView>
 
 // The Design part each renderer's outer element is; the engine marks it.
 export const outerParts: Record<string, string> = {
-  app: 'page', app_map: 'frame', bar: 'bar', cell: 'cell', chart: 'frame', control: 'control', dock: 'frame', frame: 'frame',
+  app: 'page', app_map: 'frame', bar: 'bar', cell: 'cell', chart: 'frame', command: 'field', control: 'control', dock: 'frame', frame: 'frame',
   group: 'frame', history: 'frame', keymap: 'sheet', logic_graph: 'frame', logic_node: 'node', menu: 'menu', page: 'page',
   setting_field: 'field', tab: 'tab', table: 'frame', text: 'frame',
 }
@@ -125,10 +128,12 @@ function KeymapRenderer(v: RendererView) { return <Surface view={v} /> }
 function AppMapRenderer(v: RendererView) { return <Surface view={v} head="head" title="title"><AppMap view={v} /></Surface> }
 // The store's saved change sets, newest first (src/history.tsx).
 function HistoryRenderer(v: RendererView) { return <Surface view={v} head="head" title="title"><History view={v} /></Surface> }
+// A labelled field whose text, on Enter, runs as one strict command (src/command.tsx); its title is the field's label.
+function CommandRenderer(v: RendererView) { return <CommandLine view={v} /> }
 
 // This is the actual registry the engine uses, and the build checks it against both catalogue tables.
 export const renderers: Record<string, Renderer> = {
-  app: AppRenderer, app_map: AppMapRenderer, bar: BarRenderer, cell: CellRenderer, chart: ChartRenderer, control: ControlRenderer,
+  app: AppRenderer, app_map: AppMapRenderer, bar: BarRenderer, cell: CellRenderer, chart: ChartRenderer, command: CommandRenderer, control: ControlRenderer,
   dock: DockRenderer, frame: FrameRenderer, group: GroupRenderer, history: HistoryRenderer, keymap: KeymapRenderer,
   logic_graph: LogicGraphRenderer, logic_node: LogicNodeRenderer, menu: MenuRenderer, page: PageRenderer,
   setting_field: SettingFieldRenderer, tab: TabRenderer, table: TableRenderer, text: TextRenderer,

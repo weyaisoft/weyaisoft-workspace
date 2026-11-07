@@ -39,7 +39,10 @@ export interface CapsuleMachines {
 }
 
 // One app session, with the capsule id selecting each machine instance. Only these two contracts interpret states.
-export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?: string, compiled = image): CapsuleMachines {
+// Started from the states of the machines on screen (a store refresh's new image), each capsule they drew is drawn again
+// and taken to the state it had through its contract's own events; a machine that refuses one keeps its own state.
+export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?: string, compiled = image,
+  from: CapsuleStates = {}): CapsuleMachines {
   const bindings = machineBindings(image), errors: CapsuleStates = {}
   const session = runtime.open(compiled, locale)
   const active = new Map<string, Partial<Record<MachineKind, string>>>()
@@ -119,6 +122,16 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
   const count = (program: string) => {
     const value = output(program, 'count')
     return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : undefined
+  }
+  for (const [id, kinds] of Object.entries(from)) {
+    if (!draw(id)) continue
+    for (const kind of ['show', 'pop_out'] as const) {
+      const had = kinds[kind]
+      try {
+        if (had !== undefined && had !== state(id, kind))
+          event(id, kind, kind === 'show' ? 'gesture.press' : isFloating(had) ? 'menu.pop_out' : 'menu.dock')
+      } catch { /* A refused or failed event leaves the machine where it started. */ }
+    }
   }
   return { bindings, errors, draw, status, count, state,
     states: () => Object.fromEntries([...active].map(([id, kinds]) => [id,

@@ -394,6 +394,8 @@
   "type.app.locked_reason": "Fixed for app capsules: the type sets this, so it can't be changed here.",
   "type.app_map": "App map",
   "type.app_map.locked_reason": "Fixed for app map capsules: the type sets this, so it can't be changed here.",
+  "type.command": "Command",
+  "type.command.locked_reason": "Fixed for command capsules: the type sets this, so it can't be changed here.",
   "type.history": "History",
   "type.history.locked_reason": "Fixed for history capsules: the type sets this, so it can't be changed here.",
   "type.bar": "Bar",

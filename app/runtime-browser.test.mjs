@@ -22,6 +22,9 @@ import { loadRuntime } from './src/runtime'
 
 const outDir = join(tmpdir(), `capsuleer-runtime-browser-${process.pid}`)
 const modulePath = '../target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm'
+// A press on the bottom bar itself: its corner, since its open body holds the command line (ticket 2785), which a press
+// on the bar's middle would reach instead.
+const CORNER = { position: { x: 4, y: 4 } }
 let server, browser, origin, cas
 
 beforeAll(async () => {
@@ -99,9 +102,9 @@ test('pointer presses open and close CAS\'s bottom bar twice, and the bar is ope
   try {
     await expect.poll(both).toEqual(['closed', 'hidden'])
     for (let round = 0; round < 2; round++) {
-      await bar.click()
+      await bar.click(CORNER)
       await expect.poll(both).toEqual(['open', 'visible'])
-      await bar.click()
+      await bar.click(CORNER)
       await expect.poll(both).toEqual(['closed', 'hidden'])
     }
     expect(errors).toEqual([])
@@ -121,9 +124,9 @@ test('Enter and Space reach the same machine event as a press, so keyboard and p
     // Opened by key, closed by pointer; opened by pointer, closed by key.
     await page.keyboard.press('Enter')
     await expect.poll(both).toEqual(['open', 'visible'])
-    await bar.click()
+    await bar.click(CORNER)
     await expect.poll(both).toEqual(['closed', 'hidden'])
-    await bar.click()
+    await bar.click(CORNER)
     await expect.poll(both).toEqual(['open', 'visible'])
     await bar.focus()
     await page.keyboard.press(' ')
@@ -140,7 +143,7 @@ test('every other close of the bottom bar (Escape, the pointer leaving a slide b
     await expect.poll(both).toEqual(['open', 'visible'])
     await page.keyboard.press('Escape')
     await expect.poll(both).toEqual(['closed', 'hidden'])
-    await bar.click()
+    await bar.click(CORNER)
     await expect.poll(both).toEqual(['open', 'visible'])
     // Off the bar's slot, into the middle of the page.
     await page.mouse.move(720, 450, { steps: 5 })
@@ -221,7 +224,7 @@ for (const width of [1440, 375]) for (const [failure, respond, problem, refuseOp
         Object.entries(kinds).every(([kind, state]) => state === (kind === 'show' ? 'hidden' : 'docked'))))).toBe(true)
     }
     for (const key of ['Enter', ' ']) { await bar.focus(); await page.keyboard.press(key); await unchanged() }
-    await bar.click(); await unchanged()
+    await bar.click(CORNER); await unchanged()
     const text = page.locator('[data-capsule-id="cas.pages.home.text"]')
     await text.click(); await unchanged()
     for (const key of ['Enter', ' ']) { await text.focus(); await page.keyboard.press(key); await unchanged() }

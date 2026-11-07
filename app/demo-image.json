@@ -1,6 +1,6 @@
 {
  "built_against": {
-  "core": 4,
+  "core": 5,
   "schema_index": "e9a7908235110337c25b338948bc91cf5277bd25f3102803eeae14d03de1b267",
   "setting_catalogue": 2
  },
@@ -6351,6 +6351,8 @@
    "type.cell.locked_reason": {"source":{"path":"/entries/type.cell.locked_reason","text":"en-GB"},"text":"Fixed for cell capsules: the type sets this, so it can't be changed here."},
    "type.chart": {"source":{"path":"/entries/type.chart","text":"en-GB"},"text":"Chart"},
    "type.chart.locked_reason": {"source":{"path":"/entries/type.chart.locked_reason","text":"en-GB"},"text":"Fixed for chart capsules: the type sets this, so it can't be changed here."},
+   "type.command": {"source":{"path":"/entries/type.command","text":"en-GB"},"text":"Command"},
+   "type.command.locked_reason": {"source":{"path":"/entries/type.command.locked_reason","text":"en-GB"},"text":"Fixed for command capsules: the type sets this, so it can't be changed here."},
    "type.control": {"source":{"path":"/entries/type.control","text":"en-GB"},"text":"Control"},
    "type.control.locked_reason": {"source":{"path":"/entries/type.control.locked_reason","text":"en-GB"},"text":"Fixed for control capsules: the type sets this, so it can't be changed here."},
    "type.dock": {"source":{"path":"/entries/type.dock","text":"en-GB"},"text":"Dock"},

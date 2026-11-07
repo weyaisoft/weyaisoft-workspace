@@ -1,0 +1,202 @@
+// trace: BRN-0026 REQ-0047 ARC-0022 TST-0032
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039
+//! Ticket 2785: the strict command grammar (src/command.rs), read against the CAS image. The first table is the
+//! ticket's example set, written with the grammar before the parser; the rest are its edges.
+use capsule_runtime::{CommandRefusal, Image, Inputs, Session, Step};
+use serde_json::{json, Value as Json};
+use std::sync::OnceLock;
+
+fn image() -> &'static Image {
+    static IMAGE: OnceLock<Image> = OnceLock::new();
+    IMAGE.get_or_init(|| Image::load(include_bytes!("../../../app/cas-image.json")).unwrap())
+}
+fn run(text: &str) -> Result<Vec<Step>, CommandRefusal> {
+    Session::new(image(), "en-GB").command(text, &Inputs::new())
+}
+fn step(capsule: &str, action: &str, setting: &str, value: Option<Json>) -> Step {
+    Step { capsule: capsule.into(), action: action.into(), setting: setting.into(), value }
+}
+fn refused(at: usize, reason: &str, choices: &[&str]) -> Result<Vec<Step>, CommandRefusal> {
+    Err(CommandRefusal { at, reason: reason.into(), choices: choices.iter().map(|c| c.to_string()).collect() })
+}
+/// The settings cas.floating has at policy on: those of a text capsule.
+fn floating_on() -> Vec<String> {
+    let Err(refusal) = run("cas.floating set setting") else { panic!("an incomplete command was accepted") };
+    refusal.choices
+}
+
+#[test]
+fn the_tickets_examples_are_the_table() {
+    let on = floating_on();
+    let on: Vec<&str> = on.iter().map(String::as_str).collect();
+    assert!(on.contains(&"placement.order") && on.contains(&"appearance.opacity") && on.contains(&"text.name"), "{on:?}");
+    assert!(!on.contains(&"layout.edge"), "a text capsule's type turns layout.edge off");
+    let rows: Vec<(&str, Result<Vec<Step>, CommandRefusal>)> = vec![
+        ("cas.floating set setting placement.order value 2", Ok(vec![step("cas.floating", "set", "placement.order", Some(json!(2)))])),
+        ("cas.header.home set setting text.name value \"Start\" : cas.floating set setting appearance.opacity value 80", Ok(vec![
+            step("cas.header.home", "set", "text.name", Some(json!("Start"))),
+            step("cas.floating", "set", "appearance.opacity", Some(json!(80))),
+        ])),
+        ("\"Home\" set setting text.name value \"Start\"",
+            refused(0, "3 capsules are titled \"Home\": name one by its id.", &["cas.header.home", "cas.navigation.home", "cas.pages.home"])),
+        ("cas.floating set setting placement.order value 2 : reset setting placement.order", Ok(vec![
+            step("cas.floating", "set", "placement.order", Some(json!(2))),
+            step("cas.floating", "reset", "placement.order", None),
+        ])),
+        ("cas.nothing set setting placement.order value 2", refused(0, "No capsule cas.nothing, and no capsule's id or title contains \"nothing\".", &[])),
+        ("cas.floating rename value x", refused(1, "cas.floating has no action rename.", &["reset", "set"])),
+        ("cas.floating set setting placement.colour value 2", refused(3, "No setting placement.colour on cas.floating.", &on)),
+        ("cas.floating set setting appearance.opacity value loud", refused(5, "The value must be a whole number from 0 to 100.", &[])),
+        ("cas.floating set setting", refused(3, "Incomplete: the next expected token is the setting's id.", &on)),
+    ];
+    for (text, expected) in rows {
+        assert_eq!(run(text), expected, "{text}");
+    }
+}
+
+#[test]
+fn the_done_line_command_is_two_set_steps() {
+    assert_eq!(run("cas.floating set setting appearance.opacity value 60 : cas.header.home set setting text.name value \"Start\""), Ok(vec![
+        step("cas.floating", "set", "appearance.opacity", Some(json!(60))),
+        step("cas.header.home", "set", "text.name", Some(json!("Start"))),
+    ]));
+}
+
+#[test]
+fn a_capsule_is_found_by_its_title_case_insensitively_and_by_its_stored_name() {
+    assert_eq!(run("\"workspace STATUS\" reset setting placement.order"), Ok(vec![step("cas.bar.bottom", "reset", "placement.order", None)]));
+    // A title is a word too, when it is one.
+    assert_eq!(run("command reset setting placement.order"), Ok(vec![step("cas.bar.bottom.command", "reset", "placement.order", None)]));
+    // The person's own text.name is the title the shell shows, so it names the capsule, and the old title no longer does.
+    let named = Inputs::new().stored("personal", "cas.floating", "text.name", json!("Sticky"));
+    let session = Session::new(image(), "en-GB");
+    assert_eq!(session.command("sticky reset setting text.name", &named), Ok(vec![step("cas.floating", "reset", "text.name", None)]));
+    // A stored name another capsule's title has is shared, so it is refused with both.
+    let clash = Inputs::new().stored("personal", "cas.floating", "text.name", json!("Command"));
+    assert_eq!(session.command("Command reset setting text.name", &clash),
+        refused(0, "2 capsules are titled Command: name one by its id.", &["cas.bar.bottom.command", "cas.floating"]));
+    // An id wins over a title.
+    assert_eq!(run("\"cas.floating\" reset setting text.name"), Ok(vec![step("cas.floating", "reset", "text.name", None)]));
+}
+
+#[test]
+fn an_unknown_capsule_offers_those_whose_id_or_title_contains_its_name() {
+    let Err(refusal) = run("cas.floatin set setting placement.order value 2") else { panic!("accepted") };
+    assert_eq!((refusal.at, refusal.reason.as_str()), (0, "No capsule cas.floatin. These capsules' ids or titles contain \"floatin\"."));
+    assert!(refusal.choices.contains(&"cas.floating".to_string()), "{:?}", refusal.choices);
+    let Err(refusal) = run("\"Hom\" reset setting text.name") else { panic!("accepted") };
+    assert_eq!(refusal.reason, "No capsule \"Hom\". These capsules' ids or titles contain \"hom\".");
+    assert!(["cas.header.home", "cas.navigation.home", "cas.pages.home"].iter().all(|id| refusal.choices.contains(&id.to_string())));
+}
+
+#[test]
+fn an_empty_capsule_name_is_refused_at_once() {
+    // Not every capsule offered as a choice, nor every capsule with an empty title counted.
+    let empty = refused(0, "Name a capsule by its id or its title.", &[]);
+    assert_eq!(run("\"\" set setting placement.order value 2"), empty);
+    assert_eq!(run("\"  \" set setting placement.order value 2"), empty);
+    assert_eq!(run("cas.floating set setting placement.order value 2 : \"\" reset setting placement.order"),
+        refused(7, "Name a capsule by its id or its title.", &[]));
+    // A word ending in a dot names no capsule's last part.
+    assert_eq!(run("cas. set setting placement.order value 2"), refused(0, "No capsule cas.: an id doesn't end in a dot.", &[]));
+    assert_eq!(run("cas.floating. reset setting placement.order"), refused(0, "No capsule cas.floating.: an id doesn't end in a dot.", &[]));
+}
+
+#[test]
+fn follow_ups_and_chains() {
+    // A first word that is the previous capsule's action is a follow-up; anything else names a capsule.
+    assert_eq!(run("cas.floating reset setting text.name : set setting text.name value Note : cas.bar.bottom reset setting placement.order"), Ok(vec![
+        step("cas.floating", "reset", "text.name", None),
+        step("cas.floating", "set", "text.name", Some(json!("Note"))),
+        step("cas.bar.bottom", "reset", "placement.order", None),
+    ]));
+    // A quoted first token is always a capsule.
+    let Err(refusal) = run("cas.floating reset setting text.name : \"set\" reset setting text.name") else { panic!("accepted") };
+    assert_eq!((refusal.at, &refusal.reason[..16]), (5, "No capsule \"set\""));
+    // A colon needs no spaces.
+    assert_eq!(run("cas.floating reset setting text.name:reset setting placement.order"), Ok(vec![
+        step("cas.floating", "reset", "text.name", None),
+        step("cas.floating", "reset", "placement.order", None),
+    ]));
+    // A trailing or leading colon is an empty step.
+    assert_eq!(run("cas.floating reset setting text.name :"),
+        refused(5, "Incomplete: the next expected token is a capsule, or an action of cas.floating.", &["reset", "set"]));
+    assert_eq!(run(": cas.floating reset setting text.name"), refused(0, "Incomplete: the next expected token is a capsule's id or title.", &[]));
+    assert_eq!(run(""), refused(0, "Incomplete: the next expected token is a capsule's id or title.", &[]));
+    assert_eq!(run("   "), refused(0, "Incomplete: the next expected token is a capsule's id or title.", &[]));
+}
+
+#[test]
+fn arguments_come_in_the_catalogues_order_and_nothing_follows_them() {
+    assert_eq!(run("cas.floating"), refused(1, "Incomplete: the next expected token is an action of cas.floating.", &["reset", "set"]));
+    assert_eq!(run("cas.floating set"), refused(2, "Incomplete: the next expected token is set's argument setting.", &["setting"]));
+    assert_eq!(run("cas.floating set value 2 setting placement.order"), refused(2, "set takes its argument setting here, not value.", &["setting"]));
+    assert_eq!(run("cas.floating set setting placement.order"), refused(4, "Incomplete: the next expected token is set's argument value.", &["value"]));
+    assert_eq!(run("cas.floating set setting placement.order value"), refused(5, "Incomplete: the next expected token is the value of placement.order.", &[]));
+    assert_eq!(run("cas.floating set setting placement.order value 2 value 3"),
+        refused(6, "set takes no more arguments: end the command here, or chain a step with \":\".", &[]));
+    assert_eq!(run("cas.floating set setting placement.order : reset"), refused(4, "set takes its argument value here, not \":\".", &["value"]));
+    assert_eq!(run("cas.floating \"set\" setting placement.order"), refused(1, "An action is a word, not quoted text.", &["reset", "set"]));
+    assert_eq!(run("cas.floating set \"setting\" placement.order"), refused(2, "set takes its argument setting here, not setting.", &["setting"]));
+    let on = floating_on();
+    let on: Vec<&str> = on.iter().map(String::as_str).collect();
+    assert_eq!(run("cas.floating set setting \"placement.order\" value 2"), refused(3, "No setting placement.order on cas.floating.", &on));
+    // A setting the type turns off is no setting of the capsule's.
+    assert_eq!(run("cas.floating reset setting layout.edge"), refused(3, "No setting layout.edge on cas.floating.", &on));
+}
+
+#[test]
+fn values_are_read_by_the_settings_value_type() {
+    let opacity = |v: &str| run(&format!("cas.floating set setting appearance.opacity value {v}"));
+    assert_eq!(opacity("0"), Ok(vec![step("cas.floating", "set", "appearance.opacity", Some(json!(0)))]));
+    assert_eq!(opacity("100"), Ok(vec![step("cas.floating", "set", "appearance.opacity", Some(json!(100)))]));
+    for bad in ["101", "-1", "1.0", "1e0", "080", "-0", "\"60\"", "99999999999999999999", "true"] {
+        assert_eq!(opacity(bad), refused(5, "The value must be a whole number from 0 to 100.", &[]), "{bad}");
+    }
+    let foldable = |v: &str| run(&format!("cas.floating set setting behaviour.foldable value {v}"));
+    assert_eq!(foldable("true"), Ok(vec![step("cas.floating", "set", "behaviour.foldable", Some(json!(true)))]));
+    for bad in ["True", "1", "\"true\""] {
+        assert_eq!(foldable(bad), refused(5, "The value must be true or false.", &["false", "true"]), "{bad}");
+    }
+    let display = |v: &str| run(&format!("cas.floating set setting placement.display value {v}"));
+    assert_eq!(display("compact"), Ok(vec![step("cas.floating", "set", "placement.display", Some(json!("compact")))]));
+    let Err(refusal) = display("tiny") else { panic!("accepted") };
+    assert_eq!((refusal.at, refusal.reason.as_str()), (5, "The value must be one of placement.display's choices."));
+    assert!(refusal.choices.contains(&"compact".to_string()));
+    let transition = |v: &str| run(&format!("cas.floating set setting behaviour.transition_ms value {v}"));
+    assert_eq!(transition("250"), Ok(vec![step("cas.floating", "set", "behaviour.transition_ms", Some(json!(250)))]));
+    assert_eq!(transition("5001"), refused(5, "The value must be a duration in ms from 0 to 5000.", &[]));
+    // Text as a word or quoted, with its escapes; the boundary still checks its length.
+    let name = |v: &str| run(&format!("cas.floating set setting text.name value {v}"));
+    assert_eq!(name(r#""Say \"hi\" \\ bye""#), Ok(vec![step("cas.floating", "set", "text.name", Some(json!(r#"Say "hi" \ bye"#)))]));
+    assert_eq!(name("\"\""), Ok(vec![step("cas.floating", "set", "text.name", Some(json!("")))]));
+    let Err(refusal) = name(&format!("\"{}\"", "x".repeat(41))) else { panic!("a 41-byte name was accepted") };
+    assert_eq!(refusal.at, 5);
+    assert!(refusal.reason.starts_with("The value doesn't fit text.name: "), "{}", refusal.reason);
+    // A structured value has no spelling in the grammar.
+    assert_eq!(run("cas.floating set setting text.keywords value x"),
+        refused(5, "A list value can't be written in a command; change text.keywords in its setting field.", &[]));
+}
+
+#[test]
+fn malformed_text_is_refused_at_its_token() {
+    assert_eq!(run("cas.floating set setting text.name value \"open"), refused(5, "Incomplete: the next expected token is the closing \" of the quoted text.", &[]));
+    assert_eq!(run(r#"cas.floating set setting text.name value "a\nb""#), refused(5, "In quoted text a backslash comes only before \" or \\.", &[]));
+    assert_eq!(run("cas.floating set setting text.name value \"a\"b"), refused(6, "Put a space between tokens.", &[]));
+    assert_eq!(run("cas.floating set setting text.name value a\"b\""), refused(6, "Put a space between tokens.", &[]));
+    assert_eq!(run("cas.floating set setting text.name value x!"),
+        refused(6, "! can't start a token: a word is letters, digits, '.', '_' and '-', and other text goes in double quotes.", &[]));
+    // Only spaces separate tokens.
+    assert_eq!(run("cas.floating\tset"),
+        refused(1, "\t can't start a token: a word is letters, digits, '.', '_' and '-', and other text goes in double quotes.", &[]));
+}
+
+#[test]
+fn the_reply_has_the_abi_shape() {
+    use capsule_runtime::command::reply;
+    assert_eq!(reply(&run("cas.floating set setting placement.order value 2 : reset setting placement.order")),
+        json!({"steps": [{"capsule": "cas.floating", "action": "set", "setting": "placement.order", "value": 2},
+            {"capsule": "cas.floating", "action": "reset", "setting": "placement.order"}]}));
+    assert_eq!(reply(&run("cas.floating rename value x")),
+        json!({"refused": {"at": 1, "reason": "cas.floating has no action rename.", "choices": ["reset", "set"]}}));
+}

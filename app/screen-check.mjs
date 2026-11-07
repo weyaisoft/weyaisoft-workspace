@@ -73,7 +73,8 @@ const core = JSON.parse(await readFile('../capsuleer-schemas/catalogue/core.json
 // matches any filling. Visible text inside a capsule that has a letter and is none of its words is unkeyed text, so a
 // word only another capsule owns (or a table word no part of this capsule reaches) fails the check.
 const definitions = new Map(catalogue.map(setting => [setting.id, setting]))
-const shared = { setting_field: ['cas.setting.'], app_map: ['cas.map.'], history: ['cas.history.', 'cas.setting.no_store'] }
+const shared = { setting_field: ['cas.setting.'], app_map: ['cas.map.'], history: ['cas.history.', 'cas.setting.no_store'],
+  command: ['cas.command.', 'cas.setting.no_store'] }
 // Ticket 2618: while Ctrl+Alt is held over the wheel, the app root's caption names the layout it previews, or why it
 // can't switch (src/layouts.tsx heldSwitch), so the root may draw those table words too.
 const caption = { app: ['cas.layouts.switching', 'cas.layouts.own', 'cas.layouts.none', 'cas.layout.locked'] }
@@ -448,14 +449,16 @@ try {
         const element = document.activeElement, style = getComputedStyle(element)
         // A focus stop is a capsule, a closed bar's edge zone, a capsule's fold control (src/fold.tsx), a floating
         // capsule's move grip (src/stacking.tsx), the header's About brand (src/about.tsx), or an app map's search field
-        // or its tree, one stop at its current row, and that row's Zoom in (src/app-map.tsx, ticket 2763).
+        // or its tree, one stop at its current row, and that row's Zoom in (src/app-map.tsx, ticket 2763), or a command
+        // line's field (src/command.tsx, ticket 2785).
         const identify = e => e.getAttribute('data-capsule-id') ?? (e.hasAttribute('data-zone-for') ? `zone:${e.getAttribute('data-zone-for')}` :
           e.classList.contains('fold-toggle') ? `fold:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` :
           e.classList.contains('move-grip') ? `move:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` :
           e.hasAttribute('data-about-brand') ? `brand:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` :
           e.hasAttribute('data-map-search') ? `map-search:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` :
           e.hasAttribute('data-map-row') ? `map-tree:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` :
-          e.classList.contains('app-map-zoom') ? `map-zoom:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` : null)
+          e.classList.contains('app-map-zoom') ? `map-zoom:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` :
+          e.matches('[data-renderer="command"] input') ? `command:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` : null)
         const id = identify(element)
         const visible = e => {
           let r = e.getBoundingClientRect(), left = r.left, right = r.right, top = r.top, bottom = r.bottom

@@ -80,6 +80,9 @@
 //! [`Session::run_test`] runs a pinned test capsule in a fresh session, using its inputs and binding snapshots.
 //! Effects and emits consume declared stubs before dispatch; effect outputs use the recorded-completion boundary.
 //! Its JSON report distinguishes pass, named expected/actual mismatches, and refusals naming unsupported steps.
+//!
+//! [`Session::command`] reads strict command text against the image into the steps of one change set (src/command.rs).
+pub mod command;
 mod digest;
 mod machine;
 mod ops;
@@ -92,6 +95,7 @@ pub mod value;
 use ops::{Ctx, Effects, Ins, Node, Outs, State};
 use serde_json::{json, Value as Json};
 use std::collections::{BTreeMap, BTreeSet};
+pub use command::{CommandRefusal, Step};
 pub use machine::MachineRun;
 pub use script::{Effect, ScriptRun};
 pub use queue::QueueBatch;

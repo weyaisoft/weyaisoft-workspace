@@ -112,13 +112,16 @@ export function barSettings(capsule: Capsule, phone: boolean): Bar {
   const fitted = edge !== declared && (declared === 'left' || declared === 'right')
   const resizable = setting(capsule, 'layout.resizable')
   if (resizable !== undefined && typeof resizable !== 'boolean') throw Error('layout.resizable must be on or off.')
+  // A bar the phone rule moves to the top or bottom takes its own space there: floating across the phone's width, it
+  // would cover the page (ticket 2785). A bar the rule keeps on its edge floats as it is set to.
+  const push = choice(capsule, 'behaviour.push', ['push', 'float'] as const, 'push')
   return { edge, order: whole(capsule, 'layout.edge_order', 1), thickness: whole(capsule, 'layout.thickness', 280),
     min: whole(capsule, 'layout.min_thickness', 52), max: whole(capsule, 'layout.max_thickness', 1200), resizable: resizable === true && !fitted,
     fitted,
     show: choice(capsule, 'behaviour.show', ['always', 'slide', 'hover'] as const, 'always'),
     opens: choice(capsule, 'behaviour.opens', ['selection', 'manual'] as const, 'manual'),
     closed: choice(capsule, 'behaviour.closed', ['rail', 'strip', 'hidden'] as const, 'rail'),
-    push: choice(capsule, 'behaviour.push', ['push', 'float'] as const, 'push'), phoneHidden: phone && rule === 'hide' }
+    push: edge !== declared ? 'push' : push, phoneHidden: phone && rule === 'hide' }
 }
 export function validBar(capsule: Capsule, phone: boolean): Bar | undefined {
   try { return barSettings(capsule, phone) } catch { return undefined }
@@ -198,10 +201,10 @@ export function frameProps(image: AppImage, id: string, form: Form, parent: stri
   const across = bar.edge === 'left' || bar.edge === 'right'
   // CSS overrides this thickness only for the final icon form.
   const px = form === 'rail' ? bar.min : form === 'strip' ? stripPx : bar.fitted ? undefined : frame.thickness[id] ?? bar.thickness
-  // Ticket 2707: on a phone an open top or bottom bar's tabs wrap to more rows when one row can't hold them
-  // (style.css), so its thickness is the least height it takes, and every tab stays inside it. A bar that slides or
-  // opens on hover animates its height as it opens, so it keeps its thickness as its height.
-  const grows = frame.phone && !across && form === 'full' && bar.show === 'always'
+  // An open top or bottom bar's thickness is the least height it takes: it grows to hold what it draws, so nothing in it
+  // is clipped, such as a phone's tabs wrapped to more rows (ticket 2707) or a command line's status and choices
+  // (ticket 2785). A bar that slides open animates to that height (style.css).
+  const grows = !across && form === 'full'
   const style: CSSProperties = px === undefined ? {} : across ? { width: px } : grows ? { minHeight: px } : { height: px }
   const props: HTMLAttributes<HTMLElement> & Record<`data-${string}`, string> = { style, 'data-edge': bar.edge,
     'data-state': open ? 'open' : 'closed', 'data-show': bar.show, 'data-push': bar.push }

@@ -1,6 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0029 REQ-0036 REQ-0040 ARC-0012 ARC-0013 IMP-0012 IMP-0015
 // trace: BRN-0017 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0022 REQ-0025 REQ-0026 ARC-0014 IMP-0010
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { type AppImage } from './image'
 import { loadRuntime } from './runtime'
 import { isFloating, isShown, machineBindings, startCapsuleMachines, type CapsuleMachines, type CapsuleStates, type MachineKind } from './capsule-machines'
@@ -29,34 +29,39 @@ export interface BarRuntime {
 
 // One session per loaded image. React requests redraws; state comes from the capsule's runtime instance.
 // Stored settings affect bindings; the runtime still opens the unmodified compiled image (ticket 1596).
+// A new image, such as the one a store refresh brings after every save, keeps the machines on screen until its own have
+// started, and those start from the states the machines on screen had, so an open bar stays open.
 export function useBarRuntime(image: AppImage | undefined, locale: string, compiled: AppImage | undefined = image): BarRuntime {
   const bindings = useMemo(() => image ? machineBindings(image) : { show: {}, popOut: {} }, [image])
-  const [loaded, setLoaded] = useState<{ image?: AppImage; compiled?: AppImage; locale?: string; machines?: CapsuleMachines; error?: string }>({})
+  const [loaded, setLoaded] = useState<{ machines?: CapsuleMachines; error?: string }>({})
+  // The machines on screen, which the next session's machines start from and replace.
+  const installed = useRef<CapsuleMachines | undefined>(undefined)
   const [version, redraw] = useState(0)
-  const current = loaded.image === image && loaded.compiled === compiled && loaded.locale === locale
-  const machines = current ? loaded.machines : undefined
-  const error = current ? loaded.error : undefined
+  const { machines, error } = loaded
+  useEffect(() => {
+    const read = () => installed.current?.states() ?? {}
+    window.capsuleMachines = read
+    return () => { installed.current = undefined; if (window.capsuleMachines === read) delete window.capsuleMachines }
+  }, [])
+  // Machines close once the screen draws their replacement, or none, so nothing drawn reaches a closed session.
+  useEffect(() => () => machines?.close(), [machines])
   useEffect(() => {
     if (!image) return
     const controller = new AbortController()
     let cancelled = false, opened: CapsuleMachines | undefined
-    const read = () => opened?.states() ?? {}
-    window.capsuleMachines = read
     void (async () => {
       try {
         const runtime = await loadRuntime(await fetch(runtimeUrl, { signal: controller.signal }))
         if (cancelled) return
-        opened = startCapsuleMachines(runtime, image, locale, compiled)
-        setLoaded({ image, compiled, locale, machines: opened })
+        opened = startCapsuleMachines(runtime, image, locale, compiled, installed.current?.states())
+        installed.current = opened; setLoaded({ machines: opened }); opened = undefined
       } catch (cause) {
         opened?.close(); opened = undefined
-        if (!cancelled) setLoaded({ image, compiled, locale, error: `Cannot run capsule logic: ${(cause as Error).message}` })
+        // A failure keeps the machines on screen, if any, and their states for the next image, with its error beside them.
+        if (!cancelled) setLoaded({ machines: installed.current, error: `Cannot run capsule logic: ${(cause as Error).message}` })
       }
     })()
-    return () => {
-      cancelled = true; controller.abort(); opened?.close()
-      if (window.capsuleMachines === read) delete window.capsuleMachines
-    }
+    return () => { cancelled = true; controller.abort(); opened?.close() }
   }, [image, compiled, locale])
   const draw = useCallback((id: string) => {
     if (machines?.draw(id)) redraw(previous => previous + 1)

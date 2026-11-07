@@ -2362,7 +2362,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 3
     review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
-  reviewed_sha256: 9f9a854661b2e6e8e3e91a0fcbdcce9b25620cb8e42de0a941f9fc2bb86b7960
+  reviewed_sha256: aac2cfb629e25206406fbf3f342adaa16d108be82dbed760eeeb1ce08b943bc1
 - path: .claude/skills/housekeeping/SKILL.md
   role: implementation
   mode: inline
@@ -9510,7 +9510,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: f8219522a4d2a9d7543fadbac9bcd48e336592a22e4770c768feca518b28928d
+  reviewed_sha256: a1fc5ade58d3fdededb7b4c2f2b19a804c57373d25544ac4f73e282d0f29a59f
 - path: README.md
   role: support
   mode: inline
@@ -10204,7 +10204,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2003 round 8 - await active-page, DOM and keymap focus and the machine state before bar keys; gated-focus regression proves the lost-key ordering.
-  reviewed_sha256: 9b669ac1a97a733ee21d6d8bea6fa92bfd04222da8d8ec62c7cc2aca603cea00
+  reviewed_sha256: 854dac2db0426327efd1b1e0851d678ca6e8928ca49ed8c7800fced4a0969279
 - path: app/capsule-machines.test.mjs
   role: test
   mode: inline
@@ -10644,7 +10644,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 216d94956b18283b3095db12a35200c596889ff751260df850aeb2746ff2f7ca
+  reviewed_sha256: 2f4075b1c05f44341102d95fcd5577cd2ae78214b06a3e47ccee390144759303
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -11023,7 +11023,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: 9a2ec82cf97d291cc34b55575322bbeca5056d9ae548a7040f2d11b1b28199c1
+  reviewed_sha256: d9351868ecf8a89a8560fd11c05b178225f745618b431a566878424539c1c452
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -13972,7 +13972,7 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Check both motion preferences in a real browser at both widths.
-  reviewed_sha256: 94f1d2180bac52833b2a09c6d60ef956133de61e595a72260f5085afa276e3a0
+  reviewed_sha256: 46060290449cc04395096349854e900f6361da4aa7a1df66e1b82f2b80d5cb2a
 - path: app/opacity-browser.test.mjs
   role: test
   mode: inline
@@ -15313,7 +15313,7 @@ files:
     reviewed_revision: 2
     review_note: 'Ticket 1640: one app-level load/open error, normal initial capsule forms at desktop
       and phone widths, inert machine gestures; per-capsule start errors remain contained.'
-  reviewed_sha256: 5860d9875e8e3f5137cef5a131979ec65edf942198cac30d6dbe6d6299bd1310
+  reviewed_sha256: 4c7bcaef5d5b2c9b37eda254a528c4748b2330523a3150a7869c65b4feefe8db
 - path: app/runtime-edges.test.mjs
   role: test
   mode: inline
@@ -15752,7 +15752,7 @@ files:
   - id: TST-0018
     reviewed_revision: 6
     review_note: Ticket 2095 - exercise the header brand alongside the other focus stops in forward and reverse walks.
-  reviewed_sha256: ae7b56b7dde6e004069ad820fd8dea5d6b3d63679516eed770b0d0c5481bd009
+  reviewed_sha256: 47d6009f2a4a8b959481fb726de44a6b22b546771014d578aebb6263b4d9501e
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -16190,7 +16190,7 @@ files:
   - id: TST-0020
     reviewed_revision: 4
     review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
-  reviewed_sha256: 67a0740a774655767dea23aa7a58105df022a8623c03effe8ec96dbd90f01790
+  reviewed_sha256: 8a9ff28b6591ad85f93e9f5a53ec14deeff06a57f1d0548d246e64fc00b87b34
 - path: app/screenshots/cas-fold-1440x900.png
   role: test
   mode: generated
@@ -17275,7 +17275,7 @@ files:
   - id: IMP-0021
     reviewed_revision: 5
     review_note: Ticket 2707 - first slice of the app map, the structure view with search; passes its rows to the renderer.
-  reviewed_sha256: ccab916bcf4a78eb9cebc308970ffa3b9163555be7cc91f4c04c294a2c62d4fe
+  reviewed_sha256: 2dd6d769206c425b785ff9952d47d0be73f7d19e09a973c53cd4ece1f514f136
 - path: app/src/app-map.test.ts
   role: test
   mode: inline
@@ -17489,6 +17489,112 @@ files:
     review_note: Ticket 2707 - first slice of the app map, the structure view with search. Ticket 2745 - second
       slice, the Hidden mark and Restore.
   reviewed_sha256: 1fbf00a72bf16eca7e4748a58b008a90495080e0119e22dc7943d8b4b18ee45d
+- path: app/src/bar-runtime.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 2785 - a store refresh keeps the machines on screen until its own have started, and they
+    start from those states, so an open bar stays open and a floating capsule afloat.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Mapped when the file was added; reviewed against revision 5.
+  - id: REQ-0047
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0022
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: TST-0032
+    reviewed_revision: 5
+    review_note: Mapped when the file was added; reviewed against revision 5.
+  reviewed_sha256: 7fb322c7aca260dbfc33e35ac70d22c3d5d4e160eebbc3a0eea6fc8544d4f97e
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -17648,7 +17754,106 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2299 - the bar runtime exposes a program's status output to the status line.
-  reviewed_sha256: ea838cc881331dd12e52301ddad5ecfed1e4f3301e9b2bd46985729dbd3700a0
+  reviewed_sha256: 218a0448752726039ade59952e181ddf7fad41ea5a59d6da73174bd1617294dc
+- path: app/command-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 2785 - the command line in the built app at 1440 and 375 px against the store's fake.
+  references:
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2785 - each done line of the command line has a browser test, so a failure leaves a test.
+  - id: REQ-0047
+    reviewed_revision: 2
+    review_note: Ticket 2785 - a command saves one change set; a refused one saves nothing and shows its reason and choices.
+  - id: ARC-0022
+    reviewed_revision: 3
+    review_note: Ticket 2785 - the runtime reads the command text against the image's capability lists.
+  - id: TST-0032
+    reviewed_revision: 5
+    review_note: Ticket 2785 - a valid command makes the change set it describes; an unknown action is refused with the choices.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  reviewed_sha256: 76da924893c6ee00dcff69b64851349e5c70f6f6fe389019127bcf6804b34c32
 - path: app/src/bar-size.test.tsx
   role: test
   mode: inline
@@ -18017,7 +18222,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2299 - a capsule program's status output is evaluated once per session for its status line.
-  reviewed_sha256: 2889586e2cf9e8f4aab8944c71d40a138384b11604879612616d940575f22420
+  reviewed_sha256: 2e471c881bfb231c2bfca8fe5dcba3a891ac9deefde268a6b0221a212de90e6c
 - path: app/src/collapse-order.test.tsx
   role: test
   mode: inline
@@ -18123,6 +18328,210 @@ files:
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 6f8dff5629d09459facceb39ab07f8d6a8a01b25377f88c6b13753ec6b858b6b
+- path: app/src/command.test.ts
+  role: test
+  mode: inline
+  reason: Ticket 2785 - saveCommand's one change set, and runCommand through the runtime module against the store's fake.
+  references:
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2785 - each refusal of saveCommand and runCommand has a test.
+  - id: REQ-0047
+    reviewed_revision: 2
+    review_note: Ticket 2785 - a command's set and reset steps are one change set; a refused command saves nothing.
+  - id: ARC-0022
+    reviewed_revision: 3
+    review_note: Ticket 2785 - the runtime turns the text into the steps the app saves.
+  - id: TST-0032
+    reviewed_revision: 5
+    review_note: Ticket 2785 - valid commands produce the change sets they describe; refusals give the reason and choices.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  reviewed_sha256: ac80c391a229d1a0c9950ecf54149b0056c6860910d68550687296c4c035a1e1
+- path: app/src/command.tsx
+  role: implementation
+  mode: inline
+  reason: Ticket 2785 - the command renderer, a labelled field that runs a strict command on Enter.
+  references:
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2785 - a refusal from the runtime or the store keeps the text and says why.
+  - id: REQ-0047
+    reviewed_revision: 2
+    review_note: Ticket 2785 - Enter saves the command as one change set, or shows the reason and the valid choices.
+  - id: ARC-0022
+    reviewed_revision: 3
+    review_note: Ticket 2785 - the command text is read by the runtime against the store's image.
+  - id: IMP-0026
+    reviewed_revision: 5
+    review_note: Ticket 2785 - the command bar's field, commit on Enter through the store, Escape clears.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: REQ-0048
+    reviewed_revision: 2
+    review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
+  - id: REQ-0050
+    reviewed_revision: 2
+    review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
+  reviewed_sha256: ef3562f25e8b715f80b335314507fb7fc28d3a885578968caa57c5958ae00c2b
 - path: app/src/fixtures/compiled.ts
   role: test
   mode: inline
@@ -21258,7 +21667,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
       bottom, and target rails and strips.
-  reviewed_sha256: aeeadc6ff53a9519b35c56ab3cf9e7181d3234762750e2480a22dbe7028a6980
+  reviewed_sha256: 8bf59c9e75cc46a4b2db2e7ff9c8ca791eeeaee403ccab0a02e83771d96b15b1
 - path: app/src/frame.tsx
   role: implementation
   mode: inline
@@ -21440,7 +21849,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 2aa5905d260eff99bbdcef060dd7da2b4c7f273895e6cf53f83fa640a2c4c557
+  reviewed_sha256: d5678df112bbb3fee588c6351b8b5ab9084c876ea0c7c92cd7e4abc5875bf84c
 - path: app/src/frameless.test.tsx
   role: test
   mode: inline
@@ -26203,7 +26612,7 @@ files:
     reviewed_revision: 5
     review_note: 'Ticket 1652 spec: own and stored opacity at zero, half and full, style preservation
       and documented input policy.'
-  reviewed_sha256: 39e3f2b177101d1496e815d6b6dbd7378afc6288ff7499ff425eb736acbf2156
+  reviewed_sha256: 5bede9349ab96c0ba1087fd8fc09ed2fd72a81b2e695c80418c961b3515ffde3
 - path: app/src/place-in.test.tsx
   role: test
   mode: inline
@@ -27286,7 +27695,22 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 0a02e5cc08676baaf634751a65ffd020d4013ef77721d5ddfa35c128c55d2d65
+  - id: REQ-0047
+    reviewed_revision: 2
+    review_note: Ticket 2785 - the registry's command renderer draws the command line.
+  - id: ARC-0022
+    reviewed_revision: 3
+    review_note: Ticket 2785 - the command renderer's field reads commands through the runtime.
+  - id: IMP-0026
+    reviewed_revision: 5
+    review_note: Ticket 2785 - the command bar's renderer and its outer Design part, field.
+  - id: REQ-0048
+    reviewed_revision: 2
+    review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
+  - id: REQ-0050
+    reviewed_revision: 2
+    review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
+  reviewed_sha256: 065ba0bc731e5fdfc5fe920b9d4f7960da1d3518255fa049618156453fe3ae67
 - path: app/src/reset-all.test.tsx
   role: test
   mode: inline
@@ -27858,7 +28282,22 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2299 - the runtime's evaluate returns a program's interface outputs, including the status output the status line reads.
-  reviewed_sha256: ea3176fe0bb22f9337bd207b61d0ccf42f752f22e593d8838ebc42182c36bc74
+  - id: REQ-0047
+    reviewed_revision: 2
+    review_note: Ticket 2785 - a session's command call gives a command's steps or its refusal.
+  - id: ARC-0022
+    reviewed_revision: 3
+    review_note: Ticket 2785 - the app's wrapper for the runtime's command parser.
+  - id: IMP-0026
+    reviewed_revision: 5
+    review_note: Ticket 2785 - the command call the command line reads its text through.
+  - id: REQ-0048
+    reviewed_revision: 2
+    review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
+  - id: REQ-0050
+    reviewed_revision: 2
+    review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
+  reviewed_sha256: d03f0c5c61749a13e36a32a1bf24c2dcb0bb1c5dfbad7dc771294d1ae35eaa1c
 - path: app/src/schema-digest.test.ts
   role: test
   mode: inline
@@ -29529,7 +29968,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: f32d3c825c5aedca15cee9942ea74eec84d5407bbac36d32a2a256d8f1cca090
+  reviewed_sha256: 804257864ee701573f41137969b8b1989dc125ce2f74ba0f7492589cfc9664f2
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline
@@ -29864,7 +30303,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1596 round 2 - regressions for the five review findings. Ticket 1830 retains every
       own-value assertion and adds a passing coverage guard for CAS and demo, per the lead's spec-stage addition.
-  reviewed_sha256: c9218d72c916fe510d784583b9ba8748ff760bf4753a45d62b5aa43e1ffaff5d
+  reviewed_sha256: 7ba683b14ea39599496d7a85ef649699f1d715abd0fa14beaab690450f41ee67
 - path: app/src/style.css
   role: implementation
   mode: inline
@@ -30048,7 +30487,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 4eb97e66809e66cd190ec7426a36251ac8c3a52738756b92e5a23db50db4a049
+  reviewed_sha256: d1a41d8b5c8e7f9c89df8f3cf6bcc35d94639484a4e793e96ddaa2bda101d68d
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
@@ -32681,7 +33120,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: 407d6002cb7cfc6cbb2b8aa63f0a866e595563c4c9949379e5c61e3fc575a299
+  reviewed_sha256: aa0fbb6224bc01ba5284b93a5f6ad22dcfee37edcd8a4fdfff4ac8b271f3f202
 - path: capsuleer-schemas/catalogue/setting-ledger.json
   role: support
   mode: manifest
@@ -33159,7 +33598,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 64940a4d7b889794a66b94d6835eab21494e2896594d1f032dec5fb790b0fa4e
+  reviewed_sha256: 1ba06f195cd6ebf1d91e600153f3c303d24957cab9f025f030ba03c71fae77ae
 - path: capsuleer-schemas/examples/app-image/invalid/missing-residual-pin.json
   role: support
   mode: manifest
@@ -89737,7 +90176,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: c34f0cc7a2d7f90826547fb87dc5486c16fe4f66f26aaf89cee971b268cf2d49
+  reviewed_sha256: 52086d54fe868ab6172dddb323b0be290efee386bcb8b1e24a1ae6aec22025ac
 - path: capsuleer-schemas/matrix/drives.json
   role: support
   mode: generated
@@ -89972,7 +90411,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 2a629d20705999297a1065161613551b703594e99056a1a60d4476894a27e372
+  reviewed_sha256: c5da02beca011baa05090b7d68d1ded9e1ab2cb2c55e1424fe26f753b3ecae53
 - path: capsuleer-schemas/matrix/report.json
   role: support
   mode: generated
@@ -90452,7 +90891,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: fc67dd4c6dff7f4a07fc34fac731c33dcfecebc82da6c5929ff375af99fb1371
+  reviewed_sha256: 82042a30cc700e85ad739bc4124a943a5b9e36302b1ff5136ee16154f6192146
 - path: capsuleer-schemas/schemas/capsule-type.schema.json
   role: support
   mode: manifest
@@ -92660,7 +93099,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 8387559d860f82548f737ce2836bd28c5b3072392091fab572d7b045b3964ee9
+  reviewed_sha256: 4e0a548cc37edc426d07d1b20610bdabe1eeb1e06e8d6ef2d61b49f62da5bdcd
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -101968,6 +102407,111 @@ files:
     reviewed_revision: 4
     review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
   reviewed_sha256: 888a25bbcf2355240b16258f3c389aa73268e4978c57f8a9e7965d232edbe30e
+- path: crates/capsule-runtime/src/command.rs
+  role: implementation
+  mode: inline
+  reason: Ticket 2785 - the strict command grammar, read against the image into the steps of one change set.
+  references:
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2785 - every refusal names its token, reason and choices, and each has a test row.
+  - id: REQ-0047
+    reviewed_revision: 2
+    review_note: Ticket 2785 - a command names a capsule, an action and its arguments, chains follow-ups, and is one change set.
+  - id: ARC-0022
+    reviewed_revision: 3
+    review_note: Ticket 2785 - the runtime parses command text against the capability lists into a draft change set.
+  - id: IMP-0026
+    reviewed_revision: 5
+    review_note: Ticket 2785 - the grammar and its example set, then the parser built from them.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: REQ-0048
+    reviewed_revision: 2
+    review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
+  - id: REQ-0050
+    reviewed_revision: 2
+    review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
+  reviewed_sha256: f399deb3e5a2ffd60b8db72c0388b41199fc6b35b478a4cd7d03e74b62992cb6
 - path: crates/capsule-runtime/src/digest.rs
   role: implementation
   mode: inline
@@ -102287,7 +102831,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
       preserved terminal failures and separately ordered undo errors.
-  reviewed_sha256: 2441f85118d5ae1eee245a6495f3faa4ea96e7978f1d25185d5b96f4452dcbe2
+  reviewed_sha256: 30c50198429b4c826c8d5c3a1270ecef4ba4ab7bcae104a65e137820579f70b8
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -103107,6 +103651,105 @@ files:
       timer_start. Round 2 checks task-1294-finding-1 and task-1294-finding-2 with recovery rereads that
       retain failures, wired stop/reset priority, and bound/admission errors for both timer commands.
   reviewed_sha256: f8a8915007e3fd7549129c1d3539d4df7b72f4bed30d0db8342a19ae52eb6595
+- path: crates/capsule-runtime/tests/command.rs
+  role: test
+  mode: inline
+  reason: Ticket 2785 - the grammar's example set and its edges as a test table on the CAS image.
+  references:
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2785 - each example and edge of the grammar is a row of the table.
+  - id: REQ-0047
+    reviewed_revision: 2
+    review_note: Ticket 2785 - accepted rows give their steps; unknown capsules, actions, settings and values are refused with the choices.
+  - id: ARC-0022
+    reviewed_revision: 3
+    review_note: Ticket 2785 - the rows read the CAS image's capability lists and settings.
+  - id: TST-0032
+    reviewed_revision: 5
+    review_note: Ticket 2785 - the grammar's example set gives its expected steps and refusals.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  reviewed_sha256: 1aa1ca250277d730a35b64374092873ebd45af8807813cb56d1bcff2814f4573
 - path: crates/capsule-runtime/tests/corpus.rs
   role: test
   mode: inline
@@ -104203,7 +104846,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: c18fab88c96108e3f355e5e4a7364016e3c7f5bac63bf0322f2bb433862ad5e1
+  reviewed_sha256: 63a196e62a20f31ba6e05ed9d2e05387d473c919dd1ac8dce3147b93eabd27fa
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -104588,7 +105231,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 6b105fb6d1071cd50b0743e45ac310c80a99b64b108caa4d4a7eda22a9017cbc
+  reviewed_sha256: b67dde712b6ca8802ce5dd09cd532fe6704c8ed2d94f8386d32dc7e099c6e6c4
 - path: decisions.yaml
   role: support
   mode: inline
@@ -109327,7 +109970,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 59af16126f4f73be789fb112ef4b49fbbc6ca9b71a74f45994ba5929f76b6e0e
+  reviewed_sha256: fdcc4642f89fe6c01bcac15927162ea610a3f6f59a1717b92b5a898e084b5551
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -109830,6 +110473,111 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1877 - its own value gives the bound setting store layers and an own-value provenance.
   reviewed_sha256: bfdec45ff2f60f2c7f148e659013c97997099781cf601255d72128af9886d5d3
+- path: packages/cas/frame/bar.bottom.command.json
+  role: implementation
+  mode: manifest
+  reason: CAS capsule or base-locale text table; JSON cannot contain trace comments.
+  references:
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2785 - the capsule the command line's browser tests drive.
+  - id: REQ-0047
+    reviewed_revision: 2
+    review_note: Ticket 2785 - CAS's command line, in the bottom bar.
+  - id: ARC-0022
+    reviewed_revision: 3
+    review_note: Ticket 2785 - a capsule of the command type, whose renderer reads commands through the runtime.
+  - id: IMP-0026
+    reviewed_revision: 5
+    review_note: Ticket 2785 - the command bar's one capsule, homed in the bottom bar's body with its CAS text.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: REQ-0048
+    reviewed_revision: 2
+    review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
+  - id: REQ-0050
+    reviewed_revision: 2
+    review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
+  reviewed_sha256: 3d94fa89d7f06b29b0355742da56f0ac67b2e23191aaba2026a0049e357c9af8
 - path: packages/cas/frame/bar.bottom.json
   role: implementation
   mode: manifest
@@ -116162,7 +116910,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: e88d4d37d96edfd816cf3351f3e95fea3b80527eb7315ee4b0d988f8428d0981
+  reviewed_sha256: 4730bde2a705c888425b8af31646e06f0b179f2be6482ce3e9b1145e618c90e2
 - path: packages/cas/manual.md
   role: support
   mode: generated
@@ -116314,7 +117062,7 @@ files:
   - packages/cas/frame/pages.support.text.json
   - packages/cas/frame/text.en-GB.json
   - packages/cas/frame/pages.settings.layout-lock.json
-  reviewed_sha256: 8cad4cd21f55db2a0129351c65c9bfd0170674c5f664a85bb6976f00668582ab
+  reviewed_sha256: d5479b2803e9cfce943111dab93ef1f7d15bc5eb5aefcb737f922073818a3e49
 - path: patterns.yaml
   role: support
   mode: inline
@@ -116332,7 +117080,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 6ef770994964e8737db0870e490b85db7547474a98e2172aaf84ed92804e7bdd
+  reviewed_sha256: 266e95af923e3717299e03a58249ebdf5c18f867e560daaabc51becff588272b
 - path: scripts/README.md
   role: support
   mode: inline
@@ -118851,7 +119599,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Ticket 2697 - the shipped-files version-step check beside capc's E_CATALOGUE_UNSTEPPED.
-  reviewed_sha256: ab7e0751c8c43d3a1db68cd4ed5f423eb379426ee103d09e00de1236b8ccf7ef
+  reviewed_sha256: 3e27623ddbec47ec32144cb4d228dd3e278013d6d3838f22db57b6d7005068c4
 - path: scripts/tests/test_tzdata_table.py
   role: test
   mode: inline
@@ -120216,7 +120964,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Ticket 123 - adds the renderer input contracts to the schema set.
-  reviewed_sha256: e361419215cd074e2e7c60fdaab406173ff7a0a754d84eb7d0881d0c1c595eb1
+  reviewed_sha256: c6010e04bdcd433a1884fc88176249fc27c65f4cd1ad7cd351503959ee81f03d
 - path: capsuleer-schemas/schemas/renderer-props.schema.json
   role: implementation
   mode: manifest
@@ -121589,7 +122337,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: b727d86c34c70b737ac2952262bc664019b8365c30192d23c9a40c9bb6a6a323
+  reviewed_sha256: 89ba1739be76de2cec3509e294df7623a0f6e22debb4050ac4fc0fbc0bd143d4
 - path: capsuleer-schemas/examples/app-image/valid/confidential-ports.json
   role: support
   mode: manifest
@@ -121728,7 +122476,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: c4032185ecaf4bb35408c6b92d32c25694f6d7ff2a03cf310a6ba85156d16a11
+  reviewed_sha256: c1c39b30b7e502ec21d92d2ae5c40a6e818f22babf9a638e778899c907e8bd85
 - path: capsuleer-schemas/examples/app-image/valid/damp-and-loop.json
   role: support
   mode: manifest
@@ -121919,7 +122667,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 8ceafd249384dcba55f926f7ceb8b27aefd98e93438624d20b497de5c824b790
+  reviewed_sha256: 3f75825d6f5b8bf1612dd912c918a348777f73c6359da41c787dd68646695d50
 - path: capsuleer-schemas/examples/app-image/valid/machines.json
   role: support
   mode: manifest
@@ -122110,7 +122858,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: cfd7a31047cf65e6f45663885ecf522c197391390e7fb52d995cfa52245f9edf
+  reviewed_sha256: 373decf43bca730c2648ad810aa65e72e90651bf0425a901cdb36c8d72febb37
 - path: capsuleer-schemas/examples/app-image/valid/package-units.json
   role: support
   mode: manifest
@@ -122178,7 +122926,7 @@ files:
   - id: IMP-0009
     reviewed_revision: 6
     review_note: Reviewed IMP-0009 revision 6 (ticket 2685) - only its evidence moved to tests/app_image.rs; no change needed here.
-  reviewed_sha256: 0c3be8acfb140c312816a8cfe109084cb08acf8ec3da605840185d8699b28458
+  reviewed_sha256: 7ae9dd4a4c3404f25165ec61b42258145cce14d6aeafa540b74c245349094623
 - path: capsuleer-schemas/schemas/app-image.schema.json
   role: implementation
   mode: manifest
@@ -126818,7 +127566,43 @@ files:
   - id: REQ-0041
     reviewed_revision: 3
     review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
-  reviewed_sha256: d3edc3b23d9a1ca43aa2f39bcead8dc7518d85697e7c79dde38b9ff9e4467b3b
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2785 - the command call's malformed requests are refused before it reads anything.
+  - id: REQ-0047
+    reviewed_revision: 2
+    review_note: Ticket 2785 - the command call gives a command's steps, or its refusal with the reason and choices.
+  - id: ARC-0022
+    reviewed_revision: 3
+    review_note: Ticket 2785 - the parser exposed through the ABI, reading only the session's image and the stored values given.
+  - id: IMP-0026
+    reviewed_revision: 5
+    review_note: Ticket 2785 - one ABI call taking the command text and returning the steps or the refusal.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 2.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: REQ-0048
+    reviewed_revision: 2
+    review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
+  - id: REQ-0050
+    reviewed_revision: 2
+    review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
+  reviewed_sha256: d802bf3b7bcd075fdc51b402094ea7e04579809b145fddc5c9efb5c698f82fbc
 - path: crates/capsule-runtime-wasm/tests/abi.rs
   role: test
   mode: inline
@@ -127161,6 +127945,105 @@ files:
     review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
       crate, README and repository gates.'
   reviewed_sha256: 0fff31d40e87e5f5480468eb00395710ecf253e91a2a81d0b30e19d558a68150
+- path: crates/capsule-runtime-wasm/tests/command.rs
+  role: test
+  mode: inline
+  reason: Ticket 2785 - the command call through the host boundary.
+  references:
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2785 - the ABI call's replies and malformed requests each have a test.
+  - id: REQ-0047
+    reviewed_revision: 2
+    review_note: Ticket 2785 - the call gives a command's steps, or its refusal with the reason and choices.
+  - id: ARC-0022
+    reviewed_revision: 3
+    review_note: Ticket 2785 - the runtime reads only the session's image and the stored values given.
+  - id: TST-0032
+    reviewed_revision: 5
+    review_note: Ticket 2785 - valid commands give their steps and ambiguous names are refused with the choices.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  reviewed_sha256: 2abfd4eff9c62d1f41910706761d1d991e2bc0d326afddd75bf6e618dfe7f0ff
 - path: crates/capsule-runtime-wasm/tests/edges.rs
   role: test
   mode: inline

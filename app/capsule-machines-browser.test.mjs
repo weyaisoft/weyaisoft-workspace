@@ -17,6 +17,9 @@ import { setFixed } from './src/fixtures/compiled'
 
 const outDir = join(tmpdir(), `capsuleer-capsule-machines-${process.pid}`)
 const BOTTOM = 'cas.bar.bottom', SECOND = 'cas.bar.second', TEXT = 'cas.pages.home.text'
+// A press on the bottom bar itself: its corner, since its open body holds the command line (ticket 2785), which a press
+// on the bar's middle would reach instead.
+const CORNER = { position: { x: 4, y: 4 } }
 // interaction.long_press_ms's catalogue default is 550 ms; hold well past it.
 const LONG_PRESS_MS = 900
 let server, browser, origin, cas
@@ -72,13 +75,13 @@ for (const width of [1440, 375]) test(`CAS's bottom bar opens and closes twice a
     const both = bar(BOTTOM)
     await expect.poll(both).toEqual(['closed', 'hidden'])
     for (let round = 0; round < 2; round++) {
-      await capsule(BOTTOM).click()
+      await capsule(BOTTOM).click(CORNER)
       await expect.poll(both).toEqual(['open', 'visible'])
       if (round === 0) {
         await capsule(BOTTOM).evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)))
         await page.screenshot({ path: join(tmpdir(), `capsule-bar-${width}.png`) })
       }
-      await capsule(BOTTOM).click()
+      await capsule(BOTTOM).click(CORNER)
       await expect.poll(both).toEqual(['closed', 'hidden'])
     }
     // The keyboard reaches the same instance.
@@ -230,9 +233,9 @@ test('a failed pop-out machine on a bar leaves its working show machine interact
   try {
     const bottom = capsule(BOTTOM)
     await expect.poll(() => bottom.locator('[role="alert"]').isVisible()).toBe(true)
-    await bottom.click()
+    await bottom.click(CORNER)
     await expect.poll(bar(BOTTOM)).toEqual(['open', 'visible'])
-    await bottom.click()
+    await bottom.click(CORNER)
     await expect.poll(bar(BOTTOM)).toEqual(['closed', 'hidden'])
     expect(errors).toEqual([])
   } finally { await page.close() }
@@ -247,13 +250,13 @@ test('a failed show machine leaves pop-out working on that same bar, through its
     await expect.poll(() => machine(BOTTOM, 'pop_out')).toBe('docked')
     const box = await bottom.boundingBox()
     // Ticket 2529: the long press opens the bar's menu, whose Pop out and Dock drive the pop-out machine.
-    await hold(page, box.x + box.width / 2, box.y + box.height / 2)
+    await hold(page, box.x + CORNER.position.x, box.y + CORNER.position.y)
     await choose(page, 'Pop out')
     await expect.poll(() => machine(BOTTOM, 'pop_out')).toBe('floating')
     expect(await bottom.locator('[data-pop-out-marker]').isVisible()).toBe(true)
     expect(await machine(BOTTOM, 'show')).toBeUndefined()
     const now = await bottom.boundingBox()
-    await page.mouse.click(now.x + now.width / 2, now.y + now.height / 2, { button: 'right' })
+    await page.mouse.click(now.x + CORNER.position.x, now.y + CORNER.position.y, { button: 'right' })
     await choose(page, 'Dock')
     await expect.poll(() => machine(BOTTOM, 'pop_out')).toBe('docked')
     expect(await bottom.locator('[role="alert"]').isVisible()).toBe(true)
@@ -269,7 +272,7 @@ test('a bar whose machine fails to start shows a contained error on that bar alo
     const alert = capsule(BOTTOM).locator('[role="alert"]')
     await expect.poll(() => alert.isVisible()).toBe(true)
     expect(await page.locator('[role="alert"]').count()).toBe(1)
-    await capsule(BOTTOM).click()
+    await capsule(BOTTOM).click(CORNER)
     await page.waitForTimeout(300)
     expect(await capsule(BOTTOM).getAttribute('data-state')).toBe('closed')
     expect(await machine(BOTTOM, 'show')).toBeUndefined()

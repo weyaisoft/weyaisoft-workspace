@@ -103,11 +103,3 @@ active_tasks:
       - (Moot since 2026-11-07, decision solo_build_internal_review - no seats.) Multi-role seats are coming in InterChat - when they land, let cap-review and cap-qa also take implement work and both developers review, never their own tickets; the lead keeps sign-off only.
     blockers:
       - owner's decisions on each item.
-  - id: command_line_2785
-    outcome: The bottom bar's command line runs a strict command (capsule, action, arguments, follow-ups) as one change set, and refuses a wrong capsule, action or value with the reason and the valid choices (goal 4, REQ-0047).
-    status: open
-    acceptance_check: In the running shell, a two-step command saves as one History entry and both changes show; a refused command saves nothing and lists the choices; the bar stays open after a save; tests by impact and the validator pass.
-    evidence:
-      - The outcome and acceptance check above are the spec, taken from InterChat ticket 2785's brief; its saved work is 0bb22634 on seat/cap-w66/ticket-2785 (parser in crates/capsule-runtime/src/command.rs, ABI call, app/src/command.tsx, core 5).
-    blockers:
-      - Open from cap-w66's last turn - a saved command refreshes the store, useBarRuntime restarts every machine and the bottom bar closes, so "Saved" never shows. Decision (the lead's default) - keep open bars open across a store refresh.

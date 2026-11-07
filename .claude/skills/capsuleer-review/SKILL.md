@@ -35,7 +35,8 @@ Include:
   the behaviour (and fail without it), nothing changed outside the change's purpose, UI changed through capsule
   documents rather than product code, new files mapped in `PRD/traceability.yaml`, needless work;
 - the scoped test commands it may run (skill `capsuleer-build`, step 4), including the runtime build;
-- the rules: read and run only; never edit files, commit, push, start agents or run whole suites.
+- the rules: read and run only; never edit files, commit, push, start agents or run whole suites. Run commands in
+  the foreground; start no background shells or watcher loops, and stop (TaskStop) any you did start before replying.
 
 For a UI check, also give the running app's address on a copy of owner's store (never his store), the flows to
 try, the widths (1440, 375, 320) and the keyboard-only path, and where to save screenshots.

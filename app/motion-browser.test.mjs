@@ -51,6 +51,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 375, height: 812 
               if (element.getAttribute('data-state') !== 'open') return
               observer.disconnect()
               requestAnimationFrame(() => resolve({ height: element.getBoundingClientRect().height,
+                fits: element.scrollHeight <= element.clientHeight + 1,
                 running: document.getAnimations().filter(animation => animation.playState === 'running')
                   .map(animation => ({ name: animation.animationName, property: animation.transitionProperty })) }))
             })
@@ -61,7 +62,9 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 375, height: 812 
         })
         expect(result.closed).toBeCloseTo(8, 0)
         if (reducedMotion === 'reduce') {
-          expect(result.height).toBeCloseTo(40, 0)
+          // Open, it is at once its thickness, or taller to hold its command line (ticket 2785), with nothing cut off.
+          expect(result.height).toBeGreaterThanOrEqual(40)
+          expect(result.fits).toBe(true)
           expect(result.running).toEqual([])
           expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
         } else {
