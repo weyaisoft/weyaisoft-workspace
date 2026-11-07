@@ -5,6 +5,8 @@
 // ports, the wires between them and a stub on a child for each wire crossing its edge. A breadcrumb zooms back there,
 // Map returns to the tree with its search text, and Escape zooms out one level. Every control is reached by keyboard,
 // shows its focus, and nothing is wider than the page.
+// Goal 3: climate.guard's zoom draws the wire it declares from its child pick into climate.guard.check, a child of its
+// child checks, as a wire between pick and checks.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -140,7 +142,8 @@ for (const width of [1440, 375]) {
         wires: [], rows: 0,
       })
       expect(await fits(page)).toBe(true)
-      // A breadcrumb zooms back up to climate.guard: its five children and the three wires between them.
+      // A breadcrumb zooms back up to climate.guard: its five children and the four wires between them, the last into
+      // checks' child check.
       await page.locator('[data-map-crumb="climate.guard"]').click()
       await expect.poll(focused.bind(null, page)).toBe('crumb:climate.guard')
       const guard = await drawn(page)
@@ -148,7 +151,7 @@ for (const width of [1440, 375]) {
       expect(guard.nodes.map(node => node.id)).toEqual(['climate.guard.checks', 'climate.guard.default', 'climate.guard.limit',
         'climate.guard.pick', 'climate.guard.tight'])
       expect(guard.wires).toEqual([['climate.guard.default.out', 'climate.guard.limit.otherwise'], ['climate.guard.limit.out', 'climate.guard.pick.then'],
-        ['climate.guard.tight.out', 'climate.guard.pick.else']].map(([from, to]) => fill('cas.map.wire', { from, to })))
+        ['climate.guard.tight.out', 'climate.guard.pick.else'], ['climate.guard.pick.out', 'climate.guard.check.b']].map(([from, to]) => fill('cas.map.wire', { from, to })))
       expect(await fits(page)).toBe(true)
       // Escape zooms out one level, to climate.app, then to the tree on the row it left; on the tree it does nothing.
       await page.keyboard.press('Escape')

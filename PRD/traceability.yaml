@@ -10644,7 +10644,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 2f4075b1c05f44341102d95fcd5577cd2ae78214b06a3e47ccee390144759303
+  reviewed_sha256: 0e176f076173ec8aef9d59fde21f626e8a9b55a5fa37a286d52a4e02c48c0e38
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -12850,7 +12850,7 @@ files:
   - id: TST-0019
     reviewed_revision: 5
     review_note: Ticket 2763 - the app map zooms into a capsule and back.
-  reviewed_sha256: 173ee3ce9dd41e2131e5f5cb3875330ae88cdada1af3b6e8dcd114ef4137c606
+  reviewed_sha256: f95d3a4b8fcadd5ce48e2a654a4fa7cd450987dcf4aedd989a866d570d046b74
 - path: app/help-browser.test.mjs
   role: test
   mode: inline
@@ -17488,7 +17488,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 2707 - first slice of the app map, the structure view with search. Ticket 2745 - second
       slice, the Hidden mark and Restore.
-  reviewed_sha256: 1fbf00a72bf16eca7e4748a58b008a90495080e0119e22dc7943d8b4b18ee45d
+  reviewed_sha256: 87d1e5306d6a6df01347ec882429115c5709a4eb11c4bd03dadd237173e17a6f
 - path: app/src/bar-runtime.test.tsx
   role: test
   mode: inline
@@ -24402,7 +24402,7 @@ files:
   - id: TST-0019
     reviewed_revision: 5
     review_note: Ticket 2763 - the app map zooms into a capsule and back.
-  reviewed_sha256: 7f86dc40addb336afd367f6bed1b7bfe3676e059c9a304b6505c4f98e1bef817
+  reviewed_sha256: 28d6c3ae397d8608dcd32dffd75fa02ddf1e32b3ca0cfc73ebaf601ac99ad762
 - path: app/src/menu.css
   role: implementation
   mode: inline
@@ -116910,7 +116910,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: 4730bde2a705c888425b8af31646e06f0b179f2be6482ce3e9b1145e618c90e2
+  reviewed_sha256: 48312638d53c001de2be7a398bd87bbd4e6af86a0f244c38cbb4f054e02829d6
 - path: packages/cas/manual.md
   role: support
   mode: generated

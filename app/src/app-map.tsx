@@ -12,6 +12,9 @@
 // children, each with its ports, the wires its declaration draws between them, and on each child a stub for every wire
 // in the image that crosses the zoomed capsule's edge there (mapZoom). Breadcrumbs above it zoom to any capsule it lives
 // in, or back to the whole tree, and Escape zooms out one level. Nothing is saved.
+// Goal 3: every wire shows in some zoom. A wire whose ends lie in two different children, at any depth below them, is
+// drawn in the zoom between those children, wherever it is declared; a capsule's own pass-through wire (both ends on its
+// own ports) is a self-wire on its node in its parent's zoom, and in its own zoom, so a capsule with no home shows it too.
 import { useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { object, setting, type AppImage, type Fields } from './image'
@@ -77,9 +80,11 @@ export interface MapEnd { capsule: string; port: string }
 export interface MapWire { from: MapEnd; to: MapEnd }
 // A wire with one end inside the zoomed capsule and one outside it: out when the inside end is its from end.
 export interface MapStub { direction: 'in' | 'out'; inside: MapEnd; outside: MapEnd }
-export interface MapNode { id: string; ports: { in: string[]; out: string[] }; stubs: MapStub[] }
-// path runs from the zoomed capsule's root down to it.
-export interface MapZoom { id: string; path: string[]; nodes: MapNode[]; wires: MapWire[] }
+// A capsule's own pass-through wire, by its two port names.
+export interface MapSelf { from: string; to: string }
+export interface MapNode { id: string; ports: { in: string[]; out: string[] }; stubs: MapStub[]; self: MapSelf[] }
+// path runs from the zoomed capsule's root down to it; self holds the zoomed capsule's own pass-through wires.
+export interface MapZoom { id: string; path: string[]; nodes: MapNode[]; wires: MapWire[]; self: MapSelf[] }
 
 const end = (value: unknown): value is MapEnd => object(value) && typeof value.capsule === 'string' && typeof value.port === 'string'
 // A capsule's declared wires; an entry that isn't a wire between two ports draws nothing.
@@ -89,9 +94,10 @@ const wiresOf = (image: AppImage, id: string): MapWire[] => {
 }
 
 // What a zoom into the capsule draws, from the image alone: its direct children by id, each with its port names, in and
-// out, by name; each wire its declaration draws between two of them; and one stub for every wire declared anywhere in the
-// image with exactly one end in the capsule's descendants, on the child that is or holds that end. The capsule's own
-// ports count as outside it, so a wire from one of them to a child is a stub on that child.
+// out, by name; every wire declared anywhere in the image whose two ends are in, or held by, two different children; one
+// stub for every wire with exactly one end in the capsule's descendants, on the child that is or holds that end; and each
+// child's and the capsule's own pass-through wires. The capsule's own ports count as outside it, so a wire from one of
+// them to a child is a stub on that child. Wires keep the order of their declaring capsules by id, then declaration.
 export function mapZoom(image: AppImage, id: string): MapZoom {
   const parentOf = parentIn(image)
   const path = [id]
@@ -109,15 +115,20 @@ export function mapZoom(image: AppImage, id: string): MapZoom {
   const nodes = new Map(children.map(child => {
     const names = (direction: string) => (image.capsules[child].ports ?? []).filter(port => port.direction === direction)
       .map(port => port.name).sort(compare)
-    return [child, { id: child, ports: { in: names('in'), out: names('out') }, stubs: [] as MapStub[] }]
+    return [child, { id: child, ports: { in: names('in'), out: names('out') }, stubs: [] as MapStub[], self: [] as MapSelf[] }]
   }))
+  const wires: MapWire[] = [], self: MapSelf[] = []
   for (const owner of ids) for (const wire of wiresOf(image, owner)) {
     const from = holder(wire.from.capsule), to = holder(wire.to.capsule)
     if (from !== undefined && to === undefined) nodes.get(from)!.stubs.push({ direction: 'out', inside: wire.from, outside: wire.to })
     if (from === undefined && to !== undefined) nodes.get(to)!.stubs.push({ direction: 'in', inside: wire.to, outside: wire.from })
+    if (from !== undefined && to !== undefined && from !== to) wires.push(wire)
+    if (wire.from.capsule !== wire.to.capsule) continue
+    const passes = { from: wire.from.port, to: wire.to.port }
+    if (wire.from.capsule === id) self.push(passes)
+    else nodes.get(wire.from.capsule)?.self.push(passes)
   }
-  const wires = wiresOf(image, id).filter(wire => nodes.has(wire.from.capsule) && nodes.has(wire.to.capsule))
-  return { id, path, nodes: [...nodes.values()], wires }
+  return { id, path, nodes: [...nodes.values()], wires, self }
 }
 
 // A Restore the store kept brings a new image, and the engine draws every capsule anew for it (App.tsx's drawing), so
@@ -247,17 +258,24 @@ function Zoom({ view, zoom, title, go }: { view: RendererView; zoom: MapZoom; ti
   const name = (at: MapEnd) => `${at.capsule}.${at.port}`
   const fill = (key: string, gaps: Record<string, string>) =>
     Object.entries(gaps).reduce((words, [gap, value]) => words.replaceAll(`{${gap}}`, value), view.word(key))
+  // An image built before the self-wire's word existed keeps the English one.
+  let selfWord = 'Through: {from} to {to}'
+  try { const words = view.word('cas.map.self_wire'); if (words.trim()) selfWord = words } catch { /* The image predates the key. */ }
+  const passes = (wire: MapSelf, index: number) => <p key={index} className="app-map-ports" data-map-self="">
+    {selfWord.replaceAll('{from}', () => wire.from).replaceAll('{to}', () => wire.to)}</p>
   return <>
     <nav className="app-map-path" aria-label={view.word('cas.map.path')}><ol>
       <li><button type="button" data-focus-stop="" onClick={() => go(undefined)}>{view.word('cas.map.all')}</button></li>
       {zoom.path.map(id => <li key={id}><button type="button" data-focus-stop="" data-map-crumb={id}
         aria-current={id === zoom.id ? 'location' : undefined} onClick={() => go(id)}>{title(id)}</button></li>)}
     </ol></nav>
+    {zoom.self.map(passes)}
     {zoom.nodes.length === 0 ? <p className="app-map-none">{view.word('cas.map.no_children')}</p>
       : <ul className="app-map-nodes" aria-label={title(zoom.id)}>{zoom.nodes.map(node => <li key={node.id} className="app-map-node" data-map-node={node.id}>
         <span className="app-map-title">{title(node.id)}</span> <code className="app-map-id">{node.id}</code>
         {node.ports.in.length > 0 && <p className="app-map-ports">{fill('cas.map.in', { ports: node.ports.in.join(', ') })}</p>}
         {node.ports.out.length > 0 && <p className="app-map-ports">{fill('cas.map.out', { ports: node.ports.out.join(', ') })}</p>}
+        {node.self.map(passes)}
         {node.stubs.length > 0 && <ul className="app-map-stubs">{node.stubs.map((stub, index) => <li key={index} data-map-stub={stub.direction}>
           {fill(stub.direction === 'in' ? 'cas.map.stub_in' : 'cas.map.stub_out', { port: name(stub.inside), end: name(stub.outside) })}</li>)}</ul>}
       </li>)}</ul>}
