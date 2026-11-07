@@ -1843,3 +1843,13 @@ entries:
       - crates/capsule-runtime/tests/command.rs
       - app/src/bar-runtime.test.tsx
       - app/command-browser.test.mjs
+  - date: "2026-11-07"
+    task_id: goal4_move_check
+    summary: Goal 4's own check - one command moves the note and renames a tab - is a runtime test; goal 4's done line holds (all 521 CAS capsules publish a capability list, set and reset)
+    status: verified
+    changes:
+      - "Branch feat/goal4-move-check - crates/capsule-runtime/tests/command.rs gains a_command_moves_the_note_and_renames_a_tab (placement.float_x and float_y, then text.name, as one set of steps; an out-of-range position refused with its range)."
+    verification:
+      - "cargo test --offline -p capsule-runtime --test command - 11 passed. app/cas-image.json read on main d704a6fd - 521 capsules, each with capabilities [reset, set]; the core catalogue defines those two actions."
+    evidence:
+      - crates/capsule-runtime/tests/command.rs
