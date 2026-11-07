@@ -117,8 +117,12 @@ export function mapZoom(image: AppImage, id: string): MapZoom {
       .map(port => port.name).sort(compare)
     return [child, { id: child, ports: { in: names('in'), out: names('out') }, stubs: [] as MapStub[], self: [] as MapSelf[] }]
   }))
-  const wires: MapWire[] = [], self: MapSelf[] = []
+  const wires: MapWire[] = [], self: MapSelf[] = [], seenWires = new Set<string>()
   for (const owner of ids) for (const wire of wiresOf(image, owner)) {
+    // A wire two capsules both declare is still one wire.
+    const wireKey = `${wire.from.capsule}.${wire.from.port}>${wire.to.capsule}.${wire.to.port}`
+    if (seenWires.has(wireKey)) continue
+    seenWires.add(wireKey)
     const from = holder(wire.from.capsule), to = holder(wire.to.capsule)
     if (from !== undefined && to === undefined) nodes.get(from)!.stubs.push({ direction: 'out', inside: wire.from, outside: wire.to })
     if (from === undefined && to !== undefined) nodes.get(to)!.stubs.push({ direction: 'in', inside: wire.to, outside: wire.from })

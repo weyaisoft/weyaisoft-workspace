@@ -66,6 +66,7 @@ const drawn = page => page.evaluate(TREE => {
     crumbs: [...map.querySelectorAll('.app-map-path button')].map(button => ({ text: text(button), current: button.getAttribute('aria-current') })),
     nodes: [...map.querySelectorAll('[data-map-node]')].map(node => ({ id: node.dataset.mapNode,
       ports: [...node.querySelectorAll('.app-map-ports')].map(text), stubs: [...node.querySelectorAll('[data-map-stub]')].map(text) })),
+    self: [...map.querySelectorAll('[data-map-self]')].filter(line => !line.closest('[data-map-node]')).map(text),
     wires: [...map.querySelectorAll('[data-map-wire]')].map(text),
     none: map.querySelector('.app-map-none') ? text(map.querySelector('.app-map-none')) : undefined,
     rows: map.querySelectorAll('[data-map-row]').length, search: map.querySelectorAll('[data-map-search]').length,
@@ -104,7 +105,7 @@ for (const width of [1440, 375]) {
             fill('cas.map.stub_out', { port: 'lib.min_level.cmp.out', end: 'lib.min_level.ok' })] },
           { id: 'lib.min_level.floor', ports: [fill('cas.map.out', { ports: 'out' })], stubs: [] }],
         wires: [fill('cas.map.wire', { from: 'lib.min_level.floor.out', to: 'lib.min_level.cmp.b' })],
-        none: undefined, rows: 0, search: 0,
+        self: [], none: undefined, rows: 0, search: 0,
       })
       expect(await page.locator(`[data-capsule-id="${TREE}"] .app-map-wires-title`).innerText()).toBe(word('cas.map.wires'))
       expect(await fits(page)).toBe(true)
@@ -177,6 +178,20 @@ for (const width of [1440, 375]) {
       await page.keyboard.press('Enter')
       await expect.poll(focused.bind(null, page)).toBe('crumb:climate.guard.pick')
       expect(await drawn(page)).toMatchObject({ nodes: [], wires: [], none: word('cas.map.no_children'), rows: 0 })
+      expect(await fits(page)).toBe(true)
+      expect(errors).toEqual([])
+    } finally { await page.close() }
+  })
+
+  test(`at ${width} px a capsule's own pass-through wire shows as a Through line in its zoom`, async () => {
+    const { page, errors } = await open(width)
+    try {
+      await page.getByLabel(word('cas.map.search')).fill('relayuse.pass')
+      await page.locator('[data-map-row="relayuse.pass"]').focus()
+      await page.locator('[data-map-row="relayuse.pass"] .app-map-zoom').click()
+      await expect.poll(focused.bind(null, page)).toBe('crumb:relayuse.pass')
+      expect(await drawn(page)).toMatchObject({ self: [fill('cas.map.self_wire', { from: 'key', to: 'passed' })], nodes: [], wires: [],
+        none: word('cas.map.no_children') })
       expect(await fits(page)).toBe(true)
       expect(errors).toEqual([])
     } finally { await page.close() }

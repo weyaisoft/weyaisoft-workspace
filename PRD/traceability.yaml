@@ -9510,7 +9510,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: a1fc5ade58d3fdededb7b4c2f2b19a804c57373d25544ac4f73e282d0f29a59f
+  reviewed_sha256: 33751767f481a6901c0fe76e58d707d2c5043924d6570f03206bb89be73bf7e0
 - path: README.md
   role: support
   mode: inline
@@ -12850,7 +12850,7 @@ files:
   - id: TST-0019
     reviewed_revision: 5
     review_note: Ticket 2763 - the app map zooms into a capsule and back.
-  reviewed_sha256: f95d3a4b8fcadd5ce48e2a654a4fa7cd450987dcf4aedd989a866d570d046b74
+  reviewed_sha256: 8194ea0547aaffea0c14d7d39e7279645bc98f5ab5d0cc4c42b9da5da7b8c0b0
 - path: app/help-browser.test.mjs
   role: test
   mode: inline
@@ -17488,7 +17488,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 2707 - first slice of the app map, the structure view with search. Ticket 2745 - second
       slice, the Hidden mark and Restore.
-  reviewed_sha256: 87d1e5306d6a6df01347ec882429115c5709a4eb11c4bd03dadd237173e17a6f
+  reviewed_sha256: e97154151a3b299055e1a77ad89991ac81592c614f8cd939397e04130670c456
 - path: app/src/bar-runtime.test.tsx
   role: test
   mode: inline
@@ -24402,7 +24402,7 @@ files:
   - id: TST-0019
     reviewed_revision: 5
     review_note: Ticket 2763 - the app map zooms into a capsule and back.
-  reviewed_sha256: 28d6c3ae397d8608dcd32dffd75fa02ddf1e32b3ca0cfc73ebaf601ac99ad762
+  reviewed_sha256: 458ef8928c5de69d189ea30f237c8a3c7cfc8752005222aa4131e05a98d6da04
 - path: app/src/menu.css
   role: implementation
   mode: inline
@@ -93099,7 +93099,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: eb3fa86579310410870370fd1bc6e4c7f5a5a2b149a4b1e950ff007df8a0f737
+  reviewed_sha256: 3c196fbcae73b8ece0e768b303ac481d8ecbff69ee457901fc2ef7e2e4742ab1
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -109970,7 +109970,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 04e8b76497340eb70026c55fc96d24bb541d2e316e8f440b109589feeb063135
+  reviewed_sha256: f515067a8276d46fba390634fd83a34aa78d2a55932d3b4fca213f6df27c391a
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
