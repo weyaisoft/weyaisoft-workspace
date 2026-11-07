@@ -1853,3 +1853,26 @@ entries:
       - "cargo test --offline -p capsule-runtime --test command - 11 passed. app/cas-image.json read on main d704a6fd - 521 capsules, each with capabilities [reset, set]; the core catalogue defines those two actions."
     evidence:
       - crates/capsule-runtime/tests/command.rs
+  - date: "2026-11-07"
+    task_id: release_goals_plan
+    summary: The release goals' audit and build order recorded as task release_goals in memory.yaml (PR 430, merged as 1130f101)
+    status: verified
+    changes:
+      - "memory.yaml - task release_goals with the audit's findings, the build order for goals 1 to 8, the three branches in progress and the decision on goal 1.2's theme source."
+    verification:
+      - "validate_traceability.py --base origin/main passed; PR 430 merged as 1130f101."
+    evidence:
+      - memory.yaml
+  - date: "2026-11-07"
+    task_id: goal3_every_wire
+    summary: Every wire in the CAS image now shows in the app map (goal 3, REQ-0035) - a wire between two children at any depth is drawn in their common zoom, and a capsule's own pass-through wire is a Through line on its node and in its own zoom
+    status: verified
+    changes:
+      - "Branch feat/map-wires (savvy-medium agent, then the builder after review) - app/src/app-map.tsx mapZoom and the Through line; cas.map.self_wire in packages/cas/frame/text.en-GB.json; app/cas-image.json rebuilt; a wire two capsules both declare is drawn once."
+    verification:
+      - "app/src/map-zoom.test.ts and app-map.test.ts, map-zoom-browser and map-browser - 4 files, 31 tests passed; the every-wire test covers all 80 wires of the CAS image; the climate.guard test and the browser Through-line test (relayuse.pass at 1440 and 375 px) fail on the old code; vitest related on app-map.tsx 1226 tests passed; screen-check and scripts/ci.py --event pr passed."
+      - "Live run by the builder on a fresh copy of owner's store at 1440x900 and 320x700 - climate.guard's zoom lists four wires including climate.guard.pick.out to climate.guard.check.b; no console or page errors, no overflow; screenshot checked."
+      - "Review (Opus, review-high) - fail on one gap (the Through line was never drawn by a test), fixed by the builder with a browser test; a duplicate-wire guard and two test fixes added; one design gap logged on PRD/triage.md."
+    evidence:
+      - app/src/map-zoom.test.ts
+      - app/map-zoom-browser.test.mjs

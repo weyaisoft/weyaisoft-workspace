@@ -9510,7 +9510,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: a1fc5ade58d3fdededb7b4c2f2b19a804c57373d25544ac4f73e282d0f29a59f
+  reviewed_sha256: 33751767f481a6901c0fe76e58d707d2c5043924d6570f03206bb89be73bf7e0
 - path: README.md
   role: support
   mode: inline
@@ -10644,7 +10644,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 9eccd59ecee9c990660ceff2e8dc53aa71e02a795b0afdb28bd5d3bee0e19446
+  reviewed_sha256: c1aa49c411576a7db87118d31da1ddce7cd7eaf56823fa2ec336526ffef9227d
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -12850,7 +12850,7 @@ files:
   - id: TST-0019
     reviewed_revision: 5
     review_note: Ticket 2763 - the app map zooms into a capsule and back.
-  reviewed_sha256: 173ee3ce9dd41e2131e5f5cb3875330ae88cdada1af3b6e8dcd114ef4137c606
+  reviewed_sha256: 8194ea0547aaffea0c14d7d39e7279645bc98f5ab5d0cc4c42b9da5da7b8c0b0
 - path: app/help-browser.test.mjs
   role: test
   mode: inline
@@ -17488,7 +17488,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 2707 - first slice of the app map, the structure view with search. Ticket 2745 - second
       slice, the Hidden mark and Restore.
-  reviewed_sha256: 1fbf00a72bf16eca7e4748a58b008a90495080e0119e22dc7943d8b4b18ee45d
+  reviewed_sha256: e97154151a3b299055e1a77ad89991ac81592c614f8cd939397e04130670c456
 - path: app/src/bar-runtime.test.tsx
   role: test
   mode: inline
@@ -24507,7 +24507,7 @@ files:
   - id: TST-0019
     reviewed_revision: 5
     review_note: Ticket 2763 - the app map zooms into a capsule and back.
-  reviewed_sha256: 7f86dc40addb336afd367f6bed1b7bfe3676e059c9a304b6505c4f98e1bef817
+  reviewed_sha256: 458ef8928c5de69d189ea30f237c8a3c7cfc8752005222aa4131e05a98d6da04
 - path: app/src/menu.css
   role: implementation
   mode: inline
@@ -93204,7 +93204,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: c8b1fa2a347cb40243ec8635dd5c73dea85062ffcea6f4c21bb16d9550b658f9
+  reviewed_sha256: 3c196fbcae73b8ece0e768b303ac481d8ecbff69ee457901fc2ef7e2e4742ab1
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -110075,7 +110075,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: fdcc4642f89fe6c01bcac15927162ea610a3f6f59a1717b92b5a898e084b5551
+  reviewed_sha256: f515067a8276d46fba390634fd83a34aa78d2a55932d3b4fca213f6df27c391a
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -117015,7 +117015,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: 7bb7bd99a975a959ab288702209c8341f4e4c0623d6f7dcc262d9bacee78fd33
+  reviewed_sha256: c0bb70f32b1f2857c15c21484b37bbe28bf9e53dc09c035afa8e37bd36687987
 - path: packages/cas/manual.md
   role: support
   mode: generated
