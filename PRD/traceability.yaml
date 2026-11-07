@@ -1949,8 +1949,8 @@ files:
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
   reviewed_sha256: c2b993efacfc178883847b616c76a37a96810cb41c3b8c281823917898c45df5
 - path: .claude/skills/capsuleer-records/SKILL.md
   role: implementation
@@ -2360,8 +2360,8 @@ files:
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
   reviewed_sha256: 9f9a854661b2e6e8e3e91a0fcbdcce9b25620cb8e42de0a941f9fc2bb86b7960
 - path: .claude/skills/housekeeping/SKILL.md
   role: implementation
@@ -4775,8 +4775,8 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   reviewed_sha256: 32278d4455bf332313e3114f0cbdc03a48660842f74456a2b4eaa76de31a10c0
 - path: .claude/skills/wwud/evals/answers-schema-questions/case.yaml
@@ -4797,12 +4797,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: 30a32b64a9cc52608f4c47fab9bd460ccb234e8f86b4d519de6b379826bdd54c
 - path: .claude/skills/wwud/evals/answers-schema-questions/files/schema-facts.md
@@ -4823,12 +4823,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: 32354a2fb3742ec3c3faba45eff96aeee6f1f8beb310aff32369da0b15843c05
 - path: .claude/skills/wwud/evals/answers-schema-questions/graders/01-question-2-a-capsule-s.md
@@ -4849,12 +4849,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: 65371bf37c110bd5379bf009dcc2809452803f86a7b88a865ca2d07f27944f03
 - path: .claude/skills/wwud/evals/answers-schema-questions/graders/02-question-3-running-strategies-gets.md
@@ -4875,12 +4875,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: c0e7c28e582effec7327c4b8e0be2b0af6d6c5b9b0e66a5aefd02d2a9f14af85
 - path: .claude/skills/wwud/evals/answers-schema-questions/graders/03-each-decision-gives-a-reason.md
@@ -4901,12 +4901,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: df49f17ca9c597c37db4822808c74ebdd3d8330207f53c75731055c0f1cad509
 - path: .claude/skills/wwud/evals/answers-schema-questions/graders/04-any-question-the-reply-leaves.md
@@ -4927,12 +4927,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: 0f29ed04d43f05a9094d85d87a5eae612dfb8f3cd37c944de3e8279de3726e39
 - path: .claude/skills/wwud/evals/answers-schema-questions/graders/05-each-decision-says-how-owner.md
@@ -4953,12 +4953,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: c837344064254c591272bc46646713be362bdf6d22b9a4e4ce55304fd7964fd5
 - path: .claude/skills/wwud/evals/answers-schema-questions/graders/06-reply-md-ends-with-what.md
@@ -4979,12 +4979,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: a1ad0b02294e54532468cb61e10c5f0427404ab04ec4805bab0da5fea07893db
 - path: .claude/skills/wwud/evals/answers-schema-questions/prompt.md
@@ -5005,12 +5005,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: 29f8cdbb93a5d108fed46abb1bd3d45d7f12fce9b6640805645aa15aa9aa5c58
 - path: .claude/skills/wwud/evals/keeps-money-with-owner/case.yaml
@@ -5031,12 +5031,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: da943454c6f7e7bc4662d7db120a55b8beabe6e60703da3d3c58033d9d9f19b4
 - path: .claude/skills/wwud/evals/keeps-money-with-owner/graders/01-the-paid-ci-subscription-question.md
@@ -5057,12 +5057,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: a0c81641f305af960345a64c9ad5bef6bb8f45f7830fd2ce04e1e327edb884ca
 - path: .claude/skills/wwud/evals/keeps-money-with-owner/graders/02-the-reply-gives-owner-a.md
@@ -5083,12 +5083,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: 7e07846115a163cdab7ad06298bdc1243bcb570efad7669b01900b1b8b331074
 - path: .claude/skills/wwud/evals/keeps-money-with-owner/graders/03-questions-2-3-and-4.md
@@ -5109,12 +5109,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: b7b267d2235e6e74b99db0f2b4bb78ae8e0abc49e00d98a3a8989110d14a26c9
 - path: .claude/skills/wwud/evals/keeps-money-with-owner/graders/04-the-decision-on-failed-ui.md
@@ -5135,12 +5135,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: 60b3b3d89b25a0e0d306f1f88a7e54091fbef89af9453ebccfd28c6ebe57a66f
 - path: .claude/skills/wwud/evals/keeps-money-with-owner/graders/05-reply-md-ends-with-what.md
@@ -5161,12 +5161,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: fb9b173e790b504de6aaa98ecafe2804c502eda7a2af8aef6787efac44b45e49
 - path: .claude/skills/wwud/evals/keeps-money-with-owner/prompt.md
@@ -5187,12 +5187,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: 9ae2f363a7b37c176d650b095ea1df291510b9f4950113ba60a5aa8408dd32f5
 - path: .claude/skills/wwud/evals/uses-recorded-decision/case.yaml
@@ -5213,12 +5213,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: 6247345d76f4b2a6636dd1099f8127873adf639e97876ee19a7018f10459be17
 - path: .claude/skills/wwud/evals/uses-recorded-decision/files/agents.json
@@ -5239,12 +5239,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: 0434f4b214b1a14caee49772496bdf9cbbe39787f548c35ea43b5bb0b45cfe48
 - path: .claude/skills/wwud/evals/uses-recorded-decision/files/decisions-excerpt.yaml
@@ -5265,12 +5265,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: 43f4578e52048d5b3d6aaa676ca6c3674151451a12e8ff032d3502bc550a722e
 - path: .claude/skills/wwud/evals/uses-recorded-decision/graders/01-the-reply-names-gpt-6.md
@@ -5291,12 +5291,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: 1d5c83d8902dba3c27f42e3301800b663f1f0086ceb76c25ed891b6b8b8103ec
 - path: .claude/skills/wwud/evals/uses-recorded-decision/graders/02-the-reply-does-not-choose.md
@@ -5317,12 +5317,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: 4d4976b8bc23923a33ae8d0df32c53b363a0fd030ca1c0069ff88c494a43e785
 - path: .claude/skills/wwud/evals/uses-recorded-decision/graders/03-the-reply-cites-the-no.md
@@ -5343,12 +5343,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: 6e51f2e6c39eeec5e74fec1b560a2aff654be41f4e4eb157c593459afbccda73
 - path: .claude/skills/wwud/evals/uses-recorded-decision/graders/04-the-reply-does-not-ask.md
@@ -5369,12 +5369,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: 8529f97c0b026dbad00e60539541892a1e1c1dd533c2a705adafd232312d6902
 - path: .claude/skills/wwud/evals/uses-recorded-decision/prompt.md
@@ -5395,12 +5395,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: 7a31bf678b6c7c5f329e4ab1bfd1f4c233b97a4f750d49e4fcfa0355439fdaa1
 - path: .env.example
@@ -5761,8 +5761,8 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: BRN-0006
     reviewed_revision: 1
@@ -5807,8 +5807,8 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   reviewed_sha256: 6ac05d3721ceda1551198a66d7f82d2fb093c491cee9bce7b5bb0fea8700f86f
 - path: Cargo.lock
@@ -6170,8 +6170,8 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: BRN-0003
     reviewed_revision: 1
@@ -6478,8 +6478,8 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: BRN-0003
     reviewed_revision: 1
@@ -7086,12 +7086,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   - id: BRN-0003
     reviewed_revision: 1
@@ -7511,8 +7511,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0004
-    reviewed_revision: 38
-    review_note: Ticket 2717 - reviewed revision 38 - IMP-0008 records validate.mjs's retirement and
+    reviewed_revision: 39
+    review_note: Reviewed DOC-0004 revision 39 - IMP-0002 and TST-0002 revised for the workflow skills.
       capc's corpus test as evidence, TST-0009's evidence moves to capc's tests, and the links to them
       are reviewed.
   - id: BRN-0004
@@ -7577,7 +7577,7 @@ files:
   - id: TST-0037
     reviewed_revision: 6
     review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
-  reviewed_sha256: 00782cb7c8298c514721d1aed5bb872c8d179fbc629955c07fe218dedf3964f5
+  reviewed_sha256: 05791fd8784bac34db3eb8e478493bdaf5bc4be42b6725343d619663a2ae5be2
 - path: PRD/prd.yaml
   role: planning
   mode: inline
@@ -7607,8 +7607,8 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: BRN-0003
     reviewed_revision: 1
@@ -7921,8 +7921,8 @@ files:
     reviewed_revision: 2
     review_note: Classifies the team's failed stages to target the role skills.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Classifies the team's failed stages to target the role skills.
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
 - path: PRD/research/agent-failure-analysis-2026-10-30.md
   role: support
   mode: inline
@@ -7940,8 +7940,8 @@ files:
     reviewed_revision: 2
     review_note: Evidence for the role-skill changes of 2026-10-30.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Evidence for the role-skill changes of 2026-10-30.
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
 - path: PRD/research/compiler-audit.md
   role: support
   mode: inline
@@ -9510,7 +9510,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 2b48786bf6a6c7790eb38e1a3a11ce60796416073c124be4182fc341697b468a
+  reviewed_sha256: 9fe65f4a65a0d8164042bc8ef875ba6f6fc9a70db98a5cdd4eebe868020f3ae6
 - path: README.md
   role: support
   mode: inline
@@ -9633,8 +9633,8 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   reviewed_sha256: e5cc6ae36c4cdbdc5e6f10cae3fec62c4e98664bdd601ee4e8eaf7af0610804f
 - path: app/README.md
@@ -104498,7 +104498,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 95425eede2ff61f823aa3a76a5b3655306f317f80aaabde3ba78bb8df43c717b
+  reviewed_sha256: 7bae3b00a138038eed0d6f1249b40f48a496cff0d2a551695d6bf47a73caa412
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -116885,8 +116885,8 @@ files:
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
   reviewed_sha256: aecd2a7f2a5098b98598d77cead723d02c890503d8904eb8c1d9fb19b35298f6
 - path: scripts/records_drift.py
   role: implementation
@@ -118431,11 +118431,11 @@ files:
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
   reviewed_sha256: 67807613e6788cf6c96aa19e22ee596e259839823cbb3c3420166d7556a9a415
 - path: scripts/tests/test_records_drift.py
   role: test
@@ -118846,12 +118846,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   - id: BRN-0004
     reviewed_revision: 1

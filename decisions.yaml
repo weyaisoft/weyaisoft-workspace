@@ -659,7 +659,7 @@ decisions:
       - The capsuleer-team-ops skill holds the procedure; capsuleer-lead points to it.
   - id: solo_build_internal_review
     date: "2026-11-07"
-    title: One builder does all the work, and internal sub-agents review it; the InterChat team workflow is quarantined
+    title: One builder does all the work, and internal sub-agents review it; the InterChat team workflow is retired
     status: accepted
     context: The InterChat seat pool ran slow and lost work. Turns ran over an hour on unscoped test suites, steers and PC restarts lost two implement turns on 6 Nov, and only one feature ticket landed in the afternoon. owner, 2026-11-07 - "you are the only team member you must do all the work yourself. use your internal sub agents to review your work", "no external agents use your internal sub agent tool", "disable the interchat schedules check messages you wont be using interchat", and "quarantine/disable all interchat related hooks/skills/rules and workflows. and create a new set of skills and a new claude/agents.md", lightweight, naming skills without repeating them.
     decision: This Claude Code session builds every change itself, following skill capsuleer-build, and gets each one reviewed by sub-agents through its own Agent tool on Claude models only (skill capsuleer-review). No InterChat seats, tickets, mail or bookings; no Codex, GPT, claude -p or other outside agents. A change merges once its local gates pass (scripts/ci.py --event pr and the validator, decision github_gate_retired); GitHub's check is information only. The InterChat skills and scripts are deleted; Git keeps them at fac90321 (decision keep_history_not_files). AGENTS.md and CLAUDE.md are rewritten short, naming skills for detail. A Stop hook (scripts/records_drift.py) refuses to end a turn while a merge or task is unrecorded.
@@ -682,4 +682,4 @@ decisions:
     context: owner, 2026-11-07 - "keep history in git and tracking etc. do not keep files, documents or images that are no longer needed and that take up space unecessarily."
     decision: Files, documents and images that are no longer needed are deleted, not kept as copies or in archive folders; Git history and the tracking records keep what they were and why, with the commit to restore from. Historical data and audit records stay.
     consequences:
-      - quarantine/interchat/ (77 files, the InterChat seat skills and scripts) was deleted; Git keeps them at fac90321 at their original paths.
+      - quarantine/interchat/ (77 files, the InterChat seat skills and scripts) was deleted. Git keeps 75 of them at fac90321 at their original paths; the other two were made on this branch (the folder's README and scripts/tests/test_ci_paths_ticket_check.py, split out of scripts/tests/test_ci_paths.py) and are at 82f589a1 under quarantine/interchat/.
