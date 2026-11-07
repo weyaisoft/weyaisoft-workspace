@@ -3379,9 +3379,9 @@ pub mod core_schema {
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct Core {
-        /// The colour pairs the CAS frame itself draws (app/src/style.css): a theme token drawn on another. capc refuses a theme in which any pair falls below its use's WCAG 2.2 contrast ratio, the same rule it applies to design.parts: text 4.5:1, non_text (borders, outlines, markers) 3:1.
-        #[serde(rename = "frame_pairs")]
-        pub frame_pairs: Vec<CoreFramePairsItem>,
+        /// The colour pairs the CAS frame itself draws (app/src/style.css): a theme token drawn on another. Optional so a core from before the table (version 5 and older) still reads; every shipped core from version 6 lists them. capc refuses a theme in which any pair falls below its use's WCAG 2.2 contrast ratio, the same rule it applies to design.parts: text 4.5:1, non_text (borders, outlines, markers) 3:1.
+        #[serde(rename = "frame_pairs", default, deserialize_with = "crate::present")]
+        pub frame_pairs: Option<Vec<CoreFramePairsItem>>,
         /// Closed catalogue of trace log levels.
         #[serde(rename = "log_levels")]
         pub log_levels: Vec<super::value_types::Token>,

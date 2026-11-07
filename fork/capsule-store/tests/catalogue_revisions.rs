@@ -339,7 +339,7 @@ fn a_theme_the_world_lacks_saves_as_a_row_of_its_own_and_the_next_emit_carries_i
 fn a_newer_held_theme_replaces_its_row_and_a_refused_theme_writes_nothing() {
     let mut store = loaded(&[], None);
     let mut dark = shipped("themes/dark.json");
-    dark["version"] = json!(2);
+    dark["version"] = json!(dark["version"].as_u64().unwrap() + 1);
     dark["tokens"]["accent"]["value"] = json!("#5b9bff");
     let rows = store.documents.len();
     apply(&mut store, &themes_set(0, json!([dark]))).unwrap();
@@ -348,7 +348,7 @@ fn a_newer_held_theme_replaces_its_row_and_a_refused_theme_writes_nothing() {
     emit_app_image(&mut store).unwrap();
     assert_eq!(image(&store)["themes"]["dark"], dark);
     let mut failing = dark.clone();
-    failing["version"] = json!(3);
+    failing["version"] = json!(dark["version"].as_u64().unwrap() + 1);
     failing["tokens"]["text"]["value"] = failing["tokens"]["surface"]["value"].clone();
     let before = store.clone();
     let error = apply(&mut store, &themes_set(1, json!([failing]))).unwrap_err();
@@ -362,7 +362,7 @@ fn a_newer_held_theme_replaces_its_row_and_a_refused_theme_writes_nothing() {
 fn a_change_sets_theme_failing_a_frame_pair_writes_nothing() {
     let mut store = loaded(&[], None);
     let mut failing = shipped("themes/dark.json");
-    failing["version"] = json!(2);
+    failing["version"] = json!(failing["version"].as_u64().unwrap() + 1);
     failing["tokens"]["text_2"]["value"] = failing["tokens"]["surface"]["value"].clone();
     let before = store.clone();
     let error = apply(&mut store, &themes_set(0, json!([failing]))).unwrap_err();
