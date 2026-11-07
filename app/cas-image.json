@@ -6872,7 +6872,7 @@
    "cas.pages.gallery.compact.title": {"source":{"path":"/entries/cas.pages.gallery.compact.title","text":"en-GB"},"text":"Compact"},
    "cas.pages.gallery.control.title": {"source":{"path":"/entries/cas.pages.gallery.control.title","text":"en-GB"},"text":"Control, a single control"},
    "cas.pages.gallery.final.text.title": {"source":{"path":"/entries/cas.pages.gallery.final.text.title","text":"en-GB"},"text":"Hide this capsule from its menu: once hidden, it can't be brought back."},
-   "cas.pages.gallery.final.title": {"source":{"path":"/entries/cas.pages.gallery.final.title","text":"en-GB"},"text":"Can't be brought back"},
+   "cas.pages.gallery.final.title": {"source":{"path":"/entries/cas.pages.gallery.final.title","text":"en-GB"},"text":"Hides for good"},
    "cas.pages.gallery.floating.text.title": {"source":{"path":"/entries/cas.pages.gallery.floating.text.title","text":"en-GB"},"text":"Floating sits over the page at its own place."},
    "cas.pages.gallery.floating.title": {"source":{"path":"/entries/cas.pages.gallery.floating.title","text":"en-GB"},"text":"Floating"},
    "cas.pages.gallery.frameless.text.title": {"source":{"path":"/entries/cas.pages.gallery.frameless.text.title","text":"en-GB"},"text":"Frameless keeps the title and this content, without the frame."},

@@ -10644,7 +10644,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 070dbd3baddb882795c1d7e088f5ba5e44b68805d68e48e8b2967ada835da841
+  reviewed_sha256: 73e75e1b090ff37cc88eecd42e4c23ef3bb9be90052b4299e5cf8d6464fe4bf2
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -117306,7 +117306,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: fd043c90f4821e798308e5b2b96275ebacba1a412d4c7cb0ac334c5994e74c8c
+  reviewed_sha256: 238b088a072343eba4a14f757c8b88c14008922bae79848553a88316c7d7cbbb
 - path: packages/cas/manual.md
   role: support
   mode: generated
@@ -117458,7 +117458,7 @@ files:
   - packages/cas/frame/pages.support.text.json
   - packages/cas/frame/text.en-GB.json
   - packages/cas/frame/pages.settings.layout-lock.json
-  reviewed_sha256: 5c2e7e1105e34bd6f8e47d0b630346232719fa63e4ece54ec5193f3526ef8284
+  reviewed_sha256: db3249ccd34a90b51c205cc85ed3983ae571c02f9583be8b584559ee99abb98d
 - path: patterns.yaml
   role: support
   mode: inline

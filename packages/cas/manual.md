@@ -499,7 +499,7 @@
 ### cas.pages.showcase.final
 
 - Type: panel
-- Title: Can't be brought back
+- Title: Hides for good
 - Intent: Show a capsule that can't be brought back once hidden.
 - Description: A panel whose own lifecycle.restorable is false, so Hide warns that it can't come back and the Map offers it no Restore.
 
