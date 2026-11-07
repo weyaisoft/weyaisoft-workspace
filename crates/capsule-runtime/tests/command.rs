@@ -54,6 +54,18 @@ fn the_tickets_examples_are_the_table() {
     }
 }
 
+/// Goal 4's own check (PRD/goals.md): one command moves the note and renames a tab, as one set of steps.
+#[test]
+fn a_command_moves_the_note_and_renames_a_tab() {
+    assert_eq!(run("cas.floating set setting placement.float_x value 300 : set setting placement.float_y value 120 : cas.header.home set setting text.name value \"Start\""), Ok(vec![
+        step("cas.floating", "set", "placement.float_x", Some(json!(300))),
+        step("cas.floating", "set", "placement.float_y", Some(json!(120))),
+        step("cas.header.home", "set", "text.name", Some(json!("Start"))),
+    ]));
+    assert_eq!(run("cas.floating set setting placement.float_x value 20000"),
+        refused(5, "The value must be a whole number from 0 to 10000.", &[]));
+}
+
 #[test]
 fn the_done_line_command_is_two_set_steps() {
     assert_eq!(run("cas.floating set setting appearance.opacity value 60 : cas.header.home set setting text.name value \"Start\""), Ok(vec![

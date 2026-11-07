@@ -93099,7 +93099,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 4e0a548cc37edc426d07d1b20610bdabe1eeb1e06e8d6ef2d61b49f62da5bdcd
+  reviewed_sha256: c8b1fa2a347cb40243ec8635dd5c73dea85062ffcea6f4c21bb16d9550b658f9
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -103749,7 +103749,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
-  reviewed_sha256: 1aa1ca250277d730a35b64374092873ebd45af8807813cb56d1bcff2814f4573
+  reviewed_sha256: 84a7031222b6d390e3933c60b9934682a464be777a3de8fd0f4b76d1a7ef4754
 - path: crates/capsule-runtime/tests/corpus.rs
   role: test
   mode: inline
