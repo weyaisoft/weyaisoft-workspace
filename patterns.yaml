@@ -528,3 +528,9 @@ patterns:
     examples:
       - 2026-11-07 ~21:20 GMT - the command line's worker had a whole-browser-suite run and two watcher loops on temp/browser.log; the review agent's finished vitest shell still showed as running after 1 h 11 min.
 
+  - id: core_step_needs_a_live_refresh
+    name: A core catalogue step must be live-run against a copy of a real store
+    context: Unit and store tests start from fresh stores. A new core rule (goal 1.1's frame_pairs) can refuse what an existing store already holds, so the refresh can't adopt the new core and CAS refresh stops for every existing store.
+    approach: For any change to capsuleer-schemas/catalogue/core.json or the setting catalogue, run scripts/cas.py against a fresh copy of D:/Projects/Capsuleer-merge/temp/cas and read the refresh lines before review; add a store test that adopts the step over the old shipped state.
+    examples:
+      - 2026-11-07 - feat/contrast-pairs 40e0aef3 passed every test and ci.py, but the live refresh printed "couldn't adopt the shipped core version 6 over the store's 1 (HTTP 530) ... T_CONTRAST theme dark loss on surface_2 4.33:1".

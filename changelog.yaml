@@ -1900,3 +1900,13 @@ entries:
     evidence:
       - app/src/shown.test.tsx
       - app/hide-restore-browser.test.mjs
+  - date: "2026-11-07"
+    task_id: release_goals_records
+    summary: Records for the goals in flight - feat/no-id-behaviour named in release_goals, a triage row for form-control borders, pattern core_step_needs_a_live_refresh
+    status: verified
+    changes:
+      - "memory.yaml, PRD/triage.md, patterns.yaml."
+    verification:
+      - "validate_traceability.py --base origin/main passed."
+    evidence:
+      - patterns.yaml
