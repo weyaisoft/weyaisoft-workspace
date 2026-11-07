@@ -1951,7 +1951,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 3
     review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
-  reviewed_sha256: c2b993efacfc178883847b616c76a37a96810cb41c3b8c281823917898c45df5
+  reviewed_sha256: 2cc3e045585287a35a08c643c9b081bd49802ba4a6d7d3026d60111192ec63a0
 - path: .claude/skills/capsuleer-records/SKILL.md
   role: implementation
   mode: inline
@@ -93099,7 +93099,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 4bb30c9cdd9dbf66b0191eb4a74ce365227c74501d1c4c6ef6c960916d2064f6
+  reviewed_sha256: 6ecacf1426157390d2ff6b11dd325c71f7a5c09f0dbd0e94cd79c7c307943d15
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
