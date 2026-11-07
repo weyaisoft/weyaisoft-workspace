@@ -50,7 +50,7 @@ Most lost time comes from a gap found late: a caller nobody grepped, a test that
 
 Follow what changed to the tests that cover it, and run those:
 
-- app: `npx vitest run --configLoader runner --findRelatedTests <changed files>`, plus the browser tests for the
+- app: `npx vitest related --run --configLoader runner --bail 1 <changed files>` (this vitest has no `--findRelatedTests`), plus the browser tests for the
   screens you touched; build the runtime first, since app and screen tests load it:
   `cargo build -p capsule-runtime-wasm --target wasm32-unknown-unknown --release --offline`
 - Rust: `cargo test --offline -p <crate> --test <file>`
