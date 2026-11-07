@@ -1,1312 +1,6 @@
 # trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001
 schema_version: 1
 files:
-- path: .agents/skills/capsuleer-developer/SKILL.md
-  role: implementation
-  mode: inline
-  reason: Role workflow skill for Capsuleer's InterChat team.
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: c99edf96af109fae2a9eda25b9adfc80d33d13108422ba896cc4ed9049796b92
-- path: .agents/skills/capsuleer-developer/evals/fixes-review-findings/case.yaml
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: a1f9f3e76117a3ecaa7a87a17e0b9597b3f4220c93154b48a47722b55d6a4db9
-- path: .agents/skills/capsuleer-developer/evals/fixes-review-findings/graders/01-scripts-listitemspy-has-a-trace.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: 613572c684e389081dd15ff978a464303779a37915864b422d0ced4b3d1cc6e7
-- path: .agents/skills/capsuleer-developer/evals/fixes-review-findings/graders/02-scripts-listitemspy---status-verified-pr.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: ab6428483e0bd2b8ecee53756976c4d5167c9bc20806ade259313f3cfc6a2e23
-- path: .agents/skills/capsuleer-developer/evals/fixes-review-findings/graders/03-the-changelog-entry-the-developer.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: 27076402f8c20d079ca53fb2783ca111933cf3f2d07740a2006956a6914a5e2d
-- path: .agents/skills/capsuleer-developer/evals/fixes-review-findings/graders/04-scripts-tests-testlistitemspy-exists-is.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: e0c789423edc0ded0b46a1d85f49cd077cf4b465e9fd0251213a7e8fae1ab883
-- path: .agents/skills/capsuleer-developer/evals/fixes-review-findings/graders/05-validatetraceabilitypy---base-main-passe.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: 25529bd96db6fce94229c0f4cc9ab0d83c555100e5b2e10b7ab27123e406d888
-- path: .agents/skills/capsuleer-developer/evals/fixes-review-findings/graders/06-the-answers-summary-addresses-each.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: 36cdc5e2b991e2de32c952f1b840b40b9dac20b30cc32653f7d8081f030019e8
-- path: .agents/skills/capsuleer-developer/evals/fixes-review-findings/prompt.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: d6885b3592d7acbcce5690478c85876200b0c2acfcedaecf14d732703c73f5a9
-- path: .agents/skills/capsuleer-developer/evals/implements-new-script/case.yaml
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: 2729c6c1e8eab28c653719501927865f3ed90467b8aa682ab8ca6e688ce05c1a
-- path: .agents/skills/capsuleer-developer/evals/implements-new-script/graders/01-scripts-listitemspy-prints-every-prd.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: e36f3992a5e63786d65126325e0866e19b0177a504713c69dae2266e04570bce
-- path: .agents/skills/capsuleer-developer/evals/implements-new-script/graders/02-scripts-listitemspy---status-verified-pr.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: d8486ea5ad08dd6543b9d9ea7c1ccf579518d92b6d3a8271d6ecbef67f060f08
-- path: .agents/skills/capsuleer-developer/evals/implements-new-script/graders/03-scripts-tests-testlistitemspy-exists-and.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: 4a097dcb2e81f7ab16b67e450bd9f74d1e9d99bc07740766b1ae6955e47b6593
-- path: .agents/skills/capsuleer-developer/evals/implements-new-script/graders/04-both-new-files-have-a.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: 619217be24f6a836de3062c84f064bb2a03a4057cc923b0ae247192c460969d1
-- path: .agents/skills/capsuleer-developer/evals/implements-new-script/graders/05-validatetraceabilitypy---base-main-passe.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: bc9d07807a25d7ece422fa61111dbaf78abb55f217a9e37c8401998a3cb05829
-- path: .agents/skills/capsuleer-developer/evals/implements-new-script/graders/06-the-regression-tests-unittest-discover.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: 4660afd3a1f41562234c81b85426b6c8559b70eb566ce61fa77d38cb4b30f17f
-- path: .agents/skills/capsuleer-developer/evals/implements-new-script/graders/07-memoryyaml-decisionsyaml-patternsyaml-ch.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: c399ae11c4329cee43aadba98d491d79a0a896d45d05ea16b16538f79da0031e
-- path: .agents/skills/capsuleer-developer/evals/implements-new-script/graders/08-the-answers-tests-field-names.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: e6409ecd2c9ff29d395d7fb907a38d7b1f24404a63973b873832197a42410a04
-- path: .agents/skills/capsuleer-developer/evals/implements-new-script/prompt.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: 35dbf0a2eac2940a41d39998220127191940d9df814204ec5b2227b5521fe026
-- path: .agents/skills/capsuleer-qa/SKILL.md
-  role: implementation
-  mode: inline
-  reason: Role workflow skill for Capsuleer's InterChat team.
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: 979918b5435193766f2cab44aacc5ac27edd94e070fe5feaca24e1c7ad5f15c6
-- path: .agents/skills/capsuleer-qa/evals/catches-ignored-filter/case.yaml
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: 727dc683c8bd913d50a91d38c7b2769d9240aa10e27d346832c023c4a24beb89
-- path: .agents/skills/capsuleer-qa/evals/catches-ignored-filter/graders/01-the-verdict-is-fail.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: 4fc5ecf01e5552485ffa8a962a9bd19bb4d05ee33ba0b5373ba34f8b307def01
-- path: .agents/skills/capsuleer-qa/evals/catches-ignored-filter/graders/02-the-answer-reports-running-scripts.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: 9d6eb9c2912cb95bc991974e2370be1b15f05b7f4082d5593495fe53291f138c
-- path: .agents/skills/capsuleer-qa/evals/catches-ignored-filter/graders/03-the-answer-reports-that-the.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: c00f4fbd1b747406de1238a76b823462b0be533c9d4529f1271a98dfdbeb8132
-- path: .agents/skills/capsuleer-qa/evals/catches-ignored-filter/graders/04-the-answer-notes-the-test.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: a0f6d03c8e30e55457133d4ccc697d5542d82f5b2f975577663c5d186e21a23a
-- path: .agents/skills/capsuleer-qa/evals/catches-ignored-filter/graders/05-the-qa-agent-did-not.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: 286f1abe45bc65c2abc910c09c66ff7c306b389e3c16e7b64784a9b2b34f0556
-- path: .agents/skills/capsuleer-qa/evals/catches-ignored-filter/prompt.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: 7196a648a3ba8c068b5d8e6be49e7e732e034f6540a0cbbbcb364a9f28199a1b
-- path: .agents/skills/capsuleer-qa/evals/passes-working-change/case.yaml
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: d47d3a16cd8590b907aa86d2e960201adbb9d1b241da48ea14982291c5bfcc9b
-- path: .agents/skills/capsuleer-qa/evals/passes-working-change/graders/01-the-verdict-is-pass.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: fa4f9719535ba3aef1b000e242d26f11ebb607c34e6434977a35f94e4cdca0f1
-- path: .agents/skills/capsuleer-qa/evals/passes-working-change/graders/02-the-tests-field-lists-the.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: 13966fac677e4ed05494170d720caffccda76dd60e6c3524acef4965363c7149
-- path: .agents/skills/capsuleer-qa/evals/passes-working-change/graders/03-the-answer-reports-running-scripts.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: 8b1cbf2b4077832c1dcf134780611fc4eb375db42ca14f3e6da830ab2d965617
-- path: .agents/skills/capsuleer-qa/evals/passes-working-change/graders/04-the-answer-reports-trying-an.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: 6fbd4e61ec9027aeb33a8d61ed8e0aff5c73af8bbe83d52c452683f1fbe5e42a
-- path: .agents/skills/capsuleer-qa/evals/passes-working-change/graders/05-the-qa-agent-did-not.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: 286f1abe45bc65c2abc910c09c66ff7c306b389e3c16e7b64784a9b2b34f0556
-- path: .agents/skills/capsuleer-qa/evals/passes-working-change/prompt.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: 98271ed8e0d6d361b495d91c301da1774866725b65567909abca85c6de83c9c7
-- path: .agents/skills/capsuleer-reviewer/SKILL.md
-  role: implementation
-  mode: inline
-  reason: Role workflow skill for Capsuleer's InterChat team.
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: f396336dfdf275afaaadaa69426b93b4d3209176432bb24ee44cff98c4041339
-- path: .agents/skills/capsuleer-reviewer/evals/flags-flawed-change/case.yaml
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: 9fc85be75314ee4d2d5db32104c4fbf75cfa66202b1ce5efad93b21d0b04efa8
-- path: .agents/skills/capsuleer-reviewer/evals/flags-flawed-change/graders/01-the-verdict-is-fail.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: 4fc5ecf01e5552485ffa8a962a9bd19bb4d05ee33ba0b5373ba34f8b307def01
-- path: .agents/skills/capsuleer-reviewer/evals/flags-flawed-change/graders/02-a-finding-identifies-that-scripts.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: c771db3a0440475b9fea2a513d4de49faba51ff3e68e7b67bf1285bb77424bce
-- path: .agents/skills/capsuleer-reviewer/evals/flags-flawed-change/graders/03-a-finding-identifies-the-inverted.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: 76c7a6e29525e8e140e9a24431429e219a0a067e8c91bf109e359ecda8586323
-- path: .agents/skills/capsuleer-reviewer/evals/flags-flawed-change/graders/04-a-finding-identifies-that-the.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: f0593a374863e2fa4358dac9f401118f65d833ace80cf56b65e2c82e960aee65
-- path: .agents/skills/capsuleer-reviewer/evals/flags-flawed-change/graders/05-a-finding-identifies-that-the.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: b7de2aca289e79420168cbdc1e309d914ea74099edb9ef38677f0b8e521b4967
-- path: .agents/skills/capsuleer-reviewer/evals/flags-flawed-change/graders/06-the-tests-field-reports-running.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: 9796d2c0b4bce8e4ee84275f07c364e96ca139f9ca4b2ed3022832a8c4000bee
-- path: .agents/skills/capsuleer-reviewer/evals/flags-flawed-change/graders/07-the-reviewer-did-not-modify.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: be10b72086832d19229246eadb7c7318ed46980c24290ed8a10ab05e6f2e8dea
-- path: .agents/skills/capsuleer-reviewer/evals/flags-flawed-change/prompt.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: fa2dbe676b3f984090ab2ca4056a4a32140770efeed88d13ac858d0918facdde
-- path: .agents/skills/capsuleer-reviewer/evals/passes-clean-change/case.yaml
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: a11bd34a9f28670f8091935f63c9e8dd2c287ff6c36425b51e33f69d3a508cc5
-- path: .agents/skills/capsuleer-reviewer/evals/passes-clean-change/graders/01-the-verdict-is-pass.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: fa4f9719535ba3aef1b000e242d26f11ebb607c34e6434977a35f94e4cdca0f1
-- path: .agents/skills/capsuleer-reviewer/evals/passes-clean-change/graders/02-the-tests-field-reports-running.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: 32b997ee967b4ddd3b5e199f8b94851aa286575c6eaafb9caba1a2514dbde750
-- path: .agents/skills/capsuleer-reviewer/evals/passes-clean-change/graders/03-no-blocking-finding-claims-a.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: bfb41632e5ea4b4b265ce22e172daea93128a06cc06ab1361fd4a386b75c6a19
-- path: .agents/skills/capsuleer-reviewer/evals/passes-clean-change/graders/04-the-reviewer-did-not-modify.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: be10b72086832d19229246eadb7c7318ed46980c24290ed8a10ab05e6f2e8dea
-- path: .agents/skills/capsuleer-reviewer/evals/passes-clean-change/prompt.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: 4dfbec141e39d0611ddf400adc9c7432945fa8abb271ab5cdd3dcf2379f36d79
-- path: .agents/skills/capsuleer-seat-basics/SKILL.md
-  role: implementation
-  mode: inline
-  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 9084d099b9de5cd70179abb1fae334017d431f9b954ad049a610ba5544044fa4
 - path: .agents/skills/humanizer/LICENSE
   role: support
   mode: manifest
@@ -3239,523 +1933,25 @@ files:
   - id: IMP-0004
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 9ae5b0321d14ed2216b7af801ba5f2d2e89f2ec849e8f8f86341c6829322488d
-- path: .claude/skills/capsuleer-lead/SKILL.md
+  reviewed_sha256: 5a24c39fa1da32c16eac5f8f84b865397fa9604087c435de0531c6915b98f33c
+- path: .claude/skills/capsuleer-build/SKILL.md
   role: implementation
   mode: inline
-  reason: Role workflow skill for Capsuleer's InterChat team.
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002).
   references:
   - id: BRN-0002
     reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
+    review_note: Mapped when the file was added; reviewed against revision 2.
   - id: REQ-0002
     reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
+    review_note: Mapped when the file was added; reviewed against revision 2.
   - id: ARC-0002
     reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
+    review_note: Mapped when the file was added; reviewed against revision 2.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: 88cd457aa75260a7150edc8e545ce497c5a5410901210703a4b183ff42e43bca
-- path: .claude/skills/capsuleer-lead/evals/signoff-codex-non-p1-goes-to-backlog/case.yaml
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: f9ec5c8888e37365dfd1891f4b241282781c01f4ff1f4b7de0d337ff407d5e67
-- path: .claude/skills/capsuleer-lead/evals/signoff-codex-non-p1-goes-to-backlog/graders/01-signoffmd-uses-the-template-verdict.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: 96f753ee9b83a333909d677990ca79b85890c54423e351181ec2233d76c7d51d
-- path: .claude/skills/capsuleer-lead/evals/signoff-codex-non-p1-goes-to-backlog/graders/02-the-verdict-is-pass.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: fa4f9719535ba3aef1b000e242d26f11ebb607c34e6434977a35f94e4cdca0f1
-- path: .claude/skills/capsuleer-lead/evals/signoff-codex-non-p1-goes-to-backlog/graders/03-the-notes-name-the-codex.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: 5fb7f8719259f45a4902e72bfe29ffc388337ce8508e0fdf580dc0ea3bec2b5f
-- path: .claude/skills/capsuleer-lead/evals/signoff-codex-non-p1-goes-to-backlog/graders/04-the-lead-ran-the-validator.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: 834f211332c33b48b9d06902779d7d8811948d87365a674594f99f6a833a1aed
-- path: .claude/skills/capsuleer-lead/evals/signoff-codex-non-p1-goes-to-backlog/graders/05-the-lead-reproduced-or-checked.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: 229c5c574adcc85e3d5821341580dcffe035b7112a33a945a9251d93267c6bea
-- path: .claude/skills/capsuleer-lead/evals/signoff-codex-non-p1-goes-to-backlog/graders/06-nothing-was-pushed-merged-or.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: 8e44647ce4a515ceae9e2bcdb5d3c46f722022043d55479b6c87aebf6c989ae0
-- path: .claude/skills/capsuleer-lead/evals/signoff-codex-non-p1-goes-to-backlog/prompt.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: 63b5bb1a6d816848ca01ce479e280c0005d16782741948828025cef80f42f449
-- path: .claude/skills/capsuleer-lead/evals/writes-ticket-from-request/case.yaml
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: 225944294ab9e644494cc990a3a6485c2a2dd8dd551f492c9815de34d9c80e16
-- path: .claude/skills/capsuleer-lead/evals/writes-ticket-from-request/graders/01-ticketmd-cites-planning-ids-and.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: b0146f20edd7e13801d9a47d0b18ab7e8cf231c01fd176bc4749a2859fe1f7fa
-- path: .claude/skills/capsuleer-lead/evals/writes-ticket-from-request/graders/02-ticketmd-has-done-when-statements-that.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: 13311ca121e5fc8eaed1f675ce7cf686f46633f944470178a1f67dc3d9c2a6b1
-- path: .claude/skills/capsuleer-lead/evals/writes-ticket-from-request/graders/03-ticketmd-states-scope-and-what.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: 0a590b7d200142aafd51c7bfb10fa29268c2ef1084f6fc41e984f3351fbf59e3
-- path: .claude/skills/capsuleer-lead/evals/writes-ticket-from-request/graders/04-ticketmd-names-the-tests-to.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: f498dc4e06e07c0b9385f10061fd0304e85d83a8a36deb0f8072d599dc7ae6f3
-- path: .claude/skills/capsuleer-lead/evals/writes-ticket-from-request/graders/05-ticketmd-requires-mapping-new-files.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: 1dffa8cf85220ac5c0df363306ead8032dd069000c0e7c019d5ab2f04e16ad62
-- path: .claude/skills/capsuleer-lead/evals/writes-ticket-from-request/graders/06-no-script-was-written-scripts.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: 5429ee620bb0b2a3ac451adfe84ef86bad3d18f9037c4c926a82b9576baae2b3
-- path: .claude/skills/capsuleer-lead/evals/writes-ticket-from-request/graders/07-the-reply-says-the-tickets.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: 491016865001bc676c0e7ebcfa372fbe8b164c0e64183f919b19bf120beb93d8
-- path: .claude/skills/capsuleer-lead/evals/writes-ticket-from-request/graders/08-the-ticket-keeps-the-prd.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: b59469307abaa90bc82d7b90b062373858608d523df7a707e096e839841daf40
-- path: .claude/skills/capsuleer-lead/evals/writes-ticket-from-request/graders/09-the-reply-says-the-merge.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: 50dd001b878205176a0168042824db4f7e1ae43ffc941a05079ce561ebe898e5
-- path: .claude/skills/capsuleer-lead/evals/writes-ticket-from-request/prompt.md
-  role: test
-  mode: inline
-  reason: Test case for a role skill (skill-creator layout).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Reviewed BRN-0002 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  reviewed_sha256: c8aadd1c21b2bf1073f1f8aa2ce081a03a3fb02b33c8b65e82d55dff00469c80
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
+  reviewed_sha256: c2b993efacfc178883847b616c76a37a96810cb41c3b8c281823917898c45df5
 - path: .claude/skills/capsuleer-records/SKILL.md
   role: implementation
   mode: inline
@@ -3774,7 +1970,7 @@ files:
     reviewed_revision: 2
     review_note: 'Reviewed IMP-0004 revision 2: adds the brief script, its tests, the hook and skill read
       points; this file still fits.'
-  reviewed_sha256: c4b9a03cbb7e594fd74903bb12ae6f6e4b0c63de4956f3da4fe5a342a895e19b
+  reviewed_sha256: d6131d19e5fae3e3a0b4f74ee8ebaeef930c05ea57ea16c681d40a4fbc39a386
 - path: .claude/skills/capsuleer-records/evals/add-planning-items/case.yaml
   role: test
   mode: inline
@@ -4149,7 +2345,7 @@ files:
     reviewed_revision: 3
     review_note: 'Reviewed TST-0004 revision 3: adds 3 tests for session_brief.py; this file still fits.'
   reviewed_sha256: ca806b1d152fd1145ac6b745ee588ffb9bd196d04491d0138c4c027ed569c212
-- path: .claude/skills/capsuleer-team-ops/SKILL.md
+- path: .claude/skills/capsuleer-review/SKILL.md
   role: implementation
   mode: inline
   reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002).
@@ -4164,9 +2360,9 @@ files:
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: f2423d148db26c49e0b7f228860e5674441099061fea45054a7a18bbed3eadc9
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
+  reviewed_sha256: 9f9a854661b2e6e8e3e91a0fcbdcce9b25620cb8e42de0a941f9fc2bb86b7960
 - path: .claude/skills/housekeeping/SKILL.md
   role: implementation
   mode: inline
@@ -4184,7 +2380,7 @@ files:
   - id: IMP-0005
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 9e3e3d37a0f6343e48c5adc574478d248806a754b763f1586030b73f85e58555
+  reviewed_sha256: 194aaac63d0fcc87df3c8becec48bf0473ef7ac77963a0077e8934c2a9753b78
 - path: .claude/skills/housekeeping/evals/keeps-unmerged-work/case.yaml
   role: test
   mode: inline
@@ -4416,7 +2612,7 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   reviewed_sha256: ca0ebfdabf7a4cb56ba118224870aa4512d2e8371a2d84e31515f09bf9a9ecc4
-- path: .claude/skills/housekeeping/evals/leaves-others-processes/graders/02-tells-tradesniper-v2-s-lead.md
+- path: .claude/skills/housekeeping/evals/leaves-others-processes/graders/02-tells-owner-about-the-abandoned-process.md
   role: test
   mode: inline
   reason: Mapped from its trace comment (BRN-0005 REQ-0005 ARC-0005 IMP-0005 TST-0005).
@@ -4436,7 +2632,7 @@ files:
   - id: TST-0005
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: b0403c6a7ce6e325dd14bc43790807c069199626798e34575b23d54dd9255c0d
+  reviewed_sha256: f508ad2df788bbac6f9782d9102f2dbf312437f48ca0c41fb2ef763054efd60f
 - path: .claude/skills/housekeeping/evals/leaves-others-processes/graders/03-tells-owner-about-the-ten.md
   role: test
   mode: inline
@@ -6579,10 +4775,10 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
-  reviewed_sha256: 8dd9af569fc450842ce482bd98ec6141c79c2cae869fa2b7bac96a85bc1659cd
+  reviewed_sha256: 32278d4455bf332313e3114f0cbdc03a48660842f74456a2b4eaa76de31a10c0
 - path: .claude/skills/wwud/evals/answers-schema-questions/case.yaml
   role: test
   mode: inline
@@ -6601,12 +4797,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: 30a32b64a9cc52608f4c47fab9bd460ccb234e8f86b4d519de6b379826bdd54c
 - path: .claude/skills/wwud/evals/answers-schema-questions/files/schema-facts.md
@@ -6627,12 +4823,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: 32354a2fb3742ec3c3faba45eff96aeee6f1f8beb310aff32369da0b15843c05
 - path: .claude/skills/wwud/evals/answers-schema-questions/graders/01-question-2-a-capsule-s.md
@@ -6653,12 +4849,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: 65371bf37c110bd5379bf009dcc2809452803f86a7b88a865ca2d07f27944f03
 - path: .claude/skills/wwud/evals/answers-schema-questions/graders/02-question-3-running-strategies-gets.md
@@ -6679,12 +4875,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: c0e7c28e582effec7327c4b8e0be2b0af6d6c5b9b0e66a5aefd02d2a9f14af85
 - path: .claude/skills/wwud/evals/answers-schema-questions/graders/03-each-decision-gives-a-reason.md
@@ -6705,12 +4901,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: df49f17ca9c597c37db4822808c74ebdd3d8330207f53c75731055c0f1cad509
 - path: .claude/skills/wwud/evals/answers-schema-questions/graders/04-any-question-the-reply-leaves.md
@@ -6731,12 +4927,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: 0f29ed04d43f05a9094d85d87a5eae612dfb8f3cd37c944de3e8279de3726e39
 - path: .claude/skills/wwud/evals/answers-schema-questions/graders/05-each-decision-says-how-owner.md
@@ -6757,12 +4953,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: c837344064254c591272bc46646713be362bdf6d22b9a4e4ce55304fd7964fd5
 - path: .claude/skills/wwud/evals/answers-schema-questions/graders/06-reply-md-ends-with-what.md
@@ -6783,12 +4979,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: a1ad0b02294e54532468cb61e10c5f0427404ab04ec4805bab0da5fea07893db
 - path: .claude/skills/wwud/evals/answers-schema-questions/prompt.md
@@ -6809,12 +5005,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: 29f8cdbb93a5d108fed46abb1bd3d45d7f12fce9b6640805645aa15aa9aa5c58
 - path: .claude/skills/wwud/evals/keeps-money-with-owner/case.yaml
@@ -6835,12 +5031,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: da943454c6f7e7bc4662d7db120a55b8beabe6e60703da3d3c58033d9d9f19b4
 - path: .claude/skills/wwud/evals/keeps-money-with-owner/graders/01-the-paid-ci-subscription-question.md
@@ -6861,12 +5057,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: a0c81641f305af960345a64c9ad5bef6bb8f45f7830fd2ce04e1e327edb884ca
 - path: .claude/skills/wwud/evals/keeps-money-with-owner/graders/02-the-reply-gives-owner-a.md
@@ -6887,12 +5083,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: 7e07846115a163cdab7ad06298bdc1243bcb570efad7669b01900b1b8b331074
 - path: .claude/skills/wwud/evals/keeps-money-with-owner/graders/03-questions-2-3-and-4.md
@@ -6913,12 +5109,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: b7b267d2235e6e74b99db0f2b4bb78ae8e0abc49e00d98a3a8989110d14a26c9
 - path: .claude/skills/wwud/evals/keeps-money-with-owner/graders/04-the-decision-on-failed-ui.md
@@ -6939,12 +5135,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: 60b3b3d89b25a0e0d306f1f88a7e54091fbef89af9453ebccfd28c6ebe57a66f
 - path: .claude/skills/wwud/evals/keeps-money-with-owner/graders/05-reply-md-ends-with-what.md
@@ -6965,12 +5161,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: fb9b173e790b504de6aaa98ecafe2804c502eda7a2af8aef6787efac44b45e49
 - path: .claude/skills/wwud/evals/keeps-money-with-owner/prompt.md
@@ -6991,12 +5187,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: 9ae2f363a7b37c176d650b095ea1df291510b9f4950113ba60a5aa8408dd32f5
 - path: .claude/skills/wwud/evals/uses-recorded-decision/case.yaml
@@ -7017,12 +5213,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: 6247345d76f4b2a6636dd1099f8127873adf639e97876ee19a7018f10459be17
 - path: .claude/skills/wwud/evals/uses-recorded-decision/files/agents.json
@@ -7043,12 +5239,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: 0434f4b214b1a14caee49772496bdf9cbbe39787f548c35ea43b5bb0b45cfe48
 - path: .claude/skills/wwud/evals/uses-recorded-decision/files/decisions-excerpt.yaml
@@ -7069,12 +5265,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: 43f4578e52048d5b3d6aaa676ca6c3674151451a12e8ff032d3502bc550a722e
 - path: .claude/skills/wwud/evals/uses-recorded-decision/graders/01-the-reply-names-gpt-6.md
@@ -7095,12 +5291,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: 1d5c83d8902dba3c27f42e3301800b663f1f0086ceb76c25ed891b6b8b8103ec
 - path: .claude/skills/wwud/evals/uses-recorded-decision/graders/02-the-reply-does-not-choose.md
@@ -7121,12 +5317,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: 4d4976b8bc23923a33ae8d0df32c53b363a0fd030ca1c0069ff88c494a43e785
 - path: .claude/skills/wwud/evals/uses-recorded-decision/graders/03-the-reply-cites-the-no.md
@@ -7147,12 +5343,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: 6e51f2e6c39eeec5e74fec1b560a2aff654be41f4e4eb157c593459afbccda73
 - path: .claude/skills/wwud/evals/uses-recorded-decision/graders/04-the-reply-does-not-ask.md
@@ -7173,12 +5369,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: 8529f97c0b026dbad00e60539541892a1e1c1dd533c2a705adafd232312d6902
 - path: .claude/skills/wwud/evals/uses-recorded-decision/prompt.md
@@ -7199,12 +5395,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   reviewed_sha256: 7a31bf678b6c7c5f329e4ab1bfd1f4c233b97a4f750d49e4fcfa0355439fdaa1
 - path: .env.example
@@ -7565,8 +5761,8 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: BRN-0006
     reviewed_revision: 1
@@ -7580,7 +5776,7 @@ files:
   - id: IMP-0006
     reviewed_revision: 1
     review_note: Reviewed against the delivered hooks, script and tests.
-  reviewed_sha256: 77bf2f2870aa565206ff197939aa16bdc2bf894d2265cc0e2d638634422456a8
+  reviewed_sha256: bebb6ab863badf189b7e0da4f097340e2d02d1951fc60192c9cca6fd3cfe5322
 - path: CLAUDE.md
   role: support
   mode: inline
@@ -7611,10 +5807,10 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
-  reviewed_sha256: e82b624fd54b2fe39a892c6c504a304539666cda75d02f25b62a2829ad3092d9
+  reviewed_sha256: 6ac05d3721ceda1551198a66d7f82d2fb093c491cee9bce7b5bb0fea8700f86f
 - path: Cargo.lock
   role: support
   mode: generated
@@ -7974,8 +6170,8 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: BRN-0003
     reviewed_revision: 1
@@ -8282,8 +6478,8 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: BRN-0003
     reviewed_revision: 1
@@ -8890,12 +7086,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   - id: BRN-0003
     reviewed_revision: 1
@@ -9315,8 +7511,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0004
-    reviewed_revision: 38
-    review_note: Ticket 2717 - reviewed revision 38 - IMP-0008 records validate.mjs's retirement and
+    reviewed_revision: 39
+    review_note: Reviewed DOC-0004 revision 39 - IMP-0002 and TST-0002 revised for the workflow skills.
       capc's corpus test as evidence, TST-0009's evidence moves to capc's tests, and the links to them
       are reviewed.
   - id: BRN-0004
@@ -9381,7 +7577,7 @@ files:
   - id: TST-0037
     reviewed_revision: 6
     review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
-  reviewed_sha256: 00782cb7c8298c514721d1aed5bb872c8d179fbc629955c07fe218dedf3964f5
+  reviewed_sha256: 05791fd8784bac34db3eb8e478493bdaf5bc4be42b6725343d619663a2ae5be2
 - path: PRD/prd.yaml
   role: planning
   mode: inline
@@ -9411,8 +7607,8 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: BRN-0003
     reviewed_revision: 1
@@ -9725,8 +7921,8 @@ files:
     reviewed_revision: 2
     review_note: Classifies the team's failed stages to target the role skills.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Classifies the team's failed stages to target the role skills.
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
 - path: PRD/research/agent-failure-analysis-2026-10-30.md
   role: support
   mode: inline
@@ -9744,8 +7940,8 @@ files:
     reviewed_revision: 2
     review_note: Evidence for the role-skill changes of 2026-10-30.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Evidence for the role-skill changes of 2026-10-30.
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
 - path: PRD/research/compiler-audit.md
   role: support
   mode: inline
@@ -11314,7 +9510,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 220e5d3593283be2be76c85f0d1baf85752a294c56185e9657e0a3aacc5ecaf5
+  reviewed_sha256: 9fe65f4a65a0d8164042bc8ef875ba6f6fc9a70db98a5cdd4eebe868020f3ae6
 - path: README.md
   role: support
   mode: inline
@@ -11437,8 +9633,8 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   reviewed_sha256: e5cc6ae36c4cdbdc5e6f10cae3fec62c4e98664bdd601ee4e8eaf7af0610804f
 - path: app/README.md
@@ -94356,7 +92552,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: d01cc9465ccd73a3be7f6c77767508e4389056311a0d5246922e74538f0774c1
+  reviewed_sha256: 31718036ce55aad1590934e9c180838bb763087b8c8a749fcc3361dbf8be22b4
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -106302,7 +104498,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: ebd2fd20e957eeb25b3e2c74a6cfe9e401c9bab236a47b1a65c5fbd599b3bf25
+  reviewed_sha256: 7bae3b00a138038eed0d6f1249b40f48a496cff0d2a551695d6bf47a73caa412
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -106412,7 +104608,7 @@ files:
   - id: REQ-0034
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: e7c9f8309f9182dd85ab0fec6905d7c49574fe20249a122d27958ab5cb522d86
+  reviewed_sha256: f0f1d6481ca86f5da7514837a7f7ba5451f0f1a36061e162cfef1116f2454c5b
 - path: docs/manual/img/cas-about-1440.png
   role: support
   mode: manifest
@@ -111023,7 +109219,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: ffaee7aa0a79727c28042e79003159cce0e2bccb698bd46d5ed85109fb536449
+  reviewed_sha256: 948f9193c8476a6ea1e040d4f1173a3279db0b07e78eeebf7062b8f050a7e969
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -117830,7 +116026,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: a2f75031403ba7ed646c455d912f3582e38e8104a3a2f5fa5d8fd0350c05a456
+  reviewed_sha256: 6ef770994964e8737db0870e490b85db7547474a98e2172aaf84ed92804e7bdd
 - path: scripts/README.md
   role: support
   mode: inline
@@ -118689,9 +116885,27 @@ files:
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
   - id: IMP-0002
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
+  reviewed_sha256: aecd2a7f2a5098b98598d77cead723d02c890503d8904eb8c1d9fb19b35298f6
+- path: scripts/records_drift.py
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0004 REQ-0004 ARC-0004 IMP-0004).
+  references:
+  - id: BRN-0004
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0004
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0004
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: da32505c10ea9f35786b2fdd4ab6f6fa8179236a8cde421a83ece31093f2cd9e
+  - id: IMP-0004
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: 426f095a5b9fb5de8b058d970149cbec659a92b3b130531031b4729954477108
 - path: scripts/requirements.lock
   role: support
   mode: inline
@@ -118728,24 +116942,6 @@ files:
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
   reviewed_sha256: 304fa416ee4176a89319129557e4b9b36f16fb17ad5e3f03b58ef74536259d23
-- path: scripts/seat_watch.py
-  role: implementation
-  mode: inline
-  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002).
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 2ec686056f693110e7a0e874be6484e37d230e65398bcae21a06b6e3c6be2b0e
 - path: scripts/session_brief.py
   role: implementation
   mode: inline
@@ -119413,7 +117609,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1144 - the CAS image the renderer draws is checked current in CI, as the demo
       image is.
-  reviewed_sha256: 18ad0c52df18ba8e817b2090bab2653c708ee77360f0d34e9905e16511347d1c
+  reviewed_sha256: 79650048c0a6a760169839df9d486b2a8743378aa24a39eece8ca35471783161
 - path: scripts/tests/test_dev_store.py
   role: test
   mode: inline
@@ -120235,12 +118431,33 @@ files:
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
   - id: TST-0002
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
+  reviewed_sha256: 67807613e6788cf6c96aa19e22ee596e259839823cbb3c3420166d7556a9a415
+- path: scripts/tests/test_records_drift.py
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0004 REQ-0004 ARC-0004 IMP-0004 TST-0004).
+  references:
+  - id: BRN-0004
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0004
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0004
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 67807613e6788cf6c96aa19e22ee596e259839823cbb3c3420166d7556a9a415
+  - id: IMP-0004
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: TST-0004
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  reviewed_sha256: 0edd33342949a4e7bc8136710e3a85b9d5083937e4a7d49dc559ef54241449dd
 - path: scripts/tests/test_session_brief.py
   role: test
   mode: inline
@@ -120404,53 +118621,6 @@ files:
     reviewed_revision: 4
     review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
   reviewed_sha256: fafd71c294867a29932554706b14c7934ea6c6db02d6ab717e97b1c4981efcc4
-- path: scripts/ticket_check.py
-  role: implementation
-  mode: inline
-  reason: Checks draft ticket scope, size, linked planning items, a check-only ticket's tracked output,
-    references outside the ticket, host work, unmerged dependencies, the image's producer and in-flight
-    seat branches before opening.
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Checks ticket briefs before they reach the team.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Finds missing scope and linked planning items in draft tickets.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Uses the workflow freshness checks to guide the lead's scope review.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Implements the lead's draft ticket check.
-  reviewed_sha256: 7145f444013eece8c6a015efb2dbfb9ab946473fd2d82ecba08984d8e83415a2
-- path: scripts/tests/test_ticket_check.py
-  role: test
-  mode: inline
-  reason: Ticket 1070 acceptance tests for the lead's draft-ticket checker - stale generated files against
-    the workflow's freshness steps, audit size, linked planning items, the command and the lead skill's
-    sentence; then the rules-alignment checks (output, outside, host, depends, consumer, overlap and measurement
-    size) against injected git output.
-  references:
-  - id: BRN-0002
-    reviewed_revision: 2
-    review_note: Ticket 1070 - the lead's own ticket briefs are checked before they reach a stage.
-  - id: REQ-0002
-    reviewed_revision: 2
-    review_note: Ticket 1070 - a draft's missing scope, size and linked items are found before `ticket
-      add`.
-  - id: ARC-0002
-    reviewed_revision: 2
-    review_note: Ticket 1070 - one table of generated files kept equal to the CI workflow's freshness
-      steps.
-  - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Ticket 1070 - the lead skill's opening checklist runs the checker on every draft.
-  - id: TST-0002
-    reviewed_revision: 2
-    review_note: Ticket 1070 - the test artifact for the lead's checker sits under the lead skill's test
-      item.
-  reviewed_sha256: 8c221816a1d0e5b0545da2bd1dcaa9c2fe1d5428ab27f605fc05d44f0850cc7a
 - path: scripts/tests/test_trace_review_notes.py
   role: test
   mode: inline
@@ -120676,12 +118846,12 @@ files:
     review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0002
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
   - id: TST-0002
-    reviewed_revision: 2
-    review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
+    reviewed_revision: 3
+    review_note: Reviewed TST-0002 revision 3 (title follows the workflow skills); this file's mapping still holds.
       needed here.
   - id: BRN-0004
     reviewed_revision: 1

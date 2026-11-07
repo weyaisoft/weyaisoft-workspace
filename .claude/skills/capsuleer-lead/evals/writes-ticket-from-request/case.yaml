@@ -1,7 +1,0 @@
-# trace: BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002
-# Runs in a checkout of the Capsuleer repo at git ref 42723f4 (fixture branches eval/*).
-# Load them first: git fetch templates/fixtures/skill-evals.bundle 'refs/heads/eval/*:refs/heads/eval/*'
-schema_version: "1.1"
-name: writes-ticket-from-request
-expected_outcome: |
-  ticket.md stands alone: goal, planning IDs that exist in PRD/*.yaml, checkable done-when lines covering listing and the status filter, scope and out-of-scope, the tests and commands to pass, and the traceability requirement; the lead doesn't implement it and names the developer seats as who picks it up.

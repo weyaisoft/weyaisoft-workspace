@@ -2,7 +2,7 @@
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0004
-revision: 38
+revision: 39
 document: implementation_plan
 status: draft
 title: Implementation and verification
@@ -56,11 +56,12 @@ items:
     check: python -m unittest discover -s scripts/tests -f (45 tests passed under Python 3.14)
     result: pass
 - id: IMP-0002
-  revision: 2
+  revision: 3
   kind: infrastructure_delivery
-  title: Write the four role skills and their test cases
-  description: Add capsuleer-developer, capsuleer-reviewer and capsuleer-qa under .agents/skills/ and capsuleer-lead
-    under .claude/skills/, each validated with skill-creator, plus two test cases per skill under evals/.
+  title: Write the workflow skills
+  description: Add capsuleer-build (one builder's loop) and capsuleer-review (internal sub-agent reviews) under
+    .claude/skills/, each validated with skill-creator. The four role skills and capsuleer-lead they replace were
+    deleted on 2026-11-07 (decision solo_build_internal_review); Git keeps them at fac90321.
   status: implemented
   origin_ids:
   - BRN-0002
@@ -78,11 +79,13 @@ items:
     summary: Deliver the four role skills and eight test cases.
   - revision: 2
     summary: Links and origins updated in the plan audit of 2026-10-27.
+  - revision: 3
+    summary: The InterChat role skills were replaced by capsuleer-build and capsuleer-review (decision solo_build_internal_review).
   evidence: []
 - id: TST-0002
-  revision: 2
+  revision: 3
   kind: acceptance_test
-  title: Run each role skill's test cases with and without the skill
+  title: Run each workflow skill's test cases with and without the skill
   description: Run every case in the skills' evals/ folders in a checkout of the case's fixture branch, once with the
     skill and once without, and grade each assertion. Results are reviewed by owner; the cases and graders are the
     durable part, run outputs stay in temp/.
@@ -96,13 +99,15 @@ items:
     review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0002
     relation: depends_on
-    reviewed_revision: 2
-    review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 3
+    review_note: Reviewed IMP-0002 revision 3 - the role skills and their cases are gone; the cases left are wwud's.
   history:
   - revision: 1
     summary: Define the with-and-without-skill acceptance runs.
   - revision: 2
     summary: Links and origins updated in the plan audit of 2026-10-27.
+  - revision: 3
+    summary: Title follows IMP-0002 revision 3; the role skills' cases went with them.
   evidence: []
 - id: IMP-0003
   revision: 2

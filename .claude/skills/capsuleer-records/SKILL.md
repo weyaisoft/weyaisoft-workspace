@@ -1,18 +1,18 @@
 ---
 name: capsuleer-records
-description: How to keep Capsuleer's records true - the PRD planning items (brainstorm, requirements, architecture, implementation, tests), the file map in PRD/traceability.yaml, and the tracking files memory.yaml, decisions.yaml, patterns.yaml and changelog.yaml. Use it whenever you add, change, retire or close anything in those files - recording an idea or requirement, changing an item's status or evidence, mapping new files, recording a decision or lesson, opening or finishing a task, logging a merged ticket - and before committing any change that touches them, even if the request only says "note that down", "log it" or "update the records". Also use it when owner asks whether the docs or records are up to date ("docs up to date?").
+description: How to keep Capsuleer's records true - the PRD planning items (brainstorm, requirements, architecture, implementation, tests), the file map in PRD/traceability.yaml, and the tracking files memory.yaml, decisions.yaml, patterns.yaml and changelog.yaml. Use it whenever you add, change, retire or close anything in those files - recording an idea or requirement, changing an item's status or evidence, mapping new files, recording a decision or lesson, opening or finishing a task, logging a merged change - and before committing any change that touches them, even if the request only says "note that down", "log it" or "update the records". Also use it when owner asks whether the docs or records are up to date ("docs up to date?").
 ---
 <!-- trace: BRN-0004 REQ-0004 ARC-0004 IMP-0004 -->
 
 # Keeping Capsuleer's records
 
-Capsuleer's records are how the next session, the seats and owner know what was decided, what exists and why.
+Capsuleer's records are how the next session and owner know what was decided, what exists and why.
 They're also checked: GitHub's required `Traceability` check runs `scripts/validate_traceability.py` on every pull
 request. So a record change has to be right in two ways: true to what happened, and valid for the checker.
 
 The rules are in `PRD/README.md` (planning items and the file map) and `AGENTS.md` (tracking records). This skill
-turns them into the steps for each kind of change. Seats edit PRD items and the file map only as a ticket asks; the
-tracking files (`memory.yaml`, `decisions.yaml`, `patterns.yaml`, `changelog.yaml`) are the lead's alone.
+turns them into the steps for each kind of change. Review sub-agents never edit them; the
+tracking files (`memory.yaml`, `decisions.yaml`, `patterns.yaml`, `changelog.yaml`) are the builder's alone.
 
 Use the validation Python by its full path, `temp/traceability-venv/Scripts/python.exe` (written `PY` below).
 
@@ -83,8 +83,8 @@ replacement to it with `supersedes`.
 - **A durable choice:** add it to `decisions.yaml` (`id`, `date`, `title`, `status`, `context`, `decision`,
   `consequences`). Supersede an old decision rather than editing it away.
 - **A lesson that will recur:** search `patterns.yaml` first. If an entry covers it, add the new case to its
-  `examples`; otherwise add an entry (`id`, `name`, `context`, `approach`, `examples`). Sources: failed ticket
-  rounds, seats' `Lesson:` lines, review findings that repeat, and anything that cost you a retry.
+  `examples`; otherwise add an entry (`id`, `name`, `context`, `approach`, `examples`). Sources: a fix that took more
+  than one try, review findings that repeat, and anything that cost you a retry.
 
 ## House rules for what goes in a record
 
@@ -104,8 +104,9 @@ replacement to it with `supersedes`.
 
 When asked whether the docs are up to date, check rather than assume. Compare `changelog.yaml` with the merges on
 `origin/main` (`git log --merges --first-parent --since=DATE origin/main`), compare `memory.yaml`'s active tasks and
-live state with the ticket board and the seats, and look for an unpushed `records/*` branch. Then log what's missing,
-correct what's stale, and finish as below. Say plainly what was out of date.
+the live state of the branches and pull requests, and look for an unpushed `records/*` branch. Then log what's missing,
+correct what's stale, and finish as below. Say plainly what was out of date. The Stop hook `scripts/records_drift.py`
+runs the same comparison at the end of every turn and won't let one end while a merge or task is unrecorded.
 
 ## Finish every records change the same way
 

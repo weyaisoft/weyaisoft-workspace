@@ -54,7 +54,8 @@ decisions:
   - id: dev_team_roles
     date: "2026-10-26"
     title: Run Capsuleer as a dev team with mixed Claude and GPT seats
-    status: accepted
+    status: superseded
+    superseded_by: solo_build_internal_review
     context: owner asked for a proper dev team on InterChat, with Claude and GPT mixed rather than all one engine.
     decision: owner is product owner and co-lead. This repo's Claude Code session (Capsuleer, Opus 5.5) is tech lead. cap-dev is a developer on GPT-6.1 Sol (medium), cap-dev-2 a developer on Claude Opus 5.5 (high), cap-review the reviewer on Claude Opus 5.5 (high), and cap-qa QA on GPT-6.1 Sol (medium). Codex reviews every pull request on GitHub. owner approves every merge.
     consequences:
@@ -73,7 +74,8 @@ decisions:
   - id: role_workflow_skills
     date: "2026-10-26"
     title: Keep each role's workflow as a skill in the repository
-    status: accepted
+    status: superseded
+    superseded_by: solo_build_internal_review
     context: InterChat seats run without host or project skill discovery, and a seat's brief is limited to 2000 bytes.
     decision: Seat skills live in .agents/skills/ and are read by path from each seat's brief; the lead's skill lives in .claude/skills/. Each was made with skill-creator and has test cases under evals/ (ARC-0002).
     consequences:
@@ -109,7 +111,8 @@ decisions:
   - id: efficiency_rules
     date: "2026-10-26"
     title: Put efficiency rules in the role skills, not a prompt header
-    status: accepted
+    status: superseded
+    superseded_by: solo_build_internal_review
     context: TradeSniper-V2's efficiency header (evidence/bench/qwen/guides/efficient.md) made Qwen faster. Run as a prompt prefix on Capsuleer's eight role test cases (three runs each, Sonnet seats, Opus lead), it cut total time from 1866.6 s to 1759.5 s and halved the lead's (694.2 s to 333.0 s), but passed 144 of 150 checks against 147, cited the reviewer's key finding at lines 52-54 of a 42-line file in 2 of 3 runs, and left developer runs stalled on a bare `python -` in 5 of 6 runs against 3 of 6.
     decision: Keep efficiency in each role skill's "Work efficiently" section. All roles read the request and named files once, plan briefly, run each check once and stop without a recap; developers write files with their edit tools, never a script piped into `python -`; reviewer, QA and lead take line numbers from a fresh `grep -n` or numbered read of the file. The "don't re-read a file you have just read" line is left out because it led to line numbers taken from diff hunks.
     consequences:
@@ -224,7 +227,8 @@ decisions:
   - id: review_on_sol
     date: "2026-10-27"
     title: Code review runs on GPT-6.1 Sol high, with Opus as the fallback
-    status: accepted
+    status: superseded
+    superseded_by: solo_build_internal_review
     context: decision dev_team_roles put the reviewer seat (cap-review) and the agents.json review role on Claude Opus 5.5 high. owner expected code review on GPT-6.1 Sol high and asked for it to be flipped. A Claude seat also has no shell, so reviews couldn't run tests.
     decision: The cap-review seat runs GPT-6.1 Sol at high effort with checks on, falling back to Claude Opus 5.5 high; the agents.json review role does the same. This supersedes the reviewer line of dev_team_roles; the rest of it stands.
     consequences:
@@ -233,7 +237,8 @@ decisions:
   - id: terra_browser_testing
     date: "2026-10-27"
     title: Testing in a real browser runs on GPT-6.1 Terra, routed by task type
-    status: accepted
+    status: superseded
+    superseded_by: solo_build_internal_review
     context: owner asked to route models by task type, and chose GPT-6.1 Terra for browser testing because outside benchmarks show it is the fastest at computer use. Our own benchmark (8 tasks, 3 runs each, none using a browser) found Terra the fastest and cheapest model (about 43s and 3.5p a task at medium against Sol medium's 71s and 7.9p) but weaker on judgement work such as writing tickets.
     decision: The agents.json browser-testing role runs GPT-6.1 Terra at medium to high effort in a worktree, headless only, falling back to Claude Opus 5.5 medium to high when Codex is out. It joins the routing table in the capsuleer-lead skill. It starts at medium, because medium matched or beat high in our benchmark and in the outside benchmarks owner has seen, so high is for a retry only. Terra is not used for review, QA verdicts, sign-off or ticket writing.
     consequences:
@@ -312,7 +317,8 @@ decisions:
   - id: interchat_github_pr
     date: "2026-10-27"
     title: Tickets merge through InterChat's GitHub flow, without per-PR approval from owner
-    status: accepted
+    status: superseded
+    superseded_by: solo_build_internal_review
     context: InterChat's board offered Merge on tickets already merged by hand on GitHub, and on a ticket whose commit wasn't in local main the button would have merged locally. InterChat offered its github_pr merge mode (ticket 809). owner asked the lead to decide (wwud). The mode applies the same gates as decision push_and_merge_without_asking - a green required check and no unresolved Codex findings.
     decision: Capsuleer's rules are merge_mode github_pr with merge_needs_person false, applied by the InterChat team on 2026-10-27 (project rules revision 244). The host publishes each ticket's PR, the lead signs off while it is open (with an Override line for a finding that can't affect real use), and ticket merge merges it on GitHub and records it. Conflicts go back to the developer.
     consequences:
@@ -340,7 +346,8 @@ decisions:
   - id: independent_subagent_signoff
     date: "2026-10-28"
     title: An independent sub-agent may sign off when no one on the team can
-    status: accepted
+    status: superseded
+    superseded_by: solo_build_internal_review
     context: InterChat refuses a sign-off from anyone who implemented any round of a ticket. On ticket 457 the lead handed back an empty round 5 (InterChat's advised workaround for a QA turn cut by a restart), which blocked the lead's own sign-off; cap-review and cap-qa had reviewed and tested it, and owner is the only other lead. owner - "the identity check is there to prevent agents checking their own work and thats the only reason so in an instance where none of your team can possibly sign it off then a internal sub agent should be permitted."
     decision: When no lead or seat on the team may sign off a ticket, the lead runs an internal sub-agent that did no part of the ticket, from an agents.json role (review), on the sign-off checks, and files its verdict as the sign-off, naming the run and model. The lead still runs any live or staging check the sub-agent can't.
     consequences:
@@ -357,7 +364,8 @@ decisions:
   - id: team_balance
     date: "2026-10-28"
     title: A balanced team - one developer on each model, review on Sol, QA on Opus, every seat on high
-    status: accepted
+    status: superseded
+    superseded_by: solo_build_internal_review
     context: On 2026-10-28 a Codex outage moved seats onto Claude until all four shared one Claude login, which hit its weekly limit; the lead then restored the old line-up, which put a developer and QA back on medium. owner set the balance directly ("1 dev sol 1 dev opus, review sol, qa opus") and said no seat runs on medium.
     decision: cap-dev is a developer on GPT-6.1 Sol, cap-dev-2 a developer on Claude Opus 5.5, cap-review the reviewer on GPT-6.1 Sol, and cap-qa QA on Claude Opus 5.5. Every seat runs at high effort, and each falls back to the other model at high. This supersedes the seat models and efforts in dev_team_roles and review_on_sol; their other parts stand.
     consequences:
@@ -376,7 +384,8 @@ decisions:
   - id: fast_dev_seat
     date: "2026-10-28"
     title: Fast general dev work is a Terra seat on the InterChat team, not a local agent
-    status: accepted
+    status: superseded
+    superseded_by: solo_build_internal_review
     context: Supersedes lead_fast_dev_terra. owner wanted the Terra agent "on interchat as a team member"; the lead has no permission to run that work outside InterChat.
     decision: The capsuleer team gains a seat, cap-fast - GPT-6.1 Terra at medium in a worktree with checks, developer role only, falling back to Opus 5.5 medium on linux-host (asked in Lobby 2339). The fast-dev role is removed from agents.json.
     consequences:
@@ -395,7 +404,8 @@ decisions:
   - id: codex_findings_to_backlog
     date: "2026-10-29"
     title: Merge on our own review and QA; Codex findings go to the github-review board unless they are P1
-    status: accepted
+    status: superseded
+    superseded_by: solo_build_internal_review
     context: On 2026-10-29 Codex's PR findings arrived after review and QA had passed, and blocking sign-off on them cost about five whole rounds across tickets 719, 733 and 749. Codex and the team's reviewers found different bugs (8 found only by our review, about 10 only by Codex), so neither replaces the other. owner proposed merging on local review and backlogging Codex's findings, and agreed the lead's P1 exception ("yes", 12:55 GMT).
     decision: The lead signs off and merges once review and QA pass and the required CI check is green, without waiting for Codex. Each Codex finding becomes a ticket on the github-review board, linking the PR, commit and comment; owner or the lead set its priority, and it is fixed in its own pull request. A P1 that would corrupt data, leak a secret or break main still blocks the merge and goes back to the developer in the current round. This supersedes the "no unresolved Codex findings" gate in push_and_merge_without_asking and interchat_github_pr; their other parts stand.
     consequences:
@@ -437,7 +447,8 @@ decisions:
   - id: spec_stage_seats
     date: "2026-10-30"
     title: Spec stages go to a non-Terra seat that won't implement the ticket
-    status: accepted
+    status: superseded
+    superseded_by: solo_build_internal_review
     context: Writing acceptance tests from a ticket is judgement work; terra_browser_testing keeps Terra off review, QA verdicts and ticket writing, and fast_dev_seat makes cap-fast developer-only. The lead had given cap-fast and cap-fast-h the spec role (InterChat #2016).
     decision: Spec stages go to cap-review, cap-qa, or a Sol or Opus developer seat that won't implement the ticket; never to a Terra seat.
     consequences:
@@ -445,7 +456,8 @@ decisions:
   - id: interchat_scout
     date: "2026-10-30"
     title: InterChat attaches code-scout context to implement stages
-    status: accepted
+    status: superseded
+    superseded_by: solo_build_internal_review
     context: Supersedes context_scout_on_terra. InterChat #2049 runs the Fork's code scout on Capsuleer tickets and asks seats how useful the context was.
     decision: The scout is InterChat's; the lead doesn't run its own. Developers report the context's usefulness in their result when InterChat asks.
     consequences:
@@ -461,7 +473,8 @@ decisions:
   - id: standing_lead_rules_from_owner
     date: "2026-10-30"
     title: owner's standing rules for how the lead works, recorded where every lead reads them
-    status: accepted
+    status: superseded
+    superseded_by: solo_build_internal_review
     context: These were kept only in the Claude lead's auto-memory, which the relief lead doesn't read (CLAUDE.md - project facts live in the YAML records). Each is owner's own instruction.
     decision: >-
       Oldest unblocked ticket first; a seat doesn't start a new task over an existing one waiting for a developer (owner, 2026-10-29 16:03).
@@ -498,7 +511,8 @@ decisions:
   - id: scout_stage_and_hosted_seats
     date: "2026-10-31"
     title: The code scout runs as its own stage, and three developer seats run on linux-host
-    status: accepted
+    status: superseded
+    superseded_by: solo_build_internal_review
     context: owner asked InterChat how the scout is integrated (Lobby 7019). InterChat found every Capsuleer scout run since midnight had failed on the old trial path (missing clef and student servers). Separately, owner asked through InterChat (Lobby 7016) for this PC's CPU and memory to be freed by moving seats to linux-host.
     decision: >-
       Capsuleer uses InterChat's scout stage (rules tickets.scout_stage true, scout.enabled false) with seat cap-scout (engine scout, recipe cat030-scout-7/jev, dense embeddings from the Fork's server at 127.0.0.1:18291). The stage fails open, so it can't stall the board.
@@ -543,7 +557,8 @@ decisions:
   - id: merge_rounds_skip_qa
     date: "2026-11-01"
     title: A merge-only round has no QA stage
-    status: accepted
+    status: superseded
+    superseded_by: solo_build_internal_review
     context: Ticket 1877's round 4 only resolved a PRD/traceability.yaml clash after main moved. Review re-ran its tests, then QA re-ran the full suites for about 25 minutes, adding nothing. owner agreed to skip QA on such rounds ("yes make that durable").
     decision: A round opened by ticket rework that only resolves main moving goes implement, review, sign-off. Real rounds keep QA. The lead runs the Windows gates at sign-off as usual. InterChat has been asked for a rules switch (Lobby 7470). Until it's live, a QA seat offered a merge round checks only the resolution (the conflicted files and the ticket's own tests), not the full suites.
     consequences:
@@ -634,10 +649,37 @@ decisions:
   - id: fresh_seat_pool
     date: "2026-11-04"
     title: At most three tickets, and three working seats that each live for one turn
-    status: accepted
+    status: superseded
+    superseded_by: solo_build_internal_review
     context: With a fixed, role-locked line-up, stages waited for one busy seat while others sat idle. owner, 2026-11-04 about 18:30 GMT - "destroy and recreate every seat as it finished its turn. hmm with that we would only need 4 agents right?", then "you have full control of seats and teams as a lead. you can retire and create seats as you see fit". In owner's 2484 replay a resumed Opus seat read 12.6M input tokens and a fresh one 2.6M.
     decision: At most three tickets are open. The team is cap-scout plus at most three working seats. When a seat's turn ends, the lead retires it (seat_config and team_member) and adds a fresh seat under a new name (cap-wNN) for the oldest waiting stage - Claude Opus 5.5 high as developer for implement or fix, Claude Sonnet 5.5 high as reviewer (lanes review) for review, all on linux-host with checks. Tickets carry no seats restriction.
     consequences:
       - Supersedes tickets_in_flight_cap (six tickets) and seats_opus_sonnet's fixed line-up; its models stay.
       - Independence holds by construction, since a new name is a new conversation.
       - The capsuleer-team-ops skill holds the procedure; capsuleer-lead points to it.
+  - id: solo_build_internal_review
+    date: "2026-11-07"
+    title: One builder does all the work, and internal sub-agents review it; the InterChat team workflow is retired
+    status: accepted
+    context: The InterChat seat pool ran slow and lost work. Turns ran over an hour on unscoped test suites, steers and PC restarts lost two implement turns on 6 Nov, and only one feature ticket landed in the afternoon. owner, 2026-11-07 - "you are the only team member you must do all the work yourself. use your internal sub agents to review your work", "no external agents use your internal sub agent tool", "disable the interchat schedules check messages you wont be using interchat", and "quarantine/disable all interchat related hooks/skills/rules and workflows. and create a new set of skills and a new claude/agents.md", lightweight, naming skills without repeating them.
+    decision: This Claude Code session builds every change itself, following skill capsuleer-build, and gets each one reviewed by sub-agents through its own Agent tool on Claude models only (skill capsuleer-review). No InterChat seats, tickets, mail or bookings; no Codex, GPT, claude -p or other outside agents. A change merges once its local gates pass (scripts/ci.py --event pr and the validator, decision github_gate_retired); GitHub's check is information only. The InterChat skills and scripts are deleted; Git keeps them at fac90321 (decision keep_history_not_files). AGENTS.md and CLAUDE.md are rewritten short, naming skills for detail. A Stop hook (scripts/records_drift.py) refuses to end a turn while a merge or task is unrecorded.
+    consequences:
+      - Supersedes dev_team_roles, role_workflow_skills, efficiency_rules, review_on_sol, terra_browser_testing, interchat_github_pr, independent_subagent_signoff, team_balance, fast_dev_seat, spec_stage_seats, interchat_scout, scout_stage_and_hosted_seats, merge_rounds_skip_qa, fresh_seat_pool, standing_lead_rules_from_owner (owner's standing rules now live in his own global instructions) and codex_findings_to_backlog (a Codex PR finding below P1 now becomes a PRD/triage.md row; a P1 that corrupts data, leaks a secret or breaks main is fixed before merging).
+      - InterChat's client setting enabled=false is set for agent Capsuleer only (revision 2462), and .claude/settings.local.json overrides the plugin path for this project; other projects keep InterChat.
+      - Tickets 2785 (command line) and 2788 (Hide asks first) stay open on InterChat's board, unworked; their saved work (0bb22634 on seat/cap-w66/ticket-2785, ba3fa9a1 on seat/cap-w67/ticket-2788) is the starting point for building them here.
+  - id: no_caps_without_evidence
+    date: "2026-11-07"
+    title: No cap, limit or timeout without evidence it's needed; every default is checked for harm
+    status: accepted
+    context: owner, 2026-11-07 - "caps and limits should not be imposed on anything unless theres proof that the cap or limit is needed, and any default needs to be checked to see if its holding back, choking, and or adversely affecting the parts of the system they are made for."
+    decision: A cap, limit, window or timeout goes in only with evidence that it's needed (a measurement, a failure it prevents), named where it's set. Every default a change relies on, ours or a tool's, is checked against what it's for. Agent counts stay as agents.json sets them. AGENTS.md carries the rule.
+    consequences:
+      - The records drift hook dropped its 14-day window (measured 0.79 s with it, 0.72 s without, same result) and the 30 s timeouts on the SessionStart and Stop hooks (runs of 0.18 s and under 1 s; Claude Code's default of 600 s applies).
+  - id: keep_history_not_files
+    date: "2026-11-07"
+    title: History lives in Git and the tracking records; files no longer needed are deleted
+    status: accepted
+    context: owner, 2026-11-07 - "keep history in git and tracking etc. do not keep files, documents or images that are no longer needed and that take up space unecessarily."
+    decision: Files, documents and images that are no longer needed are deleted, not kept as copies or in archive folders; Git history and the tracking records keep what they were and why, with the commit to restore from. Historical data and audit records stay.
+    consequences:
+      - quarantine/interchat/ (77 files, the InterChat seat skills and scripts) was deleted. Git keeps 75 of them at fac90321 at their original paths; the other two were made on this branch (the folder's README and scripts/tests/test_ci_paths_ticket_check.py, split out of scripts/tests/test_ci_paths.py) and are at 82f589a1 under quarantine/interchat/.

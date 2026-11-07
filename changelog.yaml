@@ -1759,3 +1759,26 @@ entries:
     remaining_work:
       - "2759 (History) is with cap-w58. The command line (goal 4) and rollback (goal 7) are drafted to open when it merges."
       - "Check main's push runs on 8ac9998c, 94e7b4a8 and e12a3e96 pass."
+  - date: "2026-11-07"
+    task_id: history_undo_and_solo_workflow
+    summary: History (2759) and Undo from History (2782) merged on 6 Nov with two lead PRs; then, at owner's word, the InterChat team workflow is quarantined and replaced by one builder with internal sub-agent reviews, short AGENTS.md and CLAUDE.md, two new skills and a records drift Stop hook
+    status: verified
+    changes:
+      - "Tickets - 2759 (7c5d8461, PR 420, the store keeps every saved change set and a History page lists them, core 4) and 2782 (fac90321, PR 423, Undo on a person's own History entries, as a new change set that puts back what it replaced)."
+      - "Lead PRs - 421 (8c90275d, every new seat starts with network on) and 422 (83e0b139, seats pick tests by impact and never run whole suites)."
+      - "owner stopped all work on 6 Nov about 16:00 UK; tickets 2785 (command line) and 2788 (Hide asks first) were left open with saved work (0bb22634 on seat/cap-w66/ticket-2785, ba3fa9a1 on seat/cap-w67/ticket-2788), now memory.yaml tasks command_line_2785 and hide_confirm_2788."
+      - "This change (branch solo/quarantine-interchat) - capsuleer-lead, capsuleer-team-ops and the four seat skills, scripts/seat_watch.py, scripts/ticket_check.py and its tests deleted, kept in Git at fac90321 (decisions keep_history_not_files and solo_build_internal_review, superseding 16 team decisions); new skills capsuleer-build and capsuleer-review; AGENTS.md and CLAUDE.md rewritten short; housekeeping, wwud, capsuleer-records and docs/manual/README.md cleared of InterChat; scripts/records_drift.py and its tests, run as a Stop hook from .claude/settings.json."
+      - "AGENTS.md - two rules from owner (decisions no_caps_without_evidence and keep_history_not_files); the drift hook lost its 14-day window and both hooks their 30 s timeouts, none of which had evidence behind it."
+      - "memory.yaml - interchat marked off; tasks spec_stage_trial, interchat_pane_ui_2345 and roadshow_codex_fallback dropped (InterChat's spec stage, InterChat's pane and the Codex launcher are no longer used here); open question ticket_pause_2026_11_05 dropped (the pause ended with the team); pattern product_work_goes_to_the_team marked retired."
+    verification:
+      - "2759 - lead pre-check on ed4ef950 + main 8c90275d (Windows): trace, tsc, screen, node, cargo, store (1000 s), storewasm, devstore, unittest (432 s) and the app suite (112 files, 2136 passed, 3 skipped) passed; live run at 3d07cad9 on a fresh copy of owner's store - the module republished without clearing, core 1 to 4 adopted, History listed the adoption, the refresh's sets and two saves newest first at 1440 and 320 px."
+      - "2782 - lead pre-check on 1c0808cc + main 7c5d8461 (Windows): trace, tsc, screen, store (1031 s), storewasm and the app suite (112 files, 2142 passed, 3 skipped) passed; live run on a store copy - three saves, Undo on the first brought back only the Gallery tab and logged revision 8 'Undo revision 5' by owner; after restarting CAS, a second Undo logged revision 9."
+      - "This change - scripts.tests.test_records_drift 23 passed; the hook run on the live repository listed exactly the four unrecorded merges above (fac90321, 83e0b139, 7c5d8461, 8c90275d) in about 2 s, and on a second stop only warned; skill-creator's quick_validate passed capsuleer-build, capsuleer-review, capsuleer-records, housekeeping and wwud; validate_traceability.py --base origin/main passed."
+    evidence:
+      - scripts/records_drift.py
+      - scripts/tests/test_records_drift.py
+      - .claude/skills/capsuleer-build/SKILL.md
+      - .claude/skills/capsuleer-review/SKILL.md
+    remaining_work:
+      - "The plugin-path override in .claude/settings.local.json takes effect only after a session restart; confirm then that InterChat's hooks and skills no longer load here."
+      - "Build command_line_2785 and hide_confirm_2788 with the new workflow."
