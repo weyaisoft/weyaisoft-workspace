@@ -1876,3 +1876,13 @@ entries:
     evidence:
       - app/src/map-zoom.test.ts
       - app/map-zoom-browser.test.mjs
+  - date: "2026-11-07"
+    task_id: release_goals_branches
+    summary: memory.yaml's release_goals names the goal 2.1 branch, feat/removable-restorable, now in progress
+    status: verified
+    changes:
+      - "memory.yaml - release_goals evidence lists feat/removable-restorable."
+    verification:
+      - "validate_traceability.py --base origin/main passed."
+    evidence:
+      - memory.yaml
