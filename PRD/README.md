@@ -224,7 +224,7 @@ release, run `python -B scripts/failure_log.py --release` to refuse open entries
 check does not run tests.
 
 Register the file map's merge driver once per clone as well. `.gitattributes` already sends `PRD/traceability.yaml`
-to it, and the clone's config applies to every worktree, seat checkouts included. Give the environment's Python by
+to it, and the clone's config applies to every worktree. Give the environment's Python by
 its absolute path (`.../temp/traceability-venv/bin/python` on Linux), since worktrees have no `temp/` venv of their
 own. Name the script by the absolute path of a checkout that stays on `main` too: a relative path, or a checkout
 left on an old branch, runs an old driver for every merge in every worktree (pattern
@@ -249,8 +249,8 @@ conflict markers and the merge stops for you to resolve it. Without the registra
 merge. GitHub's own merges, its "Update branch" button included, never run merge drivers, so bring main into a
 branch locally with `git merge`.
 The driver preserves existing entry bytes, including their line endings; generated blocks use LF. Scratch merge
-tests write Git control files with explicit LF and check raw output bytes on Windows too. The lead registers the
-driver in the shared clone at sign-off; seats test it in scratch repositories without changing shared Git config.
+tests write Git control files with explicit LF and check raw output bytes on Windows too. Register the
+driver in the shared clone; test changes to it in scratch repositories without changing shared Git config.
 Fetch the base branch before comparing. Without `--base`, validation explicitly
 reports that it did not check history. The CI workflow supplies the PR base SHA,
 runs validation before the test suites, and stops on the first
@@ -270,11 +270,11 @@ The pip cache follows `scripts/requirements.lock`. The Cargo target cache follow
 the runner OS, full Rust compiler identity and `Cargo.lock`, with a new entry per
 revision and reuse of compatible entries. Pushes to main run every step without
 consulting the path filter, and validate revisions against the previous main SHA.
-Per the lead's round-two update, main no longer requires PR branches to be up to
+Since the round-two update, main no longer requires PR branches to be up to
 date before merging (`strict=false`); full push checks catch failures caused by
 combining merges. Workflow and filter changes also run every PR step so changes
-to the CI routing exercise the Cargo cache and toolchain setup. The lead checks
-the next live Actions run; local tests cannot establish cache reuse or minutes saved.
+to the CI routing exercise the Cargo cache and toolchain setup. Local tests cannot establish
+cache reuse or minutes saved; only a live Actions run shows them.
 
 The CI job is named `Traceability`. It becomes a merge gate only after GitHub
 branch protection or a ruleset requires that check. Local checks and workflow

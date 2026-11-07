@@ -12,7 +12,7 @@ repository:
   required_check: none (decision github_gate_retired, 2026-11-01)
   enforcement_note: main requires pull requests, including for administrators, but no status check since owner
     retired the GitHub gate on 2026-11-01 (decision github_gate_retired). The Traceability workflow still runs and is
-    information only; the gates run locally (seats, the lead's sign-off checks, scripts/ci.py). Checked 2026-11-05 -
+    information only; the gates run locally (scripts/ci.py and the validator). Checked 2026-11-05 -
     branch protection reports required status checks off and no rulesets.
 interchat:
   status: off
@@ -35,7 +35,7 @@ context:
   - id: traceability_validation
     description: The PRD files use permanent IDs and reviewed revisions. Validate with scripts/validate_traceability.py and follow PRD/README.md when changing records or file mappings.
   - id: the_fork
-    description: The Fork is owner's fork of SpacetimeDB at D:/Projects/Fork, with its wiki (wiki/index.md) and D:/Projects/Fork-Fabric-Wiki. It has no InterChat team of its own; its interim owner is InterChat's project with lead agent fork-claude2 (InterChat AGENTS.md), so Fork questions go to fork-claude2 through InterChat, raised directly as shared items (chat.py shared add --as Capsuleer --category fork --kind question ...; Lobby 23). Its guide to fast apps is wiki/web/low-latency-apps.md. Capsuleer targets Fork build 94, which went live on 2026-10-27 (owner; the Fork repo's release REL93-001 re-audited it, 84bef2210). Spike S4 (IMP-0010) measures the compiler in a module on that build, so ask fork-claude2 for its module size and reducer time limits when S4 starts.
+    description: The Fork is owner's fork of SpacetimeDB at D:/Projects/Fork, with its wiki (wiki/index.md) and D:/Projects/Fork-Fabric-Wiki. InterChat is off here (decision solo_build_internal_review), so answer Fork questions from the Fork repo and its wiki (read only) and take what they don't answer to owner. Its guide to fast apps is wiki/web/low-latency-apps.md. Capsuleer targets Fork build 94, which went live on 2026-10-27 (owner; the Fork repo's release REL93-001 re-audited it, 84bef2210). Spike S4 (IMP-0010) measures the compiler in a module on that build, so when S4 starts, look up its module size and reducer time limits in the Fork repo and wiki, and ask owner what they don't answer.
   - id: qwen_vision
     description: Qwen 3.8 27B sees images and video natively; llama-server needs its vision projector too - add --mmproj E:/Models/qwen3.8-27b/mmproj/mmproj-F16.gguf (from huggingface.co/unsloth/Qwen3.8-27B-GGUF, sha256 cbb841a9...4e43e matching the repository's). Checked 2026-10-27 on the RX 7900 XTX - the server reported vision and video, and Qwen read a test screenshot's text, positions and colours correctly in 7.4 s.
 preferences:
@@ -47,7 +47,7 @@ open_questions: []
 active_tasks:
   - id: cas_schema_revision
     outcome: The schema set carries the experiment fixes and the scripting model (IMP-0022, ARC-0018) - op, event, effect, error and gesture catalogues, change sets, run rules, errors, new data types and ops, variable lifetimes, state machines, and trace, log and test capsules - each enforced by validate.mjs with a valid and a refused example.
-    status: in_progress
+    status: open
     acceptance_check: node validate.mjs passes on every valid example and refuses every refused example for its stated reason; TST-0024 and the schema-level parts of TST-0022, TST-0023, TST-0025 and TST-0026 pass; validate_traceability.py --base origin/main passes.
     evidence:
       - Run as InterChat tickets (pattern product_work_goes_to_the_team). Step 1A, canonical comparison and the schema index - ticket 1, merged as PR 17 (eb85d8d, 2026-10-27); the lead ran node validate.mjs (29 valid, 60 refused), the traceability check and the 94 unit tests on 57cc085.
@@ -60,10 +60,11 @@ active_tasks:
       - Ticket 188 (step 8's follow-up) merged as PR 69 (ce3189f) after five rounds. Codex then found two more control-flow leaks and unbounded state-machine propagation; ticket 234 rebuilds trace confidentiality on one program-counter label (decision trace_confidentiality_pc_label), and runtime work (IMP-0011) waits for it.
       - Ticket 282 (the opaque secret type, the last step) merged as PR 79 (02ebe98) on 2026-10-28. Every step has landed; closing the task needs its acceptance tests checked and IMP-0022's status moved.
       - 2026-10-29 - ticket 1059 audited IMP-0022 and its tests against the code (PR 175, PRD/research/imp-0022-audit.md); the items stay accepted until the gaps it lists are closed.
+      - 2026-11-07 - nothing in flight since the InterChat team stopped (decision solo_build_internal_review); open until the builder reaches it in PRD/goals.md order.
     blockers: []
   - id: store_checks_only_what_changes
     outcome: The capsule store follows the Fork's database guide (decision stack_on_the_fork, Fork wiki/web/low-latency-apps.md rules 4 and 5). Clients check a draft change set locally with the wasm compiler. The store's reducer checks only what the change set can affect, using summary tables kept in the same transaction. Emitting the image and a periodic full check run in a scheduled reducer after the commit. ARC-0014's draft text ("runs the compiler on the world plus the change set") is revised to match, and an incremental change-set checking ticket follows ticket 446.
-    status: in_progress
+    status: open
     acceptance_check: ARC-0014 revised with its dependent links and file mappings reviewed and the validator passing; the incremental check gives the same verdicts and diagnostics as a full check on generated worlds and random change sets.
     evidence:
       - 2026-10-28 - owner asked why the database checks the whole world on every change set when a local cache can push only the changed values. The lead read back this design to him the same day. A full check at 10,000 capsules took about 6 s before ticket 446 (tools/worldgen/image-size-b72eb04.md), and every write to the store would queue behind it.
@@ -75,28 +76,29 @@ active_tasks:
       - 2026-10-29 - ticket 721 merged as PR 147 (b8e20d4) after five rounds. Round 5 closed a data-corruption hole Codex found: an alias-shaped source name (package.json.capsules[0]) could make an accepted replacement overwrite a different document. Mutation now addresses documents by structured identity. QA's fresh warm accepted change-ten at 50,000 capsules has a median of 0.2022539 s.
       - 2026-10-29 - the initial load still ends with one whole-world check in one call, which ran out of fuel at 50,000 capsules on build 94 (results.md). Build 95 (Fork, Lobby 6118) raises module memory to 2 GiB, but the per-call budget is still about 60 s. Ticket 990 loads in dependency-ordered batches, each checked incrementally. Peak live heap at 50,000 was 2,224,683,137 bytes, just over 2 GiB, so memory needs its own ticket. The lead runs the live probe on build 95 after 990 lands; ARC-0014 can be accepted then.
       - 2026-10-30 - ticket 990 merged as PR 170 (f99d9f7). On a quiet, exclusively booked linux-host (Ryzen 7 5800X) the slowest accepted call at 50,000 capsules took 4.0205 s and 4.0408 s (two runs); the lead's earlier fails on a busy host were withdrawn (pattern time_targets_on_a_quiet_host). The lead's live probe on a fresh build-96 standalone (127.0.0.1:3299, 2 GiB) failed at batch 10 with HTTP 530 and rust_oom inside Session::save_state while it encoded the raw checked state (fork/capsule-store/live-probes/build96-990-50000-server.txt). Batch 9's call took 6.03 s inside the Fork. Ticket 1142 streams the saved state through deflate (miniz_oxide, vendored by PR 180); at 50,000 capsules it is 248,694,332 bytes raw and 18,922,046 gzipped (tools/worldgen/state-579-moved.md).
+      - 2026-11-07 - nothing in flight since the InterChat team stopped (decision solo_build_internal_review); open until the builder reaches it in PRD/goals.md order.
     blockers: []
   - id: runtime_followups_after_pause
-    outcome: Two follow-ups from the overnight runtime tickets get tickets once new tickets resume.
+    outcome: Two follow-ups from the overnight runtime tickets are built or declined.
     status: open
-    acceptance_check: Each has a ticket or is declined by owner.
+    acceptance_check: Each is built, or declined by owner.
     evidence:
       - A script loop charges each item again on top of its still-live list (crates/capsule-runtime/src/script.rs:673-679) while map, filter, reduce and group share the list's charge (lib.rs:1243); it errs safe but can refuse a run that fits (1156's review and QA).
       - The differential took 48.35 s best of two on linux-host at 1211's head, about 1.6 s under its 50 s budget (1211's QA); the lead's PC took 36.79 s.
       - 2026-10-30 - the pause lifted; the loop charge is ticket 1266. The lead opened no ticket for the differential - its 50 s budget is timed on the lead's PC (decision differential_budget), where it took 36.79 s - and put that to owner.
     blockers: []
   - id: parked_proposals_2026_10_28
-    outcome: Ideas owner raised on 2026-10-28 and the lead's proposals for them, parked so the team stays on the path to CAS (owner - "make a note of all this but lets stay on track for now"). Each needs owner's OK before planning items or tickets.
+    outcome: Ideas owner raised on 2026-10-28 and the lead's proposals for them, parked so the team stays on the path to CAS (owner - "make a note of all this but lets stay on track for now"). Each needs owner's OK before planning items or work.
     status: open
-    acceptance_check: Each item below is accepted into the plan, ticketed, or declined by owner.
+    acceptance_check: Each item below is accepted into the plan, planned, or declined by owner.
     evidence:
-      - InterChat's UI built in Capsuleer - mock InterChat's UI as capsules now (sample data in data capsules, checked by capc), then make it the first real app on CAS with a live connector; InterChat's types go in an InterChat package, not the core. Also tests the schemas against a real UI. Needs a brainstorm item and InterChat's team told.
+      - InterChat's UI built in Capsuleer - mock InterChat's UI as capsules now (sample data in data capsules, checked by capc), then make it the first real app on CAS with a live connector; InterChat's types go in an InterChat package, not the core. Also tests the schemas against a real UI. Needs a brainstorm item.
       - A starter kit for agents - the schemas, the matrix, capc, skills for writing and fixing capsules, a starting prompt, and one shared static preview tool that draws an app image as HTML (the plan's "see" tool, IMP-0023, moved earlier). The design schema already holds near-CSS values (hex colours, px boxes, part states); named values need a small lookup table.
       - Schema gaps from TradeSniper-V2's UI - PRD/tradesniper-inventory/schema-gaps.md lists 48 gaps (theme scalars such as text scale and density, text alignment, line height and overflow, more states, dialogs, notices and layering, renderer inputs); turn them into one schema revision for owner's OK. Six behaviours there are unverified.
       - Token-keyed image format - store each distinct capsule body once under its token (REQ-0044's fingerprint, taken over the compiled form before personal settings), defaults once per type, one image per app; capsules reduce to id, location and token. Ticket 423 measures the savings, compression and the real capsule limits first.
       - Rules as data - move the compiler's copied tables (design token kinds, setting groups, branch exits, event waits) into one shared rules file both checkers load, so new token kinds, states or groups need no code; and give the renderer a data table mapping style properties to CSS. Genuinely new primitives (value kinds, effects, check kinds) still need code.
-      - A third developer seat on the local Qwen 3.8 27B - waits on InterChat ticket 1312 (Codex driving llama-server, per-turn GPU booking) and owner's GPU go-ahead; start it on low-risk tickets and measure its first-round pass rate.
-      - Multi-role seats are coming in InterChat - when they land, let cap-review and cap-qa also take implement work and both developers review, never their own tickets; the lead keeps sign-off only.
+      - (Moot since 2026-11-07, decision solo_build_internal_review - no seats.) A third developer seat on the local Qwen 3.8 27B - waits on InterChat ticket 1312 (Codex driving llama-server, per-turn GPU booking) and owner's GPU go-ahead; start it on low-risk tickets and measure its first-round pass rate.
+      - (Moot since 2026-11-07, decision solo_build_internal_review - no seats.) Multi-role seats are coming in InterChat - when they land, let cap-review and cap-qa also take implement work and both developers review, never their own tickets; the lead keeps sign-off only.
     blockers:
       - owner's decisions on each item.
   - id: command_line_2785
@@ -104,7 +106,7 @@ active_tasks:
     status: open
     acceptance_check: In the running shell, a two-step command saves as one History entry and both changes show; a refused command saves nothing and lists the choices; the bar stays open after a save; tests by impact and the validator pass.
     evidence:
-      - InterChat ticket 2785's brief is the spec; its saved work is 0bb22634 on seat/cap-w66/ticket-2785 (parser in crates/capsule-runtime/src/command.rs, ABI call, app/src/command.tsx, core 5).
+      - The outcome and acceptance check above are the spec, taken from InterChat ticket 2785's brief; its saved work is 0bb22634 on seat/cap-w66/ticket-2785 (parser in crates/capsule-runtime/src/command.rs, ABI call, app/src/command.tsx, core 5).
     blockers:
       - Open from cap-w66's last turn - a saved command refreshes the store, useBarRuntime restarts every machine and the bottom bar closes, so "Saved" never shows. Decision (the lead's default) - keep open bars open across a store refresh.
   - id: hide_confirm_2788
@@ -112,5 +114,5 @@ active_tasks:
     status: open
     acceptance_check: In the running shell, hiding the floating note asks; Cancel keeps it; Hide hides it and the Map restores it; Don't ask again hides at once next time; the Gallery's quiet capsule hides with no question; 1440 and 375 px by keyboard.
     evidence:
-      - InterChat ticket 2788's brief is the spec; its saved work is ba3fa9a1 on seat/cap-w67/ticket-2788 (app/src/hide-confirm.tsx, menu.tsx and shown.ts edits, pages.showcase.quiet).
+      - The outcome and acceptance check above are the spec, taken from InterChat ticket 2788's brief; its saved work is ba3fa9a1 on seat/cap-w67/ticket-2788 (app/src/hide-confirm.tsx, menu.tsx and shown.ts edits, pages.showcase.quiet).
     blockers: []

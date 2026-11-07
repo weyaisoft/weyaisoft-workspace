@@ -113,7 +113,7 @@ in the Rust structs' field order. The client decodes AppImage, SettingValue, Per
 `read_world_revision` reply a saved fold is read back at) separately, checks their
 fields and JSON payloads, and refuses named-object replies. The fake host uses the same wire encoding.
 The store client is `src/store.ts`; tests use a fake Fork host
-(`src/fixtures/store.ts`), and live runs against a Fork host are the lead's. Without `store`, the app reads its static
+(`src/fixtures/store.ts`), and live runs against a Fork host follow skill `capsuleer-build` step 5. Without `store`, the app reads its static
 image as above.
 
 For store-only development, `scripts/dev_store.py` remains available with its own data directory
@@ -810,7 +810,7 @@ PointerEvent, so the unit tests cover focus order, triggers and records with syn
 
 ## Install, build and test (offline)
 
-Seats have no network, so `vendor/npm` holds every package tarball `package-lock.json` pins, including the
+Installs run offline, so `vendor/npm` holds every package tarball `package-lock.json` pins, including the
 esbuild and Rollup binaries for both Windows x64 and Linux x64 (glibc). From this folder:
 
 ```text
@@ -820,7 +820,7 @@ npm test
 ```
 
 The scripts use Vite's runner config loader: its default bundled loader attempts ancestor-directory discovery
-outside this Windows seat's sandbox. No npm dependencies were added. Vitest stops at its first failure.
+outside a sandboxed checkout. No npm dependencies were added. Vitest stops at its first failure.
 
 Vitest runs three projects in order: fast unit files with two workers, real-timer units one file at a time,
 then browser/screen files in parallel. The timer project contains the float-move, fold-device,
@@ -860,13 +860,13 @@ build 94), so the Fork's TypeScript SDK can be added later without a React upgra
 ## A real browser for checks
 
 `playwright-core` (no bundled browsers) drives a headless browser for the screen check. On Windows it uses the
-installed Google Chrome (`channel: 'chrome'`). On linux-host the seats' `node` toolchain is Microsoft's Playwright
-image (`mcr.microsoft.com/playwright:v1.64.1-noble`, pinned by digest), which carries Node 24 and the matching
-Chromium under `PLAYWRIGHT_BROWSERS_PATH=/ms-playwright`. Keep `playwright-core` at the image's version.
+installed Google Chrome (`channel: 'chrome'`), and so does CI on Linux, which sets `CAPSULEER_CHROME=1`. Other
+Linux runs need a Chromium matching `playwright-core` 1.64.1, which ships no browser: for example from Microsoft's
+Playwright image (`mcr.microsoft.com/playwright:v1.64.1-noble`, Chromium under `PLAYWRIGHT_BROWSERS_PATH=/ms-playwright`).
 
 ## Changing a dependency
 
-This needs the network, so it's the lead's job: change `package.json`, run `npm install`, then rebuild
+This needs the network: change `package.json`, run `npm install`, then rebuild
 `vendor/npm` from the lockfile's `resolved` URLs (`npm cache add <url> --cache vendor/npm`), adding the other
 platform's esbuild and Rollup binaries, and update `vendor/LICENSES.md`. Check with `npm ci --offline` in a fresh
 copy, on Windows and with `--os linux --cpu x64 --libc glibc`.
