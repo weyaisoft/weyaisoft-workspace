@@ -1817,3 +1817,13 @@ entries:
       - app/src/hide-confirm.tsx
       - app/src/shown.test.tsx
       - app/hide-restore-browser.test.mjs
+  - date: "2026-11-07"
+    task_id: build_skill_vitest_command
+    summary: skill capsuleer-build named a vitest flag this vitest doesn't have; it now says `vitest related --run`
+    status: verified
+    changes:
+      - "Branch tools/build-skill-vitest - .claude/skills/capsuleer-build/SKILL.md step 4: `npx vitest run --findRelatedTests` (refused by vitest with 'Unknown option') replaced by `npx vitest related --run --configLoader runner --bail 1`."
+    verification:
+      - "`npx vitest related --run --configLoader runner --bail 1` ran on the Hide-asks-first branch (47 files, 1219 tests passed); skill-creator's quick_validate passed capsuleer-build."
+    evidence:
+      - .claude/skills/capsuleer-build/SKILL.md
