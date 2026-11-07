@@ -7,7 +7,7 @@
 // reads Start, and the field clears and says Saved, with the bar open around it throughout and focus still in the field:
 // the store refresh after the save keeps the bar's machine state (src/bar-runtime.ts) and the line's Saved
 // (src/command.tsx). A refused command keeps its text, shows its reason and choices under the field and saves nothing;
-// Escape clears it. The command line fits the viewport. Goal 5's suggestions and live preview are checked after these.
+// Escape clears it. The command line fits the viewport. Goal 5's suggestions, preview and Undo are checked after these.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -281,6 +281,70 @@ for (const width of [1440, 375]) {
       expect(await input.inputValue()).toBe('')
       expect(await page.locator('[data-capsule-id="cas.bar.bottom"]').getAttribute('data-state')).toBe('open')
       expect(await input.evaluate(e => e === document.activeElement)).toBe(true)
+    })
+  })
+}
+
+// Goal 5's last line (REQ-0048): Enter saves one change set that appears in History and rolls back. By keyboard alone,
+// the done line's two-step command saves; History, reached by Tab and Enter on its header tab, lists it as one entry;
+// that entry's Undo puts both changes back (the Home tab reads Home again, the note's opacity is back) and History shows
+// the undo as a new entry at the top.
+const HISTORY_LIST = 'cas.pages.revisions.list'
+// Tab until fits(the focused element) holds, as a person would; the walk is the evidence if it never does.
+async function tabUntil(page, fits, what) {
+  const path = []
+  for (let n = 0; n < 200; n++) {
+    await page.keyboard.press('Tab')
+    const at = await page.evaluate(() => ({ capsule: document.activeElement?.closest('[data-capsule-id]')?.dataset.capsuleId,
+      tag: document.activeElement?.tagName, label: document.activeElement?.getAttribute('aria-label') }))
+    if (fits(at)) return
+    path.push(`${at.capsule}:${at.tag}`)
+  }
+  throw Error(`Tab never reached ${what}: ${path.slice(0, 60).join(' ')}`)
+}
+for (const width of [1440, 375]) {
+  test(`at ${width} px the command's one History entry rolls back both changes with its Undo, by keyboard`, async () => {
+    await withStore(width, async (page, fake) => {
+      const line = page.locator(`[data-capsule-id="${LINE}"]`)
+      await tabTo(page)
+      const saved = await shownState(page)
+      expect(saved).toEqual({ opacity: '1', home: expect.stringContaining(word('cas.header.home.title')) })
+      await page.keyboard.type(DONE)
+      await page.keyboard.press('Enter')
+      await expect.poll(() => fake.changeSets().length).toBe(1)
+      await expect.poll(() => line.locator('[role="status"]').textContent()).toBe(word('cas.command.saved'))
+      await expect.poll(() => shownState(page)).toEqual({ opacity: '0.6', home: expect.stringContaining('Start') })
+      const command = fake.world.log.at(-1)
+      // To History by keyboard: Tab to its header tab and press Enter.
+      await tabUntil(page, at => at.capsule === 'cas.header.history', 'the History tab')
+      await page.keyboard.press('Enter')
+      const rows = page.locator(`[data-capsule-id="${HISTORY_LIST}"] li`)
+      const revisions = () => rows.evaluateAll(list => list.map(row => row.dataset.revision))
+      // The command is one entry: its revision, its intent and its two settings.
+      await expect.poll(revisions).toEqual([String(command.revision)])
+      expect(await rows.first().locator('.history-intent').textContent()).toBe(`Command: ${DONE}`)
+      expect(await rows.first().locator('.history-counts').textContent()).toBe(`${word('cas.history.count.set')}: 2`)
+      // Its Undo, reached by Tab and pressed with Enter.
+      const undo = `Undo revision ${command.revision}`
+      await tabUntil(page, at => at.label === undo, undo)
+      await page.keyboard.press('Enter')
+      // History shows the undo as a new entry at the top, by the person, resetting both settings in one change set.
+      await expect.poll(revisions).toEqual([String(command.revision + 1), String(command.revision)])
+      const top = rows.first()
+      expect(await top.locator('.history-intent').textContent()).toBe(undo)
+      expect(await top.locator('.history-maker').textContent()).toBe(PERSON)
+      expect(await top.locator('.history-counts').textContent()).toBe(`${word('cas.history.count.reset')}: 2`)
+      expect(fake.changeSets()).toHaveLength(2)
+      expect(fake.changeSets().at(-1)).toMatchObject({ id: `undo.${command.revision}`, made_by: { kind: 'person', id: PERSON } })
+      expect(await page.getByRole('alert').allTextContents()).toEqual([])
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+      // Both changes are back: the Home tab reads Home again, and on Home, reached by its tab, the note's opacity is back.
+      const home = page.locator('[data-capsule-id="cas.header.home"]')
+      await expect.poll(() => home.textContent()).toBe(saved.home)
+      await tabUntil(page, at => at.capsule === 'cas.header.home', 'the Home tab')
+      await page.keyboard.press('Enter')
+      await page.locator('[data-capsule-id="cas.floating"]').waitFor()
+      await expect.poll(() => shownState(page)).toEqual(saved)
     })
   })
 }

@@ -17853,7 +17853,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
-  reviewed_sha256: 7da9cbc388cd156052de2b1b2664a1b41dd70d1babcabda59d5799e0e4c026f8
+  reviewed_sha256: 04098775b15a214bfcb8204cbf53e5d49e3ba367ece4d094e6dc587f3cdf75fe
 - path: app/src/bar-size.test.tsx
   role: test
   mode: inline
