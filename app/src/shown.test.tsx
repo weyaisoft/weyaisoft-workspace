@@ -8,6 +8,9 @@
 // Ticket 2755: Hide is disabled with Protected for a capsule whose lifecycle.protected resolves true (the Map's tree,
 // both Map tabs and the Gallery's Protected capsule), after the store's and the layout lock's reasons; every other
 // entry of their menus is as it is unprotected, and Restore still brings back a protected capsule a stored value hides.
+// Ticket 2788: Hide asks first while lifecycle.ask_before_remove resolves true. Cancel or Escape saves nothing; the
+// question's Hide saves, with "Don't ask again" adding the person's lifecycle.ask_before_remove = false to the same change
+// set; a capsule whose value resolves false (the person's own, or the Gallery's quiet capsule) hides with no question.
 import '@testing-library/jest-dom/vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
@@ -35,8 +38,14 @@ beforeEach(async () => {
   live.reset()
   vi.stubGlobal('crypto', (await vi.importActual<{ webcrypto: Crypto }>('node:crypto')).webcrypto)
   vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1440)
+  // jsdom has no modal dialogs; Hide's question opens one (src/hide-confirm.tsx).
+  HTMLDialogElement.prototype.showModal = function () { this.open = true }
+  HTMLDialogElement.prototype.close = function () { this.open = false }
 })
-afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); window.history.replaceState(null, '', '/') })
+afterEach(() => {
+  cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); window.history.replaceState(null, '', '/')
+  Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal'); Reflect.deleteProperty(HTMLDialogElement.prototype, 'close')
+})
 
 const NOTE = 'cas.floating', SHOWN = 'placement.shown', MAP = 'cas.pages.map'
 const words = (cas as unknown as AppImage).text['en-GB']
@@ -68,6 +77,13 @@ const hideItem = (id = NOTE) => {
   fireEvent.contextMenu(at(id)!, { button: 2, clientX: 40, clientY: 30 })
   return within(screen.getAllByRole('menu')[0]).getByRole('menuitem', { name: new RegExp(`^${word('action.hide.label')}`) })
 }
+// Hide's question (ticket 2788) and its parts.
+const question = () => document.querySelector<HTMLDialogElement>('dialog[data-hide-confirm]')
+const confirmHide = async (dontAsk = false) => {
+  await waitFor(() => expect(question()).not.toBeNull())
+  if (dontAsk) fireEvent.click(within(question()!).getByRole('checkbox', { name: word('cas.hide.dont_ask') }))
+  fireEvent.click(within(question()!).getByRole('button', { name: word('action.hide.label') }))
+}
 const reasonOf = (element: HTMLElement) => (element.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean)
   .map(id => document.getElementById(id)?.textContent ?? '').join(' ')
 const row = (id: string) => document.querySelector<HTMLElement>(`[data-map-row="${id}"]`)!
@@ -95,6 +111,10 @@ test('Hide saves the person\'s placement.shown = false as one change set; the ca
   const item = hideItem()
   expect(item).not.toHaveAttribute('aria-disabled')
   fireEvent.click(item)
+  // The note asks first (lifecycle.ask_before_remove defaults to true): nothing is saved until the question's Hide.
+  await waitFor(() => expect(question()).not.toBeNull())
+  expect(fake.changeSets()).toEqual([])
+  await confirmHide()
   await waitFor(() => expect(fake.changeSets()).toHaveLength(1))
   const change = fake.changeSets()[0] as Record<string, unknown>
   expect(change).toMatchObject({ schema: 'capsuleer/change-set@1', made_by: { kind: 'person', id: PROFILE }, check_only: false,
@@ -103,10 +123,83 @@ test('Hide saves the person\'s placement.shown = false as one change set; the ca
   expect(change.set).toEqual(personalShown(false, null))
   await waitFor(() => expect(at(NOTE)).toBeNull())
   expect(screen.queryAllByRole('menu')).toEqual([])
+  expect(question()).toBeNull()
   await waitFor(() => expect(document.activeElement).toBe(at(host)))
   expect(screen.queryAllByRole('alert')).toEqual([])
   // Nothing else is kept: no other setting and no other capsule's value.
   expect(source.values?.map(v => [v.capsule, v.setting, v.scope, v.value])).toEqual([[NOTE, SHOWN, 'personal', false]])
+})
+
+const ASK = 'lifecycle.ask_before_remove'
+
+test('Hide\'s question names the capsule, says the Map brings it back, and starts on its Hide button', async () => {
+  await withStore()
+  await waitFor(() => expect(at(NOTE)).not.toBeNull())
+  fireEvent.click(hideItem())
+  await waitFor(() => expect(question()).not.toBeNull())
+  const dialog = question()!
+  expect(dialog.open).toBe(true)
+  const title = (cas as unknown as AppImage).text['en-GB'][(cas as unknown as AppImage).capsules[NOTE].text.title_key].text
+  expect(within(dialog).getByRole('heading')).toHaveTextContent(word('cas.hide.title').replace('{title}', title))
+  expect(dialog).toHaveAccessibleName(word('cas.hide.title').replace('{title}', title))
+  expect(dialog).toHaveAccessibleDescription(word('cas.hide.confirm'))
+  expect(within(dialog).getByRole('checkbox', { name: word('cas.hide.dont_ask') })).not.toBeChecked()
+  expect(document.activeElement).toBe(within(dialog).getByRole('button', { name: word('action.hide.label') }))
+})
+
+test.each([
+  ['Cancel', () => fireEvent.click(within(question()!).getByRole('button', { name: word('cas.hide.cancel') }))],
+  ['Escape', () => fireEvent(question()!, new Event('cancel', { cancelable: true }))],
+])('%s closes Hide\'s question, saves nothing and gives focus back to the capsule', async (_, leave) => {
+  const { fake } = await withStore()
+  await waitFor(() => expect(at(NOTE)).not.toBeNull())
+  fireEvent.click(hideItem())
+  await waitFor(() => expect(question()).not.toBeNull())
+  fireEvent.click(within(question()!).getByRole('checkbox', { name: word('cas.hide.dont_ask') }))
+  leave()
+  await waitFor(() => expect(question()).toBeNull())
+  await act(async () => {})
+  expect(fake.changeSets()).toEqual([])
+  expect(at(NOTE)).not.toBeNull()
+  await waitFor(() => expect(document.activeElement).toBe(at(NOTE)))
+})
+
+test('Don\'t ask again saves the person\'s lifecycle.ask_before_remove = false beside placement.shown, as one change set', async () => {
+  const { fake, source } = await withStore()
+  await waitFor(() => expect(at(NOTE)).not.toBeNull())
+  fireEvent.click(hideItem())
+  await confirmHide(true)
+  await waitFor(() => expect(fake.changeSets()).toHaveLength(1))
+  const change = fake.changeSets()[0] as { intent: string; set: { replaces_revision: number | null; value: Record<string, unknown> }[] }
+  expect(change.intent).toBe(`Hide ${NOTE}`)
+  expect(change.set.map(entry => [entry.value.capsule, entry.value.setting, entry.value.scope, entry.value.person, entry.value.value,
+    entry.replaces_revision])).toEqual([[NOTE, SHOWN, 'personal', PROFILE, false, null], [NOTE, ASK, 'personal', PROFILE, false, null]])
+  await waitFor(() => expect(at(NOTE)).toBeNull())
+  expect(source.values?.map(v => [v.capsule, v.setting, v.value]).sort()).toEqual([[NOTE, ASK, false], [NOTE, SHOWN, false]])
+})
+
+test('a capsule the person turned the question off for hides at once, with no question', async () => {
+  const { fake } = await withStore(undefined, { values: [stored(NOTE, ASK, 'personal', false)] })
+  await waitFor(() => expect(at(NOTE)).not.toBeNull())
+  fireEvent.click(hideItem())
+  await waitFor(() => expect(fake.changeSets()).toHaveLength(1))
+  expect(question()).toBeNull()
+  expect((fake.changeSets()[0] as Record<string, unknown>).set).toEqual(personalShown(false, null))
+  await waitFor(() => expect(at(NOTE)).toBeNull())
+})
+
+test('the Gallery\'s quiet capsule resolves lifecycle.ask_before_remove false from its own value and hides with no question', async () => {
+  const QUIET = 'cas.pages.showcase.quiet'
+  const image = casImage()
+  expect(resolvedSetting(image, image.capsules[QUIET], ASK)).toMatchObject({ value: false, layer: 'own' })
+  const asking = Object.keys(image.capsules).filter(id => resolvedSetting(image, image.capsules[id], ASK)?.value === false)
+  expect(asking).toEqual([QUIET])
+  const { fake } = await withStore(undefined, {}, 'cas.pages.showcase')
+  await waitFor(() => expect(at(QUIET)).not.toBeNull())
+  fireEvent.click(hideItem(QUIET))
+  await waitFor(() => expect(fake.changeSets()).toHaveLength(1))
+  expect(question()).toBeNull()
+  await waitFor(() => expect(at(QUIET)).toBeNull())
 })
 
 test.each([
@@ -130,16 +223,25 @@ test.each([
   expect(at(NOTE)).not.toBeNull()
 })
 
-test('a Hide the store refuses keeps the capsule drawn and says why in the menu', async () => {
-  const { fake, source } = await withStore(undefined, { reply: { apply_change_set: { status: 530,
+test.each([
+  ['in the menu, for a capsule that hides at once', [stored(NOTE, 'lifecycle.ask_before_remove', 'personal', false)]],
+  ['in Hide\'s question, which stays open', []],
+])('a Hide the store refuses keeps the capsule drawn and says why %s', async (_, values) => {
+  const { fake, source } = await withStore(undefined, { values, reply: { apply_change_set: { status: 530,
     body: JSON.stringify({ refusals: [{ code: 'R_WORLD_REVISION', path: 'settings', message: 'Another window changed things.' }] }) } } })
   await waitFor(() => expect(at(NOTE)).not.toBeNull())
   fireEvent.click(hideItem())
+  if (!values.length) await confirmHide()
   await waitFor(() => expect(fake.changeSets()).toHaveLength(1))
   await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(/not hidden.*Another window changed things\./))
   expect(at(NOTE)).not.toBeNull()
-  expect(source.values).toEqual([])
-  fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
+  expect(source.values).toEqual(values)
+  if (values.length) fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
+  else {
+    expect(question()).not.toBeNull()
+    expect(screen.getByRole('alert').closest('dialog')).toBe(question())
+    fireEvent(question()!, new Event('cancel', { cancelable: true }))
+  }
   await waitFor(() => expect(document.activeElement).toBe(at(NOTE)))
 })
 

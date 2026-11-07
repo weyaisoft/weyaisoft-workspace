@@ -19,7 +19,9 @@ interchat:
   note: Since 2026-11-07 (decision solo_build_internal_review) this repository doesn't run as an InterChat team. The
     session builds everything and reviews it with internal sub-agents. InterChat's client setting enabled=false is set
     for agent Capsuleer only (revision 2462); the old seat skills and scripts were
-    deleted and are kept in Git at fac90321 (decision keep_history_not_files).
+    deleted and are kept in Git at fac90321 (decision keep_history_not_files). .claude/settings.local.json (not tracked) points
+    CLAUDE_CODE_PLUGIN_DIRS at the empty folder temp/no-plugins, since an empty value is ignored and the global value wins;
+    keep that folder.
 context:
   - id: method_source
     description: The planning, tracking, agent and Git method is adopted from D:/Projects/App_Shell (decision adopt_app_shell_method). Its validator and schemas are copies; port later App_Shell fixes deliberately.
@@ -111,8 +113,9 @@ active_tasks:
       - Open from cap-w66's last turn - a saved command refreshes the store, useBarRuntime restarts every machine and the bottom bar closes, so "Saved" never shows. Decision (the lead's default) - keep open bars open across a store refresh.
   - id: hide_confirm_2788
     outcome: Hide asks first unless the capsule's lifecycle.ask_before_remove is off; "Don't ask again" turns it off for that capsule; the Gallery shows a capsule that hides without asking (goal 2, REQ-0029).
-    status: open
+    status: in_progress
     acceptance_check: In the running shell, hiding the floating note asks; Cancel keeps it; Hide hides it and the Map restores it; Don't ask again hides at once next time; the Gallery's quiet capsule hides with no question; 1440 and 375 px by keyboard.
     evidence:
       - The outcome and acceptance check above are the spec, taken from InterChat ticket 2788's brief; its saved work is ba3fa9a1 on seat/cap-w67/ticket-2788 (app/src/hide-confirm.tsx, menu.tsx and shown.ts edits, pages.showcase.quiet).
+      - 2026-11-07 - building on branch feat/hide-confirm from the saved work; unit tests (shown.test.tsx, 33) and the browser test (hide-restore-browser.test.mjs, 6) cover the acceptance at 1440 and 375 px.
     blockers: []
