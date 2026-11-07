@@ -90,6 +90,19 @@ fn an_unknown_capsule_offers_those_whose_id_or_title_contains_its_name() {
 }
 
 #[test]
+fn an_empty_capsule_name_is_refused_at_once() {
+    // Not every capsule offered as a choice, nor every capsule with an empty title counted.
+    let empty = refused(0, "Name a capsule by its id or its title.", &[]);
+    assert_eq!(run("\"\" set setting placement.order value 2"), empty);
+    assert_eq!(run("\"  \" set setting placement.order value 2"), empty);
+    assert_eq!(run("cas.floating set setting placement.order value 2 : \"\" reset setting placement.order"),
+        refused(7, "Name a capsule by its id or its title.", &[]));
+    // A word ending in a dot names no capsule's last part.
+    assert_eq!(run("cas. set setting placement.order value 2"), refused(0, "No capsule cas.: an id doesn't end in a dot.", &[]));
+    assert_eq!(run("cas.floating. reset setting placement.order"), refused(0, "No capsule cas.floating.: an id doesn't end in a dot.", &[]));
+}
+
+#[test]
 fn follow_ups_and_chains() {
     // A first word that is the previous capsule's action is a follow-up; anything else names a capsule.
     assert_eq!(run("cas.floating reset setting text.name : set setting text.name value Note : cas.bar.bottom reset setting placement.order"), Ok(vec![

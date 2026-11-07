@@ -159,6 +159,10 @@ fn capsule(image: &Image, locale: &str, stores: &dyn Stores, token: &Token, at: 
     if image.json["capsules"].get(name).is_some() {
         return Ok(name.clone());
     }
+    // An empty name would match every capsule's id, or count every capsule without a title.
+    if name.trim().is_empty() {
+        return refuse(at, "Name a capsule by its id or its title.", vec![]);
+    }
     let shown = if token.kind == Kind::Quoted { format!("\"{name}\"") } else { name.clone() };
     let titles: Vec<(String, String)> = image.capsules().map(|id| (id.to_string(), title(image, locale, stores, id).unwrap_or_default().to_lowercase())).collect();
     let wanted = name.to_lowercase();
@@ -169,6 +173,9 @@ fn capsule(image: &Image, locale: &str, stores: &dyn Stores, token: &Token, at: 
         0 => {
             // A dotted id is searched for by its last part, so cas.nothing doesn't list every cas capsule.
             let needle = if token.kind == Kind::Word { wanted.rsplit('.').next().unwrap_or(&wanted).to_string() } else { wanted.clone() };
+            if needle.is_empty() {
+                return refuse(at, format!("No capsule {shown}: an id doesn't end in a dot."), vec![]);
+            }
             let mut near: Vec<String> = titles.iter().filter(|(id, t)| id.to_lowercase().contains(&needle) || t.contains(&needle)).map(|(id, _)| id.clone()).collect();
             near.sort();
             let reason = if near.is_empty() {

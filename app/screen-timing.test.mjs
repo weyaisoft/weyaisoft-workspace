@@ -54,7 +54,8 @@ test('a floating bar with only its decorative shadow fails the focus check', asy
   const { stdout, stderr } = await promisify(execFile)(process.execPath, ['screen-check.mjs', '--faults', 'cas-image.json'], { windowsHide: true })
   assert.doesNotMatch(stderr, /failed to catch|error/i)
   assert.match(stdout, /1440px: caught floating-bar focus fault cas\.bar\.bottom/)
-  assert.match(stdout, /375px: caught floating-bar focus fault cas\.bar\.bottom/)
+  // On a phone CAS's bottom bar, moved to the top, takes its own space (ticket 2785), so no CAS bar floats at 375 px.
+  assert.doesNotMatch(stdout, /375px: caught floating-bar focus fault/)
   // Ticket 1652: allowing declared 0% must retain the CSS-only transparency refusals, on capsules and hosts.
   for (const width of [1440, 375]) for (const fault of ['transparent', 'transparent-ancestor'])
     assert.ok(stdout.includes(`${width}px: caught ${fault} injection`))

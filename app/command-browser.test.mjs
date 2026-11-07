@@ -36,7 +36,7 @@ afterAll(async () => {
 
 const word = key => cas.text['en-GB'][key].text
 async function withStore(width, run) {
-  const context = await browser.newContext({ viewport: { width, height: width === 375 ? 812 : 900 } })
+  const context = await browser.newContext({ viewport: { width, height: width < 700 ? 812 : 900 } })
   const fake = fakeStore({ image: cas, values: [], at: origin }), errors = []
   await context.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
   await context.route(`${origin}/v1/database/**`, async route => {
@@ -147,6 +147,54 @@ for (const width of [1440, 375]) {
       expect(await line.getByRole('alert').count()).toBe(0)
       expect(await input.evaluate(e => e === document.activeElement)).toBe(true)
       expect(fake.changeSets()).toHaveLength(0)
+    })
+  })
+}
+
+// Where the open bottom bar and what the command line shows lie: every part of the line inside the bar's box, with
+// nothing scrolled or clipped inside the bar, the bar clear of the shown page, the line's move handle clear of its
+// field, and no sideways scrolling.
+const layout = page => page.evaluate(line => {
+  const box = element => { const r = element.getBoundingClientRect(); return { x: r.x, y: r.y, right: r.right, bottom: r.bottom } }
+  const bar = document.querySelector('[data-capsule-id="cas.bar.bottom"]'), command = document.querySelector(`[data-capsule-id="${line}"]`)
+  const shown = [...command.querySelectorAll('label, input, [role="status"], [role="alert"] > p')]
+    .filter(element => !element.hidden).map(element => ({ part: element.textContent || element.tagName, ...box(element) }))
+  const grip = command.querySelector(':scope > [data-docked-grip]')
+  return { bar: box(bar), scrolls: bar.scrollHeight > bar.clientHeight + 1 || bar.scrollWidth > bar.clientWidth + 1, shown,
+    page: box(document.querySelector('[data-capsule-id="cas.pages.home"]')), field: box(command.querySelector('input')),
+    grip: grip && getComputedStyle(grip).display !== 'none' ? box(grip) : undefined,
+    sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth }
+}, LINE)
+const inside = (a, b) => a.x >= b.x - 0.5 && a.y >= b.y - 0.5 && a.right <= b.right + 0.5 && a.bottom <= b.bottom + 0.5
+const meets = (a, b) => a.x < b.right && b.x < a.right && a.y < b.bottom && b.y < a.bottom
+function holds(seen, parts) {
+  expect(seen.shown.map(part => part.part)).toEqual(parts)
+  for (const part of seen.shown) expect(inside(part, seen.bar), `${part.part} inside the bar`).toBe(true)
+  expect(seen.scrolls).toBe(false)
+  expect(meets(seen.bar, seen.page)).toBe(false)
+  if (seen.grip) expect(meets(seen.grip, seen.field)).toBe(false)
+  expect(seen.sideways).toBeLessThanOrEqual(0)
+}
+
+for (const width of [1440, 375, 320]) {
+  test(`at ${width} px the open bar holds the line, its Saved, a refusal's reason and its choices, clear of the page`, async () => {
+    await withStore(width, async (page, fake) => {
+      const line = page.locator(`[data-capsule-id="${LINE}"]`)
+      await tabTo(page)
+      await page.keyboard.type(DONE)
+      await page.keyboard.press('Enter')
+      await expect.poll(() => fake.changeSets().length).toBe(1)
+      await expect.poll(() => line.locator('[role="status"]').textContent()).toBe(word('cas.command.saved'))
+      // The bar may still be growing; it settles with every part inside it.
+      await expect.poll(async () => { const seen = await layout(page); return seen.shown.every(part => inside(part, seen.bar)) }).toBe(true)
+      holds(await layout(page), [word('cas.bar.bottom.command.title'), 'INPUT', word('cas.command.saved')])
+      await page.keyboard.type('cas.floating rename value x')
+      await page.keyboard.press('Enter')
+      await expect.poll(() => line.getByRole('alert').textContent()).toContain('Choices: reset, set')
+      await expect.poll(async () => { const seen = await layout(page); return seen.shown.every(part => inside(part, seen.bar)) }).toBe(true)
+      holds(await layout(page), [word('cas.bar.bottom.command.title'), 'INPUT', 'Not saved. cas.floating has no action rename.',
+        'Choices: reset, set'])
+      expect(fake.changeSets()).toHaveLength(1)
     })
   })
 }

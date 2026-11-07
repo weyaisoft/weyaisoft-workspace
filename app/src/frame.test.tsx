@@ -32,10 +32,11 @@ test('bars sit on their layout.edge in layout.edge_order at layout.thickness', (
   const top = at('cas.app')!.querySelector<HTMLElement>('.edge-top')!, left = at('cas.app')!.querySelector<HTMLElement>('.edge-left')!
   expect(slotted(top)).toEqual(['cas.header', 'cas.bar.top'])
   expect(slotted(left)).toEqual(['cas.bar.left', 'cas.navigation'])
-  expect(at('cas.header')!.style.height).toBe('72px')
+  // An open top or bottom bar's thickness is its least height: it grows to hold its content (ticket 2785).
+  expect([at('cas.header')!.style.minHeight, at('cas.header')!.style.height]).toEqual(['72px', ''])
   expect(at('cas.navigation')!.style.width).toBe('224px')
   expect(at('cas.bar.right')!.style.width).toBe('264px')
-  expect(at('cas.bar.bottom')!.style.height).toBe('48px')
+  expect([at('cas.bar.bottom')!.style.minHeight, at('cas.bar.bottom')!.style.height]).toEqual(['48px', ''])
   const moved = draw({ 'cas.bar.left': { 'layout.edge_order': 9 } })
   expect(slotted(moved.at('cas.app')!.querySelector('.edge-left')!)).toEqual(['cas.navigation', 'cas.bar.left'])
 })
@@ -73,7 +74,7 @@ test('a resizable bar is resized by dragging its grip within its min and max thi
   const bottom = draw().at
   fireEvent.mouseDown(bottom('cas.bar.bottom')!.querySelector('.bar-grip')!, { clientY: 500 })
   fireEvent.mouseMove(window, { clientY: 450 })
-  expect(bottom('cas.bar.bottom')!.style.height).toBe('98px')
+  expect(bottom('cas.bar.bottom')!.style.minHeight).toBe('98px')
   fireEvent.mouseUp(window)
   cleanup()
   expect(draw({ 'cas.bar.right': { 'layout.resizable': false } }).at('cas.bar.right')!.querySelector('.bar-grip')).toBeNull()
@@ -219,6 +220,21 @@ test('behaviour.push: push takes space beside the page, float lies over it', () 
   expect(containerOf(floated('cas.bar.right')!)).toContain('float-right')
   expect(floated('cas.bar.right')!.closest('.frame-float')!.parentElement!.className).toBe('frame-main')
   expect(floated('cas.bar.right')!.dataset.push).toBe('float')
+})
+
+test('below 700 px a floating bar the phone rule moves takes its own space, and one it keeps still floats', () => {
+  width = 375
+  try {
+    const { at } = draw({ 'cas.bar.bottom': { 'behaviour.push': 'float', 'placement.phone': 'top' },
+      'cas.bar.top': { 'behaviour.push': 'float', 'placement.phone': 'keep' },
+      'cas.bar.left': { 'behaviour.push': 'float', 'placement.phone': 'keep' } })
+    expect([at('cas.bar.bottom')!.dataset.edge, at('cas.bar.bottom')!.dataset.push]).toEqual(['top', 'push'])
+    expect(containerOf(at('cas.bar.bottom')!)).toContain('edge-top')
+    for (const [id, edge] of [['cas.bar.top', 'top'], ['cas.bar.left', 'left']]) {
+      expect(at(id)!.dataset.push).toBe('float')
+      expect(containerOf(at(id)!)).toContain(`float-${edge}`)
+    }
+  } finally { width = 1440 }
 })
 
 test('below 700 px placement.phone keeps, hides or moves a bar to the top or bottom; at 375 px', () => {

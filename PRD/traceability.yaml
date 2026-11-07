@@ -13972,7 +13972,7 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Check both motion preferences in a real browser at both widths.
-  reviewed_sha256: 94f1d2180bac52833b2a09c6d60ef956133de61e595a72260f5085afa276e3a0
+  reviewed_sha256: 46060290449cc04395096349854e900f6361da4aa7a1df66e1b82f2b80d5cb2a
 - path: app/opacity-browser.test.mjs
   role: test
   mode: inline
@@ -16190,7 +16190,7 @@ files:
   - id: TST-0020
     reviewed_revision: 4
     review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
-  reviewed_sha256: 67a0740a774655767dea23aa7a58105df022a8623c03effe8ec96dbd90f01790
+  reviewed_sha256: 8a9ff28b6591ad85f93e9f5a53ec14deeff06a57f1d0548d246e64fc00b87b34
 - path: app/screenshots/cas-fold-1440x900.png
   role: test
   mode: generated
@@ -17594,7 +17594,7 @@ files:
   - id: TST-0032
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 585ee4738e7488d66824577e2304dd51ca7747c194953fa652d24900540d3297
+  reviewed_sha256: 7fb322c7aca260dbfc33e35ac70d22c3d5d4e160eebbc3a0eea6fc8544d4f97e
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -17754,7 +17754,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2299 - the bar runtime exposes a program's status output to the status line.
-  reviewed_sha256: d5a4ae92afc1ff6653704f4c4d75f3e1d7c6b5da3414983784d1d40ec95abf1a
+  reviewed_sha256: 218a0448752726039ade59952e181ddf7fad41ea5a59d6da73174bd1617294dc
 - path: app/command-browser.test.mjs
   role: test
   mode: inline
@@ -17853,7 +17853,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
-  reviewed_sha256: 44b5b97fc17705083e63d12e5b19f55103d24c8c665faa77a5480e73844a229e
+  reviewed_sha256: 76da924893c6ee00dcff69b64851349e5c70f6f6fe389019127bcf6804b34c32
 - path: app/src/bar-size.test.tsx
   role: test
   mode: inline
@@ -18426,7 +18426,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
-  reviewed_sha256: 2b5de03bf7ebcc131264a4967a6b8c1f2982448c20514a19ee2c7da6f95ebc76
+  reviewed_sha256: ac80c391a229d1a0c9950ecf54149b0056c6860910d68550687296c4c035a1e1
 - path: app/src/command.tsx
   role: implementation
   mode: inline
@@ -21667,7 +21667,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
       bottom, and target rails and strips.
-  reviewed_sha256: aeeadc6ff53a9519b35c56ab3cf9e7181d3234762750e2480a22dbe7028a6980
+  reviewed_sha256: 8bf59c9e75cc46a4b2db2e7ff9c8ca791eeeaee403ccab0a02e83771d96b15b1
 - path: app/src/frame.tsx
   role: implementation
   mode: inline
@@ -21849,7 +21849,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 2aa5905d260eff99bbdcef060dd7da2b4c7f273895e6cf53f83fa640a2c4c557
+  reviewed_sha256: d5678df112bbb3fee588c6351b8b5ab9084c876ea0c7c92cd7e4abc5875bf84c
 - path: app/src/frameless.test.tsx
   role: test
   mode: inline
@@ -26612,7 +26612,7 @@ files:
     reviewed_revision: 5
     review_note: 'Ticket 1652 spec: own and stored opacity at zero, half and full, style preservation
       and documented input policy.'
-  reviewed_sha256: 39e3f2b177101d1496e815d6b6dbd7378afc6288ff7499ff425eb736acbf2156
+  reviewed_sha256: 5bede9349ab96c0ba1087fd8fc09ed2fd72a81b2e695c80418c961b3515ffde3
 - path: app/src/place-in.test.tsx
   role: test
   mode: inline
@@ -30303,7 +30303,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1596 round 2 - regressions for the five review findings. Ticket 1830 retains every
       own-value assertion and adds a passing coverage guard for CAS and demo, per the lead's spec-stage addition.
-  reviewed_sha256: c9218d72c916fe510d784583b9ba8748ff760bf4753a45d62b5aa43e1ffaff5d
+  reviewed_sha256: 7ba683b14ea39599496d7a85ef649699f1d715abd0fa14beaab690450f41ee67
 - path: app/src/style.css
   role: implementation
   mode: inline
@@ -30487,7 +30487,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 5582cf3e7da158e6d783b42d9dca7e9abacd790364544ed91cc56a529a817aaa
+  reviewed_sha256: d1a41d8b5c8e7f9c89df8f3cf6bcc35d94639484a4e793e96ddaa2bda101d68d
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
@@ -102511,7 +102511,7 @@ files:
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
-  reviewed_sha256: 05f38c2e485796d6b13efce882e5f8c77b461f8c3385b7e89841897a5e1c6238
+  reviewed_sha256: f399deb3e5a2ffd60b8db72c0388b41199fc6b35b478a4cd7d03e74b62992cb6
 - path: crates/capsule-runtime/src/digest.rs
   role: implementation
   mode: inline
@@ -103749,7 +103749,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
-  reviewed_sha256: 74deb7b6f397bd08d211b9d4bc595c1ff523379d3e4516a76791f1176a561e90
+  reviewed_sha256: 1aa1ca250277d730a35b64374092873ebd45af8807813cb56d1bcff2814f4573
 - path: crates/capsule-runtime/tests/corpus.rs
   role: test
   mode: inline

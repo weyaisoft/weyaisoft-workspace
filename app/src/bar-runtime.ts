@@ -49,17 +49,16 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
     if (!image) return
     const controller = new AbortController()
     let cancelled = false, opened: CapsuleMachines | undefined
-    // The new machines, or a failure's error, replace the machines on screen.
-    const install = (next?: CapsuleMachines, error?: string) => { installed.current = next; setLoaded({ machines: next, error }) }
     void (async () => {
       try {
         const runtime = await loadRuntime(await fetch(runtimeUrl, { signal: controller.signal }))
         if (cancelled) return
         opened = startCapsuleMachines(runtime, image, locale, compiled, installed.current?.states())
-        install(opened); opened = undefined
+        installed.current = opened; setLoaded({ machines: opened }); opened = undefined
       } catch (cause) {
         opened?.close(); opened = undefined
-        if (!cancelled) install(undefined, `Cannot run capsule logic: ${(cause as Error).message}`)
+        // A failure keeps the machines on screen, if any, and their states for the next image, with its error beside them.
+        if (!cancelled) setLoaded({ machines: installed.current, error: `Cannot run capsule logic: ${(cause as Error).message}` })
       }
     })()
     return () => { cancelled = true; controller.abort(); opened?.close() }

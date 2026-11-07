@@ -121,3 +121,16 @@ test('a refused command saves nothing and gives the reason and the choices', asy
   expect(fake.changeSets()).toHaveLength(0)
   expect(store.refresh).not.toHaveBeenCalled()
 })
+
+test('a command whose first step is valid and whose second is refused saves nothing at all', async () => {
+  const fake = fakeStore({ image: cas, revision: 3, values: [] })
+  vi.stubGlobal('fetch', fake.fetch)
+  const store = { address, revision: 3, rows: [], values: [], refresh: vi.fn(async () => undefined) }
+  const text = 'cas.floating set setting appearance.opacity value 60 : cas.floating set setting appearance.opacity value loud'
+  expect(await runCommand(text, store, 'en-GB', runtime)).toEqual({ refused: {
+    reason: 'The value must be a whole number from 0 to 100.', choices: [] } })
+  expect(fake.changeSets()).toEqual([])
+  expect(fake.world.log).toHaveLength(0)
+  expect(own(await loadStoredValues(address, fake.fetch))).toEqual([])
+  expect(store.refresh).not.toHaveBeenCalled()
+})

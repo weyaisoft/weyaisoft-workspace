@@ -81,7 +81,7 @@ test('with stored values, the bar runtime opens the store\'s compiled image and 
   expect(runtime.events).toEqual(['machines.bar_show gesture.press'])
   await waitFor(() => expect(section(container, BOTTOM)!.dataset.state).toBe('open'))
   // The drawn bar has the stored thickness.
-  expect(section(container, BOTTOM)!.style.height).toBe('60px')
+  expect(section(container, BOTTOM)!.style.minHeight).toBe('60px')
 })
 
 test('a static image still opens the runtime with the image itself', async () => {

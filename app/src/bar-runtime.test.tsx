@@ -3,6 +3,7 @@
 // useBarRuntime (src/bar-runtime.ts) across a store refresh, with the runtime module built from crates/capsule-runtime-wasm.
 // A refresh's new image keeps the machines on screen until its own have started, and those start from the states the
 // machines on screen had: an open bar stays open and a floating capsule stays afloat, through each one's own machine.
+// A refresh whose runtime fails to load keeps the machines on screen, with its error beside them.
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, beforeAll, expect, test, vi } from 'vitest'
 import cas from '../cas-image.json'
@@ -86,5 +87,24 @@ test('a bar a stored value binds to another machine stays open through that mach
   await act(async () => {})
   expect(hook.result.current.isOpen(BOTTOM)).toBe(true)
   expect(hook.result.current.errorFor(BOTTOM)).toBeUndefined()
+  hook.unmount()
+})
+
+test('a refresh whose runtime fails to load keeps the machines on screen, and the next starts from them', async () => {
+  const hook = await opened()
+  fetches.mockImplementationOnce(async () => new Response('', { status: 503 }))
+  hook.rerender({ image: refreshed([stored('cas.header.home', 'text.name', 'personal', 'Begin')]), from: compiled })
+  await waitFor(() => expect(hook.result.current.error).toBe('Cannot run capsule logic: Cannot load runtime: HTTP 503.'))
+  expect(hook.result.current.ready).toBe(true)
+  expect(hook.result.current.isOpen(BOTTOM)).toBe(true)
+  expect(hook.result.current.floating(NOTES)).toBe(true)
+  expect(window.capsuleMachines?.()).toEqual({ [BOTTOM]: { show: 'visible', pop_out: 'docked' }, [NOTES]: { pop_out: 'floating' } })
+  // They still answer, and the next refresh starts from the states they have then.
+  act(() => hook.result.current.menuEntry(NOTES, 'dock'))
+  hook.rerender({ image: refreshed([stored('cas.header.home', 'text.name', 'personal', 'Again')]), from: compiled })
+  await waitFor(() => expect(hook.result.current.error).toBeUndefined())
+  expect(fetches).toHaveBeenCalledTimes(3)
+  expect(hook.result.current.isOpen(BOTTOM)).toBe(true)
+  expect(hook.result.current.floating(NOTES)).toBe(false)
   hook.unmount()
 })
