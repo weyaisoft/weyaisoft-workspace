@@ -1853,3 +1853,13 @@ entries:
       - "cargo test --offline -p capsule-runtime --test command - 11 passed. app/cas-image.json read on main d704a6fd - 521 capsules, each with capabilities [reset, set]; the core catalogue defines those two actions."
     evidence:
       - crates/capsule-runtime/tests/command.rs
+  - date: "2026-11-07"
+    task_id: release_goals_plan
+    summary: The release goals' audit and build order recorded as task release_goals in memory.yaml (PR 430, merged as 1130f101)
+    status: verified
+    changes:
+      - "memory.yaml - task release_goals with the audit's findings, the build order for goals 1 to 8, the three branches in progress and the decision on goal 1.2's theme source."
+    verification:
+      - "validate_traceability.py --base origin/main passed; PR 430 merged as 1130f101."
+    evidence:
+      - memory.yaml
