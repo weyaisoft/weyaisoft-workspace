@@ -1933,7 +1933,7 @@ files:
   - id: IMP-0004
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 6f7fa507c170dc23e887071dfa81f3fa5c87e148f6a6433e3f82763313bb86e5
+  reviewed_sha256: 793ca2247b2b90e59af76e5bf7083edaf210644353ac87be203b36445a106944
 - path: .claude/skills/capsuleer-build/SKILL.md
   role: implementation
   mode: inline
@@ -1951,7 +1951,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 3426c42772767e7ee24b94d9665029f22f88f6075271f48c1011ef54a2c74a1b
+  reviewed_sha256: c2b993efacfc178883847b616c76a37a96810cb41c3b8c281823917898c45df5
 - path: .claude/skills/capsuleer-records/SKILL.md
   role: implementation
   mode: inline
@@ -5776,7 +5776,7 @@ files:
   - id: IMP-0006
     reviewed_revision: 1
     review_note: Reviewed against the delivered hooks, script and tests.
-  reviewed_sha256: 229c307cba464cf6c99a809daf516a038e1d85dd66bc9e772e9470830330b56e
+  reviewed_sha256: 689a15510d018ba8e6e23427ae414228edfda244062889cbf2848a1c46193210
 - path: CLAUDE.md
   role: support
   mode: inline
@@ -92552,7 +92552,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 95ef0fddb40b1603fd09d8fc51e758679cf307c67260f86c028b895e424659d0
+  reviewed_sha256: d5aa0bde6303dda1896f4cd6e286d6f594286866174659290c333ea94170b6d8
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -104498,7 +104498,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 98e6f22b3846bea58a7f4e7812dd83fa69c8adf04ede955b3eefdb680a45480a
+  reviewed_sha256: 2e5128a482d5f3912086c4e866208b3ea686e77767f656981f43f5f47810bb0f
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -109219,7 +109219,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: f796f722ba45a70eaa20926a0114df9be9fd7440d23e360f49b5b061d8e93562
+  reviewed_sha256: 3d3679677f1559cd1e69520ceaebb4401967f0b2371aed9670a59f5726ebee0d
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -116026,7 +116026,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: a2f75031403ba7ed646c455d912f3582e38e8104a3a2f5fa5d8fd0350c05a456
+  reviewed_sha256: 6ef770994964e8737db0870e490b85db7547474a98e2172aaf84ed92804e7bdd
 - path: quarantine/interchat/.agents/skills/capsuleer-developer/SKILL.md
   role: implementation
   mode: inline
@@ -118489,7 +118489,7 @@ files:
   - id: IMP-0004
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 7b02ed0056885b085455737937de423f36924e89dc9c3743b4c01afa0cf89faf
+  reviewed_sha256: 51a161b0ea15dca22e8921954c26dcadc14827c8d3e6889dc7d63959041c1ef4
 - path: scripts/requirements.lock
   role: support
   mode: inline
@@ -120041,7 +120041,7 @@ files:
   - id: TST-0004
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 02298a78e4328d64b2063462d30fb88e9eb2df740b6f5d3a65dc4b2eadade4b9
+  reviewed_sha256: d97e767f49cadfd764355104105fb23f8811a1f353b57a1ea1253f1a48754d00
 - path: scripts/tests/test_session_brief.py
   role: test
   mode: inline

@@ -33,7 +33,9 @@ Most lost time comes from a gap found late: a caller nobody grepped, a test that
 ## 3. Build
 
 - Work on a branch from fresh `origin/main` in its own worktree (`git fetch`, then
-  `git worktree add ../Capsuleer-<slug> -b <kind>/<slug> origin/main`), never on main.
+  `git worktree add ../Capsuleer-<slug> -b <kind>/<slug> origin/main`), never on main. `<kind>` is what the change
+  is (`feat`, `fix`, `records`, `docs`, `tools`, ...); `spike`, `seat`, `experiment` and `eval` are for throwaway
+  probes, which the records drift hook doesn't track.
 - Commit each working step, with the Git hooks on (`core.hooksPath .githooks`) and never `--no-verify`. Write
   messages with skill `unslop`.
 - Rebuild generated files from their sources, never by hand: `node packages/cas/emit.mjs` (CAS image),
@@ -52,7 +54,8 @@ Follow what changed to the tests that cover it, and run those:
   screens you touched; build the runtime first, since app and screen tests load it:
   `cargo build -p capsule-runtime-wasm --target wasm32-unknown-unknown --release --offline`
 - Rust: `cargo test --offline -p <crate> --test <file>`
-- scripts: `python -B -m unittest scripts.tests.test_<name>` with `temp/traceability-venv`
+- scripts: `python -B -m unittest discover -s scripts/tests -p test_<name>.py -f` with `temp/traceability-venv`
+  (the tests import their helpers from `scripts/tests`, so name the file, not a dotted module)
 - images or app changed: `node screen-check.mjs --faults cas-image.json demo-image.json` (in `app/`)
 - always: `python scripts/validate_traceability.py --base origin/main`
 
@@ -81,14 +84,17 @@ says. While a review runs, start on the next slice.
 
 1. `git fetch`; if main moved, merge `origin/main` into the branch, rebuild generated files from the merged
    sources, set trace hashes, rerun the affected tests and the validator.
-2. Push, open the pull request (`gh pr create`: problem, resulting behaviour, validation, limits; end with the
-   attribution line), and merge it once `Traceability` passes. Don't ask first, never force-push.
-3. Record it (skill `capsuleer-records`): a `changelog.yaml` entry with what ran, the task closed in
-   `memory.yaml`, review notes as `PRD/triage.md` rows. The Stop hook `scripts/records_drift.py` refuses to end a
-   turn while a merge is unrecorded.
-4. Check main's run: `gh run list --workflow traceability.yml --event push --limit 1`. A red main is fixed before
-   anything else.
-5. Clean up the worktree, branch and store copy (skill `housekeeping`).
+2. Run the local gates: `python -B scripts/ci.py --event pr --base origin/main` and the validator. GitHub's
+   `Traceability` check is information only (decision `github_gate_retired`); look at it, but don't wait on it.
+3. Push, open the pull request (`gh pr create`: problem, resulting behaviour, validation, limits; end with the
+   attribution line), and merge it once the local gates pass. Don't ask first, never force-push.
+4. Record it (skill `capsuleer-records`): a `changelog.yaml` entry with what ran, the task closed in
+   `memory.yaml`, review notes as `PRD/triage.md` rows, all committed. The Stop hook `scripts/records_drift.py`
+   reads committed records only, and refuses to end a turn while a merge, a finished task or a work branch is
+   unrecorded.
+5. Check main's push run when GitHub runs it (`gh run list --workflow traceability.yml --event push --limit 1`).
+   A red main is fixed before anything else.
+6. Clean up the worktree, branch and store copy (skill `housekeeping`).
 
 ## 8. Report
 
