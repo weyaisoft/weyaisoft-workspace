@@ -496,6 +496,20 @@
 - Intent: Show the control form.
 - Description: A control drawn as a single control: its label and nothing else.
 
+### cas.pages.showcase.final
+
+- Type: panel
+- Title: Can't be brought back
+- Intent: Show a capsule that can't be brought back once hidden.
+- Description: A panel whose own lifecycle.restorable is false, so Hide warns that it can't come back and the Map offers it no Restore.
+
+### cas.pages.showcase.final.text
+
+- Type: text
+- Title: Hide this capsule from its menu: once hidden, it can't be brought back.
+- Intent: Give the final panel a line of content.
+- Description: The body of the final panel.
+
 ### cas.pages.showcase.floating
 
 - Type: panel
@@ -635,6 +649,20 @@
 - Title: Toolbar, a row
 - Intent: Show the toolbar form.
 - Description: A control drawn in the toolbar form: its parts laid out as one row.
+
+### cas.pages.showcase.unremovable
+
+- Type: panel
+- Title: Can't be removed
+- Intent: Show a capsule that can't be removed.
+- Description: A panel whose own lifecycle.removable is false, so its menu's Hide is disabled with the reason that it can't be removed.
+
+### cas.pages.showcase.unremovable.text
+
+- Type: text
+- Title: This capsule can't be removed: its menu's Hide is disabled.
+- Intent: Give the unremovable panel a line of content.
+- Description: The body of the unremovable panel.
 
 ### cas.pages.support
 

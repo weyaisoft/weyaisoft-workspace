@@ -13,25 +13,37 @@
 // capsule whose value resolves false, or whose type turns the setting off, hides at once. Hide's refusals come before
 // the question, so a refused Hide never asks, and Restore never asks. "Don't ask again" saves the person's own
 // lifecycle.ask_before_remove = false for that capsule in the same change set as its placement.shown.
+// Hide is also refused, after Protected and before moveReason, for a capsule whose lifecycle.removable resolves false
+// (cas.setting.not_removable); Restore never passes it. A capsule whose lifecycle.restorable resolves false still hides,
+// but Hide's question says it can't come back (cas.hide.final) and the Map offers it no Restore (src/app-map.tsx).
 import { resolvedSetting, type AppImage, type Capsule } from './image'
 import { saveSettings } from './store'
 import type { FoldStore } from './fold'
 
 export const SHOWN = 'placement.shown'
 export const ASK = 'lifecycle.ask_before_remove'
+export const REMOVABLE = 'lifecycle.removable'
+export const RESTORABLE = 'lifecycle.restorable'
 
 export function asksBeforeHide(image: AppImage, capsule: Capsule): boolean {
   return resolvedSetting(image, capsule, ASK)?.value === true
 }
 
+// A capsule whose lifecycle.restorable resolves false can be hidden but not brought back.
+export function isFinal(image: AppImage, capsule: Capsule): boolean {
+  return resolvedSetting(image, capsule, RESTORABLE)?.value === false
+}
+
 // word reads the image's text table and throws for a key it lacks; refused is moveReason(image, capsule, locale, SHOWN);
-// isProtected is the capsule's resolved lifecycle.protected, given by Hide only.
+// isProtected is the capsule's resolved lifecycle.protected and notRemovable its lifecycle.removable resolving false, both
+// given by Hide only.
 export function shownReason(word: (key: string) => string, store: FoldStore | undefined, locked: boolean | undefined,
-  refused: string | undefined, isProtected = false): string | undefined {
+  refused: string | undefined, isProtected = false, notRemovable = false): string | undefined {
   const said = (key: string, fallback: string) => { try { return word(key) } catch { return fallback } }
   if (!store) return said('cas.setting.no_store', 'Read-only without a store')
   if (locked) return said('cas.layout.locked', 'The layout is locked')
   if (isProtected) return said('cas.setting.protected', 'Protected')
+  if (notRemovable) return said('cas.setting.not_removable', "This capsule can't be removed")
   return refused
 }
 

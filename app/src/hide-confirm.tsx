@@ -7,13 +7,14 @@
 // back to the capsule. Focus stays inside it, and a live image only redraws it: the menu keeps it open until the capsule
 // leaves the image. A Hide refused after it opened (the layout locked meanwhile, say) is disabled with the reason, and a
 // capsule whose own ask_before_remove can't take a personal value offers "Don't ask again" disabled with that reason.
+// For a capsule whose lifecycle.restorable resolves false the line says it can't come back (cas.hide.final) instead.
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 import { text, type AppImage } from './image'
 import { moveReason } from './place-in'
 import { capsuleTitle } from './rename'
-import { ASK } from './shown'
+import { ASK, isFinal } from './shown'
 
-const WORDS = { title: 'Hide {title}?', confirm: 'You can bring it back from the Map.', dont_ask: "Don't ask again", cancel: 'Cancel' }
+const WORDS = { title: 'Hide {title}?', confirm: 'You can bring it back from the Map.', final: "You can't bring it back.", dont_ask: "Don't ask again", cancel: 'Cancel' }
 export function hideWord(image: AppImage, locale: string, part: keyof typeof WORDS, title = ''): string {
   let word = WORDS[part]
   try { const value = text(image, locale, `cas.hide.${part}`); if (value.trim()) word = value }
@@ -68,7 +69,7 @@ export function HideConfirm({ image, locale, capsule, style, refused, hide, clos
     }}>
     <header className="help-head"><h2 id={`${id}-title`}>{hideWord(image, locale, 'title', capsuleTitle(image, locale, capsule))}</h2></header>
     <form className="help-body" onSubmit={event => { event.preventDefault(); void write() }}>
-      <p id={`${id}-line`}>{hideWord(image, locale, 'confirm')}</p>
+      <p id={`${id}-line`}>{hideWord(image, locale, isFinal(image, image.capsules[capsule]) ? 'final' : 'confirm')}</p>
       <p><label className="hide-confirm-ask">
         <input type="checkbox" checked={dontAsk && !kept} disabled={pending || !!kept}
           aria-describedby={kept ? `${id}-kept` : undefined} onChange={event => setDontAsk(event.target.checked)} />
