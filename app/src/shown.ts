@@ -9,10 +9,20 @@
 // Ticket 2755: Hide is also refused, after the layout lock and before moveReason, for a capsule whose lifecycle.protected
 // resolves true (the Map's tree and its two tabs), so the Map and its Restore buttons can't be lost. Restore never
 // passes it: a protected capsule hidden by a value saved before protection can still be brought back.
+// Ticket 2788: Hide asks first (src/hide-confirm.tsx) while the capsule's lifecycle.ask_before_remove resolves true; a
+// capsule whose value resolves false, or whose type turns the setting off, hides at once. Hide's refusals come before
+// the question, so a refused Hide never asks, and Restore never asks. "Don't ask again" saves the person's own
+// lifecycle.ask_before_remove = false for that capsule in the same change set as its placement.shown.
+import { resolvedSetting, type AppImage, type Capsule } from './image'
 import { saveSettings } from './store'
 import type { FoldStore } from './fold'
 
 export const SHOWN = 'placement.shown'
+export const ASK = 'lifecycle.ask_before_remove'
+
+export function asksBeforeHide(image: AppImage, capsule: Capsule): boolean {
+  return resolvedSetting(image, capsule, ASK)?.value === true
+}
 
 // word reads the image's text table and throws for a key it lacks; refused is moveReason(image, capsule, locale, SHOWN);
 // isProtected is the capsule's resolved lifecycle.protected, given by Hide only.
@@ -25,12 +35,14 @@ export function shownReason(word: (key: string) => string, store: FoldStore | un
   return refused
 }
 
-// Saves shown as the person's own placement.shown for capsule id. It rejects with the reason when the store refuses
-// the change set (and keeps nothing) or can't be read after it.
-export async function saveShown(store: FoldStore, id: string, shown: boolean): Promise<void> {
-  const revision = store.values?.find(v => v.capsule === id && v.setting === SHOWN && v.scope === 'personal'
-    && v.person === store.address.profile)?.revision ?? null
-  await saveSettings(store.address, store.revision, [{ capsule: id, setting: SHOWN, value: shown, replaces_revision: revision }],
+// Saves shown as the person's own placement.shown for capsule id, and with dontAsk their own lifecycle.ask_before_remove
+// = false beside it. It rejects with the reason when the store refuses the change set (and keeps nothing) or can't be
+// read after it.
+export async function saveShown(store: FoldStore, id: string, shown: boolean, dontAsk = false): Promise<void> {
+  const revision = (setting: string) => store.values?.find(v => v.capsule === id && v.setting === setting
+    && v.scope === 'personal' && v.person === store.address.profile)?.revision ?? null
+  await saveSettings(store.address, store.revision, [{ capsule: id, setting: SHOWN, value: shown, replaces_revision: revision(SHOWN) },
+    ...dontAsk ? [{ capsule: id, setting: ASK, value: false, replaces_revision: revision(ASK) }] : []],
     `${shown ? 'Restore' : 'Hide'} ${id}`)
   if (store.refresh && !await store.refresh()) throw Error('The store could not be read after saving.')
 }

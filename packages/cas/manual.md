@@ -615,6 +615,20 @@
 - Intent: Give the protected panel a line of content.
 - Description: The body of the protected panel.
 
+### cas.pages.showcase.quiet
+
+- Type: panel
+- Title: Hides without asking
+- Intent: Show a capsule that hides without asking first.
+- Description: A panel whose own lifecycle.ask_before_remove is false, so its menu's Hide hides it at once with no question.
+
+### cas.pages.showcase.quiet.text
+
+- Type: text
+- Title: Hide this capsule from its menu: it goes at once, with no question.
+- Intent: Give the quiet panel a line of content.
+- Description: The body of the quiet panel.
+
 ### cas.pages.showcase.toolbar
 
 - Type: control

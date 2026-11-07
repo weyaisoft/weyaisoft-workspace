@@ -1802,3 +1802,18 @@ entries:
       - changelog.yaml
       - PRD/traceability.yaml
       - decisions.yaml
+  - date: "2026-11-07"
+    task_id: hide_confirm_2788
+    summary: Hide asks first (goal 2, REQ-0029) - a modal question with "Don't ask again", which saves the person's lifecycle.ask_before_remove = false beside placement.shown; the Gallery gains a capsule that hides without asking
+    status: verified
+    changes:
+      - "Branch feat/hide-confirm, built from the saved work on seat/cap-w67/ticket-2788 (ba3fa9a1) - app/src/hide-confirm.tsx (new), menu.tsx, shown.ts, menu.css; packages/cas/frame pages.showcase.quiet(.text).json and the cas.hide.* words; app/cas-image.json rebuilt with emit.mjs."
+      - "After review - the question can't be left or sent twice while its save runs, and a refused save gives focus back to Hide."
+    verification:
+      - "app/src/shown.test.tsx 34 passed; 7 of its tests fail without the feature (6 against main's menu.tsx, and the in-flight test against the first commit's dialog); vitest related on hide-confirm.tsx, menu.tsx and shown.ts - 47 files, 1219 tests passed; browser tests hide-restore (6, new keyboard test at 1440 and 375 px), menu, frame, gallery, map and frameless-edges passed; screen-check passed; validator passed."
+      - "Live run on a fresh copy of owner's store at 1440x900 and 320x700 (savvy-medium agent, headless Chrome) - the question fits (448x162 at 1440, 282x162 at 320) with focus on Hide; Escape keeps the note; Don't ask again then Enter hides it; restored from the Map, the next Hide goes at once; the quiet capsule never asks; no console or page errors, no overflow. Screenshots checked by the builder."
+      - "Review (Opus, review-high) - pass; its two in-flight findings fixed with a test; three untested edge paths logged on PRD/triage.md."
+    evidence:
+      - app/src/hide-confirm.tsx
+      - app/src/shown.test.tsx
+      - app/hide-restore-browser.test.mjs
