@@ -161,3 +161,34 @@ fn a_change_sets_theme_is_refused_as_a_shipped_theme_is() {
     let refused = theme_refusals(&mut session, json!([light.clone(), light]));
     assert!(refused.iter().any(|r| r.starts_with("R_THEME_TWICE  spec.themes[1]")), "{refused:?}");
 }
+
+/// Goal 1: a theme is checked against every colour pair the CAS frame draws (core's frame_pairs), not only the pairs
+/// some capsule's design.parts names. Secondary text the same colour as the surface is refused at compile, naming the
+/// theme and the pair.
+#[test]
+fn a_theme_failing_a_frame_pair_is_refused_at_compile_naming_the_pair() {
+    let pairs = read("catalogue/core.json")["frame_pairs"].clone();
+    assert!(pairs.as_array().is_some_and(|p| p.iter().any(|p| p["foreground"] == "text_2" && p["background"] == "surface")),
+        "core lists text_2 on surface: {pairs}");
+    let mut docs = themes_world();
+    let surface = doc(&mut docs, "themes/light.json")["tokens"]["surface"]["value"].clone();
+    doc(&mut docs, "themes/light.json")["tokens"]["text_2"]["value"] = surface;
+    let report = check(&docs, &[]);
+    let refused = reasons(&report);
+    assert!(refused.iter().any(|r| r.starts_with("T_CONTRAST")
+        && r.contains("theme light frame pair text_2 on surface: token(text_2) against token(surface) is 1.00:1; requires 4.5:1")), "{refused:?}");
+    assert!(!refused.iter().any(|r| r.contains("theme dark frame pair")), "only the failing theme is named: {refused:?}");
+}
+
+/// Goal 1: a change set's theme failing a frame pair is refused naming it, and nothing is saved.
+#[test]
+fn a_change_sets_theme_failing_a_frame_pair_is_refused_naming_the_pair() {
+    let mut session = without_light();
+    let held = session.save_state(0).unwrap();
+    let mut light = read("themes/light.json");
+    light["tokens"]["text_2"]["value"] = light["tokens"]["surface"]["value"].clone();
+    let refused = theme_refusals(&mut session, json!([light]));
+    assert!(refused.iter().any(|r| r.starts_with("T_CONTRAST")
+        && r.contains("theme light frame pair text_2 on surface: token(text_2) against token(surface) is 1.00:1; requires 4.5:1")), "{refused:?}");
+    assert!(session.save_state(0).unwrap() == held, "a refused theme changes nothing");
+}

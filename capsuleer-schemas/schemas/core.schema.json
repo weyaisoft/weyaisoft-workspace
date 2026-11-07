@@ -16,9 +16,18 @@
     "effects",
     "errors",
     "log_levels",
-    "trigger_kinds"
+    "trigger_kinds",
+    "frame_pairs"
   ],
   "properties": {
+    "frame_pairs": {
+      "description": "The colour pairs the CAS frame itself draws (app/src/style.css): a theme token drawn on another. capc refuses a theme in which any pair falls below its use's WCAG 2.2 contrast ratio, the same rule it applies to design.parts: text 4.5:1, non_text (borders, outlines, markers) 3:1.",
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": { "type": "object", "additionalProperties": false, "required": ["foreground", "background", "use"], "properties": {
+        "foreground": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+        "background": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+        "use": { "enum": ["text", "non_text"] } } }
+    },
     "log_levels": { "description": "Closed catalogue of trace log levels.", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" } },
     "trigger_kinds": {
       "description": "The engine's closed trigger vocabulary; packages cannot add kinds.",

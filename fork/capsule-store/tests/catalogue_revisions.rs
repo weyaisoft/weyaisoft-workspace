@@ -356,6 +356,20 @@ fn a_newer_held_theme_replaces_its_row_and_a_refused_theme_writes_nothing() {
     assert!(store == before, "a refused theme writes nothing");
 }
 
+/// Goal 1: a change set's theme failing a colour pair the CAS frame draws (core's frame_pairs) is refused naming the pair,
+/// and writes nothing.
+#[test]
+fn a_change_sets_theme_failing_a_frame_pair_writes_nothing() {
+    let mut store = loaded(&[], None);
+    let mut failing = shipped("themes/dark.json");
+    failing["version"] = json!(2);
+    failing["tokens"]["text_2"]["value"] = failing["tokens"]["surface"]["value"].clone();
+    let before = store.clone();
+    let error = apply(&mut store, &themes_set(0, json!([failing]))).unwrap_err();
+    assert!(error.contains("T_CONTRAST") && error.contains("theme dark frame pair text_2 on surface: token(text_2) against token(surface) is 1.00:1; requires 4.5:1"), "{error}");
+    assert!(store == before, "a refused theme writes nothing");
+}
+
 /// Ticket 2697 (sign-off B1): owner's store, at setting catalogue version 1 with only the dark theme, steps to the
 /// shipped version 2 with light in the same set and then emits, keeping every saved value; the step without light saves
 /// a world whose emit is refused, as the sign-off's store copy was.

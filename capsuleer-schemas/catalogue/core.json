@@ -1,7 +1,54 @@
 {
  "schema": "capsuleer/core@1",
  "log_levels": ["debug", "info", "warning", "error"],
- "version": 5,
+ "version": 6,
+ "frame_pairs": [
+  {
+   "foreground": "text",
+   "background": "surface",
+   "use": "text"
+  },
+  {
+   "foreground": "text",
+   "background": "surface_2",
+   "use": "text"
+  },
+  {
+   "foreground": "text_2",
+   "background": "surface",
+   "use": "text"
+  },
+  {
+   "foreground": "text_2",
+   "background": "surface_2",
+   "use": "text"
+  },
+  {
+   "foreground": "accent",
+   "background": "surface_2",
+   "use": "text"
+  },
+  {
+   "foreground": "accent",
+   "background": "surface",
+   "use": "non_text"
+  },
+  {
+   "foreground": "accent",
+   "background": "line_2",
+   "use": "non_text"
+  },
+  {
+   "foreground": "loss",
+   "background": "surface",
+   "use": "text"
+  },
+  {
+   "foreground": "loss",
+   "background": "surface_2",
+   "use": "text"
+  }
+ ],
  "errors": [
   {
    "id": "unknown_input",
