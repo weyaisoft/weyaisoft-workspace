@@ -105,9 +105,10 @@ active_tasks:
       - owner's decisions on each item.
   - id: command_line_2785
     outcome: The bottom bar's command line runs a strict command (capsule, action, arguments, follow-ups) as one change set, and refuses a wrong capsule, action or value with the reason and the valid choices (goal 4, REQ-0047).
-    status: open
+    status: in_progress
     acceptance_check: In the running shell, a two-step command saves as one History entry and both changes show; a refused command saves nothing and lists the choices; the bar stays open after a save; tests by impact and the validator pass.
     evidence:
       - The outcome and acceptance check above are the spec, taken from InterChat ticket 2785's brief; its saved work is 0bb22634 on seat/cap-w66/ticket-2785 (parser in crates/capsule-runtime/src/command.rs, ABI call, app/src/command.tsx, core 5).
+      - 2026-11-07 - built on branch feat/command-line (5af12ca4, savvy-careful agent) from the saved work; the bar stays open across a store refresh (bar-runtime.ts keeps the machines on screen until the new ones start from their states); main merged in at 61bf955e; live run and review running.
     blockers:
       - Open from cap-w66's last turn - a saved command refreshes the store, useBarRuntime restarts every machine and the bottom bar closes, so "Saved" never shows. Decision (the lead's default) - keep open bars open across a store refresh.
