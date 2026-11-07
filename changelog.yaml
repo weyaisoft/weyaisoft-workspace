@@ -1886,3 +1886,17 @@ entries:
       - "validate_traceability.py --base origin/main passed."
     evidence:
       - memory.yaml
+  - date: "2026-11-07"
+    task_id: goal2_removable_restorable
+    summary: Hide honours lifecycle.removable and lifecycle.restorable (goal 2, REQ-0029), and the Gallery shows a capsule for each - "Can't be removed" and "Hides for good"
+    status: verified
+    changes:
+      - "Branch feat/removable-restorable (savvy-medium agent, then the builder after review) - removable false disables Hide with its reason (after Protected); restorable false makes Hide's question say the Map can't bring it back and the Map show Hidden with no Restore and the reason; a protected capsule keeps its Restore whatever its restorable says; app/src/shown.ts, menu.tsx, hide-confirm.tsx, app-map.tsx; capsules pages.showcase.unremovable and pages.showcase.final with their words; image and manual rebuilt."
+      - "Pages already refused Hide (their types lock placement); they now give the clearer reason, This capsule can't be removed."
+    verification:
+      - "app/src/shown.test.tsx 42 passed (the new unit tests fail on the old code, including the protected one against the first commit), hide-restore-browser 8 passed with the new test at 1440 and 375 px; the review ran shown, menu, app-map (77) and hide-restore and gallery browser tests (16); vitest related 1422; screen-check and scripts/ci.py --event pr passed."
+      - "Live run by the builder on a fresh copy of owner's store at 320x700 - Can't be removed: Hide disabled with This capsule can't be removed; Hides for good: the question warns, Enter hides it, the Map row shows Hidden and Can't be brought back with no Restore; no errors, no overflow. The 1440 live run was cut short by a stale port-3299 listener and a copied store with no login on another port; the 1440 browser test covers that width."
+      - "Review (Opus, review-high) - pass; its four notes fixed by the builder (protected keeps Restore, honest wording, a stored-value test, the test's capsule name)."
+    evidence:
+      - app/src/shown.test.tsx
+      - app/hide-restore-browser.test.mjs

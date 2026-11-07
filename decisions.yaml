@@ -691,3 +691,11 @@ decisions:
     decision: Answer Fork questions from D:/Projects/Fork and its wiki, read only, and take what they don't answer to owner. This replaces only stack_on_the_fork's InterChat routing; the rest of that decision stands. Decided by the builder; owner can overturn it.
     consequences:
       - memory.yaml (the_fork) and PRD/fork-capabilities.md say the same.
+  - id: restorable_reading
+    date: "2026-11-07"
+    title: lifecycle.restorable off means the Map won't bring a capsule back; protected capsules always can be
+    status: accepted
+    context: REQ-0029 says hiding can be undone from the app map and that the Map and its restore control are protected. The catalogue's lifecycle.restorable lets a capsule's type or a person turn restoring off.
+    decision: With restorable off the Map shows the capsule Hidden with no Restore and says why, and Hide's question says the Map can't bring it back (History's Undo and the command bar still can). A capsule whose lifecycle.protected resolves true keeps its Restore whatever restorable says. Decided by the builder; owner can overturn it.
+    consequences:
+      - app/src/shown.ts isFinal; tests in app/src/shown.test.tsx.

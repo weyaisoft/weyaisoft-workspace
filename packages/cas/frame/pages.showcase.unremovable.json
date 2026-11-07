@@ -1,0 +1,19 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.unremovable",
+  "type": { "id": "panel", "version": 1 },
+  "revision": 1,
+  "owner": { "kind": "system", "id": "capsuleer" },
+  "text": {
+    "title_key": "cas.pages.gallery.unremovable.title",
+    "help_key": "cas.pages.showcase.unremovable.help",
+    "intent": "Show a capsule that can't be removed.",
+    "description": "A panel whose own lifecycle.removable is false, so its menu's Hide is disabled with the reason that it can't be removed."
+  },
+  "home": { "capsule": "cas.pages.showcase", "host": "main" },
+  "values": { "placement.order": 14, "placement.display": "full", "behaviour.foldable": false, "behaviour.pop_out": false, "lifecycle.removable": false },
+  "state_fields": {
+    "folded": { "value_type": { "kind": "bool" }, "default": false, "lifetime": "person", "audience": "local" }
+  },
+  "origin": { "made_by": { "kind": "agent", "id": "cap-dev" }, "created_ms": 1794009600000 }
+}

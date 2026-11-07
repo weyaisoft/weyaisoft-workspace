@@ -22,12 +22,12 @@ import { LayoutContext } from './layouts'
 import { moveReason } from './place-in'
 import type { RendererView } from './renderers'
 import { SettingEditContext } from './setting-field'
-import { saveShown, SHOWN, shownReason } from './shown'
+import { isFinal, saveShown, SHOWN, shownReason } from './shown'
 import { MoveContext } from './stacking'
 
 // hidden is set where the capsule resolves placement.shown to false, with refused when that setting can't take the
-// person's value.
-export interface MapRow { id: string; title: string; depth: number; parent?: string; hidden?: true; refused?: string }
+// person's value, and final when its lifecycle.restorable resolves false, so the row offers no Restore and says why.
+export interface MapRow { id: string; title: string; depth: number; parent?: string; hidden?: true; refused?: string; final?: true }
 
 const compare = (a: string, b: string) => a < b ? -1 : a > b ? 1 : 0
 
@@ -55,7 +55,8 @@ export function mapRows(image: AppImage, locale: string): MapRow[] {
     seen.add(id)
     const row: MapRow = { id, title: titleOf(id), depth, parent: parentOf(id) }
     if (setting(image.capsules[id], SHOWN) === false)
-      Object.assign(row, { hidden: true, refused: moveReason(image, image.capsules[id], locale, SHOWN) })
+      Object.assign(row, { hidden: true, refused: moveReason(image, image.capsules[id], locale, SHOWN),
+        ...isFinal(image, image.capsules[id]) && { final: true } })
     rows.push(row)
     for (const child of children.get(id) ?? []) visit(child, depth + 1)
   }
@@ -245,7 +246,7 @@ export function AppMap({ view }: { view: RendererView }) {
         data-map-row={row.id} tabIndex={row.id === current ? 0 : -1} {...(row.id === current && { 'data-focus-stop': '' })}
         style={{ paddingInlineStart: row.depth * 16 }} onFocus={() => setActive(row.id)}>
         <span className="app-map-title">{row.title}</span> <code className="app-map-id">{row.id}</code>
-        {row.hidden && <Restore id={`${prefix}-${row.id}`} current={row.id === current} view={view}
+        {row.hidden && <Restore id={`${prefix}-${row.id}`} current={row.id === current} view={view} final={row.final}
           reason={shownReason(view.word, store, locked, row.refused)} restore={() => { void restore(row.id) }} />}
         {row.id === current && image && <> <button type="button" className="app-map-zoom" data-focus-stop=""
           onClick={() => zoomTo(row.id)}>{view.word('cas.map.zoom_in')}</button></>}
@@ -291,10 +292,13 @@ function Zoom({ view, zoom, title, go }: { view: RendererView; zoom: MapZoom; ti
   </>
 }
 
-// A hidden row's mark and its Restore button. A refused Restore stays focusable and says why, as a menu entry does.
-function Restore({ id, current, view, reason, restore }: {
-  id: string; current: boolean; view: RendererView; reason?: string; restore: () => void
+// A hidden row's mark and its Restore button. A refused Restore stays focusable and says why, as a menu entry does. A
+// final row (lifecycle.restorable false) has the mark and its reason, and no Restore.
+function Restore({ id, current, view, reason, restore, final }: {
+  id: string; current: boolean; view: RendererView; reason?: string; restore: () => void; final?: true
 }) {
+  if (final) return <> <span className="app-map-hidden">{view.word('cas.map.hidden')}</span>
+    {' '}<span className="app-map-reason">{view.word('cas.map.final')}</span></>
   return <> <span className="app-map-hidden">{view.word('cas.map.hidden')}</span>
     <button type="button" className="app-map-restore" tabIndex={current ? 0 : -1} {...(current && { 'data-focus-stop': '' })}
       aria-disabled={reason ? true : undefined} aria-describedby={reason ? `${id}-reason` : undefined}
