@@ -1,7 +1,7 @@
 {
  "schema": "capsuleer/theme@1",
  "id": "dark",
- "version": 1,
+ "version": 2,
  "label_key": "theme.dark",
  "colour_scheme": "dark",
  "tokens": {
@@ -39,7 +39,7 @@
   },
   "loss": {
    "kind": "colour",
-   "value": "#e74c3c"
+   "value": "#e85243"
   },
   "radius": {
    "kind": "px",

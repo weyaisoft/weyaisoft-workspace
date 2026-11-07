@@ -1,6 +1,6 @@
 {
  "built_against": {
-  "core": 5,
+  "core": 6,
   "schema_index": "e9a7908235110337c25b338948bc91cf5277bd25f3102803eeae14d03de1b267",
   "setting_catalogue": 2
  },
@@ -6414,7 +6414,7 @@
    "body_font": {"kind":"font","value":"inter"},
    "gain": {"kind":"colour","value":"#2ecc71"},
    "line_2": {"kind":"colour","value":"#2a303a"},
-   "loss": {"kind":"colour","value":"#e74c3c"},
+   "loss": {"kind":"colour","value":"#e85243"},
    "pad": {"kind":"px","value":12},
    "panel_shadow": {"kind":"shadow","value":"standard"},
    "radius": {"kind":"px","value":10},
@@ -6425,7 +6425,7 @@
    "title_size": {"kind":"font_size","value":15},
    "warning": {"kind":"colour","value":"#f5b041"}
   },
-  "version": 1
+  "version": 2
  },
  "themes": {
   "dark": {
@@ -6433,8 +6433,8 @@
    "id": "dark",
    "label_key": "theme.dark",
    "schema": "capsuleer/theme@1",
-   "tokens": {"accent":{"kind":"colour","value":"#4f8cff"},"attention":{"kind":"animation","value":"pulse"},"body_font":{"kind":"font","value":"inter"},"gain":{"kind":"colour","value":"#2ecc71"},"line_2":{"kind":"colour","value":"#2a303a"},"loss":{"kind":"colour","value":"#e74c3c"},"pad":{"kind":"px","value":12},"panel_shadow":{"kind":"shadow","value":"standard"},"radius":{"kind":"px","value":10},"surface":{"kind":"colour","value":"#14171c"},"surface_2":{"kind":"colour","value":"#1b1f26"},"text":{"kind":"colour","value":"#e6e9ef"},"text_2":{"kind":"colour","value":"#a3abb9"},"title_size":{"kind":"font_size","value":15},"warning":{"kind":"colour","value":"#f5b041"}},
-   "version": 1
+   "tokens": {"accent":{"kind":"colour","value":"#4f8cff"},"attention":{"kind":"animation","value":"pulse"},"body_font":{"kind":"font","value":"inter"},"gain":{"kind":"colour","value":"#2ecc71"},"line_2":{"kind":"colour","value":"#2a303a"},"loss":{"kind":"colour","value":"#e85243"},"pad":{"kind":"px","value":12},"panel_shadow":{"kind":"shadow","value":"standard"},"radius":{"kind":"px","value":10},"surface":{"kind":"colour","value":"#14171c"},"surface_2":{"kind":"colour","value":"#1b1f26"},"text":{"kind":"colour","value":"#e6e9ef"},"text_2":{"kind":"colour","value":"#a3abb9"},"title_size":{"kind":"font_size","value":15},"warning":{"kind":"colour","value":"#f5b041"}},
+   "version": 2
   },
   "light": {
    "colour_scheme": "light",

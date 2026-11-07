@@ -3379,6 +3379,9 @@ pub mod core_schema {
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct Core {
+        /// The colour pairs the CAS frame itself draws (app/src/style.css): a theme token drawn on another. Optional so a core from before the table (version 5 and older) still reads; every shipped core from version 6 lists them. capc refuses a theme in which any pair falls below its use's WCAG 2.2 contrast ratio, the same rule it applies to design.parts: text 4.5:1, non_text (borders, outlines, markers) 3:1.
+        #[serde(rename = "frame_pairs", default, deserialize_with = "crate::present")]
+        pub frame_pairs: Option<Vec<CoreFramePairsItem>>,
         /// Closed catalogue of trace log levels.
         #[serde(rename = "log_levels")]
         pub log_levels: Vec<super::value_types::Token>,
@@ -3414,6 +3417,25 @@ pub mod core_schema {
         /// Built-in capsules every app has, such as the default right-click menu.
         #[serde(rename = "capsules", default, deserialize_with = "crate::present")]
         pub capsules: Option<Vec<super::capsule::Capsule>>,
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct CoreFramePairsItem {
+        #[serde(rename = "foreground")]
+        pub foreground: super::value_types::Token,
+        #[serde(rename = "background")]
+        pub background: super::value_types::Token,
+        #[serde(rename = "use")]
+        pub use_: CoreFramePairsItemUse,
+    }
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+    pub enum CoreFramePairsItemUse {
+        #[serde(rename = "text")]
+        Text,
+        #[serde(rename = "non_text")]
+        NonText,
     }
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]

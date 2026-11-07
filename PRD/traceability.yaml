@@ -9510,7 +9510,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 2d7220fbd8aa4bb344f4ed3243e4f611b38c77880b137517b2eab2a70549b648
+  reviewed_sha256: 7fa8a46c274e0d8242995914fedbfe07ebcd579cb84692e49bc743c19200cc70
 - path: README.md
   role: support
   mode: inline
@@ -10644,7 +10644,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 800aaf7f12b862fc3f0dab9243a6cbecae66bd9f35abdde99f2d3fba70f0ba6b
+  reviewed_sha256: d6368a43a5879c4a946d5de22cd9452361a3b6172241a2e872d5be777cc87e72
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -11023,7 +11023,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: d9351868ecf8a89a8560fd11c05b178225f745618b431a566878424539c1c452
+  reviewed_sha256: 7585646a365edb4116724394ff9a976687a2fe70e37449e0762dcf260d6cd203
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -30849,7 +30849,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 - the contrast check computes WCAG AA ratios from the dark theme's tokens;
       switching themes, theme rules and reduced motion are later IMP-0019 work.
-  reviewed_sha256: c70dec663e626f96bd97b89b5ede57f112b4eca020a4b9a49f03c1845652328b
+  reviewed_sha256: f268c1e0fbbbdf5caa61d65537b4586472aff2d898a0ffe904ae557ca5d0fb23
 - path: app/src/theme.ts
   role: implementation
   mode: inline
@@ -33225,7 +33225,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: aa0fbb6224bc01ba5284b93a5f6ad22dcfee37edcd8a4fdfff4ac8b271f3f202
+  reviewed_sha256: e96d1e5f9f192b064bc8b7dabff1e7c757f8721da2ebf4a6fb08d311e018f99a
 - path: capsuleer-schemas/catalogue/setting-ledger.json
   role: support
   mode: manifest
@@ -91733,7 +91733,7 @@ files:
     reviewed_revision: 1
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
-  reviewed_sha256: 84f8a5809245e8462682f65ffb3bc89a01239c299122e90710fa1a294c67c73f
+  reviewed_sha256: d1c0b068f78084f6af86a23581f5ce3dd0b82f96ae922c64e769e29db25e0f0d
 - path: capsuleer-schemas/schemas/design.schema.json
   role: support
   mode: manifest
@@ -93055,7 +93055,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed REQ-0007 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here.
-  reviewed_sha256: 8ae52c0a70ac02c8f3110e54480c84fec045792ab9227c362f0e9acbd0fe73c9
+  reviewed_sha256: 1ee11d15a0e5aad2460db0ba69be897930aeae8778b1c9d94c882df13e292c2f
 - path: capsuleer-schemas/themes/light.json
   role: support
   mode: manifest
@@ -93204,7 +93204,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 1e4feb7f63b3eb2ab4fa00ed606e18f1f152e80747e76c48e4abb788f13b9045
+  reviewed_sha256: 6052d1ce86881ca1c85af67b0ea71b6bb6dbbc99559d4a177f24f6f187803e86
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -94882,7 +94882,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 990 - select changed capsules, type defaults and themes without a whole-world
       style scan.
-  reviewed_sha256: 7e9b9850c98177c4a3205e9130f3723910df79ddd06f650cc284041eac5ee0a9
+  reviewed_sha256: cbbeb6504ac7736b92977822fad4d42bdfa5a48320c847b7ba2606b6e48756af
 - path: crates/capsule-compiler/src/emit.rs
   role: implementation
   mode: inline
@@ -96347,7 +96347,7 @@ files:
   - id: REQ-0051
     reviewed_revision: 1
     review_note: Ticket 2507 - a requirement IMP-0022 implements, cited with it.
-  reviewed_sha256: 15115179351017fdaedce83cf54a9638e60c61adc683b6114a944c04af6e0545
+  reviewed_sha256: 016137e6e58326173f8ac4dc6798f95a868be3ed27bb579c93b52b2b8d2e7f18
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -100321,7 +100321,7 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Ticket 2679 - the image carries every shipped theme; emit refuses an unshipped choice or mismatched tokens.
-  reviewed_sha256: af208c7e180b1beed32ba3df12eb3ff73dfa9940884c4ffcc6e6c82d3f5e33c9
+  reviewed_sha256: 60c9d3ec2e35faf5a85fd08c1139988d0c77bfd771aa1d563affaba9003697d4
 - path: crates/capsule-compiler/tests/value_formats.rs
   role: test
   mode: inline
@@ -104951,7 +104951,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 63a196e62a20f31ba6e05ed9d2e05387d473c919dd1ac8dce3147b93eabd27fa
+  reviewed_sha256: fd421364b7b3223d8b18c779072480d1ea3f0313f591cdf44cead00d4ee3c6ee
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -105336,7 +105336,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: b67dde712b6ca8802ce5dd09cd532fe6704c8ed2d94f8386d32dc7e099c6e6c4
+  reviewed_sha256: cd4adbde7ed0070fcd718273ffa615e20fd22cfa15eb5ee657c34fa32e78c105
 - path: decisions.yaml
   role: support
   mode: inline
@@ -105354,7 +105354,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: ad0f61bfaac7a2117453510006c8ccbc319b0d0936cbbd23904aa918f187d658
+  reviewed_sha256: 4a6a941cb4297d8be0b5181c2c33d7b6901d0dd29420c8507249fdc578450fe7
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -108193,7 +108193,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 94055f83536ea19d3b129b355fab26d9d82655b9596d2936008a00e8695eadff
+  reviewed_sha256: 8d363b6afa10a2bb28267f08e311b53bdafea92868c977d82c739e1568ab96b1
 - path: app/test-fonts/DejaVuSans.ttf
   role: support
   mode: manifest
@@ -108897,7 +108897,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 2649 - saves the valid catalogue example and a migrating one, restarts, interrupts the save,
       and checks the shipped version, dry runs and refusals.
-  reviewed_sha256: a66822f2a7d90205c129595e983ba8d3ce29dff3bc027cec267fb5ac19d24192
+  reviewed_sha256: 8f8b924cce6b4ff492731fb2a34dcb6ef2249196dfeeafb16f2c11655547fa0b
 - path: fork/capsule-store/tests/core_adoption.rs
   role: test
   mode: inline
@@ -109003,7 +109003,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: ffe43c11185d299486d37cb27365acf3f3d04e807fb77d6d9902f420472fedd3
+  reviewed_sha256: ff898f35b7327f256f714064fb325b94ec8f8b07ab889e15adef972a52e01d33
 - path: fork/capsule-store/tests/history.rs
   role: test
   mode: inline
@@ -110075,7 +110075,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: edcfe52bdf7a11d2ba815e489b40a33525f5d64509d0c663c287dd774f209773
+  reviewed_sha256: c605d88a6b1a722a14382bf748a3190bc3bb4bc7a437c18036934174eddffdad
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -119342,7 +119342,7 @@ files:
   - id: BRN-0034
     reviewed_revision: 1
     review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
-  reviewed_sha256: d6f0aaec628f4b0a342285c876ad561d07d723501e245693f2a75a98d0b31362
+  reviewed_sha256: 84d193de9b8c2f786775ed3d62f4b61df8cfc96ec641c6723f1b0cbc2097c0e5
 - path: scripts/tests/test_docs_dashboard.py
   role: test
   mode: inline
@@ -120100,7 +120100,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Ticket 2697 - the shipped-files version-step check beside capc's E_CATALOGUE_UNSTEPPED.
-  reviewed_sha256: 3e27623ddbec47ec32144cb4d228dd3e278013d6d3838f22db57b6d7005068c4
+  reviewed_sha256: 94d8afaf1cbbd58c2884e89424f1975a12ecf20f01a48c77c3412109a211f6b7
 - path: scripts/tests/test_tzdata_table.py
   role: test
   mode: inline
@@ -122838,7 +122838,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 89ba1739be76de2cec3509e294df7623a0f6e22debb4050ac4fc0fbc0bd143d4
+  reviewed_sha256: 3dbaa472e08d2f73a47e024c7c772e4531bfb9da6c637b39838496af9bf8ee3e
 - path: capsuleer-schemas/examples/app-image/valid/confidential-ports.json
   role: support
   mode: manifest
@@ -122977,7 +122977,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: c1c39b30b7e502ec21d92d2ae5c40a6e818f22babf9a638e778899c907e8bd85
+  reviewed_sha256: 9884403aa6fd88d3bb0e7f58f87538df26ddd59282f19685095add30473373dd
 - path: capsuleer-schemas/examples/app-image/valid/damp-and-loop.json
   role: support
   mode: manifest
@@ -123168,7 +123168,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 3f75825d6f5b8bf1612dd912c918a348777f73c6359da41c787dd68646695d50
+  reviewed_sha256: 79103cc6c0fa113e995e4a1a39dfd2d1e669cc43fde311787af8f20c192038bd
 - path: capsuleer-schemas/examples/app-image/valid/machines.json
   role: support
   mode: manifest
@@ -123359,7 +123359,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 373decf43bca730c2648ad810aa65e72e90651bf0425a901cdb36c8d72febb37
+  reviewed_sha256: 7df16596accbd02dc351cfb7d27c3ab82df7c59ccfd23c5add0cd1a7983e760d
 - path: capsuleer-schemas/examples/app-image/valid/package-units.json
   role: support
   mode: manifest
@@ -123427,7 +123427,7 @@ files:
   - id: IMP-0009
     reviewed_revision: 6
     review_note: Reviewed IMP-0009 revision 6 (ticket 2685) - only its evidence moved to tests/app_image.rs; no change needed here.
-  reviewed_sha256: 7ae9dd4a4c3404f25165ec61b42258145cce14d6aeafa540b74c245349094623
+  reviewed_sha256: 4b67208cb07d97125f1773cefe812c43ce542c1d60c25246d9f53e97798076d5
 - path: capsuleer-schemas/schemas/app-image.schema.json
   role: implementation
   mode: manifest

@@ -699,3 +699,11 @@ decisions:
     decision: With restorable off the Map shows the capsule Hidden with no Restore and says why, and Hide's question says the Map can't bring it back (History's Undo and the command bar still can). A capsule whose lifecycle.protected resolves true keeps its Restore whatever restorable says. Decided by the builder; owner can overturn it.
     consequences:
       - app/src/shown.ts isFinal; tests in app/src/shown.test.tsx.
+  - id: frame_pairs_line_2
+    date: "2026-11-07"
+    title: The frame's line_2 border pairs are decorative and not in core's frame_pairs
+    status: accepted
+    context: Goal 1.1's frame_pairs check found line_2 on surface and surface_2 at about 1.3:1 in both shipped themes. Capsule borders and dividers drawn in line_2 don't identify a control; capsules are identified by their headings and content.
+    decision: frame_pairs lists the text and meaningful non-text pairs the frame draws; line_2 borders are left out as decorative under WCAG 1.4.11. Controls drawn only in line_2 (form-control borders, the bar zone, strip bars) are accessibility gaps on PRD/triage.md, to be given a border that meets 3:1. Decided by the builder; owner can overturn it.
+    consequences:
+      - capsuleer-schemas/catalogue/core.json frame_pairs at core version 6.

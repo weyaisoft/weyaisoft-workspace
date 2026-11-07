@@ -1096,7 +1096,7 @@ class CatalogueStepTests(unittest.TestCase):
 
     def test_2697_an_older_held_theme_is_replaced_in_place_and_a_newer_one_is_kept(self):
         self.loaded()
-        dark = dict(self.shipped_theme("dark"), version=2)
+        dark = dict(self.shipped_theme("dark"), version=self.shipped_theme("dark")["version"] + 1)
         self.write("capsuleer-schemas/themes/dark.json", dark)
         row, light = self.host.themes()["light"]
         row["template"] = json.dumps(dict(light, version=5))

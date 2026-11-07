@@ -1934,3 +1934,16 @@ entries:
       - "validate_traceability.py --base origin/main passed."
     evidence:
       - memory.yaml
+  - date: "2026-11-07"
+    task_id: goal1_frame_pairs
+    summary: The contrast check covers every colour pair the CAS frame draws (goal 1, REQ-0033) - a theme failing one is refused naming the theme and the pair, at compile, in a change set and when a store adopts the core; dark's loss red moves from #e74c3c to #e85243 to pass
+    status: verified
+    changes:
+      - "Branch feat/contrast-pairs (savvy-careful agent, return round 1, then the builder) - capsuleer-schemas/catalogue/core.json frame_pairs at core version 6 (text 4.5:1, non_text 3:1; line_2 border rows left out as decorative, decision frame_pairs_line_2); crates/capsule-compiler/src/contrast.rs and resolve.rs check every theme against them; capsuleer-schemas/themes/dark.json version 2 with loss #e85243; fork/capsule-store/src/lib.rs core adoption replaces held themes older than the shipped ones in the same commit, then checks the world; frame_pairs optional in core.schema.json so older cores read; app/src/theme.test.tsx reads the pairs from core."
+    verification:
+      - "cargo test capsule-compiler 371 (themes 9); fork/capsule-store core_adoption 6 and catalogue_revisions 11 (the old-dark-theme adoption test failed before the fix); core version test 8; theme.test.tsx 18 and theme-browser; vitest related 1124; screen-check and scripts/ci.py --event pr passed."
+      - "Live refresh of a fresh copy of owner's store - first run refused (couldn't adopt core 6 over the store's 1: T_CONTRAST dark loss on surface_2 4.33:1), fixed in return round 1; then CAS refresh adopted the shipped core catalogue, version 1 to 6, with no refusal; a command refusal drawn in the new dark red checked by the builder in a screenshot."
+      - "Review (Opus, review-high) - first review stopped once the live run found the adoption bug; fresh review fail on one row (accent on surface is drawn as text, so it needs 4.5:1), fixed by the builder, core 6 hash re-recorded (core 6 not yet on main)."
+    evidence:
+      - fork/capsule-store/tests/core_adoption.rs
+      - crates/capsule-compiler/tests/themes.rs
