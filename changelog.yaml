@@ -1924,3 +1924,13 @@ entries:
       - crates/capsule-runtime/tests/command.rs
       - app/src/command.test.ts
       - app/command-browser.test.mjs
+  - date: "2026-11-07"
+    task_id: release_goals_records_2
+    summary: release_goals names feat/goal-proofs (goal 5's History and Undo proof, goal 6's broken-capsule proof), now in progress
+    status: verified
+    changes:
+      - "memory.yaml."
+    verification:
+      - "validate_traceability.py --base origin/main passed."
+    evidence:
+      - memory.yaml
