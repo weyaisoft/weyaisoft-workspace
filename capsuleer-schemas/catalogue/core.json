@@ -31,7 +31,7 @@
   {
    "foreground": "accent",
    "background": "surface",
-   "use": "non_text"
+   "use": "text"
   },
   {
    "foreground": "accent",

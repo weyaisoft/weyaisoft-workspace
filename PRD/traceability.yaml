@@ -33120,7 +33120,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: ca473f2cd9220878a2a03ffd0cc838fea1775e1cd128dd3a49f8d9288ab10763
+  reviewed_sha256: e96d1e5f9f192b064bc8b7dabff1e7c757f8721da2ebf4a6fb08d311e018f99a
 - path: capsuleer-schemas/catalogue/setting-ledger.json
   role: support
   mode: manifest
@@ -119599,7 +119599,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Ticket 2697 - the shipped-files version-step check beside capc's E_CATALOGUE_UNSTEPPED.
-  reviewed_sha256: 73d527a79095f081becfc1949e23373cdf56502b047c5788da667b1b267d4cb3
+  reviewed_sha256: 94d8afaf1cbbd58c2884e89424f1975a12ecf20f01a48c77c3412109a211f6b7
 - path: scripts/tests/test_tzdata_table.py
   role: test
   mode: inline
