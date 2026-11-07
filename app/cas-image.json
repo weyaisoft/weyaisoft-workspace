@@ -6798,6 +6798,7 @@
    "cas.map.out": {"source":{"path":"/entries/cas.map.out","text":"en-GB"},"text":"Out: {ports}"},
    "cas.map.path": {"source":{"path":"/entries/cas.map.path","text":"en-GB"},"text":"Zoom path"},
    "cas.map.search": {"source":{"path":"/entries/cas.map.search","text":"en-GB"},"text":"Search by name or id"},
+   "cas.map.self_wire": {"source":{"path":"/entries/cas.map.self_wire","text":"en-GB"},"text":"Through: {from} to {to}"},
    "cas.map.stub_in": {"source":{"path":"/entries/cas.map.stub_in","text":"en-GB"},"text":"{port} from outside: {end}"},
    "cas.map.stub_out": {"source":{"path":"/entries/cas.map.stub_out","text":"en-GB"},"text":"{port} to outside: {end}"},
    "cas.map.wire": {"source":{"path":"/entries/cas.map.wire","text":"en-GB"},"text":"{from} to {to}"},

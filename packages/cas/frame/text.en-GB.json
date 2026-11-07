@@ -94,6 +94,7 @@
     "cas.map.wire": "{from} to {to}",
     "cas.map.stub_in": "{port} from outside: {end}",
     "cas.map.stub_out": "{port} to outside: {end}",
+    "cas.map.self_wire": "Through: {from} to {to}",
     "cas.pages.revisions.title": "History",
     "cas.header.history.title": "History",
     "cas.navigation.history.title": "History",
