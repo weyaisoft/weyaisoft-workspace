@@ -1910,3 +1910,17 @@ entries:
       - "validate_traceability.py --base origin/main passed."
     evidence:
       - patterns.yaml
+  - date: "2026-11-07"
+    task_id: goal5_command_suggest
+    summary: The command bar suggests as you type and previews live (goal 5, REQ-0048) - a list of the valid next words, a preview of the shell with the command applied before Enter, Escape back to the saved world, Enter saving one change set
+    status: verified
+    changes:
+      - "Branch feat/command-suggest (savvy-careful agent, return round 1, then the builder) - crates/capsule-runtime/src/command.rs offers the valid next words (capsules, actions, settings the action can change, a choice or bool setting's values) and refuses a set of a setting with no personal scope or a value kind a command can't type, a reset of a value the person doesn't hold, and a reset with nothing held; app/src/store.ts commandPlan shared by saving and the preview; app/src/command.tsx combobox (arrows, Tab, Escape closes then clears) and the preview drawn through withStoredValues; app/src/App.tsx draws the preview image; words cas.command.preview and cas.command.suggestions."
+    verification:
+      - "capsule-runtime --test command 14 passed, capsule-runtime-wasm --test command 3 passed; vitest related 1395; command-browser 12 at 1440, 375 and 320 px; screen-check, the validator and scripts/ci.py --event pr passed. New tests failed first (the review's set and reset cases, chained refusals, a refusal cleared on edit, the empty reset)."
+      - "Live run by the builder on a fresh copy of owner's store at 1440x900 and 320x700 (before the review fixes) - typing cas.header.ho suggested cas.header.home; the full command showed the Home tab as Start with Preview: Enter saves, Escape clears; Escape restored Home; Enter saved one History entry (3 to 4) with the bar open and Saved; no errors, no overflow; screenshots checked."
+      - "Review (Opus, review-high) - fail on setting suggestions the save then refused; fixed in return round 1; re-review pass (an independent wasm check over all 521 capsules found no mismatch); its empty-reset dead end fixed by the builder."
+    evidence:
+      - crates/capsule-runtime/tests/command.rs
+      - app/src/command.test.ts
+      - app/command-browser.test.mjs
