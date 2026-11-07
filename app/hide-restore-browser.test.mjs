@@ -10,6 +10,8 @@
 // Ticket 2788: Hide asks first. By keyboard at 1440 and 375 px the question fits, keeps focus inside, Escape keeps the
 // note, Enter hides it, and "Don't ask again" saves lifecycle.ask_before_remove = false beside placement.shown so the next
 // Hide goes at once; the Gallery's quiet capsule hides with no question.
+// Removable and restorable: the Gallery's Can't be removed capsule offers Hide disabled with its reason; the Can't be
+// brought back capsule asks with the final line, hides, and the Map marks it Hidden with the reason and no Restore.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -250,6 +252,65 @@ for (const width of [1440, 375]) test(`at ${width} px Hide asks first, by keyboa
     await expect.poll(() => capsule('cas.pages.showcase.quiet').count()).toBe(0)
     expect(await dialog.count()).toBe(0)
     expect(sets()[3]).toEqual([['cas.pages.showcase.quiet', 'placement.shown', false]])
+    expect(await fits()).toBe(true)
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+})
+
+for (const width of [1440, 375]) test(`at ${width} px by keyboard the Can't be removed capsule's Hide is disabled; the Hides for good capsule asks with the final line, hides and has no Restore`, async () => {
+  const { page, fake, errors } = await open(width)
+  const UNREMOVABLE = 'cas.pages.showcase.unremovable', FINAL = 'cas.pages.showcase.final'
+  const capsule = id => page.locator(`[data-capsule-id="${id}"]`)
+  const dialog = page.locator('dialog[data-hide-confirm]')
+  const hide = page.getByRole('menuitem', { name: new RegExp(`^${word('action.hide.label')}`) })
+  const shown = () => page.evaluate(() => [...document.querySelectorAll('[data-renderer="page"]')].map(element => element.dataset.capsuleId))
+  const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)
+  const menuOf = async id => {
+    await capsule(id).focus()
+    await page.keyboard.press('Shift+F10')
+    await hide.waitFor()
+    await hide.focus()
+    return hide.evaluate(item => [item.getAttribute('aria-disabled'), (item.getAttribute('aria-describedby') ?? '').split(/\s+/)
+      .filter(Boolean).map(id => document.getElementById(id)?.textContent ?? '').join(' ')])
+  }
+  try {
+    await page.goto(`${origin}/?store=${encodeURIComponent(origin)}&db=capsules&profile=${PROFILE}`)
+    await capsule(NOTE).waitFor()
+    await capsule('cas.header.gallery').click()
+    await expect.poll(shown).toEqual(['cas.pages.showcase'])
+
+    // Can't be removed: Hide is disabled with its reason, and Enter on it keeps the capsule.
+    await capsule(UNREMOVABLE).waitFor()
+    expect(await menuOf(UNREMOVABLE)).toEqual(['true', word('cas.setting.not_removable')])
+    await page.keyboard.press('Enter')
+    expect(await dialog.count()).toBe(0)
+    expect(await capsule(UNREMOVABLE).count()).toBe(1)
+    await page.keyboard.press('Escape')
+    await expect.poll(() => page.getByRole('menu').count()).toBe(0)
+    expect(fake.changeSets()).toEqual([])
+
+    // Hides for good: Hide asks, says it can't come back, and Enter hides it.
+    expect(await menuOf(FINAL)).toEqual([null, ''])
+    await page.keyboard.press('Enter')
+    await dialog.waitFor()
+    const line = await dialog.evaluate(element => document.getElementById(element.getAttribute('aria-describedby'))?.textContent)
+    expect(line).toBe(word('cas.hide.final'))
+    const box = await dialog.boundingBox()
+    expect(box.x).toBeGreaterThanOrEqual(0)
+    expect(box.x + box.width).toBeLessThanOrEqual(width)
+    expect(await fits()).toBe(true)
+    await page.keyboard.press('Enter')
+    await expect.poll(() => capsule(FINAL).count()).toBe(0)
+    expect(fake.changeSets().map(change => change.set.map(entry => [entry.value.capsule, entry.value.setting, entry.value.value])))
+      .toEqual([[[FINAL, SHOWN, false]]])
+
+    // The Map marks it Hidden, says why, and offers no Restore.
+    await capsule('cas.header.map').click()
+    await expect.poll(shown).toEqual([MAP])
+    const row = page.locator(`[data-map-row="${FINAL}"]`)
+    expect(await row.locator('.app-map-hidden').innerText()).toBe(word('cas.map.hidden'))
+    expect(await row.locator('.app-map-reason').innerText()).toBe(word('cas.map.final'))
+    expect(await row.getByRole('button', { name: word('action.restore.label') }).count()).toBe(0)
     expect(await fits()).toBe(true)
     expect(errors).toEqual([])
   } finally { await page.close() }

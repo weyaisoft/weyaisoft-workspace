@@ -455,3 +455,97 @@ test.each(['cas.header.map', 'cas.pages.showcase.protected'])('Restore brings ba
   await waitFor(() => expect(row(id).querySelector('.app-map-hidden')).toBeNull())
   if (id === 'cas.header.map') await waitFor(() => expect(at(id)).not.toBeNull())
 })
+
+// lifecycle.removable false disables Hide with its own reason, after Protected; lifecycle.restorable false lets Hide work
+// but its question says the capsule can't come back, and the Map marks it Hidden with the reason and no Restore. The
+// Gallery's two capsules show each from their own values.
+const REMOVABLE = 'lifecycle.removable', RESTORABLE = 'lifecycle.restorable'
+const UNREMOVABLE = 'cas.pages.showcase.unremovable', FINAL = 'cas.pages.showcase.final', GALLERY = 'cas.pages.showcase'
+
+test('Can\'t be removed comes after Protected and before the setting\'s reason, with a fallback', () => {
+  const said = (key: string) => ({ 'cas.setting.no_store': 'No store here', 'cas.layout.locked': 'Locked layout',
+    'cas.setting.protected': 'Kept', 'cas.setting.not_removable': 'Stays' })[key] ?? (() => { throw Error('missing') })()
+  const store = { address: { store: 'x', db: 'y', profile: PROFILE }, revision: 1, rows: [] }
+  expect(shownReason(said, undefined, true, 'Locked by its type', true, true)).toBe('No store here')
+  expect(shownReason(said, store, true, 'Locked by its type', true, true)).toBe('Locked layout')
+  expect(shownReason(said, store, false, 'Locked by its type', true, true)).toBe('Kept')
+  expect(shownReason(said, store, false, 'Locked by its type', false, true)).toBe('Stays')
+  expect(shownReason(said, store, false, undefined, false, false)).toBeUndefined()
+  expect(shownReason(() => { throw Error('missing') }, store, false, undefined, false, true)).toBe('This capsule can\'t be removed')
+})
+
+test('the Gallery\'s two lifecycle capsules resolve removable and restorable false from their own documents', () => {
+  const image = casImage()
+  const own = (setting: string) => Object.keys(image.capsules).filter(id => {
+    const resolved = resolvedSetting(image, image.capsules[id], setting)
+    return resolved?.value === false && resolved.layer === 'own'
+  })
+  expect(own(REMOVABLE)).toEqual([UNREMOVABLE])
+  expect(own(RESTORABLE)).toEqual([FINAL])
+  expect(resolvedSetting(image, image.capsules[UNREMOVABLE], RESTORABLE)?.value).toBe(true)
+  expect(resolvedSetting(image, image.capsules[FINAL], REMOVABLE)?.value).toBe(true)
+})
+
+test('a capsule whose removable resolves false has Hide disabled with Can\'t be removed and saves nothing', async () => {
+  const { fake } = await withStore(undefined, {}, GALLERY)
+  await waitFor(() => expect(at(UNREMOVABLE)).not.toBeNull())
+  const item = hideItem(UNREMOVABLE)
+  expect(item).toHaveAttribute('aria-disabled', 'true')
+  expect(reasonOf(item)).toBe(word('cas.setting.not_removable'))
+  fireEvent.click(item)
+  await act(async () => {})
+  expect(question()).toBeNull()
+  expect(fake.changeSets()).toEqual([])
+  expect(at(UNREMOVABLE)).not.toBeNull()
+})
+
+test('a capsule whose restorable resolves false asks with the final line, hides, and the Map offers no Restore and says why', async () => {
+  const { fake } = await withStore(undefined, {}, GALLERY)
+  await waitFor(() => expect(at(FINAL)).not.toBeNull())
+  expect(hideItem(FINAL)).not.toHaveAttribute('aria-disabled')
+  fireEvent.click(hideItem(FINAL))
+  await waitFor(() => expect(question()).not.toBeNull())
+  expect(question()).toHaveAccessibleDescription(word('cas.hide.final'))
+  expect(question()).not.toHaveTextContent(word('cas.hide.confirm'))
+  await confirmHide()
+  await waitFor(() => expect(fake.changeSets()).toHaveLength(1))
+  expect((fake.changeSets()[0] as { set: { value: Record<string, unknown> }[] }).set.map(entry => [entry.value.capsule, entry.value.setting, entry.value.value]))
+    .toEqual([[FINAL, SHOWN, false]])
+  await waitFor(() => expect(at(FINAL)).toBeNull())
+  fireEvent.click(at('cas.header.map')!)
+  await waitFor(() => expect(row(FINAL)).not.toBeNull())
+  expect(within(row(FINAL)).getByText(word('cas.map.hidden'))).toBeInTheDocument()
+  expect(restoreOf(FINAL)).toBeNull()
+  expect(row(FINAL).querySelector('.app-map-reason')).toHaveTextContent(word('cas.map.final'))
+})
+
+test('a capsule whose restorable resolves false still hides at once when its question is off', async () => {
+  const { fake } = await withStore(undefined, { values: [stored(FINAL, ASK, 'personal', false)] }, GALLERY)
+  await waitFor(() => expect(at(FINAL)).not.toBeNull())
+  fireEvent.click(hideItem(FINAL))
+  await waitFor(() => expect(fake.changeSets()).toHaveLength(1))
+  expect(question()).toBeNull()
+  await waitFor(() => expect(at(FINAL)).toBeNull())
+})
+
+test('the Map keeps Restore for a hidden capsule whose restorable resolves true', () => {
+  const hidden = casImage(image => setFixed(image.capsules[NOTE], SHOWN, false))
+  expect(mapRows(hidden, 'en-GB').find(r => r.id === NOTE)).not.toHaveProperty('final')
+  const gone = casImage(image => { setFixed(image.capsules[NOTE], SHOWN, false); setFixed(image.capsules[NOTE], RESTORABLE, false) })
+  expect(mapRows(gone, 'en-GB').find(r => r.id === NOTE)).toMatchObject({ hidden: true, final: true })
+})
+
+test('a protected capsule keeps its Restore even when its restorable resolves false', () => {
+  const MAP_TAB = 'cas.header.map'
+  const image = casImage(image => { setFixed(image.capsules[MAP_TAB], SHOWN, false); setFixed(image.capsules[MAP_TAB], RESTORABLE, false) })
+  expect(resolvedSetting(image, image.capsules[MAP_TAB], 'lifecycle.protected')?.value).toBe(true)
+  expect(mapRows(image, 'en-GB').find(r => r.id === MAP_TAB)).toMatchObject({ hidden: true })
+  expect(mapRows(image, 'en-GB').find(r => r.id === MAP_TAB)).not.toHaveProperty('final')
+})
+
+test('a stored restorable true brings Restore back for the Gallery capsule that hides for good', async () => {
+  await withStore(undefined, { values: [stored(FINAL, SHOWN, 'personal', false), stored(FINAL, RESTORABLE, 'personal', true)] }, MAP)
+  await waitFor(() => expect(row(FINAL)).not.toBeNull())
+  expect(row(FINAL).querySelector('.app-map-hidden')).not.toBeNull()
+  expect(restoreOf(FINAL)).not.toBeNull()
+})
