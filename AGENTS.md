@@ -14,6 +14,10 @@ CAS is owner's app shell, built from capsules: schemas and capsule documents mak
   it was, help icons are real buttons, and nothing relies on colour alone.
 - Records and the file map stay true and current: skill `capsuleer-records`. Evidence is what actually ran; never
   invent or backfill an observation, and keep historical data and audit records.
+- History lives in Git and the tracking records. Delete files, documents and images that are no longer needed
+  rather than keeping copies or archive folders; the record names the commit to restore from. Skill `housekeeping`.
+- No cap, limit or timeout without evidence that it's needed, and check every default for whether it holds back,
+  chokes or harms the part it's for. Say what the evidence is. Agent counts follow `agents.json`.
 - Decide what you can; only taste, direction, accounts and hardware are owner's: skill `wwud`.
 - A change merges once its local gates pass (`scripts/ci.py --event pr` and the traceability validator). No
   force-push, no `--no-verify`, hooks on. Clean up after: skill `housekeeping`.

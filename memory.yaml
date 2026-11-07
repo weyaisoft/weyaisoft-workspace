@@ -15,10 +15,11 @@ repository:
     information only; the gates run locally (seats, the lead's sign-off checks, scripts/ci.py). Checked 2026-11-05 -
     branch protection reports required status checks off and no rulesets.
 interchat:
-  status: quarantined
+  status: off
   note: Since 2026-11-07 (decision solo_build_internal_review) this repository doesn't run as an InterChat team. The
     session builds everything and reviews it with internal sub-agents. InterChat's client setting enabled=false is set
-    for agent Capsuleer only (revision 2462); the old seat skills and scripts are under quarantine/interchat/.
+    for agent Capsuleer only (revision 2462); the old seat skills and scripts were
+    deleted and are kept in Git at fac90321 (decision keep_history_not_files).
 context:
   - id: method_source
     description: The planning, tracking, agent and Git method is adopted from D:/Projects/App_Shell (decision adopt_app_shell_method). Its validator and schemas are copies; port later App_Shell fixes deliberately.

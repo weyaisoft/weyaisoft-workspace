@@ -5,14 +5,15 @@ Reads the hook's JSON from stdin and checks committed refs with Git only (no fet
 
 1. merges: every first-parent merge on origin/main newer than the newest recorded merge is named in changelog.yaml
    by its 8-character commit (a merge that changed changelog.yaml itself counts as recorded);
-2. verified: the newest committed memory.yaml lists no active task with status verified (finished tasks move to
-   the changelog);
+2. verified: no active task in memory.yaml is still verified, counting main's copy and each active branch's changes
+   since it left main (finished tasks move to the changelog);
 3. branches: every active work branch has its name in memory.yaml or changelog.yaml.
 
 An active work branch is one checked out in a worktree, named <kind>/<slug> outside the non-work kinds (seat,
-spike, experiment, eval), committed to in the last LOOKBACK_DAYS, and ahead of origin/main. Records committed on
+spike, experiment, eval) and ahead of origin/main. Records committed on
 active branches count as well as origin/main's, so work recorded on an unmerged pull request counts; the merge and
-branch checks take the union, the verified check the newest memory.yaml. Uncommitted edits don't count: commit the
+branch checks take the union; the verified check reads each branch's memory.yaml against the commit where it left
+main. Uncommitted edits don't count: commit the
 records before the turn ends.
 
 On drift it prints {"decision": "block", "reason": ...}, which keeps the turn going with the list of what to
@@ -27,7 +28,6 @@ import re
 import subprocess
 import sys
 
-LOOKBACK_DAYS = 14
 RECORDS = {"memory.yaml", "decisions.yaml", "patterns.yaml", "changelog.yaml", "PRD/triage.md", "PRD/traceability.yaml"}
 NOT_WORK = {"seat", "spike", "experiment", "eval"}
 HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -46,7 +46,7 @@ def is_work_branch(name):
 
 
 def active_branches(run):
-    """Work branches checked out in a worktree, recently committed to and ahead of origin/main."""
+    """Work branches checked out in a worktree and ahead of origin/main."""
     listing = run("worktree", "list", "--porcelain") or ""
     found = []
     for line in listing.splitlines():
@@ -55,30 +55,24 @@ def active_branches(run):
         branch = line.split("refs/heads/", 1)[1]
         if not is_work_branch(branch):
             continue
-        if not (run("log", "-1", f"--since={LOOKBACK_DAYS} days ago", "--format=%H", branch) or "").strip():
-            continue
         if (run("rev-list", "--count", f"origin/main..{branch}") or "0").strip() != "0":
             found.append(branch)
     return found
 
 
-def commit_time(run, ref, path):
-    return int((run("log", "-1", "--format=%ct", ref, "--", path) or "0").strip() or 0)
-
-
 def copies(run, path, branches):
-    """(commit time, text) of the file on origin/main and on each branch that changed it."""
-    found = [(commit_time(run, "origin/main", path), run("show", f"origin/main:{path}") or "")]
+    """The file's text on origin/main and on each branch that changed it."""
+    found = [run("show", f"origin/main:{path}") or ""]
     for branch in branches:
         if run("diff", "--name-only", f"origin/main...{branch}", "--", path):
-            found.append((commit_time(run, branch, path), run("show", f"{branch}:{path}") or ""))
+            found.append(run("show", f"{branch}:{path}") or "")
     return found
 
 
 def unrecorded_merges(run, changelogs):
     """Merges on origin/main newer than the newest recorded one that no changelog names. Older merges are history:
     changelog entries before 2026-11-04 didn't name commits."""
-    log = run("log", "origin/main", "--first-parent", "--merges", f"--since={LOOKBACK_DAYS} days ago", "-m",
+    log = run("log", "origin/main", "--first-parent", "--merges", "-m",
               "--name-only", "-z", "--format=%x01%H %s")
     missing = []
     for block in (log or "").split("\x01")[1:]:  # newest first
@@ -93,18 +87,37 @@ def unrecorded_merges(run, changelogs):
     return missing
 
 
-def verified_tasks(memory, load):
-    """Active task ids marked verified in the newest memory.yaml."""
+def task_status(memory, load):
+    """{task id: status} for the active tasks in one memory.yaml text; unreadable text or ids count as none."""
     try:
         tasks = (load(memory) or {}).get("active_tasks") or []
     except Exception:
-        return []
-    return sorted(t.get("id") for t in tasks if isinstance(t, dict) and t.get("status") == "verified")
+        return {}
+    return {str(t["id"]): t.get("status") for t in tasks if isinstance(t, dict) and t.get("id") is not None}
+
+
+def verified_tasks(run, branches, load):
+    """Tasks still verified once every active branch's own memory.yaml changes are counted. Each branch is read
+    against the commit where it left main, so a branch older or newer than main can neither hide a task main
+    verified nor resurrect one main has moved: main's verified tasks, minus those a branch removed or reopened since
+    it branched, plus those a branch itself marked verified since then."""
+    verified = {t for t, status in task_status(run("show", "origin/main:memory.yaml") or "", load).items()
+                if status == "verified"}
+    for branch in branches:
+        if not run("diff", "--name-only", f"origin/main...{branch}", "--", "memory.yaml"):
+            continue
+        base = (run("merge-base", "origin/main", branch) or "").strip()
+        before = task_status(run("show", f"{base}:memory.yaml") or "", load) if base else {}
+        after = task_status(run("show", f"{branch}:memory.yaml") or "", load)
+        verified -= {t for t in before if after.get(t) != before[t] and after.get(t) != "verified"}
+        verified |= {t for t, status in after.items() if status == "verified" and before.get(t) != "verified"}
+    return sorted(verified)
 
 
 def named(branch, texts):
     """Whether a branch name appears whole (not inside a longer name) in any of the texts."""
-    pattern = re.compile(rf"(?<![\w/.-]){re.escape(branch)}(?![\w/.-])")
+    # Whole name only: not inside feat/zoom-out or prefix/feat/zoom, but origin/feat/zoom and a full stop after it count.
+    pattern = re.compile(rf"(?:(?<![\w/.-])|(?<=origin/)){re.escape(branch)}(?![\w/-]|\.\w)")
     return any(pattern.search(text) for text in texts)
 
 
@@ -128,14 +141,13 @@ def drift(root, run=None, load=None):
         import yaml
         load = yaml.safe_load
     branches = active_branches(run)
-    changelogs = [text for _, text in copies(run, "changelog.yaml", branches)]
+    changelogs = copies(run, "changelog.yaml", branches)
     memories = copies(run, "memory.yaml", branches)
-    newest_memory = max(memories, key=lambda pair: pair[0])[1]
     gaps = [f"changelog.yaml doesn't record merge {m}" for m in unrecorded_merges(run, changelogs)]
     gaps += [f"memory.yaml still lists finished task {t} as active; move it to the changelog"
-             for t in verified_tasks(newest_memory, load)]
+             for t in verified_tasks(run, branches, load)]
     gaps += [f"branch {b} has work but no task in memory.yaml or changelog entry names it"
-             for b in unrecorded_branches(run, branches, [text for _, text in memories] + changelogs)]
+             for b in unrecorded_branches(run, branches, memories + changelogs)]
     return gaps
 
 

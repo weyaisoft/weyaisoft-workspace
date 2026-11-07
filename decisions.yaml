@@ -662,8 +662,24 @@ decisions:
     title: One builder does all the work, and internal sub-agents review it; the InterChat team workflow is quarantined
     status: accepted
     context: The InterChat seat pool ran slow and lost work. Turns ran over an hour on unscoped test suites, steers and PC restarts lost two implement turns on 6 Nov, and only one feature ticket landed in the afternoon. owner, 2026-11-07 - "you are the only team member you must do all the work yourself. use your internal sub agents to review your work", "no external agents use your internal sub agent tool", "disable the interchat schedules check messages you wont be using interchat", and "quarantine/disable all interchat related hooks/skills/rules and workflows. and create a new set of skills and a new claude/agents.md", lightweight, naming skills without repeating them.
-    decision: This Claude Code session builds every change itself, following skill capsuleer-build, and gets each one reviewed by sub-agents through its own Agent tool on Claude models only (skill capsuleer-review). No InterChat seats, tickets, mail or bookings; no Codex, GPT, claude -p or other outside agents. A change merges once its local gates pass (scripts/ci.py --event pr and the validator, decision github_gate_retired); GitHub's check is information only. The InterChat skills and scripts move to quarantine/interchat/. AGENTS.md and CLAUDE.md are rewritten short, naming skills for detail. A Stop hook (scripts/records_drift.py) refuses to end a turn while a merge or task is unrecorded.
+    decision: This Claude Code session builds every change itself, following skill capsuleer-build, and gets each one reviewed by sub-agents through its own Agent tool on Claude models only (skill capsuleer-review). No InterChat seats, tickets, mail or bookings; no Codex, GPT, claude -p or other outside agents. A change merges once its local gates pass (scripts/ci.py --event pr and the validator, decision github_gate_retired); GitHub's check is information only. The InterChat skills and scripts are deleted; Git keeps them at fac90321 (decision keep_history_not_files). AGENTS.md and CLAUDE.md are rewritten short, naming skills for detail. A Stop hook (scripts/records_drift.py) refuses to end a turn while a merge or task is unrecorded.
     consequences:
       - Supersedes dev_team_roles, role_workflow_skills, efficiency_rules, review_on_sol, terra_browser_testing, interchat_github_pr, independent_subagent_signoff, team_balance, fast_dev_seat, spec_stage_seats, interchat_scout, scout_stage_and_hosted_seats, merge_rounds_skip_qa, fresh_seat_pool, standing_lead_rules_from_owner (owner's standing rules now live in his own global instructions) and codex_findings_to_backlog (a Codex PR finding below P1 now becomes a PRD/triage.md row; a P1 that corrupts data, leaks a secret or breaks main is fixed before merging).
       - InterChat's client setting enabled=false is set for agent Capsuleer only (revision 2462), and .claude/settings.local.json overrides the plugin path for this project; other projects keep InterChat.
       - Tickets 2785 (command line) and 2788 (Hide asks first) stay open on InterChat's board, unworked; their saved work (0bb22634 on seat/cap-w66/ticket-2785, ba3fa9a1 on seat/cap-w67/ticket-2788) is the starting point for building them here.
+  - id: no_caps_without_evidence
+    date: "2026-11-07"
+    title: No cap, limit or timeout without evidence it's needed; every default is checked for harm
+    status: accepted
+    context: owner, 2026-11-07 - "caps and limits should not be imposed on anything unless theres proof that the cap or limit is needed, and any default needs to be checked to see if its holding back, choking, and or adversely affecting the parts of the system they are made for."
+    decision: A cap, limit, window or timeout goes in only with evidence that it's needed (a measurement, a failure it prevents), named where it's set. Every default a change relies on, ours or a tool's, is checked against what it's for. Agent counts stay as agents.json sets them. AGENTS.md carries the rule.
+    consequences:
+      - The records drift hook dropped its 14-day window (measured 0.79 s with it, 0.72 s without, same result) and the 30 s timeouts on the SessionStart and Stop hooks (runs of 0.18 s and under 1 s; Claude Code's default of 600 s applies).
+  - id: keep_history_not_files
+    date: "2026-11-07"
+    title: History lives in Git and the tracking records; files no longer needed are deleted
+    status: accepted
+    context: owner, 2026-11-07 - "keep history in git and tracking etc. do not keep files, documents or images that are no longer needed and that take up space unecessarily."
+    decision: Files, documents and images that are no longer needed are deleted, not kept as copies or in archive folders; Git history and the tracking records keep what they were and why, with the commit to restore from. Historical data and audit records stay.
+    consequences:
+      - quarantine/interchat/ (77 files, the InterChat seat skills and scripts) was deleted; Git keeps them at fac90321 at their original paths.

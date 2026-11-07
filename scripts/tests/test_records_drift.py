@@ -70,8 +70,7 @@ class Repo:
 
 
 def gaps(repo):
-    with patch.object(records_drift, "LOOKBACK_DAYS", 14):
-        return records_drift.drift(repo.root, run=lambda *a: records_drift.git(repo.root, *a), load=yaml.safe_load)
+    return records_drift.drift(repo.root, run=lambda *a: records_drift.git(repo.root, *a), load=yaml.safe_load)
 
 
 class MergeTests(unittest.TestCase):
@@ -122,6 +121,40 @@ class TaskTests(unittest.TestCase):
         self.repo.commit({"changelog.yaml": "- records/old\n"}, "recent", cwd=tree, age=1)
         self.assertIn("memory.yaml still lists finished task done_task as active; move it to the changelog", gaps(self.repo))
 
+    def test_a_newer_branch_copy_cut_before_it_does_not_hide_it(self):
+        # The re-review's case: the branch left main before the task was verified, then changed memory.yaml later.
+        self.repo.publish()
+        tree = self.repo.worktree("feat/other")
+        self.repo.commit({"memory.yaml": "active_tasks:\n- id: done_task\n  status: verified\n"}, "verify", age=2)
+        self.repo.publish()
+        self.repo.commit({"memory.yaml": "active_tasks:\n- id: other\n  status: open\n", "changelog.yaml": "- feat/other\n"},
+                         "note other", cwd=tree, age=1)
+        self.assertIn("memory.yaml still lists finished task done_task as active; move it to the changelog", gaps(self.repo))
+
+    def test_a_branch_copy_does_not_bring_back_a_task_main_moved(self):
+        self.repo.commit({"memory.yaml": "active_tasks:\n- id: done_task\n  status: verified\n"}, "verify", age=3)
+        self.repo.publish()
+        tree = self.repo.worktree("feat/other")
+        self.repo.commit({"memory.yaml": "active_tasks: []\n"}, "move it", age=2)
+        self.repo.publish()
+        self.repo.commit({"memory.yaml": "active_tasks:\n- id: done_task\n  status: verified\n- id: other\n  status: open\n",
+                          "changelog.yaml": "- feat/other\n"}, "note other", cwd=tree, age=1)
+        self.assertEqual(gaps(self.repo), [])
+
+    def test_a_task_a_branch_verified_itself_is_flagged(self):
+        self.repo.commit({"memory.yaml": "active_tasks:\n- id: t\n  status: in_progress\n"}, "start", age=2)
+        self.repo.publish()
+        tree = self.repo.worktree("records/today")
+        self.repo.commit({"memory.yaml": "active_tasks:\n- id: t\n  status: verified\n"}, "verify", cwd=tree, age=1)
+        self.assertEqual(gaps(self.repo), ["memory.yaml still lists finished task t as active; move it to the changelog"])
+
+    def test_a_task_without_an_id_does_not_stop_the_other_checks(self):
+        new = self.repo.merge("feat/a", {"app/a.ts": "a"}, "Merge feature", age=1)
+        self.repo.commit({"memory.yaml": "active_tasks:\n- status: verified\n- id: x\n  status: verified\n"}, "odd", age=1)
+        self.repo.publish()
+        self.assertEqual(gaps(self.repo), [f"changelog.yaml doesn't record merge {new[:8]} Merge feature",
+                                           "memory.yaml still lists finished task x as active; move it to the changelog"])
+
     def test_a_newer_branch_copy_that_moves_it_clears_it(self):
         self.repo.commit({"memory.yaml": "active_tasks:\n- id: done_task\n  status: verified\n"}, "verify", age=2)
         self.repo.publish()
@@ -165,9 +198,20 @@ class BranchTests(unittest.TestCase):
         self.work("fix/menu", {"app/src/menu.tsx": "x", "changelog.yaml": "- branch fix/menu\n"})
         self.assertEqual(gaps(self.repo), [])
 
-    def test_records_only_stale_and_non_work_branches_pass(self):
-        self.work("records/today", {"changelog.yaml": "- notes\n"})
+    def test_a_name_at_a_sentence_end_or_after_origin_counts(self):
+        self.repo.commit({"memory.yaml": "active_tasks:\n- id: t\n  evidence: [work is on feat/zoom., see origin/fix/menu]\n"},
+                         "note", age=2)
+        self.repo.publish()
+        self.work("feat/zoom", {"app/src/map.tsx": "x"})
+        self.work("fix/menu", {"app/src/menu.tsx": "x"})
+        self.assertEqual(gaps(self.repo), [])
+
+    def test_an_old_unrecorded_branch_is_still_flagged(self):
         self.work("fix/stale", {"app/x.ts": "x"}, age=30)
+        self.assertEqual(gaps(self.repo), ["branch fix/stale has work but no task in memory.yaml or changelog entry names it"])
+
+    def test_records_only_and_non_work_branches_pass(self):
+        self.work("records/today", {"changelog.yaml": "- notes\n"})
         self.work("spike/undo", {"app/y.ts": "y"})
         self.work("seat/cap-w1/ticket-1", {"app/z.ts": "z"})
         self.assertEqual(gaps(self.repo), [])

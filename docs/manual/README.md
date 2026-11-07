@@ -381,7 +381,7 @@ driving CAS's bars and pop-outs; a visual editor for logic belongs to the app ma
 
 Since 7 November 2026 one builder does all the work: this repository's Claude Code session builds each feature,
 and internal sub-agents (Claude, through the session's own Agent tool) review it before it merges. Until then an
-InterChat team of seats built it in ticket stages; that workflow is kept under `quarantine/interchat/`.
+InterChat team of seats built it in ticket stages; that workflow's skills and scripts are in Git at commit `fac90321`.
 
 ### The checks
 
