@@ -1817,3 +1817,19 @@ entries:
       - app/src/hide-confirm.tsx
       - app/src/shown.test.tsx
       - app/hide-restore-browser.test.mjs
+  - date: "2026-11-07"
+    task_id: command_line_2785
+    summary: The bottom bar's command line (goal 4, REQ-0047) - a strict command (capsule, action, arguments, follow-ups chained with a colon) saves as one change set, and a wrong capsule, action or value is refused with the reason and the choices; the open bar now grows to hold what it draws
+    status: verified
+    changes:
+      - "Branch feat/command-line, built by a savvy-careful agent from the saved work on seat/cap-w66/ticket-2785 (0bb22634) - parser and checker in crates/capsule-runtime/src/command.rs through the wasm runtime; app/src/command.tsx; capsule cas.bar.bottom.command; core catalogue version 5."
+      - "Open bars stay open across a store refresh - bar-runtime.ts keeps the machines on screen until the new image's have started from their states, and keeps them if a runtime load fails; the frame keeps the command line's text and status across redraws."
+      - "Return round 1 (from the live run and review) - an open top or bottom bar takes its thickness as its least height and grows to hold its content; a bar the phone rule moves to the top or bottom takes its own space; a capsule with no heading keeps its content clear of its grip; an empty capsule name is refused."
+    verification:
+      - "cargo test -p capsule-runtime --test command 10 passed, -p capsule-runtime-wasm --test command 3 passed; vitest related (unit and timers) 45 files, 1197 tests passed; the whole browser project 55 files, 682 passed, 3 skipped (the frame and bar CSS reach every screen); screen-check, the catalogue version test, the validator and scripts/ci.py --event pr (12 steps) passed. New tests failed first - the bar layout test at 1440, 375 and 320, the failed-load test, the empty-name test and the phone placement test; the atomicity test passes on the old code too, as the parser refuses the whole text first."
+      - "Live run on a fresh copy of owner's store at 1440x900 and 320x700 (savvy-medium, headless Chrome), at b6ae40be - the two-step command saved as one History entry (Values set: 2) with both changes shown; the bar stayed open with Saved and focus in the field; the refused command saved nothing and showed the reason and Choices inside the bar; at 320 the bar pushes the page down; no console or page errors, no overflow. Screenshots checked by the builder."
+      - "Review (Opus, review-high) - pass; three findings fixed in return round 1, four logged on PRD/triage.md."
+    evidence:
+      - crates/capsule-runtime/tests/command.rs
+      - app/src/bar-runtime.test.tsx
+      - app/command-browser.test.mjs

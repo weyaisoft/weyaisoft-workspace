@@ -2362,7 +2362,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 3
     review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
-  reviewed_sha256: 9f9a854661b2e6e8e3e91a0fcbdcce9b25620cb8e42de0a941f9fc2bb86b7960
+  reviewed_sha256: aac2cfb629e25206406fbf3f342adaa16d108be82dbed760eeeb1ce08b943bc1
 - path: .claude/skills/housekeeping/SKILL.md
   role: implementation
   mode: inline
@@ -9510,7 +9510,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: f8219522a4d2a9d7543fadbac9bcd48e336592a22e4770c768feca518b28928d
+  reviewed_sha256: a1fc5ade58d3fdededb7b4c2f2b19a804c57373d25544ac4f73e282d0f29a59f
 - path: README.md
   role: support
   mode: inline
@@ -93099,7 +93099,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 5fadf9f5095a3b095d0fc4829a2143a34779c1276c6ca9f708064c00fea81157
+  reviewed_sha256: 4bb30c9cdd9dbf66b0191eb4a74ce365227c74501d1c4c6ef6c960916d2064f6
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -109970,7 +109970,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: ede34346724e584a810fba1c4476bd61a217d585a93eea9bd6a2264ef9a9304d
+  reviewed_sha256: fdcc4642f89fe6c01bcac15927162ea610a3f6f59a1717b92b5a898e084b5551
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -117080,7 +117080,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 6ef770994964e8737db0870e490b85db7547474a98e2172aaf84ed92804e7bdd
+  reviewed_sha256: 266e95af923e3717299e03a58249ebdf5c18f867e560daaabc51becff588272b
 - path: scripts/README.md
   role: support
   mode: inline
