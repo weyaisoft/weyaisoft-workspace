@@ -338,7 +338,11 @@ pub fn parse(image: &Image, locale: &str, text: &str, stores: &dyn Stores) -> Re
                 "settings_on" => {
                     let on = settings_on(image, &capsule);
                     let changeable: Vec<String> = on.iter().filter(|id| unchangeable(image, stores, &action, &capsule, id).is_none()).cloned().collect();
+                    // With nothing the action can change, the next token has no choices: a dead end, so say why at once.
+                    let none_left = || refuse(at, if action == "reset" { format!("You have no values of your own on {capsule} to reset.") }
+                        else { format!("{capsule} has no setting {action} can change.") }, vec![]);
                     match tokens.get(at) {
+                        None | Some(Token { kind: Kind::Colon, .. }) if changeable.is_empty() => return none_left(),
                         None => return incomplete(at, "the setting's id", changeable),
                         Some(t) if t.kind == Kind::Colon => return incomplete(at, "the setting's id", changeable),
                         Some(t) if t.kind == Kind::Word && changeable.contains(&t.text) => setting = Some(t.text.clone()),

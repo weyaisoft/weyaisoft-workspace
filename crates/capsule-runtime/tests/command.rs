@@ -286,7 +286,7 @@ fn a_command_names_only_settings_its_action_can_change() {
     assert_eq!(run("cas.floating set setting appearance.opacity value 60 : reset setting appearance.opacity"), refused(9, unheld, &held));
     assert_eq!(run("cas.floating reset setting placement.order : reset setting appearance.opacity"), refused(7, unheld, &held));
     assert_eq!(Session::new(image(), "en-GB").command("cas.floating reset setting", &Inputs::new()),
-        refused(3, "Incomplete: the next expected token is the setting's id.", &[]));
+        refused(3, "You have no values of your own on cas.floating to reset.", &[]));
     // A set and a reset of the same setting, in each order: a held value takes both; an unheld one refuses the reset,
     // as the store would refuse it before sending anything.
     assert_eq!(run("cas.floating set setting placement.order value 2 : reset setting placement.order"), Ok(vec![
@@ -295,3 +295,14 @@ fn a_command_names_only_settings_its_action_can_change() {
         step("cas.floating", "reset", "placement.order", None), step("cas.floating", "set", "placement.order", Some(json!(2)))]));
     assert_eq!(run("cas.floating reset setting appearance.opacity : set setting appearance.opacity value 60"), refused(3, unheld, &held));
 }
+
+#[test]
+fn a_reset_with_nothing_held_says_so_at_once() {
+    let none = |text: &str| Session::new(image(), "en-GB").command(text, &Inputs::new());
+    assert_eq!(none("cas.header.home reset setting"),
+        refused(3, "You have no values of your own on cas.header.home to reset.", &[]));
+    // A named setting keeps its own reason.
+    assert_eq!(none("cas.header.home reset setting text.name"),
+        refused(3, "You have no value of your own of text.name on cas.header.home to reset.", &[]));
+}
+
