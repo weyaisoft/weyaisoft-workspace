@@ -1782,3 +1782,16 @@ entries:
     remaining_work:
       - "The plugin-path override in .claude/settings.local.json takes effect only after a session restart; confirm then that InterChat's hooks and skills no longer load here."
       - "Build command_line_2785 and hide_confirm_2788 with the new workflow."
+  - date: "2026-11-07"
+    task_id: records_after_solo_workflow
+    summary: PR 424 (one builder, internal reviews, records drift Stop hook) merged as 0f50c3c3; docs and records that still sent work through InterChat seats now match the solo workflow
+    status: verified
+    changes:
+      - "PR 424 merged as 0f50c3c3 on 7 Nov; D:/Projects/Capsuleer and D:/Projects/Capsuleer-merge moved to it, the branch and its worktree removed."
+      - "memory.yaml - the local gates are scripts/ci.py and the validator; Fork questions go to the Fork repo and its wiki, then owner; runtime_followups_after_pause and parked_proposals_2026_10_28 no longer wait on tickets; cas_schema_revision and store_checks_only_what_changes set open (nothing in flight)."
+      - "PRD/README.md (merge driver), fork/capsule-store/README.md (dev-store tests, local Fork probe), PRD/fork-capabilities.md (follow-up questions) and app/README.md (offline installs, Playwright) no longer refer to seats or InterChat's lead."
+    verification:
+      - "scripts/records_drift.py on main at 0f50c3c3 found no drift; validate_traceability.py --base origin/main passed on this branch."
+    evidence:
+      - memory.yaml
+      - PRD/README.md

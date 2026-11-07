@@ -249,8 +249,8 @@ conflict markers and the merge stops for you to resolve it. Without the registra
 merge. GitHub's own merges, its "Update branch" button included, never run merge drivers, so bring main into a
 branch locally with `git merge`.
 The driver preserves existing entry bytes, including their line endings; generated blocks use LF. Scratch merge
-tests write Git control files with explicit LF and check raw output bytes on Windows too. The lead registers the
-driver in the shared clone at sign-off; seats test it in scratch repositories without changing shared Git config.
+tests write Git control files with explicit LF and check raw output bytes on Windows too. Register the
+driver in the shared clone; test changes to it in scratch repositories without changing shared Git config.
 Fetch the base branch before comparing. Without `--base`, validation explicitly
 reports that it did not check history. The CI workflow supplies the PR base SHA,
 runs validation before the test suites, and stops on the first

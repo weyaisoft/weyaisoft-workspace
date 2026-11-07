@@ -6140,7 +6140,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes. Revision
       5 records status and evidence; the mapped coverage is unchanged.
-  reviewed_sha256: 3e19407776d5561c868ceb16423ceeae5ad7222fba1a790b675188359ba76c53
+  reviewed_sha256: b63ddd5dceb0605bfd11620e0a05f7486479d94f55a382cf8b4f9dbc2ba16b78
 - path: PRD/architecture.yaml
   role: planning
   mode: inline
@@ -6933,7 +6933,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed REQ-0007 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here.
-  reviewed_sha256: 642c2dddaf973e7a8cf3385ba354d3b6f7fc6a5ca2840563d43e052e68c9a103
+  reviewed_sha256: a9c67f8d75f5a8cd528eaf722a781626862a6e213ef59fe690914e94a18a567b
 - path: PRD/goals.md
   role: support
   mode: inline
@@ -9867,7 +9867,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 documents compiled bound fields in the Settings dialog, app membership, ordering, shared editing and modal focus.
-  reviewed_sha256: 12d71ea1114c42011396390b63fea2178a8a2704f9d321bb92f4771406fe4b37
+  reviewed_sha256: c683c53ea769c8a1449fc1706b7ec5513ef5a7af46f081ef219decaa60c52ca5
 - path: app/bar-size-browser.test.mjs
   role: test
   mode: inline
@@ -92552,7 +92552,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 31718036ce55aad1590934e9c180838bb763087b8c8a749fcc3361dbf8be22b4
+  reviewed_sha256: 7a80668c7b6e722d70d0a7a8f04dc0a9d8baa911b5c5ccba7dfa84212a4b7fc2
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -105093,7 +105093,7 @@ files:
     reviewed_revision: 9
     review_note: Ticket 1685 publishes only numeric revision metadata; profile payloads and every other
       table remain private.
-  reviewed_sha256: 637a4a8fdb60c3d801edd6963ff7a330a32d53ebcca393917e68abe8011cab64
+  reviewed_sha256: 4b0357c9715249518776045d456124bfddef18cc09da100aba32b3468cd2e88d
 - path: fork/capsule-store/build.rs
   role: implementation
   mode: inline
@@ -109219,7 +109219,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 948f9193c8476a6ea1e040d4f1173a3279db0b07e78eeebf7062b8f050a7e969
+  reviewed_sha256: 8cedf244f1b919da6d76170e6dffda289dabe6160f4d739fc55ac956b4aa1338
 - path: packages/cas/.gitattributes
   role: support
   mode: inline

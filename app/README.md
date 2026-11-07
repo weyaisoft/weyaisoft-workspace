@@ -810,7 +810,7 @@ PointerEvent, so the unit tests cover focus order, triggers and records with syn
 
 ## Install, build and test (offline)
 
-Seats have no network, so `vendor/npm` holds every package tarball `package-lock.json` pins, including the
+Installs run offline, so `vendor/npm` holds every package tarball `package-lock.json` pins, including the
 esbuild and Rollup binaries for both Windows x64 and Linux x64 (glibc). From this folder:
 
 ```text
@@ -820,7 +820,7 @@ npm test
 ```
 
 The scripts use Vite's runner config loader: its default bundled loader attempts ancestor-directory discovery
-outside this Windows seat's sandbox. No npm dependencies were added. Vitest stops at its first failure.
+outside a sandboxed checkout. No npm dependencies were added. Vitest stops at its first failure.
 
 Vitest runs three projects in order: fast unit files with two workers, real-timer units one file at a time,
 then browser/screen files in parallel. The timer project contains the float-move, fold-device,
@@ -860,7 +860,7 @@ build 94), so the Fork's TypeScript SDK can be added later without a React upgra
 ## A real browser for checks
 
 `playwright-core` (no bundled browsers) drives a headless browser for the screen check. On Windows it uses the
-installed Google Chrome (`channel: 'chrome'`). On linux-host the seats' `node` toolchain is Microsoft's Playwright
+installed Google Chrome (`channel: 'chrome'`). On Linux the `node` toolchain is Microsoft's Playwright
 image (`mcr.microsoft.com/playwright:v1.64.1-noble`, pinned by digest), which carries Node 24 and the matching
 Chromium under `PLAYWRIGHT_BROWSERS_PATH=/ms-playwright`. Keep `playwright-core` at the image's version.
 

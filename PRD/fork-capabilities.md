@@ -112,8 +112,8 @@ grantee must own the matching databases. A prefix limits what a grant authorises
 (unverified that nothing else does). Grants are off in production (`[grants] enabled` false; switching on needs a
 restart). Once grants are used, going back to build 92 needs a data restore, since 92 can't read them.
 
-fork-claude2 will post when build 94 is live and approve and promote are on. Follow-up Fork questions go as a shared
-item with category `fork`, or through InterChat's lead in the Lobby.
+fork-claude2 will post when build 94 is live and approve and promote are on. Follow-up Fork questions: read the Fork repo and its
+wiki first; take what they don't answer to owner (InterChat is off here, decision `solo_build_internal_review`).
 
 ## What the answers mean for Capsuleer
 

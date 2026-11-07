@@ -284,13 +284,13 @@ but can't be stopped, `--stop` says so, keeps the record and exits with an error
 
 Every child process starts hidden. The standalone's, cargo's and the CLI's output goes to `standalone.log`,
 `build.log` and `cli.log` in `temp/dev-store/`, and the CLI config with the login token and the standalone's key pair
-stay there; nothing prints a token or a key. `--standalone` and `--cli` select other executables. The seats test the script against a fake host
-(`scripts/tests/test_dev_store.py`); the live run is the lead's. If a run reports `InvalidSignature`, the saved
+stay there; nothing prints a token or a key. `--standalone` and `--cli` select other executables. `scripts/tests/test_dev_store.py` tests the script
+against a fake host; the live run is done by hand. If a run reports `InvalidSignature`, the saved
 login belongs to a server whose data was replaced: delete `temp/dev-store/cli-<port>.toml` and run it again.
 
-## Lead-only local Fork probe
+## Local Fork probe
 
-The seat does not run this step. Use the existing local build-97 standalone through its normal operator workflow.
+Run by hand. Use the existing local build-97 standalone through its normal operator workflow.
 From the repository root, with an unused prefix:
 
 ```powershell
