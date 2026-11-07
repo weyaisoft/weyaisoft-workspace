@@ -92,13 +92,13 @@ active_tasks:
     status: open
     acceptance_check: Each item below is accepted into the plan, planned, or declined by owner.
     evidence:
-      - InterChat's UI built in Capsuleer - mock InterChat's UI as capsules now (sample data in data capsules, checked by capc), then make it the first real app on CAS with a live connector; InterChat's types go in an InterChat package, not the core. Also tests the schemas against a real UI. Needs a brainstorm item and InterChat's team told.
+      - InterChat's UI built in Capsuleer - mock InterChat's UI as capsules now (sample data in data capsules, checked by capc), then make it the first real app on CAS with a live connector; InterChat's types go in an InterChat package, not the core. Also tests the schemas against a real UI. Needs a brainstorm item.
       - A starter kit for agents - the schemas, the matrix, capc, skills for writing and fixing capsules, a starting prompt, and one shared static preview tool that draws an app image as HTML (the plan's "see" tool, IMP-0023, moved earlier). The design schema already holds near-CSS values (hex colours, px boxes, part states); named values need a small lookup table.
       - Schema gaps from TradeSniper-V2's UI - PRD/tradesniper-inventory/schema-gaps.md lists 48 gaps (theme scalars such as text scale and density, text alignment, line height and overflow, more states, dialogs, notices and layering, renderer inputs); turn them into one schema revision for owner's OK. Six behaviours there are unverified.
       - Token-keyed image format - store each distinct capsule body once under its token (REQ-0044's fingerprint, taken over the compiled form before personal settings), defaults once per type, one image per app; capsules reduce to id, location and token. Ticket 423 measures the savings, compression and the real capsule limits first.
       - Rules as data - move the compiler's copied tables (design token kinds, setting groups, branch exits, event waits) into one shared rules file both checkers load, so new token kinds, states or groups need no code; and give the renderer a data table mapping style properties to CSS. Genuinely new primitives (value kinds, effects, check kinds) still need code.
-      - A third developer seat on the local Qwen 3.8 27B - waits on InterChat ticket 1312 (Codex driving llama-server, per-turn GPU booking) and owner's GPU go-ahead; start it on low-risk tickets and measure its first-round pass rate.
-      - Multi-role seats are coming in InterChat - when they land, let cap-review and cap-qa also take implement work and both developers review, never their own tickets; the lead keeps sign-off only.
+      - (Moot since 2026-11-07, decision solo_build_internal_review - no seats.) A third developer seat on the local Qwen 3.8 27B - waits on InterChat ticket 1312 (Codex driving llama-server, per-turn GPU booking) and owner's GPU go-ahead; start it on low-risk tickets and measure its first-round pass rate.
+      - (Moot since 2026-11-07, decision solo_build_internal_review - no seats.) Multi-role seats are coming in InterChat - when they land, let cap-review and cap-qa also take implement work and both developers review, never their own tickets; the lead keeps sign-off only.
     blockers:
       - owner's decisions on each item.
   - id: command_line_2785

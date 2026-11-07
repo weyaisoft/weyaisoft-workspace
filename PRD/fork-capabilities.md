@@ -9,7 +9,7 @@ agents build around themselves while people watch or join in. This maps the Fork
   `wiki/operations/feature-assessment.md` (updated 2026-10-10). Stars mean: 4, strong integration with operational
   proof and named gaps; 5, quality demonstrated for a defined workload. Disabled is separate from the rating.
 - Live state from the wiki's release pages (updated 2026-10-26): production is build 92. Build 94, which the Fork
-  calls the **Capsuleer hosting line**, is in source and not yet live.
+  calls the **Capsuleer hosting line**, was then in source and not yet live; it went live on 2026-10-27.
 
 Not checked here: how far each feature scales for Capsuleer's own workloads. Those questions are at the end; they go
 to the Fork repo and its wiki first, then owner.
@@ -88,7 +88,7 @@ participant applies the change but its reply is refused). Design for one worldli
 at a time.
 
 **3. Before promotion and effects go on in production.** Build 94 must finish qualification, independent audit and
-the production upgrade (in progress); then `approve-enabled` and `promote-enabled` are switched on and proved live.
+the production upgrade (it went live on 2026-10-27; whether approve and promote are on is unverified); then `approve-enabled` and `promote-enabled` are switched on and proved live.
 Effects (`effects-enabled`) stay off in that release. Production's `allowed-callers`, `allowed-databases` and
 `allowed-modules` are empty, so nobody is admitted until listed or granted; turning a gate on needs a restart with a
 higher config revision, and hot changes can only tighten. For each database being promoted:
@@ -103,7 +103,7 @@ entry with risk class 2 or lower.
 `[constructs]`: `initialize-catalog`, `enabled` and `room-creation-enabled`, all off in production today. The first
 enable needs a restart; later settings apply hot. Message and event kinds must be registered in the consumer registry
 (`require-registered-kinds` defaults to true). Rooms are scoped by room id and membership, not by database. Turning it
-on in production is the Fork lead's job, through its managed config restart.
+on in production is a managed config restart on the Fork's side; ask owner.
 
 **5. A database prefix per agent.** Yes. A worldline grant scopes exact database ids and/or `name_prefixes`, plus a
 list of operations. A prefix matches the name itself or the name followed by `-`, `_` or `/`, so `agent1` doesn't
@@ -128,5 +128,5 @@ wiki first; take what they don't answer to owner (InterChat is off here, decisio
 - **Promotion arrives with build 94; effects don't.** Nothing an agent builds can act on the outside world through the
   Fork's effects in that release, which matches REQ-0011's approval rule for money-moving effects.
 - **Capsuleer has to be admitted.** Production admits nobody by default: Capsuleer needs grants from a host admin, the
-  Fork lead to switch on Constructs and grants (each a restart), and registered message and event kinds. Using grants
-  makes a return to build 92 a data restore, so that step is worth timing with the Fork lead.
+  Fork's operator to switch on Constructs and grants (each a restart), and registered message and event kinds. Using grants
+  makes a return to build 92 a data restore, so that step is worth timing with owner.

@@ -270,11 +270,11 @@ The pip cache follows `scripts/requirements.lock`. The Cargo target cache follow
 the runner OS, full Rust compiler identity and `Cargo.lock`, with a new entry per
 revision and reuse of compatible entries. Pushes to main run every step without
 consulting the path filter, and validate revisions against the previous main SHA.
-Per the lead's round-two update, main no longer requires PR branches to be up to
+Since the round-two update, main no longer requires PR branches to be up to
 date before merging (`strict=false`); full push checks catch failures caused by
 combining merges. Workflow and filter changes also run every PR step so changes
-to the CI routing exercise the Cargo cache and toolchain setup. The lead checks
-the next live Actions run; local tests cannot establish cache reuse or minutes saved.
+to the CI routing exercise the Cargo cache and toolchain setup. Local tests cannot establish
+cache reuse or minutes saved; only a live Actions run shows them.
 
 The CI job is named `Traceability`. It becomes a merge gate only after GitHub
 branch protection or a ruleset requires that check. Local checks and workflow

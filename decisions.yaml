@@ -683,3 +683,11 @@ decisions:
     decision: Files, documents and images that are no longer needed are deleted, not kept as copies or in archive folders; Git history and the tracking records keep what they were and why, with the commit to restore from. Historical data and audit records stay.
     consequences:
       - quarantine/interchat/ (77 files, the InterChat seat skills and scripts) was deleted. Git keeps 75 of them at fac90321 at their original paths; the other two were made on this branch (the folder's README and scripts/tests/test_ci_paths_ticket_check.py, split out of scripts/tests/test_ci_paths.py) and are at 82f589a1 under quarantine/interchat/.
+  - id: fork_questions_without_interchat
+    date: "2026-11-07"
+    title: Fork questions go to the Fork repo and its wiki, then owner
+    status: accepted
+    context: Decision stack_on_the_fork sent Fork questions to its lead, fork-claude2, through InterChat. InterChat is off here since decision solo_build_internal_review (owner, 2026-11-07, "you wont be using interchat").
+    decision: Answer Fork questions from D:/Projects/Fork and its wiki, read only, and take what they don't answer to owner. This replaces only stack_on_the_fork's InterChat routing; the rest of that decision stands. Decided by the builder; owner can overturn it.
+    consequences:
+      - memory.yaml (the_fork) and PRD/fork-capabilities.md say the same.

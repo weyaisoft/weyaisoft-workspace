@@ -273,7 +273,7 @@ removed text entries are retained and the text deletion count is zero. No differ
 Saved setting values and all profiles' person state are never reset by the script. It reports affected saved
 setting addresses (capsule, setting and scope), leaving the store to accept or refuse them. A refusal prints
 the store's reason, saves none of the set, and still opens the app against the existing world. An accepted
-refresh waits for the new image before printing the address. The live old-store check is done by hand before merging.
+refresh waits for the new image before printing the address. The live old-store check is skill `capsuleer-build` step 5, on a copy of the store.
 `--reset` publishes over its own database with the data cleared and loads it again; a new `--db` starts another. It
 refuses to publish over, or reset, a database it didn't create: it records each database it publishes, with its
 identity, in `temp/dev-store/dev-store.json`. A standalone it starts is recorded by PID and OS creation time.
@@ -285,7 +285,7 @@ but can't be stopped, `--stop` says so, keeps the record and exits with an error
 Every child process starts hidden. The standalone's, cargo's and the CLI's output goes to `standalone.log`,
 `build.log` and `cli.log` in `temp/dev-store/`, and the CLI config with the login token and the standalone's key pair
 stay there; nothing prints a token or a key. `--standalone` and `--cli` select other executables. `scripts/tests/test_dev_store.py` tests the script
-against a fake host; the live run is done by hand. If a run reports `InvalidSignature`, the saved
+against a fake host; the live run is skill `capsuleer-build` step 5. If a run reports `InvalidSignature`, the saved
 login belongs to a server whose data was replaced: delete `temp/dev-store/cli-<port>.toml` and run it again.
 
 ## Local Fork probe
