@@ -6797,7 +6797,7 @@
    "cas.hide.cancel": {"source":{"path":"/entries/cas.hide.cancel","text":"en-GB"},"text":"Cancel"},
    "cas.hide.confirm": {"source":{"path":"/entries/cas.hide.confirm","text":"en-GB"},"text":"You can bring it back from the Map."},
    "cas.hide.dont_ask": {"source":{"path":"/entries/cas.hide.dont_ask","text":"en-GB"},"text":"Don't ask again"},
-   "cas.hide.final": {"source":{"path":"/entries/cas.hide.final","text":"en-GB"},"text":"You can't bring it back."},
+   "cas.hide.final": {"source":{"path":"/entries/cas.hide.final","text":"en-GB"},"text":"The Map can't bring it back."},
    "cas.hide.title": {"source":{"path":"/entries/cas.hide.title","text":"en-GB"},"text":"Hide {title}?"},
    "cas.history.count.catalogues": {"source":{"path":"/entries/cas.history.count.catalogues","text":"en-GB"},"text":"Catalogue steps"},
    "cas.history.count.delete": {"source":{"path":"/entries/cas.history.count.delete","text":"en-GB"},"text":"Capsules deleted"},

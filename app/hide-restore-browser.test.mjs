@@ -257,7 +257,7 @@ for (const width of [1440, 375]) test(`at ${width} px Hide asks first, by keyboa
   } finally { await page.close() }
 })
 
-for (const width of [1440, 375]) test(`at ${width} px by keyboard the Can't be removed capsule's Hide is disabled; the Can't be brought back capsule asks with the final line, hides and has no Restore`, async () => {
+for (const width of [1440, 375]) test(`at ${width} px by keyboard the Can't be removed capsule's Hide is disabled; the Hides for good capsule asks with the final line, hides and has no Restore`, async () => {
   const { page, fake, errors } = await open(width)
   const UNREMOVABLE = 'cas.pages.showcase.unremovable', FINAL = 'cas.pages.showcase.final'
   const capsule = id => page.locator(`[data-capsule-id="${id}"]`)
@@ -289,7 +289,7 @@ for (const width of [1440, 375]) test(`at ${width} px by keyboard the Can't be r
     await expect.poll(() => page.getByRole('menu').count()).toBe(0)
     expect(fake.changeSets()).toEqual([])
 
-    // Can't be brought back: Hide asks, says it can't come back, and Enter hides it.
+    // Hides for good: Hide asks, says it can't come back, and Enter hides it.
     expect(await menuOf(FINAL)).toEqual([null, ''])
     await page.keyboard.press('Enter')
     await dialog.waitFor()

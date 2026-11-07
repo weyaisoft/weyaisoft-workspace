@@ -534,3 +534,18 @@ test('the Map keeps Restore for a hidden capsule whose restorable resolves true'
   const gone = casImage(image => { setFixed(image.capsules[NOTE], SHOWN, false); setFixed(image.capsules[NOTE], RESTORABLE, false) })
   expect(mapRows(gone, 'en-GB').find(r => r.id === NOTE)).toMatchObject({ hidden: true, final: true })
 })
+
+test('a protected capsule keeps its Restore even when its restorable resolves false', () => {
+  const MAP_TAB = 'cas.header.map'
+  const image = casImage(image => { setFixed(image.capsules[MAP_TAB], SHOWN, false); setFixed(image.capsules[MAP_TAB], RESTORABLE, false) })
+  expect(resolvedSetting(image, image.capsules[MAP_TAB], 'lifecycle.protected')?.value).toBe(true)
+  expect(mapRows(image, 'en-GB').find(r => r.id === MAP_TAB)).toMatchObject({ hidden: true })
+  expect(mapRows(image, 'en-GB').find(r => r.id === MAP_TAB)).not.toHaveProperty('final')
+})
+
+test('a stored restorable true brings Restore back for the Gallery capsule that hides for good', async () => {
+  await withStore(undefined, { values: [stored(FINAL, SHOWN, 'personal', false), stored(FINAL, RESTORABLE, 'personal', true)] }, MAP)
+  await waitFor(() => expect(row(FINAL)).not.toBeNull())
+  expect(row(FINAL).querySelector('.app-map-hidden')).not.toBeNull()
+  expect(restoreOf(FINAL)).not.toBeNull()
+})

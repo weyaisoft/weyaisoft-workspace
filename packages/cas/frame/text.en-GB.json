@@ -106,7 +106,7 @@
     "cas.pages.revisions.list.help": "Each row is one saved change: its revision, when it was saved (UK time), who made it, what it was for and how many entries of each kind it held. It never shows the values a change saved. Your own changes to setting values have an Undo button: it saves a new change that puts back what that one replaced, and says why when it can't.",
     "cas.hide.title": "Hide {title}?",
     "cas.hide.confirm": "You can bring it back from the Map.",
-    "cas.hide.final": "You can't bring it back.",
+    "cas.hide.final": "The Map can't bring it back.",
     "cas.hide.dont_ask": "Don't ask again",
     "cas.hide.cancel": "Cancel",
     "cas.history.revision": "Revision {revision}",

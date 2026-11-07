@@ -14,7 +14,7 @@ import { moveReason } from './place-in'
 import { capsuleTitle } from './rename'
 import { ASK, isFinal } from './shown'
 
-const WORDS = { title: 'Hide {title}?', confirm: 'You can bring it back from the Map.', final: "You can't bring it back.", dont_ask: "Don't ask again", cancel: 'Cancel' }
+const WORDS = { title: 'Hide {title}?', confirm: 'You can bring it back from the Map.', final: "The Map can't bring it back.", dont_ask: "Don't ask again", cancel: 'Cancel' }
 export function hideWord(image: AppImage, locale: string, part: keyof typeof WORDS, title = ''): string {
   let word = WORDS[part]
   try { const value = text(image, locale, `cas.hide.${part}`); if (value.trim()) word = value }

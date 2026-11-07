@@ -9510,7 +9510,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 33751767f481a6901c0fe76e58d707d2c5043924d6570f03206bb89be73bf7e0
+  reviewed_sha256: b49e5bcd3f15d1ffa87dd958213d7c1af073f17153158ecc600ccbe63e728ebf
 - path: README.md
   role: support
   mode: inline
@@ -10644,7 +10644,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 73e75e1b090ff37cc88eecd42e4c23ef3bb9be90052b4299e5cf8d6464fe4bf2
+  reviewed_sha256: dedcb98f5c0e2273bb6ae6b940bb194a91e4901c576d85fada9031d5efd9faeb
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -13088,7 +13088,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: a5f75d52e23b13c2a4a9bf9bf7047ec23db85d8a7ef2525f28cdddd268832c04
+  reviewed_sha256: fbd3adb78e33c68f0910a5181b432c1df879bdefb6ca27e5f8ab683c774640da
 - path: app/history-browser.test.mjs
   role: test
   mode: inline
@@ -22697,7 +22697,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 720dd05f0c9c8c192573861c91617a580f0ceebbf5376db84f324e2d2ab44a16
+  reviewed_sha256: 8a7590fdbef02ad377ceac948c0f616dcc6258d4c839410187b5b169e64d798a
 - path: app/src/layouts.test.tsx
   role: test
   mode: inline
@@ -29214,7 +29214,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: 6e37def9fbe05f5e5112c32e406c211f0d1f6a50d144b64fb0e2cc4c5810a380
+  reviewed_sha256: 38d9c0ef9be118a92f2c3b1960a80b8348584b8f371866836540666f8feb130a
 - path: app/src/shown.ts
   role: implementation
   mode: inline
@@ -29322,7 +29322,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: 9b9cf797a88f55557f1da2a1382ebb8f891e0ebc86dc9c1990a9cbd5a4965ec7
+  reviewed_sha256: b072b6e3e6bde687f8821e81038d7da9efa3627c091aea4a40b05d52da574e4e
 - path: app/src/stacking.tsx
   role: implementation
   mode: inline
@@ -93099,7 +93099,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 0bfb903d74cdf27cdb656ec753211074264f0ed85487fba71b1268675e5a3942
+  reviewed_sha256: a5d2043d7b0d78cb27126710e98b7c9a9fa354b23e617eb5f062645901381bd8
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -105249,7 +105249,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: ce7098a6b967d515547f88eb742dcf4102da7919ae51e6689e4f7347361e1a63
+  reviewed_sha256: ad0f61bfaac7a2117453510006c8ccbc319b0d0936cbbd23904aa918f187d658
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -109970,7 +109970,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 0f0c8799113920f7b3b091b1673153275af039a9b4355fc44e8a4cc2aa914ed6
+  reviewed_sha256: aa4e507323cb159146309810ee958858093fb5d2744108105e59c246ccd14788
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -117306,7 +117306,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: 238b088a072343eba4a14f757c8b88c14008922bae79848553a88316c7d7cbbb
+  reviewed_sha256: 9e75c913abe56ba2983a87eae170abdb494e078976898b48d6412c8d5ac7e5f2
 - path: packages/cas/manual.md
   role: support
   mode: generated

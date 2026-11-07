@@ -29,9 +29,11 @@ export function asksBeforeHide(image: AppImage, capsule: Capsule): boolean {
   return resolvedSetting(image, capsule, ASK)?.value === true
 }
 
-// A capsule whose lifecycle.restorable resolves false can be hidden but not brought back.
+// A capsule whose lifecycle.restorable resolves false can be hidden but the Map won't bring it back. A protected capsule
+// always can be (REQ-0029: the Map and its restore control stay reachable), whatever its restorable says.
 export function isFinal(image: AppImage, capsule: Capsule): boolean {
   return resolvedSetting(image, capsule, RESTORABLE)?.value === false
+    && resolvedSetting(image, capsule, 'lifecycle.protected')?.value !== true
 }
 
 // word reads the image's text table and throws for a key it lacks; refused is moveReason(image, capsule, locale, SHOWN);
