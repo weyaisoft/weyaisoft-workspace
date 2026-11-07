@@ -130,12 +130,13 @@ fn follow_ups_and_chains() {
         step("cas.floating", "reset", "text.name", None),
         step("cas.floating", "reset", "placement.order", None),
     ]));
-    // A trailing or leading colon is an empty step.
-    assert_eq!(run("cas.floating reset setting text.name :"),
-        refused(5, "Incomplete: the next expected token is a capsule, or an action of cas.floating.", &["reset", "set"]));
-    assert_eq!(run(": cas.floating reset setting text.name"), refused(0, "Incomplete: the next expected token is a capsule's id or title.", &[]));
-    assert_eq!(run(""), refused(0, "Incomplete: the next expected token is a capsule's id or title.", &[]));
-    assert_eq!(run("   "), refused(0, "Incomplete: the next expected token is a capsule's id or title.", &[]));
+    // A trailing or leading colon is an empty step; its choices are the valid next tokens (the last test).
+    let at = |text: &str| run(text).map_err(|r| (r.at, r.reason));
+    assert_eq!(at("cas.floating reset setting text.name :"),
+        Err((5, "Incomplete: the next expected token is a capsule, or an action of cas.floating.".into())));
+    for empty in [": cas.floating reset setting text.name", "", "   "] {
+        assert_eq!(at(empty), Err((0, "Incomplete: the next expected token is a capsule's id or title.".into())), "{empty:?}");
+    }
 }
 
 #[test]
@@ -211,4 +212,40 @@ fn the_reply_has_the_abi_shape() {
             {"capsule": "cas.floating", "action": "reset", "setting": "placement.order"}]}));
     assert_eq!(reply(&run("cas.floating rename value x")),
         json!({"refused": {"at": 1, "reason": "cas.floating has no action rename.", "choices": ["reset", "set"]}}));
+}
+
+/// Goal 5 (REQ-0048): the command bar suggests from the parser's choices, so an incomplete command names the valid next
+/// tokens: every capsule's id where a capsule comes, and a setting's allowed values where its value comes.
+#[test]
+fn an_incomplete_command_offers_the_valid_next_tokens() {
+    let mut ids: Vec<String> = image().capsules().map(str::to_string).collect();
+    ids.sort();
+    let ids: Vec<&str> = ids.iter().map(String::as_str).collect();
+    assert!(ids.contains(&"cas.floating") && ids.contains(&"cas.header.home"), "{ids:?}");
+    let first = "Incomplete: the next expected token is a capsule's id or title.";
+    assert_eq!(run(""), refused(0, first, &ids));
+    assert_eq!(run(": cas.floating reset setting text.name"), refused(0, first, &ids));
+    // After a colon the previous capsule's actions come first, then any capsule.
+    let mut next = vec!["reset", "set"];
+    next.extend(&ids);
+    assert_eq!(run("cas.floating reset setting text.name :"),
+        refused(5, "Incomplete: the next expected token is a capsule, or an action of cas.floating.", &next));
+    // A choice setting offers its values, a bool true and false as the parser reads them, and a number or text nothing.
+    let display = "Incomplete: the next expected token is the value of placement.display.";
+    let Err(refusal) = run("cas.floating set setting placement.display value") else { panic!("accepted") };
+    assert_eq!((refusal.at, refusal.reason.as_str()), (5, display));
+    let Err(wrong) = run("cas.floating set setting placement.display value tiny") else { panic!("accepted") };
+    assert_eq!(refusal.choices, wrong.choices, "the values offered are the values the parser accepts");
+    assert!(refusal.choices.contains(&"compact".to_string()), "{:?}", refusal.choices);
+    for value in &refusal.choices {
+        assert!(run(&format!("cas.floating set setting placement.display value {value}")).is_ok(), "{value}");
+    }
+    assert_eq!(run("cas.floating set setting behaviour.foldable value"),
+        refused(5, "Incomplete: the next expected token is the value of behaviour.foldable.", &["false", "true"]));
+    assert_eq!(run("cas.floating set setting behaviour.foldable value :"),
+        refused(5, "Incomplete: the next expected token is the value of behaviour.foldable.", &["false", "true"]));
+    assert_eq!(run("cas.floating set setting appearance.opacity value"),
+        refused(5, "Incomplete: the next expected token is the value of appearance.opacity.", &[]));
+    assert_eq!(run("cas.floating set setting text.name value"),
+        refused(5, "Incomplete: the next expected token is the value of text.name.", &[]));
 }
