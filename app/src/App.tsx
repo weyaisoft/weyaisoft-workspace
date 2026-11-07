@@ -36,6 +36,7 @@ import { countBadge, statusLine } from './status-line'
 import { type StoredValueError } from './store'
 import { useKeepFocus, useLiveStore } from './live-store'
 import { boundSetting, SettingEditContext, useSettingEdits } from './setting-field'
+import { CommandLineContext, useCommandLines } from './command'
 import './style.css'
 
 type Point = { x: number; y: number }
@@ -176,6 +177,8 @@ export function ImageView({ image: source, locale = 'en-GB', appId, pageId, barR
   const folds = useFolds(image, root, elements.current, store)
   // Setting fields save and reset through the store, and show a refused write on the field (ticket 1972).
   const edits = useSettingEdits(store)
+  // A command line's text and what it said outlive a store refresh's redraw, as the fields' drafts do (src/command.tsx).
+  const commands = useCommandLines()
   // A bar's dragged thickness is saved for the person and shows a refused save on the bar (ticket 2397).
   const barSizes = useBarSizes(image, root, store)
   // A fold or a move the store refused shows on its capsule as a stored-value error does.
@@ -229,8 +232,8 @@ export function ImageView({ image: source, locale = 'en-GB', appId, pageId, barR
   // their keys to them.
   return <FrameContext.Provider value={frame}><FoldContext.Provider value={folds}><MoveContext.Provider value={moved.moves}>
     <StoredContext.Provider value={stored}><SettingEditContext.Provider value={edits}><DockMoveContext.Provider value={dock}>
-    <LayoutContext.Provider value={layouts}><NoticeContext.Provider value={notices}>
-    <Draw id={root} ancestors={[]} style={theme.style} /></NoticeContext.Provider>
+    <LayoutContext.Provider value={layouts}><NoticeContext.Provider value={notices}><CommandLineContext.Provider value={commands}>
+    <Draw id={root} ancestors={[]} style={theme.style} /></CommandLineContext.Provider></NoticeContext.Provider>
     {menu.open && <MenuLayer key={menu.open.serial} image={placed} locale={locale} open={menu.open} style={theme.style}
       elements={elements.current} close={menu.close} follow={menu.follow} />}
     {help.shown && <HelpPanel image={image} locale={locale} capsule={help.shown} style={theme.style} close={help.close} />}

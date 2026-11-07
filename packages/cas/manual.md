@@ -38,6 +38,12 @@
 - Label: Chart
 - Purpose: A chart capsule.
 
+### command
+
+- Version: 1
+- Label: Command
+- Purpose: Command: a text field that runs a strict command as one change set.
+
 ### control
 
 - Version: 1
@@ -209,6 +215,13 @@
 - Title: Workspace status
 - Intent: Hold the workspace status area.
 - Description: The bottom bar provides the status area for the capsule workspace.
+
+### cas.bar.bottom.command
+
+- Type: command
+- Title: Command
+- Intent: Run a strict command that changes capsules' settings, saved as one change set.
+- Description: A command line in the bottom bar: Enter runs its text, which names a capsule, an action and its arguments, and can chain more with a colon, as one change set. A refused command saves nothing and says why, with the valid choices.
 
 ### cas.bar.right
 

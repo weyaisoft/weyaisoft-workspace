@@ -301,6 +301,47 @@ export async function applyLayout(address: StoreAddress, base: number,
   await post(address, 'apply_change_set', [id, JSON.stringify(change)], fetcher)
 }
 
+// A strict command's resolved step (ticket 2785), as the runtime's command call gives it (crates/capsule-runtime/src/
+// command.rs): a set or reset of one of a capsule's settings, with the value a set stores.
+export interface CommandStep { capsule: string; action: string; setting: string; value?: unknown }
+// Saves a command (ticket 2785) as one change set at the given world revision, with the intent "Command: <text>": each set
+// step makes the value the profile's own, naming the stored revision it replaces, and each reset step removes the
+// profile's own value at its stored revision, as the setting field's save and Reset write them. values are the store's
+// values at base. A later step on the same setting replaces an earlier one, so the set holds one entry per setting: the
+// last step's. A command with no steps, an action other than set and reset, and a reset of a setting the profile holds
+// no value of are refused before anything is sent. It resolves when the store accepted the whole set; a refusal or an
+// unreachable store rejects with the reason, and the store writes none of it.
+export async function saveCommand(address: StoreAddress, base: number, text: string, steps: CommandStep[], values: StoredValue[],
+  fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<void> {
+  if (!steps.length) throw Error('The command has no steps.')
+  const last = new Map<string, CommandStep>()
+  for (const step of steps) {
+    if (step.action !== 'set' && step.action !== 'reset') throw Error(`A command can only set and reset settings, not ${step.action}.`)
+    if (step.action === 'set' && !Object.hasOwn(step, 'value')) throw Error(`The set of ${step.capsule}/${step.setting} has no value.`)
+    const key = JSON.stringify([step.capsule, step.setting])
+    last.delete(key); last.set(key, step)
+  }
+  const own = (step: CommandStep) => values.find(v => v.capsule === step.capsule && v.setting === step.setting && v.scope === 'personal'
+    && v.person === address.profile)?.revision ?? null
+  const set: { capsule: string; setting: string; value: unknown; replaces_revision: number | null }[] = []
+  const reset: { capsule: string; setting: string; revision: number }[] = []
+  for (const step of last.values()) {
+    const revision = own(step)
+    if (step.action === 'set') set.push({ capsule: step.capsule, setting: step.setting, value: step.value, replaces_revision: revision })
+    else if (revision === null) throw Error(`There is no value of your own of ${step.capsule}/${step.setting} to reset.`)
+    else reset.push({ capsule: step.capsule, setting: step.setting, revision })
+  }
+  const id = `command.${crypto.randomUUID()}`, now = Date.now()
+  const change = { schema: 'capsuleer/change-set@1', id, made_by: { kind: 'person', id: address.profile }, intent: `Command: ${text}`,
+    base_world_revision: base, check_only: false, put: [], delete: [], text: {}, state: [],
+    set: set.map(({ capsule, setting, value, replaces_revision }) => ({ replaces_revision, value: {
+      schema: 'capsuleer/setting-value@1', capsule, setting, scope: 'personal', person: address.profile, value,
+      revision: (replaces_revision ?? 0) + 1, changed_ms: now, changed_by: address.profile } })),
+    reset: reset.map(entry => ({ capsule: entry.capsule, setting: entry.setting, scope: 'personal', person: address.profile,
+      revision: entry.revision })) }
+  await post(address, 'apply_change_set', [id, JSON.stringify(change)], fetcher)
+}
+
 // ---------- value types ----------
 // Whether a stored value fits its setting, as capc's value check decides it (types.rs's value), with the image
 // standing in for the world: its capsules, its theme, and the catalogue's and its own package settings.

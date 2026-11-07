@@ -1,4 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0029 REQ-0036 REQ-0040 ARC-0012 ARC-0013 IMP-0012 IMP-0015
+// trace: REQ-0047 ARC-0022 IMP-0026
+// trace: REQ-0048 REQ-0050
 export type RuntimeInputs = Record<string, Record<string, unknown>>
 export interface MachineRun {
   machine: string; event: string | null; state: string; transitions: [string, string][]
@@ -12,10 +14,16 @@ export interface Evaluation {
   verdict: RuntimeValue | null; emits: unknown[]; failure: unknown; nodes: number; wires: number
 }
 export type RuntimeSnapshot = Record<string, { state?: string; instances?: Record<string, { state: string }> }>
+// Ticket 2785: a strict command's reply (crates/capsule-runtime/src/command.rs): its steps, or where and why it was
+// refused, with the valid choices there. stored rows are [store, capsule, setting, value], the only values it reads.
+export type CommandReply = { steps: { capsule: string; action: string; setting: string; value?: unknown }[] }
+  | { refused: { at: number; reason: string; choices: string[] } }
+export type StoredRow = [string, string, string, unknown]
 export interface RuntimeSession {
   start(machine: string, inputs?: RuntimeInputs, instance?: string): MachineRun
   event(machine: string, event: string, inputs?: RuntimeInputs, instance?: string): MachineRun
   evaluate(program: string, inputs?: RuntimeInputs): Evaluation
+  command(text: string, stored?: StoredRow[]): CommandReply
   state(machine: string, instance?: string): string | undefined
   states(instance?: string): Record<string, string>
   snapshot(): RuntimeSnapshot
@@ -80,6 +88,7 @@ export async function loadRuntime(source: BufferSource | Response): Promise<Runt
       start: (machine, inputs, instance) => request<MachineRun>('start_machine', { machine, instance, inputs: recorded(inputs) }),
       event: (machine, event, inputs, instance) => request<MachineRun>('machine_event', { machine, event, instance, inputs: recorded(inputs) }),
       evaluate: (program, inputs) => request<Evaluation>('evaluate', { program, inputs: recorded(inputs) }),
+      command: (text, stored = []) => request<CommandReply>('command', { text, stored }),
       snapshot, states, state: (machine, instance) => states(instance)[machine],
       close() { if (!closed) { request('close'); closed = true } },
     }

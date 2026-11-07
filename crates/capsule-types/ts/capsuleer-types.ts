@@ -2931,6 +2931,11 @@ export namespace renderer_contracts {
         props: Record<string, never>;
         no_props: "Takes no props in version 1. Height, legend, crosshair, range and line count are the settings content.chart.height, content.chart.legend, content.chart.crosshair, content.chart.range and content.chart.max_lines; its toolbar is a host. Where its series come from is not decided yet (README, Renderer input contracts).";
       };
+      command: {
+        version: 1;
+        props: Record<string, never>;
+        no_props: "Takes no props. It draws a labelled text field; Enter reads the command against the session's image and the capsules' capability lists (the runtime's command call) and saves the steps as one change set through the store; Escape clears it. A refusal keeps the text and shows its reason and choices under the field; without a store it says why.";
+      };
       control: {
         version: 1;
         props: Record<string, never>;
