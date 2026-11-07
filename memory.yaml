@@ -15,34 +15,10 @@ repository:
     information only; the gates run locally (seats, the lead's sign-off checks, scripts/ci.py). Checked 2026-11-05 -
     branch protection reports required status checks off and no rulesets.
 interchat:
-  team: capsuleer
-  bus: interchat-capsuleer
-  repos:
-    - D:/Projects/Capsuleer
-  lead: Capsuleer
-  relief_lead: none
-  relief_note: owner had every GPT lead disabled on 2026-11-05 ("you need to disable all gpt leads"; "remove the
-    gpt_lead"). cap-lead-gpt is demoted and retired, lead_relief is [] (rules revision 2360), and team duty shows
-    Capsuleer and owner only.
-  lead_note: This repo's own Claude Code session is the team lead (join as /interchat join Capsuleer capsuleer); owner is person and co-lead. It acts as lead without being told.
-  # Agreed with owner 2026-10-26 (decision dev_team_roles); models and efforts from decision team_balance (2026-10-28). Each seat's brief points at its role skill.
-  # Applied by InterChat's lead 2026-10-26 (workers settings revision 179); fallbacks live since revision 191 (Lobby #17).
-  # Briefs live since revision 194 (Lobby #19). Seats' checkouts are made per turn from this checkout's HEAD
-  # (review and QA from the commit under review), so keep D:/Projects/Capsuleer on main when opening tickets.
-  seats:
-    # The fresh-seat pool (decision fresh_seat_pool, 2026-11-04). Answer seat state from live status (seat_config list), not from this list.
-    - name: cap-scout
-      roles: [scout]
-      note: Read-only code scout that ranks likely files for each implement stage.
-    - name: cap-wNN
-      note: Up to three working seats, each for one turn and then retired. Implement or fix - Claude Opus 5.5 high, developer. Review - Claude Sonnet 5.5 high, reviewer, lanes review. All on linux-host with checks. cap-w01 was the first, for ticket 2618's round 2.
-  retired_seats: cap-dev, cap-dev-2, cap-fix, cap-qa-4 and cap-ds-5 (DeepSeek V4.1 Flash) were retired on 2026-11-02 when the DeepInfra account ran out of credits (decision seats_opus_sonnet); cap-dev came back only for owner's 2484 replay. cap-review-2 and cap-qa-5 (Sonnet) were retired on 2026-11-04 for the pool, and cap-opus and cap-opus-2 are retired as their current turns end. The disabled seats (the five DeepSeek seats and cap-qwen-fix, local Qwen) were removed from seat config on 2026-11-04 (revisions 2069-2074); a Qwen or DeepSeek seat comes back only on owner's word.
-  stages: Since 2026-11-02 InterChat runs Capsuleer tickets as scout, implement, review and sign-off (tickets.spec_stage and tickets.qa_stage off). A failed review goes to a fix stage; with no fixer seat enabled it falls back to a full implement round.
-  merge_suite: validate_traceability.py only, run by ticket merge on the merged tree (InterChat rules revision 1006, as recorded on 2026-10-30; not rechecked since). The full suites run on GitHub after each push to main (changelog ci_pr_quick_gates).
-  seat_network: Since 2026-10-30 01:00 GMT, at owner's request, seats have network access (InterChat Lobby 6282, 6288) - Codex seats in implement and check turns, Claude seats WebFetch and WebSearch, hosted sandboxes allow every domain. Seats can fetch pinned dependencies themselves. Host access (Fork servers, linux-host bookings, live probes) stays the lead's. InterChat ticket 2078 adds a logged broker for pinned packages and read-only PR status.
-  goal: Make CAS usable on owner's PC (owner, 2026-10-31 00:30 GMT - "start getting this project so it can be used"; the ticket pause is lifted). Milestone 1 - capsule logic runs in the browser and drives the frame (runtime to WebAssembly 1513, app loads it and bars follow casmachines.bar 1519, a capsule names its bar and pop-out machines in settings 1546, then bars and pop-out run from those settings 1548), plus menus that open (1517). Milestone 2 - changes persist (folds, placement, personal state through the capsule store, IMP-0010). Milestone 3 - live updates without a reload. Audits, Codex backlog and spikes wait behind these.
-  kanban: Work flows like a kanban board on InterChat's main board. Keep up to three tickets open, one per working seat (decision fresh_seat_pool), chain dependent ones with `after`, and serialise tickets that edit the same files. Merge a signed-off ticket only when no other ticket's check runs on overlapping files, and check GitHub mergeability before each sign-off. Next up (2026-11-04) - the store saves catalogue revisions after 2608 and 2625, then schema adoption, then a re-audit of IMP-0022 (PRD/research/revision-writes.md, build tickets 3-5); a re-audit of IMP-0017 and TST-0014 after 2618 (named layouts by menu and hotkey); capc reporting a schema-ceiling refusal with its specific reason instead of a generic S_ALTERNATIVE "matches 0 of oneOf" (found by 1527).
-  gpu: Capsuleer books GPU work through InterChat only for experiments owner asks for - first the one-capsule experiment (Qwen 3.8 27B on the RX 7900 XTX, 2026-10-27, booking released at 02:49 GMT). Nothing else books a card.
+  status: quarantined
+  note: Since 2026-11-07 (decision solo_build_internal_review) this repository doesn't run as an InterChat team. The
+    session builds everything and reviews it with internal sub-agents. InterChat's client setting enabled=false is set
+    for agent Capsuleer only (revision 2462); the old seat skills and scripts are under quarantine/interchat/.
 context:
   - id: method_source
     description: The planning, tracking, agent and Git method is adopted from D:/Projects/App_Shell (decision adopt_app_shell_method). Its validator and schemas are copies; port later App_Shell fixes deliberately.
@@ -101,30 +77,6 @@ active_tasks:
       - 2026-10-29 - the initial load still ends with one whole-world check in one call, which ran out of fuel at 50,000 capsules on build 94 (results.md). Build 95 (Fork, Lobby 6118) raises module memory to 2 GiB, but the per-call budget is still about 60 s. Ticket 990 loads in dependency-ordered batches, each checked incrementally. Peak live heap at 50,000 was 2,224,683,137 bytes, just over 2 GiB, so memory needs its own ticket. The lead runs the live probe on build 95 after 990 lands; ARC-0014 can be accepted then.
       - 2026-10-30 - ticket 990 merged as PR 170 (f99d9f7). On a quiet, exclusively booked linux-host (Ryzen 7 5800X) the slowest accepted call at 50,000 capsules took 4.0205 s and 4.0408 s (two runs); the lead's earlier fails on a busy host were withdrawn (pattern time_targets_on_a_quiet_host). The lead's live probe on a fresh build-96 standalone (127.0.0.1:3299, 2 GiB) failed at batch 10 with HTTP 530 and rust_oom inside Session::save_state while it encoded the raw checked state (fork/capsule-store/live-probes/build96-990-50000-server.txt). Batch 9's call took 6.03 s inside the Fork. Ticket 1142 streams the saved state through deflate (miniz_oxide, vendored by PR 180); at 50,000 capsules it is 248,694,332 bytes raw and 18,922,046 gzipped (tools/worldgen/state-579-moved.md).
     blockers: []
-  - id: spec_stage_trial
-    outcome: Find out whether InterChat's spec stage (a seat that won't implement the ticket, never a Terra seat, writes failing acceptance tests before implementation, #1842; decision spec_stage_seats) cuts Capsuleer's rounds per ticket.
-    status: in_progress
-    acceptance_check: Over the next ~10 Capsuleer tickets, compare first-round review passes and rounds per ticket against tickets before 2026-10-29 21:50; keep it if it wins, otherwise switch tickets.spec_stage off (decision ab_one_pair_first).
-    evidence:
-      - 2026-10-29 21:50 - tickets.spec_stage switched on for project capsuleer (rules revision 818), as InterChat offered in Lobby 6190. Ticket 1051 was opened before it and doesn't count.
-    blockers: []
-  - id: roadshow_codex_fallback
-    outcome: The roadshow-progress GPT launcher (codex/codex_agent.py, source E:/Projects/Tycoon, version 0.9.12) starts Codex roles whenever owner's account can still run Codex, instead of falling back to Claude when only the plan window is used up.
-    status: open
-    acceptance_check: With the plan window used up but Codex still usable on owner's account, codex_agent.py limits reports Codex usable and start runs a Codex role.
-    evidence:
-      - 2026-10-30 09:30 GMT - limits reported "100% used, allowed False, limit reached rate_limit_reached" and refused Codex roles, while Codex was still usable on owner's account and the InterChat Sol seats were running. agents_config.py codex_out() reads only the plan window (allowed, reached, usedPercent) and misses that the account can still run Codex.
-      - 2026-10-30 - second gap in the same mod - starterConfig() (hooks/agentsConfig.ts:403) writes no limits block, so a new agents.json has no agents-at-once number until someone presses it; the panel shows the built-in 3. owner expects the starter to write it with the other settings. Capsuleer's agents.json had never held one (git log -S maxRunning is empty); the lead added limits (maxRunning 3, stallMinutes 45, watchMinutes 12) on 2026-10-30.
-    blockers:
-      - The mod's source is E:/Projects/Tycoon, outside this repository; the fix belongs there.
-  - id: interchat_pane_ui_2345
-    outcome: The InterChat pane's board chips are compact icons with no unexplained words ("none", "parked"), the shared board is laid out like the team boards, and status dots pulse only on activity.
-    status: open
-    acceptance_check: InterChat #2345 ships, and the lead checks the pane at desktop width and 320 px before telling owner.
-    evidence:
-      - 2026-10-30 11:25 GMT - owner raised all three again ("about 40" times); the lead passed them on in Lobby 6600 and InterChat opened #2345 (Lobby 6601).
-    blockers:
-      - InterChat's ticket 2345 (their repository).
   - id: runtime_followups_after_pause
     outcome: Two follow-ups from the overnight runtime tickets get tickets once new tickets resume.
     status: open
@@ -148,3 +100,18 @@ active_tasks:
       - Multi-role seats are coming in InterChat - when they land, let cap-review and cap-qa also take implement work and both developers review, never their own tickets; the lead keeps sign-off only.
     blockers:
       - owner's decisions on each item.
+  - id: command_line_2785
+    outcome: The bottom bar's command line runs a strict command (capsule, action, arguments, follow-ups) as one change set, and refuses a wrong capsule, action or value with the reason and the valid choices (goal 4, REQ-0047).
+    status: open
+    acceptance_check: In the running shell, a two-step command saves as one History entry and both changes show; a refused command saves nothing and lists the choices; the bar stays open after a save; tests by impact and the validator pass.
+    evidence:
+      - InterChat ticket 2785's brief is the spec; its saved work is 0bb22634 on seat/cap-w66/ticket-2785 (parser in crates/capsule-runtime/src/command.rs, ABI call, app/src/command.tsx, core 5).
+    blockers:
+      - Open from cap-w66's last turn - a saved command refreshes the store, useBarRuntime restarts every machine and the bottom bar closes, so "Saved" never shows. Decision (the lead's default) - keep open bars open across a store refresh.
+  - id: hide_confirm_2788
+    outcome: Hide asks first unless the capsule's lifecycle.ask_before_remove is off; "Don't ask again" turns it off for that capsule; the Gallery shows a capsule that hides without asking (goal 2, REQ-0029).
+    status: open
+    acceptance_check: In the running shell, hiding the floating note asks; Cancel keeps it; Hide hides it and the Map restores it; Don't ask again hides at once next time; the Gallery's quiet capsule hides with no question; 1440 and 375 px by keyboard.
+    evidence:
+      - InterChat ticket 2788's brief is the spec; its saved work is ba3fa9a1 on seat/cap-w67/ticket-2788 (app/src/hide-confirm.tsx, menu.tsx and shown.ts edits, pages.showcase.quiet).
+    blockers: []

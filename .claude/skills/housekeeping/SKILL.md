@@ -56,9 +56,9 @@ Run it without `--apply` and read every section. Each line has a status and a re
   know it is stuck (you started it and its output shows it finished, hung or lost its work), with
   `housekeeping.py stop PID ...`, which refuses anything not listed as ours and abandoned. Otherwise leave it and
   say so in your report.
-- `abandoned` with another owner: not yours to stop. Tell that project's lead in the InterChat Lobby, with the
-  process IDs, start times and why they look abandoned. If the owner is `unknown`, tell owner the same.
-- `running` from this repository: something you or a seat started. If it should have finished, find out why before
+- `abandoned` with another owner: not yours to stop. Tell owner, with the process IDs, start times, the owning
+  project and why they look abandoned.
+- `running` from this repository: something you or a sub-agent started. If it should have finished, find out why before
   stopping it; if it is a long job, leave it.
 - Detached services are only counted. Never stop them.
 
@@ -83,7 +83,7 @@ someone else (another team's processes, a `gone` branch). If nothing needed doin
   `--apply`, so it lands in quarantine first.
 - Remove something a record names as evidence before it has a durable copy.
 - Delete a branch or worktree with unmerged or uncommitted work.
-- Stop a process that isn't this repository's, or a detached service, or a GPU job booked through InterChat.
+- Stop a process that isn't this repository's, or a detached service, or a GPU job another project booked.
 - Tidy outside this repository, except this project's own Claude Code session scratch.
 
 ## Work efficiently

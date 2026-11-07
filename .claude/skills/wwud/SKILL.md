@@ -25,10 +25,10 @@ cheaply (a file, a command, a doc), check it now rather than guess.
 ## 3. Is it really owner's?
 
 First, approval is never yours to grant. An action that needs his go-ahead stays his, however sensible or reversible
-it looks: signing up to a new service or purchase he didn't ask for, changes to his accounts or hardware, publishing beyond his repos and InterChat
+it looks: signing up to a new service or purchase he didn't ask for, changes to his accounts or hardware, publishing beyond his repos
 (a public post, a release, repository visibility), or anything beyond what he authorised (`AGENTS.md`: ask when an
 action exceeds the user's authorization). Already authorised, never asked: pushing, opening and merging pull requests
-(decision `push_and_merge_without_asking`), downloads a task needs, InterChat posts, and spending what the asked-for
+(decision `push_and_merge_without_asking`), downloads a task needs, and spending what the asked-for
 job needs. Ask for the rest, with your recommendation. The test
 below decides only questions inside work he has already handed you.
 
@@ -62,7 +62,7 @@ efficient, and realistic over ideal. If two options are close, take the one that
 
 - A choice that shapes later work (a design, a rule, a data shape) goes into `decisions.yaml` through the
   `capsuleer-records` skill, with the context noting it was decided by the lead and owner can overturn it.
-- Then act on it: build, write the ticket, update the plan. Deciding and then waiting defeats the point.
+- Then act on it: build it, update the plan. Deciding and then waiting defeats the point.
 
 ## 6. Tell owner
 

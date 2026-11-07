@@ -1,8 +1,8 @@
 # trace: BRN-0002 REQ-0002 ARC-0002 IMP-0002
-"""Probe a ticket's brief on main before it opens: run every gate on the lead's spike commit and record what it touched
-and what broke, so ticket_check.py can refuse a Scope that leaves any of it out.
+"""Probe a change on main before building it: run the chosen gates on a spike commit and record what it touched and
+what broke, so the plan names every file the change will need.
 
-The lead makes the ticket's riskiest done line in miniature on a branch from origin/main (bump the version, add the
+Make the change's riskiest step in miniature on a branch from origin/main (bump the version, add the
 renderer and one capsule using it, delete the file), commits it, and runs this from that checkout:
 
     python -B scripts/probe_brief.py NAME [--gates cargo,node,tsc,app,screen,py,generated] [--live "COMMAND"]

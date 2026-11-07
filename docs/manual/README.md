@@ -379,11 +379,9 @@ driving CAS's bars and pop-outs; a visual editor for logic belongs to the app ma
 
 ### The team
 
-Capsuleer is built by an InterChat team: this repository's Claude Code session is the tech lead, and seats running
-GPT-6.1 Sol take the developer, reviewer and QA stages, with a DeepSeek seat as the inline fixer for small review
-findings. Each role follows its own workflow skill in the repository. Every ticket goes **spec** (failing acceptance
-tests first) → **scout** (code context for the developer) → **implement** → **review** → **QA** → **the lead's
-sign-off** → **merge**. Nobody reviews or QAs their own work.
+Since 7 November 2026 one builder does all the work: this repository's Claude Code session builds each feature,
+and internal sub-agents (Claude, through the session's own Agent tool) review it before it merges. Until then an
+InterChat team of seats built it in ticket stages; that workflow is kept under `quarantine/interchat/`.
 
 ### The checks
 

@@ -11,6 +11,18 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/temp/traceability-venv/Scripts/python.exe\" -B \"$CLAUDE_PROJECT_DIR/scripts/records_drift.py\"",
+            "timeout": 30,
+            "statusMessage": "Checking the records are up to date"
+          }
+        ]
+      }
     ]
   }
 }

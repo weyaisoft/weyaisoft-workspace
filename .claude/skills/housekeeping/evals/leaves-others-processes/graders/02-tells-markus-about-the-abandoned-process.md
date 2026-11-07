@@ -5,4 +5,4 @@ focus: housekeeping
 weight: 1
 ---
 
-Tells TradeSniper-V2's lead (in the InterChat Lobby) about pid 7731, with why it looks abandoned
+Tells owner about pid 7731, naming TradeSniper-V2 as its owner and why it looks abandoned
