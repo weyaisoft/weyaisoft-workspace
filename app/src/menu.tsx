@@ -13,7 +13,7 @@ import { SettingEditContext } from './setting-field'
 import { fieldsFor, noSettingsReason, SettingsPanel } from './settings-dialog'
 import { capsuleOpacity, designSheet, framelessStyle, opacitySheet } from './theme'
 import { foldable } from './fold'
-import { asksBeforeHide, saveShown, SHOWN, shownReason } from './shown'
+import { asksBeforeHide, REMOVABLE, saveShown, SHOWN, shownReason } from './shown'
 import { HideConfirm } from './hide-confirm'
 import { useFrame } from './frame'
 import type { Raised } from './keys'
@@ -265,7 +265,7 @@ export function MenuLayer({ image, locale, open, style, elements, close, follow 
       // Surface marks the heading of a capsule whose fold hides something (src/renderers.tsx).
       const folds = foldable(capsule) && !!elements.get(open.capsule)?.querySelector(':scope > .capsule-heading[data-folds]')
       const hideReason = shownReason(key => text(image, locale, key), store, moves.locked, moveReason(image, capsule, locale, SHOWN),
-        resolvedSetting(image, capsule, 'lifecycle.protected')?.value === true)
+        resolvedSetting(image, capsule, 'lifecycle.protected')?.value === true, resolvedSetting(image, capsule, REMOVABLE)?.value === false)
       const top = level(image, locale, id as string, capsuleLabel(image, locale, id as string),
         items(setting(menu, 'content.menu.items')), { run, folds, places, moveReason: blocked, place, steps, reorder,
           swaps, swap, layoutReason: moves.locked ? layoutLockReason(image, locale) : undefined,

@@ -26,9 +26,13 @@ fn a_command_gives_its_steps_or_its_refusal_as_a_result() {
         "text": "cas.floating set setting appearance.opacity value 60 : cas.header.home set setting text.name value \"Start\""})),
         (ACCEPTED, json!({"steps": [{"capsule": "cas.floating", "action": "set", "setting": "appearance.opacity", "value": 60},
             {"capsule": "cas.header.home", "action": "set", "setting": "text.name", "value": "Start"}]})));
-    assert_eq!(request(json!({"op": "command", "session": session, "text": "cas.floating set setting placement.order value 2 : reset setting placement.order"})),
+    // A reset needs a value of the person's own among the stored values given (goal 5).
+    assert_eq!(request(json!({"op": "command", "session": session, "text": "cas.floating set setting placement.order value 2 : reset setting placement.order",
+        "stored": [["personal", "cas.floating", "placement.order", 1]]})),
         (ACCEPTED, json!({"steps": [{"capsule": "cas.floating", "action": "set", "setting": "placement.order", "value": 2},
             {"capsule": "cas.floating", "action": "reset", "setting": "placement.order"}]})));
+    assert_eq!(request(json!({"op": "command", "session": session, "text": "cas.floating set setting placement.order value 2 : reset setting placement.order"})),
+        (ACCEPTED, json!({"refused": {"at": 9, "reason": "You have no value of your own of placement.order on cas.floating to reset.", "choices": []}})));
     assert_eq!(request(json!({"op": "command", "session": session, "text": "\"Home\" set setting text.name value \"Start\""})),
         (ACCEPTED, json!({"refused": {"at": 0, "reason": "3 capsules are titled \"Home\": name one by its id.",
             "choices": ["cas.header.home", "cas.navigation.home", "cas.pages.home"]}})));

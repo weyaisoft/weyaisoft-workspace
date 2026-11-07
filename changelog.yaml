@@ -1853,3 +1853,84 @@ entries:
       - "cargo test --offline -p capsule-runtime --test command - 11 passed. app/cas-image.json read on main d704a6fd - 521 capsules, each with capabilities [reset, set]; the core catalogue defines those two actions."
     evidence:
       - crates/capsule-runtime/tests/command.rs
+  - date: "2026-11-07"
+    task_id: release_goals_plan
+    summary: The release goals' audit and build order recorded as task release_goals in memory.yaml (PR 430, merged as 1130f101)
+    status: verified
+    changes:
+      - "memory.yaml - task release_goals with the audit's findings, the build order for goals 1 to 8, the three branches in progress and the decision on goal 1.2's theme source."
+    verification:
+      - "validate_traceability.py --base origin/main passed; PR 430 merged as 1130f101."
+    evidence:
+      - memory.yaml
+  - date: "2026-11-07"
+    task_id: goal3_every_wire
+    summary: Every wire in the CAS image now shows in the app map (goal 3, REQ-0035) - a wire between two children at any depth is drawn in their common zoom, and a capsule's own pass-through wire is a Through line on its node and in its own zoom
+    status: verified
+    changes:
+      - "Branch feat/map-wires (savvy-medium agent, then the builder after review) - app/src/app-map.tsx mapZoom and the Through line; cas.map.self_wire in packages/cas/frame/text.en-GB.json; app/cas-image.json rebuilt; a wire two capsules both declare is drawn once."
+    verification:
+      - "app/src/map-zoom.test.ts and app-map.test.ts, map-zoom-browser and map-browser - 4 files, 31 tests passed; the every-wire test covers all 80 wires of the CAS image; the climate.guard test and the browser Through-line test (relayuse.pass at 1440 and 375 px) fail on the old code; vitest related on app-map.tsx 1226 tests passed; screen-check and scripts/ci.py --event pr passed."
+      - "Live run by the builder on a fresh copy of owner's store at 1440x900 and 320x700 - climate.guard's zoom lists four wires including climate.guard.pick.out to climate.guard.check.b; no console or page errors, no overflow; screenshot checked."
+      - "Review (Opus, review-high) - fail on one gap (the Through line was never drawn by a test), fixed by the builder with a browser test; a duplicate-wire guard and two test fixes added; one design gap logged on PRD/triage.md."
+    evidence:
+      - app/src/map-zoom.test.ts
+      - app/map-zoom-browser.test.mjs
+  - date: "2026-11-07"
+    task_id: release_goals_branches
+    summary: memory.yaml's release_goals names the goal 2.1 branch, feat/removable-restorable, now in progress
+    status: verified
+    changes:
+      - "memory.yaml - release_goals evidence lists feat/removable-restorable."
+    verification:
+      - "validate_traceability.py --base origin/main passed."
+    evidence:
+      - memory.yaml
+  - date: "2026-11-07"
+    task_id: goal2_removable_restorable
+    summary: Hide honours lifecycle.removable and lifecycle.restorable (goal 2, REQ-0029), and the Gallery shows a capsule for each - "Can't be removed" and "Hides for good"
+    status: verified
+    changes:
+      - "Branch feat/removable-restorable (savvy-medium agent, then the builder after review) - removable false disables Hide with its reason (after Protected); restorable false makes Hide's question say the Map can't bring it back and the Map show Hidden with no Restore and the reason; a protected capsule keeps its Restore whatever its restorable says; app/src/shown.ts, menu.tsx, hide-confirm.tsx, app-map.tsx; capsules pages.showcase.unremovable and pages.showcase.final with their words; image and manual rebuilt."
+      - "Pages already refused Hide (their types lock placement); they now give the clearer reason, This capsule can't be removed."
+    verification:
+      - "app/src/shown.test.tsx 42 passed (the new unit tests fail on the old code, including the protected one against the first commit), hide-restore-browser 8 passed with the new test at 1440 and 375 px; the review ran shown, menu, app-map (77) and hide-restore and gallery browser tests (16); vitest related 1422; screen-check and scripts/ci.py --event pr passed."
+      - "Live run by the builder on a fresh copy of owner's store at 320x700 - Can't be removed: Hide disabled with This capsule can't be removed; Hides for good: the question warns, Enter hides it, the Map row shows Hidden and Can't be brought back with no Restore; no errors, no overflow. The 1440 live run was cut short by a stale port-3299 listener and a copied store with no login on another port; the 1440 browser test covers that width."
+      - "Review (Opus, review-high) - pass; its four notes fixed by the builder (protected keeps Restore, honest wording, a stored-value test, the test's capsule name)."
+    evidence:
+      - app/src/shown.test.tsx
+      - app/hide-restore-browser.test.mjs
+  - date: "2026-11-07"
+    task_id: release_goals_records
+    summary: Records for the goals in flight - feat/no-id-behaviour named in release_goals, a triage row for form-control borders, pattern core_step_needs_a_live_refresh
+    status: verified
+    changes:
+      - "memory.yaml, PRD/triage.md, patterns.yaml."
+    verification:
+      - "validate_traceability.py --base origin/main passed."
+    evidence:
+      - patterns.yaml
+  - date: "2026-11-07"
+    task_id: goal5_command_suggest
+    summary: The command bar suggests as you type and previews live (goal 5, REQ-0048) - a list of the valid next words, a preview of the shell with the command applied before Enter, Escape back to the saved world, Enter saving one change set
+    status: verified
+    changes:
+      - "Branch feat/command-suggest (savvy-careful agent, return round 1, then the builder) - crates/capsule-runtime/src/command.rs offers the valid next words (capsules, actions, settings the action can change, a choice or bool setting's values) and refuses a set of a setting with no personal scope or a value kind a command can't type, a reset of a value the person doesn't hold, and a reset with nothing held; app/src/store.ts commandPlan shared by saving and the preview; app/src/command.tsx combobox (arrows, Tab, Escape closes then clears) and the preview drawn through withStoredValues; app/src/App.tsx draws the preview image; words cas.command.preview and cas.command.suggestions."
+    verification:
+      - "capsule-runtime --test command 14 passed, capsule-runtime-wasm --test command 3 passed; vitest related 1395; command-browser 12 at 1440, 375 and 320 px; screen-check, the validator and scripts/ci.py --event pr passed. New tests failed first (the review's set and reset cases, chained refusals, a refusal cleared on edit, the empty reset)."
+      - "Live run by the builder on a fresh copy of owner's store at 1440x900 and 320x700 (before the review fixes) - typing cas.header.ho suggested cas.header.home; the full command showed the Home tab as Start with Preview: Enter saves, Escape clears; Escape restored Home; Enter saved one History entry (3 to 4) with the bar open and Saved; no errors, no overflow; screenshots checked."
+      - "Review (Opus, review-high) - fail on setting suggestions the save then refused; fixed in return round 1; re-review pass (an independent wasm check over all 521 capsules found no mismatch); its empty-reset dead end fixed by the builder."
+    evidence:
+      - crates/capsule-runtime/tests/command.rs
+      - app/src/command.test.ts
+      - app/command-browser.test.mjs
+  - date: "2026-11-07"
+    task_id: release_goals_records_2
+    summary: release_goals names feat/goal-proofs (goal 5's History and Undo proof, goal 6's broken-capsule proof), now in progress
+    status: verified
+    changes:
+      - "memory.yaml."
+    verification:
+      - "validate_traceability.py --base origin/main passed."
+    evidence:
+      - memory.yaml

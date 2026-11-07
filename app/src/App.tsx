@@ -36,7 +36,7 @@ import { countBadge, statusLine } from './status-line'
 import { type StoredValueError } from './store'
 import { useKeepFocus, useLiveStore } from './live-store'
 import { boundSetting, SettingEditContext, useSettingEdits } from './setting-field'
-import { CommandLineContext, useCommandLines } from './command'
+import { CommandLineContext, commandPreview, useCommandLines } from './command'
 import './style.css'
 
 type Point = { x: number; y: number }
@@ -156,13 +156,23 @@ interface ImageViewProps {
   storedErrors?: StoredValueError[]
   // The store the app was started against, which keeps the profile's folds (ticket 1666).
   store?: FoldStore
+  // The image as the store emitted it, which the runtime opens: the command bar reads its text against it and draws its
+  // preview from it (goal 5, src/command.tsx).
+  compiled?: AppImage
   // The live store's notes (ticket 2645), drawn in the app root's flow above its frame, or above what stands in for it.
   notices?: ReactNode
   registry?: Record<string, Renderer>; contracts?: Record<string, Contract>
 }
 const noErrors: StoredValueError[] = []
-export function ImageView({ image: source, locale = 'en-GB', appId, pageId, barRuntime, storedErrors = noErrors, store, notices, registry = renderers, contracts = rendererContracts }: ImageViewProps) {
+export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRuntime, storedErrors = noErrors, store, compiled, notices, registry = renderers, contracts = rendererContracts }: ImageViewProps) {
   const elements = useRef(new Map<string, HTMLElement>())
+  // A command line's text and what it said outlive a store refresh's redraw, as the fields' drafts do (src/command.tsx).
+  const commands = useCommandLines(compiled, store, locale)
+  // While a command line's text reads to steps, the shell draws what saving them would give (goal 5); otherwise, and once
+  // the text is cleared, the world as saved.
+  const source = useMemo(() => (commands.preview && compiled && store?.values
+    ? commandPreview(compiled, store.values, commands.preview, store.address.profile) : undefined) ?? saved,
+  [commands.preview, compiled, store, saved])
   const roots = Object.entries(source.capsules).filter(([, c]) => c.renderer === 'app' && !c.home).map(([id]) => id).sort()
   const root = appId ?? roots[0]
   const moved = useFloatMoves(source, root, elements.current, store)
@@ -177,8 +187,6 @@ export function ImageView({ image: source, locale = 'en-GB', appId, pageId, barR
   const folds = useFolds(image, root, elements.current, store)
   // Setting fields save and reset through the store, and show a refused write on the field (ticket 1972).
   const edits = useSettingEdits(store)
-  // A command line's text and what it said outlive a store refresh's redraw, as the fields' drafts do (src/command.tsx).
-  const commands = useCommandLines()
   // A bar's dragged thickness is saved for the person and shows a refused save on the bar (ticket 2397).
   const barSizes = useBarSizes(image, root, store)
   // A fold or a move the store refused shows on its capsule as a stored-value error does.
@@ -758,5 +766,5 @@ export function App() {
     {live.offline && <p role="status" className="live-status">The store's live updates are disconnected; reconnecting.</p>}
   </> : undefined
   return view.image ? <ImageView image={view.image} locale={locale} barRuntime={barRuntime} storedErrors={view.errors} store={view.store}
-    notices={notices} appId={query.get('app') ?? undefined} pageId={query.get('page') ?? undefined} /> : null
+    compiled={view.compiled} notices={notices} appId={query.get('app') ?? undefined} pageId={query.get('page') ?? undefined} /> : null
 }

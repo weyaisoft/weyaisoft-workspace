@@ -5,6 +5,8 @@
 // ports, the wires between them and a stub on a child for each wire crossing its edge. A breadcrumb zooms back there,
 // Map returns to the tree with its search text, and Escape zooms out one level. Every control is reached by keyboard,
 // shows its focus, and nothing is wider than the page.
+// Goal 3: climate.guard's zoom draws the wire it declares from its child pick into climate.guard.check, a child of its
+// child checks, as a wire between pick and checks.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -64,6 +66,7 @@ const drawn = page => page.evaluate(TREE => {
     crumbs: [...map.querySelectorAll('.app-map-path button')].map(button => ({ text: text(button), current: button.getAttribute('aria-current') })),
     nodes: [...map.querySelectorAll('[data-map-node]')].map(node => ({ id: node.dataset.mapNode,
       ports: [...node.querySelectorAll('.app-map-ports')].map(text), stubs: [...node.querySelectorAll('[data-map-stub]')].map(text) })),
+    self: [...map.querySelectorAll('[data-map-self]')].filter(line => !line.closest('[data-map-node]')).map(text),
     wires: [...map.querySelectorAll('[data-map-wire]')].map(text),
     none: map.querySelector('.app-map-none') ? text(map.querySelector('.app-map-none')) : undefined,
     rows: map.querySelectorAll('[data-map-row]').length, search: map.querySelectorAll('[data-map-search]').length,
@@ -102,7 +105,7 @@ for (const width of [1440, 375]) {
             fill('cas.map.stub_out', { port: 'lib.min_level.cmp.out', end: 'lib.min_level.ok' })] },
           { id: 'lib.min_level.floor', ports: [fill('cas.map.out', { ports: 'out' })], stubs: [] }],
         wires: [fill('cas.map.wire', { from: 'lib.min_level.floor.out', to: 'lib.min_level.cmp.b' })],
-        none: undefined, rows: 0, search: 0,
+        self: [], none: undefined, rows: 0, search: 0,
       })
       expect(await page.locator(`[data-capsule-id="${TREE}"] .app-map-wires-title`).innerText()).toBe(word('cas.map.wires'))
       expect(await fits(page)).toBe(true)
@@ -140,7 +143,8 @@ for (const width of [1440, 375]) {
         wires: [], rows: 0,
       })
       expect(await fits(page)).toBe(true)
-      // A breadcrumb zooms back up to climate.guard: its five children and the three wires between them.
+      // A breadcrumb zooms back up to climate.guard: its five children and the four wires between them, the last into
+      // checks' child check.
       await page.locator('[data-map-crumb="climate.guard"]').click()
       await expect.poll(focused.bind(null, page)).toBe('crumb:climate.guard')
       const guard = await drawn(page)
@@ -148,7 +152,7 @@ for (const width of [1440, 375]) {
       expect(guard.nodes.map(node => node.id)).toEqual(['climate.guard.checks', 'climate.guard.default', 'climate.guard.limit',
         'climate.guard.pick', 'climate.guard.tight'])
       expect(guard.wires).toEqual([['climate.guard.default.out', 'climate.guard.limit.otherwise'], ['climate.guard.limit.out', 'climate.guard.pick.then'],
-        ['climate.guard.tight.out', 'climate.guard.pick.else']].map(([from, to]) => fill('cas.map.wire', { from, to })))
+        ['climate.guard.tight.out', 'climate.guard.pick.else'], ['climate.guard.pick.out', 'climate.guard.check.b']].map(([from, to]) => fill('cas.map.wire', { from, to })))
       expect(await fits(page)).toBe(true)
       // Escape zooms out one level, to climate.app, then to the tree on the row it left; on the tree it does nothing.
       await page.keyboard.press('Escape')
@@ -174,6 +178,20 @@ for (const width of [1440, 375]) {
       await page.keyboard.press('Enter')
       await expect.poll(focused.bind(null, page)).toBe('crumb:climate.guard.pick')
       expect(await drawn(page)).toMatchObject({ nodes: [], wires: [], none: word('cas.map.no_children'), rows: 0 })
+      expect(await fits(page)).toBe(true)
+      expect(errors).toEqual([])
+    } finally { await page.close() }
+  })
+
+  test(`at ${width} px a capsule's own pass-through wire shows as a Through line in its zoom`, async () => {
+    const { page, errors } = await open(width)
+    try {
+      await page.getByLabel(word('cas.map.search')).fill('relayuse.pass')
+      await page.locator('[data-map-row="relayuse.pass"]').focus()
+      await page.locator('[data-map-row="relayuse.pass"] .app-map-zoom').click()
+      await expect.poll(focused.bind(null, page)).toBe('crumb:relayuse.pass')
+      expect(await drawn(page)).toMatchObject({ self: [fill('cas.map.self_wire', { from: 'key', to: 'passed' })], nodes: [], wires: [],
+        none: word('cas.map.no_children') })
       expect(await fits(page)).toBe(true)
       expect(errors).toEqual([])
     } finally { await page.close() }

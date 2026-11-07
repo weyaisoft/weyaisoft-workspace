@@ -12,6 +12,9 @@
 // children, each with its ports, the wires its declaration draws between them, and on each child a stub for every wire
 // in the image that crosses the zoomed capsule's edge there (mapZoom). Breadcrumbs above it zoom to any capsule it lives
 // in, or back to the whole tree, and Escape zooms out one level. Nothing is saved.
+// Goal 3: every wire shows in some zoom. A wire whose ends lie in two different children, at any depth below them, is
+// drawn in the zoom between those children, wherever it is declared; a capsule's own pass-through wire (both ends on its
+// own ports) is a self-wire on its node in its parent's zoom, and in its own zoom, so a capsule with no home shows it too.
 import { useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { object, setting, type AppImage, type Fields } from './image'
@@ -19,12 +22,12 @@ import { LayoutContext } from './layouts'
 import { moveReason } from './place-in'
 import type { RendererView } from './renderers'
 import { SettingEditContext } from './setting-field'
-import { saveShown, SHOWN, shownReason } from './shown'
+import { isFinal, saveShown, SHOWN, shownReason } from './shown'
 import { MoveContext } from './stacking'
 
 // hidden is set where the capsule resolves placement.shown to false, with refused when that setting can't take the
-// person's value.
-export interface MapRow { id: string; title: string; depth: number; parent?: string; hidden?: true; refused?: string }
+// person's value, and final when its lifecycle.restorable resolves false, so the row offers no Restore and says why.
+export interface MapRow { id: string; title: string; depth: number; parent?: string; hidden?: true; refused?: string; final?: true }
 
 const compare = (a: string, b: string) => a < b ? -1 : a > b ? 1 : 0
 
@@ -52,7 +55,8 @@ export function mapRows(image: AppImage, locale: string): MapRow[] {
     seen.add(id)
     const row: MapRow = { id, title: titleOf(id), depth, parent: parentOf(id) }
     if (setting(image.capsules[id], SHOWN) === false)
-      Object.assign(row, { hidden: true, refused: moveReason(image, image.capsules[id], locale, SHOWN) })
+      Object.assign(row, { hidden: true, refused: moveReason(image, image.capsules[id], locale, SHOWN),
+        ...isFinal(image, image.capsules[id]) && { final: true } })
     rows.push(row)
     for (const child of children.get(id) ?? []) visit(child, depth + 1)
   }
@@ -77,9 +81,11 @@ export interface MapEnd { capsule: string; port: string }
 export interface MapWire { from: MapEnd; to: MapEnd }
 // A wire with one end inside the zoomed capsule and one outside it: out when the inside end is its from end.
 export interface MapStub { direction: 'in' | 'out'; inside: MapEnd; outside: MapEnd }
-export interface MapNode { id: string; ports: { in: string[]; out: string[] }; stubs: MapStub[] }
-// path runs from the zoomed capsule's root down to it.
-export interface MapZoom { id: string; path: string[]; nodes: MapNode[]; wires: MapWire[] }
+// A capsule's own pass-through wire, by its two port names.
+export interface MapSelf { from: string; to: string }
+export interface MapNode { id: string; ports: { in: string[]; out: string[] }; stubs: MapStub[]; self: MapSelf[] }
+// path runs from the zoomed capsule's root down to it; self holds the zoomed capsule's own pass-through wires.
+export interface MapZoom { id: string; path: string[]; nodes: MapNode[]; wires: MapWire[]; self: MapSelf[] }
 
 const end = (value: unknown): value is MapEnd => object(value) && typeof value.capsule === 'string' && typeof value.port === 'string'
 // A capsule's declared wires; an entry that isn't a wire between two ports draws nothing.
@@ -89,9 +95,10 @@ const wiresOf = (image: AppImage, id: string): MapWire[] => {
 }
 
 // What a zoom into the capsule draws, from the image alone: its direct children by id, each with its port names, in and
-// out, by name; each wire its declaration draws between two of them; and one stub for every wire declared anywhere in the
-// image with exactly one end in the capsule's descendants, on the child that is or holds that end. The capsule's own
-// ports count as outside it, so a wire from one of them to a child is a stub on that child.
+// out, by name; every wire declared anywhere in the image whose two ends are in, or held by, two different children; one
+// stub for every wire with exactly one end in the capsule's descendants, on the child that is or holds that end; and each
+// child's and the capsule's own pass-through wires. The capsule's own ports count as outside it, so a wire from one of
+// them to a child is a stub on that child. Wires keep the order of their declaring capsules by id, then declaration.
 export function mapZoom(image: AppImage, id: string): MapZoom {
   const parentOf = parentIn(image)
   const path = [id]
@@ -109,15 +116,24 @@ export function mapZoom(image: AppImage, id: string): MapZoom {
   const nodes = new Map(children.map(child => {
     const names = (direction: string) => (image.capsules[child].ports ?? []).filter(port => port.direction === direction)
       .map(port => port.name).sort(compare)
-    return [child, { id: child, ports: { in: names('in'), out: names('out') }, stubs: [] as MapStub[] }]
+    return [child, { id: child, ports: { in: names('in'), out: names('out') }, stubs: [] as MapStub[], self: [] as MapSelf[] }]
   }))
+  const wires: MapWire[] = [], self: MapSelf[] = [], seenWires = new Set<string>()
   for (const owner of ids) for (const wire of wiresOf(image, owner)) {
+    // A wire two capsules both declare is still one wire.
+    const wireKey = `${wire.from.capsule}.${wire.from.port}>${wire.to.capsule}.${wire.to.port}`
+    if (seenWires.has(wireKey)) continue
+    seenWires.add(wireKey)
     const from = holder(wire.from.capsule), to = holder(wire.to.capsule)
     if (from !== undefined && to === undefined) nodes.get(from)!.stubs.push({ direction: 'out', inside: wire.from, outside: wire.to })
     if (from === undefined && to !== undefined) nodes.get(to)!.stubs.push({ direction: 'in', inside: wire.to, outside: wire.from })
+    if (from !== undefined && to !== undefined && from !== to) wires.push(wire)
+    if (wire.from.capsule !== wire.to.capsule) continue
+    const passes = { from: wire.from.port, to: wire.to.port }
+    if (wire.from.capsule === id) self.push(passes)
+    else nodes.get(wire.from.capsule)?.self.push(passes)
   }
-  const wires = wiresOf(image, id).filter(wire => nodes.has(wire.from.capsule) && nodes.has(wire.to.capsule))
-  return { id, path, nodes: [...nodes.values()], wires }
+  return { id, path, nodes: [...nodes.values()], wires, self }
 }
 
 // A Restore the store kept brings a new image, and the engine draws every capsule anew for it (App.tsx's drawing), so
@@ -230,7 +246,7 @@ export function AppMap({ view }: { view: RendererView }) {
         data-map-row={row.id} tabIndex={row.id === current ? 0 : -1} {...(row.id === current && { 'data-focus-stop': '' })}
         style={{ paddingInlineStart: row.depth * 16 }} onFocus={() => setActive(row.id)}>
         <span className="app-map-title">{row.title}</span> <code className="app-map-id">{row.id}</code>
-        {row.hidden && <Restore id={`${prefix}-${row.id}`} current={row.id === current} view={view}
+        {row.hidden && <Restore id={`${prefix}-${row.id}`} current={row.id === current} view={view} final={row.final}
           reason={shownReason(view.word, store, locked, row.refused)} restore={() => { void restore(row.id) }} />}
         {row.id === current && image && <> <button type="button" className="app-map-zoom" data-focus-stop=""
           onClick={() => zoomTo(row.id)}>{view.word('cas.map.zoom_in')}</button></>}
@@ -247,17 +263,24 @@ function Zoom({ view, zoom, title, go }: { view: RendererView; zoom: MapZoom; ti
   const name = (at: MapEnd) => `${at.capsule}.${at.port}`
   const fill = (key: string, gaps: Record<string, string>) =>
     Object.entries(gaps).reduce((words, [gap, value]) => words.replaceAll(`{${gap}}`, value), view.word(key))
+  // An image built before the self-wire's word existed keeps the English one.
+  let selfWord = 'Through: {from} to {to}'
+  try { const words = view.word('cas.map.self_wire'); if (words.trim()) selfWord = words } catch { /* The image predates the key. */ }
+  const passes = (wire: MapSelf, index: number) => <p key={index} className="app-map-ports" data-map-self="">
+    {selfWord.replaceAll('{from}', () => wire.from).replaceAll('{to}', () => wire.to)}</p>
   return <>
     <nav className="app-map-path" aria-label={view.word('cas.map.path')}><ol>
       <li><button type="button" data-focus-stop="" onClick={() => go(undefined)}>{view.word('cas.map.all')}</button></li>
       {zoom.path.map(id => <li key={id}><button type="button" data-focus-stop="" data-map-crumb={id}
         aria-current={id === zoom.id ? 'location' : undefined} onClick={() => go(id)}>{title(id)}</button></li>)}
     </ol></nav>
+    {zoom.self.map(passes)}
     {zoom.nodes.length === 0 ? <p className="app-map-none">{view.word('cas.map.no_children')}</p>
       : <ul className="app-map-nodes" aria-label={title(zoom.id)}>{zoom.nodes.map(node => <li key={node.id} className="app-map-node" data-map-node={node.id}>
         <span className="app-map-title">{title(node.id)}</span> <code className="app-map-id">{node.id}</code>
         {node.ports.in.length > 0 && <p className="app-map-ports">{fill('cas.map.in', { ports: node.ports.in.join(', ') })}</p>}
         {node.ports.out.length > 0 && <p className="app-map-ports">{fill('cas.map.out', { ports: node.ports.out.join(', ') })}</p>}
+        {node.self.map(passes)}
         {node.stubs.length > 0 && <ul className="app-map-stubs">{node.stubs.map((stub, index) => <li key={index} data-map-stub={stub.direction}>
           {fill(stub.direction === 'in' ? 'cas.map.stub_in' : 'cas.map.stub_out', { port: name(stub.inside), end: name(stub.outside) })}</li>)}</ul>}
       </li>)}</ul>}
@@ -269,10 +292,13 @@ function Zoom({ view, zoom, title, go }: { view: RendererView; zoom: MapZoom; ti
   </>
 }
 
-// A hidden row's mark and its Restore button. A refused Restore stays focusable and says why, as a menu entry does.
-function Restore({ id, current, view, reason, restore }: {
-  id: string; current: boolean; view: RendererView; reason?: string; restore: () => void
+// A hidden row's mark and its Restore button. A refused Restore stays focusable and says why, as a menu entry does. A
+// final row (lifecycle.restorable false) has the mark and its reason, and no Restore.
+function Restore({ id, current, view, reason, restore, final }: {
+  id: string; current: boolean; view: RendererView; reason?: string; restore: () => void; final?: true
 }) {
+  if (final) return <> <span className="app-map-hidden">{view.word('cas.map.hidden')}</span>
+    {' '}<span className="app-map-reason">{view.word('cas.map.final')}</span></>
   return <> <span className="app-map-hidden">{view.word('cas.map.hidden')}</span>
     <button type="button" className="app-map-restore" tabIndex={current ? 0 : -1} {...(current && { 'data-focus-stop': '' })}
       aria-disabled={reason ? true : undefined} aria-describedby={reason ? `${id}-reason` : undefined}

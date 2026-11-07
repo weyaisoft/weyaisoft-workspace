@@ -7,17 +7,24 @@
 // change set through the store (src/store.ts saveCommand), and the field clears and says Saved. A refusal, from the
 // command or from the store, keeps the text and shows the reason and the valid choices under the field, and saves
 // nothing. The frame keeps the text and what was said (useCommandLines), so the store refresh after a save, which draws
-// the capsules anew, keeps the Saved. Nothing is read or saved before Enter. Escape clears the text and what was said;
-// with nothing to clear it does what it does elsewhere (the keymap's close). Without a store it says the store's reason.
-import { createContext, useContext, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+// the capsules anew, keeps the Saved. Nothing is saved before Enter. Escape clears the text and what was said; with
+// nothing to clear it does what it does elsewhere (the keymap's close). Without a store it says the store's reason.
+// Goal 5 (REQ-0048): as the text changes, the frame reads it through the runtime on a session it keeps open on the
+// compiled image (useCommandLines). The field suggests the valid next tokens under it, from the command's choices, as an
+// ARIA combobox: the arrow keys move the active option, Tab or a click accepts it in place of the partial token, Enter
+// always runs the command, and Escape closes the list before it clears the text. Text that reads to steps the store would
+// take draws the shell with them as the person's own values, through the same withStoredValues stored values use
+// (commandPreview), and the status under the field says it is a preview; anything else draws the world as saved.
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import type { RendererView } from './renderers'
 import { SettingEditContext } from './setting-field'
-import { loadStore, saveCommand, type StoredValue } from './store'
-import { loadRuntime, type CommandReply, type Runtime, type StoredRow } from './runtime'
+import { commandValues, loadStore, saveCommand, withStoredValues, type CommandStep, type StoredValue } from './store'
+import { loadRuntime, type CommandReply, type Runtime, type RuntimeSession, type StoredRow } from './runtime'
 import type { FoldStore } from './fold'
+import type { AppImage } from './image'
 
 const runtimeUrl = new URL('../../target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm', import.meta.url).href
-// The runtime module is loaded once, on the first Enter; a failed load is tried again on the next.
+// The runtime module is loaded once, on first use; a failed load is tried again on the next.
 let loading: Promise<Runtime> | undefined
 const runtime = () => loading ??= fetch(runtimeUrl).then(response => loadRuntime(response))
   .catch((error: Error) => { loading = undefined; throw error })
@@ -26,6 +33,7 @@ const runtime = () => loading ??= fetch(runtimeUrl).then(response => loadRuntime
 const WORDS = {
   running: ['cas.command.running', 'Running the command…'], saved: ['cas.command.saved', 'Saved'],
   refused: ['cas.command.refused', 'Not saved. {reason}'], choices: ['cas.command.choices', 'Choices: {choices}'],
+  preview: ['cas.command.preview', 'Preview: Enter saves, Escape clears'], suggestions: ['cas.command.suggestions', 'Suggestions'],
   no_store: ['cas.setting.no_store', 'Read-only without a store'],
 } satisfies Record<string, [string, string]>
 type Word = (key: string) => string
@@ -38,6 +46,35 @@ const fill = (words: string, values: Record<string, string>) =>
 export const storedRows = (values: readonly StoredValue[], profile: string, locale: string): StoredRow[] => values.flatMap(v =>
   (v.scope === 'personal' && v.person !== profile) || (v.scope === 'override' && v.enabled !== true) ||
   (v.scope === 'locale' && v.locale !== locale) ? [] : [[v.scope, v.capsule, v.setting, v.value] as StoredRow])
+
+// Reads command text into the runtime's reply, or undefined while no runtime session is open.
+export type CommandParse = (text: string) => CommandReply | undefined
+
+// The suggestions for the text: the parser's choices for the token being typed, keeping those that start with it
+// (case-insensitively), or for the next token when the text ends in a space or ":". from is where that token starts, so
+// accepting a suggestion replaces the text from there. Only choices for that very token count: a refusal earlier in the
+// text, or a partial token that runs on from a quote, suggests nothing, and nor does empty text.
+const PARTIAL = /[A-Za-z0-9._-]*$/, TOKEN = /"(?:[^"\\]|\\.)*"|[A-Za-z0-9._-]+|:/g
+export interface Suggestions { items: string[]; from: number }
+const noSuggestions: Suggestions = { items: [], from: 0 }
+export function suggestions(text: string, parse: CommandParse | undefined): Suggestions {
+  const partial = PARTIAL.exec(text)![0], from = text.length - partial.length, before = text.slice(0, from)
+  if (!parse || !text.trim() || (from > 0 && before[from - 1] !== ' ' && before[from - 1] !== ':')) return noSuggestions
+  const reply = parse(before)
+  if (!reply || !('refused' in reply) || reply.refused.at !== (before.match(TOKEN) ?? []).length) return noSuggestions
+  const typed = partial.toLowerCase()
+  return { items: reply.refused.choices.filter(choice => choice.toLowerCase().startsWith(typed)), from }
+}
+
+// The image drawn while text reads to steps (goal 5): the compiled image with the stored values as saving the steps would
+// leave them, through withStoredValues as the live store draws every saved value, so the preview is what Enter saves.
+// Undefined when saving would be refused before anything is sent (store.ts commandPlan), so the world as saved is drawn.
+export function commandPreview(compiled: AppImage, values: readonly StoredValue[], steps: readonly CommandStep[], profile: string):
+  AppImage | undefined {
+  let after: StoredValue[]
+  try { after = commandValues(steps, values, profile) } catch { return undefined }
+  return withStoredValues(compiled, after, profile).image
+}
 
 export type CommandOutcome = { saved: true } | { refused: { reason: string; choices: string[] } }
 // Runs one command against the store's current image and values: read, resolved by the runtime, then saved as one
@@ -55,18 +92,65 @@ export async function runCommand(text: string, store: FoldStore, locale: string,
 }
 
 type Said = { kind: 'running' } | { kind: 'saved' } | { kind: 'refused'; reason: string; choices: string[] }
-interface Line { text: string; shown?: Said }
+// An edit of the text clears what Enter said about the text before it, Saved or a refusal, but not a command still running.
+const cleared = (shown: Said | undefined): Partial<Line> => shown && shown.kind !== 'running' ? { shown: undefined } : {}
+// A line's text, what it said, its active suggestion (-1 for none), whether Escape closed its suggestions, and where the
+// caret was, so a field drawn anew (a preview draws every capsule anew) keeps its place.
+interface Line { text: string; shown?: Said; active?: number; closed?: boolean; caret?: number }
 const blank: Line = { text: '' }
 // Each command line's text and what it said, by its capsule, and the lines running a command. The frame keeps them
 // (src/App.tsx), as it keeps setting fields' drafts: a store refresh, such as the one after a save, draws every capsule
-// anew, and the line keeps its Saved.
-export interface CommandLines { line(capsule: string): Line; set(capsule: string, line: Partial<Line>): void; running: Set<string> }
-export function useCommandLines(): CommandLines {
+// anew, and the line keeps its Saved. Given the compiled image and the store, the frame also reads each line's text
+// (parse), and preview is the steps of every line whose text reads to steps, which the frame draws (commandPreview).
+export interface CommandLines {
+  line(capsule: string): Line; set(capsule: string, line: Partial<Line>): void; running: Set<string>
+  parse?: CommandParse; preview?: CommandStep[]
+}
+// A runtime session on the compiled image, kept open while it is the image; a new image's session replaces it once open.
+function useCommandSession(compiled: AppImage | undefined, locale: string): RuntimeSession | undefined {
+  const [session, setSession] = useState<RuntimeSession>()
+  const open = useRef<RuntimeSession | undefined>(undefined)
+  useEffect(() => () => { open.current?.close(); open.current = undefined }, [])
+  useEffect(() => {
+    if (!compiled) return
+    let cancelled = false
+    void runtime().then(module => {
+      if (cancelled) return
+      const opened = module.open(compiled, locale), previous = open.current
+      open.current = opened; setSession(opened); previous?.close()
+    }).catch(() => undefined) // Without a session nothing is suggested or previewed; Enter says why it can't run.
+    return () => { cancelled = true }
+  }, [compiled, locale])
+  return session
+}
+export function useCommandLines(compiled?: AppImage, store?: FoldStore, locale = 'en-GB'): CommandLines {
   const [lines, setLines] = useState<ReadonlyMap<string, Line>>(new Map())
   const running = useRef(new Set<string>()).current
-  return useMemo(() => ({ running, line: capsule => lines.get(capsule) ?? blank,
+  // The session opens once a line has text, so a shell nobody types a command in opens none. Nothing can be saved without a
+  // store, so without one nothing is read or previewed.
+  const used = useRef(false)
+  if (!used.current && [...lines.values()].some(line => line.text !== '')) used.current = true
+  const session = useCommandSession(store && used.current ? compiled : undefined, locale)
+  const values = store?.values, profile = store?.address.profile
+  const rows = useMemo(() => values && profile ? storedRows(values, profile, locale) : [], [values, profile, locale])
+  const parse = useMemo<CommandParse | undefined>(() => session && (text => {
+    try { return session.command(text, rows) } catch { return undefined } // A session closed under it reads nothing.
+  }), [session, rows])
+  // Steps saving would refuse before sending anything (store.ts commandPlan) preview nothing, as Enter would change nothing.
+  const steps = useMemo(() => {
+    if (!parse || !values || !profile) return []
+    const read = [...lines.values()].flatMap(line => {
+      const reply = line.text.trim() ? parse(line.text) : undefined
+      return reply && 'steps' in reply ? reply.steps : []
+    })
+    try { commandValues(read, values, profile); return read } catch { return [] }
+  }, [lines, parse, values, profile])
+  // The same steps keep the same preview, so a keystroke that doesn't change them doesn't draw the shell anew.
+  const key = JSON.stringify(steps)
+  const preview = useMemo(() => steps.length ? steps : undefined, [key])
+  return useMemo(() => ({ running, parse, preview, line: capsule => lines.get(capsule) ?? blank,
     set: (capsule, line) => setLines(previous => new Map(previous).set(capsule, { ...previous.get(capsule) ?? blank, ...line })) }),
-  [lines, running])
+  [lines, running, parse, preview])
 }
 export const CommandLineContext = createContext<CommandLines | undefined>(undefined)
 
@@ -76,30 +160,66 @@ export function CommandLine({ view, locale = new URLSearchParams(window.location
   const id = useId(), field = useRef<HTMLInputElement>(null)
   // Drawn outside a frame, the line keeps its own.
   const own = useCommandLines(), lines = useContext(CommandLineContext) ?? own
-  const capsule = view.part('value')['data-part-of'], { text, shown } = lines.line(capsule)
+  const capsule = view.part('value')['data-part-of'], { text, shown, active = -1, closed, caret } = lines.line(capsule)
   const setShown = (said?: Said) => lines.set(capsule, { shown: said })
-  const latest = useRef({ text, shown, store })
-  latest.current = { text, shown, store }
-  // Escape clears the text and what was said; with nothing to clear it is left to the frame and the keymap.
+  const offered = useMemo(() => suggestions(text, lines.parse), [text, lines.parse])
+  const open = !closed && offered.items.length > 0
+  const reply = useMemo(() => text.trim() ? lines.parse?.(text) : undefined, [text, lines.parse])
+  const previewing = !!lines.preview && !!reply && 'steps' in reply
+  const latest = useRef({ text, shown, store, open, active, offered })
+  latest.current = { text, shown, store, open, active, offered }
+  // A field drawn anew where the person was typing keeps the caret where it was.
+  useLayoutEffect(() => { if (caret !== undefined) field.current?.setSelectionRange(caret, caret) }, [])
+  // Escape closes the suggestions, then clears the text and what was said; with nothing to close or clear it is left to
+  // the frame and the keymap.
   const clear = () => {
-    if (lines.running.has(capsule) || (!latest.current.text && !latest.current.shown)) return false
-    lines.set(capsule, { text: '', shown: undefined })
+    if (lines.running.has(capsule)) return false
+    if (latest.current.open) { lines.set(capsule, { closed: true, active: -1 }); return true }
+    if (!latest.current.text && !latest.current.shown) return false
+    lines.set(capsule, { text: '', shown: undefined, active: -1, closed: false, caret: 0 })
     return true
   }
+  // A suggestion replaces the token being typed, followed by a space.
+  const accept = (choice: string) => {
+    const { text: now, offered: { from } } = latest.current, next = `${now.slice(0, from)}${choice} `
+    lines.set(capsule, { text: next, active: -1, closed: false, caret: next.length,
+      ...cleared(latest.current.shown) })
+  }
   useEffect(() => {
-    const input = field.current, capsule = input?.closest('[data-capsule-id]')
-    if (!input || !capsule) return
+    const input = field.current, section = input?.closest('[data-capsule-id]')
+    if (!input || !section) return
     // The keymap's close action (keys.ts raises it for the Escape it takes) clears instead of closing the bar around it.
     const dispatched = (event: Event) => {
       const target = (event as CustomEvent<{ target?: Record<string, unknown> }>).detail?.target
-      if (target?.kind === 'action' && target.action === 'close' && capsule.contains(document.activeElement) && clear()) event.stopPropagation()
+      if (target?.kind === 'action' && target.action === 'close' && section.contains(document.activeElement) && clear()) event.stopPropagation()
     }
     // Escape no keymap took reaches the field before the bar's own Escape.
     const key = (event: globalThis.KeyboardEvent) => { if (event.key === 'Escape' && !event.defaultPrevented && clear()) event.preventDefault() }
-    capsule.addEventListener('capsule-dispatch', dispatched)
+    // The suggestions' keys come before the keymap's (keys.ts listens on the document, and moves focus on Tab): the arrows
+    // move the active option, opening the list if Escape closed it, and Tab accepts the active one.
+    const choose = (event: globalThis.KeyboardEvent) => {
+      if (event.target !== input || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+      const { open, active, offered } = latest.current, count = offered.items.length
+      if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && count) {
+        event.preventDefault()
+        const down = event.key === 'ArrowDown', from = open ? active : -1
+        lines.set(capsule, { closed: false, active: from < 0 ? (down ? 0 : count - 1) : (from + (down ? 1 : count - 1)) % count })
+      } else if (event.key === 'Tab' && open && active >= 0 && active < count) {
+        event.preventDefault(); accept(offered.items[active])
+      }
+    }
+    section.addEventListener('capsule-dispatch', dispatched)
     input.addEventListener('keydown', key)
-    return () => { capsule.removeEventListener('capsule-dispatch', dispatched); input.removeEventListener('keydown', key) }
+    window.addEventListener('keydown', choose, true)
+    return () => {
+      section.removeEventListener('capsule-dispatch', dispatched); input.removeEventListener('keydown', key)
+      window.removeEventListener('keydown', choose, true)
+    }
   }, [])
+  // The active option stays in view as the arrows move it through a list that scrolls.
+  useLayoutEffect(() => {
+    if (open && active >= 0) document.getElementById(`${id}-option-${active}`)?.scrollIntoView?.({ block: 'nearest' })
+  }, [open, active, id])
   const run = async () => {
     const command = latest.current.text.trim(), now = latest.current.store
     if (lines.running.has(capsule) || !command) return
@@ -108,7 +228,7 @@ export function CommandLine({ view, locale = new URLSearchParams(window.location
     try {
       const outcome = await runCommand(command, now, locale)
       if ('refused' in outcome) setShown({ kind: 'refused', ...outcome.refused })
-      else lines.set(capsule, { text: '', shown: { kind: 'saved' } })
+      else lines.set(capsule, { text: '', shown: { kind: 'saved' }, active: -1, closed: false, caret: 0 })
     } catch (error) { setShown({ kind: 'refused', reason: (error as Error).message, choices: [] }) }
     finally { lines.running.delete(capsule) }
   }
@@ -117,19 +237,29 @@ export function CommandLine({ view, locale = new URLSearchParams(window.location
     event.preventDefault(); void run()
   }
   const refused = shown?.kind === 'refused' ? shown : undefined
+  // What the status under the field says: the command running, the preview while the text draws one, or Saved.
+  const status = shown?.kind === 'running' ? WORDS.running : previewing ? WORDS.preview : shown?.kind === 'saved' ? WORDS.saved : undefined
+  const described = [status && `${id}-said`, refused && `${id}-refusal`].filter(Boolean).join(' ')
   // A hidden title (appearance.show_title false) still names the field.
   const titled = view.readSetting('appearance.show_title') !== false
   return <div className="command-line">
     <label htmlFor={`${id}-text`} hidden={!titled} {...view.part('label')}>{view.title}</label>
     <input ref={field} id={`${id}-text`} type="text" value={text} data-focus-stop="" autoComplete="off" spellCheck={false}
+      role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls={`${id}-suggestions`}
+      aria-activedescendant={open && active >= 0 ? `${id}-option-${active}` : undefined}
       aria-label={titled ? undefined : view.title}
-      aria-describedby={shown ? `${id}-said` : undefined} aria-invalid={refused ? true : undefined} aria-busy={shown?.kind === 'running'}
-      onChange={event => lines.set(capsule, { text: event.target.value, ...shown?.kind === 'saved' ? { shown: undefined } : {} })}
+      aria-describedby={described || undefined} aria-invalid={refused ? true : undefined} aria-busy={shown?.kind === 'running'}
+      onChange={event => lines.set(capsule, { text: event.target.value, active: -1, closed: false,
+        caret: event.target.selectionStart ?? undefined, ...cleared(shown) })}
       onKeyDown={keyDown}
       {...view.part('value')} />
-    {shown && !refused && <p id={`${id}-said`} className="command-said" role="status">
-      {said(view.word, shown.kind === 'saved' ? WORDS.saved : WORDS.running)}</p>}
-    {refused && <div id={`${id}-said`} className="command-refusal" role="alert" {...view.part('refusal')}>
+    <ul id={`${id}-suggestions`} className="command-suggestions" role="listbox" aria-label={said(view.word, WORDS.suggestions)} hidden={!open}>
+      {open && offered.items.map((item, index) => <li key={item} id={`${id}-option-${index}`} role="option" aria-selected={index === active}
+        // A click keeps focus in the field.
+        onMouseDown={event => event.preventDefault()} onClick={() => accept(item)}>{item}</li>)}
+    </ul>
+    {status && <p id={`${id}-said`} className="command-said" role="status">{said(view.word, status)}</p>}
+    {refused && <div id={`${id}-refusal`} className="command-refusal" role="alert" {...view.part('refusal')}>
       <p>{fill(said(view.word, WORDS.refused), { reason: refused.reason })}</p>
       {refused.choices.length > 0 && <p className="command-choices">{fill(said(view.word, WORDS.choices), { choices: refused.choices.join(', ') })}</p>}
     </div>}
