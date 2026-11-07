@@ -38,10 +38,13 @@ export function HideConfirm({ image, locale, capsule, style, refused, hide, clos
   }, [])
   // Hide disabled while it is focused leaves focus nowhere; Cancel takes it, so the keyboard stays in the dialog.
   useEffect(() => { if (refused && !dialog.current?.contains(document.activeElement)) cancel.current?.focus() }, [refused])
+  // A refused save gives focus back to Hide, which was disabled while it ran, so the keyboard can try again or cancel.
+  useEffect(() => { if (error && !dialog.current?.contains(document.activeElement)) (refused ? cancel : confirm).current?.focus() }, [error, refused])
   let hideLabel = 'Hide'
   try { hideLabel = text(image, locale, 'action.hide.label') } catch { /* The catalogue's word is missing. */ }
   const kept = moveReason(image, image.capsules[capsule], locale, ASK)
-  const shut = () => { dialog.current?.close(); close() }
+  // While the save runs the question can't be left: the capsule may be going, and a refusal must still be shown here.
+  const shut = () => { if (writing.current) return; dialog.current?.close(); close() }
   const write = async () => {
     if (writing.current || refused) return
     writing.current = true; setPending(true); setError(undefined)
@@ -75,7 +78,7 @@ export function HideConfirm({ image, locale, capsule, style, refused, hide, clos
       {error && <p id={`${id}-reason`} role="alert" className="capsule-error">{error}</p>}
       <div className="hide-confirm-actions">
         <button ref={confirm} type="submit" disabled={pending || !!refused} aria-describedby={why}>{hideLabel}</button>
-        <button ref={cancel} type="button" onClick={shut}>{hideWord(image, locale, 'cancel')}</button>
+        <button ref={cancel} type="button" disabled={pending} onClick={shut}>{hideWord(image, locale, 'cancel')}</button>
       </div>
     </form>
   </dialog>

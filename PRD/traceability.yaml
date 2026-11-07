@@ -9510,7 +9510,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 9fe65f4a65a0d8164042bc8ef875ba6f6fc9a70db98a5cdd4eebe868020f3ae6
+  reviewed_sha256: f8219522a4d2a9d7543fadbac9bcd48e336592a22e4770c768feca518b28928d
 - path: README.md
   role: support
   mode: inline
@@ -22288,7 +22288,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: b8c488fddc2c684d11083f5a34e8af36f8018ac619d4e3d8d901b34f483b0136
+  reviewed_sha256: c544bf20d2c08a96a1592fe63bf218fa3d3c35eb65a63a53331d66ea488c0ad8
 - path: app/src/layouts.test.tsx
   role: test
   mode: inline
@@ -28775,7 +28775,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: 11dc7305008a92ceb534f309f59b96292db55374d72581b8d4c5cf945c4100a6
+  reviewed_sha256: 16f0420d413c19ab451e6db52bdc0e047b152a848366fbe25aac3b43c6acbf9f
 - path: app/src/shown.ts
   role: implementation
   mode: inline
@@ -92660,7 +92660,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 88ed1a3c290b5e83917c00f483dff79194f907f2f4d99d10cc8eb0e211fb8583
+  reviewed_sha256: 5fadf9f5095a3b095d0fc4829a2143a34779c1276c6ca9f708064c00fea81157
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -109327,7 +109327,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 160d8203a4aba0d2735a20686e6121462b0d9f0ad86c31f51ea4a4d9a9f9b611
+  reviewed_sha256: 59af16126f4f73be789fb112ef4b49fbbc6ca9b71a74f45994ba5929f76b6e0e
 - path: packages/cas/.gitattributes
   role: support
   mode: inline

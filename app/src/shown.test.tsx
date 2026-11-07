@@ -178,6 +178,28 @@ test('Don\'t ask again saves the person\'s lifecycle.ask_before_remove = false b
   expect(source.values?.map(v => [v.capsule, v.setting, v.value]).sort()).toEqual([[NOTE, ASK, false], [NOTE, SHOWN, false]])
 })
 
+test('while Hide\'s save runs the question can\'t be left or sent twice; a refusal shows in it and gives focus back to Hide', async () => {
+  const { fake, source } = await withStore(undefined, { latency: 200, reply: { apply_change_set: { status: 530,
+    body: JSON.stringify({ refusals: [{ code: 'R_WORLD_REVISION', path: 'settings', message: 'Another window changed things.' }] }) } } })
+  await waitFor(() => expect(at(NOTE)).not.toBeNull())
+  fireEvent.click(hideItem())
+  await waitFor(() => expect(question()).not.toBeNull())
+  const hideButton = within(question()!).getByRole('button', { name: word('action.hide.label') })
+  fireEvent.click(hideButton)
+  fireEvent.keyDown(question()!.querySelector('input')!, { key: 'Enter' })
+  const cancel = within(question()!).getByRole('button', { name: word('cas.hide.cancel') })
+  await waitFor(() => expect(cancel).toBeDisabled())
+  fireEvent.click(cancel)
+  fireEvent(question()!, new Event('cancel', { cancelable: true }))
+  expect(question()).not.toBeNull()
+  await waitFor(() => expect(within(question()!).getByRole('alert')).toHaveTextContent(/not hidden.*Another window changed things\./))
+  expect(fake.changeSets()).toHaveLength(1)
+  expect(source.values).toEqual([])
+  expect(at(NOTE)).not.toBeNull()
+  await waitFor(() => expect(document.activeElement).toBe(hideButton))
+  expect(cancel).not.toBeDisabled()
+})
+
 test('a capsule the person turned the question off for hides at once, with no question', async () => {
   const { fake } = await withStore(undefined, { values: [stored(NOTE, ASK, 'personal', false)] })
   await waitFor(() => expect(at(NOTE)).not.toBeNull())

@@ -111,11 +111,3 @@ active_tasks:
       - The outcome and acceptance check above are the spec, taken from InterChat ticket 2785's brief; its saved work is 0bb22634 on seat/cap-w66/ticket-2785 (parser in crates/capsule-runtime/src/command.rs, ABI call, app/src/command.tsx, core 5).
     blockers:
       - Open from cap-w66's last turn - a saved command refreshes the store, useBarRuntime restarts every machine and the bottom bar closes, so "Saved" never shows. Decision (the lead's default) - keep open bars open across a store refresh.
-  - id: hide_confirm_2788
-    outcome: Hide asks first unless the capsule's lifecycle.ask_before_remove is off; "Don't ask again" turns it off for that capsule; the Gallery shows a capsule that hides without asking (goal 2, REQ-0029).
-    status: in_progress
-    acceptance_check: In the running shell, hiding the floating note asks; Cancel keeps it; Hide hides it and the Map restores it; Don't ask again hides at once next time; the Gallery's quiet capsule hides with no question; 1440 and 375 px by keyboard.
-    evidence:
-      - The outcome and acceptance check above are the spec, taken from InterChat ticket 2788's brief; its saved work is ba3fa9a1 on seat/cap-w67/ticket-2788 (app/src/hide-confirm.tsx, menu.tsx and shown.ts edits, pages.showcase.quiet).
-      - 2026-11-07 - building on branch feat/hide-confirm from the saved work; unit tests (shown.test.tsx, 33) and the browser test (hide-restore-browser.test.mjs, 6) cover the acceptance at 1440 and 375 px.
-    blockers: []
