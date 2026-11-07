@@ -14,3 +14,10 @@
 .menu-arrow svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .menu-separator { height: 1px; margin: 4px 0; background: var(--theme-line_2); }
 .capsule-menu > .capsule-error { margin: 0; }
+/* Ticket 2788: Hide's question (src/hide-confirm.tsx), a help-panel dialog with a checkbox line and two buttons that wrap
+   at 375 px. */
+.hide-confirm-ask { display: flex; align-items: center; gap: 8px; min-height: 24px; }
+.hide-confirm-ask input { flex: none; width: 18px; height: 18px; margin: 0; }
+.hide-confirm-kept { display: block; font-size: 0.85em; color: var(--theme-text_2); }
+.hide-confirm-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.hide-confirm-actions button { min-height: 24px; }

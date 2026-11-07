@@ -7,6 +7,9 @@
 // Restore, which saves true, and the note is back where it was.
 // Ticket 2755: the Gallery's Protected capsule, the Map's tree and both Map tabs offer Hide disabled with Protected, and
 // choosing it keeps them; the note's Hide still works.
+// Ticket 2788: Hide asks first. By keyboard at 1440 and 375 px the question fits, keeps focus inside, Escape keeps the
+// note, Enter hides it, and "Don't ask again" saves lifecycle.ask_before_remove = false beside placement.shown so the next
+// Hide goes at once; the Gallery's quiet capsule hides with no question.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -80,6 +83,10 @@ for (const width of [1440, 375]) test(`at ${width} px the note hidden from its m
     await hide.waitFor()
     expect(await hide.getAttribute('aria-disabled')).not.toBe('true')
     await hide.click()
+    // The note asks first; its Hide button has focus, so Enter hides it.
+    await page.locator('dialog[data-hide-confirm]').waitFor()
+    expect(fake.changeSets()).toHaveLength(0)
+    await page.keyboard.press('Enter')
     await expect.poll(() => note.count()).toBe(0)
     expect(fake.changeSets()).toHaveLength(1)
     expect(set(0)).toEqual([[NOTE, SHOWN, 'personal', false, null]])
@@ -160,8 +167,90 @@ for (const width of [1440, 375]) test(`at ${width} px the Gallery's Protected ca
     await expect.poll(shown).toEqual(['cas.pages.home'])
     expect(await hideOf(NOTE)).toEqual([null, ''])
     await hide.click()
+    await page.locator('dialog[data-hide-confirm]').waitFor()
+    await page.keyboard.press('Enter')
     await expect.poll(() => capsule(NOTE).count()).toBe(0)
     expect(fake.changeSets().map(change => change.set.map(entry => [entry.value.capsule, entry.value.value]))).toEqual([[[NOTE, false]]])
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+})
+
+for (const width of [1440, 375]) test(`at ${width} px Hide asks first, by keyboard; Don't ask again hides at once next time; the quiet capsule never asks`, async () => {
+  const { page, fake, errors } = await open(width)
+  const capsule = id => page.locator(`[data-capsule-id="${id}"]`)
+  const dialog = page.locator('dialog[data-hide-confirm]')
+  const shown = () => page.evaluate(() => [...document.querySelectorAll('[data-renderer="page"]')].map(element => element.dataset.capsuleId))
+  const focused = () => page.evaluate(() => {
+    const element = document.activeElement
+    return element?.closest('dialog[data-hide-confirm]') ? `dialog:${element.tagName}:${element.type || element.textContent}` : element?.dataset.capsuleId ?? element?.tagName
+  })
+  const sets = () => fake.changeSets().map(change => change.set.map(entry => [entry.value.capsule, entry.value.setting, entry.value.value]))
+  const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)
+  // Hide from id's menu by keyboard: Shift+F10 opens it, then Hide is focused and pressed with Enter.
+  const hideByKeys = async id => {
+    await capsule(id).focus()
+    await page.keyboard.press('Shift+F10')
+    const hide = page.getByRole('menuitem', { name: new RegExp(`^${word('action.hide.label')}`) })
+    await hide.waitFor()
+    await hide.focus()
+    await page.keyboard.press('Enter')
+  }
+  try {
+    await page.goto(`${origin}/?store=${encodeURIComponent(origin)}&db=capsules&profile=${PROFILE}`)
+    await capsule(NOTE).waitFor()
+
+    // The question: titled, inside the viewport, focus on Hide, and Tab stays inside it.
+    await hideByKeys(NOTE)
+    await dialog.waitFor()
+    const title = word(cas.capsules[NOTE].text.title_key)
+    expect(await dialog.getByRole('heading').innerText()).toBe(word('cas.hide.title').replace('{title}', title))
+    const box = await dialog.boundingBox()
+    expect(box.x).toBeGreaterThanOrEqual(0)
+    expect(box.x + box.width).toBeLessThanOrEqual(width)
+    expect(await fits()).toBe(true)
+    expect(await focused()).toBe(`dialog:BUTTON:submit`)
+    const seen = new Set()
+    for (let i = 0; i < 4; i++) { await page.keyboard.press('Tab'); seen.add(await focused()) }
+    expect([...seen].sort()).toEqual(['dialog:BUTTON:button', 'dialog:BUTTON:submit', 'dialog:INPUT:checkbox'])
+
+    // Escape keeps the note and saves nothing; focus goes back to it.
+    await page.keyboard.press('Escape')
+    await expect.poll(() => dialog.count()).toBe(0)
+    expect(fake.changeSets()).toEqual([])
+    expect(await capsule(NOTE).count()).toBe(1)
+    await expect.poll(focused).toBe(NOTE)
+
+    // Don't ask again, ticked with Space, then Enter: one change set with both values.
+    await hideByKeys(NOTE)
+    await dialog.waitFor()
+    await page.keyboard.press('Shift+Tab')
+    expect(await focused()).toBe('dialog:INPUT:checkbox')
+    await page.keyboard.press('Space')
+    await page.keyboard.press('Enter')
+    await expect.poll(() => capsule(NOTE).count()).toBe(0)
+    expect(sets()).toEqual([[[NOTE, 'placement.shown', false], [NOTE, 'lifecycle.ask_before_remove', false]]])
+
+    // Restored from the Map, the note's next Hide goes at once.
+    await capsule('cas.header.map').click()
+    await expect.poll(shown).toEqual([MAP])
+    await page.locator(`[data-map-row="${NOTE}"]`).getByRole('button', { name: word('action.restore.label') }).click()
+    await expect.poll(() => fake.changeSets().length).toBe(2)
+    await capsule('cas.header.home').click()
+    await capsule(NOTE).waitFor()
+    await hideByKeys(NOTE)
+    await expect.poll(() => capsule(NOTE).count()).toBe(0)
+    expect(await dialog.count()).toBe(0)
+    expect(sets()[2]).toEqual([[NOTE, 'placement.shown', false]])
+
+    // The Gallery's quiet capsule never asks.
+    await capsule('cas.header.gallery').click()
+    await expect.poll(shown).toEqual(['cas.pages.showcase'])
+    await capsule('cas.pages.showcase.quiet').waitFor()
+    await hideByKeys('cas.pages.showcase.quiet')
+    await expect.poll(() => capsule('cas.pages.showcase.quiet').count()).toBe(0)
+    expect(await dialog.count()).toBe(0)
+    expect(sets()[3]).toEqual([['cas.pages.showcase.quiet', 'placement.shown', false]])
+    expect(await fits()).toBe(true)
     expect(errors).toEqual([])
   } finally { await page.close() }
 })
