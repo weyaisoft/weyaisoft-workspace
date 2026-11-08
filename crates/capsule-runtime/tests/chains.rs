@@ -146,6 +146,10 @@ fn a_run_a_secret_decided_hides_the_runs_it_started() {
     // Whether the child raised the event that started the second run is the secret: the second run shows no step.
     let hidden = runs(&labelled(true));
     assert_eq!(hidden,vec![(true,vec![GO.to_string(),CHILD_GO.to_string()]),(true,vec![])]);
+    // Neither keeps a recording, the second, which started marked, included.
+    let kept = |image: &Image| batch(image,&input(Some(2),Some(10),false).traced()).0.iter().map(|(_,run)| run.recording().is_ok()).collect::<Vec<_>>();
+    assert_eq!(kept(&labelled(false)),[true,true]);
+    assert_eq!(kept(&labelled(true)),[false,false]);
 }
 
 #[test]
@@ -238,6 +242,20 @@ fn a_later_independent_batch_in_the_same_session_gets_new_budgets() {
     assert_eq!(next.0.len(),1);
     assert_eq!(next.0[0].1.failure,None);
     assert_eq!(next.0[0].1.steps,vec![PASS,END]);
+}
+
+#[test]
+fn a_queued_run_replayed_alone_stops_at_the_same_chain_budget() {
+    // capc marks the fixture's unresolved context bindings secret, and a run that reaches a secret keeps no
+    // recording: take the labels off, as for a world with no secret in it.
+    let mut json: Json = serde_json::from_slice(&compiler_support::emit(&declarations(None)).unwrap()).unwrap();
+    for c in json["capsules"].as_object_mut().unwrap().values_mut() { c.as_object_mut().unwrap().remove("confidential"); }
+    let image = Image::load(&serde_json::to_vec(&json).unwrap()).unwrap();
+    let (runs, _) = batch(&image,&input(Some(10),Some(9),false).traced());
+    stopped(&runs,1);
+    let last = &runs.last().unwrap().1;
+    // Replayed in a fresh session, the run starts with the chain's budget as far as it was spent.
+    assert_eq!(&Session::replay(&image,last.recording().unwrap()).unwrap(),last);
 }
 
 #[test]

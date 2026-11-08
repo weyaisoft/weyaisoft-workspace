@@ -766,3 +766,11 @@ decisions:
       - crates/capsule-runtime/src/trace.rs, script.rs, machine.rs, queue.rs, lib.rs; crates/capsule-compiler/src/confidentiality.rs.
       - A trace shows less of a run that touches a secret, or reads what such a run left; size and budget leaks are on PRD/triage.md.
       - Program evaluations neither mark nor read the marks (PRD/triage.md). How many runs a chain makes, a failed machine start and the host-facing shared values still show a secret run happened (PRD/triage.md).
+  - id: run_recording_beside_trace
+    date: "2026-11-08"
+    title: Replay reads a recording kept beside the trace, not the trace itself
+    status: accepted
+    context: Goal 9 also asks for a run to be replayed from what was recorded. The trace schema (capsuleer/trace@1) is closed, capc checks it, and it leaves out secret steps, so it cannot hold what a rerun needs.
+    decision: A traced run keeps a recording beside its trace - its trigger, its host inputs (recorded clock, events and effect completions among them) and the session state it could read (shared variables; the op states, values kept from earlier runs and throttle windows under its script's path, since a run reads no other; and a queued run's chain budget so far). Session::replay reruns it in a fresh session and gives the same run and trace. A run that a secret decided (its trace ends at a secret, it read a marked value, or it started marked, all of which end its trace) keeps no recording, since a replay would show what the trace leaves out; replaying it is refused because there is nothing to replay. The recording leaves out every op state, earlier value, shared variable and throttle window an earlier secret-decided run marked - a run that read one would have been decided by the secret, so a recorded run never read them, and leaving them out keeps the replay exact and keeps secret-decided state out of what the run leaves behind. So the recording needs no copy of the session's marks. The recording lives in memory with the run; writing it to disk comes with goal 13's trace logging. The trace schema and capc stay as they are. Decided by the builder; owner can overturn it.
+    consequences:
+      - crates/capsule-runtime/src/script.rs Recording, Session::replay, Session::started; lib.rs Session::marked; queue.rs.

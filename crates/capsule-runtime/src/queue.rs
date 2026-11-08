@@ -18,7 +18,8 @@ struct Request {
     trigger: String,
     inputs: Inputs,
 }
-struct Chain {
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct Chain {
     max_runs: u64,
     max_steps: u64,
     runs: u64,
@@ -41,6 +42,12 @@ pub(crate) struct Queue {
     active_chain: usize,
 }
 impl Queue {
+    /// A queue holding only a replayed run's causal chain as it stood when the run started: nothing waits or arrives,
+    /// so the run spends the chain's budget as it did the first time.
+    pub(crate) fn replaying(owner: &str, chain: Chain, now: Option<i64>) -> Self {
+        Self { owner: owner.into(), script: true, capacity: 0, policy: Policy::Refuse, waiting: VecDeque::new(), arrivals: None,
+            overflows: vec![], next_id: 1, now, chains: BTreeMap::from([(0, chain)]), active_chain: 0 }
+    }
     fn offer(&mut self, request: Request) {
         if self.waiting.len() < self.capacity {
             self.waiting.push_back(request);
@@ -204,6 +211,10 @@ impl Session<'_> {
         }
         chain.steps += 1;
         true
+    }
+    /// The active script run's causal chain as far as it has been spent, when the run is queued.
+    pub(crate) fn chain_so_far(&self) -> Option<Chain> {
+        self.queue.as_ref().filter(|q| q.script).map(|q| q.chains[&q.active_chain].clone())
     }
     pub(crate) fn chain_exhausted(&self) -> bool {
         self.queue.as_ref().is_some_and(|q| q.chains[&q.active_chain].exhausted)

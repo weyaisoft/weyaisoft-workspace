@@ -861,7 +861,7 @@ fn a_secret_emit_rule_ends_the_trace_where_it_is_worked_out() {
 /// sets qa.mark and count and note work out the cache seen and the plain rule plain. go2: r1 reads qa.mark. go3: s1
 /// reads seen's state. go4: s2 reads the cache prior, which reads plain's earlier value. go5: like go, but the run fails
 /// after keep2's set. go6: keep3 sets qa.mark with no branch before it. go7: b3 decides whether the run uses qa.marker,
-/// which sets qa.mark2. go8: r2 reads qa.mark2.
+/// which sets qa.mark2. go8: r2 reads qa.mark2. go9: th throttles gesture.press, opening a window.
 fn taint_docs() -> Vec<(String, Json)> {
     let mut docs = compiler_support::base();
     let count = json!({"kind":"decimal","unit":"count"});
@@ -874,11 +874,12 @@ fn taint_docs() -> Vec<(String, Json)> {
         exit("go5","next","b2"),exit("b2","then","keep2"),exit("b2","else","end"),exit("keep2","next","boom"),
         exit("go6","next","keep3"),exit("keep3","next","end"),
         exit("go7","next","b3"),exit("b3","then","mark"),exit("b3","else","end"),exit("mark","next","end"),
-        exit("go8","next","r2"),exit("r2","then","end"),exit("r2","else","end")]);
+        exit("go8","next","r2"),exit("r2","then","end"),exit("r2","else","end"),
+        exit("go9","next","th"),exit("th","next","end")]);
     script["wires"] = json!([wire(&t("seen"),"out",&t("count"),"value"),wire(&t("plain"),"out",&t("note"),"value"),
         wire(&t("seen"),"out",&t("s1"),"value"),wire(&t("plain"),"out",&t("prior"),"value"),wire(&t("prior"),"out",&t("s2"),"value")]);
     let mut caps = vec![script];
-    for go in ["go","go2","go3","go4","go5","go6","go7","go8"] {
+    for go in ["go","go2","go3","go4","go5","go6","go7","go8","go9"] {
         caps.push(probe(&docs,"step",&t(go),json!({"name":"trigger","on":"call"}),Some("qa.taint")));
     }
     for (id,op,bound) in [("b",json!({"name":"branch"}),Some("when")),("b2",json!({"name":"branch"}),Some("when")),
@@ -887,6 +888,7 @@ fn taint_docs() -> Vec<(String, Json)> {
         ("keep3",json!({"name":"set","variable":"qa.mark"}),Some("value")),("count",json!({"name":"set","variable":"qa.n1"}),None),
         ("note",json!({"name":"set","variable":"qa.n2"}),None),("r1",json!({"name":"branch"}),None),
         ("r2",json!({"name":"branch"}),None),
+        ("th",json!({"name":"throttle","event":"gesture.press","duration_ms":100,"edge":"leading","timeout_ms":1000}),None),
         ("s1",json!({"name":"set","variable":"qa.n3"}),None),("s2",json!({"name":"set","variable":"qa.n4"}),None),
         ("boom",json!({"name":"fail","code":"refused","reason_key":"capsule.menus.default.title"}),None),
         ("end",json!({"name":"return"}),None)] {
@@ -1008,6 +1010,70 @@ fn a_plain_rules_earlier_value_a_secret_decided_hides_the_stateful_reader_in_a_l
     assert!(matches!(&open.2, Some(Runtime::Error { code, .. }) if code == "unknown_input"),"{:?}",open.2);
     assert_ne!(open.1[1],step_exit("s2",json!({"secret":true})));
     assert_eq!(after_when(&taint_image(&["b"]),&["go"],"go4",false).1,vec![step_exit("go4",json!("next")),step_exit("s2",json!({"secret":true}))]);
+}
+
+#[test]
+fn a_recording_leaves_out_what_a_secret_decided_run_left_behind() {
+    // go9 opens th's throttle window; go writes qa.mark, the cache seen and plain's earlier value, and marks the
+    // window as one it could have written; go6 then sets qa.mark without reading any of them.
+    let window = taint_inputs().clock(vec![AT,AT+100,AT+1000]).recorded_event("gesture.press",AT+110,json!({"capsule":"qa.taint.end"}));
+    let recorded = |image: &Image| {
+        let mut session = Session::new(image,"en-GB");
+        assert_eq!(session.run("qa.taint","qa.taint.go9",&window).unwrap().failure,None);
+        let first = session.run("qa.taint","qa.taint.go",&taint_inputs()).unwrap();
+        let second = session.run("qa.taint","qa.taint.go6",&taint_inputs()).unwrap();
+        assert!(!second.reached_secret());
+        let recording = second.recording().unwrap().clone();
+        assert_eq!(Session::replay(image,&recording).unwrap(),second);
+        // What the session held, after the host inputs (which name seen too).
+        let held = format!("{recording:?}").split_once("trace: true }, ").unwrap().1.to_string();
+        (first.reached_secret(),held)
+    };
+    let (open_crossed,open) = recorded(&taint_image(&[]));
+    let (crossed,hidden) = recorded(&taint_image(&["b"]));
+    assert!(!open_crossed && crossed);
+    // Openly the recording holds what go left; once b decided go, none of it.
+    for left in ["\"qa.mark\"","qa.taint.seen","qa.taint.plain","qa.taint.th"] {
+        assert!(open.contains(left),"{left} missing from {open}");
+        assert!(!hidden.contains(left),"{left} kept in {hidden}");
+    }
+    // A run that read what go left keeps no recording.
+    let labelled = taint_image(&["b"]);
+    let mut session = Session::new(&labelled,"en-GB");
+    session.run("qa.taint","qa.taint.go",&taint_inputs()).unwrap();
+    let reader = session.run("qa.taint","qa.taint.go3",&taint_inputs()).unwrap();
+    assert!(reader.reached_secret());
+    assert_eq!(reader.recording().unwrap_err().code,"R_REPLAY");
+}
+
+#[test]
+fn a_recording_keeps_only_its_own_scripts_state() {
+    // go leaves the cache seen's state and plain's earlier value under qa.taint/; qa.marker reads neither.
+    let image = taint_image(&[]);
+    let mut session = Session::new(&image,"en-GB");
+    session.run("qa.taint","qa.taint.go",&taint_inputs()).unwrap();
+    let marker = session.run("qa.marker","qa.marker.go",&taint_inputs()).unwrap();
+    let recording = marker.recording().unwrap();
+    let held = format!("{recording:?}").split_once("trace: true }, ").unwrap().1.to_string();
+    for left in ["qa.taint.seen","qa.taint.plain"] { assert!(!held.contains(left),"{left} kept in {held}"); }
+    // qa.mark is a shared variable, which any run may read.
+    assert!(held.contains("\"qa.mark\""),"{held}");
+    assert_eq!(Session::replay(&image,recording).unwrap(),marker);
+    // A later qa.taint run keeps them.
+    let again = session.run("qa.taint","qa.taint.go6",&taint_inputs()).unwrap();
+    let held = format!("{:?}",again.recording().unwrap()).split_once("trace: true }, ").unwrap().1.to_string();
+    for left in ["qa.taint.seen","qa.taint.plain"] { assert!(held.contains(left),"{left} missing from {held}"); }
+}
+
+#[test]
+fn a_replay_runs_in_the_recorded_locale() {
+    // boom fails with a reason text in the session's locale; a locale the image has no text for shows the key.
+    let image = taint_image(&[]);
+    let reason = |run: &capsule_runtime::ScriptRun| format!("{:?}",run.failure);
+    let english = Session::new(&image,"en-GB").run("qa.taint","qa.taint.go5",&taint_inputs()).unwrap();
+    let other = Session::new(&image,"xx-XX").run("qa.taint","qa.taint.go5",&taint_inputs()).unwrap();
+    assert_ne!(reason(&english),reason(&other));
+    assert_eq!(Session::replay(&image,other.recording().unwrap()).unwrap(),other);
 }
 
 #[test]
@@ -1402,6 +1468,23 @@ mod timeouts {
         let result = run(&image,&inputs(Kind::Wait,9));
         assert_eq!(error_code(&result),"unknown_input");
         assert!(!result.steps.iter().any(|id| id == END));
+    }
+
+    #[test]
+    fn a_replayed_wait_times_out_at_the_same_step() {
+        let mut docs = declarations(Kind::Wait,Some(10),None,None,None,false);
+        repeat_twice(&mut docs);
+        // capc marks the fixture's unresolved context bindings secret, and a run that reaches a secret keeps no
+        // recording: take the labels off, as for a world with no secret in it.
+        let mut json: Json = serde_json::from_slice(&compiler_support::emit(&docs).unwrap()).unwrap();
+        for c in json["capsules"].as_object_mut().unwrap().values_mut() { c.as_object_mut().unwrap().remove("confidential"); }
+        let image = Image::load(&serde_json::to_vec(&json).unwrap()).unwrap();
+        let input = Inputs::new().at(AT).clock([AT,AT+100,AT+100,AT+109,AT+120])
+            .json("qa.timeout.loop","until",json!(false))
+            .recorded_event("gesture.press",AT+109,json!({"capsule":GO})).traced();
+        let result = run(&image,&input);
+        assert_eq!(error_code(&result),"timeout");
+        assert_eq!(Session::replay(&image,result.recording().unwrap()).unwrap(),result);
     }
 
     #[test]
@@ -3988,5 +4071,62 @@ mod trace_acceptance {
         let refusal = run.trace(&bare, "qa.trace.bare").unwrap_err();
         assert_eq!(refusal.code, "R_TRACE");
         assert!(refusal.message.contains("access set"), "{}", refusal.message);
+    }
+}
+
+/// REQ-0037: a traced run keeps what it started from, and replaying that in a fresh session gives the same run and
+/// trace, a budget failure included.
+mod run_replay {
+    use super::*;
+    use capsule_runtime::ScriptRun;
+
+    fn same(image: &Image, run: &ScriptRun, run_id: &str) {
+        let replayed = Session::replay(image, run.recording().unwrap()).unwrap();
+        assert_eq!(&replayed, run);
+        assert_eq!(replayed.trace(image, run_id).unwrap(), run.trace(image, run_id).unwrap());
+    }
+
+    #[test]
+    fn a_replay_starts_from_the_shared_values_the_run_read() {
+        let mut session = Session::new(image(), "en-GB");
+        session.run(ON_ALERT, START, &alert(&["ann"])).unwrap();
+        let second = session.run(ON_ALERT, START, &alert(&["ann"]).traced()).unwrap();
+        assert_eq!(second.value("alerts.on_alert.add", "out"), Some(&count("2")));
+        same(image(), &second, "qa.replay.second");
+    }
+
+    #[test]
+    fn a_replay_starts_from_the_op_state_and_kept_values_the_run_read() {
+        let image = compiled(&feedback_case(true));
+        let mut session = Session::new(&image, "en-GB");
+        for _ in 0..2 {
+            session.run("qa.feedback", "qa.feedback.go", &Inputs::new().at(AT)).unwrap();
+        }
+        let third = session.run("qa.feedback", "qa.feedback.go", &Inputs::new().at(AT).traced()).unwrap();
+        assert_eq!(third.outputs["out"], count("2"));
+        same(&image, &third, "qa.replay.feedback");
+    }
+
+    #[test]
+    fn a_run_over_its_step_or_time_budget_replays_to_the_same_failure() {
+        let over_steps = Session::new(image(), "en-GB")
+            .run(ON_ALERT, START, &alert(&["ann"]).stored("override", ON_ALERT, "logic.step_budget", json!(3)).traced()).unwrap();
+        assert_eq!(error_code(&over_steps), "step_budget");
+        same(image(), &over_steps, "qa.replay.steps");
+        let over_time = Session::new(image(), "en-GB").run(ON_ALERT, START, &alert(&["ann"]).clock([AT, AT + 400, AT + 1001]).traced()).unwrap();
+        assert_eq!(error_code(&over_time), "time_budget");
+        same(image(), &over_time, "qa.replay.time");
+    }
+
+    #[test]
+    fn a_recording_is_refused_for_an_untraced_run_after_a_secret_or_against_another_image() {
+        let untraced = Session::new(image(), "en-GB").run(ON_ALERT, START, &alert(&["ann"])).unwrap();
+        assert_eq!(untraced.recording().unwrap_err().code, "R_REPLAY");
+        // The vault post's way is secret, so its trace ends there: a replay would show what the trace leaves out.
+        let secret = Session::new(image(), "en-GB").run("vault.report", "vault.report.start", &Inputs::new().at(AT).traced()).unwrap();
+        assert_eq!(secret.recording().unwrap_err().code, "R_REPLAY");
+        let run = Session::new(image(), "en-GB").run(ON_ALERT, START, &alert(&["ann"]).traced()).unwrap();
+        let reloaded = Image::load(emitted()).unwrap();
+        assert_eq!(Session::replay(&reloaded, run.recording().unwrap()).unwrap_err().code, "R_REPLAY");
     }
 }

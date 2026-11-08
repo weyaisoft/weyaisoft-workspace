@@ -2489,3 +2489,22 @@ entries:
       - crates/capsule-runtime/tests/scripts.rs
       - crates/capsule-runtime/tests/chains.rs
       - crates/capsule-runtime/tests/machines.rs
+  - date: "2026-11-08"
+    task_id: run_replay
+    summary: "Goal 9 (REQ-0037), last part: a traced script run keeps a recording of what it started from, and Session::replay reruns it and gives the same run and trace, time-outs and budgets included"
+    status: verified
+    changes:
+      - "Branch feat/run-replay - crates/capsule-runtime/src/script.rs: a traced run keeps a Recording (script, trigger, locale, host inputs with the recorded clock, events and effect completions, the shared variables and the op states, earlier values and throttle windows under its script's path, a queued run's chain budget so far, and the image it used). ScriptRun::recording returns it; Session::replay reruns it in a fresh session against the same image (R_REPLAY otherwise). queue.rs gives a replayed queued run its recorded chain budget."
+      - "Secrets: a run that a secret decided keeps no recording (R_REPLAY). The recording leaves out what earlier secret-decided runs marked (lib.rs Session::marked, which peek now uses), so it never carries state a run could only read by crossing, and replay stays exact."
+      - "decisions.yaml - run_recording_beside_trace; decided by the builder, owner can overturn it."
+      - "PRD/triage.md - review 8's note: two tests read the recording's debug text."
+    verification:
+      - "On 29095bec (2026-11-08, from 21:33 GMT) - cargo test --offline --workspace passed (853 tests); the wasm runtime built; vitest related on the runtime's app loaders and the two images ran 69 files, 2,314 tests passed and 1 skipped; screen-check passed on the CAS and demo images."
+      - "Mutation check, each part taken out alone and its test run: the recording's filters for marked op state, earlier values, shared variables and throttle windows, the filter to the script's own path, and replay's recorded locale each fail a test. The recording's separate crossed check never failed one: a run a secret decided always has its trace ended (mark_crossed), so the check was removed."
+      - "Review 7 (roadshow-progress:review-high) - not ready: the recording copied every op state, earlier value and throttle window in the session, so another script's or a program evaluation's (which takes no marks) could reach it; tests missing for the recorded locale and a chained run that started marked; the decision's wording. All fixed."
+      - "Review 8 (roadshow-progress:review-high, on the fix) - ready, two low notes: two tests read the recording's debug text (on PRD/triage.md), and the path filter needs capsule ids without '/', which capsule.schema.json's id pattern guarantees."
+    evidence:
+      - crates/capsule-runtime/src/script.rs
+      - crates/capsule-runtime/tests/scripts.rs
+      - crates/capsule-runtime/tests/chains.rs
+      - crates/capsule-runtime/tests/debounce_throttle.rs

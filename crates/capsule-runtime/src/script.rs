@@ -52,8 +52,30 @@ pub struct ScriptRun {
     pub(crate) traced: Option<Vec<crate::trace::Traced>>,
     /// The image the run used ([`crate::Image`]'s load).
     pub(crate) image: u64,
+    /// What the run started from, kept for a traced run whose trace doesn't end at a secret ([`ScriptRun::recording`]).
+    pub(crate) recording: Option<Box<Recording>>,
     /// A secret decided the run: see reached_secret.
     pub(crate) crossed: bool,
+}
+
+/// What a traced run started from - its script, trigger and host inputs (the recorded clock, events and effect
+/// completions among them), and the session state it could read: shared variables, and the op states, values kept
+/// from earlier runs and throttle windows under its script's path (a run reads no other), and for a queued run its
+/// causal chain's budget so far. State that a run a secret decided left behind is left out: a run that read it would
+/// have its trace end at a secret and keep no recording. [`Session::replay`] runs it
+/// again from this alone and gives the same run, a time-out included (REQ-0037).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Recording {
+    script: String,
+    trigger: String,
+    locale: String,
+    inputs: Inputs,
+    state: BTreeMap<String, crate::ops::State>,
+    previous: BTreeMap<String, Runtime>,
+    shared: BTreeMap<String, Runtime>,
+    throttle_windows: BTreeMap<String, i64>,
+    chain: Option<crate::queue::Chain>,
+    image: u64,
 }
 impl ScriptRun {
     pub fn value(&self, capsule: &str, port: &str) -> Option<&Runtime> {
@@ -77,6 +99,16 @@ impl ScriptRun {
             return Err(crate::Refusal::new("R_TRACE", "a trace is written against the image its run used, and this is another"));
         }
         crate::trace::document(image, &self.script, steps, run_id)
+    }
+    /// What the run started from, for [`Session::replay`]. Refused for a run the host didn't ask to trace, and for one a
+    /// secret decided (its trace ends at a secret step, or it read what such a run left): run again, it would show the
+    /// steps the trace leaves out.
+    pub fn recording(&self) -> Result<&Recording, crate::Refusal> {
+        match (&self.traced, &self.recording) {
+            (None, _) => Err(crate::Refusal::new("R_REPLAY", "the run wasn't traced: ask for it with Inputs::traced")),
+            (Some(_), None) => Err(crate::Refusal::new("R_REPLAY", "a secret decided the run, so it keeps no recording")),
+            (Some(_), Some(recording)) => Ok(recording),
+        }
     }
     pub fn compensation_failures(&self) -> &[(String, Runtime)] { &self.compensation_failures }
 }
@@ -293,6 +325,7 @@ impl<'a> Session<'a> {
             };
         }
         let mut walk = self.walk(script, inputs)?;
+        let started = inputs.trace.then(|| self.started(script, trigger, inputs));
         self.start_taint();
         let mut frame = Frame::new(image, script, format!("{script}/"), interface(image, script, inputs), &[]);
         frame.unread = payload;
@@ -317,7 +350,43 @@ impl<'a> Session<'a> {
         }
         let crossed = self.settle(vec![], &format!("{script}/"), script);
         self.bytes = None;
-        Ok(ScriptRun { script: script.into(), trigger: trigger.into(), steps: walk.taken, values: frame.values, outputs: frame.outputs, effects: walk.effects, emits: walk.emits, failure, compensation_failures, traced: walk.traced, image: self.image.loaded, crossed })
+        // A run a secret decided keeps no recording: run again, it would show what its trace hides. Its trace ends
+        // where the secret decided it (mark_crossed), so an ended trace covers every such run.
+        let recording = started.filter(|_| !walk.traced.as_deref().is_some_and(crate::trace::ended)).map(Box::new);
+        Ok(ScriptRun { script: script.into(), trigger: trigger.into(), steps: walk.taken, values: frame.values, outputs: frame.outputs, effects: walk.effects, emits: walk.emits, failure, compensation_failures, traced: walk.traced, image: self.image.loaded, recording, crossed })
+    }
+
+    /// The session state a run of `script` starting now could read, but none a run that a secret decided left behind,
+    /// with what the run was given. Op state, earlier values and throttle windows live under the path of the run that
+    /// keeps them, so the run's own are those under `script/`.
+    fn started(&self, script: &str, trigger: &str, inputs: &Inputs) -> Recording {
+        fn public<V: Clone>(map: &BTreeMap<String, V>, open: impl Fn(&str) -> bool) -> BTreeMap<String, V> {
+            map.iter().filter(|(key, _)| open(key)).map(|(key, v)| (key.clone(), v.clone())).collect()
+        }
+        let root = format!("{script}/");
+        let own = |kind: &'static str| { let root = &root; move |key: &str| key.starts_with(root.as_str()) && !self.marked(kind, key) };
+        Recording { script: script.into(), trigger: trigger.into(), locale: self.locale.clone(), inputs: inputs.clone(),
+            state: public(&self.state, own("state")),
+            previous: public(&self.previous, own("previous")),
+            shared: public(&self.shared, |key| !self.marked("shared", key)),
+            throttle_windows: public(&self.throttle_windows, own("throttle")),
+            chain: self.chain_so_far(), image: self.image.loaded }
+    }
+
+    /// Runs a recorded run again in a fresh session that starts from the recorded state, against the image the run
+    /// used, and gives the same run: steps, values, effects, emits, failure, trace and recording, a time-out or budget
+    /// failure included. Replaying a run against another image is refused.
+    pub fn replay(image: &'a Image, recording: &Recording) -> Result<ScriptRun, Refusal> {
+        if image.loaded != recording.image {
+            return Err(Refusal::new("R_REPLAY", "a run is replayed against the image it used, and this is another"));
+        }
+        let mut session = Session::new(image, &recording.locale);
+        session.state = recording.state.clone();
+        session.previous = recording.previous.clone();
+        session.shared = recording.shared.clone();
+        session.throttle_windows = recording.throttle_windows.clone();
+        session.queue = recording.chain.clone().map(|chain| crate::queue::Queue::replaying(&recording.script, chain, recording.inputs.at));
+        session.run(&recording.script, &recording.trigger, &recording.inputs)
     }
 
     /// The coded failure a stopped run ends with, and its compensation after every finally path. Only the whole run's

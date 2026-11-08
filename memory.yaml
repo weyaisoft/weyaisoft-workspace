@@ -49,15 +49,6 @@ open_questions: []
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
-  - id: goal9_run_replay
-    outcome: "Goal 9 (REQ-0037) part 2 - replay a traced run from what it started with."
-    status: in_progress
-    acceptance_check: "feat/run-replay merged to main after feat/run-trace, with ci.py and the validator passing."
-    evidence:
-      - "Branch feat/run-replay, worktree D:/Projects/Capsuleer-replay, pushed to origin at e75908ec (checked 2026-11-08 20:30 GMT). No PR. It holds an older merge of feat/run-trace."
-    blockers: []
-    attempts:
-      - "feat/run-trace landed through PR 480 (changelog run_trace). Next - merge main (with run-trace) into feat/run-replay; add decision run_recording_beside_trace to decisions.yaml; the recording must carry the session taint (Session.tainted and tainted_under) or replay of a tainted run is refused; review, land. That finishes goal 9; goal 10 (REQ-0038, layout switch rollback and error-code examples) is next."
   - id: stale_task_hook
     outcome: "owner asked (2026-11-08) for a Stop hook that makes the lead close roadshow background-task rows still showing after their task ended."
     status: in_progress

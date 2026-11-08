@@ -103,7 +103,7 @@ use serde_json::{json, Value as Json};
 use std::collections::{BTreeMap, BTreeSet};
 pub use command::{CommandRefusal, Step};
 pub use machine::MachineRun;
-pub use script::{Effect, ScriptRun};
+pub use script::{Effect, Recording, ScriptRun};
 pub use queue::QueueBatch;
 pub use value::{Date, Decimal, Interval, Rounding, Runtime, Value};
 
@@ -699,14 +699,14 @@ pub trait Stores {
 }
 
 /// A value the host gives: written JSON, read by the port's type, or a run-time value, checked against it.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum Input {
     Json(Json),
     Value(Runtime),
 }
 
 /// Everything a host gives one evaluation.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Inputs {
     at: Option<i64>,
     clock: Vec<i64>,
@@ -1147,11 +1147,15 @@ impl<'a> Session<'a> {
 
     /// The run in progress reads `key` of `kind`: when a run that a secret decided left it, so is this one.
     fn peek(&self, kind: &str, key: &str) {
-        if self.tainted.is_empty() && self.tainted_under.is_empty() { return; }
-        let key = taint_key(kind, key);
-        if self.tainted.contains(&key) || self.under(&key) {
+        if self.marked(kind, key) {
             self.crossed.set(true);
         }
+    }
+    /// Whether a run that a secret decided left `key` of `kind` behind, or may have written it.
+    pub(crate) fn marked(&self, kind: &str, key: &str) -> bool {
+        if self.tainted.is_empty() && self.tainted_under.is_empty() { return false; }
+        let key = taint_key(kind, key);
+        self.tainted.contains(&key) || self.under(&key)
     }
     /// Whether a key lies below a path a run that a secret decided may have written under.
     fn under(&self, key: &str) -> bool {
