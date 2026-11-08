@@ -2130,3 +2130,15 @@ entries:
     evidence:
       - app/src/style.css
       - app/try-theme-browser.test.mjs
+  - date: "2026-11-08"
+    task_id: goal8_shift_tab_bars
+    summary: Shift+Tab reaches every control in a bar that opens on focus (goal 8, REQ-0032) - going backwards into a bar opens it on its last stop and walks back through every control, mirroring Tab forward
+    status: verified
+    changes:
+      - "Branch fix/right-bar-shift-tab (savvy-careful agent, then the builder after review) - app/src/frame.tsx notes a Shift+Tab (without Ctrl, Alt or Meta; cleared on key-up, pointer-down and window blur) and opens a zone, a strip or a rail that opens on focus at its last stop; app/src/keys.ts exports the Tab-stop rule unchanged; app/keyboard-reach-browser.test.mjs now needs Tab and Shift+Tab each to reach every stop."
+    verification:
+      - "The stricter goal 8 test failed at 1440 px on Gallery, Map and History before the fix; frame.test (new cases fail first), keys, keyboard-reach, motion and frame browser tests 204 passed; after merging main 63cdbc6a the whole browser project passed (385, then 317 and 3 skipped); tsc -b, test-scheduling, screen-check and scripts/ci.py --event pr passed."
+      - "Review (Opus, review-high) - pass; three small findings (rail children, window blur, modifiers) fixed by the builder with tests; the rest on PRD/triage.md."
+    evidence:
+      - app/src/frame.test.tsx
+      - app/keyboard-reach-browser.test.mjs
