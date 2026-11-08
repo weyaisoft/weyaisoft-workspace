@@ -10646,7 +10646,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 6969b424ec0b31153968ae364ecaa29c8e40a81264bdd7dd38aebc58ef8934aa
+  reviewed_sha256: 47f2663e37a7f80e87b18c66546617072ca07bfc08162509e59b68cf93f1359d
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -23534,7 +23534,7 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: e6a37fa9556084904ecb1760231c9b33e0448a84752550c3b43ea2618a160a97
+  reviewed_sha256: afea6377c61ba5adfdb94a55d32c6d9c4b927d5f676999c6fe35566539de030e
 - path: app/text-keys-screen.test.mjs
   role: test
   mode: inline
@@ -29499,7 +29499,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1877 - setting-field capsules over the six layers and type locks, with per-field
       refusal display; reset and saving are deferred.
-  reviewed_sha256: e9d27a662a75d885777ad79798be6f08785038c8f7ab32faeb97ad2cda07d10e
+  reviewed_sha256: 09401e1fefaac9a5c31b5bdb07fc91191f49f5c65e0d89d54d16dffba07f0113
 - path: app/src/settings-dialog.tsx
   role: implementation
   mode: inline
@@ -32154,7 +32154,7 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 18579e31bb2e4aa802e9f658592bbcad45587532917007d00846905229992e55
+  reviewed_sha256: 2697731c6ee142a6b5e7174f2ee7037190c0c4d2f9a496357d2c042be83e6aa6
 - path: app/tsconfig.json
   role: support
   mode: manifest
@@ -109585,7 +109585,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 2649 - saves the valid catalogue example and a migrating one, restarts, interrupts the save,
       and checks the shipped version, dry runs and refusals.
-  reviewed_sha256: ca3f9e9df5a2c912e423bbb05bdc4685b5d1231728d960dee5b46f7117149436
+  reviewed_sha256: 0bee560918c516a835839c8aa48f11a1fcf2ce9f380c1d83cc26c3b41bd182fc
 - path: fork/capsule-store/tests/core_adoption.rs
   role: test
   mode: inline
@@ -118099,7 +118099,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: 81cad4d4c9ef0540a76ab67e3c061b2fa2215aa36bb2e0a409fe20bd29593eb2
+  reviewed_sha256: 728a915bc6afb7ced5c525367c43e4a64fdfd378197132d822dc30414175da4a
 - path: packages/cas/manual.md
   role: support
   mode: generated

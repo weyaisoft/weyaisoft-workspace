@@ -47,7 +47,14 @@ async function open(source: FakeStore = { image: structuredClone(cas), values: [
   const pick = (name: string, text: string) => act(async () => {
     fireEvent.change(picker(), { target: { files: [new File([text], name, { type: 'application/json' })] } })
   })
-  return { ...view, fake, source, field, tryButton, picker, options, refusal, pick }
+  // A refusal is announced (role alert) and is the Try button's description while it's shown.
+  const announced = () => {
+    const alert = within(field()).getByRole('alert')
+    expect(alert).toHaveAttribute('data-part', 'refusal')
+    expect(tryButton().getAttribute('aria-describedby')?.split(' ')).toContain(alert.id)
+    return alert.textContent
+  }
+  return { ...view, fake, source, field, tryButton, picker, options, refusal, pick, announced }
 }
 
 test('Try a theme… is a compact link-style button under the Theme field that opens a .json file picker', async () => {
@@ -67,6 +74,7 @@ test('a file that is not JSON is refused at once with a reason, and nothing is s
   const view = await open()
   await view.pick('notes.json', 'not { json')
   await waitFor(() => expect(view.refusal()).toBe('Not tried: notes.json is not JSON.'))
+  expect(view.announced()).toBe('Not tried: notes.json is not JSON.')
   expect(view.fake.changeSets()).toEqual([])
 })
 
@@ -89,6 +97,7 @@ test('the low-contrast theme is refused with its failing pair shown, and no chan
   expect(view.fake.changeSets()[0]).toMatchObject({ check_only: true, made_by: { kind: 'person', id: PROFILE },
     themes: [lowContrast], text: { 'en-GB': { 'theme.low-contrast': 'Low-contrast' } } })
   expect(view.fake.world.revision, 'nothing was saved').toBe(revision)
+  expect(view.announced()).toContain('theme low-contrast frame pair text_2 on surface_2')
   expect(within(view.field()).getByRole('status')).toHaveTextContent(/^$/)
   expect(view.options()).toEqual([['dark', 'Dark'], ['light', 'Light']])
 })
@@ -116,9 +125,30 @@ test('the passing theme is checked, saved with its name, offered by the Theme fi
   expect(root().style.colorScheme).toBe('light')
 })
 
-test('a theme whose label_key already names other text is refused at once, so trying it can\'t rename anything else', async () => {
+test('a theme whose label_key isn\'t theme.<id> is refused at once, so trying it can\'t rename anything else', async () => {
   const view = await open()
   await view.pick('sneaky.json', JSON.stringify({ ...mint, label_key: 'cas.setting.reset' }))
-  await waitFor(() => expect(view.refusal()).toBe('Not tried: the theme\'s label_key cas.setting.reset already names other text.'))
+  await waitFor(() => expect(view.refusal()).toBe('Not tried: the theme\'s label_key must be theme.mint.'))
+  expect(view.announced()).toBe('Not tried: the theme\'s label_key must be theme.mint.')
+  expect(view.fake.changeSets()).toEqual([])
+})
+
+// Round 1 review: a file can't replace a theme the workspace holds, shipped or added, for everyone.
+test('a file naming a shipped theme (dark at a newer version) is refused at once, and nothing is sent', async () => {
+  const view = await open()
+  await view.pick('dark.json', JSON.stringify({ ...cas.themes.dark, version: 3 }))
+  await waitFor(() => expect(view.refusal()).toBe('Not tried: theme dark is already in this workspace.'))
+  expect(view.announced()).toBe('Not tried: theme dark is already in this workspace.')
+  expect(view.fake.changeSets()).toEqual([])
+  expect(view.options()).toEqual([['dark', 'Dark'], ['light', 'Light']])
+})
+
+test('a file naming a theme already added (mint, held) is refused at once, and nothing is sent', async () => {
+  const image = structuredClone(cas) as typeof cas & { themes: Record<string, unknown> }
+  image.themes.mint = mint
+  ;(image.text['en-GB'] as Record<string, { text: string }>)['theme.mint'] = { text: 'Mint' }
+  const view = await open({ image, values: [] })
+  await view.pick('mint.json', JSON.stringify({ ...mint, version: 2 }))
+  await waitFor(() => expect(view.refusal()).toBe('Not tried: theme mint is already in this workspace.'))
   expect(view.fake.changeSets()).toEqual([])
 })

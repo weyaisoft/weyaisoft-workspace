@@ -85,6 +85,10 @@ for (const width of [1440, 375]) test(`a theme tried from a file by keyboard is 
     await tryByKeyboard('low-contrast')
     await expect.poll(() => refusal.textContent()).toContain('theme low-contrast frame pair text_2 on surface_2')
     expect(await refusal.textContent()).toContain('is 4.26:1; requires 4.5:1')
+    // The refusal is announced, and the Try button names it as its description.
+    expect(await field.getByRole('alert').textContent()).toContain('theme low-contrast frame pair text_2 on surface_2')
+    const alertId = await field.getByRole('alert').getAttribute('id')
+    expect((await button.getAttribute('aria-describedby')).split(' ')).toContain(alertId)
     expect(fake.changeSets().map(change => change.check_only), 'only the check-only run').toEqual([true])
     expect(await field.locator('option').allTextContents()).toEqual(['Dark', 'Light'])
     await noOverflow(page, width)

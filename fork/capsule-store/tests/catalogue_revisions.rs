@@ -398,15 +398,21 @@ fn an_old_store_without_light_takes_it_with_the_catalogue_step_and_emits() {
 /// Goal 2: a store more than one version behind is stepped by the build's refresh through each version this build
 /// released (setting-ledger.json's records), one set each. A build that ships 4 saves an old store's step from 1 to 2,
 /// then its steps from 2 to 3 and 3 to 4 under the migrations the world holds; a version it never released stays refused.
+/// The step to 4 revises appearance.theme from a choice to a theme reference: a stored light survives it, and only
+/// after it can a person pick a theme the world adds.
 /// Expected red before the fix: the step to 2 was refused with R_CATALOGUE_SHIPPED on a build that ships 3.
 #[test]
 fn a_store_behind_steps_through_each_released_version_to_the_shipped_one() {
     assert_eq!(released_catalogue_versions(), [2, 3, 4]);
     let mut store = old(None);
     assert_eq!(store.ships_catalogue_version(), 4);
-    // The step to 2 brings the settings since 2, as refresh sends it (appearance.theme among them, which the emit needs).
+    // The step to 2 brings the settings since 2 as release 2 defined them, as refresh sends it (appearance.theme among
+    // them, a choice of dark or light then, which the emit needs).
+    let release_2: Value = serde_json::from_str(include_str!("../../../capsuleer-schemas/catalogue/releases/settings-2.json")).unwrap();
+    let theme_at = |catalogue: &Value| catalogue["settings"].as_array().unwrap().iter().find(|s| s["id"] == "appearance.theme").unwrap().clone();
+    assert_eq!(theme_at(&release_2)["value_type"], json!({"kind": "choice", "values": ["dark", "light"]}));
     let mut first = old_example();
-    first["catalogues"][0]["add"] = json!(since_2());
+    first["catalogues"][0]["add"] = json!(release_2["settings"].as_array().unwrap().iter().filter(|s| s["since"] != 1).collect::<Vec<_>>());
     apply(&mut store, &first).unwrap_or_else(|e| panic!("the step to the released version 2: {e}"));
     assert_eq!(tagged(&store, "capsuleer/setting-catalogue@1")[0]["version"], 2);
     let mut next = old_example();
@@ -415,19 +421,46 @@ fn a_store_behind_steps_through_each_released_version_to_the_shipped_one() {
     entry["replaces_version"] = json!(2); entry["version"] = json!(3); entry["add"] = json!([]);
     apply(&mut store, &next).unwrap_or_else(|e| panic!("the released step to version 3: {e}"));
     assert_eq!(tagged(&store, "capsuleer/setting-catalogue@1")[0]["version"], 3);
+    // Goal 1: a person's stored light, saved while appearance.theme is still a choice; a theme the world adds can't be
+    // picked yet, since the choice lists only dark and light.
+    let person = |value: &str, replaces: Option<u64>, base: u64| json!({"schema":"capsuleer/change-set@1","id":"pick.theme",
+        "made_by":{"kind":"person","id":"owner"},"intent":"Pick a theme.","base_world_revision":base,"check_only":false,
+        "put":[],"delete":[],"text":{},"set":[{"replaces_revision":replaces,"value":{"schema":"capsuleer/setting-value@1",
+        "capsule":"climate.app","setting":"appearance.theme","scope":"personal","person":"owner","value":value,
+        "revision":replaces.unwrap_or(0) + 1,"changed_ms":1793010000000u64,"changed_by":"owner"}}]});
+    apply(&mut store, &person("light", None, 2)).unwrap_or_else(|e| panic!("a stored light at version 3: {e}"));
+    let mut sea = shipped("themes/light.json");
+    sea["id"] = json!("sea"); sea["label_key"] = json!("theme.sea");
+    let with_sea = |mut change: Value| { change["themes"] = json!([sea.clone()]); change["text"] = json!({"en-GB": {"theme.sea": "Sea"}}); change };
+    let mut early = with_sea(person("sea", Some(1), 3));
+    early["check_only"] = json!(true);
+    let error = apply(&mut store, &early).unwrap_err();
+    assert!(error.contains("T_VALUE") && error.contains("appearance.theme: value is not a declared choice"), "{error}");
+    // The step to 4 revises appearance.theme from that choice to a reference to a theme the world holds.
     let mut last = next.clone();
-    last["base_world_revision"] = json!(2);
+    last["base_world_revision"] = json!(3);
     let entry = &mut last["catalogues"][0];
     entry["replaces_version"] = json!(3); entry["version"] = json!(4);
+    entry["revise"] = json!([theme_at(&shipped("catalogue/settings.json"))]);
+    assert_eq!(entry["revise"][0]["value_type"], json!({"kind": "ref", "to": "theme"}));
     apply(&mut store, &last).unwrap_or_else(|e| panic!("the step to the shipped version 4: {e}"));
-    assert_eq!(tagged(&store, "capsuleer/setting-catalogue@1")[0]["version"], 4);
+    let catalogue = &tagged(&store, "capsuleer/setting-catalogue@1")[0];
+    assert_eq!(catalogue["version"], 4);
+    assert_eq!(theme_at(catalogue)["value_type"], json!({"kind": "ref", "to": "theme"}));
+    let held = |store: &MemoryStore| setting_values(store, Some("climate.app"), Some("owner")).into_iter()
+        .find(|v| v.setting == "appearance.theme").map(|v| serde_json::from_str::<Value>(&v.body).unwrap()["value"].clone());
+    assert_eq!(held(&store), Some(json!("light")), "the stored light survives the step, under the migration's identity map");
+    // A person's value naming a theme the same set adds now fits.
+    apply(&mut store, &with_sea(person("sea", Some(1), 4))).unwrap_or_else(|e| panic!("an added theme picked at version 4: {e}"));
+    assert_eq!(held(&store), Some(json!("sea")));
     emit_app_image(&mut store).unwrap();
     assert_eq!(image(&store)["built_against"]["setting_catalogue"], 4);
+    assert!(image(&store)["themes"].get("sea").is_some(), "the image carries the added theme");
     // A build that ships 6 never released 5, so a step to 5 is refused with nothing written.
     let mut later = store.clone(); later.ships_catalogue = Some(6);
     let before = later.clone();
     let mut skip = example("change-set-catalogue-revision.json");
-    skip["base_world_revision"] = json!(3);
+    skip["base_world_revision"] = json!(5);
     let error = apply(&mut later, &skip).unwrap_err();
     assert!(error.contains("R_CATALOGUE_SHIPPED") && error.contains("nor one it released on the way"), "{error}");
     assert!(later == before, "a refused set writes nothing");

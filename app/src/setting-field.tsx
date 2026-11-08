@@ -39,9 +39,9 @@ export interface BoundSetting {
   misfit: (value: unknown) => string | undefined
   // A choice's values with the words each is shown by; undefined for other value types.
   choices?: { value: unknown; label: string }[]
-  // Goal 1: a setting that refers to a theme can take a theme tried from a file. Whether a tried theme's name would
-  // replace other text: its label_key already has different base-locale text.
-  themes?: { taken: (key: string, name: string) => boolean }
+  // Goal 1: a setting that refers to a theme can take a theme added from a file: whether the workspace already holds a
+  // theme with this id (shipped or added), which a file may never replace.
+  themes?: { held: (id: string) => boolean }
 }
 
 // The provenance tag's words for each layer: their text keys, and the English an image without them shows instead
@@ -92,10 +92,8 @@ export function boundSetting(image: AppImage, capsule: Capsule, locale: string, 
     ? Object.values({ ...image.themes, [image.theme.id]: image.theme }).sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
       .map(theme => ({ value: theme.id as unknown, label: text(image, locale, theme.label_key) }))
     : vt.kind === 'choice' && Array.isArray(vt.values) ? vt.values.map(value => ({ value, label: String(value) })) : undefined
-  const themes = vt.kind === 'ref' && vt.to === 'theme' ? { taken: (key: string, name: string) => {
-    const held = image.text['en-GB']?.[key]
-    return held !== undefined && held.text !== name
-  } } : undefined
+  const themes = vt.kind === 'ref' && vt.to === 'theme'
+    ? { held: (theme: string) => Object.hasOwn({ ...image.themes, [image.theme.id]: image.theme }, theme) } : undefined
   return { label: text(image, locale, definition.label_key), type: definition.value_type, ...resolved, choices, themes,
     refusals: errors.filter(error => error.capsule === target && error.setting === id).map(error => error.message),
     field: capsule.declaration.id, capsule: target, setting: id, personal, shared,
@@ -370,8 +368,10 @@ export function SettingField(v: RendererView) {
     <button type="button" className="reset-link make-default" disabled={!!notDefault} onClick={() => edits.makeDefault(field)}
       {...(notDefault ? { 'aria-describedby': whyNot } : { 'data-focus-stop': '' })}>{words.makeDefault}</button>
     {notDefault && <span id={whyNot} hidden>{reason(v, notDefault)}</span>}
-    {field.themes && <TryTheme v={v} field={field} why={blocked === 'no_store' ? why : undefined} />}
-    {refusals.length > 0 && <p id={refusal} className="setting-refusal" {...v.part('refusal')}>{refusals.join(' ')}</p>}
+    {field.themes && <TryTheme v={v} field={field} why={blocked === 'no_store' ? why : undefined}
+      refusal={refusals.length > 0 ? refusal : undefined} />}
+    {/* An alert, so a refusal (a save's, or a theme file's) is announced when it appears. */}
+    {refusals.length > 0 && <p id={refusal} role="alert" className="setting-refusal" {...v.part('refusal')}>{refusals.join(' ')}</p>}
   </div>
 }
 
@@ -385,14 +385,16 @@ const readText = (file: File) => new Promise<string>((resolve, reject) => {
 })
 // Goal 1: Try a theme…, under a field whose setting refers to a theme: a link-style button that opens the browser's file
 // picker for a .json theme file (the input itself is hidden and out of the tab order; the button is the keyboard stop).
-// The file is read here and refused at once, on the field, if it isn't JSON, isn't a theme document, or its label_key
-// already has other text (its name would replace it); otherwise the store checks it and then saves it, and a refusal
-// shows the store's reason on the field, and an accepted one is announced in a polite live region. Without a store the
-// button is disabled and the field's reason says why.
-function TryTheme({ v, field, why }: { v: RendererView; field: BoundSetting; why?: string }) {
+// The file is read here and refused at once, on the field, if it isn't JSON, isn't a theme document, names a theme the
+// workspace already holds (a file never replaces a shipped or added theme, which every person shares), or its label_key
+// isn't theme.<id> (so its name can't replace other text); otherwise the store checks it and then saves it. A refusal
+// is the field's alert and the button's description while it's shown; an accepted theme is announced in a polite live
+// region. Without a store the button is disabled and the field's reason says why.
+function TryTheme({ v, field, why, refusal }: { v: RendererView; field: BoundSetting; why?: string; refusal?: string }) {
   const edits = useContext(SettingEditContext), picker = useRef<HTMLInputElement>(null)
-  const words = { label: v.word('cas.setting.try_theme'), notJson: v.word('cas.setting.try_theme_not_json'),
-    notTheme: v.word('cas.setting.try_theme_not_theme'), unreadable: v.word('cas.setting.try_theme_unreadable'), taken: v.word('cas.setting.try_theme_name_taken'),
+  const words = { button: v.word('cas.setting.try_theme'), notJson: v.word('cas.setting.try_theme_not_json'),
+    notTheme: v.word('cas.setting.try_theme_not_theme'), unreadable: v.word('cas.setting.try_theme_unreadable'), held: v.word('cas.setting.try_theme_held'),
+    label: v.word('cas.setting.try_theme_label'),
     refused: v.word('cas.setting.try_theme_refused'), added: v.word('cas.setting.try_theme_added') }
   const picked = async (input: HTMLInputElement) => {
     const file = input.files?.[0]
@@ -406,16 +408,15 @@ function TryTheme({ v, field, why }: { v: RendererView; field: BoundSetting; why
       theme = readTheme(doc)
       if (!THEME_ID.test(theme.id)) throw Error('not a theme id')
     } catch { edits.refuse(field, words.notTheme.replaceAll('{file}', file.name)); return }
-    if (field.themes!.taken(theme.label_key, themeName(theme.id))) {
-      edits.refuse(field, words.taken.replaceAll('{key}', theme.label_key))
-      return
-    }
+    if (field.themes!.held(theme.id)) { edits.refuse(field, words.held.replaceAll('{id}', theme.id)); return }
+    if (theme.label_key !== `theme.${theme.id}`) { edits.refuse(field, words.label.replaceAll('{id}', theme.id)); return }
     edits.tryTheme(field, theme, words.refused, words.added.replaceAll('{name}', themeName(theme.id)).replaceAll('{field}', field.label))
   }
-  const enabled = !!edits.store
+  // Enabled, a refusal on the field describes it; disabled, the field's reason why.
+  const enabled = !!edits.store, describedBy = enabled ? refusal : why
   return <span className="try-theme">
     <button type="button" className="reset-link" disabled={!enabled} onClick={() => picker.current?.click()}
-      {...(enabled ? { 'data-focus-stop': '' } : why ? { 'aria-describedby': why } : {})}>{words.label}</button>
+      {...(enabled ? { 'data-focus-stop': '' } : {})} {...(describedBy ? { 'aria-describedby': describedBy } : {})}>{words.button}</button>
     <input ref={picker} type="file" accept=".json,application/json" hidden tabIndex={-1}
       onChange={event => void picked(event.currentTarget)} />
     {/* Always drawn, so a screen reader is already listening when an accepted theme is announced; shown to no one else,
