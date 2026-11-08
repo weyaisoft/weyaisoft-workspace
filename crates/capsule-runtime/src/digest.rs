@@ -43,13 +43,15 @@ pub(crate) fn schemas() -> Result<&'static Schemas, String> {
 
 /// An app image against the app-image schema, by one checker kept for this process. It also remembers which parts of
 /// images it accepted (by their exact JSON and rule), with a bounded value cache that is evicted when full.
-/// Compiled patterns stay shared even after eviction. A refusal is never remembered.
-pub(crate) fn check_image(image: &Json) -> Result<Vec<capsule_compiler::Diagnostic>, String> {
+/// Compiled patterns stay shared even after eviction. A refusal is never remembered. `pointer` picks a definition
+/// inside the app-image schema ("" for the whole image), so one capsule entry can be checked on its own by the same
+/// checker and cache.
+pub(crate) fn check_image(pointer: &str, image: &Json) -> Result<Vec<capsule_compiler::Diagnostic>, String> {
     const APP_IMAGE: &str = "urn:capsuleer:app-image:1";
     type Check = dyn Fn(&str, &str, &Json) -> Option<Vec<capsule_compiler::Diagnostic>> + Send + Sync;
     static CHECK: OnceLock<Result<Box<Check>, String>> = OnceLock::new();
     let checker = CHECK.get_or_init(|| Ok(Box::new(schemas()?.prepared_checker()))).as_ref().map_err(Clone::clone)?;
-    checker(APP_IMAGE, "", image).ok_or_else(|| "this runtime ships no app-image schema".to_string())
+    checker(APP_IMAGE, pointer, image).ok_or_else(|| format!("this runtime ships no app-image schema definition #{pointer}"))
 }
 /// A host value against a definition of a shipped schema, with the rules' compiled patterns and nothing kept from
 /// one call to the next: host inputs vary without end, so their results aren't remembered.

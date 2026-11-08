@@ -53,6 +53,8 @@ Follow what changed to the tests that cover it, and run those:
 - app: `npx vitest related --run --configLoader runner --bail 1 <changed files>` (this vitest has no `--findRelatedTests`), plus the browser tests for the
   screens you touched; build the runtime first, since app and screen tests load it:
   `cargo build -p capsule-runtime-wasm --target wasm32-unknown-unknown --release --offline`
+- app type check: `npx tsc -b` in `app/` whenever app or test files changed; `scripts/ci.py` doesn't type-check
+  the app
 - app test rules: `npx vitest run --configLoader runner test-scheduling.test.mjs` whenever an app test file is
   added or changed (real-time waits go in the timers project; browser files keep the shared timeouts); `ci.py` doesn't
   run it

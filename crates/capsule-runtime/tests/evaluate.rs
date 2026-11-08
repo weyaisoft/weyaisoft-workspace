@@ -173,12 +173,14 @@ fn refuses_an_image_it_cannot_trust() {
     shape.as_object_mut().unwrap().remove("programs");
     assert_eq!(refusal(&shape), Some("R_SHAPE"));
     assert_eq!(Image::load(b"{").err().map(|r| r.code), Some("R_JSON"));
+    // A program whose entry doesn't hold together is left out on its own (goal 6), with its code.
+    let program_left_out = |image: &Json| load(image).unwrap().left_out().get("monitor.damp").map(|r| r.code);
     let mut dangling = fixture();
     dangling["programs"]["monitor.damp"]["wires"][0]["to"]["port"] = json!("c");
-    assert_eq!(refusal(&dangling), Some("R_PROGRAM"));
+    assert_eq!(program_left_out(&dangling), Some("R_PROGRAM"));
     let mut stale = fixture();
     stale["programs"]["monitor.damp"]["order"][0]["revision"] = json!(2);
-    assert_eq!(refusal(&stale), Some("R_PROGRAM"));
+    assert_eq!(program_left_out(&stale), Some("R_PROGRAM"));
 }
 
 #[test]
@@ -503,10 +505,10 @@ fn descriptor_bounds_past_the_safe_range_still_bound() {
     assert_eq!(Value::Duration(0).check(&duration).unwrap_err().code, "refused");
     let long = json!({"kind": "list", "item": boolean(), "min_items": big, "max_items": big});
     assert_eq!(Value::List(vec![]).check(&long).unwrap_err().code, "refused");
-    // A port can't declare such a bound: the app-image schema refuses the image at load.
+    // A port can't declare such a bound: the app-image schema refuses the capsule at load, which leaves it out.
     let vt = int(json!({"min": big}));
     let image = Build::new().rule("t.r", json!({"name": "select"}), &[input("when", boolean()), input("then", vt.clone()), input("else", vt.clone()), output("out", vt)]);
-    assert_eq!(load(&image.0).err().map(|r| r.code), Some("R_SHAPE"));
+    assert_eq!(load(&image.0).unwrap().left_out().get("t.r").map(|r| r.code), Some("R_SHAPE"));
 }
 
 #[test]
@@ -1338,7 +1340,7 @@ fn warm_schema_checks_still_refuse_bad_values_and_images() {
         assert_eq!(Value::Data { kind:"style".into(), value:bad.clone() }.check(&vt).unwrap_err().code, "parse_failed");
         let mut malformed = fixture();
         malformed["capsules"]["monitor.damp"]["renderer"] = json!("Not a renderer");
-        assert_eq!(Image::load(&serde_json::to_vec(&malformed).unwrap()).err().unwrap().code, "R_SHAPE");
+        assert_eq!(Image::load(&serde_json::to_vec(&malformed).unwrap()).unwrap().left_out()["monitor.damp"].code, "R_SHAPE");
     }
 }
 
@@ -1482,8 +1484,8 @@ fn every_host_value_crosses_one_boundary() {
     assert_eq!(direct(good.clone()), known(good));
 
     // The image itself: a constraint its typed structure can't see (a source path that isn't a JSON Pointer) is
-    // caught by the app-image schema.
+    // caught by the app-image schema, which leaves that capsule out.
     let mut pointer = fixture();
     pointer["capsules"]["monitor.damp"]["source"]["path"] = json!("no-slash");
-    assert_eq!(load(&pointer).err().map(|r| r.code), Some("R_SHAPE"));
+    assert_eq!(load(&pointer).unwrap().left_out().get("monitor.damp").map(|r| r.code), Some("R_SHAPE"));
 }

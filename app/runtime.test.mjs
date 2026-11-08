@@ -95,6 +95,19 @@ test('an image the runtime refuses is a RuntimeRefusal, not a session', () => {
   expect(error).toBeInstanceOf(RuntimeRefusal)
 })
 
+// Goal 6 (REQ-0036): a program that reads a left-out variable is refused with its own report, and the module keeps
+// working: a later call, in this session or another, still runs (it used to trap the instance on that read).
+test('a refused program leaves the module running for the next call', () => {
+  const broken = structuredClone(cas)
+  delete broken.capsules['climate.max_humidity'].ports
+  const session = runtime.open(broken)
+  expect(session.leftOut['climate.guard']).toMatch(/^R_LEFT_OUT: program climate.guard uses climate.max_humidity, which was left out/)
+  refused(() => session.evaluate('climate.guard'), 'R_LEFT_OUT')
+  const damp = session.evaluate('monitor.damp', { 'cells.humidity': { value: '75' } })
+  expect(damp.verdict).toEqual({ state: 'known', value: true })
+  expect(runtime.open(cas).evaluate('climate.guard', { 'cells.humidity': { value: '75' } }).failure ?? null).toBeNull()
+})
+
 test('a module that fails to load rejects with a clear error', async () => {
   // Not WebAssembly at all, an HTTP failure, and valid WebAssembly that isn't the runtime (no exports).
   await expect(loadRuntime(new TextEncoder().encode('not wasm'))).rejects.toThrow()

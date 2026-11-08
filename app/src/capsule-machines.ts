@@ -1,5 +1,5 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0029 REQ-0036 REQ-0040 ARC-0012 ARC-0013 IMP-0012 IMP-0015
-import { object, setting, type AppImage } from './image'
+import { givenImage, object, setting, type AppImage } from './image'
 import { type MachineRun, type Runtime, type RuntimeInputs, type RuntimeSnapshot } from './runtime'
 
 export type MachineKind = 'show' | 'pop_out'
@@ -26,6 +26,8 @@ export function machineBindings(image: AppImage) {
 export interface CapsuleMachines {
   bindings: ReturnType<typeof machineBindings>
   errors: CapsuleStates
+  // What the runtime left out of this session, by capsule id, each shown on its own capsule (goal 6).
+  leftOut: Record<string, string>
   draw(id: string): boolean
   status(program: string): string | undefined
   count(program: string): number | undefined
@@ -44,7 +46,7 @@ export interface CapsuleMachines {
 export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?: string, compiled = image,
   from: CapsuleStates = {}): CapsuleMachines {
   const bindings = machineBindings(image), errors: CapsuleStates = {}
-  const session = runtime.open(compiled, locale)
+  const session = runtime.open(givenImage(compiled), locale)
   const active = new Map<string, Partial<Record<MachineKind, string>>>()
   const started = new Set<string>()
   let snapshot: RuntimeSnapshot | undefined
@@ -133,7 +135,7 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
       } catch { /* A refused or failed event leaves the machine where it started. */ }
     }
   }
-  return { bindings, errors, draw, status, count, state,
+  return { bindings, errors, leftOut: session.leftOut ?? {}, draw, status, count, state,
     states: () => Object.fromEntries([...active].map(([id, kinds]) => [id,
       Object.fromEntries(Object.keys(kinds).map(kind => [kind, state(id, kind as MachineKind)]))])),
     press: (id, kind) => event(id, kind, 'gesture.press'),
