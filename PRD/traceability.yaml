@@ -9512,7 +9512,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 014635f95fd04eefa8411e4b0515c85a7dd8bf391b1723e70d0794004e615dca
+  reviewed_sha256: 30f5da6c961d7fada9783c0c9281fe5a91d58b6e2ff71fa79b713a7085736c35
 - path: README.md
   role: support
   mode: inline
@@ -94679,7 +94679,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: b5dc79f1e3c05a9f1ad349e6962460e1be5744c3b85f786fe76f90616275e050
+  reviewed_sha256: d2688db438b1d5902c09e7cacd5c4eea23256702aedd1890092662bc502343e9
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -98144,7 +98144,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: 67380b303318ab59c978386e2328d219f9dd6d94d9970ab6e35f95bda33de23c
+  reviewed_sha256: f5451f5f78a77fc2eac566cb654e6ff997cf5cc2cad0f5ee37eb115d39887549
 - path: crates/capsule-compiler/src/types.rs
   role: implementation
   mode: inline
@@ -111439,7 +111439,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1543 - stored values save atomically, refusals and dry runs write nothing, restarts
       keep them.
-  reviewed_sha256: 8d81ea49b91f13d7df8d7d4b743582cb051799cfef7e8005a1d9e95bab45840b
+  reviewed_sha256: 19949aac77213a24923d579750b8679d70812988997ff414f56d429aec5a8c80
 - path: fork/capsule-store/tests/spike.rs
   role: test
   mode: inline

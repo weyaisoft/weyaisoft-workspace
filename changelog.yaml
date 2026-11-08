@@ -2369,6 +2369,20 @@ entries:
       - "fork/capsule-store/tests/catalogue_revisions.rs - a dry run and a save of a theme whose label_key has no en-GB text are both refused with TXT_MISSING_KEY at the change set's themes[0].label_key, and neither writes anything."
       - "PRD/triage.md - the try-a-theme dry-run row closed by this branch."
     verification:
-      - "Before the fix the new store test failed (the dry run was accepted); with it fork/capsule-store tests/catalogue_revisions.rs passed (18 tests), the capsule-compiler crate's tests passed (363 tests, 2 ignored), and the full store suite passed apart from tests/spike.rs, whose 8 failures were the known fresh-target world-generation race (triage row 88); rerun with the world generated, spike.rs passed (15 tests, 3 ignored)."
+      - "Before the fix the new store test failed (the dry run was accepted); with it fork/capsule-store tests/catalogue_revisions.rs passed (18 tests), the capsule-compiler crate's tests passed (all 35 test binaries; corrected on fix/set-value-text-keys: the 363 first recorded here counted only the first 30, as the output was cut), and the full store suite passed apart from tests/spike.rs, whose 8 failures were the known fresh-target world-generation race (triage row 88); rerun with the world generated, spike.rs passed (15 tests, 3 ignored)."
     evidence:
       - fork/capsule-store/tests/catalogue_revisions.rs
+  - date: 2026-11-08
+    task_id: set_value_text_keys
+    summary: "A change set that sets a stored value naming a text key with no en-GB text (a menu item's label_key) is now refused by the dry run and the save, so the store no longer keeps a value the saved world's full check refuses"
+    status: verified
+    changes:
+      - "Branch fix/set-value-text-keys - crates/capsule-compiler/src/text.rs State::apply, which builds a change set's trial text index, takes in each set entry's value as it already took in its themes, types and setting catalogue revisions. Before, a stored value's text keys were read only by the full check of a saved world (a restart from the rows, or a type, theme or catalogue save)."
+      - "fork/capsule-store/tests/setting_values.rs - a personal menu value on menus.tables naming spec.menu.missing is refused with TXT_MISSING_KEY at spec.set[0].value.value.items[0].label_key by the dry run and the save, writing nothing; one whose text comes in the same set is stored, and every restart gives the next change set the warm session's verdict."
+      - "PRD/triage.md - a closed row for this bug, found by the review of fix/dry-run-text-check, and an open row from this branch's review: a carried catalogue migration's map values have the same dry-run gap (the save refuses them, so nothing bad is stored)."
+      - "changelog.yaml - dry_run_text_check's compiler test count corrected: 363 counted only the first 30 of the crate's 35 test binaries, as the output was cut."
+    verification:
+      - "Before the fix the new store test failed (the dry run was accepted); the reviewer saw the same failure on a copy without the fix. With the fix, rebased on 9eed126d, the capsule-compiler crate's tests passed (35 test binaries, 386 tests, 2 ignored) and the store suite passed (16 test binaries, 126 tests, 3 ignored); tests/spike.rs first failed 8 tests on the known world-generation race in a fresh worktree (triage row 88) and passed on rerun (15 tests)."
+      - "That a store holding such a value would refuse to restart was traced in review, not run."
+    evidence:
+      - fork/capsule-store/tests/setting_values.rs

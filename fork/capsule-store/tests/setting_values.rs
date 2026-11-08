@@ -318,3 +318,33 @@ fn each_profile_reads_only_its_own_personal_values() {
     assert_eq!(stored(&store, Some("rooms.main"), Some("ben")), sorted(vec![shared(), ben]));
     assert_eq!(stored(&store, Some("rooms.main"), Some("nobody")), vec![shared()]);
 }
+
+/// Triage 2026-11-08 (review of the dry-run text check): a stored value names text keys too, as a menu item's label_key.
+/// A set whose value names a key with no en-GB text is refused (TXT_MISSING_KEY) at the set's own path by the dry run
+/// and the save, and writes nothing; with its text in the same set it saves, and every restart gives a later change set
+/// the warm session's verdict. Expected red before the fix: the set was accepted with its key missing, and the full
+/// check of a restart from the rows, or of any later type, theme or catalogue save, refused the stored value.
+#[test]
+fn a_stored_values_text_keys_are_checked_when_it_is_set() {
+    let mut store = loaded();
+    let menu = |key: &str| value("menus.tables", "content.menu.items", "personal", json!({"person":"ann"}),
+        json!({"items":[{"kind":"action","action":"settings","label_key":key}]}), 1);
+    let before = store.clone();
+    for check_only in [true, false] {
+        let mut missing = change(0, vec![set(menu("spec.menu.missing"), None)], vec![]);
+        missing["check_only"] = json!(check_only);
+        let error = apply(&mut store, missing).expect_err(if check_only { "the dry run" } else { "the save" });
+        assert!(error.contains("TXT_MISSING_KEY") && error.contains("spec.menu.missing") && error.contains("spec.set[0].value.value.items[0].label_key"), "{error}");
+        assert!(store == before, "a refused value writes nothing");
+    }
+    let mut named = change(0, vec![set(menu("spec.menu.mine"), None)], vec![]);
+    named["text"] = json!({"en-GB":{"spec.menu.mine":"Mine"}});
+    apply(&mut store, named).unwrap();
+    assert_eq!(stored(&store, Some("menus.tables"), Some("ann")).into_iter().filter(|v| v["scope"] == "personal").collect::<Vec<_>>(),
+        vec![menu("spec.menu.mine")], "the named value is stored");
+    let next = dry(change(1, vec![set(ann(1), None)], vec![]));
+    let warm = apply_change_set(&mut store, "next", &next, &mut NoMeter).unwrap();
+    for (how, mut restarted) in restarts(&mut store) {
+        assert_eq!(apply_change_set(&mut restarted, "next", &next, &mut NoMeter), Ok(warm.clone()), "{how}");
+    }
+}
