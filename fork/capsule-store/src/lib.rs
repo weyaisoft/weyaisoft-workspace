@@ -239,6 +239,19 @@ pub fn shipped_catalogue_version() -> u64 {
         serde_json::from_str::<Value>(text).ok().and_then(|catalogue| catalogue["version"].as_u64()).expect("the shipped setting catalogue has a version")
     })
 }
+/// The setting catalogue versions released before the one this build ships, as the embedded
+/// capsuleer-schemas/catalogue/setting-ledger.json records them. A store more than one version behind steps through each
+/// in turn (scripts/dev_store.py's refresh, one checked set per version), so it saves these too on its way to the
+/// shipped version.
+pub fn released_catalogue_versions() -> &'static [u64] {
+    static VERSIONS: std::sync::OnceLock<Vec<u64>> = std::sync::OnceLock::new();
+    VERSIONS.get_or_init(|| {
+        let (_, text) = embedded::BASELINE.iter().find(|(name, _)| name.replace('\\', "/").ends_with("capsuleer-schemas/catalogue/setting-ledger.json"))
+            .expect("the shipped setting ledger is embedded");
+        let ledger: Value = serde_json::from_str(text).expect("the shipped setting ledger is JSON");
+        list(&ledger["versions"]).iter().filter_map(|record| record["version"].as_u64()).collect()
+    })
+}
 /// A stored value's address, keyed as the compiler's settings check keys it: a person only for a personal value and
 /// a locale only for a locale value. Works for a setting-value document and a reset entry alike.
 pub fn setting_id(v: &Value) -> String {
@@ -805,12 +818,16 @@ fn apply_cached(store: &mut impl Backend, name: &str, text: &str, meter: &mut im
     if change["schema"] != "capsuleer/change-set@1" { return Err("apply_change_set requires capsuleer/change-set@1".into()); }
     // Ticket 2649 (Q3): images emitted after a save are refused by R_CATALOGUE unless built against the setting catalogue
     // version this build ships, so the store saves no other, and a dry run gives the same verdict. File mode checks any.
+    // A store more than one version behind is stepped by the build's refresh through each version this build released
+    // on the way (the compiler keeps each step to the held version plus one), so those are saved too.
     let ships = store.ships_catalogue_version();
-    if let Some((index, entry)) = list(&change["catalogues"]).iter().enumerate().find(|(_, e)| e["version"].as_f64() != Some(ships as f64)) {
+    let saves = |v: &Value| v.as_f64().filter(|f| f.fract() == 0.0 && *f >= 1.0).map(|f| f as u64)
+        .is_some_and(|v| v == ships || (v < ships && released_catalogue_versions().contains(&v)));
+    if let Some((index, entry)) = list(&change["catalogues"]).iter().enumerate().find(|(_, e)| !saves(&e["version"])) {
         let path = format!("{name}.catalogues[{index}].version");
         let mut error = capsule_compiler::Diagnostic::new(capsule_compiler::Phase::Resolve, "R_CATALOGUE_SHIPPED", "", &path,
-            format!("setting catalogue version {} isn't the version this build ships ({ships}); an image emitted from it would be refused with R_CATALOGUE", entry["version"]));
-        error.fix = "Save the setting catalogue version this build ships; check any other in file mode.".into();
+            format!("setting catalogue version {} is neither the version this build ships ({ships}) nor one it released on the way; an image emitted from it would be refused with R_CATALOGUE", entry["version"]));
+        error.fix = "Save the setting catalogue version this build ships, or a version it released on the way; check any other in file mode.".into();
         return Err(error.json().to_string());
     }
     if change["check_only"] == true { return Ok(payload); }

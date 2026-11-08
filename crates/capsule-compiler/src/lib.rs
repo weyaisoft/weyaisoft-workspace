@@ -38,6 +38,19 @@ pub(crate) fn list(v: &Value) -> &[Value] {
 pub(crate) fn entries(v: &Value) -> impl Iterator<Item = (&String, &Value)> {
     v.as_object().into_iter().flat_map(|m| m.iter())
 }
+/// Every setting-catalogue migration shipped beside the catalogue (catalogue/setting-migration-<version>.json under the
+/// schemas root), in version order. A world at catalogue version N needs each step's migration up to N, so each release
+/// adds one and every baseline loads them all from here (capsuleer-schemas/README.md, "Adding a setting catalogue
+/// release").
+pub fn setting_migrations(root: &Path) -> Vec<PathBuf> {
+    let mut found: Vec<(u64, PathBuf)> = json_files(&root.join("catalogue")).into_iter().filter_map(|p| {
+        let name = p.file_name()?.to_str()?;
+        let version = name.strip_prefix("setting-migration-")?.strip_suffix(".json")?.parse().ok()?;
+        Some((version, p))
+    }).collect();
+    found.sort();
+    found.into_iter().map(|(_, p)| p).collect()
+}
 pub(crate) fn json_files(path: &Path) -> Vec<PathBuf> {
     let mut files: Vec<_> = fs::read_dir(path)
         .into_iter()
@@ -474,9 +487,10 @@ impl Matrix {
 /// The capability matrix of the schemas root's baseline, generated only after the complete checker accepts it.
 pub fn matrix(options: &Options) -> Result<Matrix, Report> {
     let root = &options.root;
-    let mut sources: Vec<String> = ["catalogue/settings.json", "catalogue/setting-ledger.json", "catalogue/text.en-GB.json", "catalogue/core.json", "catalogue/setting-migration-2.json", "catalogue/setting-migration-3.json"]
+    let mut sources: Vec<String> = ["catalogue/settings.json", "catalogue/setting-ledger.json", "catalogue/text.en-GB.json", "catalogue/core.json"]
         .map(String::from)
         .into();
+    sources.extend(setting_migrations(root).iter().filter_map(|p| p.file_name()).map(|n| format!("catalogue/{}", n.to_string_lossy())));
     for folder in ["themes", "examples/valid", "schemas"] {
         sources.extend(json_files(&root.join(folder)).iter().filter_map(|p| p.file_name()).map(|n| format!("{folder}/{}", n.to_string_lossy())));
     }
@@ -567,9 +581,8 @@ impl Session {
             options.root.join("catalogue/setting-ledger.json"),
             options.root.join("catalogue/text.en-GB.json"),
             options.root.join("catalogue/core.json"),
-            options.root.join("catalogue/setting-migration-2.json"),
-            options.root.join("catalogue/setting-migration-3.json"),
         ];
+        paths.extend(setting_migrations(&options.root));
         paths.extend(json_files(&options.root.join("themes")));
         let valid = json_files(&options.root.join("examples/valid"));
         let selected = options

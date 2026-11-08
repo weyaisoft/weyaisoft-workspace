@@ -33022,7 +33022,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 5fd01f9c922fe8bc4e45356f607a4a175408da5cd4f367786f42e30085a8bf6e
+  reviewed_sha256: 1c477e010b75e2222113e18ff89bf9dffd1db8a1141ff2446c41595b8d466c1f
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -33222,6 +33222,22 @@ files:
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
   reviewed_sha256: aa0fbb6224bc01ba5284b93a5f6ad22dcfee37edcd8a4fdfff4ac8b271f3f202
+- path: capsuleer-schemas/catalogue/releases/settings-2.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; the setting catalogue exactly as released at version 2, kept
+    so a store at 1 steps through it to the shipped version (goal 2)
+  references:
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: cdb57bc6564ea7d5d0fb47278237ad57fa13e3885f14b62e5055c77af869da0b
 - path: capsuleer-schemas/catalogue/setting-ledger.json
   role: support
   mode: manifest
@@ -93822,7 +93838,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 426 - reviewed the compiler's check and emit built for wasm32-unknown-unknown
       behind a C ABI, with native parity tests and the Node harness timing it against native capc.
-  reviewed_sha256: 65bfc6d838794ce1b437134eb313aac2f1836f96f22c0b313e6a98525431295c
+  reviewed_sha256: a1bcda8db4fd3eef6f49ce55b57117db36792c27652bcb48a1fc7446784be31f
 - path: crates/capsule-compiler/Cargo.toml
   role: implementation
   mode: inline
@@ -95098,7 +95114,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 30dc299a36b586db36f11de1a2fde1a81d17433a28efa3ad342ec2c357da3aa6
+  reviewed_sha256: 21d1ce274965ba1b992ca165dacc39573557da77a87e1e2271eda55f7d621f48
 - path: crates/capsule-compiler/src/evolution.rs
   role: implementation
   mode: inline
@@ -95506,7 +95522,7 @@ files:
   - id: REQ-0051
     reviewed_revision: 1
     review_note: Ticket 2507 - a requirement IMP-0022 implements, cited with it.
-  reviewed_sha256: bb6595dfdb4b84cc1b022bcc6feb80ab13ffc1abbb778e73ab6608680f50e777
+  reviewed_sha256: 574450940b0bf9e7ea44bba1bcb86fbef89c5627e59678899543c40d29c551c1
 - path: crates/capsule-compiler/src/logic.rs
   role: implementation
   mode: inline
@@ -95632,7 +95648,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: 2fd4548c56562a59e8049a48bb0e2f56cfcd149ad527390267aeefff173c7df6
+  reviewed_sha256: 7d7bfc7c2bba33dd48a3ac015cbb0e3875e094dba37749d788ea3182837bb586
 - path: crates/capsule-compiler/src/manual.rs
   role: implementation
   mode: inline
@@ -96363,7 +96379,7 @@ files:
   - id: REQ-0051
     reviewed_revision: 1
     review_note: Ticket 2507 - a requirement IMP-0022 implements, cited with it.
-  reviewed_sha256: 56220e7c93b71cf7c05a7ff22ebababbb3e03891185714411a645f74e320ee1c
+  reviewed_sha256: 94ea292d108f3ae7f790d50ae87d5803675cccf8cb52d9a5d2b3cd06aa2af598
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -96925,7 +96941,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: d210baa5a0b1de807711bb6231ae1bfa810c7fdfae43d1c0509d2c530e46bbb3
+  reviewed_sha256: bd31ab75dcad7b04dc80f0bd051b633b10ab59f82014d16f173f4299e00b6d93
 - path: crates/capsule-compiler/src/tzdata.rs
   role: implementation
   mode: inline
@@ -100340,7 +100356,7 @@ files:
   - id: TST-0007
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 0e75c33094035ec3eb1c12c3892052b05324449770ee6ebdc9b889a5fd323f37
+  reviewed_sha256: a2bd6cff3b09f093ec6d5a7c38772b0195da52e0fc8ce8c67e3b108e4d92c2e5
 - path: crates/capsule-compiler/tests/themes.rs
   role: test
   mode: inline
@@ -102090,7 +102106,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: 2f0f940e0e5bb2aa0f56367013559a493833de27ef1db22b81efa5c69a56e7f8
+  reviewed_sha256: abb29d43fe93c8fcd0037ba124016ef84e4053a7e7c86c24191929408db42347
 - path: crates/capsule-compiler/tests/manual.rs
   role: test
   mode: inline
@@ -106130,7 +106146,7 @@ files:
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 550 - S4 filesystem-free schema embedding and ordered native fixture sources.
-  reviewed_sha256: 64bb8327de48c7d8fc75ad511ed7b80412dd4ad5f0d81ae1c38d2f462ddd5a19
+  reviewed_sha256: 9624d3f98f7398f7cc48c4a5d9ddd84fe6292ac11ff4348435043808ae5bb9f9
 - path: fork/capsule-store/live-probes/build96-990-50000-server.txt
   role: support
   mode: manifest
@@ -108308,7 +108324,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 94055f83536ea19d3b129b355fab26d9d82655b9596d2936008a00e8695eadff
+  reviewed_sha256: 884acd7140515f2933361533e1e9f4e31f37d9c500c41c77fa52861160e6b134
 - path: app/test-fonts/DejaVuSans.ttf
   role: support
   mode: manifest
@@ -109012,7 +109028,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 2649 - saves the valid catalogue example and a migrating one, restarts, interrupts the save,
       and checks the shipped version, dry runs and refusals.
-  reviewed_sha256: ba85876a01ac96d2fa84f8b6cf606906170b9c00fd5c95f396667bcef432cb27
+  reviewed_sha256: a2160134ca048b49ac66317e26644c77ff4fa2826f605c004b8a198e2250216c
 - path: fork/capsule-store/tests/core_adoption.rs
   role: test
   mode: inline
@@ -118221,7 +118237,7 @@ files:
   - id: BRN-0034
     reviewed_revision: 1
     review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
-  reviewed_sha256: ba3a82a229917c73771fb3716662cce75493418fe5aca5c683442e99a46a8575
+  reviewed_sha256: 7526ff04aa68d5c49500c238ebe8d3ded80636a3f1d97e0c89d797063a29df81
 - path: scripts/docs_dashboard.py
   role: implementation
   mode: inline
@@ -119356,7 +119372,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 35edd15e23b34cdbcffb327849474b6a821beab658ce6bdbdf9609475f1f1be0
+  reviewed_sha256: 0bfd18fd572136699a60c6859914b3b96160bd7073a69b3ca7d521aa1e4a5a2e
 - path: scripts/tests/test_dev_store_refresh.py
   role: test
   mode: inline
@@ -119457,7 +119473,7 @@ files:
   - id: BRN-0034
     reviewed_revision: 1
     review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
-  reviewed_sha256: 250191b0e0b86a4b7e2f4555350adafca6e595384768579d0688c9022cf10ea5
+  reviewed_sha256: f4da05837d770549ea7ea8abc03bc604ccbfd00e28365ed6cbc2b0e67f8e107f
 - path: scripts/tests/test_docs_dashboard.py
   role: test
   mode: inline
@@ -120215,7 +120231,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Ticket 2697 - the shipped-files version-step check beside capc's E_CATALOGUE_UNSTEPPED.
-  reviewed_sha256: 3e27623ddbec47ec32144cb4d228dd3e278013d6d3838f22db57b6d7005068c4
+  reviewed_sha256: ed05e9e4536a4899dd60bd00dea1398d8d211f102ba76656a590b671e1137b28
 - path: scripts/tests/test_tzdata_table.py
   role: test
   mode: inline

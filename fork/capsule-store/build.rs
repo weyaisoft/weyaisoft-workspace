@@ -6,6 +6,14 @@ fn files(dir: &Path) -> Vec<PathBuf> {
         .filter(|p| p.extension().is_some_and(|e| e == "json")).collect();
     files.sort(); files
 }
+fn migrations(dir: &Path) -> Vec<PathBuf> {
+    let mut found: Vec<(u64, PathBuf)> = files(dir).into_iter().filter_map(|p| {
+        let version = p.file_name()?.to_str()?.strip_prefix("setting-migration-")?.strip_suffix(".json")?.parse().ok()?;
+        Some((version, p))
+    }).collect();
+    found.sort();
+    found.into_iter().map(|(_, p)| p).collect()
+}
 fn main() {
     let manifest = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
     let root = manifest.parent().unwrap().parent().unwrap();
@@ -18,8 +26,11 @@ fn main() {
     }
     out.push_str(&format!("];\npub const INDEX: &str = include_str!({:?});\n", schemas.join("schemas/index.json")));
     out.push_str("pub const BASELINE: &[(&str, &str)] = &[\n");
-    let mut paths: Vec<_> = ["catalogue/settings.json", "catalogue/setting-ledger.json", "catalogue/text.en-GB.json", "catalogue/core.json", "catalogue/setting-migration-2.json", "catalogue/setting-migration-3.json"]
+    let mut paths: Vec<_> = ["catalogue/settings.json", "catalogue/setting-ledger.json", "catalogue/text.en-GB.json", "catalogue/core.json"]
         .iter().map(|p| schemas.join(p)).collect();
+    // Every shipped setting-catalogue migration, in version order, as capsule_compiler::setting_migrations loads them;
+    // scripts/dev_store.py's world_documents reads this baseline in the same order.
+    paths.extend(migrations(&schemas.join("catalogue")));
     paths.extend(files(&schemas.join("themes")));
     paths.extend(files(&schemas.join("examples/valid")));
     for file in paths {

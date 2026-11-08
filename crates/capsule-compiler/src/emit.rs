@@ -845,12 +845,11 @@ mod tests {
             "catalogue/setting-ledger.json",
             "catalogue/core.json",
             "catalogue/text.en-GB.json",
-            "catalogue/setting-migration-2.json",
-            "catalogue/setting-migration-3.json",
         ]
         .iter()
         .map(|p| root().join(p))
         .collect::<Vec<_>>();
+        paths.extend(crate::setting_migrations(&root()));
         paths.extend(
             std::fs::read_dir(root().join("themes"))
                 .unwrap()

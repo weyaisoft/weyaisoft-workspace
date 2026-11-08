@@ -379,3 +379,35 @@ fn an_old_store_without_light_takes_it_with_the_catalogue_step_and_emits() {
     assert_eq!(image["themes"].as_object().unwrap().keys().collect::<Vec<_>>(), ["dark", "light"]);
     assert_eq!(store.settings, values, "saved values are kept");
 }
+
+/// Goal 2: a store more than one version behind is stepped by the build's refresh through each version this build
+/// released (setting-ledger.json's records), one set each. A build that ships 3 saves an old store's step from 1 to 2,
+/// then its step from 2 to 3 under the migration the world holds; a version it never released stays refused.
+/// Expected red before the fix: the step to 2 was refused with R_CATALOGUE_SHIPPED on a build that ships 3.
+#[test]
+fn a_store_behind_steps_through_each_released_version_to_the_shipped_one() {
+    assert_eq!(released_catalogue_versions(), [2, 3]);
+    let mut store = old(None);
+    assert_eq!(store.ships_catalogue_version(), 3);
+    // The step to 2 brings the settings since 2, as refresh sends it (appearance.theme among them, which the emit needs).
+    let mut first = old_example();
+    first["catalogues"][0]["add"] = json!(since_2());
+    apply(&mut store, &first).unwrap_or_else(|e| panic!("the step to the released version 2: {e}"));
+    assert_eq!(tagged(&store, "capsuleer/setting-catalogue@1")[0]["version"], 2);
+    let mut next = old_example();
+    next["base_world_revision"] = json!(1);
+    let entry = &mut next["catalogues"][0];
+    entry["replaces_version"] = json!(2); entry["version"] = json!(3); entry["add"] = json!([]);
+    apply(&mut store, &next).unwrap_or_else(|e| panic!("the step to the shipped version 3: {e}"));
+    assert_eq!(tagged(&store, "capsuleer/setting-catalogue@1")[0]["version"], 3);
+    emit_app_image(&mut store).unwrap();
+    assert_eq!(image(&store)["built_against"]["setting_catalogue"], 3);
+    // A build that ships 5 never released 4, so a step to 4 is refused with nothing written.
+    let mut later = store.clone(); later.ships_catalogue = Some(5);
+    let before = later.clone();
+    let mut skip = example("change-set-catalogue-revision.json");
+    skip["base_world_revision"] = json!(2);
+    let error = apply(&mut later, &skip).unwrap_err();
+    assert!(error.contains("R_CATALOGUE_SHIPPED") && error.contains("nor one it released on the way"), "{error}");
+    assert!(later == before, "a refused set writes nothing");
+}

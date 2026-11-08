@@ -233,8 +233,9 @@ fn document_session(options: &Options, revise: bool, invalid: bool) -> (Session,
     let schemas: Vec<_> = json_paths(&options.root.join("schemas")).into_iter()
         .filter(|p| p.file_name().unwrap() != "index.json")
         .map(|p| (p.file_name().unwrap().to_string_lossy().into_owned(), fs::read_to_string(p).unwrap())).collect();
-    let mut paths: Vec<_> = ["settings.json", "setting-ledger.json", "text.en-GB.json", "core.json", "setting-migration-2.json", "setting-migration-3.json"]
+    let mut paths: Vec<_> = ["settings.json", "setting-ledger.json", "text.en-GB.json", "core.json"]
         .iter().map(|p| options.root.join("catalogue").join(p)).collect();
+    paths.extend(capsule_compiler::setting_migrations(&options.root));
     paths.extend(json_paths(&options.root.join("themes")));
     paths.extend(json_paths(&options.root.join("examples/valid")));
     paths.extend(options.inputs.iter().cloned());
