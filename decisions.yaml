@@ -725,3 +725,11 @@ decisions:
       - fork/capsule-store/src/lib.rs accepts ledger-recorded releases; capsuleer-schemas/README.md "Adding a setting catalogue release".
       - The store does not check who sends a catalogue step (on PRD/triage.md).
 
+  - id: announce_regions_outside_capsules
+    date: "2026-11-08"
+    title: Hidden screen-reader announce regions may sit outside capsules
+    status: accepted
+    context: REQ-0023 says product code draws compiled capsules only. Setting-field refusals and acceptances must be spoken once, which needs live regions that a live store update doesn't redraw; capsules are redrawn on every new image, and a modal dialog makes the page inert.
+    decision: SettingAnnouncer's two visually hidden live regions (assertive for refusals, polite for acceptances) are drawn once beside the capsules and once inside the Settings dialog, outside any capsule. They are not interface - childless, 1x1 px, overflow hidden - and frame.test and screen-check exempt only elements meeting that shape, so no visible UI can use the exemption. Decided by the builder; owner can overturn it.
+    consequences:
+      - app/src/setting-field.tsx, app/src/settings-dialog.tsx, app/screen-check.mjs visible-announce fault.

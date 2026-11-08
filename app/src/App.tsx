@@ -35,7 +35,7 @@ import { useBarSizes } from './bar-size'
 import { countBadge, statusLine } from './status-line'
 import { type StoredValueError } from './store'
 import { useKeepFocus, useLiveStore } from './live-store'
-import { boundSetting, SettingEditContext, useSettingEdits } from './setting-field'
+import { boundSetting, SettingAnnouncer, SettingEditContext, useSettingEdits } from './setting-field'
 import { CommandLineContext, commandPreview, useCommandLines } from './command'
 import './style.css'
 
@@ -252,6 +252,8 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
     <StoredContext.Provider value={stored}><SettingEditContext.Provider value={edits}><DockMoveContext.Provider value={dock}>
     <LayoutContext.Provider value={layouts}><NoticeContext.Provider value={notices}><CommandLineContext.Provider value={commands}>
     <Draw id={root} ancestors={[]} style={theme.style} /></CommandLineContext.Provider></NoticeContext.Provider>
+    {/* Beside the capsules, so a redraw of them (a new image) never re-inserts what's already been spoken. */}
+    <SettingAnnouncer />
     {menu.open && <MenuLayer key={menu.open.serial} image={placed} locale={locale} open={menu.open} style={theme.style}
       elements={elements.current} close={menu.close} follow={menu.follow} />}
     {help.shown && <HelpPanel image={image} locale={locale} capsule={help.shown} style={theme.style} close={help.close} />}

@@ -2039,3 +2039,18 @@ entries:
       - "validate_traceability.py --base origin/main passed."
     evidence:
       - memory.yaml
+  - date: "2026-11-08"
+    task_id: goal1_try_theme
+    summary: Settings can try a theme from a file (goal 1, REQ-0033) - a low-contrast theme is refused naming its failing pair, a passing one is added, offered by name and selectable at once; the Theme field shows names, and appearance.theme refers to any theme the world holds (setting catalogue 4)
+    status: verified
+    changes:
+      - "Branch feat/try-theme (savvy-careful agent over two return rounds, a savvy-medium agent for the dialog announcer, then the builder) - app/src/setting-field.tsx Try a theme control (file picker, check-only then save, held ids refused, label_key must be theme.<id>), names from label_key, SettingAnnouncer regions for refusals and acceptances (also inside the Settings dialog); value-types.schema.json ref target theme; capsuleer-schemas/catalogue/settings.json version 4 with releases/settings-3.json and setting-migration-4.json; fixtures app/fixtures/themes/low-contrast.json and mint.json."
+      - "Hidden announce regions are drawn outside any capsule; frame.test and screen-check exempt only childless, 1x1, overflow-hidden elements marked data-setting-announce (decision announce_regions_outside_capsules)."
+    verification:
+      - "fork/capsule-store catalogue_revisions 12 and as_of 6; catalogue version test; app tsc -b and 7 files 215 tests (try-theme, theme, setting-field-edit, App, test-scheduling, try-theme and theme browser tests at 1440 and 375 px) after merging main; screen-check with the new visible-announce fault; scripts/ci.py --event pr passed."
+      - "Live refresh of a copy of owner's store (agent) - core 1 to 6, setting catalogue 1 to 2 to 3 to 4, no refusal; in headless Chrome by keyboard the low-contrast theme was refused with T_CONTRAST text_2 on surface_2 4.26:1 and mint was added, announced and restyled the shell at 1440 and 375 px; screenshots checked by the builder."
+      - "Reviews (Opus, review-high) - four rounds: a held-id override (security) and unannounced refusals fixed; round 1's role=alert re-announced on redraws, replaced by stable live regions; the dialog's inert announcer fixed; final review pass."
+    evidence:
+      - app/src/try-theme.test.tsx
+      - app/try-theme-browser.test.mjs
+      - fork/capsule-store/tests/catalogue_revisions.rs

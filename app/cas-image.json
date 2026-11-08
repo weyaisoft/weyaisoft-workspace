@@ -2,7 +2,7 @@
  "built_against": {
   "core": 6,
   "schema_index": "e9a7908235110337c25b338948bc91cf5277bd25f3102803eeae14d03de1b267",
-  "setting_catalogue": 3
+  "setting_catalogue": 4
  },
  "capsules": {
   "acme.heatmap.main": {
@@ -6923,7 +6923,7 @@
    "cas.pages.settings.status-line.title": {"source":{"path":"/entries/cas.pages.settings.status-line.title","text":"en-GB"},"text":"Status line"},
    "cas.pages.settings.text.help": {"source":{"path":"/entries/cas.pages.settings.text.help","text":"en-GB"},"text":"This introduction explains what you can configure in Settings."},
    "cas.pages.settings.text.title": {"source":{"path":"/entries/cas.pages.settings.text.title","text":"en-GB"},"text":"Settings is where you configure the workspace and the capsules you use."},
-   "cas.pages.settings.theme.help": {"source":{"path":"/entries/cas.pages.settings.theme.help","text":"en-GB"},"text":"The colours the whole workspace uses: dark or light. The change applies straight away."},
+   "cas.pages.settings.theme.help": {"source":{"path":"/entries/cas.pages.settings.theme.help","text":"en-GB"},"text":"The colours the whole workspace uses: dark, light or a theme added from a file. The change applies straight away."},
    "cas.pages.settings.theme.title": {"source":{"path":"/entries/cas.pages.settings.theme.title","text":"en-GB"},"text":"Theme"},
    "cas.pages.settings.title": {"source":{"path":"/entries/cas.pages.settings.title","text":"en-GB"},"text":"Settings"},
    "cas.pages.showcase.compact.count.help": {"source":{"path":"/entries/cas.pages.showcase.compact.count.help","text":"en-GB"},"text":"This rule supplies the compact capsule's count badge."},
@@ -6983,6 +6983,14 @@
    "cas.setting.protected": {"source":{"path":"/entries/cas.setting.protected","text":"en-GB"},"text":"Protected"},
    "cas.setting.reset": {"source":{"path":"/entries/cas.setting.reset","text":"en-GB"},"text":"Reset"},
    "cas.setting.reset_all": {"source":{"path":"/entries/cas.setting.reset_all","text":"en-GB"},"text":"Reset all ({count})"},
+   "cas.setting.try_theme": {"source":{"path":"/entries/cas.setting.try_theme","text":"en-GB"},"text":"Try a theme…"},
+   "cas.setting.try_theme_added": {"source":{"path":"/entries/cas.setting.try_theme_added","text":"en-GB"},"text":"{name} added to {field}."},
+   "cas.setting.try_theme_held": {"source":{"path":"/entries/cas.setting.try_theme_held","text":"en-GB"},"text":"Not tried: theme {id} is already in this workspace."},
+   "cas.setting.try_theme_label": {"source":{"path":"/entries/cas.setting.try_theme_label","text":"en-GB"},"text":"Not tried: the theme's label_key must be theme.{id}."},
+   "cas.setting.try_theme_not_json": {"source":{"path":"/entries/cas.setting.try_theme_not_json","text":"en-GB"},"text":"Not tried: {file} is not JSON."},
+   "cas.setting.try_theme_not_theme": {"source":{"path":"/entries/cas.setting.try_theme_not_theme","text":"en-GB"},"text":"Not tried: {file} is not a theme document."},
+   "cas.setting.try_theme_refused": {"source":{"path":"/entries/cas.setting.try_theme_refused","text":"en-GB"},"text":"Not tried; nothing was saved."},
+   "cas.setting.try_theme_unreadable": {"source":{"path":"/entries/cas.setting.try_theme_unreadable","text":"en-GB"},"text":"Not tried: {file} couldn't be read."},
    "errorcases.reason.approval_expired": {"source":{"package":"errorcases","path":"/text/errorcases.reason.approval_expired"},"text":"The run failed with approval expired."},
    "errorcases.reason.cancelled": {"source":{"package":"errorcases","path":"/text/errorcases.reason.cancelled"},"text":"The run failed with cancelled."},
    "errorcases.reason.chain_budget": {"source":{"package":"errorcases","path":"/text/errorcases.reason.chain_budget"},"text":"The run failed with chain budget."},
@@ -7115,7 +7123,7 @@
    "setting.appearance.show_status_line.label": {"source":{"path":"/entries/setting.appearance.show_status_line.label","text":"en-GB"},"text":"Show status line"},
    "setting.appearance.show_title.help": {"source":{"path":"/entries/setting.appearance.show_title.help","text":"en-GB"},"text":"Show title (appearance): on or off. It can be set for everyone or just for you."},
    "setting.appearance.show_title.label": {"source":{"path":"/entries/setting.appearance.show_title.label","text":"en-GB"},"text":"Show title"},
-   "setting.appearance.theme.help": {"source":{"path":"/entries/setting.appearance.theme.help","text":"en-GB"},"text":"Theme (appearance): one of dark, light. It restyles the whole app at once. It can be set for everyone or just for you."},
+   "setting.appearance.theme.help": {"source":{"path":"/entries/setting.appearance.theme.help","text":"en-GB"},"text":"Theme (appearance): any theme the app holds, shipped or tried from a file. It restyles the whole app at once. It can be set for everyone or just for you."},
    "setting.appearance.theme.label": {"source":{"path":"/entries/setting.appearance.theme.label","text":"en-GB"},"text":"Theme"},
    "setting.attention.attachable.help": {"source":{"path":"/entries/setting.attention.attachable.help","text":"en-GB"},"text":"Attachable (attention): on or off. It can be set for everyone or just for you."},
    "setting.attention.attachable.label": {"source":{"path":"/entries/setting.attention.attachable.label","text":"en-GB"},"text":"Attachable"},
