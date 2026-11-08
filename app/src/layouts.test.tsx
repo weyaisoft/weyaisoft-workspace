@@ -271,6 +271,32 @@ test('2658 the preview draws the entries the image can take and none it can\'t',
   expect(Object.hasOwn(shown.capsules[BAR].settings, 'layout.retired')).toBe(false)
 })
 
+test("a layout can't hide what Hide can't: its hide of a protected or unremovable capsule is left out, the rest applies", async () => {
+  const { withStoredValues } = await import('./store')
+  const { resolvedSetting } = await import('./image')
+  const TREE = 'cas.pages.map.tree', FIXED = 'cas.pages.showcase.unremovable', SHOWN = 'placement.shown'
+  const hideTree = { capsule: TREE, setting: SHOWN, value: false }, hideFixed = { capsule: FIXED, setting: SHOWN, value: false }
+  const hideTab = { capsule: TAB, setting: SHOWN, value: false }
+  const layout: NamedLayout = { id: MORNING, name: 'Morning', entries: [kept, hideTree, hideFixed, hideTab] }
+  expect(applyPlan(image(), layout, [], ANN).set).toEqual([{ ...kept, replaces_revision: null }, { ...hideTab, replaces_revision: null }])
+  const shown = withLayout(image(), layout.entries, ANN), drawn = (id: string) => resolvedSetting(shown, shown.capsules[id], SHOWN)?.value
+  expect([drawn(TREE), drawn(FIXED), drawn(TAB)]).toEqual([true, true, false])
+  expect(shown.capsules[BAR].settings[T].layers?.personal?.value).toBe(400)
+  // A protected capsule the person hid before it was protected is already hidden, so the layout's hide of it still applies.
+  const hidden = withStoredValues(image(), [mine(SHOWN, false, TREE, 3)] as StoredValue[], ANN).image
+  expect(applyPlan(hidden, layout, [mine(SHOWN, false, TREE, 3)] as StoredValue[], ANN).set)
+    .toEqual([{ ...kept, replaces_revision: null }, { ...hideTree, replaces_revision: 3 }, { ...hideTab, replaces_revision: null }])
+  // The tree shown only by the person's own true over a shared false: no layout resets that value, so none hides it.
+  const over = [stored(TREE, SHOWN, 'shared', false), mine(SHOWN, true, TREE, 2)] as StoredValue[]
+  const restored = withStoredValues(image(), over, ANN).image
+  for (const entries of [[kept], [kept, hideTree]]) {
+    const plan = applyPlan(restored, { id: MORNING, name: 'Morning', entries }, over, ANN)
+    expect(plan).toEqual({ set: [{ ...kept, replaces_revision: null }], reset: [] })
+    const drawnOver = withLayout(restored, entries, ANN)
+    expect(resolvedSetting(drawnOver, drawnOver.capsules[TREE], SHOWN)?.value).toBe(true)
+  }
+})
+
 test('D1 the default menu offers Layouts after Move, by pointer and keyboard, on every capsule', async () => {
   const view = await start({ image: image([morning(), { id: 'layouts.bob.night', name: 'Night', entries: [], owner: 'bob' }]), values: [] })
   for (const id of [BAR, ROOT, TAB]) {
