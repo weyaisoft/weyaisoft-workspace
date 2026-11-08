@@ -208,6 +208,7 @@ fn as_of_across_a_catalogue_step_gives_each_value_in_its_form_then() {
     let override_then = opacity(&store);
     assert_eq!(serde_json::from_str::<Value>(&override_then.body).unwrap()["value"], 90);
     // Revision 2's step maps the override to 50 in place and retires both widths.
+    store.plays_release(&migrating(1));
     apply(&mut store, &migrating(1));
     assert_eq!(serde_json::from_str::<Value>(&opacity(&store).body).unwrap()["value"], 50);
     assert!(!store.settings.values().any(|v| v.setting == "layout.width"));
@@ -242,6 +243,7 @@ fn as_of_across_a_catalogue_step_gives_each_value_in_its_form_then() {
 fn a_step_whose_migration_the_store_does_not_hold_gives_no_current_form_and_names_the_step() {
     let mut store = catalogue_store();
     save(&mut store, "mia", json!([{"value":width(Some("mia"), 1111, 1),"replaces_revision":null}]), json!([]));
+    store.plays_release(&migrating(1));
     apply(&mut store, &migrating(1));
     // The step's logged text loses its carried migration and names a version the world holds no migration from.
     let mut logged: Value = serde_json::from_str(&store.log[&2].change_set).unwrap();
@@ -264,6 +266,7 @@ fn a_value_a_catalogue_step_rewrote_from_before_the_log_is_named_with_the_step()
     assert_eq!(serde_json::from_str::<Value>(&held.body).unwrap()["value"], 90);
     save(&mut store, "mia", json!([{"value":width(Some("mia"), 1111, 1),"replaces_revision":null}]), json!([]));
     let mia = store.settings[&address(Some("mia"))].clone();
+    store.plays_release(&migrating(1));
     apply(&mut store, &migrating(1));
     let read = as_of(&store, 1, Some("mia"));
     // 50 could be the step's rewrite of 90 or a 50 held all along: the log can't say, so the read names the step.

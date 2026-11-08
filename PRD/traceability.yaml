@@ -108027,7 +108027,7 @@ files:
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 550 - S4 filesystem-free schema embedding and ordered native fixture sources.
-  reviewed_sha256: 9624d3f98f7398f7cc48c4a5d9ddd84fe6292ac11ff4348435043808ae5bb9f9
+  reviewed_sha256: b759da5d31c68625be6d0864cda106ba0db8e7516d3e3ae30c4e0d9f0452b9e2
 - path: fork/capsule-store/live-probes/build96-990-50000-server.txt
   role: support
   mode: manifest
@@ -110205,7 +110205,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 247fa6e0d1ecd8dbae1ea52612d6a61dd7a60368efbdf03ec5af7dd9d8305c11
+  reviewed_sha256: cee3a0f2ab6e9812a7990d1a10b96f117f0acc62b43a543bc6653e2006da1f23
 - path: app/test-fonts/DejaVuSans.ttf
   role: support
   mode: manifest
@@ -110650,7 +110650,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 07ff665efc4b2504aad064f92002b551d546e55c98ae2e9b37dff1d33f23ccb4
+  reviewed_sha256: 21ce04c2d69f1c926c90977eed545831363ddfb9c22432914fb235a9868273d3
 - path: fork/capsule-store/test_probe.py
   role: test
   mode: inline
@@ -110919,7 +110919,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 0ab12bbf83ffc7c142c077b780f1e155790ac5a9e507ebc56091e2bb531133e7
+  reviewed_sha256: c1db110e24f9c97e555593faf5287398bca721f6a9ecee50eb84ffc82d9b7b57
 - path: fork/capsule-store/tests/catalogue_revisions.rs
   role: test
   mode: inline
@@ -111012,7 +111012,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 2649 - saves the valid catalogue example and a migrating one, restarts, interrupts the save,
       and checks the shipped version, dry runs and refusals.
-  reviewed_sha256: 0bee560918c516a835839c8aa48f11a1fcf2ce9f380c1d83cc26c3b41bd182fc
+  reviewed_sha256: 63c2c652b391a8794b0b4b058bb7f2d95eefd952cd6471b825d081403abcefd4
 - path: fork/capsule-store/tests/core_adoption.rs
   role: test
   mode: inline
@@ -111118,7 +111118,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: ff898f35b7327f256f714064fb325b94ec8f8b07ab889e15adef972a52e01d33
+  reviewed_sha256: 15ed5e08d555ad9bb6d8795dee9bc62bbca30e3d20205db7961941ede53882e9
 - path: fork/capsule-store/tests/history.rs
   role: test
   mode: inline
@@ -112190,7 +112190,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: fdcc4642f89fe6c01bcac15927162ea610a3f6f59a1717b92b5a898e084b5551
+  reviewed_sha256: 192b13fdf083d66ccb59f94c1982027020fdff3633c25adc139f03327d1c5adc
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
