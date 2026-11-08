@@ -2275,3 +2275,13 @@ entries:
     evidence:
       - crates/capsule-compiler/tests/use_each_money.rs
       - capsuleer-schemas/examples/expect-capc.json
+  - date: "2026-11-08"
+    task_id: store_checks_only_what_changes
+    summary: "The store checks only what a change set can affect, and ARC-0014 is accepted - spike S4 passed and the incremental check gives the full check's reports on generated worlds and change sets; the periodic full audit and the client's own wasm check are not built yet (PRD/triage.md)"
+    status: verified
+    changes:
+      - "Branch records/close-store-incremental - PRD/architecture.yaml ARC-0014 revision 5 (accepted, with evidence) and DOC-0003 revision 31, with ARC-0014's dependent item and file reviews advanced; PRD/triage.md rows for the two unbuilt parts."
+    verification:
+      - "cargo test --offline -p capsule-compiler --test incremental - 22 passed, including generated_change_sets_match_full_reports_in_order; the live probe on main 462beb1 (Fork build 97, 2026-10-30) loaded 50,000 capsules three times with every request HTTP 200 and an accepted change set in about 0.12 s (fork/capsule-store/live-probes/build97-main-462beb1-50000.json); validator and scripts/ci.py --event pr passed."
+    evidence:
+      - PRD/architecture.yaml

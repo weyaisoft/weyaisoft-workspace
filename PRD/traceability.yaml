@@ -6202,9 +6202,8 @@ files:
     reviewed_revision: 4
     review_note: Reviewed ARC-0013 revision 4; this document carries it.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
-      after the commit; this file's role is unchanged, so no change needed.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Reviewed ARC-0015 revision 6 (plan audit, 2026-10-27) - links and origins only; no change
@@ -6366,8 +6365,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0003
-    reviewed_revision: 30
-    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
+    reviewed_revision: 31
+    review_note: Reviewed DOC-0003 revision 31 - ARC-0014 accepted after spike S4.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -6454,7 +6453,7 @@ files:
     reviewed_revision: 3
     review_note: Reviewed the heading-help change and dependent documents; this mapping still serves the
       same dashboard.
-  reviewed_sha256: e2ddd3eb6b15d106513e5ddd05853e9d6f0245278ee403a4da6e8fc50b972856
+  reviewed_sha256: 028bcd247737a15a9235c4d84456f6a49c505389e3a980b23f2ca1787566a2e8
 - path: PRD/brainstorm.yaml
   role: planning
   mode: inline
@@ -7516,8 +7515,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0004
-    reviewed_revision: 40
-    review_note: Reviewed DOC-0004 revision 40 - IMP-0022 implemented and TST-0024 verified, with their dependent reviews advanced.
+    reviewed_revision: 41
+    review_note: Reviewed DOC-0004 revision 41 - one link review of ARC-0014 revision 5 advanced.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -7580,7 +7579,7 @@ files:
   - id: TST-0037
     reviewed_revision: 6
     review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
-  reviewed_sha256: 704ab051a7c178e14216ee62b89f854ef7fa4faf223d7af5ae33b76302215060
+  reviewed_sha256: 79058f7efae65ee62bdd23d7f16996e00406d0829e0356542cf85b78cc2891e7
 - path: PRD/prd.yaml
   role: planning
   mode: inline
@@ -9513,7 +9512,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: ee427d555450aff0aaea96c8d078120a51c908206e27edcf1cb1838de8063858
+  reviewed_sha256: 6d09068765208fe38c0e27d9e8a9ff5495f393a474bbf0fccb05423d8f0d1826
 - path: README.md
   role: support
   mode: inline
@@ -9599,8 +9598,8 @@ files:
     reviewed_revision: 2
     review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
@@ -9684,8 +9683,8 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain contained failures.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
@@ -11529,8 +11528,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1683 spec - the renderer keeps a device fold in the browser's localStorage.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 1683 spec - with a store, a device fold sends it no change set.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1683 spec - with a store, a device fold sends it no change set.
@@ -12169,9 +12168,8 @@ files:
     review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
       the fake store.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
-      the fake store.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
@@ -14031,8 +14029,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 2645 - the store's notes on the app root, drawn in its flow; reviewed against this revision.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 2645 - the capsule store's live connection and failed reads, shown in the app root's flow; reviewed against this revision.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 2645 - the store client's disconnected status and read error, drawn above the frame; reviewed against this revision.
@@ -14183,9 +14181,8 @@ files:
     review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
       preserving its menu and focus.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
-      preserving its menu and focus.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
@@ -17791,9 +17788,8 @@ files:
     reviewed_revision: 2
     review_note: Ticket 1596 - App reads the store's app_image and setting_values procedures.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 1596 - App draws the capsule store's emitted image, or an error in place of the
-      frame.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1596 - the store's read side drives App when started with ?store=.
@@ -18403,9 +18399,8 @@ files:
     reviewed_revision: 2
     review_note: Ticket 1596 round 2 - bar bindings follow the drawn image's resolved layers.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 1596 round 2 - store values stay out of the image the runtime checks against its
-      schema.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1596 round 2 - the bar runtime opens the store's image as compiled.
@@ -20095,9 +20090,8 @@ files:
     review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
       updates and connection failures.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
-      updates and connection failures.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
@@ -20358,9 +20352,8 @@ files:
     review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
       and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
-      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
@@ -21629,9 +21622,8 @@ files:
     review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
       refusal, fold_kept and no store.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
-      refusal, fold_kept and no store.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
@@ -21761,8 +21753,8 @@ files:
     review_note: Ticket 1683 spec - the renderer keeps a device fold in localStorage and ignores a malformed
       entry.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 1683 spec - device folds stay off the store; database and none are unchanged.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1683 spec - device folds stay off the store; database and none are unchanged.
@@ -21813,8 +21805,8 @@ files:
     review_note: Ticket 1666 - the renderer engine starts each declared capsule from its stored folded
       state.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 1666 - the app writes person state through the capsule store's change-set reducer.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1666 - person-state writes reach the store over the Fork host's call route, at
@@ -24840,8 +24832,8 @@ files:
     review_note: Ticket 1596 - setting() reads the shared, personal and override layers in the image's
       order.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 1596 - the resolver takes the capsule store's values for the store-backed layers.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1596 - the store's values reach the resolver's six layers.
@@ -25425,8 +25417,8 @@ files:
     reviewed_revision: 2
     review_note: Ticket 1596 round 2 - the setting-value, design and menu schemas join the keymap reader.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 1596 round 2 - the store client reads the shipped schemas through one checker.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1596 round 2 - fitsSchema exposes the keymap reader's schema check to store.ts.
@@ -25901,9 +25893,8 @@ files:
     review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
       UI state, atomic failure and reconnect recovery.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
-      UI state, atomic failure and reconnect recovery.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
@@ -26032,8 +26023,8 @@ files:
       page, menus, focus and unsaved folds. Ticket 2188 observes DOM replacement across child commits to restore
       capsule or part focus without overriding deliberate focus changes.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 1741 - the app subscribes to the capsule store's public world_revision table.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1741 - the store's revision reaches the app over the client's WebSocket, at the
@@ -26471,8 +26462,8 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
@@ -26593,8 +26584,8 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
@@ -26715,8 +26706,8 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
@@ -26837,8 +26828,8 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
@@ -26959,8 +26950,8 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
@@ -27081,8 +27072,8 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
@@ -27203,8 +27194,8 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
@@ -27325,8 +27316,8 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
@@ -27447,8 +27438,8 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
@@ -27569,8 +27560,8 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
@@ -27691,8 +27682,8 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
@@ -27813,8 +27804,8 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
@@ -27935,8 +27926,8 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
@@ -28057,8 +28048,8 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
@@ -28179,8 +28170,8 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
@@ -31319,8 +31310,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
@@ -31510,10 +31501,8 @@ files:
       profile, the image and stored values read over the Fork call route, and every missing, unreachable
       or malformed reply refused.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
-      profile, the image and stored values read over the Fork call route, and every missing, unreachable
-      or malformed reply refused.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
@@ -31647,8 +31636,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1596 - the renderer engine resolves the store's shared, personal and override layers.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 1596 - the app reads the capsule store's app_image and setting_values procedures.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1596 - the store's read side reaches the app over the Fork host's call route.
@@ -31865,10 +31854,8 @@ files:
       for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
       its values or an error in place of the frame.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
-      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
-      its values or an error in place of the frame.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
@@ -32008,9 +31995,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1596 round 2 - the drawn image and the compiled image the runtime opens stay apart.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 1596 round 2 - store value documents are checked against setting-value.schema.json
-      and their scope.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1596 round 2 - the store client follows no redirect and checks each value document.
@@ -33156,8 +33142,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1596 round 2 - no image is drawn from a redirect target.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 1596 round 2 - only the loopback store address is ever contacted.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1596 round 2 - the store client's real fetch refuses 301, 302, 307 and 308 redirects.
@@ -34711,9 +34697,8 @@ files:
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
-      revisions.'
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
@@ -75881,9 +75866,8 @@ files:
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
-      revisions.'
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
@@ -76023,9 +76007,8 @@ files:
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
-      revisions.'
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
@@ -76326,9 +76309,8 @@ files:
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
-      revisions.'
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
@@ -76790,9 +76772,8 @@ files:
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
-      revisions.'
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
@@ -76932,9 +76913,8 @@ files:
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
-      revisions.'
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
@@ -85878,9 +85858,8 @@ files:
     review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
       checkers.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
-      revisions.'
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: BRN-0008
     reviewed_revision: 1
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
@@ -93000,9 +92979,8 @@ files:
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0008; reviewed
       against revision 1.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
-      revisions.'
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: BRN-0008
     reviewed_revision: 1
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
@@ -94701,7 +94679,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 2a7082f810f02396fb715b24fcd8f4da6bb6849519d1f63327ac944ac250b69d
+  reviewed_sha256: 48d8e5549f52cda596d5cbef45bce62d20add7dc74a2754d865554233126d0f7
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -94721,9 +94699,8 @@ files:
     review_note: Ticket 426 - reviewed the compiler's check and emit built for wasm32-unknown-unknown
       behind a C ABI, with native parity tests and the Node harness timing it against native capc.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
-      after the commit; this file's role is unchanged, so no change needed.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 426 - reviewed the compiler's check and emit built for wasm32-unknown-unknown
@@ -94812,9 +94789,8 @@ files:
     review_note: Ticket 426 - reviewed the compiler's check and emit built for wasm32-unknown-unknown
       behind a C ABI, with native parity tests and the Node harness timing it against native capc.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
-      after the commit; this file's role is unchanged, so no change needed.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 426 - reviewed the compiler's check and emit built for wasm32-unknown-unknown
@@ -94903,9 +94879,8 @@ files:
     review_note: Ticket 426 - reviewed the compiler's check and emit built for wasm32-unknown-unknown
       behind a C ABI, with native parity tests and the Node harness timing it against native capc.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
-      after the commit; this file's role is unchanged, so no change needed.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 426 - reviewed the compiler's check and emit built for wasm32-unknown-unknown
@@ -95022,9 +94997,8 @@ files:
     review_note: Ticket 426 - reviewed the compiler's check and emit built for wasm32-unknown-unknown
       behind a C ABI, with native parity tests and the Node harness timing it against native capc.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
-      after the commit; this file's role is unchanged, so no change needed.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 426 - reviewed the compiler's check and emit built for wasm32-unknown-unknown
@@ -95113,9 +95087,8 @@ files:
     review_note: Ticket 426 - reviewed the compiler's check and emit built for wasm32-unknown-unknown
       behind a C ABI, with native parity tests and the Node harness timing it against native capc.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
-      after the commit; this file's role is unchanged, so no change needed.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 426 - reviewed the compiler's check and emit built for wasm32-unknown-unknown
@@ -95204,9 +95177,8 @@ files:
     review_note: Ticket 426 - reviewed the compiler's check and emit built for wasm32-unknown-unknown
       behind a C ABI, with native parity tests and the Node harness timing it against native capc.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
-      after the commit; this file's role is unchanged, so no change needed.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 426 - reviewed the compiler's check and emit built for wasm32-unknown-unknown
@@ -95390,9 +95362,8 @@ files:
     review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
       reviewed against revision 1.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 1142 - the vendored miniz_oxide dependency deflates the checked state the Fork
-      store keeps.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1142 - adds miniz_oxide 0.8.9 (with-alloc only) for the streamed, compressed checked
@@ -95536,9 +95507,8 @@ files:
     review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
       and catalogue name suggestions.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
-      after the commit; this file's role is unchanged, so no change needed.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
@@ -95685,8 +95655,8 @@ files:
     review_note: Ticket 339 - checked fixed controls and effect stubs, expected results, trace membership,
       ops, logs and older-shape relaxations; reused existing resolve, types and policy checks.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 517 - test and trace checks run as units a session reruns by what they read.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 517 - acceptance units for incremental change-set checks; full check unchanged.
@@ -96074,8 +96044,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
@@ -96218,8 +96188,8 @@ files:
     reviewed_revision: 2
     review_note: Ticket 353 - origin of TST-0007; reviewed for the confidentiality phase.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 517 - labels kept per capsule contribution; effect and trace units rerun by reads.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 517 - a trial rebuilds only changed label contributions, then reachability.
@@ -96373,8 +96343,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 990 - checked batches visit only affected effective styles.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 990 - reuse checked contrast results for unchanged parts during loading.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 990 - select changed capsules, type defaults and themes without a whole-world
@@ -96686,9 +96656,8 @@ files:
     review_note: Ticket 298 - check family bindings and catalogue evolution after text, including package
       capsule ownership; general ownership, confidentiality and acceptance stay deferred.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
-      after the commit; this file's role is unchanged, so no change needed.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
@@ -96723,8 +96692,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 517 - lives in the compiler's phase modules, beside stage one in resolve.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 517 - the reducer's check of only what a change set affects, same verdict as full.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 517 - stage two of the store's incremental check, timed at 50,000 capsules.
@@ -96901,9 +96870,8 @@ files:
     review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
       and catalogue name suggestions.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
-      after the commit; this file's role is unchanged, so no change needed.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
@@ -97094,9 +97062,8 @@ files:
     review_note: Reviewed ticket 258 graph membership, cycle rules, integer limits and effect accounting;
       confidentiality and trace acceptance remain deferred.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
-      timing; stage-two rules remain full checks.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
@@ -97226,8 +97193,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 475 round 2 - matrix probes retain the complete compiler verdict.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 475 round 2 - explicit shape status guards incremental trial reuse.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 475 round 2 - preserve the shared full-check caller while adding refusal fallback.
@@ -97516,8 +97483,8 @@ files:
     review_note: Ticket 332 - checked policy precedence, scopes, contextual controls and static trace
       access; confidentiality and remaining test/trace acceptance stay deferred.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 517 - policy split into capsule, value and trace units for incremental checks.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 517 - policy units a session reruns for a change set, same order in full checks.
@@ -97751,9 +97718,8 @@ files:
     review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
       and catalogue name suggestions.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
-      after the commit; this file's role is unchanged, so no change needed.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
@@ -98029,9 +97995,8 @@ files:
     review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
       and catalogue name suggestions.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
-      after the commit; this file's role is unchanged, so no change needed.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
@@ -98165,9 +98130,8 @@ files:
     review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
       and catalogue name suggestions.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
-      timing; stage-two rules remain full checks.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
@@ -98299,8 +98263,8 @@ files:
     review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
       and catalogue name suggestions.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 475 - selective change-set phases and full-check equivalence.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 475 - selective change-set phases and full-check equivalence.
@@ -100363,9 +100327,8 @@ files:
     review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
       and checked-session persistence.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
-      and checked-session persistence.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
@@ -100846,8 +100809,8 @@ files:
     reviewed_revision: 2
     review_note: Ticket 1643 - seeded rows are checked against the world as held rows are.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 1643 - the seed adds no write path; it only restores rows a change set saved.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1643 - a session rebuilt from documents holds the store's rows after a restart.
@@ -100987,9 +100950,8 @@ files:
     review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
       and checked-session persistence.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
-      and checked-session persistence.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
@@ -101129,9 +101091,8 @@ files:
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
-      revisions.'
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
@@ -101224,8 +101185,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
@@ -102248,8 +102209,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1322 - the native types phase checks uri text values with the shared pattern engine.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 1322 - the native types phase checks uri text values with the shared pattern engine.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0007
     reviewed_revision: 4
     review_note: Ticket 1322 - the native types phase checks uri text values with the shared pattern engine.
@@ -103798,9 +103759,8 @@ files:
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
-      timing; stage-two rules remain full checks.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
@@ -104038,9 +103998,8 @@ files:
     review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
       mode constant.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
-      after the commit; this file's role is unchanged, so no change needed.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 446 round 2 verifies non-overlapping schema timers through the CLI, keeping custom-input
@@ -107487,8 +107446,8 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
@@ -107553,8 +107512,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 550 - S4 module lock adds the already vendored serde_json dependency.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 550 - S4 module lock adds the already vendored serde_json dependency.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 550 - S4 module lock adds the already vendored serde_json dependency.
@@ -107636,9 +107595,8 @@ files:
     review_note: Ticket 550 - S4 shared native/Wasm reducer logic with vendored compiler, bindings and
       JSON.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 550 - S4 shared native/Wasm reducer logic with vendored compiler, bindings and
-      JSON.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 550 - S4 shared native/Wasm reducer logic with vendored compiler, bindings and
@@ -107734,8 +107692,8 @@ files:
     review_note: Ticket 1543 - documents the setting_values read path for a capsule's or a person's stored
       values.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 1685 adds a safe subscription surface for re-reading existing filtered procedures.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1685 shares the persisted notification read between the native harness and Fork
@@ -107841,8 +107799,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 550 - S4 filesystem-free schema embedding and ordered native fixture sources.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 550 - S4 filesystem-free schema embedding and ordered native fixture sources.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 550 - S4 filesystem-free schema embedding and ordered native fixture sources.
@@ -107909,8 +107867,8 @@ files:
     reviewed_revision: 3
     review_note: Retained live Fork evidence for the store load at 50,000 capsules.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Retained live Fork evidence for the store load at 50,000 capsules.
@@ -107975,8 +107933,8 @@ files:
     reviewed_revision: 3
     review_note: Retained live Fork evidence for the store load at 50,000 capsules.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Retained live Fork evidence for the store load at 50,000 capsules.
@@ -108042,8 +108000,8 @@ files:
     reviewed_revision: 3
     review_note: Retained live Fork evidence for the store load at 50,000 capsules.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Retained live Fork evidence for the store load at 50,000 capsules.
@@ -108109,8 +108067,8 @@ files:
     reviewed_revision: 3
     review_note: Retained live Fork evidence for the store load at 50,000 capsules.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Retained live Fork evidence for the store load at 50,000 capsules.
@@ -108177,8 +108135,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 550 - S4 native call timing, per-phase heap and sampled RSS with retained observations.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 550 - S4 native call timing, per-phase heap and sampled RSS with retained observations.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 550 - S4 native call timing, per-phase heap and sampled RSS with retained observations.
@@ -108251,8 +108209,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 721 - measure atomic writes and recovery from accepted checkpoints.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 721 - keep the warm write path bounded and move serialization after commit.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 721 - retain reproduction inputs and results for the lead's host probe.
@@ -108330,8 +108288,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 721 - measure accepted commits and refusals with warm and restored state.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 721 - measure foreground writes separately from scheduled checkpoint persistence.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 721 - retain the reproduction evidence for the lead's host probe.
@@ -108404,8 +108362,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 721 - measure atomic writes and recovery from accepted checkpoints.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 721 - keep the warm write path bounded and move serialization after commit.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 721 - retain reproduction inputs and results for the lead's host probe.
@@ -108482,8 +108440,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 721 - measure accepted commits and refusals with warm and restored state.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 721 - measure foreground writes separately from scheduled checkpoint persistence.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 721 - retain the reproduction evidence for the lead's host probe.
@@ -108561,8 +108519,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 721 round 3 - measure accepted commits and refusals with warm and restored state.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 721 round 3 - measure foreground writes separately from scheduled checkpoint persistence.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 721 round 3 - retain reproducible evidence for the lead's host probe.
@@ -108640,8 +108598,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 721 round 3 - measure accepted commits and refusals with warm and restored state.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 721 round 3 - measure foreground writes separately from scheduled checkpoint persistence.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 721 round 3 - retain reproducible evidence for the lead's host probe.
@@ -108720,8 +108678,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
@@ -108818,9 +108776,8 @@ files:
     review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
       repair.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
-      repair.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 721 round 5 - retain the source-bound warm write measurement after the identity
@@ -108895,8 +108852,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 721 - verify accepted, refused and restart calls against atomic rows.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 721 - observe session reuse and checkpoint restoration.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 721 - measure the table-backed store before the lead's host probe.
@@ -108961,8 +108918,8 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
@@ -109039,8 +108996,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 990 - retain source-bound batch timings, heap peaks and full-state audits.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 990 - retain source-bound batch timings, heap peaks and full-state audits.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 990 - retain source-bound batch timings, heap peaks and full-state audits.
@@ -109134,9 +109091,8 @@ files:
     review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state
       audits.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state
-      audits.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state
@@ -109213,8 +109169,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 990 - retain source-bound load observations and their completion or failure status.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 990 - retain source-bound load observations and their completion or failure status.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 990 - retain source-bound load observations and their completion or failure status.
@@ -109290,8 +109246,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 990 - retain source-bound load observations and their completion or failure status.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 990 - retain source-bound load observations and their completion or failure status.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 990 - retain source-bound load observations and their completion or failure status.
@@ -109367,8 +109323,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 990 - retain source-bound load observations and their completion or failure status.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 990 - retain source-bound load observations and their completion or failure status.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 990 - retain source-bound load observations and their completion or failure status.
@@ -109444,8 +109400,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 990 - retain source-bound load observations and their completion or failure status.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 990 - retain source-bound load observations and their completion or failure status.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 990 - retain source-bound load observations and their completion or failure status.
@@ -109513,9 +109469,8 @@ files:
     review_note: Measure accepted and refused atomic change sets and verify committed rows or unchanged
       state.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Measure the available full-reconstruction API and identify the persisted-summary gap
-      separately from unrun host checks.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Record module size, call phases, heap and resident-memory evidence for spike S4; host
@@ -109589,8 +109544,8 @@ files:
     reviewed_revision: 3
     review_note: Verify all accepted writes and unchanged refused state after transport changes.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Compare native observations with both quoted memory limits without claiming host compliance.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Record module size and phase timings/memory; host observations append through the revised
@@ -109682,9 +109637,8 @@ files:
     review_note: Ticket 550 - S4 raw native observations; host results append separately without replacing
       evidence.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 550 - S4 raw native observations; host results append separately without replacing
-      evidence.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 550 - S4 raw native observations; host results append separately without replacing
@@ -109785,9 +109739,8 @@ files:
     review_note: Ticket 550 - S4 module size, native medians, unverified host limits and persisted-summary
       API gap.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 550 - S4 module size, native medians, unverified host limits and persisted-summary
-      API gap.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 550 - S4 module size, native medians, unverified host limits and persisted-summary
@@ -109873,9 +109826,8 @@ files:
     review_note: Ticket 550 - S4 lead-only build-94 probe, preserved databases and appended timer and
       memory evidence.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 550 - S4 lead-only build-94 probe, preserved databases and appended timer and
-      memory evidence.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 550 - S4 lead-only build-94 probe, preserved databases and appended timer and
@@ -109956,8 +109908,8 @@ files:
     review_note: Ticket 550 - S4 checked-world tables, sealed batch loading and atomic capsule/text change-set
       logic.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 1685 adds a safe subscription surface for re-reading existing filtered procedures.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1685 shares the persisted notification read between the native harness and Fork
@@ -110261,8 +110213,8 @@ files:
     reviewed_revision: 2
     review_note: Ticket 1543 - the setting_values procedure returns a capsule's or a person's stored values.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 1685 adds a safe subscription surface for re-reading existing filtered procedures.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1685 shares the persisted notification read between the native harness and Fork
@@ -110405,8 +110357,8 @@ files:
     reviewed_revision: 2
     review_note: Ticket 1543 - the native store reads stored setting values for the shared read path.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 1685 adds a safe subscription surface for re-reading existing filtered procedures.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1685 shares the persisted notification read between the native harness and Fork
@@ -110549,9 +110501,8 @@ files:
     review_note: Ticket 550 - S4 host-log parser controls for complete spans, refusals, malformed logs
       and traps.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 550 - S4 host-log parser controls for complete spans, refusals, malformed logs
-      and traps.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 550 - S4 host-log parser controls for complete spans, refusals, malformed logs
@@ -110624,9 +110575,8 @@ files:
     review_note: Ticket 1573 spec - refused and check_only change sets leave the stored image and its
       revision unchanged.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 1573 spec - a scheduled reducer emits the app image after the commit, in its own
-      transaction.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1573 spec - the store module emits the image with the compiler built into it and
@@ -111099,9 +111049,8 @@ files:
     review_note: Ticket 1573 - verify scheduled image requests, atomic image replacement and revisioned
       reads without embedding personal values.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 1573 - verify scheduled image requests, atomic image replacement and revisioned
-      reads without embedding personal values.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1573 - verify scheduled image requests, atomic image replacement and revisioned
@@ -111214,8 +111163,8 @@ files:
     reviewed_revision: 2
     review_note: Ticket 1643 spec - stored rows are read back by profile, optionally narrowed to one capsule.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 1643 spec - the change set stays the store's only write path for person state.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1643 spec - stored rows survive a restart from rows and from the checkpoint and
@@ -111325,8 +111274,8 @@ files:
     reviewed_revision: 2
     review_note: Ticket 1685 - image refusal, non-rewinding revisions and backfill coverage.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 1685 - image refusal, non-rewinding revisions and backfill coverage.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1685 - image refusal, non-rewinding revisions and backfill coverage.
@@ -111396,8 +111345,8 @@ files:
     reviewed_revision: 2
     review_note: Ticket 1543 - a read path returns a capsule's or a person's stored values for later lookup.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 1543 - the store's one write path saves stored values; the compiler alone decides.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1543 - the capsule store keeps stored setting values in their own table.
@@ -111492,9 +111441,8 @@ files:
     review_note: Ticket 550 - S4 compiler report equivalence, atomic writes, dry runs and isolated native
       measurements.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 550 - S4 compiler report equivalence, atomic writes, dry runs and isolated native
-      measurements.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 550 - S4 compiler report equivalence, atomic writes, dry runs and isolated native
@@ -111782,8 +111730,8 @@ files:
     reviewed_revision: 2
     review_note: A client observes revisions and re-reads through the existing filtered read paths.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: A public notification row carries no world payload and participates in atomic transactions.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: The native harness and module use the same Rust read helper for revision metadata.
@@ -111892,8 +111840,8 @@ files:
     reviewed_revision: 2
     review_note: A client observes revisions and re-reads through the existing filtered read paths.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: A public notification row carries no world payload and participates in atomic transactions.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: The native harness and module use the same Rust read helper for revision metadata.
@@ -111980,9 +111928,8 @@ files:
     review_note: Spacetimedb bindings (Fork build 94, Apache-2.0) and their crates.io dependencies for
       the capsule-store module (spike S4).
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Spacetimedb bindings (Fork build 94, Apache-2.0) and their crates.io dependencies for
-      the capsule-store module (spike S4).
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Spacetimedb bindings (Fork build 94, Apache-2.0) and their crates.io dependencies for
@@ -112009,7 +111956,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 59661e11daf959e0714787f706515f81cd8e4382f86c1dc5a02e7fd6fb08ef03
+  reviewed_sha256: 5ed2177736e251e00a5ed597dd0d70b91b0fc58a77fc66225ba39dba06f1df50
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -120047,8 +119994,8 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
@@ -120166,8 +120113,8 @@ files:
     review_note: Ticket 1884 - it loads the store's embedded baseline with CAS, so the store can look
       up every type and op.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 1884 - the capsule store is published to a local Fork and loaded through load_world_batch.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1884 - builds the store module for wasm32, publishes it with a disposable CLI
@@ -120493,8 +120440,8 @@ files:
     review_note: Ticket 1678 - it loads the store's embedded baseline with CAS, so the store can look
       up every type and op.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 1678 - the capsule store is published to a local Fork and loaded through load_world_batch.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1678 - builds the store module for wasm32, publishes it with a disposable CLI
@@ -121237,8 +121184,8 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
@@ -121662,8 +121609,8 @@ files:
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
@@ -121736,8 +121683,8 @@ files:
     reviewed_revision: 2
     review_note: Refresh uses declared package capsules and store rows without guessed capsule ownership.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: The fake host permits refresh writes only through apply_change_set and retains saved rows.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Tests isolate startup at the existing Fork transport and process boundaries.
@@ -121950,8 +121897,8 @@ files:
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
@@ -126136,9 +126083,8 @@ files:
     review_note: Ticket 375 - CAS-scale corpus workloads and native compiler measurements prepare spike
       S4.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
-      after the commit; this file's role is unchanged, so no change needed.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 375 - CAS-scale corpus workloads and native compiler measurements prepare spike
@@ -126166,9 +126112,8 @@ files:
     review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
       no contract change.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
-      after the commit; this file's role is unchanged, so no change needed.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
@@ -126364,9 +126309,8 @@ files:
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
-      timing; stage-two rules remain full checks.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
@@ -126444,9 +126388,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
-      after the commit; this file's role is unchanged, so no change needed.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
@@ -126516,9 +126459,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
-      after the commit; this file's role is unchanged, so no change needed.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 446 records full-world check costs and preserves the diagnostic and snapshot contracts.
@@ -126617,9 +126559,8 @@ files:
     review_note: Ticket 375 - CAS-scale corpus workloads and native compiler measurements prepare spike
       S4.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
-      after the commit; this file's role is unchanged, so no change needed.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 375 - CAS-scale corpus workloads and native compiler measurements prepare spike
@@ -126638,9 +126579,8 @@ files:
     review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
       no contract change.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
-      after the commit; this file's role is unchanged, so no change needed.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
@@ -126739,9 +126679,8 @@ files:
     review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
       no contract change.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
-      after the commit; this file's role is unchanged, so no change needed.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
@@ -126843,9 +126782,8 @@ files:
     review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
       no contract change.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
-      after the commit; this file's role is unchanged, so no change needed.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
@@ -126947,9 +126885,8 @@ files:
     review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
       no contract change.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
-      after the commit; this file's role is unchanged, so no change needed.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
@@ -127053,9 +126990,8 @@ files:
     review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
       no contract change.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
-      after the commit; this file's role is unchanged, so no change needed.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
@@ -127154,9 +127090,8 @@ files:
     review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
       no contract change.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
-      after the commit; this file's role is unchanged, so no change needed.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
@@ -127255,9 +127190,8 @@ files:
     review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
       no contract change.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
-      after the commit; this file's role is unchanged, so no change needed.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 423 measures image sections, reversible format simulations and native capacity;
@@ -127472,9 +127406,8 @@ files:
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
-      timing; stage-two rules remain full checks.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
@@ -127594,9 +127527,8 @@ files:
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
-      timing; stage-two rules remain full checks.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
@@ -127713,9 +127645,8 @@ files:
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
-      timing; stage-two rules remain full checks.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
@@ -127836,9 +127767,8 @@ files:
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
-      timing; stage-two rules remain full checks.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
@@ -127942,9 +127872,8 @@ files:
     review_note: Ticket 375 round 2 - preserves the original benchmark table and provenance in tracked
       evidence.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
-      after the commit; this file's role is unchanged, so no change needed.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 375 round 2 - preserves the original benchmark table and provenance in tracked
@@ -128044,9 +127973,8 @@ files:
     review_note: Ticket 375 - CAS-scale corpus workloads and native compiler measurements prepare spike
       S4.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
-      after the commit; this file's role is unchanged, so no change needed.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 375 - CAS-scale corpus workloads and native compiler measurements prepare spike
@@ -128162,9 +128090,8 @@ files:
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
-      timing; stage-two rules remain full checks.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
@@ -128284,9 +128211,8 @@ files:
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
-      timing; stage-two rules remain full checks.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
@@ -128377,8 +128303,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
@@ -128471,8 +128397,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 517 - before timings for the world-wide shortcuts, same host and harness.
@@ -128561,8 +128487,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
@@ -128655,8 +128581,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 517 round 2 - all-phase held-world timings after removing baseline JSON clones.
@@ -128745,8 +128671,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
@@ -128839,8 +128765,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 517 round 3 - verify held-world timing after resolving the stage-one merge.
@@ -128930,8 +128856,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
@@ -129025,8 +128951,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 517 round 2 - held-world trials with all phases and whole-check median validation.
@@ -129115,8 +129041,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
@@ -129209,8 +129135,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 517 - after timings; change-ten at 50,000 capsules takes 0.323 s.
@@ -129299,8 +129225,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
@@ -129396,8 +129322,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
@@ -129489,8 +129415,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
@@ -129586,8 +129512,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
@@ -129679,8 +129605,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 517 round 2 - whole-check timing gate boundary tests.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 517 round 2 - whole-check timing gate boundary tests.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 517 round 2 - whole-check timing gate boundary tests.
@@ -129770,8 +129696,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 517 round 2 - retain phase timing and enforce the whole-check median target.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 517 round 2 - retain phase timing and enforce the whole-check median target.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 517 round 2 - retain phase timing and enforce the whole-check median target.
@@ -129860,8 +129786,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
@@ -129963,9 +129889,8 @@ files:
     review_note: Ticket 375 - CAS-scale corpus workloads and native compiler measurements prepare spike
       S4.
   - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - an incremental reducer check with emission
-      after the commit; this file's role is unchanged, so no change needed.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 375 - CAS-scale corpus workloads and native compiler measurements prepare spike
