@@ -640,6 +640,7 @@ export function shapeMisfit(vt: Fields, v: unknown, path = 'value'): string | un
 // the layer below when the value taken out is the one that applies, or its whole entry is: that may be the permissive
 // default, so it takes its guarding value there instead. The given image comes back unchanged (the same object) when
 // every value has its shape.
+const POLICIES = new Set(['off', 'on', 'hidden', 'locked'])
 const GUARDED: Record<string, unknown> = { 'lifecycle.protected': true, 'layout.locked': true, 'lifecycle.removable': false,
   'placement.moves': 'nowhere', 'lifecycle.ask_before_remove': true }
 export function fittedImage(image: AppImage): { image: AppImage; errors: StoredValueError[] } {
@@ -650,7 +651,13 @@ export function fittedImage(image: AppImage): { image: AppImage; errors: StoredV
     if (!object(capsule.settings)) continue // Content reports the capsule's missing settings inside its boundary.
     const ignored: [string, string][] = []
     for (const [setting, entry] of Object.entries(capsule.settings as Record<string, unknown>)) {
-      if (!object(entry) || (entry.layers !== undefined && !object(entry.layers))) {
+      // An entry is whole only with a known policy and, unless it is off, some layer holding a value: an on, hidden or
+      // locked entry with no value anywhere (no layers, empty layers) reads as no value, which would fail a guard open.
+      const policy = object(entry) ? entry.policy : undefined
+      const layered = object(entry) && object(entry.layers)
+      const valued = layered && Object.values(entry.layers as Fields).some(slot => object(slot) && Object.hasOwn(slot, 'value'))
+      if (!object(entry) || !POLICIES.has(policy as string) || (entry.layers !== undefined && !layered)
+        || (policy !== 'off' && !valued)) {
         ignored.push([setting, `${setting}: the compiled setting entry is ignored: it is not an entry with layers.`])
         drop.push([id, setting, undefined, Object.hasOwn(GUARDED, setting)])
         continue

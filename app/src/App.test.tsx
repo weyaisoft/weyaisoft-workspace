@@ -466,6 +466,10 @@ test.each([['lifecycle.protected', true], ['layout.locked', true], ['lifecycle.r
   expect(fit({ policy: 'on', layers: { catalogue_default: { value: !guarded }, own: { value: POISON } } }))
     .toEqual({ value: guarded, errors: ['odd'] })
   expect(fit(null)).toEqual({ value: guarded, errors: ['odd'] })
+  // An entry holding no value anywhere would read as no value and fail the guard open; so would an unknown policy.
+  expect(fit({ policy: 'on' })).toEqual({ value: guarded, errors: ['odd'] })
+  expect(fit({ policy: 'on', layers: {} })).toEqual({ value: guarded, errors: ['odd'] })
+  expect(fit({ policy: 'bogus', layers: { own: { value: !guarded } } })).toEqual({ value: guarded, errors: ['odd'] })
   // A malformed value below the one that applies changes nothing about what applies.
   const applies = id === 'placement.moves' ? 'anywhere' : !guarded
   expect(fit({ policy: 'on', layers: { own: { value: POISON }, global_override: { value: applies } } }))
