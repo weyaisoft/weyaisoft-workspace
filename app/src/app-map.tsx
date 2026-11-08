@@ -9,7 +9,7 @@
 // place. Restore is disabled with the store's, the layout lock's or the setting's reason, as the menu's Hide is, and a
 // refused save shows on its row. The focused row's Restore is the Tab stop after it; the others are reached by the arrows.
 // lifecycle.transient (goal 2): a hidden transient capsule (src/shown.ts) is gone for the person, so it and everything in
-// it have no rows.
+// it have no rows, are no zoom's nodes, and no wire to or from any of them is drawn or stubbed.
 // Ticket 2763: Enter on a row, or its Zoom in (the focused row's last Tab stop), zooms to that capsule: its direct
 // children, each with its ports, the wires its declaration draws between them, and on each child a stub for every wire
 // in the image that crosses the zoomed capsule's edge there (mapZoom). Breadcrumbs above it zoom to any capsule it lives
@@ -39,6 +39,9 @@ const parentIn = (image: AppImage) => (id: string) => {
   return home !== undefined && home !== id && Object.hasOwn(image.capsules, home) ? home : undefined
 }
 
+// A hidden transient capsule: it is gone for the person (src/shown.ts).
+const gone = (image: AppImage, id: string) => setting(image.capsules[id], SHOWN) === false && isTransient(image, image.capsules[id])
+
 // Every capsule in the image once, in tree order: each root (no home, or a home the image doesn't hold), then its
 // children by id under it. A capsule on a home cycle has no root, so it starts a tree of its own rather than be lost.
 export function mapRows(image: AppImage, locale: string): MapRow[] {
@@ -61,7 +64,7 @@ export function mapRows(image: AppImage, locale: string): MapRow[] {
   const visit = (id: string, depth: number) => {
     if (seen.has(id)) return
     const hidden = setting(image.capsules[id], SHOWN) === false
-    if (hidden && isTransient(image, image.capsules[id])) return drop(id)
+    if (gone(image, id)) return drop(id)
     seen.add(id)
     const row: MapRow = { id, title: titleOf(id), depth, parent: parentOf(id) }
     if (hidden)
@@ -114,7 +117,16 @@ export function mapZoom(image: AppImage, id: string): MapZoom {
   const path = [id]
   for (let at = parentOf(id); at !== undefined && !path.includes(at); at = parentOf(at)) path.unshift(at)
   const ids = Object.keys(image.capsules).sort(compare)
-  const children = ids.filter(other => parentOf(other) === id)
+  const children = ids.filter(other => parentOf(other) === id && !gone(image, other))
+  // The capsule is gone, or lives in one that is, at any depth.
+  const inGone = (capsule: string) => {
+    const seen = new Set<string>()
+    for (let at: string | undefined = capsule; at !== undefined && !seen.has(at); at = parentOf(at)) {
+      if (Object.hasOwn(image.capsules, at) && gone(image, at)) return true
+      seen.add(at)
+    }
+    return false
+  }
   // The child that is the capsule or holds it, when it is one of the zoomed capsule's descendants.
   const holder = (capsule: string) => {
     const seen = new Set<string>()
@@ -132,7 +144,7 @@ export function mapZoom(image: AppImage, id: string): MapZoom {
   for (const owner of ids) for (const wire of wiresOf(image, owner)) {
     // A wire two capsules both declare is still one wire.
     const wireKey = `${wire.from.capsule}.${wire.from.port}>${wire.to.capsule}.${wire.to.port}`
-    if (seenWires.has(wireKey)) continue
+    if (seenWires.has(wireKey) || inGone(wire.from.capsule) || inGone(wire.to.capsule)) continue
     seenWires.add(wireKey)
     const from = holder(wire.from.capsule), to = holder(wire.to.capsule)
     if (from !== undefined && to === undefined) nodes.get(from)!.stubs.push({ direction: 'out', inside: wire.from, outside: wire.to })

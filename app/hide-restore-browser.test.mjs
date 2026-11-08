@@ -12,8 +12,8 @@
 // Hide goes at once; the Gallery's quiet capsule hides with no question.
 // Removable and restorable: the Gallery's Can't be removed capsule offers Hide disabled with its reason; the Can't be
 // brought back capsule asks with the final line, hides, and the Map marks it Hidden with the reason and no Restore.
-// Runs hidden and transient (goal 2, TST-0013), by keyboard: the Gallery's Keeps running while hidden capsule counts up
-// once a second; hidden from its menu, it goes on counting, and restored from the Map it shows the count reached. The
+// Runs hidden and transient (goal 2, TST-0013), by keyboard: the Gallery's Keeps running while hidden capsule's count
+// badge counts up once a second; hidden from its menu, it goes on counting, and restored from the Map it shows the count reached. The
 // Goes for good when closed capsule asks with the final line and hides; the Map has no row for it, a reload doesn't
 // bring it back, and resetting the person's Shown value from the command line does.
 import { afterAll, beforeAll, expect, test } from 'vitest'
@@ -328,8 +328,8 @@ for (const width of [1440, 375]) test(`at ${width} px by keyboard the running ca
   const shown = () => page.evaluate(() => [...document.querySelectorAll('[data-renderer="page"]')].map(element => element.dataset.capsuleId))
   const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)
   const sets = () => fake.changeSets().map(change => change.set.map(entry => [entry.value.capsule, entry.value.setting, entry.value.value]))
-  // The running capsule's count, read from its status line.
-  const count = async () => Number((await capsule(RUNNING).locator('[data-part="status_line"]').innerText()).replace(/^Count: /, ''))
+  // The running capsule's count, read from its count badge.
+  const count = async () => Number(await capsule(RUNNING).locator('[data-part="count_badge"]').innerText())
   const tab = async id => { await capsule(id).focus(); await page.keyboard.press('Enter') }
   const hideByKeys = async id => {
     await capsule(id).focus()

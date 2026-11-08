@@ -14,7 +14,7 @@
     "title_key": "cas.pages.gallery.transient.title",
     "help_key": "cas.pages.showcase.transient.help",
     "intent": "Show a transient capsule, removed for good when it is closed.",
-    "description": "A panel whose own lifecycle.transient is true, so once Hide closes it, it is gone: the Map doesn't list it and a reload doesn't bring it back. Only resetting the person's own Shown value brings it back."
+    "description": "A panel whose own lifecycle.transient is true, so once Hide closes it, it is gone: the Map doesn't list it and a reload doesn't bring it back. Only changing the person's own Shown value brings it back: History's Undo of the Hide, a reset from the command line, or a saved layout."
   },
   "home": {
     "capsule": "cas.pages.showcase",

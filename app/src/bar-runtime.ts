@@ -17,6 +17,10 @@ export interface BarRuntime {
   status?(program: string): string | undefined
   // Its interface output named count, a whole number of at least 0, or undefined (src/status-line.ts).
   count?(program: string): number | undefined
+  // While a capsule draws a timed program's status or count: notify at each step that changes them, until the returned
+  // function stops it; stamp counts those changes (src/capsule-machines.ts).
+  watch?(program: string, notify: () => void): () => void
+  stamp?(program: string): number
   isOpen(id: string): boolean
   setOpen(id: string, open: boolean): void
   error?: string
@@ -35,8 +39,8 @@ export interface BarRuntime {
 // Stored settings affect bindings; the runtime still opens the unmodified compiled image (ticket 1596).
 // A new image, such as the one a store refresh brings after every save, keeps the machines on screen until its own have
 // started, and those start from the states the machines on screen had, so an open bar stays open.
-// Timed programs (lifecycle.runs_hidden, src/capsule-machines.ts) keep one clock each across every session of the page,
-// and the machines tick every period they give, redrawing when a tick changes an output.
+// Timed programs (lifecycle.runs_hidden, src/capsule-machines.ts) keep one clock each across every session of the page.
+// Their steps redraw only the capsules that watch them, never the whole frame.
 export function useBarRuntime(image: AppImage | undefined, locale: string, compiled: AppImage | undefined = image): BarRuntime {
   const bindings = useMemo(() => image ? machineBindings(image) : { show: {}, popOut: {} }, [image])
   const [loaded, setLoaded] = useState<{ machines?: CapsuleMachines; error?: string }>({})
@@ -70,12 +74,7 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
     })()
     return () => { cancelled = true; controller.abort(); opened?.close() }
   }, [image, compiled, locale])
-  const period = machines?.period()
-  useEffect(() => {
-    if (!machines || period === undefined) return
-    const timer = setInterval(() => { if (machines.tick()) redraw(previous => previous + 1) }, period)
-    return () => clearInterval(timer)
-  }, [machines, period])
+  const watch = useCallback((program: string, notify: () => void) => machines?.watch(program, notify) ?? (() => {}), [machines])
   const draw = useCallback((id: string) => {
     if (machines?.draw(id)) redraw(previous => previous + 1)
   }, [machines])
@@ -91,6 +90,8 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
     draw,
     status: program => machines?.status(program),
     count: program => machines?.count(program),
+    watch,
+    stamp: program => machines?.stamp(program) ?? 0,
     isOpen: id => isShown(machines?.state(id, 'show')),
     setOpen(id, open) { run(current => { current.draw(id); if (isShown(current.state(id, 'show')) !== open) current.press(id, 'show') }) },
     error,
@@ -100,7 +101,7 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
     floating: id => isFloating(machines?.state(id, 'pop_out')),
     hasPopOut: id => !!machines && Object.hasOwn(bindings.popOut, id),
     menuEntry: (id, entry) => run(current => current.menuEntry(id, entry)),
-  }), [bindings, machines, error, draw, version])
+  }), [bindings, machines, error, draw, watch, version])
 }
 
 declare global { interface Window { capsuleMachines?: () => CapsuleStates } }

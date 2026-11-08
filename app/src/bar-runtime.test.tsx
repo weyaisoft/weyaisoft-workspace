@@ -174,33 +174,57 @@ test('a text entry the runtime leaves out shows once on the root', async () => {
   expect(bar.leftOut!['$.text.en-GB.cas.app.move']).toMatch(/^R_SHAPE: \$\.text\.en-GB\.cas\.app\.move missing "source"/)
 })
 
-// lifecycle.runs_hidden (goal 2, TST-0013): the Gallery's running capsule counts up once a second from a cycle. The hook
-// ticks every period its machines give and redraws when a tick changes an output, and each timed program's clock lasts
-// across the sessions a store refresh opens. So hidden by a stored placement.shown false, the program (its runs_hidden
-// true) runs on, and restored it shows the count its clock reached, not a fresh one.
-test('a timed program\'s status moves on each tick, and through a Hide and a Restore its clock runs on', async () => {
-  const RUNNING = 'cas.pages.showcase.running', SHOWN = 'placement.shown'
+// lifecycle.runs_hidden (goal 2, TST-0013): the Gallery's running capsule counts up once a second from a cycle. Each
+// timed program's clock lasts across the sessions a store refresh opens, so hidden by a stored placement.shown false, the
+// program (its runs_hidden true) runs on, and restored it shows the count its clock reached, not a fresh one. Its steps
+// never redraw the hook's whole frame: only a watcher (a capsule drawing it) hears of them, and with no watcher nothing
+// is scheduled at all.
+const RUNNING = 'cas.pages.showcase.running', SHOWN = 'placement.shown'
+
+test('through a Hide and a Restore a timed program\'s clock runs on', async () => {
   let at = Date.parse('2026-11-08T09:00:00Z')
   vi.spyOn(Date, 'now').mockImplementation(() => at)
-  const intervals = vi.spyOn(globalThis, 'setInterval')
-  // Each session's tick, in the order the hook set them, every period (a second, the cycle's duration_ms).
-  const ticks = () => intervals.mock.calls.filter(([, ms]) => ms === 1000).map(([tick]) => tick as () => void)
   vi.stubGlobal('fetch', fetches)
   try {
     const hook = renderHook(({ image }) => useBarRuntime(image, 'en-GB', compiled), { initialProps: { image: compiled } })
-    await waitFor(() => expect(ticks()).toHaveLength(1))
-    expect(hook.result.current.status?.(RUNNING)).toBe('Count: 0')
+    await waitFor(() => expect(hook.result.current.count?.(RUNNING)).toBe(0))
     at += 2000
-    act(() => ticks()[0]())
-    expect(hook.result.current.status?.(RUNNING)).toBe('Count: 2')
-    // Hidden, it still ticks: its runs_hidden is true.
     hook.rerender({ image: refreshed([stored(RUNNING, SHOWN, 'personal', false)]) })
-    await waitFor(() => expect(ticks()).toHaveLength(2))
+    await waitFor(() => expect(fetches).toHaveBeenCalledTimes(2))
     at += 3000
-    act(() => ticks()[1]())
     hook.rerender({ image: refreshed([stored(RUNNING, SHOWN, 'personal', true)]) })
-    await waitFor(() => expect(ticks()).toHaveLength(3))
-    expect(hook.result.current.status?.(RUNNING)).toBe('Count: 5')
+    await waitFor(() => expect(fetches).toHaveBeenCalledTimes(3))
+    await waitFor(() => expect(hook.result.current.count?.(RUNNING)).toBe(5))
     hook.unmount()
   } finally { vi.restoreAllMocks() }
+})
+
+test('a timed program\'s steps never redraw the frame: unwatched nothing is scheduled, watched only its watcher hears', async () => {
+  vi.stubGlobal('fetch', fetches)
+  let renders = 0
+  const hook = renderHook(({ image }) => { renders++; return useBarRuntime(image, 'en-GB', compiled) },
+    { initialProps: { image: compiled } })
+  await waitFor(() => expect(hook.result.current.count?.(RUNNING)).toBeTypeOf('number'))
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] })
+  try {
+    // A store refresh's session, started under the fake clock ten seconds on: it reads the count its clock reached.
+    vi.setSystemTime(Date.now() + 10_000)
+    hook.rerender({ image: refreshed([stored('cas.header.home', 'text.name', 'personal', 'Begin')]) })
+    await vi.waitFor(() => expect(hook.result.current.count?.(RUNNING)).toBeGreaterThanOrEqual(10))
+    await act(async () => {})
+    const before = renders
+    act(() => { vi.advanceTimersByTime(5000) })
+    expect([renders, vi.getTimerCount()]).toEqual([before, 0])
+    let heard = 0
+    let stop!: () => void
+    act(() => { stop = hook.result.current.watch!(RUNNING, () => { heard++ }) })
+    act(() => { vi.advanceTimersByTime(1000) })
+    expect(heard).toBe(1)
+    act(() => { vi.advanceTimersByTime(2000) })
+    expect(heard).toBe(3)
+    expect(renders).toBe(before)
+    act(() => stop())
+    expect(vi.getTimerCount()).toBe(0)
+    hook.unmount()
+  } finally { vi.useRealTimers() }
 })

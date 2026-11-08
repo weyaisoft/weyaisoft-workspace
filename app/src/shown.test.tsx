@@ -18,7 +18,7 @@ import { App, ImageView } from './App'
 import { mapRows } from './app-map'
 import { resolvedSetting, type AppImage } from './image'
 import { schemaDigests } from './schema-digest'
-import { shownReason } from './shown'
+import { isFinal, isTransient, shownReason } from './shown'
 import { setFixed } from './fixtures/compiled'
 import { live } from './fixtures/live-connection'
 import { fakeStore, PROFILE, stored, storeQuery, type FakeStore } from './fixtures/store'
@@ -553,8 +553,9 @@ test('a stored restorable true brings Restore back for the Gallery capsule that 
 // lifecycle.transient (goal 2, TST-0013): a transient capsule is removed for the person when it closes. Hide is its
 // close: it saves the person's placement.shown = false as for any capsule, its question says it can't come back, and the
 // hidden capsule and everything in it leave the Map, so nothing offers to restore it, and the stored value keeps it gone
-// on reload. Only a reset of that value (Settings' Reset, or the command bar's reset) brings it back. A protected
-// capsule can't be hidden, so one a stored value hides keeps its row and Restore, transient or not.
+// on reload. Only a change to that value brings it back: History's Undo of the Hide, a reset from the command bar, or a
+// saved layout. A protected capsule, or one whose removable resolves false, is never transient, so one a stored value
+// hides keeps its row and Restore.
 const TRANSIENT = 'lifecycle.transient', GONE = 'cas.pages.showcase.transient'
 
 test('the Gallery\'s transient capsule alone resolves lifecycle.transient true, from its own document', () => {
@@ -605,4 +606,15 @@ test('a transient capsule asks with the final line, hides, leaves the Map, and s
   cleanup()
   await withStore(undefined, {}, GALLERY)
   await waitFor(() => expect(at(GONE)).not.toBeNull())
+})
+
+test('a capsule whose removable resolves false is never transient: hidden by a stored value, the Map keeps its row and Restore', () => {
+  const image = casImage(image => {
+    for (const [setting, value] of [[TRANSIENT, true], [REMOVABLE, false], [SHOWN, false]] as const)
+      setFixed(image.capsules[NOTE], setting, value)
+  })
+  expect(isTransient(image, image.capsules[NOTE])).toBe(false)
+  expect(isFinal(image, image.capsules[NOTE])).toBe(false)
+  expect(mapRows(image, 'en-GB').find(r => r.id === NOTE)).toMatchObject({ hidden: true })
+  expect(mapRows(image, 'en-GB').find(r => r.id === NOTE)).not.toHaveProperty('final')
 })

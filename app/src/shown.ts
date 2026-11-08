@@ -18,10 +18,11 @@
 // but Hide's question says it can't come back (cas.hide.final) and the Map offers it no Restore (src/app-map.tsx).
 // lifecycle.transient (goal 2): a transient capsule is removed for the person when it closes, and Hide is its close. Hide
 // saves placement.shown = false as for any capsule and its question says it can't come back; hidden, the capsule and
-// everything in it leave the Map (src/app-map.tsx), and the stored value keeps it gone on reload. Only a reset of the
-// person's value (Settings' Reset, or the command bar's) brings it back. Nothing is deleted from the store: the
-// setting's help text doesn't ask for deletion, and a reset must be able to undo it. A protected capsule is never
-// transient, so the Map can always bring one back.
+// everything in it leave the Map and its zoom views (src/app-map.tsx), and the stored value keeps it gone on reload.
+// Only a change to the person's value brings it back: History's Undo of the Hide, a reset from the command bar, or a
+// saved layout. Nothing is deleted from the store: the setting's help text doesn't ask for deletion, and those routes
+// must be able to undo it. A protected capsule, or one whose lifecycle.removable resolves false, is never transient: the
+// Map can always bring back the first, and Hide can't take the second.
 import { resolvedSetting, type AppImage, type Capsule } from './image'
 import { saveSettings } from './store'
 import type { FoldStore } from './fold'
@@ -43,10 +44,12 @@ export function isFinal(image: AppImage, capsule: Capsule): boolean {
     && resolvedSetting(image, capsule, 'lifecycle.protected')?.value !== true
 }
 
-// A capsule whose lifecycle.transient resolves true and that isn't protected: hidden, it is gone for the person.
+// A capsule whose lifecycle.transient resolves true, that isn't protected and whose removable doesn't resolve false:
+// hidden, it is gone for the person.
 export function isTransient(image: AppImage, capsule: Capsule): boolean {
   return resolvedSetting(image, capsule, TRANSIENT)?.value === true
     && resolvedSetting(image, capsule, 'lifecycle.protected')?.value !== true
+    && resolvedSetting(image, capsule, REMOVABLE)?.value !== false
 }
 
 // word reads the image's text table and throws for a key it lacks; refused is moveReason(image, capsule, locale, SHOWN);

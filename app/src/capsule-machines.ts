@@ -25,14 +25,16 @@ export function machineBindings(image: AppImage) {
 
 // lifecycle.runs_hidden (goal 2, TST-0013): the runtime reads no clock; a run's recorded time is the host's to give. So
 // each program the app reads (an output named status or count) with a timed rule, a cycle or a timer, in it or in a
-// program it uses, runs on a host clock of its own, which every session reads and the app keeps across sessions. The
-// app evaluates such a program at its clock's time once a tick, every shortest duration_ms its timed rules declare, drawn
-// or not. While the program's capsule, or a capsule it lives in by home, resolves placement.shown false, its clock runs
-// on when its lifecycle.runs_hidden resolves true, so restored it shows where its logic has got to; when that resolves
-// false (the catalogue's default) its clock stops and it isn't evaluated, so restored it resumes where it paused. A new
-// session (a store refresh's, Hide's and Restore's included) first evaluates it at its clock's origin, so a cycle walks
-// on from where it started rather than from nought. A timer's start signal is its own wiring's, so a new session's
-// timer counts from that session's first start.
+// program it uses, runs on a host clock of its own, which every session reads and the app keeps across sessions. It is
+// evaluated at its clock's time whenever it is read. While the frame draws its status or count (watch), it is also
+// evaluated at each of its own steps: its clock's origin plus a whole number of its shortest duration_ms, so the first
+// comes at the next step, not a period after the watch began; a change tells only its watchers. Nothing evaluates a
+// program nobody draws. While the program's capsule, or a capsule it lives in by home, resolves placement.shown false,
+// its clock runs on when its lifecycle.runs_hidden resolves true, so restored it shows where its logic has got to; when
+// that resolves false (the catalogue's default) its clock stops, so restored it resumes where it paused. A new session (a
+// store refresh's, Hide's and Restore's included) first evaluates it at its clock's origin, so a cycle walks on exactly
+// from where it started. A timer's state is the session's own, and the app gives a program no start signal of its own:
+// in a new session a timer starts again from its next start, so its phase restarts.
 export interface ProgramClock { origin: number; paused: number; since?: number }
 export interface HostClock { clocks?: Map<string, ProgramClock>; now?: () => number }
 const TIMED = new Set(['cycle', 'timer'])
@@ -89,10 +91,11 @@ export interface CapsuleMachines {
   // The capsule menu's Pop out or Dock entry (ticket 2529): menu.pop_out or menu.dock into the capsule's pop-out machine.
   // A long press opens the menu; it no longer reaches the machine.
   menuEntry(id: string, entry: 'pop_out' | 'dock'): void
-  // Evaluates each running timed program at its clock's time; true when any of their outputs changed.
-  tick(): boolean
-  // How often to tick: the shortest duration_ms of the running timed programs, or undefined when none runs.
-  period(): number | undefined
+  // While the frame draws a timed program's outputs: evaluates it at each of its steps and calls notify when they change.
+  // Gives the function that stops watching. A program that isn't timed, or is paused, is never stepped.
+  watch(program: string, notify: () => void): () => void
+  // How many times a watched program's outputs have changed in this session, so a drawing can tell it has moved on.
+  stamp(program: string): number
   close(): void
 }
 
@@ -179,6 +182,9 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
   // the one named status as the capsule's status line and the one named count as its count badge (src/status-line.ts).
   // A refused or failed program has no values and draws neither.
   const evaluations = new Map<string, Record<string, unknown>>(), replayed = new Set<string>()
+  const watchers = new Map<string, Set<() => void>>(), steps = new Map<string, ReturnType<typeof setTimeout>>()
+  const stamps = new Map<string, number>()
+  let closed = false
   const evaluate = (program: string): Record<string, unknown> => {
     try {
       const clock = timed.has(program) ? clocks.get(program) : undefined
@@ -186,6 +192,25 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
       if (!replayed.has(program)) { replayed.add(program); session.evaluate(program, {}, clock.origin) }
       return session.evaluate(program, {}, timeOf(clock)).outputs ?? {}
     } catch { return {} /* A refused program has no outputs. */ }
+  }
+  // Evaluates the program now and says whether its outputs changed since its last evaluation.
+  const refresh = (program: string) => {
+    const before = evaluations.get(program), after = evaluate(program)
+    evaluations.set(program, after)
+    if (before !== undefined && JSON.stringify(before) === JSON.stringify(after)) return false
+    stamps.set(program, (stamps.get(program) ?? 0) + 1)
+    return true
+  }
+  // Waits for the program's next step on its own clock, then evaluates it, tells its watchers of a change and waits again.
+  const schedule = (program: string) => {
+    const clock = clocks.get(program), every = timed.get(program)
+    if (closed || !clock || every === undefined || paused.has(program)) return
+    const elapsed = Math.max(0, timeOf(clock) - clock.origin)
+    steps.set(program, setTimeout(() => {
+      steps.delete(program)
+      if (refresh(program)) for (const notify of [...watchers.get(program) ?? []]) notify()
+      schedule(program)
+    }, every - elapsed % every))
   }
   const output = (program: string, name: string) => {
     if (!evaluations.has(program)) evaluations.set(program, evaluate(program))
@@ -215,21 +240,31 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
       Object.fromEntries(Object.keys(kinds).map(kind => [kind, state(id, kind as MachineKind)]))])),
     press: (id, kind) => event(id, kind, 'gesture.press'),
     menuEntry: (id, entry) => event(id, 'pop_out', `menu.${entry}`),
-    tick() {
-      let changed = false
-      for (const program of timed.keys()) {
-        if (paused.has(program)) continue
-        const before = evaluations.get(program), after = evaluate(program)
-        evaluations.set(program, after)
-        changed ||= before === undefined || JSON.stringify(before) !== JSON.stringify(after)
+    watch(program, notify) {
+      if (!timed.has(program) || closed) return () => {}
+      let watching = watchers.get(program)
+      if (!watching) {
+        watchers.set(program, watching = new Set())
+        // A value read before the watch began may be a step behind: bring it up to date, then wait for the next step.
+        refresh(program)
+        schedule(program)
       }
-      return changed
+      const mine = watching
+      mine.add(notify)
+      return () => {
+        mine.delete(notify)
+        if (mine.size || watchers.get(program) !== mine) return
+        watchers.delete(program)
+        clearTimeout(steps.get(program))
+        steps.delete(program)
+      }
     },
-    period() {
-      let least: number | undefined
-      for (const [program, ms] of timed) if (!paused.has(program) && (least === undefined || ms < least)) least = ms
-      return least
+    stamp: program => stamps.get(program) ?? 0,
+    close() {
+      closed = true
+      for (const step of steps.values()) clearTimeout(step)
+      steps.clear()
+      session.close()
     },
-    close: () => session.close(),
   }
 }

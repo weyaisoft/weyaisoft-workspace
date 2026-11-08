@@ -14,7 +14,7 @@
     "title_key": "cas.pages.gallery.running.title",
     "help_key": "cas.pages.showcase.running.help",
     "intent": "Show a capsule whose logic keeps running while it is hidden.",
-    "description": "A program drawn compact whose status line counts up once a second, from a cycle rule inside it. Its own lifecycle.runs_hidden is true, so its count goes on while it is hidden and shows the count reached when it is restored."
+    "description": "A program drawn compact whose count badge counts up once a second, from a cycle rule inside it. Its own lifecycle.runs_hidden is true, so its count goes on while it is hidden and shows the count reached when it is restored. A cycle carries on exactly across a store refresh; a timer's state is the session's own, so a timer would restart its phase."
   },
   "home": {
     "capsule": "cas.pages.showcase",
@@ -22,12 +22,13 @@
   },
   "ports": [
     {
-      "name": "status",
+      "name": "count",
       "direction": "out",
       "value_type": {
-        "kind": "text",
-        "max_bytes": 16384,
-        "format": "plain"
+        "kind": "int",
+        "min": 0,
+        "max": 9999,
+        "unit": "count"
       }
     }
   ],
@@ -38,28 +39,18 @@
         "port": "out"
       },
       "to": {
-        "capsule": "cas.pages.showcase.running.args",
-        "port": "count"
+        "capsule": "cas.pages.showcase.running.badge",
+        "port": "value"
       }
     },
     {
       "from": {
-        "capsule": "cas.pages.showcase.running.args",
-        "port": "out"
-      },
-      "to": {
-        "capsule": "cas.pages.showcase.running.status",
-        "port": "args"
-      }
-    },
-    {
-      "from": {
-        "capsule": "cas.pages.showcase.running.status",
+        "capsule": "cas.pages.showcase.running.badge",
         "port": "out"
       },
       "to": {
         "capsule": "cas.pages.showcase.running",
-        "port": "status"
+        "port": "count"
       }
     }
   ],

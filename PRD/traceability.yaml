@@ -10391,7 +10391,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1548 - bindings from settings, two bars on one machine, a pop-out round trip and
       refused events.
-  reviewed_sha256: 6481e6e08f7cb31e020a0a4dacc6f600f2e7c3b7e82a54b83ac1dc23d6a4252a
+  reviewed_sha256: 887e7b8d6ebb37fdf12103c8f4e41d16203026c166286ef8e0179818b052e0e9
 - path: app/cas-image.json
   role: support
   mode: generated
@@ -10734,7 +10734,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 1a22867fe0e661568c3a6b982a707fa22bb25fe0a87a02fa33321ed3ee5e652b
+  reviewed_sha256: c63db118d5205ab8eb4fdbc275f031dca8a5cd4ba5bdb06906aeca3b020e6bba
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -12926,7 +12926,7 @@ files:
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Mapped when the file was added; reviewed against revision 6.
-  reviewed_sha256: d38b9cafc98d6599f43a3defa4896f181a071e764d7d1139a5582ce5e2f03704
+  reviewed_sha256: b40ec559cac60bef6e62bcbef697dbe32659f2048a6849311803b20797bee2e8
 - path: app/map-browser.test.mjs
   role: test
   mode: inline
@@ -13374,7 +13374,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: a0b7d9b5e62511169a07460148b5f0986638d1706672d7274db1afcbc4bcb9f8
+  reviewed_sha256: af3144c19df2dbd3bed79dccea03d686dd19036574cb26cb3ce13fcc8b5d2dad
 - path: app/history-browser.test.mjs
   role: test
   mode: inline
@@ -17561,7 +17561,7 @@ files:
   - id: IMP-0021
     reviewed_revision: 5
     review_note: Ticket 2707 - first slice of the app map, the structure view with search; passes its rows to the renderer.
-  reviewed_sha256: 88280709ec0324b16f1de5f81dd91aa186c9ac6477307e908ca0e38f667f8e33
+  reviewed_sha256: 654756875400055b339587c2dd7ece6af09055640cacb4ae9b30fc0541b0f9bc
 - path: app/src/app-map.test.ts
   role: test
   mode: inline
@@ -17774,7 +17774,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 2707 - first slice of the app map, the structure view with search. Ticket 2745 - second
       slice, the Hidden mark and Restore.
-  reviewed_sha256: 5c3927c533bee4d2cd68a44d0d38fb539bcc4978a645c6ea8a6cc5bf23f9dc03
+  reviewed_sha256: 08938024334138dcd95a9b8f6a0ba148d00cf5111bac07dcff4bb21fc91dd911
 - path: app/src/as-of.test.ts
   role: test
   mode: inline
@@ -17983,7 +17983,7 @@ files:
   - id: TST-0032
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: f74423e01383ba63afa61e87b86182cf670e2cac9fc224b0811c0513e29d1288
+  reviewed_sha256: 14005636c9a200e24993fbce0a665c7c11b455441291419c55d570bb8108a17f
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -18143,7 +18143,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2299 - the bar runtime exposes a program's status output to the status line.
-  reviewed_sha256: ee8d8fc6bc04cfbec93c5b81e18847a01e4440c0c33d734867a7c182437e9b95
+  reviewed_sha256: b8fa900842be2d7a96e1d76e2c47ab6f96be060beb5f013b567be7c02557da8c
 - path: app/command-browser.test.mjs
   role: test
   mode: inline
@@ -18611,7 +18611,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2299 - a capsule program's status output is evaluated once per session for its status line.
-  reviewed_sha256: 71e284cc26fca7ea93d171239d842ea6f01f4f8a8b0b49e038b6d37bfd842364
+  reviewed_sha256: 4c2815541f0ccfd3f32c1e19324d01ca19a1dc4991da81e4950ac7186edfcfa7
 - path: app/src/collapse-order.test.tsx
   role: test
   mode: inline
@@ -22707,7 +22707,7 @@ files:
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Mapped when the file was added; reviewed against revision 6.
-  reviewed_sha256: 781b756c94c8107488e8f9a3fcc878c242630349095984a231e34072b33f79a6
+  reviewed_sha256: ee95b294c0f97e470f7f3b403787974c7c9522826c0f2ea5c57cf091ffe2b147
 - path: app/src/help.css
   role: implementation
   mode: inline
@@ -25186,7 +25186,7 @@ files:
   - id: TST-0019
     reviewed_revision: 5
     review_note: Ticket 2763 - the app map zooms into a capsule and back.
-  reviewed_sha256: 458ef8928c5de69d189ea30f237c8a3c7cfc8752005222aa4131e05a98d6da04
+  reviewed_sha256: 23eea41961536fe3f80b9264f750773f74ce724f061f52d89e302cf12049a191
 - path: app/src/menu.css
   role: implementation
   mode: inline
@@ -30486,7 +30486,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: b471056b15a3d448fed08f1189586542a24a8c136ab7e355fb049bdd0f2b8138
+  reviewed_sha256: a38da8ac089efee555d60f22f6370877dc2756c033702a09dac64b3681e62a37
 - path: app/src/shown.ts
   role: implementation
   mode: inline
@@ -30594,7 +30594,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: 80a1d4b971c95ecbca6016f6ac13420ca12e91c3397b60c8934bf75e15754a9c
+  reviewed_sha256: 456601ca7df559c7b47e4bca27b5e76beb6443b1e8874192c5dd380342a18096
 - path: app/src/stacking.tsx
   role: implementation
   mode: inline
@@ -117346,7 +117346,7 @@ files:
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
   reviewed_sha256: 6de7d50f7df37aec69d6e4c08dd5b36c66fd9549d23f2416811a232e51b0bf79
-- path: packages/cas/frame/pages.showcase.running.args.json
+- path: packages/cas/frame/pages.showcase.running.badge.json
   role: implementation
   mode: manifest
   reason: CAS capsule or base-locale text table; JSON cannot contain trace comments.
@@ -117444,7 +117444,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 0174b0370248603cbe32c8d1ae926ca9d5cb4473b142c294a339f423d3a20e89
+  reviewed_sha256: 8fc9a191daac24cf0b35f7f5f35b66c484d4b4e00b66befee6ae21b1732c9b1e
 - path: packages/cas/frame/pages.showcase.running.count.json
   role: implementation
   mode: manifest
@@ -117642,106 +117642,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 68ef64e1fdaf313010aec5d977cd48110aba5346ae481c4ef9eb7597270fdeab
-- path: packages/cas/frame/pages.showcase.running.status.json
-  role: implementation
-  mode: manifest
-  reason: CAS capsule or base-locale text table; JSON cannot contain trace comments.
-  references:
-  - id: BRN-0007
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0008
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0009
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0010
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0012
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
-  - id: BRN-0015
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0016
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0017
-    reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
-  - id: BRN-0019
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0020
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0021
-    reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0023
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0025
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0026
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0032
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0033
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0034
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0035
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0036
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0038
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0039
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: REQ-0029
-    reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
-  - id: ARC-0015
-    reviewed_revision: 6
-    review_note: Mapped when the file was added; reviewed against revision 6.
-  - id: IMP-0015
-    reviewed_revision: 5
-    review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: a6836d61b69b71854e20f04e41a25c8ed0376967d9309e381b4111722fdcbc0f
+  reviewed_sha256: be8e1fd54bf82744d2e0a65aaa3fe17fc0ddb0d742e3b21961cd2e3f8be7a50c
 - path: packages/cas/frame/pages.showcase.toolbar.json
   role: implementation
   mode: manifest
@@ -117939,7 +117840,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: ebdb6502102ce22c13520ae948c1f0c4feb06b8a1bb1bbca682ee0820dcdc89e
+  reviewed_sha256: da977d1d82055db2f43a281a2f45f7d6fe8df895a356cc91e044edf7671b36ba
 - path: packages/cas/frame/pages.showcase.transient.text.json
   role: implementation
   mode: manifest
@@ -119677,7 +119578,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: de42a2658247ef66d3b778bc81fa93aade765a5f449131725248b7e23c3202fe
+  reviewed_sha256: 296708009410625b11d13e881534c8f3bea157721bcc5742675745bb030b1e33
 - path: packages/cas/manual.md
   role: support
   mode: generated
@@ -119829,7 +119730,7 @@ files:
   - packages/cas/frame/pages.support.text.json
   - packages/cas/frame/text.en-GB.json
   - packages/cas/frame/pages.settings.layout-lock.json
-  reviewed_sha256: 3edfb9e10dd810a9e4029e46534bddb88ab23354abb4e479e415e035be4f89bc
+  reviewed_sha256: fc4bea2b6a611a29b6cdc4d33535e5930f467cd75fbe8bd953f76cb608db8eaa
 - path: patterns.yaml
   role: support
   mode: inline
@@ -132262,7 +132163,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2299 - the status line is the capsule's own text output named status, with the setting on and a non-empty value.
-  reviewed_sha256: c2958479bcbcf1395ee9dd0d718853faf3eb7ae47e30bf7c3b55b655b7494695
+  reviewed_sha256: 5d2c18e081db29e453185c95e5f47cae05c6b7e69a7af580c0859c8f30142506
 - path: app/layout-weight-browser.test.mjs
   role: test
   mode: inline

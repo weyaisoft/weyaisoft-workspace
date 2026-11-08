@@ -648,14 +648,14 @@
 - Type: program
 - Title: Keeps running while hidden
 - Intent: Show a capsule whose logic keeps running while it is hidden.
-- Description: A program drawn compact whose status line counts up once a second, from a cycle rule inside it. Its own lifecycle.runs_hidden is true, so its count goes on while it is hidden and shows the count reached when it is restored.
+- Description: A program drawn compact whose count badge counts up once a second, from a cycle rule inside it. Its own lifecycle.runs_hidden is true, so its count goes on while it is hidden and shows the count reached when it is restored. A cycle carries on exactly across a store refresh; a timer's state is the session's own, so a timer would restart its phase.
 
-### cas.pages.showcase.running.args
+### cas.pages.showcase.running.badge
 
 - Type: rule
-- Title: Count for the status line
-- Intent: Hold the count for the status line's words.
-- Description: A record of the count, the one field the status line's template names.
+- Title: Whole count
+- Intent: Give the running program's count badge its whole number.
+- Description: The cycle's count as a whole number, wired to the program's count output, which its count badge draws.
 
 ### cas.pages.showcase.running.count
 
@@ -663,13 +663,6 @@
 - Title: Count
 - Intent: Count up once a second while the program runs.
 - Description: A cycle that steps from 0 by 1 every second, up to 9999 and round again.
-
-### cas.pages.showcase.running.status
-
-- Type: rule
-- Title: Status text
-- Intent: Supply the running program's status line.
-- Description: The count put into the words cas.pages.gallery.running.status, wired to the program's status output.
 
 ### cas.pages.showcase.toolbar
 
@@ -683,7 +676,7 @@
 - Type: panel
 - Title: Goes for good when closed
 - Intent: Show a transient capsule, removed for good when it is closed.
-- Description: A panel whose own lifecycle.transient is true, so once Hide closes it, it is gone: the Map doesn't list it and a reload doesn't bring it back. Only resetting the person's own Shown value brings it back.
+- Description: A panel whose own lifecycle.transient is true, so once Hide closes it, it is gone: the Map doesn't list it and a reload doesn't bring it back. Only changing the person's own Shown value brings it back: History's Undo of the Hide, a reset from the command line, or a saved layout.
 
 ### cas.pages.showcase.transient.text
 

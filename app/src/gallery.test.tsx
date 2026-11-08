@@ -3,7 +3,7 @@
 // Ticket 2682: CAS's Gallery page draws one capsule in each form, each from its settings and type; plain draws its
 // content without its title; and a capsule's count badge is its own int output named count (src/status-line.ts),
 // drawn in its heading or beside its icon. The real browser checks are gallery-browser.test.mjs.
-import { cleanup, render } from '@testing-library/react'
+import { act, cleanup, render } from '@testing-library/react'
 import { afterEach, expect, test } from 'vitest'
 import { ImageView } from './App'
 import { resolvedSetting, type AppImage, type Capsule } from './image'
@@ -14,7 +14,7 @@ import cas from '../cas-image.json'
 
 afterEach(cleanup)
 
-const GALLERY = 'cas.pages.showcase', COMPACT = `${GALLERY}.compact`
+const GALLERY = 'cas.pages.showcase', COMPACT = `${GALLERY}.compact`, RUNNING = `${GALLERY}.running`
 const image = () => structuredClone(cas) as unknown as AppImage
 const runtime = (count: (program: string) => number | undefined): BarRuntime => ({ ready: true, hasBindings: false,
   has: () => false, draw: () => {}, isOpen: () => true, setOpen: () => {}, errorFor: () => undefined, popOut: () => undefined,
@@ -58,8 +58,8 @@ test('the count badge is the capsule\'s count output, in its heading in compact 
   expect(badge(compact)?.parentElement?.classList.contains('capsule-heading')).toBe(true)
   expect(badge(compact)?.dataset.partOf).toBe(COMPACT)
   // Only a capsule that declares the output asks the runtime for it.
-  expect(new Set(asked)).toEqual(new Set([COMPACT]))
-  // No other Gallery capsule declares a count output.
+  expect(new Set(asked)).toEqual(new Set([COMPACT, RUNNING]))
+  // No other Gallery capsule declares a count output, and here the running capsule's program gives none.
   expect(view.container.querySelectorAll('[data-part="count_badge"]')).toHaveLength(1)
   cleanup()
   const icon = image()
@@ -112,10 +112,32 @@ test('the Gallery has one capsule for each lifecycle, each from its own value', 
     .toEqual([`${GALLERY}.full`, `${GALLERY}.transient`])
 })
 
-test('the running capsule draws compact, its status line the count its program gives', () => {
-  const RUNNING = `${GALLERY}.running`
-  const counting = { ...runtime(() => undefined), status: (program: string) => program === RUNNING ? 'Count: 7' : undefined }
-  const drawn = draw(image(), counting).at(RUNNING)
+// lifecycle.runs_hidden: the running capsule's count is in its count badge, which isn't announced, never a status line
+// announced each second. A capsule watches its timed program only while it draws its status or count, so a step redraws
+// that capsule; a capsule not drawn, on another page, watches nothing.
+test('the running capsule draws compact, its count badge its program\'s count and no status line', () => {
+  const drawn = draw(image(), runtime(program => program === RUNNING ? 7 : undefined)).at(RUNNING)
   expect(drawn.dataset.form).toBe('compact')
-  expect(drawn.querySelector('[data-part="status_line"]')?.textContent).toBe('Count: 7')
+  expect(drawn.querySelector('[data-part="count_badge"]')?.textContent).toBe('7')
+  expect(drawn.querySelector('[data-part="status_line"]')).toBeNull()
+  expect(drawn.querySelector('[aria-live]')).toBeNull()
+})
+
+test('only a capsule drawing its status or count watches its program, and a step redraws its badge', () => {
+  let value = 1, stamp = 0
+  const watched: string[] = [], notifies: (() => void)[] = []
+  const watching: BarRuntime = { ...runtime(program => program === RUNNING ? value : undefined),
+    watch: (program, notify) => { watched.push(program); notifies.push(notify); return () => {} },
+    stamp: program => program === RUNNING ? stamp : 0 }
+  const view = draw(image(), watching)
+  expect(new Set(watched)).toEqual(new Set([COMPACT, RUNNING]))
+  const badge = () => view.at(RUNNING).querySelector('[data-part="count_badge"]')?.textContent
+  expect(badge()).toBe('1')
+  act(() => { value = 2; stamp = 1; notifies[watched.lastIndexOf(RUNNING)]() })
+  expect(badge()).toBe('2')
+  cleanup()
+  // On Home the Gallery isn't drawn, so nothing watches its programs.
+  watched.length = 0
+  render(<ImageView image={image()} appId="cas.app" pageId="cas.pages.home" barRuntime={watching} />)
+  expect(watched).toEqual([])
 })
