@@ -334,12 +334,14 @@ fn a_stored_values_text_keys_are_checked_when_it_is_set() {
         let mut missing = change(0, vec![set(menu("spec.menu.missing"), None)], vec![]);
         missing["check_only"] = json!(check_only);
         let error = apply(&mut store, missing).expect_err(if check_only { "the dry run" } else { "the save" });
-        assert!(error.contains("TXT_MISSING_KEY") && error.contains("spec.menu.missing") && error.contains("set[0].value"), "{error}");
+        assert!(error.contains("TXT_MISSING_KEY") && error.contains("spec.menu.missing") && error.contains("spec.set[0].value.value.items[0].label_key"), "{error}");
         assert!(store == before, "a refused value writes nothing");
     }
     let mut named = change(0, vec![set(menu("spec.menu.mine"), None)], vec![]);
     named["text"] = json!({"en-GB":{"spec.menu.mine":"Mine"}});
     apply(&mut store, named).unwrap();
+    assert_eq!(stored(&store, Some("menus.tables"), Some("ann")).into_iter().filter(|v| v["scope"] == "personal").collect::<Vec<_>>(),
+        vec![menu("spec.menu.mine")], "the named value is stored");
     let next = dry(change(1, vec![set(ann(1), None)], vec![]));
     let warm = apply_change_set(&mut store, "next", &next, &mut NoMeter).unwrap();
     for (how, mut restarted) in restarts(&mut store) {
