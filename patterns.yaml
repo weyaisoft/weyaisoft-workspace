@@ -566,3 +566,10 @@ patterns:
     approach: "After each merge, read main's push run (gh run list --branch main) and treat a red run as a critical fix. Before landing a change to capsuleer-schemas/catalogue/core.json, run python -m unittest discover -s scripts/tests -p test_setting_catalogue_versions.py: a core change needs the next version."
     examples:
       - "2026-11-08 - fixed on fix/hooks-test-isolation: test_records_drift's Repo cleared no git variables; core moved to version 7 for use's batch_approval."
+      - "2026-11-08 - once the regression step passed, the app tests ran on main for the first time since 2026-11-06, and a browser test written in between (try-theme-browser) failed there on its first CI run (pattern intercept_file_choosers_early)."
+  - id: intercept_file_choosers_early
+    name: "A browser test intercepts file choosers from page open, not from the wait"
+    context: "Playwright turns file chooser interception on when the first filechooser listener is added, with a round trip of its own. Promise.all([page.waitForEvent('filechooser'), press('Enter')]) races that round trip: on a slow machine the picker opens first, as the headless browser's own, and no event ever comes. Fast local runs pass, so the race shows in a loaded CI run, or locally once the page is slowed."
+    approach: "Add page.on('filechooser', () => {}) right after creating the page (or start the wait before the steps that lead to the key), then wait for the event as usual. To reproduce such a race, slow the page's CPU with a CDP session (Emulation.setCPUThrottlingRate, rate 20)."
+    examples:
+      - "2026-11-08 - keyboard-pass-browser.test.mjs already started its wait early; try-theme-browser.test.mjs didn't and failed on main's push run at 375 px; fixed on fix/try-theme-ci."
