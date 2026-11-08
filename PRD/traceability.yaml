@@ -9539,7 +9539,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 8fe786eba783de7beae5b449fe356acce85eded26143ebce494b757133bf27d8
+  reviewed_sha256: 74737cefa91d37a091bc4d397740cc782970a3bd3f8f1100b46df8638d2af8ea
 - path: README.md
   role: support
   mode: inline
@@ -96229,7 +96229,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental labels.
-  reviewed_sha256: 8eeb2e188bc62a4dadd2c1905a7e657d5c50b2edce8413efeeef4637cf852575
+  reviewed_sha256: e9343329edf976b58ca7a383204735ccc23a122488e36e14c2788e386ca209bf
 - path: crates/capsule-compiler/src/contrast.rs
   role: implementation
   mode: inline
@@ -107281,7 +107281,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 69748f00607b8a0bffa1443d7a556bc28ccba4fde4edb85807993d53853d0dae
+  reviewed_sha256: 9791984b08574428cc998189cc64a413529f00cbb9d966b2b03369b174333425
 - path: docs/dashboard/README.md
   role: support
   mode: inline
