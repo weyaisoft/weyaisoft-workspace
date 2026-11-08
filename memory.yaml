@@ -61,3 +61,9 @@ active_tasks:
       - (Moot since 2026-11-07, decision solo_build_internal_review - no seats.) Multi-role seats are coming in InterChat - when they land, let cap-review and cap-qa also take implement work and both developers review, never their own tickets; the lead keeps sign-off only.
     blockers:
       - owner's decisions on each item.
+  - id: set_value_text_keys
+    outcome: A change set that sets a stored value naming a text key with no en-GB text (a menu item's label_key) is refused by the dry run and the save, as the saved world's full check refuses it, so the store never holds a value its own restart refuses (branch fix/set-value-text-keys).
+    status: in_progress
+    acceptance_check: fork/capsule-store/tests/setting_values.rs a_stored_values_text_keys_are_checked_when_it_is_set fails without the fix and passes with it; the capsule-compiler crate and the full store suite pass; an internal review finds nothing blocking.
+    evidence:
+      - Without the fix the new test failed (the dry run was accepted); with it tests/setting_values.rs passed (11 tests). The compiler and full store suites on the rebased branch and the review are running.
