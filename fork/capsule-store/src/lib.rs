@@ -539,7 +539,7 @@ pub fn setting_values_as_of(store: &impl Backend, revision: u64, capsule: Option
             for (address, value) in held.iter_mut().filter(|(address, _)| !step.own.contains(address)) {
                 let Held::Value(row) = value else { continue };
                 if !settings.contains(&row.setting.as_str()) { continue; }
-                let mut body: Value = serde_json::from_str(&row.body).map_err(|e| format!("stored setting value {address} is not JSON: {e}"))?;
+                let mut body: Value = serde_json::from_str(&row.body).map_err(|e| format!("a stored value of {} on {} is not JSON: {e}", row.setting, row.capsule))?;
                 match written_at(&log, address, row.revision, r) {
                     Some((from, written)) => if let Some(then) = carried(&steps, address, written, from, r) { *value = Held::Value(setting_row(&then, row.document)); },
                     None => match moved_from(&step.migration, &row.setting, &body["value"]) {
