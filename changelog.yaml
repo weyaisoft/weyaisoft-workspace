@@ -2064,3 +2064,16 @@ entries:
       - "validate_traceability.py --base origin/main passed."
     evidence:
       - memory.yaml
+  - date: "2026-11-08"
+    task_id: goal6_contain_placement
+    summary: One capsule's placement or setting values no longer break or blank the shell (goal 6, REQ-0036, second slice) - wrong homes and placement loops are contained with one alert, unreadable setting values are dropped with an alert and guarded settings fail closed, and a failed container still draws its children
+    status: verified
+    changes:
+      - "Branch feat/contain-placement (savvy-careful agent over two return rounds, then the builder) - app/src/App.tsx scene() places a capsule only in a drawable host, resolves placement loops at the placement that is wrong (an app in a loop stays a root with its alert; a looping target falls back to home), shows each child's error in its slot; app/src/image.ts numberSetting; app/src/store.ts fittedImage drops wrong-typed values and entries with an unknown policy or no value anywhere, guarded settings (protected, locked, removable, moves, ask) taking their restrictive value; ?page= and left-out root fallbacks; the runtime leaves out a bad text or package-settings entry on its own; app/src/contain-fuzz.test.tsx (645 cases)."
+    verification:
+      - "After merging main - app tsc -b and 9 files 909 tests (test-scheduling, contain-fuzz 645, App, place-in, try-theme, setting-field-edit, theme, broken-capsule and try-theme browser tests); runtime left_out; screen-check and scripts/ci.py --event pr passed. The builder's fail-open fix - three new cases fail on the previous store.ts."
+      - "Live check by the builder on a fresh copy of owner's store - Home, Gallery, Settings and Map at 1440 and 320 px, no alerts, capsule logic running (16 to 23 machines), no overflow, no page errors."
+      - "Reviews (Opus, review-high) - four rounds: silent placement loops, a loop through the root removing healthy pages, silent children, a hidden loop alert, then a guarded entry with no layers failing open (fixed by the builder); the rest on PRD/triage.md."
+    evidence:
+      - app/src/contain-fuzz.test.tsx
+      - app/src/App.test.tsx

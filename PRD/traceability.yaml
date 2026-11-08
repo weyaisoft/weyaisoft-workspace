@@ -9510,7 +9510,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: c7f1abb6f868036f65e27be7ff4016464f7ff53cc90702e20de39fad4c7cd2ef
+  reviewed_sha256: c87b11a7c165aee106663468f8595a00b39b2b5fd28cb63c74f66ed761090107
 - path: README.md
   role: support
   mode: inline
@@ -17317,7 +17317,7 @@ files:
   - id: TST-0014
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 85ebb65b7fb370aa7113f9b8012df0e67a11e0c21652a11fc6b805a91eedace2
+  reviewed_sha256: dbb82a39de686ac720074d2515f2427c4c96fd2696c3b8170344624702be8172
 - path: app/src/App.tsx
   role: implementation
   mode: inline
@@ -30375,7 +30375,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 draws compiled bound setting fields through their existing renderer and editing context, with app membership, live values, drafts and modal focus.
-  reviewed_sha256: null
+  reviewed_sha256: 60e00e547abc7a3ca7f2768d68bd87f0af6a8ae6b2e509f202b7836e5ad7f9d1
 - path: app/src/shown.test.tsx
   role: test
   mode: inline
@@ -94561,7 +94561,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 013339743eaaacb84387f3d6d67ff5529bc08f21ed6e7bde6ae1091d50175627
+  reviewed_sha256: 63a5120e9c4ae9ad297be765b88712f336340cc6ef7d4d5de7ade14c00402d15
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -111747,7 +111747,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: cf0bfbb2d57d418e6f7e2eb9038940428d5de683ee62854dc32c7591da04c99e
+  reviewed_sha256: de4bc80fbab88bed9154834257fc71d499c7c2cc38d88fef2e19b74970b00433
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
