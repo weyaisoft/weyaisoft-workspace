@@ -3,6 +3,7 @@
 // trace: REQ-0030 ARC-0015 IMP-0017
 // trace: REQ-0031 IMP-0016
 // trace: REQ-0044 REQ-0045 REQ-0046 ARC-0021 IMP-0025
+// trace: REQ-0038
 // The capsule store client (ticket 1596). A loopback store's read procedures give the app its image and the stored
 // setting values the active profile resolves with. Later write tickets add their calls here.
 import catalogue from '../../capsuleer-schemas/catalogue/settings.json'
@@ -10,7 +11,7 @@ import { LAYERS, object, opName, readImage, settingEntry, type AppImage, type Fi
 import { fitsSchema } from './keys'
 import { machineStatesFor } from './capsule-machines'
 
-export interface StoreAddress { store: string; db: string; profile: string }
+export interface StoreAddress { store: string; db: string; profile: string; fault?: 'layout-switch' }
 // A stored setting-value document (capsuleer/setting-value@1), as the store keeps it.
 export interface StoredValue {
   schema: 'capsuleer/setting-value@1'; capsule: string; setting: string
@@ -21,7 +22,9 @@ export interface StoredValueError { capsule: string; setting: string; message: s
 
 const LOOPBACK = new Set(['127.0.0.1', 'localhost', '[::1]'])
 // ?store=<url>&db=<database>&profile=<id>. No store parameter means the static image; a store that isn't loopback
-// http(s), or a store without its db and profile, is refused before any request.
+// http(s), or a store without its db and profile, is refused before any request. &fault=layout-switch (goal 10,
+// REQ-0038) makes every layout switch fail part way, so a person can watch the store refuse it whole and the shell keep
+// its layout (src/layouts.tsx); any other fault is refused.
 export function storeAddress(query: URLSearchParams): StoreAddress | undefined {
   if (!query.has('store')) return undefined
   let url: URL
@@ -31,13 +34,16 @@ export function storeAddress(query: URLSearchParams): StoreAddress | undefined {
   const db = query.get('db'), profile = query.get('profile')
   if (!db) throw Error('A store needs its database: add &db=<database>.')
   if (!profile) throw Error('A store needs a profile: add &profile=<local profile id>.')
-  return { store: url.origin + url.pathname.replace(/\/+$/, ''), db, profile }
+  const fault = query.get('fault')
+  if (fault !== null && fault !== 'layout-switch') throw Error(`The app knows no fault ${fault}; the one it has is layout-switch.`)
+  return { store: url.origin + url.pathname.replace(/\/+$/, ''), db, profile, ...(fault ? { fault } : {}) }
 }
 
 type Fetcher =(input: string, init: RequestInit) => Promise<Response>
 // One procedure or reducer over the Fork host's HTTP API, as fork/capsule-store/run-fork.py calls it, giving the reply
 // text. A redirect could lead off loopback, so none is followed: fetch refuses it, and a reply that says it was
-// redirected is refused too. A reducer's refusal (HTTP 530) names the compiler report's refusals.
+// redirected is refused too. A reducer's refusal (HTTP 530) names the compiler report's refusals, each led by its code
+// (goal 10) unless its message already starts with it.
 async function post(address: StoreAddress, name: string, args: unknown[], fetcher: Fetcher): Promise<string> {
   const url = `${address.store}/v1/database/${encodeURIComponent(address.db)}/call/${name}`
   let response: Response
@@ -51,7 +57,10 @@ async function post(address: StoreAddress, name: string, args: unknown[], fetche
     try {
       const report: unknown = JSON.parse(await response.text())
       if (object(report) && Array.isArray(report.refusals))
-        messages = report.refusals.filter(r => object(r) && typeof r.message === 'string').map(r => String((r as Fields).message))
+        messages = report.refusals.filter(r => object(r) && typeof r.message === 'string').map(r => {
+          const { code, message } = r as { code?: unknown; message: string }
+          return typeof code === 'string' && code !== '' && !message.startsWith(code) ? `${code}: ${message}` : message
+        })
     } catch { /* Not a report: the status alone is the reason. */ }
     if (messages.length) throw Error(`The store refused the change: ${messages.join('; ')}.`)
   }

@@ -9539,7 +9539,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 8c4c280ae2ef0d01e7cd5bad88bb18df54d4654cb8f3be2469d0bd13b569e0cb
+  reviewed_sha256: bbe23a4e42eb72254fff7bb9953ca12f8ecd3396315dd927e96f2f8d3b6cc789
 - path: README.md
   role: support
   mode: inline
@@ -23577,6 +23577,12 @@ files:
   mode: inline
   reason: Ticket 2580 - name rules, the save and apply change sets (validate.mjs accepts the save), the preview image, and the Layouts submenu against a fake store.
   references:
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Goal 10 - the store address's layout-switch fault, which makes a layout switch fail part way so the store refuses it whole, and the code leading each store refusal on the app.
+  - id: TST-0023
+    reviewed_revision: 5
+    review_note: Goal 10 - the store address's layout-switch fault, which makes a layout switch fail part way so the store refuses it whole, and the code leading each store refusal on the app.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
@@ -23673,12 +23679,15 @@ files:
   - id: TST-0014
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: c4104fcdde05451b703e03da25e06a2700e03b7b314bd48db243ebd47e8ab005
+  reviewed_sha256: e6e60cbc51e9a957d6bbef9dcdcaafe22aa8907f9e2911c89d318b2143ab4d99
 - path: app/src/layouts.tsx
   role: implementation
   mode: inline
   reason: Ticket 2580 - named layouts, with the person's layouts, Save layout's dialog and change set, the preview image and the apply change set.
   references:
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Goal 10 - the store address's layout-switch fault, which makes a layout switch fail part way so the store refuses it whole, and the code leading each store refusal on the app.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
@@ -23793,7 +23802,7 @@ files:
   - id: TST-0014
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: b11e56621347b7de51280059951dd42162480e0db30aa9840f1aabe9cf0d99b3
+  reviewed_sha256: 028246d287532d5c11fc958de4fa2f48feed3f99fcaa2a707c397fa3076e0538
 - path: app/src/no-id-keys.test.ts
   role: test
   mode: inline
@@ -31357,6 +31366,12 @@ files:
     reply refused. Ticket 1786 converts malformed-reply fixtures to positional SATS-JSON so each refusal
     still exercises its intended revision, JSON or profile check.
   references:
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Goal 10 - the store address's layout-switch fault, which makes a layout switch fail part way so the store refuses it whole, and the code leading each store refusal on the app.
+  - id: TST-0023
+    reviewed_revision: 5
+    review_note: Goal 10 - the store address's layout-switch fault, which makes a layout switch fail part way so the store refuses it whole, and the code leading each store refusal on the app.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
@@ -31545,7 +31560,7 @@ files:
     review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
       profile, the image and stored values read over the Fork call route, and every missing, unreachable
       or malformed reply refused.
-  reviewed_sha256: 7f1e54a1f156e30095804b496dba7307720a1e83c14e3d025d1086414a80173d
+  reviewed_sha256: 6fedde1249f61efc09c460e98dd3d78fa35a06b9990229d38570659b8e14a9e7
 - path: app/src/store.ts
   role: implementation
   mode: inline
@@ -31557,6 +31572,9 @@ files:
     Ticket 2029 makes resetSetting take a list, one personal reset entry per value, for Reset all.
     Ticket 2373 adds makeDefault - one change set putting the person's value as the shared value and resetting theirs.
   references:
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Goal 10 - the store address's layout-switch fault, which makes a layout switch fail part way so the store refuses it whole, and the code leading each store refusal on the app.
   - id: REQ-0040
     reviewed_revision: 3
     review_note: Ticket 1548 round 2 - stored machine references share the renderer's exact state contracts.
@@ -31702,7 +31720,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 2c1a79d720fd3e49a4b8422bcdb1f0cb4371385e2e6b480bfb19b5730e1d4bc0
+  reviewed_sha256: d0b30d496cb2b98159dba70a426b934a4bf4fe270693fb5edbdbdf1374dd5939
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline
@@ -103566,7 +103584,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
-  reviewed_sha256: 67f83c0c0d5763d8f4e21bbf8d6d47d2db8cb7a26e9b352bcd4ec5a1a53e35cd
+  reviewed_sha256: 1332a4912ef6bcbdfb4cbb1277c22ee3b9fb9928b44ca921bf2e962df894a59b
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
@@ -107281,7 +107299,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 3bb51323c8f6efd29e11d6aba20b39646c9ade3b2de2affe6d5870a7a9f5e42c
+  reviewed_sha256: dc6ced7e91cc118b6aed43482e7a25bc565c7b4afe27a90b69d71a4b09be6e3e
 - path: docs/dashboard/README.md
   role: support
   mode: inline
