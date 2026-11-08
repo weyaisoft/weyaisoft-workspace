@@ -180,6 +180,9 @@ impl CheckCache {
         // already contain a string naming a capsule this change is about to add.
         let old_world = &previous.held.as_ref().unwrap().1;
         let loaded_from = (old_world.values.len(),old_world.traces.len(),old_world.packages.len());
+        // A load only appends stored values, which the summary's load_units adds; a set or reset moves them.
+        let values_moved = !delta.loading && (old_world.values.len() != accepted.world.values.len()
+            || old_world.values.iter().zip(&accepted.world.values).any(|(old, new)| old.value != new.value));
         let mut units: BTreeSet<String> = delta.deleted.clone();
         units.extend(delta.capsules.iter().map(|(_,c)| s(&c["id"]).to_string()));
         let direct = units.clone();
@@ -242,7 +245,7 @@ impl CheckCache {
         if !delta.loading { accepted.world.changes.clear(); }
         let summary = summary.and_then(|mut summary| {
             if delta.loading { summary.load_packages(&accepted.world,loaded_from.2); }
-            let good = summary.advance(&mut accepted.world, &accepted.typed, schemas, &accepted.changed, accepted.prose);
+            let good = summary.advance(&mut accepted.world, &accepted.typed, schemas, &accepted.changed, accepted.prose, values_moved);
             let loaded = !delta.loading || summary.load_units(&mut accepted.world,&accepted.typed,schemas,loaded_from.0,loaded_from.1);
             (good && loaded).then_some(summary)
         });
