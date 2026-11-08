@@ -116,7 +116,9 @@ test('a refresh whose runtime fails to load keeps the machines on screen, and th
 test('a malformed capsule leaves capsule logic running for the rest, and its error shows on it alone', async () => {
   const TEXT = 'cas.pages.home.text'
   const image = structuredClone(compiled)
-  image.capsules[TEXT].source = { ...image.capsules[TEXT].source, path: 'no-slash' }
+  // A malformed compiled entry: source is in the image but not on the app's Capsule type.
+  const entry = image.capsules[TEXT] as unknown as { source: Record<string, unknown> }
+  entry.source = { ...entry.source, path: 'no-slash' }
   vi.stubGlobal('fetch', fetches)
   let bar!: BarRuntime
   function Shell() { bar = useBarRuntime(image, 'en-GB'); return <ImageView image={image} barRuntime={bar} /> }

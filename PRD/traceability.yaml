@@ -1951,7 +1951,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 3
     review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
-  reviewed_sha256: 2cc3e045585287a35a08c643c9b081bd49802ba4a6d7d3026d60111192ec63a0
+  reviewed_sha256: 4ffb94e43a07e210bee1386e053140d376b73dbb0d66844c12b5616c8771e172
 - path: .claude/skills/capsuleer-records/SKILL.md
   role: implementation
   mode: inline
@@ -17682,7 +17682,7 @@ files:
   - id: TST-0032
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: b524bdd965d489866ac20a9231fd0392c644e43a80e2652af7ddd9655e034b3f
+  reviewed_sha256: 7bfc960c3df80903953a16c3c26b79d89888d945d234a0315ca031353b6c6d26
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
