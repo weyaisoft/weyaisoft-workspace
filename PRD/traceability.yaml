@@ -9512,7 +9512,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 6d09068765208fe38c0e27d9e8a9ff5495f393a474bbf0fccb05423d8f0d1826
+  reviewed_sha256: 85dd909a5a11bdd7f484c7a00010951c2b8bda57bbb066671c28743606816731
 - path: README.md
   role: support
   mode: inline
@@ -10736,7 +10736,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: aa7817737fefea5f128ef2f6f70db2306df8e27a07c58d0b995121cd07c5c0a8
+  reviewed_sha256: 5435f41c36a9f97271b5b99aa9689515fc5111697498d3447e948b830f1f3847
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -11117,7 +11117,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: 0f3190f749f17e409b0ed1135ce62c69512f3b9cade79127a81a058b7e4aca1c
+  reviewed_sha256: 19c415f981c0849bfb174eb47fbc4fa35359e492c43527c6e3ef3c1027edbe54
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -34915,7 +34915,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: 9340daefcb9c97585e5e34ffdb431729809149474a317e34bb0ae4b9e829a49a
+  reviewed_sha256: fd4a5eb418572b12f5c8539e60950b70076d47042fcecbf49fed803c51e40861
 - path: capsuleer-schemas/catalogue/releases/settings-2.json
   role: support
   mode: manifest
@@ -94679,7 +94679,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 48d8e5549f52cda596d5cbef45bce62d20add7dc74a2754d865554233126d0f7
+  reviewed_sha256: db2c5b0e37616132a72efb9fb2fd57cdec90f2aa44b7c9e1e9c578597e487f04
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -119957,7 +119957,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 6daeb00c34b7f6034184b88911d039b28dcfc42fdd9700f9081857ce4158aca0
+  reviewed_sha256: 77233bab37dfb69e6e847e17cca2ef215404f1b0d8e9cd7fbcaa4ba9f57dc009
 - path: scripts/README.md
   role: support
   mode: inline
@@ -122137,7 +122137,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 584 - pre-push runs capc only after capsule, schema or compiler changes and stops
       at its refusal. Revision 5 records status and evidence; the mapped coverage is unchanged.
-  reviewed_sha256: 25a1151493c042e59930b69981c905aa39ff67157be52a265c74b0e3977d13ce
+  reviewed_sha256: bd4298bfe9ef0bcfd7f698a0e6406201d4af4387cbb6ac04fce5721498e0cd45
 - path: scripts/tests/test_housekeeping.py
   role: test
   mode: inline
@@ -122388,7 +122388,7 @@ files:
   - id: TST-0004
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 0edd33342949a4e7bc8136710e3a85b9d5083937e4a7d49dc559ef54241449dd
+  reviewed_sha256: a51abbe714c8b640640ded30d50fe4afb68a2507e9f3de34ac37686116294af5
 - path: scripts/tests/test_session_brief.py
   role: test
   mode: inline
@@ -122476,7 +122476,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Ticket 2697 - the shipped-files version-step check beside capc's E_CATALOGUE_UNSTEPPED.
-  reviewed_sha256: aa620ae5d9e8fd2129353b9ec767b6e128e27911b7ecb57706dd79d883a16e2a
+  reviewed_sha256: bff202842f8f63760832453849ce48b9aa61f2b5fba0ae3ce22bfc07aac86f81
 - path: scripts/tests/test_tzdata_table.py
   role: test
   mode: inline
@@ -125212,7 +125212,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 03304790435aae2e61236c63eae923c10f6ac08f6b2875f92f2aff3c1f020463
+  reviewed_sha256: af57fd4f66e15b86716f5a047eed44ececeb2abbc57cc71484f2dc5e88bf21cd
 - path: capsuleer-schemas/examples/app-image/valid/confidential-ports.json
   role: support
   mode: manifest
@@ -125351,7 +125351,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 6eb4a18310c81e71e74804450fd206655c19e64ab3fc5c8219649486e6625525
+  reviewed_sha256: c17a9d3ef2299ce4abcf6f7be78b9c96ee21d5fd48954767d9bdcb2a46e08ec8
 - path: capsuleer-schemas/examples/app-image/valid/damp-and-loop.json
   role: support
   mode: manifest
@@ -125541,7 +125541,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 18f9dc04c9976af5523278f85f62dc228352a428ac3d009a4d767cfb9d9fbc72
+  reviewed_sha256: a4a04ccb6771c12750084a84fcfe7be8234a53c1e2c7bff3dab94419a71d70aa
 - path: capsuleer-schemas/examples/app-image/valid/machines.json
   role: support
   mode: manifest
@@ -125731,7 +125731,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: a5a8974c9823a6e91bb41eea6fb5308cceb41564cc170939905a3fea67019597
+  reviewed_sha256: 930296d007e15e3e72d1242506a050c050573f7917b7c213cbf20e9aa97f5e3b
 - path: capsuleer-schemas/examples/app-image/valid/package-units.json
   role: support
   mode: manifest
@@ -125799,7 +125799,7 @@ files:
   - id: IMP-0009
     reviewed_revision: 6
     review_note: Reviewed IMP-0009 revision 6 (ticket 2685) - only its evidence moved to tests/app_image.rs; no change needed here.
-  reviewed_sha256: ae852de06d6cf4d9aee867ddd16df95fa73534fc787d7d06a1daa4fc9502733c
+  reviewed_sha256: d8c8b344684a87e56724e167903c74d0d56be4b1a32084033366d585c471b09c
 - path: capsuleer-schemas/schemas/app-image.schema.json
   role: implementation
   mode: manifest

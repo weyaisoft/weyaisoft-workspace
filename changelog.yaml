@@ -2285,3 +2285,15 @@ entries:
       - "cargo test --offline -p capsule-compiler --test incremental - 22 passed, including generated_change_sets_match_full_reports_in_order; the live probe on main 462beb1 (Fork build 97, 2026-10-30) loaded 50,000 capsules three times with every request HTTP 200 and an accepted change set in about 0.12 s (fork/capsule-store/live-probes/build97-main-462beb1-50000.json); validator and scripts/ci.py --event pr passed."
     evidence:
       - PRD/architecture.yaml
+  - date: "2026-11-08"
+    task_id: hooks_test_isolation
+    summary: "Main's push run passes again - test_records_drift's fixture repository no longer writes to the repository the suite runs from, and the core catalogue moves to version 7 for use's batch_approval, which PR 464 had added at version 6"
+    status: verified
+    changes:
+      - "Branch fix/hooks-test-isolation (complex-coding agent, then the builder) - scripts/tests/test_records_drift.py Repo clears git's inherited variables (isolate_git_environment, git_hooks.git_environment); scripts/tests/test_git_hooks.py adds a fast guard over that module; capsuleer-schemas/catalogue/core.json version 7 with its sha256 in test_setting_catalogue_versions.py, five app-image examples and both app images at core 7."
+    verification:
+      - "python -m unittest discover -s scripts/tests -f - 472 passed, 5 skipped (the full-suite isolation test included); the new guard failed on the old test file in 0.6 s; capc corpus, matrix --check, cargo test for capsule-compiler and capsule-runtime, store core_adoption 7, catalogue_revisions 17 and app_image 11, app tsc -b and the unit project (1914) passed."
+      - "Live refresh on a fresh copy of owner's store by the builder - core adopted 1 to 7 and the catalogue stepped 1 to 4."
+    evidence:
+      - scripts/tests/test_git_hooks.py
+      - scripts/tests/test_setting_catalogue_versions.py

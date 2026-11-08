@@ -68,6 +68,18 @@ class ScanTests(unittest.TestCase):
 class HookEnvironmentTests(unittest.TestCase):
     @unittest.skipIf(os.environ.get("CAPSULEER_HOOK_ENV_TEST_CHILD"), "outer run owns the hook-environment regression")
     def test_full_suite_leaves_linked_worktree_config_and_indexes_unchanged(self):
+        self.assert_suite_leaves_outer_repository_unchanged()
+
+    @unittest.skipIf(os.environ.get("CAPSULEER_HOOK_ENV_TEST_CHILD"), "outer run owns the hook-environment regression")
+    def test_records_drift_tests_leave_linked_worktree_config_and_indexes_unchanged(self):
+        # A fast guard for the module that once ran its fixture git with the inherited GIT_DIR and GIT_WORK_TREE,
+        # setting core.worktree and user.* in the repository the suite ran from; the full-suite check above is
+        # the authority for every other module.
+        self.assert_suite_leaves_outer_repository_unchanged("-p", "test_records_drift.py")
+
+    def assert_suite_leaves_outer_repository_unchanged(self, *discover_args):
+        """Run script tests from a linked worktree of an outer fixture repository, with the Git variables a hook
+        there would inherit, and check the outer repository's config and both indexes are byte-for-byte unchanged."""
         (ROOT / "temp").mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=ROOT / "temp") as folder:
             outer = Path(folder) / "outer"
@@ -98,7 +110,8 @@ class HookEnvironmentTests(unittest.TestCase):
                             GIT_WORK_TREE=str(linked), GIT_INDEX_FILE=str(git_dir / "index"),
                             GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="user.name", GIT_CONFIG_VALUE_0="Hook override",
                             CAPSULEER_HOOK_ENV_TEST_CHILD="1")
-            result = subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", "scripts/tests", "-f"],
+            result = subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", "scripts/tests",
+                                     *discover_args, "-f"],
                                     cwd=ROOT, env=polluted, capture_output=True, text=True, creationflags=HIDDEN)
             self.assertEqual({path: path.read_bytes() for path in watched}, before,
                              "the suite changed the outer repository's config or index")

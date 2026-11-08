@@ -118,12 +118,14 @@ class ShippedCatalogueTests(unittest.TestCase):
 # revision_writes_rulings Q2), and a store adopts a newer core only when its version is higher than the world's
 # (fork/capsule-store adopt_shipped_core, scripts/dev_store.py core_step), so a change at the same version would never
 # reach an existing store: version 1 gained the layout type, the menu pop-out and dock events and the app_map renderer
-# and type in place after owner's store was built (1 Nov 2026), and his store never saw them.
+# and type in place after owner's store was built (1 Nov 2026), and his store never saw them. Version 7 gives use its
+# batch_approval (decision use_each_batch_approval), which PR 464 first added at version 6.
 CORE_VERSIONS = {2: "14c68d5284992fad2963b70406d77ed2c083ce0889373d89ccc09bc72ab4639f",
                  3: "038758027e5724442eb4c3e18519ffdc255ae65f5ba58b89e1e2edf4723461c0",
                  4: "fa763ace8577c6d49223d9baf7ea2df559b1f52abb8a46598b260747b51d1c33",
                  5: "a09f8f1061c4effd3de9675a364721bd07eeb43973b7b3fb7c8b899e07dd2fb6",
-                 6: "f15d6555574950cf9dee81ee2b7315f58eacf2bd6a46d5e7097d8743b2915209"}
+                 6: "f15d6555574950cf9dee81ee2b7315f58eacf2bd6a46d5e7097d8743b2915209",
+                 7: "a325c9295690e67d7d12c9dffb9cedda6259ccad6bb13a4c11c19ad43256139c"}
 
 
 class ShippedCoreTests(unittest.TestCase):

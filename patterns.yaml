@@ -560,3 +560,9 @@ patterns:
     examples:
       - "2026-10-26 - an unquoted memory.yaml value reached PR 6 (pattern pipe_hides_exit_code)."
       - "2026-11-08 - decision use_each_batch_approval (A use op with each: true ...) broke decisions.yaml; the use-each builder found it when the validator failed, and ran its checks in a clean checkout. Writing this lesson then broke patterns.yaml the same way, and a chained commit took it; fixed in the next commit before any push."
+  - id: check_mains_push_run_after_merging
+    name: "After a merge, check main's push run, not only the PR gate"
+    context: "The PR gate (scripts/ci.py --event pr) skips the script suite, cargo test and the app's tests; main's push run runs them all. From PR 460 on (2026-11-08) every push run failed at test_git_hooks's isolation test, and that failure, under -f, hid a second one: PR 464 changed core.json without raising its version. Nobody looked at main's runs for 30 merges."
+    approach: "After each merge, read main's push run (gh run list --branch main) and treat a red run as a critical fix. Before landing a change to capsuleer-schemas/catalogue/core.json, run python -m unittest discover -s scripts/tests -p test_setting_catalogue_versions.py: a core change needs the next version."
+    examples:
+      - "2026-11-08 - fixed on fix/hooks-test-isolation: test_records_drift's Repo cleared no git variables; core moved to version 7 for use's batch_approval."
