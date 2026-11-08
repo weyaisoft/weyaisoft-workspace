@@ -2,7 +2,7 @@
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0003
-revision: 30
+revision: 31
 document: architecture
 status: draft
 title: Architecture
@@ -543,7 +543,7 @@ items:
     summary: The runtime stays on the CPU so replays match exactly (BRN-0037, decision gpu_use).
   evidence: []
 - id: ARC-0014
-  revision: 4
+  revision: 5
   kind: product_component
   title: The capsule store - a Fork database whose one write path is the change set
   description: CAS's world lives in one Fork capsule-store database - schemas, types and catalogues, capsules,
@@ -561,7 +561,7 @@ items:
     S4 before acceptance - the compiler inside a Fork module within the module's size and reducer time limits,
     on a representative world generated at the size CAS is planned to reach, with the module's actual size, the
     incremental check's time per change set and the reducer limits recorded.
-  status: draft
+  status: accepted
   origin_ids:
   - BRN-0007
   - BRN-0010
@@ -611,7 +611,22 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   - revision: 4
     summary: Keep the change-set reducer short, per the Fork's database guide - clients pre-check with the wasm compiler, the reducer checks only what the change set affects with the same verdict as a full check, and image emission and a full audit run after the commit (owner's question of 2026-10-28).
-  evidence: []
+  - revision: 5
+    summary: "Accepted by the builder (owner can overturn it) - spike S4 passed: the compiler runs inside the Fork module, a
+      ten-capsule change set checks incrementally (0.12 s accepted at 50,000 capsules on Fork build 97), a 50,000-capsule
+      load fits the module's 2 GiB in dependency-ordered batches, and generated change sets give the full check's reports.
+      Not built yet, on PRD/triage.md - the periodic full audit in a scheduled reducer, and the client's own check with the
+      compiler built for WebAssembly before it sends a change set; the app relies on the store's check-only run."
+  evidence:
+  - path: fork/capsule-store/results.md
+    check: spike S4 (ticket 550) - the store module with the compiler built in, on generated worlds up to 50,000 capsules
+    result: pass
+  - path: fork/capsule-store/live-probes/build97-main-462beb1-50000.json
+    check: the lead's live probe on main 462beb1, Fork build 97 at 2 GiB, three runs of 50,000 capsules - every load request HTTP 200, accepted change set about 0.12 s
+    result: pass
+  - path: crates/capsule-compiler/tests/incremental.rs
+    check: cargo test --offline -p capsule-compiler --test incremental (generated_change_sets_match_full_reports_in_order and the other equivalence tests)
+    result: pass
 - id: ARC-0015
   revision: 6
   kind: product_component
@@ -695,8 +710,8 @@ items:
     review_note: Reviewed ARC-0013 revision 4 in the plan audit; no further change needed here.
   - id: ARC-0014
     relation: depends_on
-    reviewed_revision: 4
-    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - the store's reducer now checks only what a change set affects, with the same verdict as a full check, and emits images after the commit; its one write path and all-or-nothing contract are unchanged, so no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - accepted after spike S4, its design unchanged; no change needed here.
   history:
   - revision: 1
     summary: Draft CAS as a capsule package for owner to approve with the CAS plan.
@@ -1036,8 +1051,8 @@ items:
     review_note: Reviewed ARC-0013 revision 4 in the plan audit; no further change needed here.
   - id: ARC-0014
     relation: depends_on
-    reviewed_revision: 4
-    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - the store's reducer now checks only what a change set affects, with the same verdict as a full check, and emits images after the commit; its one write path and all-or-nothing contract are unchanged, so no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - accepted after spike S4, its design unchanged; no change needed here.
   history:
   - revision: 1
     summary: Design signals, tokens, histories and rollback; owner approved it on 2026-10-27.
@@ -1108,8 +1123,8 @@ items:
     review_note: Reviewed ARC-0013 revision 4 in the plan audit; no further change needed here.
   - id: ARC-0014
     relation: depends_on
-    reviewed_revision: 4
-    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - the store's reducer now checks only what a change set affects, with the same verdict as a full check, and emits images after the commit; its one write path and all-or-nothing contract are unchanged, so no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - accepted after spike S4, its design unchanged; no change needed here.
   - id: ARC-0021
     relation: depends_on
     reviewed_revision: 3

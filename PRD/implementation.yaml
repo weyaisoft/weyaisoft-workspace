@@ -2,7 +2,7 @@
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0004
-revision: 40
+revision: 41
 document: implementation_plan
 status: draft
 title: Implementation and verification
@@ -510,8 +510,8 @@ items:
     review_note: Reviewed REQ-0025 revision 3 in the plan audit; no further change needed here.
   - id: ARC-0014
     relation: implements
-    reviewed_revision: 4
-    review_note: Reviewed ARC-0014 revision 4 (2026-10-28) - the store's reducer now checks only what a change set affects, with the same verdict as a full check, and emits images after the commit; its one write path and all-or-nothing contract are unchanged, so no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - accepted after spike S4, its design unchanged; no change needed here.
   - id: IMP-0008
     relation: depends_on
     reviewed_revision: 5
