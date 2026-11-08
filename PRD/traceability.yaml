@@ -103769,7 +103769,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: f352df2a7a1010e31dfe4f75fd682e92a02b4efc90b60368bc2cd31ec66778f8
+  reviewed_sha256: 7d6cb650dcbb4881e57ab4639627b40efa0a3ab2501bf9e30944c9565b1450a1
 - path: crates/capsule-compiler/tests/manual.rs
   role: test
   mode: inline
