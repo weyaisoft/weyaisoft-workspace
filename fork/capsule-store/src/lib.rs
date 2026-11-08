@@ -926,7 +926,24 @@ pub fn adopt_shipped_core(store: &mut impl Backend) -> Result<String,String> {
         split(document.ordinal, document.name.clone(), shipped_text.to_string(), &mut entries)?;
         text.extend(entries.text.into_iter().filter(|t| !rows.text.iter().any(|held| held.id == t.id)));
     }
+    // A new core can check themes differently (its frame_pairs), so the shipped themes come with it: each held theme
+    // this build ships at a newer version is replaced in its row, and the world is checked with those, as the refresh
+    // leaves it. A held theme at the shipped version or newer is checked as it is, and refused if it fails.
+    let mut themes = Vec::new();
+    for (_, shipped_text) in embedded::BASELINE.iter().filter(|(n, _)| n.replace('\\', "/").contains("capsuleer-schemas/themes/")) {
+        let shipped: Value = serde_json::from_str(shipped_text).map_err(|e| e.to_string())?;
+        if shipped["schema"] != "capsuleer/theme@1" { continue; }
+        for document in rows.documents.iter().filter(|d| d.active) {
+            let declared = template(document)?;
+            if declared["schema"] == "capsuleer/theme@1" && declared["id"] == shipped["id"]
+                && declared["version"].as_u64() < shipped["version"].as_u64() {
+                themes.push(Document { template: shipped_text.to_string(), ..document.clone() });
+            }
+        }
+    }
     let mut adopted = rows;
+    adopted.documents.retain(|d| !themes.iter().any(|t| t.ordinal == d.ordinal));
+    adopted.documents.extend(themes.iter().cloned());
     adopted.documents.retain(|d| d.ordinal != held.ordinal && !trials.iter().any(|t| t.ordinal == d.ordinal));
     adopted.capsules.retain(|c| c.document != held.ordinal);
     adopted.documents.extend(core.documents.iter().cloned());
@@ -950,12 +967,15 @@ pub fn adopt_shipped_core(store: &mut impl Backend) -> Result<String,String> {
     world.documents -= trials.len() as u64;
     let mut delete_documents = vec![held.ordinal];
     delete_documents.extend(trials.iter().map(|t| t.ordinal));
+    delete_documents.extend(themes.iter().map(|t| t.ordinal));
+    let replaced_themes: Vec<Value> = themes.iter().map(|t| template(t).map(|v| v["id"].clone())).collect::<Result<_,_>>()?;
     let mut documents = core.documents;
     documents.extend(trials);
+    documents.extend(themes);
     // Ticket 2759: the adoption isn't a change set, but it makes a revision, so the log keeps a small entry naming the
     // core versions, made by the system.
     let body = json!({"intent":format!("Adopt the core catalogue version {version} this build ships, replacing version {held_version}"),
-        "core":version,"replaced":held_version});
+        "core":version,"replaced":held_version,"themes":replaced_themes});
     let patch = Patch {
         rows: Rows { documents, capsules: core.capsules, text, ..Rows::default() },
         delete_documents,

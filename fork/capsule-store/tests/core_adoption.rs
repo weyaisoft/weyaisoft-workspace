@@ -115,3 +115,76 @@ fn a_world_still_loading_is_refused() {
     let mut store = MemoryStore::default();
     assert!(adopt_shipped_core(&mut store).unwrap_err().contains("loading"));
 }
+
+/// Goal 1: a store built before the core listed the frame's colour pairs, holding the dark theme as it then shipped
+/// (`dark`): core version 5 without frame_pairs, the old app_map-less core as `old` plays it otherwise.
+fn before_frame_pairs(dark: impl Fn(&mut Value)) -> MemoryStore {
+    let sources: Vec<(String, String)> = embedded::BASELINE.iter().map(|(n, t)| {
+        let path = n.replace('\\', "/");
+        let mut doc: Value = serde_json::from_str(t).unwrap();
+        if path.ends_with("catalogue/core.json") {
+            doc["version"] = json!(5);
+            doc.as_object_mut().unwrap().remove("frame_pairs");
+            for list in ["renderers", "types"] {
+                doc[list].as_array_mut().unwrap().retain(|entry| entry["id"] != "app_map");
+            }
+        } else if path.ends_with("themes/dark.json") {
+            dark(&mut doc);
+        } else if path.ends_with("catalogue/text.en-GB.json") {
+            for key in app_map_keys() { doc["entries"].as_object_mut().unwrap().remove(&key); }
+        } else {
+            return (n.to_string(), t.to_string());
+        }
+        (n.to_string(), doc.to_string())
+    }).collect();
+    let mut store = MemoryStore::default();
+    load_world_batch(&mut store, &json!(sources).to_string(), true).unwrap();
+    store
+}
+fn held_theme(store: &MemoryStore, id: &str) -> Value {
+    store.documents.values().filter(|d| d.active).map(|d| serde_json::from_str::<Value>(&d.template).unwrap())
+        .find(|v| v["schema"] == "capsuleer/theme@1" && v["id"] == id).unwrap()
+}
+/// The dark theme as version 1 shipped it, whose loss fails the frame's loss on surface_2 pair at 4.33:1.
+fn first_dark(dark: &mut Value) {
+    dark["version"] = json!(1);
+    dark["tokens"]["loss"]["value"] = json!("#e74c3c");
+}
+
+/// Goal 1 (return round 1): adopting a core whose frame pairs the held dark theme fails brings in the shipped dark theme
+/// in the same step, so the world is checked as the refresh leaves it: one revision, core 6 and the corrected colour.
+#[test]
+fn a_store_holding_the_first_dark_theme_adopts_the_core_with_the_shipped_theme() {
+    let mut store = before_frame_pairs(first_dark);
+    assert_eq!(held_theme(&store, "dark")["tokens"]["loss"]["value"], "#e74c3c");
+    let revision = store.metadata.revision;
+    let outcome = adopt_shipped_core(&mut store).unwrap_or_else(|e| panic!("{e}"));
+    let version = shipped_core()["version"].clone();
+    assert_eq!(serde_json::from_str::<Value>(&outcome).unwrap(), json!({"adopted":true,"core":version,"replaced":5}));
+    assert_eq!(store.metadata.revision, revision + 1, "one revision");
+    assert_eq!(held_core(&store)["version"], version);
+    let shipped_dark: Value = serde_json::from_str(embedded::BASELINE.iter()
+        .find(|(n, _)| n.replace('\\', "/").ends_with("themes/dark.json")).unwrap().1).unwrap();
+    assert_eq!(held_theme(&store, "dark"), shipped_dark, "the shipped dark theme replaced the held one");
+    assert_eq!(store.documents.values().filter(|d| d.active && serde_json::from_str::<Value>(&d.template).unwrap()["id"] == "dark").count(), 1);
+    emit_app_image(&mut store).unwrap();
+    let image: Value = serde_json::from_str(&store.image.as_ref().unwrap().image).unwrap();
+    assert_eq!((image["built_against"]["core"].clone(), image["themes"]["dark"]["tokens"]["loss"]["value"].clone()), (version, json!("#e85243")));
+    // A restart from the rows alone holds both.
+    store.cache = Default::default();
+    store.checked = None;
+    { let change = map_capsule(&store); apply_change_set(&mut store, "rows", &change, &mut NoMeter) }.unwrap();
+}
+
+/// Goal 1 (return round 1): a held theme the build doesn't ship newer stays as it is, so one failing the new core's
+/// frame pairs is still refused, naming the pair, and nothing is written.
+#[test]
+fn a_held_theme_failing_the_new_frame_pairs_with_no_newer_shipped_one_is_refused() {
+    let shipped_version = before_frame_pairs(|_| {});
+    let shipped = held_theme(&shipped_version, "dark")["version"].as_u64().unwrap();
+    let mut store = before_frame_pairs(|dark| { first_dark(dark); dark["version"] = json!(shipped); });
+    let before = store.clone();
+    let error = adopt_shipped_core(&mut store).unwrap_err();
+    assert!(error.contains("T_CONTRAST") && error.contains("theme dark frame pair loss on surface_2: token(loss) against token(surface_2) is 4.33:1; requires 4.5:1"), "{error}");
+    assert!(store == before, "a refused adoption writes nothing");
+}

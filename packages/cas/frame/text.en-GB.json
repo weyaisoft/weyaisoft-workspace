@@ -134,6 +134,8 @@
     "cas.command.saved": "Saved",
     "cas.command.refused": "Not saved. {reason}",
     "cas.command.choices": "Choices: {choices}",
+    "cas.command.preview": "Preview: Enter saves, Escape clears",
+    "cas.command.suggestions": "Suggestions",
     "cas.pages.showcase.full.text.help": "This line is the full capsule's content; folding the capsule hides it.",
     "cas.pages.showcase.compact.status.help": "This rule supplies the compact capsule's status line.",
     "cas.pages.showcase.compact.count.help": "This rule supplies the compact capsule's count badge.",

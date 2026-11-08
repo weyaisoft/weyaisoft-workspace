@@ -7,7 +7,7 @@
 // reads Start, and the field clears and says Saved, with the bar open around it throughout and focus still in the field:
 // the store refresh after the save keeps the bar's machine state (src/bar-runtime.ts) and the line's Saved
 // (src/command.tsx). A refused command keeps its text, shows its reason and choices under the field and saves nothing;
-// Escape clears it. The command line fits the viewport.
+// Escape clears it. The command line fits the viewport. Goal 5's suggestions and live preview are checked after these.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -195,6 +195,92 @@ for (const width of [1440, 375, 320]) {
       holds(await layout(page), [word('cas.bar.bottom.command.title'), 'INPUT', 'Not saved. cas.floating has no action rename.',
         'Choices: reset, set'])
       expect(fake.changeSets()).toHaveLength(1)
+    })
+  })
+}
+
+// Goal 5 (REQ-0048): the shell previews the text as it is typed, before Enter and without a change set; Escape draws the
+// world as saved again; Enter saves one change set, which History lists. The suggestions sit under the field inside the
+// bar, scroll past about eight rows, and push nothing sideways.
+const shownState = page => page.evaluate(() => ({
+  opacity: getComputedStyle(document.querySelector('[data-capsule-id="cas.floating"]')).opacity,
+  home: document.querySelector('[data-capsule-id="cas.header.home"]').textContent,
+}))
+for (const width of [1440, 375]) {
+  test(`at ${width} px typing previews the change on screen before Enter, Escape restores it and Enter saves it to History`, async () => {
+    await withStore(width, async (page, fake) => {
+      const line = page.locator(`[data-capsule-id="${LINE}"]`), input = line.locator('input')
+      await tabTo(page)
+      const saved = await shownState(page)
+      expect(saved.opacity).toBe('1')
+      expect(saved.home).not.toContain('Start')
+      // Every keystroke lands, though the preview draws the shell anew, and focus stays in the field.
+      await page.keyboard.type(DONE)
+      expect(await input.inputValue()).toBe(DONE)
+      expect(await input.evaluate(e => e === document.activeElement)).toBe(true)
+      await expect.poll(() => shownState(page)).toEqual({ opacity: '0.6', home: expect.stringContaining('Start') })
+      expect(await line.locator('[role="status"]').textContent()).toBe(word('cas.command.preview'))
+      expect(fake.changeSets()).toHaveLength(0)
+      // Escape clears the text and draws the world as saved.
+      await page.keyboard.press('Escape')
+      expect(await input.inputValue()).toBe('')
+      await expect.poll(() => shownState(page)).toEqual(saved)
+      expect(await line.locator('[role="status"]').count()).toBe(0)
+      expect(fake.changeSets()).toHaveLength(0)
+      // Enter saves one change set, which History lists.
+      await page.keyboard.type(DONE)
+      await expect.poll(() => shownState(page)).toEqual({ opacity: '0.6', home: expect.stringContaining('Start') })
+      await page.keyboard.press('Enter')
+      await expect.poll(() => fake.changeSets().length).toBe(1)
+      await expect.poll(() => line.locator('[role="status"]').textContent()).toBe(word('cas.command.saved'))
+      expect(await shownState(page)).toEqual({ opacity: '0.6', home: expect.stringContaining('Start') })
+      await page.goto(`${origin}/?store=${encodeURIComponent(origin)}&db=capsules&profile=${PERSON}&page=cas.pages.revisions`)
+      const top = page.locator('[data-capsule-id="cas.pages.revisions.list"] li').first()
+      await expect.poll(() => top.locator('.history-intent').textContent()).toBe(`Command: ${DONE}`)
+      expect(fake.changeSets()).toHaveLength(1)
+    })
+  })
+
+  test(`at ${width} px the suggestions fit inside the bar under the field and scroll past eight rows`, async () => {
+    await withStore(width, async page => {
+      const line = page.locator(`[data-capsule-id="${LINE}"]`), input = line.locator('input'), list = line.getByRole('listbox')
+      await tabTo(page)
+      await page.keyboard.type('cas.')
+      await expect.poll(() => list.isVisible()).toBe(true)
+      expect(await input.getAttribute('aria-expanded')).toBe('true')
+      // The arrows move the active option, which stays in view; Tab accepts it.
+      await page.keyboard.press('ArrowDown')
+      await page.keyboard.press('ArrowDown')
+      const second = list.getByRole('option').nth(1)
+      expect(await second.getAttribute('aria-selected')).toBe('true')
+      expect(await input.getAttribute('aria-activedescendant')).toBe(await second.getAttribute('id'))
+      await expect.poll(async () => {
+        const seen = await page.evaluate(() => {
+          const box = e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, right: r.right, bottom: r.bottom } }
+          const bar = document.querySelector('[data-capsule-id="cas.bar.bottom"]'), list = document.querySelector('[role="listbox"]')
+          const row = list.querySelector('[role="option"]').getBoundingClientRect().height
+          return { bar: box(bar), list: box(list), field: box(document.querySelector('[role="combobox"]')), row,
+            height: list.clientHeight, scrolls: list.scrollHeight > list.clientHeight, sideways: list.scrollWidth - list.clientWidth,
+            page: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+            barScrolls: bar.scrollHeight > bar.clientHeight + 1 || bar.scrollWidth > bar.clientWidth + 1 }
+        })
+        return (inside(seen.list, seen.bar) && seen.list.y >= seen.field.bottom - 0.5 && seen.scrolls && seen.height <= 8.5 * seen.row &&
+          seen.height >= 7.5 * seen.row && seen.sideways <= 0 && seen.page <= 0 && !seen.barScrolls) || JSON.stringify(seen)
+      }).toBe(true)
+      const chosen = await second.textContent()
+      await page.keyboard.press('Tab')
+      expect(await input.inputValue()).toBe(`${chosen} `)
+      expect(await input.evaluate(e => e === document.activeElement)).toBe(true)
+      // Through the keymap's Escape: the first closes the next token's suggestions, the second clears the text, and
+      // neither closes the bar.
+      await expect.poll(() => list.isVisible()).toBe(true)
+      await page.keyboard.press('Escape')
+      await expect.poll(() => list.isVisible()).toBe(false)
+      expect(await input.inputValue()).toBe(`${chosen} `)
+      await page.keyboard.press('Escape')
+      expect(await input.inputValue()).toBe('')
+      expect(await page.locator('[data-capsule-id="cas.bar.bottom"]').getAttribute('data-state')).toBe('open')
+      expect(await input.evaluate(e => e === document.activeElement)).toBe(true)
     })
   })
 }

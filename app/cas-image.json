@@ -1,6 +1,6 @@
 {
  "built_against": {
-  "core": 5,
+  "core": 6,
   "schema_index": "e9a7908235110337c25b338948bc91cf5277bd25f3102803eeae14d03de1b267",
   "setting_catalogue": 3
  },
@@ -6756,9 +6756,11 @@
    "cas.bar.right.help": {"source":{"path":"/entries/cas.bar.right.help","text":"en-GB"},"text":"The workspace bar keeps your tools together. Select a tool to show it."},
    "cas.bar.right.title": {"source":{"path":"/entries/cas.bar.right.title","text":"en-GB"},"text":"Workspace"},
    "cas.command.choices": {"source":{"path":"/entries/cas.command.choices","text":"en-GB"},"text":"Choices: {choices}"},
+   "cas.command.preview": {"source":{"path":"/entries/cas.command.preview","text":"en-GB"},"text":"Preview: Enter saves, Escape clears"},
    "cas.command.refused": {"source":{"path":"/entries/cas.command.refused","text":"en-GB"},"text":"Not saved. {reason}"},
    "cas.command.running": {"source":{"path":"/entries/cas.command.running","text":"en-GB"},"text":"Running the command…"},
    "cas.command.saved": {"source":{"path":"/entries/cas.command.saved","text":"en-GB"},"text":"Saved"},
+   "cas.command.suggestions": {"source":{"path":"/entries/cas.command.suggestions","text":"en-GB"},"text":"Suggestions"},
    "cas.dock.activity.help": {"source":{"path":"/entries/cas.dock.activity.help","text":"en-GB"},"text":"Activity keeps workspace activity within reach. Select it in the tool dock to show it."},
    "cas.dock.activity.title": {"source":{"path":"/entries/cas.dock.activity.title","text":"en-GB"},"text":"Activity"},
    "cas.dock.help": {"source":{"path":"/entries/cas.dock.help","text":"en-GB"},"text":"The tool dock holds Notes, Activity and Reference. Select a tool to show it."},
@@ -7428,7 +7430,7 @@
    "body_font": {"kind":"font","value":"inter"},
    "gain": {"kind":"colour","value":"#2ecc71"},
    "line_2": {"kind":"colour","value":"#2a303a"},
-   "loss": {"kind":"colour","value":"#e74c3c"},
+   "loss": {"kind":"colour","value":"#e85243"},
    "pad": {"kind":"px","value":12},
    "panel_shadow": {"kind":"shadow","value":"standard"},
    "radius": {"kind":"px","value":10},
@@ -7439,7 +7441,7 @@
    "title_size": {"kind":"font_size","value":15},
    "warning": {"kind":"colour","value":"#f5b041"}
   },
-  "version": 1
+  "version": 2
  },
  "themes": {
   "dark": {
@@ -7447,8 +7449,8 @@
    "id": "dark",
    "label_key": "theme.dark",
    "schema": "capsuleer/theme@1",
-   "tokens": {"accent":{"kind":"colour","value":"#4f8cff"},"attention":{"kind":"animation","value":"pulse"},"body_font":{"kind":"font","value":"inter"},"gain":{"kind":"colour","value":"#2ecc71"},"line_2":{"kind":"colour","value":"#2a303a"},"loss":{"kind":"colour","value":"#e74c3c"},"pad":{"kind":"px","value":12},"panel_shadow":{"kind":"shadow","value":"standard"},"radius":{"kind":"px","value":10},"surface":{"kind":"colour","value":"#14171c"},"surface_2":{"kind":"colour","value":"#1b1f26"},"text":{"kind":"colour","value":"#e6e9ef"},"text_2":{"kind":"colour","value":"#a3abb9"},"title_size":{"kind":"font_size","value":15},"warning":{"kind":"colour","value":"#f5b041"}},
-   "version": 1
+   "tokens": {"accent":{"kind":"colour","value":"#4f8cff"},"attention":{"kind":"animation","value":"pulse"},"body_font":{"kind":"font","value":"inter"},"gain":{"kind":"colour","value":"#2ecc71"},"line_2":{"kind":"colour","value":"#2a303a"},"loss":{"kind":"colour","value":"#e85243"},"pad":{"kind":"px","value":12},"panel_shadow":{"kind":"shadow","value":"standard"},"radius":{"kind":"px","value":10},"surface":{"kind":"colour","value":"#14171c"},"surface_2":{"kind":"colour","value":"#1b1f26"},"text":{"kind":"colour","value":"#e6e9ef"},"text_2":{"kind":"colour","value":"#a3abb9"},"title_size":{"kind":"font_size","value":15},"warning":{"kind":"colour","value":"#f5b041"}},
+   "version": 2
   },
   "light": {
    "colour_scheme": "light",

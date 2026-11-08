@@ -1900,3 +1900,70 @@ entries:
     evidence:
       - app/src/shown.test.tsx
       - app/hide-restore-browser.test.mjs
+  - date: "2026-11-07"
+    task_id: release_goals_records
+    summary: Records for the goals in flight - feat/no-id-behaviour named in release_goals, a triage row for form-control borders, pattern core_step_needs_a_live_refresh
+    status: verified
+    changes:
+      - "memory.yaml, PRD/triage.md, patterns.yaml."
+    verification:
+      - "validate_traceability.py --base origin/main passed."
+    evidence:
+      - patterns.yaml
+  - date: "2026-11-07"
+    task_id: goal5_command_suggest
+    summary: The command bar suggests as you type and previews live (goal 5, REQ-0048) - a list of the valid next words, a preview of the shell with the command applied before Enter, Escape back to the saved world, Enter saving one change set
+    status: verified
+    changes:
+      - "Branch feat/command-suggest (savvy-careful agent, return round 1, then the builder) - crates/capsule-runtime/src/command.rs offers the valid next words (capsules, actions, settings the action can change, a choice or bool setting's values) and refuses a set of a setting with no personal scope or a value kind a command can't type, a reset of a value the person doesn't hold, and a reset with nothing held; app/src/store.ts commandPlan shared by saving and the preview; app/src/command.tsx combobox (arrows, Tab, Escape closes then clears) and the preview drawn through withStoredValues; app/src/App.tsx draws the preview image; words cas.command.preview and cas.command.suggestions."
+    verification:
+      - "capsule-runtime --test command 14 passed, capsule-runtime-wasm --test command 3 passed; vitest related 1395; command-browser 12 at 1440, 375 and 320 px; screen-check, the validator and scripts/ci.py --event pr passed. New tests failed first (the review's set and reset cases, chained refusals, a refusal cleared on edit, the empty reset)."
+      - "Live run by the builder on a fresh copy of owner's store at 1440x900 and 320x700 (before the review fixes) - typing cas.header.ho suggested cas.header.home; the full command showed the Home tab as Start with Preview: Enter saves, Escape clears; Escape restored Home; Enter saved one History entry (3 to 4) with the bar open and Saved; no errors, no overflow; screenshots checked."
+      - "Review (Opus, review-high) - fail on setting suggestions the save then refused; fixed in return round 1; re-review pass (an independent wasm check over all 521 capsules found no mismatch); its empty-reset dead end fixed by the builder."
+    evidence:
+      - crates/capsule-runtime/tests/command.rs
+      - app/src/command.test.ts
+      - app/command-browser.test.mjs
+  - date: "2026-11-07"
+    task_id: release_goals_records_2
+    summary: release_goals names feat/goal-proofs (goal 5's History and Undo proof, goal 6's broken-capsule proof), now in progress
+    status: verified
+    changes:
+      - "memory.yaml."
+    verification:
+      - "validate_traceability.py --base origin/main passed."
+    evidence:
+      - memory.yaml
+  - date: "2026-11-07"
+    task_id: goal1_frame_pairs
+    summary: The contrast check covers every colour pair the CAS frame draws (goal 1, REQ-0033) - a theme failing one is refused naming the theme and the pair, at compile, in a change set and when a store adopts the core; dark's loss red moves from #e74c3c to #e85243 to pass
+    status: verified
+    changes:
+      - "Branch feat/contrast-pairs (savvy-careful agent, return round 1, then the builder) - capsuleer-schemas/catalogue/core.json frame_pairs at core version 6 (text 4.5:1, non_text 3:1; line_2 border rows left out as decorative, decision frame_pairs_line_2); crates/capsule-compiler/src/contrast.rs and resolve.rs check every theme against them; capsuleer-schemas/themes/dark.json version 2 with loss #e85243; fork/capsule-store/src/lib.rs core adoption replaces held themes older than the shipped ones in the same commit, then checks the world; frame_pairs optional in core.schema.json so older cores read; app/src/theme.test.tsx reads the pairs from core."
+    verification:
+      - "cargo test capsule-compiler 371 (themes 9); fork/capsule-store core_adoption 6 and catalogue_revisions 11 (the old-dark-theme adoption test failed before the fix); core version test 8; theme.test.tsx 18 and theme-browser; vitest related 1124; screen-check and scripts/ci.py --event pr passed."
+      - "Live refresh of a fresh copy of owner's store - first run refused (couldn't adopt core 6 over the store's 1: T_CONTRAST dark loss on surface_2 4.33:1), fixed in return round 1; then CAS refresh adopted the shipped core catalogue, version 1 to 6, with no refusal; a command refusal drawn in the new dark red checked by the builder in a screenshot."
+      - "Review (Opus, review-high) - first review stopped once the live run found the adoption bug; fresh review fail on one row (accent on surface is drawn as text, so it needs 4.5:1), fixed by the builder, core 6 hash re-recorded (core 6 not yet on main)."
+    evidence:
+      - fork/capsule-store/tests/core_adoption.rs
+      - crates/capsule-compiler/tests/themes.rs
+  - date: "2026-11-07"
+    task_id: release_goals_records_3
+    summary: release_goals names feat/try-theme (goal 1.2, trying a theme from a file in Settings), now in progress
+    status: verified
+    changes:
+      - "memory.yaml."
+    verification:
+      - "validate_traceability.py --base origin/main passed."
+    evidence:
+      - memory.yaml
+  - date: "2026-11-08"
+    task_id: release_goals_records_4
+    summary: Decision theme_setting_refers_to_world_themes for goal 1.2, and two triage rows (check-only passing a set the save refuses; browser tests building React's development bundle)
+    status: verified
+    changes:
+      - "decisions.yaml, PRD/triage.md."
+    verification:
+      - "validate_traceability.py --base origin/main passed."
+    evidence:
+      - decisions.yaml
