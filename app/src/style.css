@@ -56,6 +56,11 @@ body { margin: 0; }
 [data-capsule-id]:has(> [data-docked-grip]) { position: relative; }
 [data-capsule-id]:not([data-form="inline"], [data-form="toolbar"]):has(> [data-docked-grip]) > .capsule-heading { padding-right: max(0px, calc(36px - var(--theme-pad))); }
 :is([data-form="plain"], [data-form="toolbar"]):has(> [data-docked-grip]) { padding-right: 36px; }
+/* The grip is 24 px tall and the heading's line shorter, so where content follows the heading with no gap of its own
+   (a setting's value row, a status line) the heading is at least the grip's height and that content starts below the
+   grip (goal 6: at 375 px a setting's unit ran under the grip's lower edge), as a heading holding the fold control is.
+   A host's 8 px top margin already clears the grip, so a page or panel doesn't shift when its grip comes or goes. */
+[data-capsule-id]:not([data-form="inline"], [data-form="toolbar"]):has(> [data-docked-grip]) > .capsule-heading:has(+ :not([data-docked-grip], .capsule-host)) { min-height: 24px; }
 /* A renderer that draws no heading (the command line, whose label is in its body) keeps its content clear of the grip
    wherever the grip sits: 24 px from the padding box's right edge at most, with a gap. */
 [data-capsule-id]:not([data-form="icon"], [data-form="inline"]):not(:has(> .capsule-heading)):has(> [data-docked-grip]) { padding-right: 40px; }
@@ -174,10 +179,12 @@ body { margin: 0; }
   [data-edge="top"] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id],
   [data-edge="bottom"] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id] { padding: 2px 4px; }
 }
-/* On a phone a bar's tabs use the compact 18 px grip and keep only 12 px beside the label for it, so four tabs fit
-   beside the name at 375 px with Linux's wider fonts too (they overflowed by 7.5 px with the desktop grip's space). */
+/* On a phone a bar's tabs use the compact 18 px grip, which spans 2 to 20 px in from the tab's right edge. The tab's
+   4 px side padding and the heading's 20 px end the label 24 px in, 4 px clear of the grip; 12 px left the label 4 px
+   under it (goal 6, every screen at 375 px). The bar's body wraps its tabs onto more rows rather than scrolling
+   sideways. */
 @media (max-width: 699px) {
-  [data-edge] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id]:has(> [data-docked-grip]) > .capsule-heading { padding-right: 12px; }
+  [data-edge] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id]:has(> [data-docked-grip]) > .capsule-heading { padding-right: 20px; }
   [data-edge] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id] > [data-docked-grip] { width: 18px; height: 18px; }
   [data-edge] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id]:not(:has(> .capsule-heading)):has(> [data-docked-grip]) { padding-right: 24px; }
 }
