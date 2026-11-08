@@ -62,22 +62,61 @@ impl Traced {
     }
 }
 
+/// A step or rule whose way a secret decides, or that a secret reached.
+fn secret(image: &Image, id: &str) -> bool {
+    let labels = &image.json["capsules"][id]["confidential"];
+    labels["outcome"] == true || labels["reached"] == true
+}
+
+fn ended(traced: &[Traced]) -> bool {
+    traced.last().is_some_and(|t| t.last)
+}
+
+/// Ends the trace at `record`: steps still open are marked so.
+fn end(traced: &mut Vec<Traced>, mut record: Traced) {
+    for open in traced.iter_mut().filter(|t| !t.done) {
+        open.open_at_end = true;
+    }
+    record.last = true;
+    traced.push(record);
+}
+
 /// Starts a step's record and gives its place, or None once the trace has ended at a secret decision. The first step
-/// whose way a secret decides, or that a secret reached, ends it: steps still open then are marked so.
+/// whose way a secret decides, or that a secret reached, ends it.
 pub(crate) fn begin(traced: &mut Vec<Traced>, image: &Image, id: &str) -> Option<usize> {
-    if traced.last().is_some_and(|t| t.last) {
+    if ended(traced) {
         return None;
     }
-    let mut record = Traced::new(id);
-    let labels = &image.json["capsules"][id]["confidential"];
-    if labels["outcome"] == true || labels["reached"] == true {
-        for open in traced.iter_mut().filter(|t| !t.done) {
-            open.open_at_end = true;
-        }
-        record.last = true;
+    let record = Traced::new(id);
+    if secret(image, id) {
+        end(traced, record);
+    } else {
+        traced.push(record);
     }
-    traced.push(record);
     Some(traced.len() - 1)
+}
+
+/// A rule with no output (an emit, a use with no outputs), worked out after the step that made it due. One whose way a
+/// secret decides ends the trace there, with no record of its own: whether it failed shows in what follows (the
+/// failure charged to that step, its catch handler).
+pub(crate) fn cut(traced: &mut Vec<Traced>, image: &Image, id: &str) {
+    if ended(traced) || !secret(image, id) {
+        return;
+    }
+    let mut record = Traced::new(id);
+    (record.done, record.open_at_end) = (true, true);
+    end(traced, record);
+}
+
+/// A public rule with no output failed after `step` ended, and the failure is charged to it: its record, at `slot`,
+/// ends with that code. Nothing changes once the trace has ended, so a secret rule's failure shows nowhere.
+pub(crate) fn charge(traced: &mut [Traced], slot: usize, step: &str, code: &str) {
+    if ended(traced) {
+        return;
+    }
+    if let Some(record) = traced.get_mut(slot).filter(|r| r.capsule == step) {
+        (record.exit, record.code) = (None, Some(code.into()));
+    }
 }
 
 fn has_secret(v: &Value) -> bool {
@@ -150,8 +189,9 @@ pub(crate) fn document(image: &Image, script: &str, steps: &[Traced], run_id: &s
         if op["name"] == "log" {
             entry["log"] = json!({"level": op["level"], "message_key": op["message_key"]});
         }
+        // A hidden outcome's inputs are left out too: whether they were read at all depends on how reading went.
         let mut inputs = Map::new();
-        for (port, (capsule, from), value) in &step.inputs {
+        for (port, (capsule, from), value) in step.inputs.iter().filter(|_| !hidden) {
             if let Some(r) = record(id, port, port_source(capsule, from), value) {
                 inputs.insert(port.clone(), r);
             }
@@ -208,7 +248,7 @@ mod tests {
     }
 
     #[test]
-    fn a_hidden_outcome_gives_no_outputs_and_a_redacted_port_is_recorded_known_or_not() {
+    fn a_hidden_outcome_gives_no_inputs_or_outputs() {
         // vault.report.post's way is the token's business. Had it completed, its outputs would say so.
         let image = corpus();
         assert_eq!(image.json["capsules"]["vault.report.post"]["confidential"]["outcome"], true);
@@ -218,8 +258,28 @@ mod tests {
         (post.exit, post.done, post.last) = (Some("next".into()), true, true);
         let trace = document(&image, "vault.report", &[post], "qa.trace.hidden").unwrap();
         let step = &trace["steps"][0];
-        assert_eq!(step["outputs"], json!({}));
-        assert_eq!(step["inputs"]["token"]["secret"], true, "{step}");
+        assert_eq!((&step["inputs"], &step["outputs"]), (&json!({}), &json!({})), "{step}");
+    }
+
+    #[test]
+    fn a_secret_rule_with_no_output_ends_the_trace_and_its_failure_shows_nowhere() {
+        // vault.report.post stands in for an emit or use rule whose way the token decides: only its labels count.
+        let image = corpus();
+        let mut done = Traced::new("alerts.on_alert.start");
+        (done.exit, done.done) = (Some("next".into()), true);
+        let mut traced = vec![done.clone()];
+        cut(&mut traced, &image, "vault.report.post");
+        charge(&mut traced, 0, "alerts.on_alert.start", "refused");
+        assert_eq!(begin(&mut traced, &image, "alerts.on_alert.over"), None);
+        let trace = document(&image, "alerts.on_alert", &traced, "qa.trace.cut").unwrap();
+        let recorded: Vec<&Json> = trace["steps"].as_array().unwrap().iter().map(|s| &s["capsule"]).collect();
+        assert_eq!(recorded, [&json!("alerts.on_alert.start")]);
+        assert_eq!((&trace["steps"][0]["exit"], &trace["steps"][0]["error_code"]), (&json!("next"), &Json::Null));
+        // A public rule's failure is the step's, as its catch edge sees it.
+        let mut traced = vec![done];
+        cut(&mut traced, &image, "alerts.on_alert.over");
+        charge(&mut traced, 0, "alerts.on_alert.start", "refused");
+        assert_eq!((traced.len(), traced[0].exit.as_deref(), traced[0].code.as_deref()), (1, None, Some("refused")));
     }
 
     #[test]

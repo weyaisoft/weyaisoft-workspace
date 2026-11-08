@@ -9539,7 +9539,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 06c428c9d11e2ae830b847b85fc2d65d25daa687a89d3856fe752246822da381
+  reviewed_sha256: 8fe786eba783de7beae5b449fe356acce85eded26143ebce494b757133bf27d8
 - path: README.md
   role: support
   mode: inline
@@ -10763,7 +10763,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 5435f41c36a9f97271b5b99aa9689515fc5111697498d3447e948b830f1f3847
+  reviewed_sha256: 2a26712db09ac4f8655c54759668e0089df3bc608825c0c8f7118e1e0660d432
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -11144,7 +11144,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: 19c415f981c0849bfb174eb47fbc4fa35359e492c43527c6e3ef3c1027edbe54
+  reviewed_sha256: 36ec30bbbeae4d886d5c327404c48523437211ce93c95607072cde02603bb5b5
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -96229,7 +96229,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental labels.
-  reviewed_sha256: e21c02c691243a11f6d242dc760f450588585a2d52bf75ac29f183c548232baa
+  reviewed_sha256: 8eeb2e188bc62a4dadd2c1905a7e657d5c50b2edce8413efeeef4637cf852575
 - path: crates/capsule-compiler/src/contrast.rs
   role: implementation
   mode: inline
@@ -96576,7 +96576,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: d1f9dc71dbb862397b2416b91921514a2b6558b5a2a9452939e742d13ab48e2c
+  reviewed_sha256: e34bccc550a06ad884674ed6f41307726290cd5268805852b954a76838747de4
 - path: crates/capsule-compiler/src/evolution.rs
   role: implementation
   mode: inline
@@ -97524,7 +97524,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental policy units.
-  reviewed_sha256: 056b2f6dc9ae9c746efc2cf9cc62a33f62960ca207b7fbd5fc698b94e766bdf2
+  reviewed_sha256: 4618fc7b69a0b30029c1d88a3d8fc3b1fdbc1c12823699051ea20a9e965277b3
 - path: crates/capsule-compiler/src/reference.json
   role: support
   mode: manifest
@@ -98397,7 +98397,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 1a98dbddab3eef94b8e0efb5a81f0e55e6aaeb4cb413f5d9a2b63b3fbeff0253
+  reviewed_sha256: 7169f8a0c7aace54b5cef5b9099b714d06b07a1594d9848c5ab734f404aeae09
 - path: crates/capsule-compiler/src/tzdata.rs
   role: implementation
   mode: inline
@@ -101808,7 +101808,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: null
+  reviewed_sha256: 9a9490154c4abe20a35f6dd23f4e5ebe35ae25bc2187a79a34f995cbb2a4187e
 - path: crates/capsule-runtime/tests/left_out.rs
   role: test
   mode: inline
@@ -102931,7 +102931,7 @@ files:
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
       marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
       and undos.
-  reviewed_sha256: 5aeab5d795b3ec1804c0b6267301c5b4e39853ab07b9ab2b39a8f48da5817d61
+  reviewed_sha256: 99dd6785fa93420ec86b6f4c758e9f64e1200f65691905d8f64769243861ad5c
 - path: crates/capsule-runtime/tests/chains.rs
   role: test
   mode: inline
@@ -103542,7 +103542,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
-  reviewed_sha256: 2d83683890bca7fb0efb3d8620149a6c20f4b3674933714d72e6f9cab97b879c
+  reviewed_sha256: 527dd28cc010f55740b132bbddbb2b12e380c0358218495110291e024b877574
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
@@ -104842,7 +104842,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
       preserved terminal failures and separately ordered undo errors.
-  reviewed_sha256: 228c691129570b1d1e6152bccf1eb3831fee7a208f264668505ac55d0c0617ec
+  reviewed_sha256: af80a720558d872c4c6908ee90ef23b0e99548fb1a4a9530e40b6fcbb9b5f8cc
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -105337,7 +105337,7 @@ files:
     review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
       Ticket 1156 measures compact canonical JSON byte lengths, including UTF-8 escapes, structures and
       canonical numeric spelling, for deterministic value and live-memory budgets.
-  reviewed_sha256: b7d63b77d6146403901791604ebef37c1fb278b1a39904d9dabf3e7c0fc78189
+  reviewed_sha256: 3203f794b492f5add593de0f3e3fff1d844b0081399d27956b00cd55fd4dd5e6
 - path: crates/capsule-runtime/tests/test_capsules.rs
   role: test
   mode: inline
@@ -106854,7 +106854,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 860e9318ee191183408314782d12e5a7cd1953ac86636c239f1af74030a16af2
+  reviewed_sha256: d088cc3d1b5d9e6d7f9ac700fe8c5cf7072336665429558e34d6169bef744106
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -107239,7 +107239,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 64f65606ce99646a6f0724929f34b938a95d212f1e3314d601e7b3994d812afb
+  reviewed_sha256: 01a97c5a48a0415d7e136c6af02214f35e84a5691f0b935177a9f590cfc3ddd5
 - path: decisions.yaml
   role: support
   mode: inline
@@ -112154,7 +112154,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 5ed2177736e251e00a5ed597dd0d70b91b0fc58a77fc66225ba39dba06f1df50
+  reviewed_sha256: e3c33a179bc67a221b17951f9a9be65b310490f564dc93017a0df16448f71363
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -126186,7 +126186,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: f13e8fa7f384714b58ae7990b391f57b1078255694a6a0b688b4872e3c961f59
+  reviewed_sha256: f514889f101f7ae7f27d43421eeb875000ad4aacce596446131aaa90ef544e4c
 - path: tools/worldgen/README.md
   role: support
   mode: inline

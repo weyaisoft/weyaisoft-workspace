@@ -3696,16 +3696,17 @@ mod trace_acceptance {
         let labels = |id: &str| json["capsules"][id]["confidential"].clone();
         for (i, (run, trace)) in runs.iter().enumerate() {
             let recorded: Vec<&str> = trace["steps"].as_array().unwrap().iter().map(|s| s["capsule"].as_str().unwrap()).collect();
-            // Every step taken is recorded, in order, but those the labels leave out: one reached through a
-            // confidential outcome, and a confidential decision's later visits.
-            let mut decided = std::collections::BTreeSet::new();
-            let mut expected: Vec<&str> = run.steps.iter().map(String::as_str)
-                .filter(|id| labels(id)["reached"] != true && (labels(id)["outcome"] != true || decided.insert(*id)))
-                .collect();
-            // The budget run's refused step was never taken, but is recorded with its code.
+            // The budget run's refused step was never taken, but is recorded with its code: it is the step the same
+            // run without a budget took next.
+            let mut taken: Vec<&str> = run.steps.iter().map(String::as_str).collect();
             if i == 3 {
-                expected.push(recorded.last().unwrap());
+                taken.push(runs[0].0.steps[taken.len()].as_str());
             }
+            // Every step up to the first a secret decides or reaches, in order, that step included unless a secret
+            // reached it. The corpus scripts open no loop or call around such a step.
+            let secret = |id: &str| labels(id)["outcome"] == true || labels(id)["reached"] == true;
+            let cut = taken.iter().position(|id| secret(id)).map_or(taken.len(), |i| i + 1);
+            let expected: Vec<&str> = taken[..cut].iter().copied().filter(|id| labels(id)["reached"] != true).collect();
             assert_eq!(recorded, expected, "{} {:?}", trace["run_id"], run.steps);
         }
         // The steps of a script a use step calls are recorded with the caller's.
@@ -3737,9 +3738,19 @@ mod trace_acceptance {
         assert!(!text.contains("vault.status_token"), "the secret's key-store handle never appears: {text}");
         let steps = trace["steps"].as_array().unwrap();
         let post = steps.iter().find(|s| s["capsule"] == "vault.report.post").expect("the effect step is recorded");
-        assert_eq!(post["inputs"]["token"], json!({"secret": true, "handle": {"capsule": "vault.report.token", "revision": 1}, "source": {"kind": "port", "capsule": "vault.report.post", "port": "token"}}));
-        // How the post ended is the token's business: its exit and error code are redacted together.
+        // How the post ended is the token's business: its exit and error code are redacted together, and what it
+        // read and gave is left out, since whether it read or gave anything depends on how it went.
         assert_eq!((&post["exit"], &post["error_code"]), (&json!({"secret": true}), &json!({"secret": true})));
+        assert_eq!((&post["inputs"], &post["outputs"]), (&json!({}), &json!({})));
+        // A step whose own way is public records the secret it reads as its handle, never its value.
+        let open = changed(|json| {
+            json["capsules"]["vault.report.post"]["confidential"].as_object_mut().unwrap().remove("outcome");
+        });
+        let run = Session::new(&open, "en-GB").run("vault.report", "vault.report.start", &Inputs::new().at(AT).traced()).unwrap();
+        let trace = run.trace(&open, "qa.trace.vault_open").unwrap();
+        let post = trace["steps"].as_array().unwrap().iter().find(|s| s["capsule"] == "vault.report.post").unwrap();
+        assert_eq!(post["inputs"]["token"], json!({"secret": true, "handle": {"capsule": "vault.report.token", "revision": 1}, "source": {"kind": "port", "capsule": "vault.report.post", "port": "token"}}));
+        assert!(!serde_json::to_string(&trace).unwrap().contains("vault.status_token"));
     }
 
     #[test]
@@ -3777,7 +3788,7 @@ mod trace_acceptance {
     }
 
     #[test]
-    fn a_trace_is_refused_for_an_untraced_run_a_malformed_id_or_an_image_without_access_sets() {
+    fn a_trace_is_refused_for_an_untraced_run_a_malformed_id_another_image_or_one_without_access_sets() {
         let session = || Session::new(image(), "en-GB");
         let untraced = session().run(ON_ALERT, START, &alert(&["ann"])).unwrap();
         let refusal = untraced.trace(image(), "qa.trace.untraced").unwrap_err();
@@ -3785,6 +3796,11 @@ mod trace_acceptance {
         assert!(refusal.message.contains("traced"), "{}", refusal.message);
         let run = session().run(ON_ALERT, START, &alert(&["ann"]).traced()).unwrap();
         assert_eq!(run.trace(image(), "Not An Id").unwrap_err().code, "R_TRACE");
+        // The same image loaded again is another: its labels may differ from those the run's steps were cut by.
+        let again = Image::load(emitted()).unwrap();
+        let refusal = run.trace(&again, "qa.trace.again").unwrap_err();
+        assert_eq!(refusal.code, "R_TRACE");
+        assert!(refusal.message.contains("image its run used"), "{}", refusal.message);
         let bare = changed(|json| {
             json["scripts"][ON_ALERT].as_object_mut().unwrap().remove("access");
         });

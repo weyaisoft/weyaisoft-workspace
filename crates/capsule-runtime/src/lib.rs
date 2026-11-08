@@ -190,6 +190,8 @@ pub struct Image {
     settings: std::sync::Arc<BTreeMap<String, Json>>,
     /// What loading left out, by capsule id (or text or settings entry path), and why ([`Image::left_out`]).
     left_out: BTreeMap<String, Refusal>,
+    /// Which load this is, so a run's trace is written against the image the run used and no other.
+    pub(crate) loaded: u64,
 }
 
 /// The image's tables keyed by capsule id, with the app-image schema definition each entry has.
@@ -541,7 +543,9 @@ impl Image {
             }
         }
         let actions = list(&core["effects"]).iter().map(|a| (s(&a["id"]).to_string(), (s(&a["handler"]).to_string(), a["needs_approval"] == true))).collect();
-        Ok(Self { json, capsules, programs, scripts, machines, actions, units, zones, settings: settings.clone(), left_out })
+        static LOADS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let loaded = LOADS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        Ok(Self { json, capsules, programs, scripts, machines, actions, units, zones, settings: settings.clone(), left_out, loaded })
     }
 
     /// What loading left out, by capsule id, and why: each malformed capsule or program, script or machine entry

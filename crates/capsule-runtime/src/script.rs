@@ -50,6 +50,8 @@ pub struct ScriptRun {
     pub compensation_failures: Vec<(String, Runtime)>,
     /// Each step as it ended, for the run's trace, when the host asked for one.
     pub(crate) traced: Option<Vec<crate::trace::Traced>>,
+    /// The image the run used ([`crate::Image`]'s load).
+    pub(crate) image: u64,
 }
 impl ScriptRun {
     pub fn value(&self, capsule: &str, port: &str) -> Option<&Runtime> {
@@ -57,11 +59,15 @@ impl ScriptRun {
     }
     /// The run as a capsuleer/trace@1 document named `run_id` (a dotted id), redacted as the image's confidentiality
     /// labels say, which capc accepts against the world the image was built from. Refused for a run the host didn't
-    /// ask to trace ([`crate::Inputs::traced`]), a malformed run id, or an image emitted without its scripts' access sets.
+    /// ask to trace ([`crate::Inputs::traced`]), a malformed run id, an image other than the one the run used, or an
+    /// image emitted without its scripts' access sets.
     pub fn trace(&self, image: &crate::Image, run_id: &str) -> Result<serde_json::Value, crate::Refusal> {
         let Some(steps) = &self.traced else {
             return Err(crate::Refusal::new("R_TRACE", "the run wasn't traced: ask for it with Inputs::traced"));
         };
+        if image.loaded != self.image {
+            return Err(crate::Refusal::new("R_TRACE", "a trace is written against the image its run used, and this is another"));
+        }
         crate::trace::document(image, &self.script, steps, run_id)
     }
     pub fn compensation_failures(&self) -> &[(String, Runtime)] { &self.compensation_failures }
@@ -296,7 +302,7 @@ impl<'a> Session<'a> {
             self.queue_writes(inputs, &changed);
         }
         self.bytes = None;
-        Ok(ScriptRun { script: script.into(), trigger: trigger.into(), steps: walk.taken, values: frame.values, outputs: frame.outputs, effects: walk.effects, emits: walk.emits, failure, compensation_failures, traced: walk.traced })
+        Ok(ScriptRun { script: script.into(), trigger: trigger.into(), steps: walk.taken, values: frame.values, outputs: frame.outputs, effects: walk.effects, emits: walk.emits, failure, compensation_failures, traced: walk.traced, image: self.image.loaded })
     }
 
     /// The coded failure a stopped run ends with, and its compensation after every finally path. Only the whole run's
@@ -429,6 +435,7 @@ impl<'a> Session<'a> {
         let due: Vec<String> = f.outputless.iter().filter(|(_, reads)| end || reads.is_subset(&f.entered)).map(|(id, _)| id.clone()).collect();
         f.outputless.retain(|(id, _)| !due.contains(id));
         for id in due {
+            if let Some(traced) = &mut w.traced { crate::trace::cut(traced, self.image, &id); }
             self.work(f, &id, w)?;
         }
         self.delayed(f, w)
@@ -439,10 +446,16 @@ impl<'a> Session<'a> {
         let image = self.image;
         let mut step = from.to_string();
         loop {
+            let slot = w.traced.as_ref().map(Vec::len);
             let mut taken = self.step(f, &step, w);
             self.queue_checkpoint(true, w.taken.len());
             if matches!(taken, Ok(_) | Err(Stop::Return)) {
-                if let Err(error) = self.outputless(f, w, false) { taken = Err(error); }
+                if let Err(error) = self.outputless(f, w, false) {
+                    // The failure is the step's: its catch edge handles it, so its trace record says so.
+                    let code = match &error { Stop::Fail(code, _) => Some(code.as_str()), Stop::Expired(_) => Some("timeout"), Stop::Return => None };
+                    if let (Some(traced), Some(slot), Some(code)) = (&mut w.traced, slot, code) { crate::trace::charge(traced, slot, &step, code); }
+                    taken = Err(error);
+                }
             }
             let edge = match taken {
                 Ok(exit) => image.body(&f.script).edges.iter().find(|(a, e, _, _)| *a == step && e == exit),
