@@ -6,9 +6,13 @@
 import { type Infer as __Infer } from "spacetimedb";
 
 // Import all reducer arg schemas
+import AdoptShippedCoreReducer from "../adopt_shipped_core_reducer";
 import ApplyChangeSetReducer from "../apply_change_set_reducer";
 import LoadWorldBatchReducer from "../load_world_batch_reducer";
+import UndoChangeSetReducer from "../undo_change_set_reducer";
 
+export type AdoptShippedCoreParams = __Infer<typeof AdoptShippedCoreReducer>;
 export type ApplyChangeSetParams = __Infer<typeof ApplyChangeSetReducer>;
 export type LoadWorldBatchParams = __Infer<typeof LoadWorldBatchReducer>;
+export type UndoChangeSetParams = __Infer<typeof UndoChangeSetReducer>;
 

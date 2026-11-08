@@ -328,8 +328,13 @@ fn stored_revision(v: &Value) -> Option<u64> { v.as_f64().filter(|r| *r >= 1.0 &
 /// The value the log's newest set before `before` wrote at `address` as its stored revision `stored`: the value that
 /// revision held, since a stored revision is only ever written once until a reset starts the address again.
 fn written(log: &[ChangeSetLog], address: &str, stored: u64, before: u64) -> Option<Value> {
+    written_at(log, address, stored, before).map(|(_, value)| value)
+}
+/// written's value with the logged revision that wrote it.
+fn written_at(log: &[ChangeSetLog], address: &str, stored: u64, before: u64) -> Option<(u64, Value)> {
     log.iter().rev().filter(|row| row.revision < before).find_map(|row| {
-        list(&logged(row)?["set"]).iter().map(|e| &e["value"]).find(|v| setting_id(v) == address && stored_revision(&v["revision"]) == Some(stored)).cloned()
+        list(&logged(row)?["set"]).iter().map(|e| &e["value"]).find(|v| setting_id(v) == address && stored_revision(&v["revision"]) == Some(stored))
+            .map(|v| (row.revision, v.clone()))
     })
 }
 /// The newest logged revision after `after` that wrote or removed `address`, or migrated values with a catalogue step.
@@ -407,6 +412,175 @@ pub fn undo_change_set(store: &mut impl Backend, revision: u64, profile: &str, m
     let undo = json!({"schema":"capsuleer/change-set@1","id":name.as_str(),"made_by":{"kind":"person","id":profile},"intent":format!("Undo revision {revision}"),
         "base_world_revision":world.revision,"check_only":false,"put":[],"delete":[],"text":{},"state":[],"set":set,"reset":reset});
     apply_change_set(store, &name, &undo.to_string(), meter)
+}
+
+/// A stored value the as-of read can't give (goal 7), named with why, never guessed: one from before the log began that
+/// a later change replaced or reset, or that a later setting catalogue step may have rewritten. A step that retired every
+/// value of a setting is named once with an empty id, capsule and scope: values from before the log it retired can't be
+/// listed.
+#[derive(spacetimedb::SpacetimeType, Clone, Debug, PartialEq)]
+pub struct UnknownValue { pub id: String, pub capsule: String, pub setting: String, pub scope: String, pub person: Option<String>, pub locale: Option<String>, pub reason: String }
+/// The as-of read's answer: the stored values that held right after `revision` was saved, as setting_values gives them,
+/// and what it can't give.
+#[derive(spacetimedb::SpacetimeType, Clone, Debug, PartialEq)]
+pub struct SettingValuesAsOf { pub revision: u64, pub values: Vec<SettingValue>, pub unknown: Vec<UnknownValue> }
+/// One address's value during the walk back: held, or not knowable from the log.
+enum Held { Value(SettingValue), Unknown(UnknownValue) }
+fn unknown_value(v: &Value, reason: String) -> Held {
+    let text = |field: &str| v[field].as_str().unwrap_or("").to_string();
+    let subject = |scope: &str, field: &str| (v["scope"] == scope).then(|| text(field));
+    Held::Unknown(UnknownValue { id:setting_id(v), capsule:text("capsule"), setting:text("setting"), scope:text("scope"),
+        person:subject("personal","person"), locale:subject("locale","locale"), reason })
+}
+/// One logged setting catalogue step: the revision that saved it, its migration (carried, or the one the world holds
+/// from the version it replaced) and the addresses its own set and reset entries wrote, which the migration left alone.
+struct Step { revision: u64, migration: Value, own: Vec<String> }
+/// A value written at revision `from`, as each catalogue step after it and before `before` moved it; None if one retired it.
+fn carried(steps: &[Step], address: &str, mut value: Value, from: u64, before: u64) -> Option<Value> {
+    let setting = value["setting"].as_str().unwrap_or("").to_string();
+    for step in steps.iter().filter(|s| s.revision > from && s.revision < before && !s.own.iter().any(|a| a == address)) {
+        match capsule_compiler::migrated_value(&step.migration, &setting, &value["value"]) {
+            Some(Some(to)) => value["value"] = to,
+            Some(None) => return None,
+            None => {}
+        }
+    }
+    Some(value)
+}
+/// The newest logged write of `address` before `before`: a set's value, or None for a reset.
+fn last_write(log: &[ChangeSetLog], address: &str, before: u64) -> Option<(u64, Option<Value>)> {
+    log.iter().rev().filter(|row| row.revision < before).find_map(|row| {
+        let change = logged(row)?;
+        if let Some(v) = list(&change["set"]).iter().map(|e| &e["value"]).find(|v| setting_id(v) == address) { return Some((row.revision, Some(v.clone()))); }
+        list(&change["reset"]).iter().any(|e| setting_id(e) == address).then_some((row.revision, None))
+    })
+}
+/// The one value of `setting` a step's migration turns into `now` (itself when the migration leaves it), or None when
+/// more than one could have, or none.
+fn moved_from(migration: &Value, setting: &str, now: &Value) -> Option<Value> {
+    let froms = list(&migration["steps"]).iter().filter(|s| s["setting"] == setting).flat_map(|s| list(&s["map"]).iter().map(|m| m["from"].clone()));
+    let mut sources: Vec<Value> = vec![];
+    for x in std::iter::once(now.clone()).chain(froms) {
+        let lands = match capsule_compiler::migrated_value(migration, setting, &x) { None => &x == now, Some(Some(to)) => &to == now, Some(None) => false };
+        if lands && !sources.contains(&x) { sources.push(x); }
+    }
+    if sources.len() == 1 { sources.pop() } else { None }
+}
+/// As of (goal 7, REQ-0045): the stored values that held right after `revision` was saved, worked out from the current
+/// values by walking the change set log back from now and undoing each later change set, newest first, as undo does: a
+/// set that replaced nothing is undone by removing its value, one that replaced a stored revision and a reset by putting
+/// back the value written at that revision, found in the log; a catalogue step by putting back each value its migration
+/// mapped or retired. A value the log carries is given in the form it had then, carried through any step between its
+/// write and then. What the log can't say is in `unknown`, named, never guessed: a value from before the log began that a
+/// later change replaced or reset, or that a later step may have rewritten. Values whose source document has gone since
+/// carry document 0. Only what setting_values shows the same reader is returned (REQ-0022), narrowed the same way. A
+/// revision before the log's oldest entry or after now is refused, naming the range the log covers, and so is a walk past
+/// a revision the log lacks. Reading writes nothing. Capsule documents and their own values are not walked back.
+pub fn setting_values_as_of(store: &impl Backend, revision: u64, capsule: Option<&str>, person: Option<&str>) -> Result<SettingValuesAsOf,String> {
+    let mut log = store.log();
+    log.sort_by_key(|row| row.revision);
+    let now = store.world().revision;
+    let Some(oldest) = log.first().map(|row| row.revision) else {
+        return Err(format!("History holds no saved changes yet, so it can't look back to revision {revision}"));
+    };
+    let range = format!("the log covers revisions {oldest} to {now}");
+    if revision < oldest { return Err(format!("Revision {revision} is before the log began; {range}")); }
+    if revision > now { return Err(format!("Revision {revision} is after now; {range}")); }
+    let changes: BTreeMap<u64, Value> = log.iter().map(|row| logged(row).map(|change| (row.revision, change))
+        .ok_or_else(|| format!("logged change set {} is not a JSON object", row.revision))).collect::<Result<_,_>>()?;
+    if let Some(gap) = (revision + 1..=now).rev().find(|r| !changes.contains_key(r)) {
+        return Err(format!("The log has no entry for revision {gap}, so it can't look back past it"));
+    }
+    let own = |change: &Value| -> Vec<String> { list(&change["set"]).iter().map(|e| setting_id(&e["value"])).chain(list(&change["reset"]).iter().map(setting_id)).collect() };
+    // The setting migrations the world holds, read only when a step didn't carry its own.
+    let mut held_migrations: Option<Vec<Value>> = None;
+    let mut steps = vec![];
+    for (r, change) in &changes {
+        for entry in list(&change["catalogues"]) {
+            let migration = match entry.get("migration").filter(|m| m.is_object()) {
+                Some(carried) => carried.clone(),
+                None => held_migrations.get_or_insert_with(|| store.rows().documents.into_iter().filter(|d| d.active)
+                    .filter_map(|d| serde_json::from_str::<Value>(&d.template).ok())
+                    .filter(|m| m["schema"] == "capsuleer/migration@1" && m["layer"] == "setting-catalogue" && m["subject"].as_str().unwrap_or("").is_empty())
+                    .collect()).iter().find(|m| m["from_version"].as_f64().is_some() && m["from_version"].as_f64() == entry["replaces_version"].as_f64())
+                    .cloned().unwrap_or(Value::Null),
+            };
+            steps.push(Step { revision:*r, migration, own:own(change) });
+        }
+    }
+    let mut held: BTreeMap<String, Held> = store.settings().into_iter().map(|row| (row.id.clone(), Held::Value(row))).collect();
+    let mut retired = vec![];
+    for r in (revision + 1..=now).rev() {
+        let change = &changes[&r];
+        // The value at `stored`, written before r, as it stood just before r; None when a step retired it since.
+        let before = |v: &Value, address: &str, stored: u64, verb: &str, document: u64| match written_at(&log, address, stored, r) {
+            Some((from, value)) => carried(&steps, address, value, from, r).map(|value| Held::Value(setting_row(&value, document))),
+            None => Some(unknown_value(v, format!("It was written before the log began; revision {r} {verb} it"))),
+        };
+        for entry in list(&change["set"]) {
+            let value = &entry["value"];
+            let address = setting_id(value);
+            // A value set in place keeps its source document.
+            let document = match held.get(&address) { Some(Held::Value(row)) => row.document, _ => 0 };
+            let back = match entry["replaces_revision"].as_f64() {
+                None => None,
+                Some(replaced) => before(value, &address, replaced as u64, "replaced", document),
+            };
+            match back { Some(back) => { held.insert(address, back); } None => { held.remove(&address); } }
+        }
+        for entry in list(&change["reset"]) {
+            let address = setting_id(entry);
+            let stored = stored_revision(&entry["revision"]).ok_or_else(|| format!("logged change set {r} resets a value with no revision"))?;
+            match before(entry, &address, stored, "reset", 0) { Some(back) => { held.insert(address, back); } None => { held.remove(&address); } }
+        }
+        for step in steps.iter().filter(|s| s.revision == r).rev() {
+            let settings: Vec<&str> = list(&step.migration["steps"]).iter().filter_map(|s| s["setting"].as_str()).collect();
+            // Each value the step's migration may have mapped, put back as it was before the step.
+            for (address, value) in held.iter_mut().filter(|(address, _)| !step.own.contains(address)) {
+                let Held::Value(row) = value else { continue };
+                if !settings.contains(&row.setting.as_str()) { continue; }
+                let mut body: Value = serde_json::from_str(&row.body).map_err(|e| format!("stored setting value {address} is not JSON: {e}"))?;
+                match written_at(&log, address, row.revision, r) {
+                    Some((from, written)) => if let Some(then) = carried(&steps, address, written, from, r) { *value = Held::Value(setting_row(&then, row.document)); },
+                    None => match moved_from(&step.migration, &row.setting, &body["value"]) {
+                        Some(then) if then == body["value"] => {}
+                        Some(then) => { body["value"] = then; row.body = body.to_string(); }
+                        None => *value = unknown_value(&body, format!("The setting catalogue step at revision {r} may have rewritten it, and its form before that is from before the log began")),
+                    },
+                }
+            }
+            // Each value of a setting the step retired, put back where the log holds it; what it doesn't is named once.
+            for setting in list(&step.migration["steps"]).iter().filter(|s| s["op"] == "retire_values").filter_map(|s| s["setting"].as_str()) {
+                let mut addresses: Vec<String> = vec![];
+                for row in log.iter().filter(|row| row.revision < r) {
+                    for v in list(&changes[&row.revision]["set"]).iter().map(|e| &e["value"]).filter(|v| v["setting"] == setting) {
+                        let address = setting_id(v);
+                        if !addresses.contains(&address) { addresses.push(address); }
+                    }
+                }
+                for address in addresses.into_iter().filter(|a| !step.own.contains(a)) {
+                    if held.contains_key(&address) { continue; }
+                    if let Some((from, Some(written))) = last_write(&log, &address, r) {
+                        if let Some(then) = carried(&steps, &address, written, from, r) { held.insert(address, Held::Value(setting_row(&then, 0))); }
+                    }
+                }
+                retired.push(UnknownValue { id:String::new(), capsule:String::new(), setting:setting.into(), scope:String::new(), person:None, locale:None,
+                    reason:format!("The setting catalogue step at revision {r} retired every {setting} value; any held from before the log began can't be listed") });
+            }
+        }
+    }
+    // setting_values' rule (REQ-0022); a step's marker names no capsule, so it stands for every one.
+    let shown = |of: &str, scope: &str, owner: Option<&str>| capsule.is_none_or(|c| of == c || of.is_empty()) && (scope != "personal" || (person.is_some() && owner == person));
+    let (mut values, mut unknown) = (vec![], retired);
+    for value in held.into_values() {
+        match value {
+            Held::Value(row) => if shown(&row.capsule, &row.scope, row.person.as_deref()) { values.push(row) },
+            Held::Unknown(u) => if shown(&u.capsule, &u.scope, u.person.as_deref()) { unknown.push(u) },
+        }
+    }
+    values.sort_by(|a,b| a.id.cmp(&b.id));
+    unknown.sort_by(|a,b| (&a.id, &a.setting, &a.reason).cmp(&(&b.id, &b.setting, &b.reason)));
+    Ok(SettingValuesAsOf { revision, values, unknown })
 }
 
 pub fn app_image(store: &impl Backend) -> Option<AppImage> { store.image() }
