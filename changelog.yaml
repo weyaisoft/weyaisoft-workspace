@@ -2335,3 +2335,17 @@ entries:
       - app/src/command-line.test.tsx
     remaining_work:
       - "History's Undo of a Restore, a saved layout and a History rollback can still hide a protected or unremovable capsule, and the command line ignores layout.locked (PRD/triage.md)."
+  - date: "2026-11-08"
+    task_id: hide_refusal_routes
+    summary: "A saved layout and a History rollback can no longer hide what the capsule menu's Hide can't - a protected capsule, or one whose lifecycle.removable resolves false"
+    status: verified
+    changes:
+      - "Branch fix/hide-refusal-routes - app/src/shown.ts capsuleHideRefusal gives one capsule's Hide refusal (hideRefusal loops over it). app/src/layouts.tsx appliedEntries: a layout's preview and apply never newly hide such a capsule, neither by its own placement.shown false (left out) nor by resetting the person's own true over a false below it (kept); the rest still applies, as with an entry whose capsule has gone. app/src/rollback.tsx disables a rollback row that would newly hide one, with Hide's reason (only a row changing placement.shown is checked); a row that puts the person's own removable true back with the hide can still go back."
+      - "PRD/triage.md - the layout and rollback row closed by this branch; the command line's layout-lock row closed as designed (the lock stops gestures and the menu's layout actions; a command, like a Settings field, sets a value under its setting's own policy)."
+    verification:
+      - "Without the fix the first 2 new tests failed (app/src/layouts.test.tsx, app/src/rollback.test.tsx); with it the 3 new tests and both files passed (47 tests), app tsc -b passed, and the 53 test files related to the changed files passed."
+    evidence:
+      - app/src/layouts.test.tsx
+      - app/src/rollback.test.tsx
+    remaining_work:
+      - "History's Undo of a Restore can still hide a protected or unremovable capsule (PRD/triage.md)."

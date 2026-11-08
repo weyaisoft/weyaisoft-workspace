@@ -9512,7 +9512,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 375bae09c9fa1d097b920ae9c5a919aa46b5ace5eefe1fed21b62710fd9a826c
+  reviewed_sha256: a28ec2266c413f42a38a2676c3d0bdbe597ae09db7091ae9283849620a740b6b
 - path: README.md
   role: support
   mode: inline
@@ -23646,7 +23646,7 @@ files:
   - id: TST-0014
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 242545ce88b1f267ea6976e0a78fba158d4e5b6637cc3830fd5de661fd6efd1f
+  reviewed_sha256: c4104fcdde05451b703e03da25e06a2700e03b7b314bd48db243ebd47e8ab005
 - path: app/src/layouts.tsx
   role: implementation
   mode: inline
@@ -23766,7 +23766,7 @@ files:
   - id: TST-0014
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: fbf142c7290dc85f8322197a897122f69e3ca4a18c8b5fb450b124e122628541
+  reviewed_sha256: b11e56621347b7de51280059951dd42162480e0db30aa9840f1aabe9cf0d99b3
 - path: app/src/no-id-keys.test.ts
   role: test
   mode: inline
@@ -23949,7 +23949,7 @@ files:
   - id: TST-0030
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 67143f95087a3f534decf8dcb030c4b8ea41046b21f6c934fc66baf9606688d4
+  reviewed_sha256: e918151098689ef0fbe1a02518df91d78803d7e328617cc12372ce58c9989cab
 - path: app/src/rollback.tsx
   role: implementation
   mode: inline
@@ -24039,7 +24039,7 @@ files:
   - id: IMP-0025
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: d58b42bce791eb14963bd86d2f6adc899366fa1f24587e6a895297f218969e21
+  reviewed_sha256: 25c014f9b19020d3e18238c51cae854bbe1eef02161d6dcfd0e8c862ffc63e01
 - path: app/src/text-keys.test.tsx
   role: test
   mode: inline
@@ -31031,7 +31031,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: e2085bed8e0c1afde8d4d56198b96dc6ebf0c6c3ac16a5520c20e51bc6683fc3
+  reviewed_sha256: 603d32c4e76bc9ba2afdaca5741279e876450097d7363b33b07c4ac172271da0
 - path: app/src/stacking.tsx
   role: implementation
   mode: inline
@@ -94679,7 +94679,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: e7d3bde74c0011ebde8c36ddab6de1a44f6c30cf7005dedc94a7ca80db6672f1
+  reviewed_sha256: 9dbe763bfc4763f2513670ee23d85d5d2b53d1142a0e5de1a514205cd8a28b43
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline

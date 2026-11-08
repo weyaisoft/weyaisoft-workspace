@@ -4,6 +4,8 @@
 // capsule whose values the person may change that differ between then and now: their own personal values, and shared
 // values where the image leaves the setting's shared layer open, as the store would allow them. Each row is checked to
 // start with and says what changes; a capsule the log can't account for is disabled with the store's reason, never a guess.
+// So is one whose rollback would newly hide it while Hide can't (protected, or its lifecycle.removable resolving false
+// after the rollback): disabled with Hide's reason (src/shown.ts capsuleHideRefusal).
 // Values are compared and saved in the current setting catalogue's form: each value as of then carried forward through every
 // catalogue step since (the store's forward), so a capsule only a step changed isn't listed, and nothing is put back in a
 // form the catalogue no longer has (REQ-0046). Roll back saves one change set (src/store.ts saveRollback) that makes
@@ -12,6 +14,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { resolvedSetting, settingEntry, text, type AppImage, type Fields } from './image'
 import { capsuleTitle } from './rename'
+import { capsuleHideRefusal, SHOWN } from './shown'
 import type { FoldStore } from './fold'
 import { saveRollback, settingDefinition, settingValuesAsOf, withStoredValues, type ForwardValue, type StoredValue, type UnknownValue } from './store'
 
@@ -69,6 +72,18 @@ function resolvedWith(image: AppImage, profile: string, id: string, setting: str
   return resolvedSetting(then, then.capsules[id], setting)?.value
 }
 
+// The image with the capsule's changed settings resolving as rolling its changes back leaves them: their stored layers hold
+// the values now that the rollback doesn't touch, and the values then of those it does.
+function rolledBack(image: AppImage, profile: string, id: string, changes: readonly RollbackChange[], now: readonly StoredValue[]) {
+  const capsule = structuredClone(image.capsules[id]), settings = new Set(changes.map(c => c.setting))
+  for (const setting of settings) for (const layer of ['shared', 'personal', 'global_override'])
+    delete (capsule.settings?.[setting]?.layers?.[layer] as Fields | undefined)?.value
+  const changed = new Set(changes.map(addressOf))
+  const values = [...now.filter(v => v.capsule === id && settings.has(v.setting) && !changed.has(addressOf(v))),
+    ...changes.flatMap(c => c.then ? [c.then] : [])]
+  return withStoredValues({ ...image, capsules: { ...image.capsules, [id]: capsule } }, values, profile).image
+}
+
 // One value a rollback changes: as it is stored now, and as it was then (none: removed since, or put since).
 export interface RollbackChange extends Address { now?: StoredValue; then?: StoredValue }
 // One capsule the panel lists: its changes, what they do in words, and why the log can't account for it (none: it can go back).
@@ -103,6 +118,11 @@ export function rollbackRows(image: AppImage, locale: string, word: Word, profil
   for (const u of [...unknown.values()].sort((a, b) => addressOf(a) < addressOf(b) ? -1 : 1)) if (may(u)) row(u.capsule).unknown.push(why(u.setting, u.reason))
   for (const u of asOf.unknown) if (!u.capsule)
     for (const r of rows.values()) if (r.changes.some(c => c.setting === u.setting)) r.unknown.push(why(u.setting, u.reason))
+  // Only a change of placement.shown can newly hide a row's capsule, so only such a row is drawn rolled back.
+  for (const [id, r] of rows) if (r.changes.some(c => c.setting === SHOWN) && Object.hasOwn(image.capsules, id)) {
+    const hidden = capsuleHideRefusal(word, image, rolledBack(image, profile, id, r.changes, now), id)
+    if (hidden) r.unknown.push(why(SHOWN, hidden))
+  }
   const shown = (v: unknown) => v === undefined ? said(word, ROLLBACK_WORDS.unset) : typeof v === 'string' ? v
     : typeof v === 'number' || typeof v === 'boolean' ? String(v) : JSON.stringify(v)
   const titled = (id: string) => { try { return capsuleTitle(image, locale, id) } catch { return id } }

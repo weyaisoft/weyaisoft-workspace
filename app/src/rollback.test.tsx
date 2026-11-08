@@ -160,6 +160,41 @@ test('a capsule the log can\'t account for is disabled with the store\'s reason,
   expect(await mine(fake)).toEqual([[NOTE, OPACITY, 30], [NAV, THICKNESS, 300]])
 })
 
+test("a rollback can't hide what Hide can't: a protected capsule is disabled with Hide's reason; removable going back with it hides", async () => {
+  const TREE = 'cas.pages.map.tree', FIXED = 'cas.pages.showcase.unremovable', SHOWN = 'placement.shown', REMOVABLE = 'lifecycle.removable'
+  const fake = await withStore({}, async fake => {
+    // The tree hidden by a value written before its protection, then brought back; the unremovable panel hidden with the
+    // person's own removable, then brought back with removable false.
+    await saveSettings(address, 3, [{ capsule: TREE, setting: SHOWN, value: false, replaces_revision: null }], 'Hide tree', fake.fetch)
+    await saveSettings(address, 4, [{ capsule: FIXED, setting: REMOVABLE, value: true, replaces_revision: null },
+      { capsule: FIXED, setting: SHOWN, value: false, replaces_revision: null }], 'Hide panel', fake.fetch)
+    await saveSettings(address, 5, [{ capsule: TREE, setting: SHOWN, value: true, replaces_revision: 1 }], 'Restore tree', fake.fetch)
+    await saveSettings(address, 6, [{ capsule: FIXED, setting: REMOVABLE, value: false, replaces_revision: 1 },
+      { capsule: FIXED, setting: SHOWN, value: true, replaces_revision: 1 }], 'Restore panel', fake.fetch)
+  })
+  await open(5)
+  const tree = box(5, TREE), fixed = box(5, FIXED)
+  expect(tree).toBeDisabled()
+  expect(tree).not.toBeChecked()
+  expect(tree).toHaveAccessibleDescription(expect.stringContaining(`${word('cas.setting.protected')}.`))
+  expect(fixed).toBeChecked()
+  expect(fixed).not.toBeDisabled()
+  act(() => within(panel(5)).getByRole('button', { name: word('cas.history.rollback.save') }).click())
+  await waitFor(() => expect(fake.world.revision).toBe(8))
+  expect(await mine(fake)).toEqual([[TREE, SHOWN, true], [FIXED, REMOVABLE, true], [FIXED, SHOWN, false]])
+})
+
+test("a rollback that would hide an unremovable capsule, its removable left false, is disabled with Hide's reason", async () => {
+  const FIXED = 'cas.pages.showcase.unremovable', SHOWN = 'placement.shown'
+  await withStore({}, async fake => {
+    await saveSettings(address, 3, [{ capsule: FIXED, setting: SHOWN, value: false, replaces_revision: null }], 'Hide panel', fake.fetch)
+    await saveSettings(address, 4, [{ capsule: FIXED, setting: SHOWN, value: true, replaces_revision: 1 }], 'Restore panel', fake.fetch)
+  })
+  await open(4)
+  expect(box(4, FIXED)).toBeDisabled()
+  expect(box(4, FIXED)).toHaveAccessibleDescription(expect.stringContaining(`${word('cas.setting.not_removable')}.`))
+})
+
 test('a refusal shows in the panel and nothing is saved', async () => {
   const reply: FakeStore['reply'] = {}
   const fake = await withStore({ reply }, threeSaves)

@@ -10,12 +10,14 @@
 // Holding Ctrl+Alt and turning the wheel (the keymap's switch_layout, ticket 2618) steps through the same layouts with the
 // same preview and a caption on the app root, and letting go applies the chosen one through the same apply. Saving,
 // previewing and applying keep only the entries the image as it is now can take (fittingEntries, ticket 2658), so a
-// layout one of whose capsules or settings has gone still applies the rest; the saved layout isn't rewritten.
+// layout one of whose capsules or settings has gone still applies the rest; the saved layout isn't rewritten. Previewing
+// and applying also never newly hide a capsule Hide can't (appliedEntries).
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { object, text, type AppImage, type Fields } from './image'
 import type { FoldStore } from './fold'
 import { SettingEditContext } from './setting-field'
 import { layoutLocked, layoutLockReason } from './place-in'
+import { capsuleHideRefusal, SHOWN } from './shown'
 import { applyLayout, saveLayout, settingDefinition, settingMisfit, withStoredValues, type StoredValue, type StoredValueError } from './store'
 
 // The settings a named layout records, as capc says (types.rs's layout_setting): placement, layout except
@@ -108,23 +110,44 @@ export function layoutCapsule(image: AppImage, locale: string, profile: string, 
 // What applying a layout writes: each of its entries the image can take as the person's own value, naming the stored
 // revision it replaces, and a reset of each other value the person holds for a recorded setting.
 export function applyPlan(image: AppImage, layout: NamedLayout, values: readonly StoredValue[] | undefined, profile: string) {
-  const held = own(values, profile), entries = fittingEntries(image, layout.entries), listed = new Set(entries.map(key))
+  const held = own(values, profile), { entries, kept } = appliedEntries(image, layout.entries, profile), listed = new Set(entries.map(key))
   return {
     set: entries.map(e => ({ ...e, replaces_revision: held.find(v => key(v) === key(e))?.revision ?? null })),
-    reset: held.filter(v => !listed.has(key(v))).map(v => ({ capsule: v.capsule, setting: v.setting, revision: v.revision })),
+    reset: held.filter(v => !listed.has(key(v)) && !(v.setting === SHOWN && kept.has(v.capsule)))
+      .map(v => ({ capsule: v.capsule, setting: v.setting, revision: v.revision })),
   }
 }
 
-// The image as applying the layout would draw it: no personal value of a recorded setting but the layout's own that the
-// image can take.
+// The image as applying the layout would draw it: no personal value of a recorded setting but the layout's own that it
+// applies (appliedEntries).
 export function withLayout(image: AppImage, entries: readonly LayoutEntry[], profile: string): AppImage {
+  return appliedEntries(image, entries, profile).image
+}
+// The image with no personal value of a recorded setting but these entries, keeping the placement.shown of the kept
+// capsules.
+function drawnLayout(image: AppImage, entries: readonly LayoutEntry[], profile: string, kept: ReadonlySet<string> = new Set()): AppImage {
   const cleared = structuredClone(image)
-  for (const capsule of Object.values(cleared.capsules)) for (const [id, entry] of Object.entries(capsule.settings ?? {})) {
+  for (const [capsuleId, capsule] of Object.entries(cleared.capsules)) for (const [id, entry] of Object.entries(capsule.settings ?? {})) {
     const slot = entry.layers?.personal
-    if (recorded(id) && slot && Object.hasOwn(slot, 'value')) { const { value: _, ...rest } = slot; entry.layers!.personal = rest }
+    if (recorded(id) && slot && Object.hasOwn(slot, 'value') && !(id === SHOWN && kept.has(capsuleId))) {
+      const { value: _, ...rest } = slot; entry.layers!.personal = rest
+    }
   }
-  return withStoredValues(cleared, fittingEntries(image, entries).map(e => ({ schema: 'capsuleer/setting-value@1', capsule: e.capsule, setting: e.setting,
+  return withStoredValues(cleared, entries.map(e => ({ schema: 'capsuleer/setting-value@1', capsule: e.capsule, setting: e.setting,
     scope: 'personal', person: profile, value: e.value, revision: 1 })), profile).image
+}
+// The entries previewing and applying a layout use, the image they draw, and the capsules whose placement.shown it leaves
+// as it is. A layout would newly hide a capsule by its own placement.shown false, or by resetting the person's own true
+// over a false below it; for a protected or unremovable capsule, which Hide refuses (src/shown.ts capsuleHideRefusal),
+// neither happens: its entry is left out and the person's own value kept. The rest still apply, as with an entry whose
+// capsule has gone (fittingEntries).
+export function appliedEntries<T extends LayoutEntry>(image: AppImage, entries: readonly T[], profile: string):
+  { entries: T[]; image: AppImage; kept: ReadonlySet<string> } {
+  const fitting = fittingEntries(image, entries), drawn = drawnLayout(image, fitting, profile)
+  const kept = new Set(Object.keys(drawn.capsules).filter(id => capsuleHideRefusal(word => word, image, drawn, id)))
+  if (!kept.size) return { entries: fitting, image: drawn, kept }
+  const left = fitting.filter(e => !(e.setting === SHOWN && kept.has(e.capsule)))
+  return { entries: left, image: drawnLayout(image, left, profile, kept), kept }
 }
 
 // The store snapshot a write starts from: the store read again when it can be, so the base and the replaced revisions are

@@ -66,18 +66,23 @@ const lifecycleReason = (word: (key: string) => string, isProtected: boolean, no
   isProtected ? said(word, 'cas.setting.protected', 'Protected')
     : notRemovable ? said(word, 'cas.setting.not_removable', "This capsule can't be removed") : undefined
 
-// Hide's lifecycle refusals hold for anything else that would hide a capsule, such as a command (src/command.tsx): before
-// and after are the image as drawn before and after the change. A capsule the change newly hides (its placement.shown
-// resolves false after it and not before) is refused when it is protected or its lifecycle.removable resolves false,
-// both read after the change, since removable can take the person's own value and a command may change it alongside.
-// The first refusal comes back as "<capsule id>: <reason>"; none, undefined.
+// Hide's lifecycle refusals hold for anything else that would hide a capsule: a command (src/command.tsx), a saved layout
+// (src/layouts.tsx) and a History rollback (src/rollback.tsx). before and after are the image as drawn before and after
+// the change. A capsule the change newly hides (its placement.shown resolves false after it and not before) is refused
+// when it is protected or its lifecycle.removable resolves false, both read after the change, since removable can take
+// the person's own value and a command may change it alongside. One capsule's refusal: its reason, or undefined.
+export function capsuleHideRefusal(word: (key: string) => string, before: AppImage, after: AppImage, id: string): string | undefined {
+  const capsule = Object.hasOwn(after.capsules, id) ? after.capsules[id] : undefined
+  if (!capsule || resolvedSetting(after, capsule, SHOWN)?.value !== false) return undefined
+  const was = Object.hasOwn(before.capsules, id) ? before.capsules[id] : undefined
+  if (was && resolvedSetting(before, was, SHOWN)?.value === false) return undefined
+  return lifecycleReason(word, resolvedSetting(after, capsule, 'lifecycle.protected')?.value === true,
+    resolvedSetting(after, capsule, REMOVABLE)?.value === false)
+}
+// The first capsule's refusal in the whole image, as "<capsule id>: <reason>"; none, undefined.
 export function hideRefusal(word: (key: string) => string, before: AppImage, after: AppImage): string | undefined {
-  for (const [id, capsule] of Object.entries(after.capsules)) {
-    if (resolvedSetting(after, capsule, SHOWN)?.value !== false) continue
-    const was = Object.hasOwn(before.capsules, id) ? before.capsules[id] : undefined
-    if (was && resolvedSetting(before, was, SHOWN)?.value === false) continue
-    const reason = lifecycleReason(word, resolvedSetting(after, capsule, 'lifecycle.protected')?.value === true,
-      resolvedSetting(after, capsule, REMOVABLE)?.value === false)
+  for (const id of Object.keys(after.capsules)) {
+    const reason = capsuleHideRefusal(word, before, after, id)
     if (reason) return `${id}: ${reason}`
   }
   return undefined
