@@ -2386,3 +2386,16 @@ entries:
       - "That a store holding such a value would refuse to restart was traced in review, not run."
     evidence:
       - fork/capsule-store/tests/setting_values.rs
+  - date: 2026-11-08
+    task_id: migration_text_keys
+    summary: "A dry run of a setting catalogue revision now refuses a carried migration whose map values name a text key with no en-GB text (a menu item's label_key), as the save does, so a check-only pass promises the save"
+    status: verified
+    changes:
+      - "Branch fix/migration-text-keys - crates/capsule-compiler/src/text.rs State::apply, which builds a change set's trial text index, takes in each revised catalogue entry's carried migration as it already took in the entry's catalogue. Before, only the save's full recheck of the saved migration document read its keys, so the dry run accepted the set and the save refused it as a whole; nothing bad was stored."
+      - "fork/capsule-store/tests/catalogue_revisions.rs - a migration whose map_value step names spec.menu.missing is refused with TXT_MISSING_KEY at spec.catalogues[0].migration.steps[3].map[0].to.items[0].label_key by the dry run and by the save's own trial check (not the full check falling back), writing nothing; one whose text comes in the same set saves."
+      - "PRD/triage.md - the stored value text keys row closed by this branch."
+    verification:
+      - "Before the fix the new store test failed (the dry run was accepted). With it the capsule-compiler crate's tests passed (35 test binaries, 386 tests, 2 ignored) and the store suite passed (16 test binaries, 127 tests, 3 ignored); tests/spike.rs first failed 6 tests on the known world-generation race (triage row 88), as main's baseline had grown to 472 documents and the copied worlds were for older baselines, and passed on rerun (15 tests, 3 ignored)."
+      - "Reviewed by an internal review agent: nothing blocking; its suggestion that the save-side assertion prove the trial check refuses it was taken."
+    evidence:
+      - fork/capsule-store/tests/catalogue_revisions.rs
