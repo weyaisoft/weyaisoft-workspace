@@ -1225,6 +1225,23 @@ mod timeouts {
     }
 
     #[test]
+    fn a_replayed_wait_times_out_at_the_same_step() {
+        let mut docs = declarations(Kind::Wait,Some(10),None,None,None,false);
+        repeat_twice(&mut docs);
+        // capc marks the fixture's unresolved context bindings secret, and a run that reaches a secret keeps no
+        // recording: take the labels off, as for a world with no secret in it.
+        let mut json: Json = serde_json::from_slice(&compiler_support::emit(&docs).unwrap()).unwrap();
+        for c in json["capsules"].as_object_mut().unwrap().values_mut() { c.as_object_mut().unwrap().remove("confidential"); }
+        let image = Image::load(&serde_json::to_vec(&json).unwrap()).unwrap();
+        let input = Inputs::new().at(AT).clock([AT,AT+100,AT+100,AT+109,AT+120])
+            .json("qa.timeout.loop","until",json!(false))
+            .recorded_event("gesture.press",AT+109,json!({"capsule":GO})).traced();
+        let result = run(&image,&input);
+        assert_eq!(error_code(&result),"timeout");
+        assert_eq!(Session::replay(&image,result.recording().unwrap()).unwrap(),result);
+    }
+
+    #[test]
     fn a_wait_cannot_consume_the_same_recorded_event_twice() {
         let mut docs = declarations(Kind::Wait,Some(10),None,None,None,false);
         repeat_twice(&mut docs);
@@ -3808,5 +3825,62 @@ mod trace_acceptance {
         let refusal = run.trace(&bare, "qa.trace.bare").unwrap_err();
         assert_eq!(refusal.code, "R_TRACE");
         assert!(refusal.message.contains("access set"), "{}", refusal.message);
+    }
+}
+
+/// REQ-0037: a traced run keeps what it started from, and replaying that in a fresh session gives the same run and
+/// trace, a budget failure included.
+mod run_replay {
+    use super::*;
+    use capsule_runtime::ScriptRun;
+
+    fn same(image: &Image, run: &ScriptRun, run_id: &str) {
+        let replayed = Session::replay(image, run.recording().unwrap()).unwrap();
+        assert_eq!(&replayed, run);
+        assert_eq!(replayed.trace(image, run_id).unwrap(), run.trace(image, run_id).unwrap());
+    }
+
+    #[test]
+    fn a_replay_starts_from_the_shared_values_the_run_read() {
+        let mut session = Session::new(image(), "en-GB");
+        session.run(ON_ALERT, START, &alert(&["ann"])).unwrap();
+        let second = session.run(ON_ALERT, START, &alert(&["ann"]).traced()).unwrap();
+        assert_eq!(second.value("alerts.on_alert.add", "out"), Some(&count("2")));
+        same(image(), &second, "qa.replay.second");
+    }
+
+    #[test]
+    fn a_replay_starts_from_the_op_state_and_kept_values_the_run_read() {
+        let image = compiled(&feedback_case(true));
+        let mut session = Session::new(&image, "en-GB");
+        for _ in 0..2 {
+            session.run("qa.feedback", "qa.feedback.go", &Inputs::new().at(AT)).unwrap();
+        }
+        let third = session.run("qa.feedback", "qa.feedback.go", &Inputs::new().at(AT).traced()).unwrap();
+        assert_eq!(third.outputs["out"], count("2"));
+        same(&image, &third, "qa.replay.feedback");
+    }
+
+    #[test]
+    fn a_run_over_its_step_or_time_budget_replays_to_the_same_failure() {
+        let over_steps = Session::new(image(), "en-GB")
+            .run(ON_ALERT, START, &alert(&["ann"]).stored("override", ON_ALERT, "logic.step_budget", json!(3)).traced()).unwrap();
+        assert_eq!(error_code(&over_steps), "step_budget");
+        same(image(), &over_steps, "qa.replay.steps");
+        let over_time = Session::new(image(), "en-GB").run(ON_ALERT, START, &alert(&["ann"]).clock([AT, AT + 400, AT + 1001]).traced()).unwrap();
+        assert_eq!(error_code(&over_time), "time_budget");
+        same(image(), &over_time, "qa.replay.time");
+    }
+
+    #[test]
+    fn a_recording_is_refused_for_an_untraced_run_after_a_secret_or_against_another_image() {
+        let untraced = Session::new(image(), "en-GB").run(ON_ALERT, START, &alert(&["ann"])).unwrap();
+        assert_eq!(untraced.recording().unwrap_err().code, "R_REPLAY");
+        // The vault post's way is secret, so its trace ends there: a replay would show what the trace leaves out.
+        let secret = Session::new(image(), "en-GB").run("vault.report", "vault.report.start", &Inputs::new().at(AT).traced()).unwrap();
+        assert_eq!(secret.recording().unwrap_err().code, "R_REPLAY");
+        let run = Session::new(image(), "en-GB").run(ON_ALERT, START, &alert(&["ann"]).traced()).unwrap();
+        let reloaded = Image::load(emitted()).unwrap();
+        assert_eq!(Session::replay(&reloaded, run.recording().unwrap()).unwrap_err().code, "R_REPLAY");
     }
 }

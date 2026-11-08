@@ -30,7 +30,7 @@ pub(crate) struct Effects {
     pub failure: Option<(String, String)>,
 }
 /// What a stateful node remembers between evaluations.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub(crate) enum State {
     Latch(bool),
     Sample(Runtime),

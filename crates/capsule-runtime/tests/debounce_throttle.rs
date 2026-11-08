@@ -154,6 +154,16 @@ fn a_leading_throttle_passes_the_first_event_per_window_across_runs() {
     assert_eq!(passed(&run(&mut Session::new(&image, "en-GB"), &alone)), END);
 }
 
+#[test]
+fn a_replayed_run_reads_the_throttle_window_it_started_in() {
+    let image = throttle(100, "leading", 1000);
+    let mut session = Session::new(&image, "en-GB");
+    run(&mut session, &timed(AT, AT, AT + 1000, &[press(AT + 110, GO), press(AT + 120, WORK)]));
+    let second = run(&mut session, &timed(AT + 120, AT + 130, AT + 1000, &[press(AT + 140, END), press(AT + 250, WORK)]).traced());
+    assert_eq!(passed(&second), WORK);
+    assert_eq!(Session::replay(&image, second.recording().unwrap()).unwrap(), second);
+}
+
 /// Trailing throttle, 100 ms windows, two runs of one Session; the second starts after the first window ended.
 fn trailing_runs(session: &mut Session) -> Vec<ScriptRun> {
     [

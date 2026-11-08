@@ -54,10 +54,10 @@ active_tasks:
     acceptance_check: A runtime-written trace of corpus script runs passes capc unchanged; a run touching a secret records it redacted with its handle; a step reached through a secret outcome is left out; the CAS and demo images rebuild from emit.
     evidence: []
   - id: run_replay
-    outcome: Goal 9 (REQ-0037) last slice - a traced run carries its recording (trigger, host inputs, and the session state it started from), and Session::replay reruns it from the trace and gives the same trace, time-outs included.
+    outcome: Goal 9 (REQ-0037) last slice - a traced run keeps its recording (trigger, host inputs, and the session state it started from), and Session::replay reruns it and gives the same run and trace, time-outs included (decision run_recording_beside_trace).
     status: in_progress
     branch: feat/run-replay
-    acceptance_check: A run replayed from its trace gives the same steps, outputs and failure, a time-out included; a recording that would need a confidential value is marked incomplete and its replay refused; capc accepts traces with recordings.
+    acceptance_check: A replayed run gives the same steps, values, outputs, effects, failure and trace, a step budget, time budget, time-out and chain budget included, from the shared values, op state, kept values and throttle windows it started with; a run whose trace ends at a secret keeps no recording, and replay against another image is refused.
     evidence: []
   - id: parked_proposals_2026_10_28
     outcome: Ideas owner raised on 2026-10-28 and the lead's proposals for them, parked so the team stays on the path to CAS (owner - "make a note of all this but lets stay on track for now"). Each needs owner's OK before planning items or work.

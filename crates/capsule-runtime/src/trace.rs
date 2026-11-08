@@ -68,7 +68,7 @@ fn secret(image: &Image, id: &str) -> bool {
     labels["outcome"] == true || labels["reached"] == true
 }
 
-fn ended(traced: &[Traced]) -> bool {
+pub(crate) fn ended(traced: &[Traced]) -> bool {
     traced.last().is_some_and(|t| t.last)
 }
 

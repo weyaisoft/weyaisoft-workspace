@@ -221,6 +221,20 @@ fn a_later_independent_batch_in_the_same_session_gets_new_budgets() {
 }
 
 #[test]
+fn a_queued_run_replayed_alone_stops_at_the_same_chain_budget() {
+    // capc marks the fixture's unresolved context bindings secret, and a run that reaches a secret keeps no
+    // recording: take the labels off, as for a world with no secret in it.
+    let mut json: Json = serde_json::from_slice(&compiler_support::emit(&declarations(None)).unwrap()).unwrap();
+    for c in json["capsules"].as_object_mut().unwrap().values_mut() { c.as_object_mut().unwrap().remove("confidential"); }
+    let image = Image::load(&serde_json::to_vec(&json).unwrap()).unwrap();
+    let (runs, _) = batch(&image,&input(Some(10),Some(9),false).traced());
+    stopped(&runs,1);
+    let last = &runs.last().unwrap().1;
+    // Replayed in a fresh session, the run starts with the chain's budget as far as it was spent.
+    assert_eq!(&Session::replay(&image,last.recording().unwrap()).unwrap(),last);
+}
+
+#[test]
 fn replay_repeats_the_same_budget_failure_steps_payloads_and_recorded_times() {
     let image = compiled(&declarations(None));
     let input = input(Some(10),Some(9),false);

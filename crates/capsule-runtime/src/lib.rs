@@ -103,7 +103,7 @@ use serde_json::{json, Value as Json};
 use std::collections::{BTreeMap, BTreeSet};
 pub use command::{CommandRefusal, Step};
 pub use machine::MachineRun;
-pub use script::{Effect, ScriptRun};
+pub use script::{Effect, Recording, ScriptRun};
 pub use queue::QueueBatch;
 pub use value::{Date, Decimal, Interval, Rounding, Runtime, Value};
 
@@ -699,14 +699,14 @@ pub trait Stores {
 }
 
 /// A value the host gives: written JSON, read by the port's type, or a run-time value, checked against it.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum Input {
     Json(Json),
     Value(Runtime),
 }
 
 /// Everything a host gives one evaluation.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Inputs {
     at: Option<i64>,
     clock: Vec<i64>,

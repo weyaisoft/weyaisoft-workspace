@@ -101832,7 +101832,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 55afd69a1c489cf4742ccca849ae81975a9469a249cf7a630d430653b75e3fed
+  reviewed_sha256: 0f1118124390390607cacd9f007603586ebaba70ec674857192ac7229243d24d
 - path: crates/capsule-runtime/tests/left_out.rs
   role: test
   mode: inline
@@ -102711,7 +102711,7 @@ files:
       at the script run's effective clock. Ticket 1222 covers write notifications after waits and effect
       completions, including pre-start inherited records and the same request-admission boundary for emitted
       notifications.
-  reviewed_sha256: fdce000d49e674e3e2fbc27f2c3aa349d2130969846f2466be03a27a7df7f505
+  reviewed_sha256: 07e88b869cc37d8315986482e9af9f9b3da3b98ec69ba679dd2b2ab7ad03878e
 - path: crates/capsule-runtime/src/script.rs
   role: implementation
   mode: inline
@@ -102955,7 +102955,7 @@ files:
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
       marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
       and undos.
-  reviewed_sha256: 99dd6785fa93420ec86b6f4c758e9f64e1200f65691905d8f64769243861ad5c
+  reviewed_sha256: 76bffb96cc6f6e16a5d5097e9747d50112779daec102be2ed9b12b4a0f99b70b
 - path: crates/capsule-runtime/tests/chains.rs
   role: test
   mode: inline
@@ -103095,7 +103095,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
       inputs and independent-trigger boundaries through the merged queue interface.
-  reviewed_sha256: 50d36c6737912cb700525d15732762a269abd9fba6fd0c462962f4a77c21bcaa
+  reviewed_sha256: ce675743e56b9df9049d016b94ea2d92b8f67e79775c6f788e828697fb4667ea
 - path: crates/capsule-runtime/tests/machines.rs
   role: test
   mode: inline
@@ -103566,7 +103566,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
-  reviewed_sha256: 527dd28cc010f55740b132bbddbb2b12e380c0358218495110291e024b877574
+  reviewed_sha256: 398e5f8182e32b5f8e7c94319c7948968c1b6bb9dc21e32d00481b8c6326849a
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
@@ -104866,7 +104866,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
       preserved terminal failures and separately ordered undo errors.
-  reviewed_sha256: af80a720558d872c4c6908ee90ef23b0e99548fb1a4a9530e40b6fcbb9b5f8cc
+  reviewed_sha256: d50105c164515d2e1ef3fe3fd5becd669abea106221936a1282d50389f30620c
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -104971,7 +104971,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 379 - each program op's results, with unknown and error carried through.
-  reviewed_sha256: 6881cc27272cde53f8160986c4b29211b0560a9c12b5c5bedbbe012ca75ef6fd
+  reviewed_sha256: 74871a730d70d9c9b244d7d118ec5d043eeeb7eb7483fb3feb59aeff861e6c8d
 - path: crates/capsule-runtime/src/test.rs
   role: implementation
   mode: inline
@@ -106078,7 +106078,7 @@ files:
       restarting it, timeouts with no event and when the quiet period outlasts the timeout, leading and
       trailing throttle across runs, and replays repeating each result. Round 2 checks separate callers,
       separate use sites and lifted each items keep independent windows, with persistence and replay.
-  reviewed_sha256: 23e1aa68c663067a0b2856b6522e9d1ee54324d8ce7a9370b5c41758e6c35572
+  reviewed_sha256: 03e7501bfe7f3420a97ae92a1688e9a04779538d9a2a68a0cd2e92dc490fc376
 - path: crates/capsule-runtime/tests/evaluate.rs
   role: test
   mode: inline
@@ -107281,7 +107281,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 9791984b08574428cc998189cc64a413529f00cbb9d966b2b03369b174333425
+  reviewed_sha256: 3ecc3d2303cb0cc61d0eef8335d3f72714010bc43c0f59fbed36e5d11a111dfa
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -112178,7 +112178,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: e3c33a179bc67a221b17951f9a9be65b310490f564dc93017a0df16448f71363
+  reviewed_sha256: c4ee2fa05c14ce09c93fec2f780d8827d4c95095da746110713ae86df3d83e9b
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
