@@ -497,13 +497,18 @@ def shipped_and_held_themes(rows):
             theme = json.loads(path.read_text(encoding="utf-8"))
             if theme.get("schema") != "capsuleer/theme@1" or type(theme.get("version")) is not int:
                 raise ValueError("invalid shipped theme")
-            old = held.get(theme["id"])
-            if old is not None and type(old.get("version")) is not int:
-                raise ValueError("invalid held theme")
-            pairs.append((theme, old))
+            pairs.append((theme, held.get(theme["id"])))
     except (ValueError, KeyError, TypeError, AttributeError, OSError):
         raise Refused("CAS refresh could not read the shipped themes or the owner tables; no store writes attempted") from None
     return pairs
+
+
+def plain_version(theme):
+    """A held theme's version when it is a plain whole number a change set can raise, else None. The compiler also takes
+    a whole-number spelling such as 3.0 or 1e3, so a person could save one under an id a later release ships; the refresh
+    leaves such a theme to core adoption rather than refusing to run (shipped_theme_repair)."""
+    version = theme.get("version")
+    return version if type(version) is int else None
 
 
 def exact(a, b):
@@ -518,7 +523,7 @@ def theme_step(rows):
     whether it fits."""
     themes, added = [], 0
     for theme, old in shipped_and_held_themes(rows):
-        if old is None or old["version"] < theme["version"]:
+        if old is None or (not exact(old, theme) and plain_version(old) is not None and plain_version(old) < theme["version"]):
             themes.append(theme)
             added += old is None
     return themes, f"themes: added {added}, replaced {len(themes) - added}"
@@ -531,7 +536,7 @@ def theme_repair(rows):
     themes core adoption replaces, with its summary: every held theme with a shipped id but other content, whatever its
     version, by the shipped one."""
     taken = [(theme, old) for theme, old in shipped_and_held_themes(rows) if old is not None and not exact(old, theme)]
-    due = any(old["version"] >= theme["version"] for theme, old in taken)
+    due = any(plain_version(old) is None or plain_version(old) >= theme["version"] for theme, old in taken)
     return due, len(taken), f"themes: added 0, replaced {len(taken)}"
 
 

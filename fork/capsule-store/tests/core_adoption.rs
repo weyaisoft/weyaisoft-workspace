@@ -163,7 +163,7 @@ fn a_store_holding_the_first_dark_theme_adopts_the_core_with_the_shipped_theme()
     let revision = store.metadata.revision;
     let outcome = adopt_shipped_core(&mut store).unwrap_or_else(|e| panic!("{e}"));
     let version = shipped_core()["version"].clone();
-    assert_eq!(serde_json::from_str::<Value>(&outcome).unwrap(), json!({"adopted":true,"core":version,"replaced":5}));
+    assert_eq!(serde_json::from_str::<Value>(&outcome).unwrap(), json!({"adopted":true,"core":version,"replaced":5,"themes":["dark"]}));
     assert_eq!(store.metadata.revision, revision + 1, "one revision");
     assert_eq!(held_core(&store)["version"], version);
     let shipped_dark: Value = serde_json::from_str(embedded::BASELINE.iter()
@@ -277,7 +277,7 @@ fn a_persons_light_at_version_999_gives_way_to_the_shipped_light_and_their_pick_
     let (settings, states, revision) = (store.settings.clone(), store.states.clone(), store.metadata.revision);
     let outcome = adopt_shipped_core(&mut store).unwrap_or_else(|e| panic!("{e}"));
     let version = shipped_core()["version"].clone();
-    assert_eq!(serde_json::from_str::<Value>(&outcome).unwrap(), json!({"adopted":false,"core":version,"themes":["light"]}));
+    assert_eq!(serde_json::from_str::<Value>(&outcome).unwrap(), json!({"adopted":false,"repaired":true,"core":version,"themes":["light"]}));
     assert_eq!(store.metadata.revision, revision + 1, "one revision");
     assert_eq!(held_core(&store)["version"], version);
     assert_eq!(held_theme(&store, "light"), shipped_theme("light"), "the shipped light replaced the person's");
@@ -327,7 +327,7 @@ fn adopting_a_newer_core_also_brings_back_a_taken_shipped_theme() {
     let revision = store.metadata.revision;
     let outcome = adopt_shipped_core(&mut store).unwrap_or_else(|e| panic!("{e}"));
     let version = shipped_core()["version"].clone();
-    assert_eq!(serde_json::from_str::<Value>(&outcome).unwrap(), json!({"adopted":true,"core":version,"replaced":5}));
+    assert_eq!(serde_json::from_str::<Value>(&outcome).unwrap(), json!({"adopted":true,"core":version,"replaced":5,"themes":["light"]}));
     assert_eq!(store.metadata.revision, revision + 1, "one revision");
     assert_eq!(held_core(&store)["version"], version);
     assert_eq!(held_theme(&store, "light"), shipped_theme("light"));

@@ -1292,8 +1292,10 @@ pub fn adopt_shipped_core(store: &mut impl Backend) -> Result<String,String> {
         json!({"intent":format!("Bring back the shipped {} {}, which a held theme of the same id had replaced", if ids.len() == 1 { "theme" } else { "themes" }, ids.join(", ")),
             "core":version,"themes":replaced_themes})
     };
-    let outcome = if core_due { json!({"adopted":true,"core":version,"replaced":held_version}) }
-        else { json!({"adopted":false,"core":version,"themes":replaced_themes}) };
+    // The outcome says what changed: the core it adopted, and any shipped themes it brought back (repaired).
+    let mut outcome = if core_due { json!({"adopted":true,"core":version,"replaced":held_version}) }
+        else { json!({"adopted":false,"repaired":true,"core":version}) };
+    if !replaced_themes.is_empty() { outcome["themes"] = json!(replaced_themes); }
     let patch = Patch {
         rows: Rows { documents, capsules: core.capsules, text, ..Rows::default() },
         delete_documents,

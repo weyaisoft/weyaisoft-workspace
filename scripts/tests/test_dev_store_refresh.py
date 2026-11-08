@@ -1247,6 +1247,20 @@ class CatalogueStepTests(unittest.TestCase):
         self.assertEqual((self.host.changes, self.publishes(), self.host.events.count("adopt_shipped_core")), ([], [], 0))
         self.assertEqual(self.state(), before)
 
+    def test_shipped_theme_repair_a_theme_saved_at_a_whole_number_float_version_is_brought_back(self):
+        # The compiler takes 3.0 and 1e3 as whole numbers, so a person could save the light under a spelling like that.
+        # Expected red before the fix: the refresh refused to read the held themes and stopped, writing nothing.
+        for version in (3.0, 1e3, "3", None):
+            with self.subTest(version=version):
+                self.fresh()
+                self.loaded()
+                self.take_theme("light", version=version)
+                output = self.run_refresh()
+                self.assertEqual([e for e in self.host.events if e in ("adopt_shipped_core", "apply_change_set")],
+                                 ["adopt_shipped_core"], "adoption, not a change set, brings back a theme of any version")
+                self.assertEqual(self.host.themes()["light"][1], self.shipped_theme("light"))
+                self.assertIn("CAS refresh brought back the shipped themes; themes: added 0, replaced 1.", output)
+
     def test_shipped_theme_repair_a_dark_replaced_before_store_trust_is_repaired(self):
         # Expected red before the fix: the person's dark stayed.
         self.loaded()
