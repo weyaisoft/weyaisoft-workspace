@@ -381,8 +381,11 @@ try {
       await paintedFrame()
       for (const element of drawn) if (!expected.has(element.getAttribute('data-capsule-id'))) return `${element.getAttribute('data-capsule-id')}: unexpected capsule`
       const nonempty = rect => rect.width > 0 && rect.height > 0
+      // The setting fields' live regions (setting-field.tsx SettingAnnouncer) are read by screen readers only: drawn
+      // beside the capsules, clipped to nothing, so a redraw never re-inserts what they've said.
+      const spoken = element => element.closest('[data-setting-announce]')
       for (const element of document.querySelectorAll('body *')) {
-        if (element === document.getElementById('root') || element.tagName === 'SCRIPT') continue
+        if (element === document.getElementById('root') || element.tagName === 'SCRIPT' || spoken(element)) continue
         const style = getComputedStyle(element)
         if (style.display === 'none' || style.visibility !== 'visible' || element.closest('[data-capsule-id]')) continue
         const range = document.createRange()
@@ -392,7 +395,7 @@ try {
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
       for (let node = walker.nextNode(); node; node = walker.nextNode()) {
         const parent = node.parentElement
-        if (!node.textContent.trim() || !parent || parent.closest('[data-capsule-id], script, style')) continue
+        if (!node.textContent.trim() || !parent || parent.closest('[data-capsule-id], [data-setting-announce], script, style')) continue
         const style = getComputedStyle(parent)
         if (style.display === 'none' || style.visibility !== 'visible') continue
         const range = document.createRange()

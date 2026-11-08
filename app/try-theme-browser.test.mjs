@@ -85,10 +85,14 @@ for (const width of [1440, 375]) test(`a theme tried from a file by keyboard is 
     await tryByKeyboard('low-contrast')
     await expect.poll(() => refusal.textContent()).toContain('theme low-contrast frame pair text_2 on surface_2')
     expect(await refusal.textContent()).toContain('is 4.26:1; requires 4.5:1')
-    // The refusal is announced, and the Try button names it as its description.
-    expect(await field.getByRole('alert').textContent()).toContain('theme low-contrast frame pair text_2 on surface_2')
-    const alertId = await field.getByRole('alert').getAttribute('id')
-    expect((await button.getAttribute('aria-describedby')).split(' ')).toContain(alertId)
+    // The refusal is spoken by the app's assertive live region, and the field's plain refusal is the Try button's
+    // description.
+    const spoken = page.locator('[data-setting-announce="refusal"]')
+    expect(await spoken.getAttribute('aria-live')).toBe('assertive')
+    expect(await spoken.textContent()).toContain('theme low-contrast frame pair text_2 on surface_2')
+    expect(await field.getByRole('alert').count(), 'the field raises no alert of its own').toBe(0)
+    const refusalId = await refusal.getAttribute('id')
+    expect((await button.getAttribute('aria-describedby')).split(' ')).toContain(refusalId)
     expect(fake.changeSets().map(change => change.check_only), 'only the check-only run').toEqual([true])
     expect(await field.locator('option').allTextContents()).toEqual(['Dark', 'Light'])
     await noOverflow(page, width)
@@ -98,7 +102,7 @@ for (const width of [1440, 375]) test(`a theme tried from a file by keyboard is 
     await expect.poll(() => field.locator('option').allTextContents()).toEqual(['Dark', 'Light', 'Mint'])
     expect(fake.changeSets().map(change => change.check_only)).toEqual([true, true, false])
     expect(await refusal.count(), 'an accepted theme leaves no refusal').toBe(0)
-    expect(await field.getByRole('status').textContent(), 'announced to a screen reader').toBe('Mint added to Theme.')
+    expect((await page.locator('[data-setting-announce="added"]').textContent()).trim(), 'announced to a screen reader').toBe('Mint added to Theme.')
     // Pick Mint by keyboard: the closed select takes its first letter.
     await field.locator('select').focus()
     await page.keyboard.press('m')

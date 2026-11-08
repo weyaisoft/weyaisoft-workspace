@@ -16038,7 +16038,7 @@ files:
   - id: TST-0018
     reviewed_revision: 6
     review_note: Ticket 2095 - exercise the header brand alongside the other focus stops in forward and reverse walks.
-  reviewed_sha256: 47d6009f2a4a8b959481fb726de44a6b22b546771014d578aebb6263b4d9501e
+  reviewed_sha256: dd74686cdb6d133e272382c4d8b42c431ca0bb4f6d06737c59b1fe5b62eafd24
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -17561,7 +17561,7 @@ files:
   - id: IMP-0021
     reviewed_revision: 5
     review_note: Ticket 2707 - first slice of the app map, the structure view with search; passes its rows to the renderer.
-  reviewed_sha256: 80d1769793bafd4b5fe42b4965d6448f98aa1406597b0456e5183c8c7c6d4f9f
+  reviewed_sha256: d0eb44ee096075d4a0fa65c089b7f0f48533cc72efb3f97fbfb97ffb8331c711
 - path: app/src/app-map.test.ts
   role: test
   mode: inline
@@ -22161,7 +22161,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
       bottom, and target rails and strips.
-  reviewed_sha256: 8bf59c9e75cc46a4b2db2e7ff9c8ca791eeeaee403ccab0a02e83771d96b15b1
+  reviewed_sha256: 8736af3e4453a5fb9f6aa3181b3ed35433b5e8bb0126654647d62605564c1e88
 - path: app/src/frame.tsx
   role: implementation
   mode: inline
@@ -23725,7 +23725,7 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: afea6377c61ba5adfdb94a55d32c6d9c4b927d5f676999c6fe35566539de030e
+  reviewed_sha256: 4a8944a4ad25f2a58e1147bc718858217c8e1d8a6778d092256bd2b5775e91df
 - path: app/text-keys-screen.test.mjs
   role: test
   mode: inline
@@ -30178,7 +30178,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1877 - setting-field capsules over the six layers and type locks, with per-field
       refusal display; reset and saving are deferred.
-  reviewed_sha256: 09401e1fefaac9a5c31b5bdb07fc91191f49f5c65e0d89d54d16dffba07f0113
+  reviewed_sha256: 7d45f1137a215276ae60b38a4038271ebf64241a10ab261e35bbfe6f20fad0b7
 - path: app/src/settings-dialog.tsx
   role: implementation
   mode: inline
@@ -32833,7 +32833,7 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 2697731c6ee142a6b5e7174f2ee7037190c0c4d2f9a496357d2c042be83e6aa6
+  reviewed_sha256: ce2d9666d9bcb815876add188f85d4c56eaf7a0ba96f6a348352f4ddbf41ac4f
 - path: app/tsconfig.json
   role: support
   mode: manifest

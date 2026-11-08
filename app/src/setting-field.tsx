@@ -106,8 +106,10 @@ export interface SettingEdits {
   store?: FoldStore
   pending: ReadonlyMap<string, unknown>
   errors: ReadonlyMap<string, string>
-  // What each field last announced to a screen reader (a tried theme accepted), by field.
-  notices: ReadonlyMap<string, string>
+  // What the app's live regions say (SettingAnnouncer): the refusal of what the person just did (a save, a reset, a
+  // value refused before sending, a theme file), and a tried theme accepted. Each has its turn, which changes with every
+  // announcement, so the same words said again still change the region's text.
+  spoken: Spoken
   // A number or text typed and not yet committed, so a live update that redraws its field doesn't drop it.
   drafts: ReadonlyMap<string, string>
   type: (field: BoundSetting, text: string) => void
@@ -128,7 +130,9 @@ export interface SettingEdits {
   // The field whose Reset all has the keyboard, so the redrawn button takes it back after a live update.
   holding: { current?: string }
 }
-export const SettingEditContext = createContext<SettingEdits>({ pending: new Map(), errors: new Map(), notices: new Map(), drafts: new Map(), saving: new Map(),
+export interface Spoken { refusal: { text: string; turn: number }; added: { text: string; turn: number } }
+const SILENT: Spoken = { refusal: { text: '', turn: 0 }, added: { text: '', turn: 0 } }
+export const SettingEditContext = createContext<SettingEdits>({ pending: new Map(), errors: new Map(), spoken: SILENT, drafts: new Map(), saving: new Map(),
   holding: {}, type() {}, take: () => undefined, save() {}, reset() {}, resetAll() {}, makeDefault() {}, tryTheme() {}, refuse() {} })
 
 // The person's own stored values on a capsule: personal scope, their profile. Shared, locale and override values and
@@ -155,7 +159,11 @@ const without = <T,>(map: ReadonlyMap<string, T>, key: string) => {
 export function useSettingEdits(store?: FoldStore): SettingEdits {
   const [pending, setPending] = useState<ReadonlyMap<string, unknown>>(new Map())
   const [errors, setErrors] = useState<ReadonlyMap<string, string>>(new Map())
-  const [notices, setNotices] = useState<ReadonlyMap<string, string>>(new Map())
+  const [spoken, setSpoken] = useState<Spoken>(SILENT)
+  // One region speaks at a time: saying one clears the other, so an old acceptance or refusal isn't left behind.
+  const speak = (kind: keyof Spoken, text: string) => setSpoken(previous => ({
+    refusal: kind === 'refusal' ? { text, turn: previous.refusal.turn + 1 } : { ...previous.refusal, text: '' },
+    added: kind === 'added' ? { text, turn: previous.added.turn + 1 } : { ...previous.added, text: '' } }))
   const [drafts, setDrafts] = useState<ReadonlyMap<string, string>>(new Map())
   const [saving, setSaving] = useState<SettingEdits['saving']>(new Map())
   const holding = useRef<string>()
@@ -198,7 +206,11 @@ export function useSettingEdits(store?: FoldStore): SettingEdits {
         if (last()) setErrors(previous => without(previous, id))
       } catch (error) {
         stale.current = true
-        if (last()) setErrors(previous => new Map(previous).set(id, `${failure} ${(error as Error).message}`))
+        if (last()) {
+          const message = `${failure} ${(error as Error).message}`
+          setErrors(previous => new Map(previous).set(id, message))
+          speak('refusal', message)
+        }
       } finally {
         const left = writing.current.get(id)! - 1
         writing.current.set(id, left)
@@ -207,7 +219,7 @@ export function useSettingEdits(store?: FoldStore): SettingEdits {
     })
   }
   return {
-    store, pending, errors, notices, drafts, saving, holding,
+    store, pending, errors, spoken, drafts, saving, holding,
     type: (field, text) => { typing.current.set(field.field, text); setDrafts(previous => new Map(previous).set(field.field, text)) },
     take: field => {
       const text = typing.current.get(field.field)
@@ -242,18 +254,15 @@ export function useSettingEdits(store?: FoldStore): SettingEdits {
         replaces_revision: common?.revision ?? null, revision }, `Make default ${field.capsule}/${field.setting}`)
     }),
     // A check-only run first, so a refused theme writes nothing; then the same set saved for real at the same revision.
-    tryTheme: (field, theme, failure, added) => {
-      setNotices(previous => without(previous, field.field))
-      write(field, undefined, failure, async snapshot => {
-        await tryTheme(snapshot.address, snapshot.revision, theme, true)
-        await tryTheme(snapshot.address, snapshot.revision, theme, false)
-        setNotices(previous => new Map(previous).set(field.field, added))
-      })
-    },
+    tryTheme: (field, theme, failure, added) => write(field, undefined, failure, async snapshot => {
+      await tryTheme(snapshot.address, snapshot.revision, theme, true)
+      await tryTheme(snapshot.address, snapshot.revision, theme, false)
+      speak('added', added)
+    }),
     refuse: (field, message) => {
       act(field.field)
-      setNotices(previous => without(previous, field.field))
       setErrors(previous => new Map(previous).set(field.field, message))
+      speak('refusal', message)
     },
   }
 }
@@ -370,8 +379,9 @@ export function SettingField(v: RendererView) {
     {notDefault && <span id={whyNot} hidden>{reason(v, notDefault)}</span>}
     {field.themes && <TryTheme v={v} field={field} why={blocked === 'no_store' ? why : undefined}
       refusal={refusals.length > 0 ? refusal : undefined} />}
-    {/* An alert, so a refusal (a save's, or a theme file's) is announced when it appears. */}
-    {refusals.length > 0 && <p id={refusal} role="alert" className="setting-refusal" {...v.part('refusal')}>{refusals.join(' ')}</p>}
+    {/* Plain text, the controls' description. A refusal of what the person just did is spoken by SettingAnnouncer, which
+        a redraw doesn't re-insert; a stored value that doesn't fit is its bound capsule's own alert, so isn't spoken here. */}
+    {refusals.length > 0 && <p id={refusal} className="setting-refusal" {...v.part('refusal')}>{refusals.join(' ')}</p>}
   </div>
 }
 
@@ -388,8 +398,8 @@ const readText = (file: File) => new Promise<string>((resolve, reject) => {
 // The file is read here and refused at once, on the field, if it isn't JSON, isn't a theme document, names a theme the
 // workspace already holds (a file never replaces a shipped or added theme, which every person shares), or its label_key
 // isn't theme.<id> (so its name can't replace other text); otherwise the store checks it and then saves it. A refusal
-// is the field's alert and the button's description while it's shown; an accepted theme is announced in a polite live
-// region. Without a store the button is disabled and the field's reason says why.
+// shows on the field, is the button's description while it's shown and is spoken by SettingAnnouncer's assertive region;
+// an accepted theme is spoken by its polite one. Without a store the button is disabled and the field's reason says why.
 function TryTheme({ v, field, why, refusal }: { v: RendererView; field: BoundSetting; why?: string; refusal?: string }) {
   const edits = useContext(SettingEditContext), picker = useRef<HTMLInputElement>(null)
   const words = { button: v.word('cas.setting.try_theme'), notJson: v.word('cas.setting.try_theme_not_json'),
@@ -419,8 +429,19 @@ function TryTheme({ v, field, why, refusal }: { v: RendererView; field: BoundSet
       {...(enabled ? { 'data-focus-stop': '' } : {})} {...(describedBy ? { 'aria-describedby': describedBy } : {})}>{words.button}</button>
     <input ref={picker} type="file" accept=".json,application/json" hidden tabIndex={-1}
       onChange={event => void picked(event.currentTarget)} />
-    {/* Always drawn, so a screen reader is already listening when an accepted theme is announced; shown to no one else,
-        since the new choice itself shows it. */}
-    <span role="status" aria-live="polite" className="setting-announce">{edits.notices.get(field.field) ?? ''}</span>
   </span>
+}
+
+// Round 2 review: the setting fields' two live regions, drawn once beside the capsules (App.tsx), never inside them. A
+// store update builds a new image and redraws every capsule, which would re-insert a region drawn in a field, and a
+// re-inserted alert is spoken again; these stay, so each speaks only when its text changes. Read by screen readers
+// only: the field shows the same refusal, and an accepted theme shows as the new choice. Each turn toggles a trailing
+// no-break space, so the same words said again still change the text.
+export function SettingAnnouncer() {
+  const { spoken } = useContext(SettingEditContext)
+  const say = ({ text, turn }: { text: string; turn: number }) => text && text + (turn % 2 ? '\u00a0' : '')
+  return <>
+    <span aria-live="assertive" className="setting-announce" data-setting-announce="refusal">{say(spoken.refusal)}</span>
+    <span aria-live="polite" className="setting-announce" data-setting-announce="added">{say(spoken.added)}</span>
+  </>
 }

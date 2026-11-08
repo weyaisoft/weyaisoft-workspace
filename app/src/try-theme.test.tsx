@@ -8,7 +8,7 @@ import { act, cleanup, fireEvent, render, waitFor, within } from '@testing-libra
 import '@testing-library/jest-dom/vitest'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App } from './App'
-import { fakeStore, PROFILE, storeQuery, type FakeStore } from './fixtures/store'
+import { fakeStore, PROFILE, stored, storeQuery, type FakeStore } from './fixtures/store'
 import { live } from './fixtures/live-connection'
 import cas from '../cas-image.json'
 import mint from '../fixtures/themes/mint.json'
@@ -47,14 +47,23 @@ async function open(source: FakeStore = { image: structuredClone(cas), values: [
   const pick = (name: string, text: string) => act(async () => {
     fireEvent.change(picker(), { target: { files: [new File([text], name, { type: 'application/json' })] } })
   })
-  // A refusal is announced (role alert) and is the Try button's description while it's shown.
+  // Round 2 review: what the app's always-drawn live regions say. They sit beside the drawn capsules, so a store
+  // update that redraws the capsules leaves them, and what they said, in place.
+  const region = (kind: 'refusal' | 'added') => view.container.querySelector<HTMLElement>(`[data-setting-announce="${kind}"]`)!
+  const spoken = (kind: 'refusal' | 'added') => region(kind).textContent!.trim()
+  // A refusal of what the person just did is spoken by the assertive region and shown as the field's plain text,
+  // which is the Try button's description while it's shown; the field itself raises no alert.
   const announced = () => {
-    const alert = within(field()).getByRole('alert')
-    expect(alert).toHaveAttribute('data-part', 'refusal')
-    expect(tryButton().getAttribute('aria-describedby')?.split(' ')).toContain(alert.id)
-    return alert.textContent
+    expect(region('refusal')).toHaveAttribute('aria-live', 'assertive')
+    expect(region('refusal')).not.toHaveAttribute('role')
+    const shown = field().querySelector<HTMLElement>('[data-part="refusal"]')!
+    expect(shown).not.toHaveAttribute('role')
+    expect(within(field()).queryByRole('alert')).toBeNull()
+    expect(tryButton().getAttribute('aria-describedby')?.split(' ')).toContain(shown.id)
+    expect(spoken('refusal')).toBe(shown.textContent)
+    return spoken('refusal')
   }
-  return { ...view, fake, source, field, tryButton, picker, options, refusal, pick, announced }
+  return { ...view, fake, source, field, tryButton, picker, options, refusal, pick, announced, region, spoken }
 }
 
 test('Try a theme… is a compact link-style button under the Theme field that opens a .json file picker', async () => {
@@ -98,7 +107,7 @@ test('the low-contrast theme is refused with its failing pair shown, and no chan
     themes: [lowContrast], text: { 'en-GB': { 'theme.low-contrast': 'Low-contrast' } } })
   expect(view.fake.world.revision, 'nothing was saved').toBe(revision)
   expect(view.announced()).toContain('theme low-contrast frame pair text_2 on surface_2')
-  expect(within(view.field()).getByRole('status')).toHaveTextContent(/^$/)
+  expect(view.spoken('added')).toBe('')
   expect(view.options()).toEqual([['dark', 'Dark'], ['light', 'Light']])
 })
 
@@ -107,9 +116,11 @@ test('the passing theme is checked, saved with its name, offered by the Theme fi
   await view.pick('mint.json', JSON.stringify(mint))
   await waitFor(() => expect(view.options()).toEqual([['dark', 'Dark'], ['light', 'Light'], ['mint', 'Mint']]))
   expect(view.refusal()).toBe('')
-  // A screen reader hears that it was added: the field's polite live region says so.
-  expect(within(view.field()).getByRole('status')).toHaveAttribute('aria-live', 'polite')
-  expect(within(view.field()).getByRole('status')).toHaveTextContent(/^Mint added to Theme\.$/)
+  // A screen reader hears that it was added: the app's polite live region says so, and no refusal is spoken.
+  expect(view.region('added')).toHaveAttribute('aria-live', 'polite')
+  expect(view.spoken('added')).toBe('Mint added to Theme.')
+  expect(view.spoken('refusal')).toBe('')
+  expect(within(view.field()).queryByRole('alert')).toBeNull()
   const [check, save] = view.fake.changeSets()
   expect(check).toMatchObject({ check_only: true, themes: [mint], text: { 'en-GB': { 'theme.mint': 'Mint' } } })
   expect(save).toMatchObject({ check_only: false, made_by: { kind: 'person', id: PROFILE }, themes: [mint],
@@ -151,4 +162,45 @@ test('a file naming a theme already added (mint, held) is refused at once, and n
   await view.pick('mint.json', JSON.stringify({ ...mint, version: 2 }))
   await waitFor(() => expect(view.refusal()).toBe('Not tried: theme mint is already in this workspace.'))
   expect(view.fake.changeSets()).toEqual([])
+})
+
+// Round 2 review: an id that only looks like a held one is no theme id, and is refused before anything is sent.
+test.each([['Dark'], [' dark'], ['d\u0430rk']])('a theme id %j is refused at once, and nothing is sent', async id => {
+  const view = await open()
+  await view.pick('lookalike.json', JSON.stringify({ ...cas.themes.dark, id, label_key: `theme.${id}` }))
+  await waitFor(() => expect(view.refusal()).toBe('Not tried: lookalike.json is not a theme document.'))
+  expect(view.announced()).toBe('Not tried: lookalike.json is not a theme document.')
+  expect(view.fake.changeSets()).toEqual([])
+})
+
+// Round 2 review: a store update redraws every capsule; the refusal already spoken isn't spoken again.
+test('a refusal is spoken once, and a store update that redraws the capsules doesn\'t speak it again', async () => {
+  const view = await open()
+  await view.pick('notes.json', 'not { json')
+  await waitFor(() => expect(view.spoken('refusal')).toBe('Not tried: notes.json is not JSON.'))
+  const region = view.region('refusal'), text = region.firstChild, field = view.field()
+  const changes: MutationRecord[] = []
+  const watch = new MutationObserver(records => changes.push(...records))
+  watch.observe(region, { childList: true, characterData: true, subtree: true })
+  // Another person's save reaches the store: a new image revision, which this view reads and redraws.
+  view.fake.writeValue(stored('cas.navigation', 'layout.thickness', 'personal', 300))
+  await act(async () => live.publish(BigInt(view.fake.world.revision), BigInt(view.fake.world.revision)))
+  await waitFor(() => expect(view.field()).not.toBe(field))
+  watch.disconnect()
+  expect(view.region('refusal'), 'the live region isn\'t re-mounted').toBe(region)
+  expect(view.region('refusal').firstChild, 'it keeps the same text node').toBe(text)
+  expect(changes, 'its text doesn\'t change, so nothing is spoken again').toEqual([])
+  expect(view.refusal(), 'the field still shows the refusal').toBe('Not tried: notes.json is not JSON.')
+})
+
+// Round 2 review: a stored value that doesn't fit is the bound capsule's own alert; the field shows it, but speaks it
+// no second time.
+test('a stored value that does not fit raises one alert, its capsule\'s, and the field speaks nothing', async () => {
+  const view = await open({ image: structuredClone(cas), values: [stored('cas.navigation', 'layout.thickness', 'personal', 99999)] })
+  const thickness = () => view.container.querySelector<HTMLElement>('[data-capsule-id="cas.pages.settings.navigation-thickness"]')!
+  await waitFor(() => expect(thickness().querySelector('[data-part="refusal"]')?.textContent).toMatch(/99999/))
+  expect(thickness().querySelector('[data-part="refusal"]')).not.toHaveAttribute('role')
+  const alerts = view.container.querySelectorAll('[role="alert"]')
+  expect([...alerts].map(alert => alert.closest('[data-capsule-id]')?.getAttribute('data-capsule-id'))).toEqual(['cas.navigation'])
+  expect(view.spoken('refusal')).toBe('')
 })
