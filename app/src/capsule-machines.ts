@@ -34,7 +34,9 @@ export function machineBindings(image: AppImage) {
 // that resolves false (the catalogue's default) its clock stops, so restored it resumes where it paused. A new session (a
 // store refresh's, Hide's and Restore's included) first evaluates it at its clock's origin, so a cycle walks on exactly
 // from where it started. A timer's state is the session's own, and the app gives a program no start signal of its own:
-// in a new session a timer starts again from its next start, so its phase restarts.
+// in a new session a timer starts again from its next start, so its phase restarts. Steps fall on the shortest period's
+// points, so a timer due between them (one started at an evaluation, or a longer period that isn't a multiple of the
+// shortest) shows up to one step late.
 export interface ProgramClock { origin: number; paused: number; since?: number }
 export interface HostClock { clocks?: Map<string, ProgramClock>; now?: () => number }
 const TIMED = new Set(['cycle', 'timer'])
@@ -209,7 +211,8 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     steps.set(program, setTimeout(() => {
       steps.delete(program)
       if (refresh(program)) for (const notify of [...watchers.get(program) ?? []]) notify()
-      schedule(program)
+      // A watcher that left, or a first one that arrived, inside notify has already stopped or started the chain.
+      if (watchers.has(program) && !steps.has(program)) schedule(program)
     }, every - elapsed % every))
   }
   const output = (program: string, name: string) => {

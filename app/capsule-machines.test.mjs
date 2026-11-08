@@ -239,6 +239,67 @@ test('a drawn timed program steps at its own step boundaries, once a step, and s
   } finally { machines.close() }
 })
 
+test('two watchers share one step chain: one leaving keeps it, both leaving clears it', () => {
+  const time = fakeHost(), machines = startCapsuleMachines(runtime, cas, 'en-GB', cas, {}, time)
+  try {
+    let heard = 0
+    const one = machines.watch(RUNNING, () => { heard++ }), two = machines.watch(RUNNING, () => { heard++ })
+    expect(vi.getTimerCount()).toBe(1)
+    vi.advanceTimersByTime(1000)
+    expect(heard).toBe(2)
+    one()
+    expect(vi.getTimerCount()).toBe(1)
+    vi.advanceTimersByTime(1000)
+    expect([heard, machines.count(RUNNING)]).toEqual([3, 2])
+    two()
+    expect(vi.getTimerCount()).toBe(0)
+  } finally { machines.close() }
+})
+
+test('closing a session with a live watcher leaves no step waiting', () => {
+  const time = fakeHost(), machines = startCapsuleMachines(runtime, cas, 'en-GB', cas, {}, time)
+  let heard = 0
+  machines.watch(RUNNING, () => { heard++ })
+  expect(vi.getTimerCount()).toBe(1)
+  machines.close()
+  expect(vi.getTimerCount()).toBe(0)
+  vi.advanceTimersByTime(5000)
+  expect(heard).toBe(0)
+})
+
+test('a late step, as a throttled background tab gives, shows the caught-up count and the next step is back on a boundary', () => {
+  const time = fakeHost(), machines = startCapsuleMachines(runtime, cas, 'en-GB', cas, {}, time)
+  try {
+    let heard = 0
+    machines.watch(RUNNING, () => { heard++ })
+    // The clock moves 4.3 s on before the first step's timer fires.
+    vi.setSystemTime(T0 + 4300)
+    vi.advanceTimersByTime(1000)
+    expect([heard, machines.count(RUNNING)]).toEqual([1, 5])
+    // Now at 5.3 s, the next step is at 6 s, not 6.3 s.
+    vi.advanceTimersByTime(699)
+    expect(heard).toBe(1)
+    vi.advanceTimersByTime(1)
+    expect([heard, machines.count(RUNNING)]).toEqual([2, 6])
+  } finally { machines.close() }
+})
+
+test('a watcher leaving inside its own notify stops the chain; a first watcher arriving there starts only one', () => {
+  const time = fakeHost(), machines = startCapsuleMachines(runtime, cas, 'en-GB', cas, {}, time)
+  try {
+    let stop
+    stop = machines.watch(RUNNING, () => { stop() })
+    vi.advanceTimersByTime(1000)
+    expect(vi.getTimerCount()).toBe(0)
+    let again
+    const first = machines.watch(RUNNING, () => { first(); again ??= machines.watch(RUNNING, () => {}) })
+    vi.advanceTimersByTime(1000)
+    expect(vi.getTimerCount()).toBe(1)
+    again()
+    expect(vi.getTimerCount()).toBe(0)
+  } finally { machines.close() }
+})
+
 test('a watch brings a stale value up to date at once, and a new session keeps the steps on the clock\'s boundaries', () => {
   const time = fakeHost(), run = sessions(time)
   try {

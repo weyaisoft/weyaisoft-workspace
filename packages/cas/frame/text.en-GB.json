@@ -215,7 +215,7 @@
     "cas.pages.gallery.running.badge.title": "Whole count",
     "cas.pages.showcase.running.badge.help": "This rule gives the count as a whole number for the running capsule's count badge.",
     "cas.pages.gallery.transient.title": "Goes for good when closed",
-    "cas.pages.showcase.transient.help": "This capsule is transient: once hidden from its menu it is gone, and neither the Map nor a reload brings it back. Undoing the Hide in History, or resetting its Shown setting from the command line, does.",
+    "cas.pages.showcase.transient.help": "This capsule is transient: once hidden from its menu it is gone, and neither the Map nor a reload brings it back. Undoing the Hide in History, resetting its Shown setting from the command line, or applying a saved layout does.",
     "cas.pages.gallery.transient.text.title": "Hide this capsule from its menu: it goes for good.",
     "cas.pages.showcase.transient.text.help": "This line is the transient capsule's content.",
     "cas.app.help": "This is your workspace. Use the navigation to move between pages and the tools beside them.",

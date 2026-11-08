@@ -19,7 +19,7 @@
 // lifecycle.transient (goal 2): a transient capsule is removed for the person when it closes, and Hide is its close. Hide
 // saves placement.shown = false as for any capsule and its question says it can't come back; hidden, the capsule and
 // everything in it leave the Map and its zoom views (src/app-map.tsx), and the stored value keeps it gone on reload.
-// Only a change to the person's value brings it back: History's Undo of the Hide, a reset from the command bar, or a
+// Only a change to the person's value brings it back: History's Undo of the Hide, a reset from the command line, or a
 // saved layout. Nothing is deleted from the store: the setting's help text doesn't ask for deletion, and those routes
 // must be able to undo it. A protected capsule, or one whose lifecycle.removable resolves false, is never transient: the
 // Map can always bring back the first, and Hide can't take the second.

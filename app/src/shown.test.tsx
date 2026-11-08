@@ -553,7 +553,7 @@ test('a stored restorable true brings Restore back for the Gallery capsule that 
 // lifecycle.transient (goal 2, TST-0013): a transient capsule is removed for the person when it closes. Hide is its
 // close: it saves the person's placement.shown = false as for any capsule, its question says it can't come back, and the
 // hidden capsule and everything in it leave the Map, so nothing offers to restore it, and the stored value keeps it gone
-// on reload. Only a change to that value brings it back: History's Undo of the Hide, a reset from the command bar, or a
+// on reload. Only a change to that value brings it back: History's Undo of the Hide, a reset from the command line, or a
 // saved layout. A protected capsule, or one whose removable resolves false, is never transient, so one a stored value
 // hides keeps its row and Restore.
 const TRANSIENT = 'lifecycle.transient', GONE = 'cas.pages.showcase.transient'
