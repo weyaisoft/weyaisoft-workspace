@@ -1821,6 +1821,63 @@ fn a_code_no_catch_exit_of_its_step_lists_ends_the_run_with_it_after_finally() {
     assert_eq!(run.steps, steps(&[GO, BRANCH, FAIL, CLEANUP]));
 }
 
+/// The catalogue's error codes, in core.json's order.
+fn catalogue_codes() -> Vec<String> {
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../capsuleer-schemas/catalogue/core.json");
+    let core: Json = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+    core["errors"].as_array().unwrap().iter().map(|e| e["id"].as_str().unwrap().to_string()).collect()
+}
+
+#[test]
+fn every_catalogue_error_code_ends_an_uncaught_run_with_it_and_takes_a_catch_exit_that_lists_it() {
+    let codes = catalogue_codes();
+    assert_eq!(codes.len(), 15, "{codes:?}");
+    for code in &codes {
+        let other = if code == "refused" { "cancelled" } else { "refused" };
+        let uncaught = error_handling(|json| {
+            op(json, FAIL)["code"] = json!(code);
+            fail_catch(json)["codes"] = json!([other]);
+        });
+        let run = Session::new(&uncaught, "en-GB").run(S, GO, &branch(true)).unwrap();
+        assert_eq!(error_code(&run), code.as_str());
+        assert_eq!(run.steps, steps(&[GO, BRANCH, FAIL, CLEANUP]), "{code}");
+        let caught = error_handling(|json| {
+            op(json, FAIL)["code"] = json!(code);
+            fail_catch(json)["codes"] = json!([code]);
+        });
+        // A fail step's code is caught like any other, chain_budget too: only a chain really out of budget stops
+        // whatever catches it lists.
+        let run = Session::new(&caught, "en-GB").run(S, GO, &branch(true)).unwrap();
+        assert_eq!(run.failure, None, "{code}");
+        assert_eq!(run.steps, steps(&[GO, BRANCH, FAIL, RECOVER, CLEANUP]), "{code}");
+    }
+}
+
+#[test]
+fn the_error_handling_example_keeps_a_failure_rule_for_every_catalogue_code() {
+    // Every object with an id, by id: the example's capsules.
+    fn capsules<'a>(json: &'a Json, out: &mut Vec<(&'a str, &'a Json)>) {
+        match json {
+            Json::Object(map) => {
+                if let Some(Json::String(id)) = map.get("id") { out.push((id, json)); }
+                map.values().for_each(|v| capsules(v, out));
+            }
+            Json::Array(items) => items.iter().for_each(|v| capsules(v, out)),
+            _ => {}
+        }
+    }
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../capsuleer-schemas/examples/valid/error-handling.json");
+    let example: Json = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+    let mut found = vec![];
+    capsules(&example, &mut found);
+    for code in catalogue_codes() {
+        let id = format!("errorcases.failure.{code}");
+        let rule = found.iter().find(|(found, _)| *found == id).map(|(_, rule)| *rule);
+        let op = &rule.unwrap_or_else(|| panic!("error-handling.json has no failure rule for {code}"))["logic"]["op"];
+        assert_eq!((op["name"].as_str(), op["code"].as_str()), (Some("fail"), Some(code.as_str())), "{id}");
+    }
+}
+
 #[test]
 fn finally_runs_when_the_run_completes_and_it_still_succeeds() {
     let run = Session::new(&error_handling(|_| ()), "en-GB").run(S, GO, &branch(false)).unwrap();

@@ -1,8 +1,10 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039
 // trace: REQ-0022 REQ-0023 REQ-0025 REQ-0026 REQ-0036 ARC-0012 ARC-0014 IMP-0010 IMP-0012 TST-0008
+// trace: REQ-0038 TST-0023
 // Ticket 1596: the app's store client (app/src/store.ts). storeAddress reads ?store, ?db and ?profile, refusing a store
 // that isn't loopback; loadStore reads the image and the stored values through the store's read procedures. Ticket
-// 1666 adds the world revision, loadPersonState and saveState. Ticket 1786 uses positional HTTP reply fixtures.
+// 1666 adds the world revision, loadPersonState and saveState. Ticket 1786 uses positional HTTP reply fixtures. Goal 10
+// adds the address's layout-switch fault and the code at the head of each refusal.
 import { beforeEach, expect, test, vi } from 'vitest'
 import { loadPersonState, loadStore, loadStoredValues, loadWorldRevision, saveState, storeAddress } from './store'
 import { readImage } from './image'
@@ -41,6 +43,14 @@ test.each([
 
 test.each([[null, PROFILE], [DB, null], ['', PROFILE], [DB, '']])('db %s and profile %s are both required with a store', (db, profile) => {
   expect(() => storeAddress(query(STORE, db, profile))).toThrow(/db|database|profile/i)
+})
+
+test('&fault=layout-switch joins the store address; any other fault is refused before any request', () => {
+  const faulty = (fault: string) => new URLSearchParams(`${query(STORE).toString()}&fault=${fault}`)
+  expect(storeAddress(faulty('layout-switch'))).toEqual({ ...address(), fault: 'layout-switch' })
+  expect(address()).not.toHaveProperty('fault')
+  for (const fault of ['', 'layout', 'Layout-switch', 'save'])
+    expect(() => storeAddress(faulty(fault)), fault).toThrow(`The app knows no fault ${JSON.stringify(fault)}; the one it has is layout-switch.`)
 })
 
 test('the image and stored values load through app_image and setting_values on the Fork call route', async () => {
@@ -157,8 +167,21 @@ test.each<[string, unknown]>([
 test('saveState names the store\'s refusal; a profile that is not a Token sends nothing', async () => {
   const entry = { capsule: 'cas.navigation', field: 'folded', value: true, replaces_revision: 4 }
   const store = fakeStore({ image: cas })
-  await expect(saveState(ann(), 3, entry, 'Fold cas.navigation', store.fetch)).rejects.toThrow(/refused the change: .*replaces revision 4/)
+  await expect(saveState(ann(), 3, entry, 'Fold cas.navigation', store.fetch)).rejects.toThrow(
+    /^The store refused the change: R_REPLACES_REVISION: state .* replaces revision 4, current revision null\.$/)
   await expect(saveState(address(), 3, entry, 'Fold cas.navigation', store.fetch)).rejects.toThrow(/not a Token/)
   expect(store.changeSets()).toHaveLength(1)
   expect(store.world.state).toEqual([])
+})
+
+test.each<[string, unknown[], string]>([
+  ['each refusal is led by its code', [{ code: 'R_ONE', message: 'one' }, { code: 'R_TWO', message: 'two' }], 'R_ONE: one; R_TWO: two'],
+  ['a message that starts with its code keeps it once', [{ code: 'T_CONTRAST', message: 'T_CONTRAST: low contrast' }], 'T_CONTRAST: low contrast'],
+  ['a message that only begins like its code still gets it', [{ code: 'R_UNDO', message: 'R_UNDO_X happened' }], 'R_UNDO: R_UNDO_X happened'],
+  ['a refusal with no code, an empty one or one that is not text is its message', [{ message: 'one' }, { code: '', message: 'two' },
+    { code: 7, message: 'three' }], 'one; two; three'],
+])('a store refusal names its code: %s', async (_, refusals, named) => {
+  const store = fakeStore({ image: cas, reply: { apply_change_set: { status: 530, body: JSON.stringify({ refusals }) } } })
+  const entry = { capsule: 'cas.navigation', field: 'folded', value: true, replaces_revision: null }
+  await expect(saveState(ann(), 3, entry, 'Fold cas.navigation', store.fetch)).rejects.toThrow(`The store refused the change: ${named}.`)
 })
