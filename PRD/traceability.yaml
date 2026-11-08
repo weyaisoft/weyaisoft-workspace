@@ -9510,7 +9510,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: eb6b9db45134645db5801e5647b5e2ce872be52002baf52b1c34bebf2e109c26
+  reviewed_sha256: c7f1abb6f868036f65e27be7ff4016464f7ff53cc90702e20de39fad4c7cd2ef
 - path: README.md
   role: support
   mode: inline
@@ -30178,7 +30178,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1877 - setting-field capsules over the six layers and type locks, with per-field
       refusal display; reset and saving are deferred.
-  reviewed_sha256: 3b8d841e7efa8ebd0fe3eb542e8ce04c3fd77420308bd1f1bfa801d52f48652c
+  reviewed_sha256: 9a40a787137907b9897143da63265fc082b16d83e028b475bb5bc6a9718a4a40
 - path: app/src/settings-dialog.tsx
   role: implementation
   mode: inline
@@ -94472,7 +94472,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 1374f12d4e9da684fcdf9855e5aeeb92b27aff044199f39885e182536ddd98dc
+  reviewed_sha256: f0a0a3f8e624ffdd5dc459e5ce503fcb3fb0002d9121aa20cd31cf8a50bcf935
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -106834,7 +106834,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: e55f133c190c97c6ea9d876d637bd0b2b21391fd87a01bd5f7433eb41d925369
+  reviewed_sha256: c11972c9c39e1cd9f3a2700de5aaa428f18e97dbea4ca93c1f25f45fbdcce0d8
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -111658,7 +111658,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: c7db41615cc5ce45d3dc18a6610bfb2338b5af5e99e3f34d0153f2fd570b36e9
+  reviewed_sha256: 31ebb3630baac97f456b75b65bea5ad78587c32fc7273cca8261eea3635d6bec
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
