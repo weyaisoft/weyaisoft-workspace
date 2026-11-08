@@ -31759,7 +31759,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 7f9a3b2bd89e342192d72ab6ad2d51c63dafb81a5a536fb8a2711871cfe42df4
+  reviewed_sha256: f6016ee41ce7dde50b7e55ba3601e997ba0a1c5ca13f1fa12d25771c38f900ba
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
@@ -32922,7 +32922,7 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: ce2d9666d9bcb815876add188f85d4c56eaf7a0ba96f6a348352f4ddbf41ac4f
+  reviewed_sha256: 2d29c6db612cc5626bc9b880649451f76983dbb771b37650f8a08bd2267aef93
 - path: app/tsconfig.json
   role: support
   mode: manifest
