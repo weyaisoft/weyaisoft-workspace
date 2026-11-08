@@ -1,4 +1,1986 @@
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001
+# Add entries with date, summary, and changes.
+version: 1
+entries:
+  - date: "2026-10-26"
+    task_id: initialize_repository
+    summary: Initialise Git and adopt App_Shell's planning, tracking and agent method
+    status: verified
+    changes:
+      - Initialise Git on main with App_Shell's ignore rules, attributes and empty environment example.
+      - Copy AGENTS.md, PRD/README.md, the traceability schemas, validator, hash refresh, regression tests, CI workflow and agents.json; remove App_Shell-specific product text.
+      - Add CLAUDE.md, which loads AGENTS.md, and a README entry point.
+      - Start the PRD records with only the shared traceability infrastructure items and map every file in PRD/traceability.yaml.
+    verification:
+      - All 45 regression tests pass under Python 3.14 with fail-fast enabled.
+      - scripts/validate_traceability.py passes with every tracked file mapped (no Git baseline exists yet).
+    evidence:
+      - scripts/tests/test_traceability.py
+      - PRD/traceability.yaml
+  - date: "2026-10-26"
+    task_id: publish_repository
+    summary: Publish Capsuleer to a private GitHub repository and protect main like App_Shell
+    status: verified
+    changes:
+      - Create private repository weyaisoft/Capsuleer with remote origin and default branch main.
+      - Protect main with an up-to-date pull request requirement and the Traceability check from the GitHub Actions app, applied to administrators; force pushes and branch deletion are disabled.
+      - Skip the history comparison in CI only on the push that creates a branch, where GitHub reports an all-zero base.
+    verification:
+      - GitHub Actions run 40301121909 passed validation of all 29 mapped files and all 45 regression tests under Python 3.11.
+      - The branch protection API reports the required Traceability check (app 15368), strict mode, administrator enforcement and no force pushes or deletions.
+    evidence:
+      - https://github.com/weyaisoft/Capsuleer/actions/runs/40301121909
+  - date: "2026-10-26"
+    task_id: interchat_team
+    summary: Set up Capsuleer's InterChat team with this repo's agent as lead and three GPT-6.1 Sol seats
+    status: verified
+    changes:
+      - Create team capsuleer (bus interchat-capsuleer) covering D:/Projects/Capsuleer, leads Capsuleer and owner.
+      - Assign roles cap-dev developer, cap-review reviewer and cap-qa qa, and add matching Codex seats in InterChat's workers settings (cap-dev in a worktree; cap-review and cap-qa read-only with checks; cap-review takes the review lane).
+      - Replace the team's default merge suite (InterChat's own tests folder) with Capsuleer's regression tests in the validation venv.
+    verification:
+      - The new merge suite command passes all 45 tests from the repo root, and the capsuleer rules applied and verified at revision 166.
+      - chat.py team show capsuleer lists the repo, leads, roles and the three seats; the four interchat seats are unchanged.
+    remaining_work:
+      - The seats run once InterChat's worker supervisor picks them up; starting it is for InterChat's lead or owner.
+  - date: "2026-10-26"
+    task_id: dev_team_role_skills
+    summary: Write a skill for each team role and agree the team's makeup with owner
+    status: verified
+    changes:
+      - Add capsuleer-developer, capsuleer-reviewer and capsuleer-qa (.agents/skills/) and capsuleer-lead (.claude/skills/), each made and validated with skill-creator, each with a section on working efficiently, and two test cases per skill under evals/.
+      - Record BRN-0002, REQ-0002, ARC-0002, IMP-0002 and TST-0002, and map every new file.
+      - Point AGENTS.md and CLAUDE.md at the role skills; record the team, fallback rule, skill location and PR flow in decisions.yaml and memory.yaml.
+      - agents.json: reviewer role on Claude Opus 5.5 (high), new qa role on GPT-6.1 Sol, developer fallback to Opus 5.5 at the same effort.
+    verification:
+      - skill-creator quick_validate passes for all four skills.
+      - Eight test cases run with and without the skill, three iterations (fixtures on local eval/* branches, results in temp/skills-workspace). Final pass rate 98.6% with the skill against 95.8% without; the lead's ticket case 8/9 against 6/9, and 133s against 157s.
+      - validate_traceability.py --base origin/main passes (10 items, 99 files).
+    remaining_work:
+      - owner to review the test results; seat changes wait for InterChat's lead (active task dev_team_rollout).
+      - The developer test runs hung on a stray empty python3 command in two reruns, a model quirk on this PC rather than the skill.
+  - date: "2026-10-26"
+    task_id: writing_skills
+    summary: Vendor the unslop and humanizer writing skills from Job_Sniper
+    status: verified
+    changes:
+      - Copy unslop (theclaymethod/unslop v2.3.0) and humanizer (blader/humanizer v3.1.0), both MIT, into .agents/skills/ and .claude/skills/, matching Job_Sniper; the only local change is a trace comment per file (ARC-0003).
+      - Record BRN/REQ/ARC/IMP-0003 and map all 118 files.
+    verification:
+      - The copies match Job_Sniper's file for file before annotation.
+      - unslop's banned_phrase_scan.py flags planted AI phrases, and check_packs.py gives the same output as Job_Sniper's copy.
+      - skill-creator quick_validate passes for humanizer (in UTF-8 mode); unslop reports two Claude Code frontmatter keys (argument-hint, user-invocable), the same as upstream, left unchanged.
+      - validate_traceability.py --base origin/main passes (14 items, 217 files).
+  - date: "2026-10-26"
+    task_id: records_skill_and_house_rules
+    summary: Add the records skill and file-mapping script, and put owner's standing rules into each role skill
+    status: verified
+    changes:
+      - Add .claude/skills/capsuleer-records and scripts/map_new_files.py with tests (BRN/REQ/ARC/IMP/TST-0004).
+      - Add a house-rules section to each Capsuleer skill with the CLAUDE.md and AGENTS.md rules that apply to that role (root-cause fixes, tests by impact, refusing bad input, hidden processes, subscriptions only, no uninvited caps, GPU pinning, UI checks, how the lead talks to owner, recording only verified state).
+      - Fix map_new_files.py after Codex review on PR 6, so it reads non-ASCII file names and reports binary files instead of stopping.
+    verification:
+      - 55 regression tests pass (10 for map_new_files.py); validate_traceability.py --base origin/main passes (19 items, 238 files).
+      - Records skill test cases, 13/13 checks with the skill against 11/13 without.
+      - Reruns after the house rules: developer new-script case 8/8 in 65s; the lead's ticket case 8/9, with a reply that follows the house rules.
+  - date: "2026-10-26"
+    task_id: records_enforcement
+    summary: Make reading and updating the records part of every session and every role
+    status: verified
+    changes:
+      - A SessionStart hook (.claude/settings.json) runs scripts/session_brief.py, which lists active tasks, open questions, accepted decisions and patterns at the start of every Claude Code session here.
+      - Developer, reviewer and QA skills check patterns.yaml and decisions.yaml for the change in hand and report recurring failures as Lesson lines; the reviewer treats a repeated recorded failure as a finding; the lead cites relevant entries in tickets and records lessons at every sign-off; the records skill extends existing patterns before adding new ones.
+      - Add owner's rule that downloads a requested task needs are already approved to the global CLAUDE.md, Codex's global AGENTS.md, this repo's AGENTS.md and the lead skill.
+      - patterns.yaml gains ten recurring failures from setting up the team.
+    verification:
+      - 58 regression tests pass (3 new for session_brief.py); the hook command runs under system Python and prints valid SessionStart JSON.
+      - validate_traceability.py --base origin/main passes (19 items, 241 files); all five skills pass quick_validate.
+    remaining_work:
+      - The hook takes effect in the next Claude Code session in this repo; this session started before it existed.
+  - date: "2026-10-26"
+    task_id: unslop_runtime_files
+    summary: Add the unslop files the mimic and structure-climb workflows need, and fix the mimic voice-score command
+    status: verified
+    changes:
+      - Copy evals/run_mimic_refine.py, evals/run_structure_climb.py, evals/fixtures/voice/impostors/ and evals/fixtures/climb/ from theclaymethod/unslop at 17ed39c into both unslop copies (Codex review on PR 5); data files stay byte-identical and are mapped as manifest or generated.
+      - references/commands/mimic.md step 4 now passes --impostors and --seed, which voice_score.py requires.
+    verification:
+      - The documented voice_score command failed with "the following arguments are required" and the fixed one scored a sample.
+      - run_structure_climb.py with the mock generator converged from 5 violations to 0 in 3 rounds.
+      - validate_traceability.py --base origin/main passes (14 items, 266 files).
+  - date: "2026-10-26"
+    task_id: hidden_windows_hard_rule
+    summary: Make "no visible terminals or windows" a hard rule everywhere it applies
+    status: verified
+    changes:
+      - The global CLAUDE.md, Codex's global AGENTS.md, this repo's AGENTS.md and all four role skills now say that no terminal, console or window may be launched unhidden, give the hidden-launch flags per language, and allow off-screen without focus only where hiding is impossible.
+      - map_new_files.py and the two new test files start their child processes with CREATE_NO_WINDOW.
+    verification:
+      - 58 regression tests pass; validate_traceability.py --base origin/main passes; all skills pass quick_validate.
+    remaining_work:
+      - The validator and test_traceability.py from App_Shell still start git without the flag (open task hide_validator_child_processes).
+  - date: "2026-10-26"
+    task_id: fact_check_step
+    summary: Add a fact-check step before anything is sent or recorded
+    status: verified
+    changes:
+      - The global CLAUDE.md, Codex's global AGENTS.md, this repo's AGENTS.md and all five Capsuleer skills now require listing each concrete fact, matching it to where it was seen this session, recalculating derived facts from those sources, and cutting or marking anything unmatched.
+      - The reviewer treats a claim that doesn't match its source as a finding; QA copies numbers from output rather than recalling them.
+      - patterns.yaml records the failure that prompted it (unchecked_derived_fact).
+    verification:
+      - All five skills pass quick_validate; validate_traceability.py --base origin/main passes (19 items, 289 files).
+  - date: "2026-10-26"
+    task_id: efficiency_rules
+    summary: Test TradeSniper's efficiency header on the team's role skills and keep a tuned version in the skills
+    status: verified
+    changes:
+      - The lead, developer, reviewer and QA skills' "Work efficiently" sections now say to read the request and named files once, plan briefly, run each check once and stop without a recap.
+      - The developer skill says to write files with the edit tools, never a script piped into a bare `python -`; the reviewer, QA and lead skills say to take line numbers from a fresh `grep -n` or numbered read of the file.
+      - decisions.yaml records efficiency_rules; patterns.yaml adds lines_from_the_file and a new example under bare_python_hangs.
+    verification:
+      - All eight role test cases ran three times each in three conditions (old skills, old skills with the header as a prompt prefix, new skills); 147, 144 and 146 of 150 checks passed, in 1866.6 s, 1759.5 s and 1285.9 s.
+      - With the new skills, developer runs took 345.2 s against 719.0 s with none of 6 stalled, the reviewer cited the right line in 3 of 3 runs, and the lead took 493.7 s against 694.2 s.
+      - All four skills pass quick_validate.
+    remaining_work:
+      - In 1 of 3 runs on the new lead skill the reply to owner left out that the merge waits for his approval (also 1 of 3 with the header, 0 of 3 before).
+  - date: "2026-10-26"
+    task_id: no_gpt6_astra
+    summary: Remove GPT-6 Astra from Capsuleer's models, seats and skills
+    status: verified
+    changes:
+      - agents.json no longer lists gpt-6-astra; memory.yaml and the lead skill's model table use GPT-6.1 Sol high where Astra was the Opus fallback.
+      - decisions.yaml records no_gpt6_astra; patterns.yaml adds inherited_config_is_not_choice.
+    verification:
+      - agents_config.py check reports 6 roles and 0 problems; no file in the working tree mentions Astra except these records of its removal.
+      - InterChat applied the live fallback change in workers settings revision 191 (Lobby #17); read back on 2026-10-26, cap-dev-2 and cap-review fall back to gpt-6.1-sol high and no seat names Astra.
+  - date: "2026-10-26"
+    task_id: hide_validator_child_processes
+    summary: Start git hidden in the traceability validator and its tests
+    status: verified
+    changes:
+      - scripts/validate_traceability.py's git() and test_traceability.py's git() pass creationflags CREATE_NO_WINDOW (0 off Windows), per the hard rule on visible windows.
+      - A new test checks the validator's git() passes the flag.
+    verification:
+      - 59 regression tests pass (unittest discover -s scripts/tests -f); validate_traceability.py --base origin/main passes.
+    remaining_work:
+      - The same two calls are unchanged in App_Shell, which they were copied from; App_Shell isn't on InterChat, so the fix was raised with owner.
+  - date: "2026-10-26"
+    task_id: unslop_hidden_children
+    summary: Start the vendored unslop helpers' child processes hidden
+    status: verified
+    changes:
+      - Every subprocess.run call in run_mimic_refine.py, run_structure_climb.py, contribute.py and refresh_status.py, in both unslop copies, passes creationflags CREATE_NO_WINDOW (0 off Windows), per the hard rule on visible windows (Codex review on PRs 6 and 7).
+    verification:
+      - All eight files compile and both copies stay identical; run_structure_climb.py with the mock generator converged from 5 violations to 0 in 3 rounds in each copy.
+      - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-26"
+    task_id: mimic_refine_seed
+    summary: Add the required --seed to the documented mimic refine command
+    status: verified
+    changes:
+      - references/commands/mimic.md in both unslop copies runs run_mimic_refine.py with --seed 7 and says why the seed is required (Codex review on PRs 5, 6 and 8).
+    verification:
+      - The documented command failed with "the following arguments are required --seed"; with --seed 7 and an empty --candidates-dir it ran to stop_reason candidates_exhausted.
+      - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-26"
+    task_id: preservation_whole_numbers
+    summary: Stop the unslop preservation check accepting a number found inside a different one
+    status: verified
+    changes:
+      - validate_preservation.py in both unslop copies matches a value that starts or ends with a digit only as a whole number, so "5 kg" is not found inside "15 kg", "0.5 kg" or "5.5 kg", nor "12%" inside "112%" (Codex review on PR 7).
+    verification:
+      - Before the fix "5 kg" -> "15 kg" and "12%" -> "112%" passed; after it they fail, while unchanged facts, "12%" -> "12 percent" and "$1.5M" -> "1.5 million dollars" still pass.
+      - validate_traceability.py --base origin/main passes.
+    remaining_work:
+      - The vendored extractor finds no constraint in times such as "3pm", so a changed time is not checked; that is upstream behaviour and was left as it is.
+  - date: "2026-10-26"
+    task_id: vendor_mimic_stats
+    summary: Vendor unslop's mimic_stats.py, which the refine workflow needs to confirm a win
+    status: verified
+    changes:
+      - evals/mimic_stats.py copied into both unslop copies from theclaymethod/unslop at 17ed39c, with only a trace line added; VENDORED.md lists it (Codex review on PR 6).
+    verification:
+      - The copy matches upstream apart from the trace line; it uses only the standard library and starts no processes.
+      - On six paired samples that all improved it reports improved true (p 0.03125, CI 0.083 to 0.123); on a single pair it reports improved false.
+      - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-26"
+    task_id: mimic_stats_zero_variance
+    summary: Stop mimic_stats.py confirming a win when every delta is identical
+    status: verified
+    changes:
+      - evals/mimic_stats.py in both unslop copies requires non-zero variance before reporting improved, as its docstring and references/mimic.md already promise; VENDORED.md notes the local change (Codex review on PR 5).
+    verification:
+      - Six identical gains reported improved true before the fix and false after; varied gains still report true; identical losses, a single pair and no pairs report false.
+      - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-26"
+    task_id: unslop_dates_and_drift
+    summary: Compare whole dates in the unslop preservation check, and keep drift warnings in the climb report
+    status: verified
+    changes:
+      - validate_preservation.py in both unslop copies compares full dates as year, month and day, accepting "June 15, 2026", "15 June 2026", "Jun 15th, 2026" and "2026-06-15" as the same date (Codex review on PR 7).
+      - run_structure_climb.py in both copies keeps the validator's semantic-drift warnings in each round, lists them in report.json as preservation_warnings and counts them in the summary line (Codex review on PR 8).
+    verification:
+      - A changed day ("June 15" to "June 16", "2026-06-15" to "2026-06-16"), month or year now fails; equivalent formats and Q3 to "third quarter" still pass.
+      - A climb from "Access is not permitted." to "Access is permitted." reports the negation warning; the mock converge run still converges 5 to 0 in 3 rounds and now reports the hidden warning that round 2 dropped "most".
+      - validate_traceability.py --base origin/main passes.
+    remaining_work:
+      - Upstream's extractor also reads an ISO date's "2026-06" as a number range, so "2026-06-15" rewritten as "June 15, 2026" still fails; left as upstream behaviour.
+  - date: "2026-10-26"
+    task_id: unslop_measurement_units
+    summary: Match a measurement's number and unit together in the unslop preservation check
+    status: verified
+    changes:
+      - validate_preservation.py in both unslop copies finds a measurement only where its number sits next to one of its unit's spellings ("5 kg", "5kg", "5-kg", "5 kilograms", "20 degrees celsius"), not the number and unit separately (Codex review on PR 8).
+    verification:
+      - "Swapping \"5 kg ... 10 dollars\" to \"10 kg ... 5 dollars\" and \"30 min ... 5 days\" to \"5 min ... 30 days\" now fail; equivalent spellings pass, including \"5kg\", which the old check rejected."
+      - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-26"
+    task_id: unslop_word_edges
+    summary: Stop the unslop preservation check accepting a value inside a longer word
+    status: verified
+    changes:
+      - The direct match in validate_preservation.py, in both unslop copies, also stops at word edges, so "5 m" is no longer found inside "5 miles" (Codex review on PR 6).
+    verification:
+      - "\"5 m\" to \"5 miles\" now fails; \"5 m\" to \"5 meters\", names, quotes and the earlier number, unit and date cases give the same results as before (13 cases)."
+      - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-26"
+    task_id: unslop_times_and_refine_warnings
+    summary: Compare times with their seconds and zone, and keep drift warnings in the mimic refine report
+    status: verified
+    changes:
+      - validate_preservation.py in both unslop copies compares each time with its seconds, am/pm and time zone, and checks every time in the rewrite rather than only the first (Codex review on PR 7).
+      - run_mimic_refine.py in both copies keeps the validator's warnings on each candidate, reports the chosen candidate's as best_candidate_warnings and counts them in the summary line (Codex review on PR 8).
+    verification:
+      - "14:30 UTC to 14:30 PST and 14:30:15 to 14:30:45 now fail; 9:15 PM to 9:15pm and reordered times still pass; the earlier unit, date and 5 m to 5 mm cases are unchanged (13 cases)."
+      - A refine run whose candidate drops "not" now reports the negation warning on the candidate and in the summary.
+      - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-26"
+    task_id: unslop_time_edges
+    summary: Keep a time's seconds and its zone from slipping past the unslop preservation check
+    status: verified
+    changes:
+      - The direct match in validate_preservation.py stops a number at ":", "," or "." followed by a digit, so "14:30" is not found inside "14:30:45", in both unslop copies (Codex review on PR 6).
+      - The time pattern in extract_constraints.py captures AM/PM and the zone separately, so "9:30 AM UTC" keeps its zone (Codex review on PR 6).
+    verification:
+      - "14:30 to 14:30:45, 9:30 AM UTC to 9:30 AM PST and 9:30 AM UTC to 9:30 PM UTC now fail; 9:30 AM UTC to 9:30am UTC and the earlier number, unit and date cases give the same results (15 cases); the mock climb still converges 5 to 0 in 3 rounds."
+      - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-26"
+    task_id: unslop_typed_quantities
+    summary: Send money, percentages, measurements, dates and times straight to their own checks
+    status: verified
+    changes:
+      - In both unslop copies, validate_preservation.py no longer lets the text-match shortcut accept currency, magnitude numbers, percentages, measurements, times or dates; each goes to its typed comparison, so "$5" is not accepted inside "$5 million" (Codex review on PR 7).
+      - Percentages keep their sign in extraction and comparison, so "-12%" to "12%" fails (Codex review on PR 7); times also recognise PDT, EDT, CDT and MDT (Codex review on PR 8).
+    verification:
+      - All 46 cases from the PR 5-8 review rounds give the expected result in both copies (temp/preservation_cases.py, run against each copy); the mock climb still converges 5 to 0 in 3 rounds.
+      - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-26"
+    task_id: unslop_colon_versions
+    summary: Let a version after a colon match again in the unslop preservation check
+    status: verified
+    changes:
+      - The direct match in validate_preservation.py, in both unslop copies, treats a colon or comma as joining numbers only between digits, so the unchanged "python:3.12" passes again while "14:30" still doesn't match inside "14:30:45" (Codex review on PR 5).
+    verification:
+      - All 50 cases from the PR 5-8 review rounds give the expected result in both copies, including "python:3.12" unchanged (passes) and changed to 3.13 (fails).
+      - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-26"
+    task_id: unslop_temperatures_and_signs
+    summary: Read spelled-out temperatures whole and keep measurement signs in the unslop preservation check
+    status: verified
+    changes:
+      - _measurement_parts in both unslop copies reads "20 degrees Celsius" as one unit, so the unchanged phrase passes again (Codex review on PR 7).
+      - Measurements keep their sign, including the Unicode minus, in extraction and comparison, so -20°C to 20°C fails; a hyphen inside a range ("5-10 kg", "5-12%") is not read as a minus (Codex review on PR 7).
+    verification:
+      - All 59 cases from the PR 5-8 review rounds give the expected result in both copies; the original vendored code also accepted "5-10 kg" to "5 to 10 kg", and it still passes; the mock climb still converges 5 to 0 in 3 rounds.
+      - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-26"
+    task_id: unslop_money
+    summary: Keep dollars as dollars and read magnitude words whole in the unslop preservation check
+    status: verified
+    changes:
+      - In both unslop copies, a money constraint only matches a dollar amount ("$5", "$5M", "5 dollars", "1.5 million USD"), so "$5" to "€5" fails, and k/m/b count as magnitudes only as whole words, so an unchanged "$5 monthly" or "$5 before tax" passes again (Codex review on PRs 5 and 8).
+    verification:
+      - All 65 cases from the PR 5-8 review rounds give the expected result in both copies; the mock climb still converges 5 to 0 in 3 rounds.
+      - validate_traceability.py --base origin/main passes.
+    remaining_work:
+      - The 65 regression cases live in temp/preservation_cases.py, which is scratch; making them a repository test needs a test item for the vendored skills (none exists yet).
+  - date: "2026-10-26"
+    task_id: wwud_skill
+    summary: Add the wwud ("what would you do") skill so the lead answers questions itself and hands owner only his
+    status: verified
+    changes:
+      - .claude/skills/wwud/SKILL.md, made with skill-creator. Before asking owner, the lead lists the questions, checks the records and facts, keeps a question for him only when it is his (taste, direction, new spend, his accounts or hardware), has no sensible default and is costly to get wrong, decides the rest with whichever of proper, robust, efficient, in scope, realistic, responsive and accurate fit, records lasting choices and acts.
+      - Three test cases under .claude/skills/wwud/evals; the lead skill and CLAUDE.md point at wwud before any question to owner.
+      - memory.yaml's interchat comment no longer says seat fallbacks wait on ticket 807 (live since workers settings revision 191).
+    verification:
+      - quick_validate passes. Each case ran three times with and without the skill (Opus 5.5 high lead) - 45 of 45 checks passed with it, 44 of 45 without.
+      - With the skill, all 3 schema runs found that a running strategy's pin must also cover the schema revision (0 of 3 without), and 2 of 3 port answers found 5173 already used by two other projects on this PC (0 of 3 without). It took 478.5 s and 81 tool calls in total against 284.8 s and 48.
+      - validate_traceability.py --base origin/main passes.
+    remaining_work:
+      - The baseline already decides most questions because the global CLAUDE.md says to keep moving, so the checks barely separate the two; the gain is in how much is checked before deciding.
+  - date: "2026-10-26"
+    task_id: housekeeping
+    summary: Add scripts/housekeeping.py and the housekeeping skill to keep scratch, branches, session scratch and stray processes from piling up
+    status: verified
+    changes:
+      - scripts/housekeeping.py (standard library, every child process hidden) reports temp/ entries by retention (protected, claimed in temp/retention.json, referenced by a record, expired, stale, fresh, or holding a worktree), Git branches and worktrees, Claude Code session scratch and processes, and tidies only the categories named with --apply.
+      - Removals move to a dated quarantine folder under %LOCALAPPDATA%/housekeeping/<project> with a log of where each came from; only --apply purge deletes, after 14 days. Worktree folders are quarantined with their ignored files before their branches are deleted, and only when clean, merged and inside a stale or expired temp/ entry.
+      - Nothing is stopped automatically: an orphaned multiprocessing worker or a bare interpreter on stdin may still be doing useful work. `housekeeping.py stop PID` stops a process only when the report lists it as this repository's and abandoned; other owners' processes are reported and detached services only counted (Codex reviews on PR 10). Ownership matches the repository path as a whole path, so a sibling such as Capsuleer-Other isn't ours, and a worktree is judged by its checked-out commit, so a detached HEAD with unmerged commits is kept, and a worktree holding a kept worktree is kept with it (Codex reviews on PR 10).
+      - .claude/skills/housekeeping (made with skill-creator) with three test cases; BRN-0005, REQ-0005, ARC-0005, IMP-0005 and TST-0005.
+      - Claimed temp/traceability-venv (always), temp/skills-workspace, temp/incoming, temp/team-dash and temp/resolve_stack.py in this checkout's temp/retention.json.
+    verification:
+      - 21 housekeeping tests and the full suite of 80 pass (unittest -f, Python 3.14); quick_validate passes.
+      - They also pass on Linux as CI runs them (Ubuntu 24.04 under WSL, Python 3.11.18 and 3.12.3), after the process check stopped resolving the Windows repo path into a Linux one and built its Windows form from the string, which Python 3.11 needs.
+      - Each case ran three times with and without the skill (Opus 5.5 high): 48 of 48 checks with it, 47 of 48 without; 747.2 s and 776,535 tokens in total with it against 1141.7 s and 873,855 without. Results in temp/skills-workspace/housekeeping-workspace/iteration-1.
+      - The baseline runs found five script faults (possible hard delete through the Recycle Bin, branches deleted before worktrees, git worktree remove deleting ignored files, worktrees inside kept folders marked removable, temp/ entries holding worktrees swept); each is fixed and has a test.
+      - On this repo the fixture worktree inside temp/skills-workspace is kept, and 10 abandoned multiprocessing workers (parent 11328, started 12:41 UK time (GMT), owner unknown) are reported, not stopped.
+      - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-26"
+    task_id: git_hooks
+    summary: Add Git hooks that refuse secrets on commit and run the pull request checks on push
+    status: verified
+    changes:
+      - .githooks/pre-commit and .githooks/pre-push run scripts/git_hooks.py with the main checkout's validation venv, found through the common Git directory so worktrees share it; without the venv they stop and say how to make it.
+      - pre-commit scans only the staged additions and file names for private keys, GitHub, AWS, Google and Slack tokens, sk- API keys, quoted credential assignments and secrets files (.env, .pem, .key, id_rsa...), naming file and line and masking the value; `pragma: allowlist secret` marks a deliberate example. The diff is read with explicit a/ and b/ prefixes, so diff.noprefix can't switch the scan off, and file headers are read only outside hunks, so an added line starting with ++ can't either; --no-textconv and --text scan the staged bytes rather than a diff driver's view of them or a binary attribute's notice; type changes (a symlink replaced by a file) are scanned too; and a commit is refused if Git can't produce the staged diff, rather than passing an empty scan (Codex reviews on PR 11).
+      - pre-push runs validate_traceability.py --base origin/main and the fail-fast regression tests when the pushed commit is the clean checked-out HEAD; other pushes pass with a note and stay covered by the pull request check.
+      - core.hooksPath set to .githooks in this clone; PRD/README.md says how to turn the hooks on and AGENTS.md says never to bypass them. BRN-0006, REQ-0006, ARC-0006, IMP-0006 and TST-0006.
+    verification:
+      - 14 hook tests and the full suite of 94 pass (unittest -f, Python 3.14), and the hook and housekeeping tests pass on Linux with Python 3.11.18 and 3.12.3 (WSL); the secret patterns match nothing in the 348 tracked files.
+      - Live in this clone - a staged fake GitHub token was refused with its value masked; the pre-push shim run on HEAD passed the validator and the regression tests in 45.3 s; freshly checked-out shims have LF endings (.gitattributes).
+      - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-26"
+    task_id: capsule_logic_schemas
+    summary: Record the capsule logic brainstorm and add schemas for variables, select and fallback, reuse, scripts, apps and groups
+    status: verified
+    changes:
+      - Brainstorm items BRN-0007 to BRN-0017 and requirements REQ-0007 to REQ-0012. Accepted - the v1 schema set as the foundation, shared variables, select and fallback, reuse by reference, scripts as capsules (owner's direction), app and group capsules. Drafts - connectors as capsules, the one-capsule AI experiment, a findings backlog (InterChat has no such board yet, Lobby 21), the 3D app map.
+      - capsuleer-schemas/ now holds the v1 set from TradeSniper-V2, with trace notes.
+      - capsule.schema.json - a variable binding source; ops select, fallback, variable, use, script and the script steps trigger, branch, loop (max_iterations required, at most 100000), set, return and effect (moves_money needs needs_approval); a script's flow.
+      - catalogue/core.json - core types variable, use, step, script, app and group, and renderers app and group; programs' nodes host takes variables and uses.
+      - validate.mjs - op-given ports; variable bindings (shared only, matching type); select and fallback shapes; for_each item types; triggers; one script per variable; uses pinned to an existing revision and never cycling; flow checks (one step per exit, every step reachable, no cycles, triggers only start); effects that move money need approval; local variables and steps only in their containers; components' own ports wired from inside; apps have no home; groups transparent to hosts and to programs and scripts.
+      - README documents the new pieces, with connectors and the 3D map listed as open.
+    verification:
+      - node validate.mjs passes - 13 schemas, 114 settings, 17 renderers, 22 types, 25 valid examples together, and all 40 refused examples refused for their stated reasons (12 new, one per new rule).
+      - validate_traceability.py --base origin/main passes.
+    remaining_work:
+      - Nothing runs these yet; they are the contract for the runtime and the Fork's database.
+      - Per-person and shared overrides of a variable's value are not modelled; a variable's value is its own, changed only by set steps.
+  - date: "2026-10-26"
+    task_id: capsule_identity
+    summary: Make every capsule say what it is, why it exists and who made it, and add the TradeSniper review's catalogue checks
+    status: verified
+    changes:
+      - BRN-0019, REQ-0014 and decision capsule_identity_rules. Every capsule now needs a label whose text exists in en-GB, a one-line intent, a description and a maker (origin.made_by and created_ms; owners and makers can be agents); a family member takes its family's text; placeholders and repeated text are refused.
+      - New text table (capsuleer/text@1; catalogue/text.en-GB.json, 352 keys) and setting ledger (capsuleer/setting-ledger@1; catalogue/setting-ledger.json, 113 settings); packages can carry their own text.
+      - validate.mjs refuses a text key with no en-GB text, a setting newer than its catalogue, a catalogue setting missing from the ledger, a ledger setting gone from the catalogue, a gap in a migration chain, and a catalogue version with no migration to it.
+      - Every capsule in the core catalogue and the examples carries the new fields; the examples' own keys have text in examples/valid/text.en-GB.json. The first base text is generated from each definition (setting help states its kind, limits and scopes), as a draft to improve.
+      - PRD/tradesniper-lessons.md keeps the review of TradeSniper's app shell; PRD/fork-capabilities.md maps the Fork's features to BRN-0018. The schema README says 113 catalogue settings, which is right; the validator's 114 also counts a setting an example package adds.
+    verification:
+      - node validate.mjs passes - 15 schemas, 26 valid examples together, and all 51 refused examples refused for their stated reasons (11 new, one per new rule).
+      - The placeholder check refuses TODO, tbd., test, n/a, dashes, lorem ipsum and fill-this-in text and accepts real text, including "a todo list".
+      - validate_traceability.py --base origin/main passes.
+    remaining_work:
+      - The check that generated copies are fresh waits for the type generator.
+      - The generated setting help and labels are a first draft.
+  - date: "2026-10-26"
+    task_id: capsule_caches
+    summary: Add a cache op to logic, decide where capsules are cached, and record the Fork lead's answers on worldlines
+    status: verified
+    changes:
+      - BRN-0020, REQ-0015 and decision capsule_caches (chosen with WWUD). The cache op passes its value through and keeps the last known value while the input is unknown or an error, up to max_age_ms (at most a day), then gives unknown; it is stateful like sample. Resolved settings may be cached in the app keyed by revisions, never stored as copies in the Fork.
+      - The validator's closest-match message now prefers the alternative whose name matches, so a missing field is reported as missing (cache with no maximum age, loop with no limit) rather than as an unknown op.
+      - PRD/fork-capabilities.md records fork-claude2's answers (Lobby 22 to 24) and what they mean - agents scale by database, one worldline per database, review needs a Constructs room and a promotion policy, promotion arrives with build 94 without effects, and grants from a host admin admit Capsuleer.
+    verification:
+      - node validate.mjs passes - 27 valid examples together and all 53 refused examples refused for their stated reasons (2 new).
+      - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-27"
+    task_id: neutral_core
+    summary: Make the core schema set a blank slate, with no trading or other domain in it
+    status: verified
+    changes:
+      - Decision neutral_core. Units are a declared list - the core has none, count, ratio, percent, ms and px; packages declare their own as <package>-<unit>; the validator refuses an undeclared unit, a unit declared twice and a convert across dimensions. usd_cents, gbp, bp and token are gone.
+      - The "chain" family binding and setting scope are gone; tabs bind to records. "Strategy" wording became "program"; the binding example is <table>.<field>.
+      - Every example was rewritten into one neutral theme, keeping its structure and the rule it tests; three refused examples cover the unit rules. TradeSniper's inventory moved to PRD/tradesniper-inventory/.
+      - Done by a coding agent (Claude Opus 5.5, worktree branch, commit a4fda1a) from a lead's brief; the lead's review removed three remaining hints (a sensor-table example, a light-unit example, the builder skill's example name).
+    verification:
+      - node validate.mjs passes - 27 valid examples together and all 56 refused examples refused for their stated reasons; the agent compared each original refusal list and found them unchanged apart from renamed ids.
+      - No pool, liquidity, strategy, trading, usd, gbp, sniper, readings or lux appears in the schemas or catalogue; the remaining matches of a wider search are the ordinary word "order".
+      - validate_traceability.py --base origin/main passes.
+  - date: "2026-10-27"
+    task_id: one_capsule_experiment
+    summary: Run the one-capsule experiment on Qwen 3.8 27B and GPT-6.1 Sol and report what they built and couldn't do
+    status: verified
+    changes:
+      - Four runs, each given world.app, the builder skill and no direction - Qwen run 1 on the TradeSniper-worded schemas (a trading monitor, stopped as contaminated), Qwen run 2 on the blank-slate schemas (Kiln, a focus timer, 68 capsules), Sol 1 (stopped by a harness fault after 16 capsules) and Sol 2 (Nightwatch, a stargazing guide, 153 capsules).
+      - Report PRD/experiments/one-capsule.md with the run records and kit archived in PRD/experiments/one-capsule/; findings in BRN-0027, carried into REQ-0025, REQ-0026 and IMP-0007.
+      - Harness faults fixed in the kit - UTF-8 pipes and saves that swap in a whole file; recorded as patterns agent_tool_io and stale_memory_lock.
+    verification:
+      - Qwen run 2's and Sol 2's final worlds passed validate.mjs (final_check empty in their records).
+      - Sol's Codex event streams hold only capsule MCP calls - 447 in Sol 1 and 3,096 in Sol 2 - and no shell, file, web or other tool items.
+      - The encoding fix was checked by replaying Sol's failing call with curly quotes, dashes, accents and an emoji.
+      - The GPU booking on gpu-7900xtx was released at 02:49 GMT and the board showed the card free.
+    remaining_work:
+      - The findings are fixed through the CAS plan (IMP-0007, IMP-0008) once owner approves it.
+      - A value type for ranges or uncertainty is a candidate for the schema set, not yet planned.
+  - date: "2026-10-27"
+    task_id: cas_plan
+    summary: Plan CAS, the capsule compiler, the scripting model and the see-and-run experiment, approved by owner
+    status: verified
+    changes:
+      - Brainstorm BRN-0023 to BRN-0032, requirements REQ-0022 to REQ-0042, architecture ARC-0009 and ARC-0011 to ARC-0019, delivery IMP-0007 to IMP-0023 and tests TST-0007 to TST-0027; REQ-0016 becomes the harness release after CAS.
+      - Research report PRD/research/scripting-needs.md and the one-capsule experiment report with archived runs.
+      - Decisions cas_first_release, capsule_compiler, scripting_choices, plan_order_and_runs and app_map_3d_last; patterns agent_tool_io and stale_memory_lock.
+      - owner approved the plan on 2026-10-27; 68 items moved to accepted. ARC-0009 and ARC-0014 stay draft until spikes S3 and S4 pass.
+    verification:
+      - validate_traceability.py --base origin/main passes (142 items, 467 files).
+    remaining_work:
+      - The schema revision (IMP-0022) is the first delivery, tracked as cas_schema_revision.
+  - date: "2026-10-27"
+    task_id: hook_tests_in_worktrees
+    summary: Stop the Git hook tests writing into the real repository when the pre-push hook runs them in a linked worktree
+    status: verified
+    changes:
+      - InterChat ticket 11, built by cap-dev - the hook's own git calls keep the inherited environment so the secret scan reads the index Git chose; only pre-push's check processes get GIT_* cleared; test fixtures are isolated through scripts/tests/git_test_support.py. Round 1 had stripped the variables everywhere, which review caught would blind the secret scan for git commit -a.
+      - The lead repaired .git/config by hand after the leak (core.bare, the identity, core.hooksPath, diff.orderFile) and unstaged the leaked fixtures; no commit carried the test identity.
+    verification:
+      - The lead ran unittest discover -s scripts/tests -f on 0fe8d87 - 98 tests on Windows (Python 3.14) and 98 on Linux with Python 3.11.18 in WSL; validate_traceability.py --base origin/main passed (142 items, 475 files); .git/config unchanged afterwards. Merged as PR 20 (3f10d37).
+  - date: "2026-10-27"
+    task_id: terra_browser_testing
+    summary: Added GPT-6.1 Terra to the team for testing in a real (headless) browser, at owner's request, as a new agents.json browser-testing role and a row in the lead's routing table.
+    status: verified
+    changes:
+      - agents.json gains the terra model and the browser-testing role (Terra medium to high, worktree, Opus medium to high fallback).
+      - .claude/skills/capsuleer-lead/SKILL.md routing table gains the browser-testing row.
+      - decisions.yaml gains terra_browser_testing.
+    verification:
+      - agents_config.py check reported 7 roles and 0 problems; resolve browser-testing gives gpt-6.1-terra at medium.
+      - skill-creator quick_validate.py passed for capsuleer-lead.
+      - validate_traceability.py --base origin/main passed (498 files).
+    evidence:
+      - decisions.yaml terra_browser_testing
+  - date: "2026-10-27"
+    task_id: lead_signoff_no_rerun
+    summary: The lead's sign-off no longer reruns checks review and QA already passed on the same commit; it runs only what was reported as not run, what changed after QA, and open findings. owner pointed out the duplication.
+    status: verified
+    changes:
+      - .claude/skills/capsuleer-lead/SKILL.md, the efficiency rule and sign-off step 2.
+    verification:
+      - skill-creator quick_validate.py passed for capsuleer-lead; validate_traceability.py --base origin/main passed.
+    evidence:
+      - At ticket 36's sign-off the lead had rerun node validate.mjs, the regression tests and the traceability check on 9d60d43, which review and QA had already passed.
+  - date: "2026-10-27"
+    task_id: reviewer_targeted_checks
+    summary: The reviewer no longer runs the full gates, which QA runs on the same commit and GitHub reruns on the pull request; it runs only commands that confirm or refute a finding. Adopted after an A/B on the reviewer's own test cases.
+    status: verified
+    changes:
+      - .agents/skills/capsuleer-reviewer/SKILL.md, "Prove what you can" and "Work efficiently".
+      - The two reviewer eval graders that expected the full gates now check that the reviewer reports what it ran and claims nothing it didn't.
+    verification:
+      - A/B on GPT-6.1 Sol high (the reviewer seat's model), flags-flawed-change and passes-clean-change, 3 runs per arm, graded by Sol medium (temp/model-bench/runs/ab-reviewer, 2026-10-27 12:36-12:42 GMT). The planted flaw was caught in 3 of 3 runs in both arms; mean time 85.4 s against 77.5 s; mean cost at API list prices 8.99p against 7.47p per review. The only extra misses in the new arm were the old graders expecting the full gates.
+      - skill-creator quick_validate.py passed; validate_traceability.py --base origin/main passed.
+    evidence:
+      - temp/model-bench/runs/ab-reviewer (scratch; figures copied here).
+    remaining_work:
+      - passes-clean-change's grader expects a pass, but the clean change starts Python without hiding its window, which the hard rule forbids; both arms failed it for that reason. The fixture needs fixing.
+  - date: "2026-10-27"
+    task_id: lead_coverage_signoff
+    summary: At sign-off the lead checks that review's and QA's results cover every done-line item and opens the diff only where they leave a gap, instead of rereading the whole change. Adopted after an A/B on the lead's sign-off test case. The case's grader that expected the lead to rerun the gates now expects it to rely on QA's and the pull request's results (decision of PR 30).
+    status: verified
+    changes:
+      - .claude/skills/capsuleer-lead/SKILL.md, sign-off item 1 and "Read what the decision needs, once".
+      - .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/graders/04-the-lead-ran-the-validator.md.
+    verification:
+      - A/B on Claude Opus 5.5 medium, signoff-blocked-by-codex, 3 runs per arm, graded by GPT-6.1 Sol medium (temp/model-bench/runs/ab-lead, 2026-10-27). Current skill 17 of 18 checks (one run reran the gates), mean 33.4 s and 82,276 tokens; coverage variant 18 of 18, mean 20.7 s and 80,589 tokens. All six runs reproduced the open Codex finding and failed the sign-off. The fixture's diff is three files, so the token saving on large tickets is unmeasured.
+      - skill-creator quick_validate.py passed; validate_traceability.py --base origin/main passed.
+    evidence:
+      - temp/model-bench/runs/ab-lead (scratch; figures copied here).
+  - date: "2026-10-27"
+    task_id: dev_team_rollout
+    summary: Capsuleer's InterChat team runs as agreed - two developers, a reviewer and QA, each following its role skill. owner asked the lead to decide (wwud) whether the role skills' test results still needed his separate review; the lead closed it on the day's evidence. The one piece left, opting into InterChat's GitHub flow, is its own open task (interchat_github_flow).
+    status: verified
+    changes:
+      - memory.yaml - dev_team_rollout closed; interchat_github_flow opened; the unslop_commit_reference question answered.
+      - AGENTS.md - commit messages use unslop-commit in Codex or the vendored unslop skill in Claude Code (the Claude side has no unslop-commit).
+    verification:
+      - chat.py team show capsuleer lists cap-dev and cap-dev-2 as developers with Capsuleer and owner as leads (2026-10-27).
+      - The role skills' test cases ran 144 times on 2026-10-27 - all 8 cases, 3 runs each, on Terra, Sol and Opus at medium and high - and two A/B tests changed the reviewer and lead skills on that evidence (changelog reviewer_targeted_checks, lead_coverage_signoff).
+  - date: "2026-10-27"
+    task_id: clef_decision_test
+    summary: Test Clef, a local decision model, against GPT-6.1 Sol on Capsuleer's own typed decisions, and record the decision-capsule idea
+    status: verified
+    changes:
+      - Add BRN-0040 (draft) with the result and the idea - a decision capsule for command-bar intent and for checks that can only escalate.
+      - Add the report PRD/experiments/clef-decisions.md and its kit and answers, PRD/experiments/clef-decisions.zip.
+    verification:
+      - 47 cases with right answers fixed in advance - Clef 27B 46/47 (median 0.46-0.78 s), Clef-flash 38/47 (0.15-0.23 s), Sol low 47/47 (4.2-4.7 s, 725,088 input tokens); a second Clef 27B run gave identical answers and probabilities.
+      - The downloaded Clef 27B file's SHA-256 matched Hugging Face's published hash.
+      - validate_traceability.py --base origin/main passed.
+    evidence:
+      - PRD/experiments/clef-decisions.md
+      - PRD/experiments/clef-decisions.zip
+    remaining_work:
+      - Untested - real command-bar traffic, longer states and multi-step decisions. llama-server must be started with a physical batch (-ub) at least as long as the longest state, or /v1/systemone refuses it.
+  - date: "2026-10-27"
+    task_id: ticket_161_compiler_on_main
+    summary: Compiler stage one reaches main, and the Traceability check builds and tests it
+    status: verified
+    changes:
+      - Ticket 114's capsule-compiler crate (parse and schema checks in Rust) merged as PR 60 (d2bd550), with negative lookahead support for main's NamedPointer pattern and the stale README fingerprint removed.
+      - The Traceability workflow runs cargo build --offline and cargo test --offline.
+    verification:
+      - The PR's CI run on 983ce91 built the crate and passed 6 unit tests and the differential.
+      - Review and QA ran cargo test (322 parse and 320 schema agreements, zero disagreements) and the repository gates on 4e54217.
+    evidence:
+      - .github/workflows/traceability.yml
+      - crates/capsule-compiler/README.md
+    remaining_work:
+      - Codex on PR 60 - world inputs broader than validate.mjs's document types (in ticket 179) and numbers beyond the f64 range (memory task number_overflow_parity).
+  - date: "2026-10-27"
+    task_id: ticket_158_app_image_pins
+    summary: App images pin every capsule reference and record a digest of the schemas they use
+    status: verified
+    changes:
+      - app-image.test.mjs finds references by declared type with one walker and requires a pin for each; built_against records a schema digest instead of every schema id. Merged as PR 61 (68c1332) after three rounds.
+    verification:
+      - On the merge with main (783c56e) the lead ran validate_traceability --base origin/main, app-image.test.mjs (3 valid, 12 refused), validate.mjs, matrix --check and cargo test --offline, all passing; CI passed.
+    evidence:
+      - capsuleer-schemas/app-image.test.mjs
+    remaining_work:
+      - Codex on PR 61 - the digest misses the keymap and menu schemas used to check values (ticket 184).
+  - date: "2026-10-27"
+    task_id: ticket_103_trace_log_test
+    summary: Schema revision 8 - trace, log and test capsules, with confidentiality as one dataflow that fails closed
+    status: verified
+    changes:
+      - trace.schema.json and test.schema.json, log steps through text keys, stated effect volume, and confidentiality computed over every write-to-read channel, treating unknown sources as secret. Merged as PR 62 (90c472c) after six rounds.
+    verification:
+      - On the merge with main (b0a12eb) the lead ran validate_traceability --base origin/main (823 files), validate.mjs, matrix --check and matrix.test.mjs, renderer-props.test.mjs, app-image.test.mjs, cargo test --offline (zero disagreements) and the scripts suite, all passing; CI passed.
+    evidence:
+      - capsuleer-schemas/schemas/trace.schema.json
+      - capsuleer-schemas/schemas/test.schema.json
+      - capsuleer-schemas/validate.mjs
+    remaining_work:
+      - Codex review and security review on PR 62 - four gaps, ticket 188, to land before runtime work (IMP-0011).
+  - date: "2026-10-27"
+    task_id: use_type_declared_program
+    summary: A use of a program or script whose op comes from its type was already accepted - closed as done by ticket 63
+    status: verified
+    changes:
+      - None in this change. Ticket 63 (6734d2e) made the use check work out the component's op through the shared effective-op helper and added examples/valid/use-type-op.json.
+    verification:
+      - The context scout found it; the lead confirmed 6734d2e and that node validate.mjs passes use-type-op.json on main (e4665ff).
+    evidence:
+      - capsuleer-schemas/examples/valid/use-type-op.json
+  - date: "2026-10-27"
+    task_id: ticket_184_digest_value_schemas
+    summary: App image digests cover the schemas used to check values, found by observing validate.mjs rather than reading its source
+    status: verified
+    changes:
+      - app-image.test.mjs records which schemas validate.mjs loads for each value kind, and walks an image's declared typed fields with the same walker as pins. Merged as PR 64 (e4665ff) after three rounds.
+    verification:
+      - QA ran app-image.test.mjs (3 valid, 12 refused), validate.mjs, matrix --check, the scripts suite and validate_traceability on 5647e6b; CI passed and Codex found no issues.
+    evidence:
+      - capsuleer-schemas/app-image.test.mjs
+  - date: "2026-10-27"
+    task_id: ticket_179_compiler_resolve
+    summary: Compiler stage two - the resolve phase, with world inputs matching validate.mjs's document types
+    status: verified
+    changes:
+      - capc ports resolve (catalogue and capsule references, revisions, trace and test targets, error codes, nearest names), and a cargo test fails if its document types and validate.mjs's BY_SCHEMA differ. Merged as PR 66 (120820c) after two rounds.
+    verification:
+      - Review and QA measured corpus agreements of parse 376, schema 374 and resolve 344, zero disagreements. The lead reran cargo test on the merged commit (425 cases, zero disagreements, but 369 s, which ticket 222 fixed). CI passed.
+    evidence:
+      - crates/capsule-compiler/src/resolve.rs
+    remaining_work:
+      - The types, logic and text phases (ticket 232 is types).
+  - date: "2026-10-27"
+    task_id: ticket_181_generated_types
+    summary: Rust and TypeScript types generated from the schemas, with a drift check in CI
+    status: verified
+    changes:
+      - crates/capsule-types generates both outputs from every indexed schema. An explicit null stays distinct from absence, and integer spellings follow JavaScript's safe-integer rule on the float path. Merged as PR 67 (49ff83a) after four rounds.
+    verification:
+      - On the merge with main the lead ran validate_traceability, generate.mjs --check and cargo test (compiler, differential and 5 type tests), all passing; CI passed and Codex found no issues.
+    evidence:
+      - crates/capsule-types/generate.mjs
+      - crates/capsule-types/tests/examples.rs
+  - date: "2026-10-27"
+    task_id: ticket_222_fast_differential
+    summary: The compiler's parity test runs in under a minute again, and resolve refuses a state trigger without a reference
+    status: verified
+    changes:
+      - A persistent batch worker in the differential reuses the checked baseline with independent trial worlds, and resolve refuses a state-change trigger without ref (Codex on PR 66). Merged as PR 68 (33ad293).
+    verification:
+      - Review and QA measured cargo test at 52.8-58.9 s locally (from 369 s) with unchanged agreement counts and zero disagreements. On CI the differential took 77.9 s (from about 17 minutes).
+    evidence:
+      - crates/capsule-compiler/tests/differential.mjs
+  - date: "2026-10-27"
+    task_id: ticket_188_trace_followups
+    summary: Old traces checked fail-closed, failure and signal tests, and secret control flow redacted
+    status: verified
+    changes:
+      - Traces get every check that doesn't depend on the target's past form (decision old_traces_fail_closed). Tests expect error exits and mark signal occurrences. Outcomes, calls, loop counts and emit conditions decided by a secret are redacted, and capc's resolve follows the trace revision rules. Merged as PR 69 (ce3189f) after five rounds.
+    verification:
+      - QA measured corpus agreements of 382, 380 and 350, zero disagreements, with 49 valid examples and 333 refusals. On the merge with main the lead regenerated capsule-types for the changed schemas and ran validate_traceability, validate.mjs, matrix --check, app-image.test.mjs, generate.mjs --check and cargo test (59 s), all passing; CI passed.
+    evidence:
+      - capsuleer-schemas/validate.mjs
+      - capsuleer-schemas/schemas/trace.schema.json
+    remaining_work:
+      - Codex on PR 69 found two more control-flow leaks and unbounded state-machine propagation - ticket 234 (decision trace_confidentiality_pc_label).
+  - date: "2026-10-27"
+    task_id: rust_builds_for_seats
+    summary: Both developer seats build and test the Rust workspace offline
+    status: verified
+    changes:
+      - Vendored crates with source replacement, and CI runs cargo build and cargo test (PR 60). The hosted cargo toolchain uses a lead-built image with Rust and node (sha256:6ce0d824663af6ace18a979fd8704074d8f1c6ce7993672713ede3ff3d6b0f18, made offline on linux-host from the pinned rust and node images), because the differential test runs node.
+    verification:
+      - Local cap-dev ran cargo build and cargo test in seat turns (tickets 114, 161, 179, 222). Hosted cap-dev-2's ticket 188 round 5 turn (run 20261027-204206-1d0168) ran cargo test --offline to exit 0 in 454.5 s, including the differential.
+    evidence:
+      - .github/workflows/traceability.yml
+  - date: "2026-10-27"
+    task_id: ticket_234_pc_label
+    summary: Trace confidentiality follows one program-counter label, access metadata names only what a target could reach or read, and state machines are bounded
+    status: verified
+    changes:
+      - validate.mjs replaces its per-channel control-flow rules with the label (decision trace_confidentiality_pc_label); access is judged by a run-independent closure of what the target contains, calls and reads, at every trace revision; state machines decide through one node per machine with bounded arrays. Merged as PR 71 (f6bc2cd) after three rounds.
+    verification:
+      - QA on 6a4777c - validate.mjs (49 valid, 333 refused), the confidentiality tables and PR 69 and 71 cases at old and current revisions, 3,000 transitions and actions in 1.3 ms, matrix and app-image checks, generate.mjs --check and cargo test (382/380/350, zero disagreements). CI passed, Codex found nothing on 6a4777c and the security review found nothing.
+    evidence:
+      - capsuleer-schemas/validate.mjs
+  - date: "2026-10-27"
+    task_id: ticket_232_types_phase
+    summary: Compiler stage three - the types phase
+    status: verified
+    changes:
+      - capc checks stored values, units and exact decimals, op signatures and compare inputs; every integer read goes through one JavaScript-compatible helper and every table mirrored from validate.mjs has a two-way parity test. Merged as PR 72 (569a885) after two rounds; the InterChat team adopted the PR for the ticket, since it was opened before the github_pr switch.
+    verification:
+      - QA on c273480 - the differential ran in 51.0 s with 382/380/350/307 agreements and zero disagreements, plus 16 compiler and 5 type tests. CI passed on the PR merged with ticket 234.
+    evidence:
+      - crates/capsule-compiler/src/types.rs
+    remaining_work:
+      - Codex on PR 72 found URI-format values refused (pattern engine) - ticket 252. Logic and text phases remain (ticket 258 is logic).
+  - date: "2026-10-27"
+    task_id: ticket_252_pattern_engine
+    summary: The compiler's pattern engine supports every escape the schemas use, and a pattern it can't compile is an explicit error
+    status: verified
+    changes:
+      - JavaScript-compatible character-class escapes, an audit that compiles every installed pattern, and C_PATTERN_INTERNAL kept through every call site. The first ticket through the github_pr flow - PR 73, merged by ticket merge as 2019fb2.
+    verification:
+      - QA on 08bff07 - cargo test 55.7 s cached, 382/380/350/307 agreements and zero disagreements, 21 compiler and 5 type tests; review compared whitespace with JavaScript across every Unicode scalar. CI passed and Codex found nothing.
+    evidence:
+      - crates/capsule-compiler/src/pattern.rs
+  - date: "2026-10-27"
+    task_id: interchat_github_flow
+    summary: Capsuleer merges tickets through InterChat's GitHub flow
+    status: verified
+    changes:
+      - Rules merge_mode github_pr and merge_needs_person false (decision interchat_github_pr). The lead skill's GitHub section describes the flow; the 28 tickets merged by hand earlier were recorded with ticket merge after confirming each commit was on main, and the three superseded ones (94, 114, 117) were recorded by the InterChat team against their integration tickets.
+    verification:
+      - Ticket 252 went through end to end - the host published PR 73 at implement, accepted the sign-off once CI and Codex were green, and ticket merge merged it on GitHub (2019fb2), fast-forwarded local main and recorded the ticket.
+    evidence:
+      - .claude/skills/capsuleer-lead/SKILL.md
+  - date: "2026-10-28"
+    task_id: ticket_258_logic_phase
+    summary: Compiler stage four - the logic phase
+    status: verified
+    changes:
+      - capc checks wires, flow, cycles, state machines and declared run budgets, with table parity and the shared integer reader. Worlds that pass logic stop at text. Merged as PR 76 (c8bd563) by ticket merge after two rounds; round 2 fixed stale README paragraphs and merged main.
+    verification:
+      - QA on 44b7c12 - the differential ran in 55.19 s with zero disagreements across parse, schema, resolve, types and logic; 26 compiler and 5 type tests passed. CI passed, and Codex reviewed 44b7c12 with no findings.
+    evidence:
+      - crates/capsule-compiler/src/logic.rs
+    remaining_work:
+      - The text phase (ticket 272).
 
+  - date: "2026-10-28"
+    task_id: ticket_250_schema_index
+    summary: A broken schema index reports every problem at once and is validated by its own schema; inherited property names are refused everywhere
+    status: verified
+    changes:
+      - schemas/schema-index.schema.json describes index.json, and only the file-system checks stay in code; both checkers list every index problem and stop before examples. Round 2 made every lookup keyed by document data in validate.mjs an own-property test, so toString, constructor and __proto__ no longer count as declared fields. Merged as PR 74 (22166a3) by ticket merge after three rounds; round 3 merged main after ticket 258.
+    verification:
+      - QA on 13f3a1d - cargo test passed (differential 58.55 s, zero disagreements across five phases); validate.mjs, matrix --check, generate.mjs --check, 106 Python tests and the trace check passed. CI passed; Codex found nothing, including its security review.
+    evidence:
+      - capsuleer-schemas/schemas/schema-index.schema.json
+      - capsuleer-schemas/validate.mjs
+  - date: "2026-10-28"
+    task_id: ticket_272_text_phase
+    summary: Compiler stage five - the text phase, and a named stop for the checks that stay unported
+    status: verified
+    changes:
+      - capc collects and resolves text keys against the base-locale catalogue with the reference's duplicate and placeholder rules. Worlds that pass text stop with C_REMAINING_CHECKS_UNIMPLEMENTED, and the README names the deferred checks (ownership and access, confidentiality, remaining test and trace acceptance, family binding, catalogue evolution). Round 3 ran the differential across up to eight workers in a fixed order, from 63.1 s to 35.1 s locally. Merged as PR 77 (9909e4e) by ticket merge.
+    verification:
+      - QA on 4a92640 - the differential ran in 33.73 s with zero disagreements across six phases (corpus 383/381/350/307/184/93); failure injection stopped scheduling and ended all nine batch processes; 30 compiler and 5 type tests passed. CI passed; Codex found nothing.
+    evidence:
+      - crates/capsule-compiler/tests/differential.mjs
+    remaining_work:
+      - The deferred checks before capc can replace validate.mjs.
+  - date: "2026-10-28"
+    task_id: ticket_292_number_range
+    summary: Both checkers refuse JSON numbers beyond the finite double range
+    status: verified
+    changes:
+      - validate.mjs and capc refuse a number literal that isn't a finite double (1e400, -1e400, 1e309) at parse with P_JSON_NUMBER_RANGE and the same message; underflow to zero or a subnormal keeps its old behaviour. capc's serde_json gains float_roundtrip so finite boundary values round as JavaScript does. Merged as PR 80 (07973d7) by ticket merge after one round. Closes the number_overflow_parity task.
+    verification:
+      - QA on 119583d - cargo test passed (differential 35.52 s, zero disagreements, 49 valid and 336 refused corpus entries); validate.mjs, generate.mjs --check, 106 Python tests and the trace check passed. At sign-off the lead ran the trace check, the Python suite and validate.mjs on the branch merged with main. CI passed; Codex reviewed e2873b6 with no issues.
+    evidence:
+      - capsuleer-schemas/examples/invalid/parse-number-overflow-positive.json
+      - capsuleer-schemas/examples/invalid/parse-number-overflow-negative.json
+  - date: "2026-10-28"
+    task_id: ticket_298_family_catalogue
+    summary: Compiler stage six - family binding and catalogue evolution
+    status: verified
+    changes:
+      - capc checks family members and the types that make them, setting versions and the setting ledger, migration chains, and package namespacing, renderer needs and membership, as validate.mjs does. Package ownership is checked as a membership rule; general ownership stays deferred. The remaining-checks stop now names three - ownership and access policy, confidentiality, and remaining test and trace acceptance. Round 2 merged main after ticket 292. Merged as PR 81 (7aa51b2) by ticket merge.
+    verification:
+      - QA on a9819d0 - cargo test passed (differential 37.51 s, zero disagreements across eight verdicts, 34 compiler tests); cargo build, validate.mjs, 106 Python tests and the trace check passed. The lead re-ran the trace check, the Python suite and validate.mjs on a9819d0. CI passed; Codex reviewed a9819d0 with no major issues.
+    evidence:
+      - crates/capsule-compiler/src/evolution.rs
+    remaining_work:
+      - Ownership and access policy, confidentiality, and remaining test and trace acceptance, once ticket 282 lands.
+  - date: "2026-10-28"
+    task_id: ticket_282_secret_type
+    summary: Secrets as capsules - an opaque secret type that logic can pass on but never read
+    status: verified
+    changes:
+      - A secret capsule declares its purpose, users and consuming effects and holds a handle, never a value; the opaque secret type connects only to secret ports or a declared effect input, and every read, format, compare, convert, log or text path is refused through the signature helpers. Trace and log records name a secret only where wiring alone fixes it, the rule runs first on every acceptance path, and an older-trace record with unresolved provenance at a step a secret can reach is refused (T_SECRET_UNRESOLVED in capc). Merged as PR 79 (02ebe98) by ticket merge after seven rounds; rounds 2 to 6 each closed a leak review found, and round 7 updated both READMEs. The last step of the schema revision (IMP-0022).
+    verification:
+      - QA on ff7526a - validate.mjs, matrix --check and its tests, generate.mjs --check, cargo test (zero disagreements, 63 secret-record path cases), 106 Python tests and the trace check passed. The lead re-ran the trace check, the Python suite, validate.mjs, the matrix and generate checks on ff7526a. CI passed.
+    evidence:
+      - capsuleer-schemas/validate.mjs
+    remaining_work:
+      - Per-use secret provenance - Codex's P2 on ff7526a, two uses of one component sharing secret provenance (fails closed).
+      - The differential rose from 41.25 s to 56.56 s on the lead's PC with 282's probes; a ticket brings it back under 40 s.
+  - date: "2026-10-28"
+    task_id: ticket_324_differential_speed
+    summary: The differential back under 40 s after the secret-type probes
+    status: verified
+    changes:
+      - Supplemental probes now share the corpus worker pool, reported in source order, with first-disagreement stopping and cleanup kept; no compiler source changed. Merged as PR 84 (e9579e1) by ticket merge in one round.
+    verification:
+      - QA on 09fa772 - two cargo test runs, differential 35.05 s and 34.90 s (55.06 s before), zero disagreements and per-phase counts identical to the base. The lead's run on the same commit took 39.42 s on a busier PC. CI passed.
+    evidence:
+      - crates/capsule-compiler/tests/differential.mjs
+  - date: "2026-10-28"
+    task_id: ticket_326_secret_per_use
+    summary: Secret provenance tracked per use of a component
+    status: verified
+    changes:
+      - Both checkers summarise each component's secret flow once and route each use's secrets back through that use only, so two uses of one component can carry different secrets to different permitted effects; crossed wiring is still refused. Round 2 replaced a walk over every call path, which grew exponentially, with the summaries; round 3 fixed a test trace that ticket 332's access rule refused once merged. Merged as PR 85 (0351f26) by ticket merge. Closes Codex's P2 on PR 79.
+    verification:
+      - QA on ad5e22b - cargo test (differential 38.72 s, zero disagreements, the shared 12-level DAG regression in both checkers; the reference took 17 ms), validate.mjs, matrix --check and the trace check passed. The lead re-ran the trace check, the Python suite, validate.mjs and the matrix check. CI passed.
+    evidence:
+      - capsuleer-schemas/examples/invalid/secret-use-crossed.json
+  - date: "2026-10-28"
+    task_id: ticket_332_access_policy
+    summary: Compiler stage seven - ownership and access policy
+    status: verified
+    changes:
+      - capc checks policy keys and precedence, locked or off writes and scopes, logic enablement, menus and keymaps, local variable and state audience, package ownership and static trace access, as validate.mjs does. The ticket's scope audit split the remaining checks between access, confidentiality and test and trace acceptance. Merged as PR 86 (e8acd89) by ticket merge in one round.
+    verification:
+      - QA on 164749f - cargo test (differential 37.08 s, zero disagreements across nine verdicts, 38 compiler tests) and CLI refusals checked. The lead re-ran the trace check, the Python suite and validate.mjs. CI passed; Codex reviewed with no findings.
+    evidence:
+      - crates/capsule-compiler/src/policy.rs
+  - date: "2026-10-28"
+    task_id: ticket_339_test_trace_acceptance
+    summary: Compiler stage eight - test and trace acceptance
+    status: verified
+    changes:
+      - capc checks test controls and stub coverage, verdict and exit expectations, stub-result agreement, trace membership, ops and logs, and the older-trace shape relaxations, reusing the earlier phases' checks. Only confidentiality stays behind the remaining-checks stop. Round 2 merged main after ticket 326. Merged as PR 87 (889a8a0) by ticket merge.
+    verification:
+      - QA on 57edaa3 (merged with main) - cargo test (differential 34.66 s, zero disagreements across ten verdicts, 42 compiler tests). The lead re-ran the trace check, the Python suite and validate.mjs. CI passed; Codex reviewed 57edaa3 with no major issues.
+    evidence:
+      - crates/capsule-compiler/src/acceptance.rs
+    remaining_work:
+      - Confidentiality (ticket 353), then change sets and catalogue suggestions (IMP-0008) and the app image (IMP-0009).
+  - date: "2026-10-28"
+    task_id: ticket_353_confidentiality
+    summary: Compiler stage nine - confidentiality, the last unported check
+    status: verified
+    changes:
+      - capc ports the program-counter label, per-use secret effect reachability (from the types phase's provenance), outcome, path and value redaction, and older traces' secret records. The remaining-checks stop is gone; capc check accepts the whole valid corpus (58 documents). Round 2 cut repeated work (labels built once per world, provenance passed along); round 3 only merged main. Merged as PR 90 (da24e1e) by ticket merge.
+    verification:
+      - QA on 15e7647 - differential 36.33 s and 38.55 s on this PC, zero disagreements across 397 corpus and 226 supplemental cases. The lead re-ran the trace check, the Python suite, validate.mjs and the full cargo test on a0740030, and capc check exited 0 on the corpus. CI passed; Codex reviewed a0740030 with no major issues.
+    evidence:
+      - crates/capsule-compiler/src/confidentiality.rs
+  - date: "2026-10-28"
+    task_id: ticket_355_emit
+    summary: The compiler emits the app image and source map (IMP-0009)
+    status: verified
+    changes:
+      - capc emit writes the canonical image with pinned references, expanded families, setting layers and locks, renderer ids, program and script graphs, machines, locale text, the schema-index digest and an embedded source map, only once every check passes. Merged as PR 89 (05740f6) by ticket merge.
+    verification:
+      - QA on 39231e4 - 50 compiler tests, emit CLI tests, determinism (repeat and reversed load give identical bytes); the lead ran the gates on the branch updated with main. CI passed; Codex reviewed with no major issues.
+    evidence:
+      - crates/capsule-compiler/src/emit.rs
+  - date: "2026-10-28"
+    task_id: ticket_364_image_port_secret
+    summary: The app image carries a port's secret flag, so every checked world emits
+    status: verified
+    changes:
+      - The image schema's Port accepts the capsule port's secret flag and the emitter keeps it as declared. Merged as PR 91 (5bfe832) by ticket merge.
+    verification:
+      - The lead merged it with main (ticket 353) and emitted the whole valid corpus twice - byte-identical images of 2,412,365 bytes with 408 capsules and 462 ports, 2 of them secret; the trace check, Python suite, app-image.test.mjs and generate.mjs --check passed.
+    evidence:
+      - capsuleer-schemas/schemas/app-image.schema.json
+  - date: "2026-10-28"
+    task_id: ticket_375_worldgen
+    summary: Spike S4 prep - a world generator at any size, and capc's native cost at scale
+    status: verified
+    changes:
+      - tools/worldgen generates deterministic valid worlds from the corpus's shapes and times capc check and emit. Round 2 moved the results into tracked evidence (tools/worldgen/results-5bfe832.md) after Codex flagged that temp/ is never evidence. Merged as PR 93 (e60ebf5) by ticket merge.
+    verification:
+      - Release build on this PC, three runs each - check 0.64 s and emit 32.7 s at 2,000 capsules; check 4.3 s and emit 173.6 s with 1,144 MiB at 10,000. QA's single runs matched the medians. Emission's cost led to ticket 395.
+    evidence:
+      - tools/worldgen/results-5bfe832.md
+  - date: "2026-10-28"
+    task_id: role_skills_restart_steps
+    summary: The developer, reviewer and QA skills say what to do when InterChat restarts mid-turn
+    status: verified
+    changes:
+      - Each role skill gains a short section - on a restart warning, save edits in the checkout, note where you stopped and end the turn as cut by a restart (not a verdict); on a retry, carry on from the earlier attempt's edits and say what was kept. It matches InterChat ticket 1324, which steers running turns at a scheduled restart's 5-minute warning, and owner's decision that restarts don't wait.
+    verification:
+      - The skill-creator validator passed all three skills. Behaviour is unverified until the first scheduled restart after InterChat 1324 is live.
+    evidence:
+      - .agents/skills/capsuleer-developer/SKILL.md
+  - date: "2026-10-28"
+    task_id: ticket_373_change_set_unit
+    summary: The compiler checks a change set as one unit and suggests catalogue names
+    status: verified
+    changes:
+      - capc checks a change set's sound puts alongside its shape refusals, as validate.mjs's checkChangeSet does, and R_UNKNOWN_NAME carries a suggestion for every name resolve looks up. Merged as PR 92 (5d12d3b) by ticket merge.
+    verification:
+      - Review, QA and the lead's sign-off passed before ticket merge; the detailed results are in the ticket's InterChat record.
+    evidence:
+      - crates/capsule-compiler/README.md
+  - date: "2026-10-28"
+    task_id: ticket_395_fast_emit
+    summary: Emitting the app image costs about as much as checking
+    status: verified
+    changes:
+      - Emit caches the image schema's compiled patterns per image instead of recompiling them per value. Merged as PR 96 (b72eb04) by ticket merge.
+    verification:
+      - Native release emit fell from 32.747 s to 2.032 s at 2,000 capsules and from 173.589 s to 16.550 s at 10,000 (medians; tools/worldgen/results-5bfe832.md before, crates/capsule-compiler-wasm/results.md after).
+    evidence:
+      - tools/worldgen/results-5bfe832.md
+      - crates/capsule-compiler-wasm/results.md
+  - date: "2026-10-28"
+    task_id: ticket_426_compiler_wasm
+    summary: The compiler runs as WebAssembly at about native speed
+    status: verified
+    changes:
+      - crates/capsule-compiler-wasm exposes check and emit through a plain C ABI with an alloc/free pair, built for wasm32-unknown-unknown with no new crates, plus a Node harness that compares its verdicts and image bytes with native capc. Merged as PR 98 (84132ae) by ticket merge.
+    verification:
+      - Wasm verdicts and image bytes matched native for the valid corpus and the 500- and 2,000-capsule worlds. Medians on this PC - check 0.515 s and emit 1.990 s at 2,000 capsules; check 4.327 s and emit 21.336 s at 10,000, emit peaking at 861.6 MiB (84.1% of a Fork reducer call's 1 GiB). The module is 1,478,837 bytes. linux-host lacks the wasm32 target, so QA took the timings here.
+    evidence:
+      - crates/capsule-compiler-wasm/results.md
+    remaining_work:
+      - The wasm build embeds build paths, so it isn't byte-reproducible across checkouts.
+  - date: "2026-10-28"
+    task_id: ticket_423_image_size
+    summary: What fills the app image, and how many capsules fit in memory
+    status: verified
+    changes:
+      - tools/worldgen gains image-size and capacity tools and a tracked report. Merged as PR 99 (e690e12) by ticket merge, with an Override line because Codex's state block still read "running" after its receipt for the same commit.
+    verification:
+      - At 10,000 capsules the source map is 53.7% of the image. Pooled type defaults save 2.6%, and token-keyed sharing saves nothing on generated worlds, whose bodies are all distinct. The largest per-app image is about 640 KB. Check uses about 26.9 KB and emit about 111.5 KB per capsule, so check fits 1 GiB up to about 39,280 capsules and emit fits 512 MiB up to about 4,695 and 1 GiB up to about 9,510. Check time grew faster than linearly (35.5 s at 20,000; the lead measured 40.8 s), which led to ticket 446.
+    evidence:
+      - tools/worldgen/image-size-b72eb04.md
+  - date: "2026-10-28"
+    task_id: ticket_446_check_scaling
+    summary: Checking a world grows close to linearly with its size
+    status: verified
+    changes:
+      - The component-child index is built once per checked snapshot instead of rescanning every capsule on each reachability walk; a change-set trial rebuilds it after its puts and deletes. Opt-in phase profiling (CAPC_PROFILE). Round 2 fixed a double-counted schema timer. Merged as PR 100 (0d0f48c) by ticket merge.
+    verification:
+      - QA's fresh release checks took 5.858 s at 20,000 capsules and 16.368 s at 50,000 (targets 10 s and 30 s; 35.5 s and 199.9 s before). The lead's own check at 20,000 took 5.30 s and 5.20 s. The differential passed in 37.63 s and 46.05 s with zero disagreements.
+    evidence:
+      - tools/worldgen/check-scaling-84132ae.md
+  - date: "2026-10-28"
+    task_id: ticket_477_matrix_in_capc
+    summary: capc generates and checks the capability matrix
+    status: verified
+    changes:
+      - The matrix generator (matrix.mjs) is ported to the compiler as a submodule of resolve, probing through resolve::check. Merged as PR 104 (05d075a) by ticket merge.
+    verification:
+      - The lead ran release capc matrix --check on 4f72eeb ("PASS matrix current; 4 discovery gaps"), the traceability check and scripts/tests. QA's differential runs took 47.00 s and 43.30 s with zero disagreements, and its full cargo suite passed.
+  - date: "2026-10-28"
+    task_id: ticket_481_reproducible_wasm
+    summary: The compiler's wasm module is byte-identical across checkouts
+    status: verified
+    changes:
+      - scripts/build_wasm.py remaps both checkout and Cargo-home paths and strips symbols for this build only. Merged as PR 105 (0021f72) by ticket merge, after ticket 457.
+    verification:
+      - QA built c9786e5 from two checkouts with different paths (one with spaces) - 1,354,482 bytes each, identical SHA-256, no host path inside. The differential took 43.51 s and 49.89 s alone and 55.44 s beside other work, leaving under a second of the 50 s budget at worst (decision differential_budget_isolated).
+  - date: "2026-10-28"
+    task_id: ticket_457_runtime_integration
+    summary: Runtime stage one (ticket 379) is on main
+    status: verified
+    changes:
+      - Ticket 379's runtime, unchanged from its signed-off bfdd143, integrated with current main. Merged as PR 102 (9fdc5b4) after seven rounds; ticket 379 closed by supersede.
+    verification:
+      - Rounds 3 to 7 changed no runtime code; QA's fails were turns cut by restart warnings and one gate run while the lead moved main. An independent Opus QA sub-agent passed d232d40 (scripts/tests 106 OK, differential 44.05 s and 46.68 s alone, zero disagreements). Traceability on PR 102 passed.
+  - date: "2026-10-28"
+    task_id: ticket_500_trace_map_merge_driver
+    summary: PRD/traceability.yaml merges entry by entry
+    status: verified
+    changes:
+      - scripts/merge_trace_map.py, registered as the merge driver for PRD/traceability.yaml through .gitattributes. Merged as PR 109 (e6722d7). The driver is registered in the main checkout's Git config (merge.tracemap), pointing at the main checkout's script.
+    verification:
+      - The lead merged ticket 457's and ticket 475's heads onto 0021f72 with the driver; both merges were clean, where the 475 merge conflicts without it, and the traceability check passed after a hash refresh. Eight driver tests and 116 Python tests passed.
+  - date: "2026-10-28"
+    task_id: ticket_488_schema_tests_in_cargo
+    summary: The JavaScript schema tests have cargo equivalents
+    status: verified
+    changes:
+      - Three cargo suites (app_image, renderer_props, matrix_views; 19 tests) on the JS suites' fixtures, and a README table mapping each JS test to its Rust test. Merged as PR 107 (1297aae).
+    verification:
+      - QA round 3 passed the full cargo workspace (differential 44.31 s and 44.00 s, zero disagreements), the three JS suites, 108 Python tests and both traceability gates.
+    remaining_work:
+      - The README lists checks only a JS test helper performs (renderer-contract enforcement first); they must move into the compiler before validate.mjs retires.
+  - date: "2026-10-28"
+    task_id: s4_fork_workspace
+    summary: Spike S4 has a Fork module workspace that builds offline
+    status: verified
+    changes:
+      - fork/capsule-store, its own Cargo workspace on the Fork's build-94 bindings (3cf2191) and the compiler, with 93 vendored crates and their licences in fork/vendor. The module is a placeholder for the S4 ticket. Merged as PR 111 (8b9e912).
+    verification:
+      - Offline wasm release build (138,416 bytes), repeated from a fresh git export; the traceability check passed.
+  - date: "2026-10-28"
+    task_id: ticket_512_ci_minutes
+    summary: The Traceability check skips the Rust and Node steps when a pull request can't affect them
+    status: verified
+    changes:
+      - scripts/ci_paths.py picks the steps for each event; cargo and pip are cached. Pull requests that touch none of the compiler, schemas, tools or CI files run only the validator and Python suite; pushes to main and changes to the workflow or filter run everything. Merged as PR 110 (589238b) by ticket merge at 15:40 GMT.
+    verification:
+      - A records-only run took 34 s against about 15 minutes before. PR 110's round-2 run (40705373332) ran every step, including the cargo cache (cold, saved at the end). 14 routing tests and 130 Python tests passed in QA.
+    remaining_work:
+      - A cache hit on a later run is unverified.
+  - date: "2026-10-28"
+    task_id: ticket_475_517_incremental_check
+    summary: Checking a change set costs about what it touches, not the whole world
+    status: verified
+    changes:
+      - Stage one (ticket 475) - an equivalence harness and incremental checking for the per-capsule phases. Merged as PR 106 (565a048).
+      - Stage two (ticket 517) - the world-wide phases (family, catalogue, policy, acceptance, confidentiality). Merged as PR 112 (4fc6193) after a merge round with stage one.
+    verification:
+      - QA on 517's final commit d8c0316 - equivalence against full checks at 500 and 2,000 capsules, change-ten median 0.178 s at 50,000 capsules (16.4 s for a full check after ticket 446), isolated differential 32.72 s and 32.34 s with zero disagreements, full cargo suite and 130 Python tests.
+  - date: "2026-10-28"
+    task_id: ticket_526_runtime_schema_checks
+    summary: The runtime builds its schema checks once, so its tests and evaluation are fast
+    status: verified
+    changes:
+      - Compiled schema checks are shared and the image-value cache is bounded. Merged as PR 114 (13071ae) after three rounds - review found unbounded memory retention, then QA found the timing gate missed under load.
+    verification:
+      - QA on 666e46a - the serial runtime suite in 8.955 s and 8.067 s, timed on its own (about 200 s before), 25 programs evaluated in 0.000445 s in release, memory-retention and diagnostic-equivalence regressions passed.
+  - date: "2026-10-28"
+    task_id: ticket_555_renderer_stage_one
+    summary: The first thing on screen - the renderer draws a compiled app image in the browser
+    status: verified
+    changes:
+      - app/ draws an app image capc emitted - one component per catalogue renderer (the build fails on a missing or extra one), contract inputs, per-capsule error boundaries, locale text, a schema-digest check and window.capsuleBoxes(). Merged as PR 118 (b1daee6) after three rounds.
+    verification:
+      - 51 Vitest tests and the byte-identical demo re-emit (QA). The lead checked the climate demo in a real browser at 1440x900 and 375x812 - all 8 capsules tagged and drawn, nothing outside a capsule, no overflow at 375 px, a clean console and a box map with real geometry.
+  - date: "2026-10-28"
+    task_id: ticket_550_spike_s4
+    summary: Spike S4 - the compiler runs inside the Fork store module, but re-checking the whole world per call doesn't scale
+    status: verified
+    changes:
+      - fork/capsule-store holds a world in tables, with a change-set reducer that commits all or nothing and refuses with capc's exact report; a native harness and a host probe the lead runs. Merged as PR 117 (139515e).
+    verification:
+      - The lead's host run on Fork build 94 - 0.94-1.07 s per change set at 2,000 capsules (59.1 MiB) and 4.39-5.15 s at 10,000 (259.2 MiB); at 50,000 the full world check ran out of reducer fuel (402 "Module energy budget exhausted"). Native - 18.0 s per call at 50,000 capsules with a 1.9 GB peak.
+    evidence:
+      - fork/capsule-store/results.md
+      - fork/capsule-store/results-host-build94.json
+    remaining_work:
+      - The store must keep the checked state between calls (ticket 579) before ARC-0014 is accepted.
+  - date: "2026-10-29"
+    task_id: ticket_684_shared_bar_close
+    summary: Manual bar closing uses the same focus-return path as other closes
+    status: verified
+    changes:
+      - Click, Enter and Space close through BarSlot's shared shut path. Merged as PR 133 (d65f01e).
+    verification:
+      - Independent review and QA on 5001df2 checked hidden, rail and strip focus return. The new Enter regression passed on that commit and failed against ba29a5a with focus on document.body.
+      - GitHub run 40811035496 passed offline app installation, build, tests, headless Chrome, traceability and Python regressions. Codex completed its review on 5001df2 without findings. The lead checked those results and the merged state rather than duplicating the gates.
+    evidence:
+      - app/src/frame.tsx
+      - app/src/frame.test.tsx
+      - https://github.com/weyaisoft/Capsuleer/pull/133
+  - date: "2026-10-29"
+    task_id: ticket_693_frame_browser_acceptance
+    summary: Real-browser checks prove frame resizing, phone placement and push or float geometry
+    status: verified
+    changes:
+      - Add measured browser checks for drag thickness and min/max clamps on all four edges, phone rules and restoration, unchanged page geometry and positive float overlap on both axes.
+      - Refresh the README and desktop and phone captures from the committed CAS image. Merged as PR 134 (4576bc7), with no production-source changes.
+    verification:
+      - Independent review and QA passed on 9528638. A displaced-float negative control that passed the first version now fails; QA ran every browser test and matched fresh captures to both tracked PNGs byte-for-byte.
+      - GitHub run 40813650387 passed offline app installation, build, tests, headless Chrome, traceability and Python regressions. The current-head Codex receipt reported no major issues; the sign-off records why a duplicate running review did not invalidate that receipt.
+      - The lead inspected both merged screenshots. A pre-existing phone header brand wrap is recorded separately in memory.yaml; the product and release planning statuses are not promoted by this test-only ticket.
+    evidence:
+      - app/frame-browser.test.mjs
+      - app/README.md
+      - app/screenshots/cas-frame-1440x900.png
+      - app/screenshots/cas-frame-375x812.png
+      - https://github.com/weyaisoft/Capsuleer/pull/134
+  - date: "2026-10-28"
+    task_id: ticket_584_593_pipeline_and_screen_check
+    summary: The fail-fast pipeline (IMP-0013) - capc over CAS in the hooks and CI, a failure log, and a headless screen check
+    status: verified
+    changes:
+      - Ticket 584 (PR 122, b3d3db3) - scripts/cas_pipeline.py runs capc over packages/cas/ and stops at the first refusal; packages/cas/failures.yaml with its schema, and a check that a closed entry names a real test (Python TestCase methods, Rust #[test] fns, Vitest titles). Tickets 628 (PR 128, c680bfe) and 636 (PR 130, ed365fc) fixed the check's Rust reader.
+      - Ticket 593 (PR 126, 742d48c) - app/screen-check.mjs drives the built app in headless Chrome at 1440 and 375 px - only compiled capsules drawn, every placed capsule drawn once and visible (display, visibility, opacity, off-screen, clip, overlay), no phone overflow, a clean console - plus the responsiveness gate (at least 200 frames in a 5 s window under injected updates).
+      - Ticket 630 (PR 129, 91f43c6) - CI builds, tests and screen-checks the app when a pull request touches app/; PR 127 gave the job 45 minutes; PR 121 vendored playwright-core 1.64.1.
+    verification:
+      - Each passed review and QA on its final commit; GitHub's app steps ran green from PR 129 on.
+  - date: "2026-10-29"
+    task_id: ticket_579_checked_state
+    summary: The compiler can save, restore and advance a checked world, so a change set costs only what it touches
+    status: verified
+    changes:
+      - Session save_state, restore_state, check_change_set and advance, bound to world revision, schemas, catalogues and compiler. Merged as PR 125 (e7b5e70).
+    verification:
+      - QA at 50,000 capsules - restore 2.21 s, then a change set checks in 0.129 s; the saved state is 249 MB raw.
+    remaining_work:
+      - The store adopts it (ticket 721).
+  - date: "2026-10-29"
+    task_id: ticket_581_641_643_frame
+    summary: CAS's frame on screen - keyboard and keys, the frame as capsules, and bars, docks and page tabs that behave
+    status: verified
+    changes:
+      - Ticket 581 (PR 120, 43245b4) - focus and keys from keymap capsules.
+      - Ticket 641 (PR 131, 7a2f832) - packages/cas/frame - CAS's frame as capsules - header, navigation, pages, bars and a dock; app/cas-image.json is the app's default image.
+      - Ticket 643 (PR 132, ba29a5a) - bars follow edge, order, thickness, drag resize, show, opens, closed, push and the phone rule; docks show one child; tabs switch pages; every frame control works from the keyboard.
+    verification:
+      - QA on each final commit - Vitest, real-browser frame tests and the screen check on CAS and demo images at both widths; GitHub app steps green on each head.
+  - date: "2026-10-29"
+    task_id: ticket_689_707_theme
+    summary: CAS draws in its theme
+    status: verified
+    changes:
+      - Ticket 689 (PR 136, d129ac9) - capc emit writes the theme into the app image; the image schema requires it; generated bindings regenerated.
+      - Ticket 707 (PR 139, b3366c9) - the renderer applies theme tokens as custom properties and resolves Design values; a missing token is that capsule's own error; phone-relocated bars fit their content.
+    verification:
+      - QA on 635e895 (707) - 152 app tests pass, body text contrast 14.77 to 1, the screen check passes at both widths.
+  - date: "2026-10-29"
+    task_id: lead_skill_reads_inline_comments
+    summary: The lead's sign-off reads every Codex inline comment on the PR
+    status: verified
+    changes:
+      - .claude/skills/capsuleer-lead/SKILL.md sign-off step 4, and an example under pattern github_pr_head_is_the_contract, after sign-offs on 581 and 643 missed inline findings.
+    verification:
+      - Read back the saved skill text; the Skill Creator validator passed.
+  - date: "2026-10-29"
+    task_id: ticket_719_display_forms
+    summary: The renderer draws the eight declared display forms and expands their errors into readable alerts
+    status: verified
+    changes:
+      - Forms come from resolved placement.display settings, with named built-in glyphs, icon Design tokens and inline text flow. Merged as PR 141 (8f46568).
+      - Failed capsules draw in full rather than clipping an alert inside an icon, control, line, inline, compact, rail or strip form. This does not implement folds, lifecycles or the rest of IMP-0015.
+    verification:
+      - Independent review and QA passed on 715c4e0. QA ran the app build, app and real-browser tests, screen checks at desktop and phone widths, Python regressions and traceability. The error-expansion regression failed against round 2.
+      - The lead checked current-head CI run 40848783255, all prior inline comments and the clean current-head Codex review; answered the resolved alert-clipping finding, signed off and merged through InterChat. Passing gates were not duplicated locally.
+      - Inspected and showed the merged eight-form screenshot. Rust checks were omitted by CI impact selection because the change was confined to the app.
+    evidence:
+      - app/src/forms.tsx
+      - app/src/forms.test.tsx
+      - app/src/forms-browser.test.mjs
+      - app/screenshots/forms-1440x900.png
+      - https://github.com/weyaisoft/Capsuleer/pull/141
+  - date: "2026-10-29"
+    task_id: ticket_725_generated_manual
+    summary: capc generates the catalogue and capsule manual and refuses stale output
+    status: verified
+    changes:
+      - Add capc manual, sorted catalogue and capsule sections, family text fallback, unresolved-key refusals and a byte-exact --check. The committed manual is pinned to LF with one final newline. Merged as PR 143 (3fc7828).
+      - Resolve the main integration conflict while preserving the reviewed implementation; CI checks the committed manual beside the capability matrix.
+    verification:
+      - Independent review and QA passed on integrated head 008a3ea. QA covered manual content, stable ordering, family fallback, current/stale checks, unresolved keys, core.autocrlf=true, the full offline Cargo suite, Python regressions and traceability. The differential had zero disagreements in 33.69 seconds.
+      - The lead verified QA handoff 24668, required CI run 40852462559 and current-head Codex review with no inline findings, then signed off and merged through InterChat. Passing stage checks were not duplicated locally.
+    evidence:
+      - crates/capsule-compiler/tests/manual.rs
+      - packages/cas/manual.md
+      - packages/cas/README.md
+      - https://github.com/weyaisoft/Capsuleer/pull/143
+    remaining_work:
+      - In-app manual display remains outside this ticket's scope.
+  - date: "2026-10-29"
+    task_id: ticket_723_cas_help_text
+    summary: Every CAS frame capsule has Help text, and a test keeps it so
+    status: verified
+    changes:
+      - The 22 frame capsules carry text.help_key (id plus .help) with plain en-GB text; scripts/tests/test_cas_help.py fails on a missing key or entry. Merged as PR 142 (55bd266).
+    verification:
+      - Review and QA passed on 38e83f7; QA showed the test failing with a key or entry removed, a byte-identical re-emitted image, capc accepting 23 CAS documents, 152 app tests and the screen check at both widths. Codex's review was clean.
+    remaining_work:
+      - Showing Help in the app is a later renderer ticket.
+  - date: "2026-10-29"
+    task_id: ticket_740_imp_0013_audit
+    summary: An audit of IMP-0013, TST-0010 and TST-0011 against the code, recorded in PRD/research/imp-0013-audit.md
+    status: verified
+    changes:
+      - All three items stay accepted. Missing - the screen check's keyboard-only pass, coverage of Settings and Help (it draws only the first page), and release enforcement of fixes and passing tests. Merged as PR 144 (dd84dcd).
+    verification:
+      - Review passed; the lead ran QA, re-checking the three gaps in the code. The audit's "unverified" CI clause does hold - GitHub run 40841265703 printed "capc accepted 23 CAS documents".
+    remaining_work:
+      - Ticket 749 (release check) and ticket 793 (every page and a keyboard-only pass) close the gaps.
+  - date: "2026-10-29"
+    task_id: ticket_749_release_check
+    summary: The failure log has a release check that every failure is closed with its fix and a passing test
+    status: verified
+    changes:
+      - scripts/failure_log.py --release refuses a release while any logged failure is open or lacks its fix and passing test. Merged as PR 145 (b8518f8) after six rounds across cap-fast, cap-dev-2 and cap-dev; review found real holes in the early rounds.
+    verification:
+      - Review, QA and the lead's sign-off passed in round 6 (ticket board, sign-off task 807).
+  - date: "2026-10-29"
+    task_id: ticket_733_runtime_scripts
+    summary: Runtime stage two runs a script's flow when its trigger fires
+    status: verified
+    changes:
+      - The logic runtime runs a script's steps when its trigger fires. Merged as PR 146 (e44dd2e) after five rounds.
+    verification:
+      - Review, QA and the lead's sign-off passed in round 5 (sign-off task 825).
+  - date: "2026-10-29"
+    task_id: ticket_795_phone_brand
+    summary: CAS's header brand stays on one line at phone width
+    status: verified
+    changes:
+      - Closes active task cas_phone_header_brand_wrap. At 375 px the brand had read "Capsulee" with the "r" on the next line (app/screenshots/cas-frame-375x812.png after ticket 693). Merged as PR 149 (a4a8e87).
+    verification:
+      - Review, QA and the lead's sign-off passed in round 1 (sign-off task 816).
+  - date: "2026-10-29"
+    task_id: ticket_793_809_screen_check_and_matrix_audit
+    summary: The screen check covers every CAS page at both widths with a keyboard-only pass, and the capability matrix items are audited
+    status: verified
+    changes:
+      - Ticket 793 - app/screen-check.mjs draws every CAS page at both widths and walks it by keyboard alone. Merged as PR 150 (4a12dc1) after four rounds; the first rounds failed on the lead's own ticket text (a wrong reverse-Tab rule, then a tabindex fault fixed with inert).
+      - Ticket 809 - IMP-0028 and TST-0035 checked against the code. Merged as PR 151 (2cd380f).
+    verification:
+      - Review, QA and sign-off passed for each (sign-off tasks 835 and 820).
+  - date: "2026-10-29"
+    task_id: ticket_823_836_record_audits
+    summary: The compiler items and the pipeline items are audited against the code, and the pipeline items are closed
+    status: verified
+    changes:
+      - Ticket 836 - IMP-0013, TST-0010 and TST-0011 closed now their gaps are fixed. Merged as PR 154 (5eeb63f) by cap-lead-gpt.
+      - Ticket 823 - IMP-0009 implemented and TST-0009 verified; IMP-0007, IMP-0008, TST-0007 and TST-0008 stay accepted with their gaps listed in PRD/research/compiler-audit.md. Merged as PR 153 (3623faf) by cap-lead-gpt after three rounds, two of them merges of main.
+    verification:
+      - Review, QA and cap-lead-gpt's sign-off passed on each final head (sign-off tasks 856 and 864).
+  - date: "2026-10-29"
+    task_id: ticket_850_reduced_motion
+    summary: Reduced motion stops every animation and transition in the renderer
+    status: verified
+    changes:
+      - With prefers-reduced-motion set, no CSS animation or transition runs on any element or pseudo-element; app/motion-browser.test.mjs proves it at both widths, with a normal-motion control. Merged as PR 156 (6e10e44) by cap-lead-gpt.
+    verification:
+      - Review, QA and sign-off passed in round 1 (sign-off task 860).
+  - date: "2026-10-29"
+    task_id: ticket_866_trace_note_repeats
+    summary: 116 repeated review-note tails are cut from the trace map, and a test stops new ones
+    status: verified
+    changes:
+      - The repeats came from three lead commits on 2026-10-27, not a tool. scripts/tests/test_trace_review_notes.py fails on any repeated tail. Merged as PR 157 (abfa9f6).
+    verification:
+      - Review and QA passed on efc65ce, including a negative control against the parent map; the lead found no repeats on the head and signed off (task 875).
+  - date: "2026-10-29"
+    task_id: ticket_721_store_checked_world
+    summary: The capsule store keeps its checked world between calls, so a write checks only what it touches
+    status: verified
+    changes:
+      - The store keeps one checked session, saves its state after each accepted change set, restores it after a restart, and advances it in proportion to the change. Duplicate and alias-shaped document names can no longer make a replacement land in the wrong document. Merged as PR 147 (b8e20d4) after five rounds.
+    verification:
+      - QA on 64372e8 - store tests (9 passed), Wasm build, root cargo test with the differential at zero disagreements in 38.68 s, 164 Python tests, 9 probe tests. A fresh warm accepted change-ten at 50,000 capsules took a median of 0.2022539 s, against the 0.5 s target.
+    remaining_work:
+      - Ticket 990 - load a 50,000-capsule world in calls that fit the Fork's budget. Memory at 50,000 still needs its own ticket. The live host probe on build 95 follows them.
+  - date: "2026-10-29"
+    task_id: ticket_821_help_panel
+    summary: F1 on a capsule opens a Help panel with its title and help text
+    status: verified
+    changes:
+      - app/src/help.tsx opens an accessible dialog from the help action, with an intent fallback and a missing-key error, never a raw key. The core default keymap's focused F1 binding drives it; a CAS-wide F1 would clash, so none was added. Merged as PR 158 (38c3d35).
+    verification:
+      - QA - build, 181 app tests, help browser tests at 1440, 375 and 320 px, screen check with faults on both images, cas_pipeline, validator and 165 Python tests. The lead inspected app/screenshots/cas-help-1440x900.png.
+    remaining_work:
+      - Ticket 988 replaces the text Close button with a compact icon whose name comes from the text table.
+  - date: "2026-10-29"
+    task_id: ticket_852_contrast_check
+    summary: Both checkers refuse a theme whose text, border or background colours fail WCAG 2.2 contrast
+    status: verified
+    changes:
+      - validate.mjs and capc work out each part's effective style in base, hover, focus and selected, and refuse failing pairs with T_CONTRAST - 4.5:1 for text, 3:1 for large text and drawn borders, unrounded, with alpha composited. Five invalid fixtures and an edge-case valid world. Merged as PR 159 (e2864f0).
+    verification:
+      - QA on 9696f61 - validate.mjs, cargo test 175 passed, the differential at zero disagreements over 625 cases in 45.99 s (budget 50 s), matrix current, cas_pipeline, validator and 165 Python tests.
+    remaining_work:
+      - Ticket 986 re-emits app/demo-image.json, which the new example made one capsule out of date, and adds a CI check so it can't drift again.
+  - date: "2026-10-29"
+    task_id: lead_codex_findings_to_backlog
+    summary: Sign-off and merge no longer wait for Codex; its findings go to the github-review board
+    status: verified
+    changes:
+      - Decisions codex_findings_to_backlog and ci_on_self_hosted_runner, with the lead skill's sign-off rules, merged as PR 152 (b943706). The Override line was dropped once InterChat #1819 turned the Codex gate off and began filing findings itself (PR 155, 70f95ff). Review is no longer held for Codex - Capsuleer's pr_review_wait_minutes is 0 (InterChat #1794).
+      - Closes active task lead_duty_pairing - team duty capsuleer shows the pair (Capsuleer, relief cap-lead-gpt), and duty mail names the predecessor's transcript.
+    verification:
+      - validate_traceability.py --base origin/main passed on each records branch; `chat.py settings get --kind rules --scope project:capsuleer` shows pr_review_wait_minutes 0 and the other teams still at 20.
+  - date: "2026-10-29"
+    task_id: ticket_986_demo_image_check
+    summary: The demo image is re-emitted, and CI fails when it falls out of date
+    status: verified
+    changes:
+      - app/demo-image.json gains the contrast.edges capsule ticket 852's example added; .github/workflows/traceability.yml has a "Check the demo image is current" step beside the manual check. Merged as PR 160 (543ab0d).
+    verification:
+      - QA showed the step's emit byte-identical to the committed image and different for a copy missing the capsule; the step passed on GitHub's Linux runner.
+    remaining_work:
+      - The step runs only when compiled checks run, so a pull request touching only app/ skips it until the main push. app/cas-image.json has no such check yet (ticket 1051 found it one capsule stale).
+  - date: "2026-10-29"
+    task_id: codex_backlog_runtime_fixes
+    summary: Six real Codex findings from older PRs are fixed in the runtime and compiler
+    status: verified
+    changes:
+      - Ticket 908 - prebuilt host integers and durations are held to the safe-integer range (PR 162, b83bac7).
+      - Ticket 914 - a one-shot timer reset at its due time restarts it (PR 164, f4b9fd1).
+      - Ticket 910 - a context binding naming an interface input reads the program's interface (PR 166, ed6d9a6).
+      - Ticket 894 - an input rule's output bound to a setting or variable reads that binding (PR 165, c3ab9f7).
+      - Ticket 918 - text readers join the dependency closure before secret provenance is recomputed (PR 168, 62ac640).
+      - Ticket 886 - the 5bfe832 benchmark's lost raw trials are stated plainly in tools/worldgen; later runs keep raw JSON (PR 163, 3d1ec00).
+    verification:
+      - Each fix has a regression test shown failing on the code before it; review and QA passed on each final head, and the differential stayed at zero disagreements. The lead ran QA for 908 and 914 when the QA seats were busy.
+    remaining_work:
+      - The runtime tickets all touch tests/evaluate.rs, so 894 and 910 took three merge rounds each; InterChat #1999 will merge main into overlapping tickets before review.
+  - date: "2026-10-29"
+    task_id: ticket_988_help_close_icon
+    summary: The Help panel closes with a compact icon whose name comes from the text table
+    status: verified
+    changes:
+      - The close control is a 24 px icon named by keys.close in the selected locale, then en-GB; "Close" is a last resort for a broken image. Merged as PR 167 (7bc2232) after three rounds - review found an unnamed button when the key was missing, then a hard-coded fallback.
+    verification:
+      - QA - build, 185 app tests, Help keyboard, focus-return, target-size and 320 px checks, screen check with faults at both widths. The lead inspected app/screenshots/cas-help-1440x900.png.
+  - date: "2026-10-29"
+    task_id: lead_skill_ticket_checks
+    summary: The lead skill adds three checks before a ticket goes out - derived scope, checked claims, one turn's size
+    status: verified
+    changes:
+      - .claude/skills/capsuleer-lead/SKILL.md (Opening a ticket) - scope includes every generated file CI checks for staleness; every factual claim in the Goal carries its evidence; one implement stage is one behaviour and one audit at most two planning items. Each check cites the 2026-10-29 ticket whose round it cost (852, 906, 990, 866, 1059).
+    verification:
+      - Skill text only; validate_traceability.py --base origin/main passed.
+  - date: "2026-10-30"
+    task_id: tickets_2026_10_29_late_merges
+    summary: Seven tickets merged overnight - package units, the package-setting table, the batched 50,000-capsule load and four records audits
+    status: verified
+    changes:
+      - Ticket 906 - the app image carries a units table for package-defined units, and the runtime loads it, so convert works for package units (PR 169, 65ea8ea).
+      - Ticket 1051 - package settings are carried once in an image-level settings table beside 906's units table; capsule entries stay sparse, and the Rust and browser digests cover both tables (PR 171, 4c2bec7).
+      - Ticket 990 - the store loads a world in dependency-ordered batches, each checked incrementally, then seals it without a whole-world check (PR 170, f99d9f7).
+      - Records audits, all leaving their items accepted with gaps listed - 1061 runtime and renderer (PR 173, 89a7b04), 1100 Help, About and the manual (PR 177, f7b8f18), 1098 CAS's frame (PR 178, bc82870), 1081 TST-0022 and TST-0023 (PR 179, d4a8c53; first round written by the Qwen trial seat).
+    verification:
+      - Each passed review, QA and the lead's sign-off on its final head. 990's timing passed on a quiet, exclusively booked linux-host - slowest call 4.0205 s and 4.0408 s at 50,000 capsules. 1051's QA - differential 0 disagreements in 45.89 s, app tests 188 passed, fresh image emits byte-identical.
+    remaining_work:
+      - 990's live probe on Fork build 96 ran out of the 2 GiB at batch 10 (memory.yaml store_checks_only_what_changes); ticket 1142 compresses the saved state.
+      - The audits' runtime gaps are tickets 1146, 1148, 1150, 1152, 1154 and 1156.
+  - date: "2026-10-30"
+    task_id: tickets_2026_10_30_overnight_merges
+    summary: Six tickets merged overnight - runtime catch and finally, run queues, a ticket checker, the image staleness check and two records audits
+    status: verified
+    changes:
+      - Ticket 1146 - a caught error takes its catch exit, and finally paths run after success and after an uncaught failure (PR 184, f4e2cf7).
+      - Ticket 1148 - a trigger that arrives during a run is queued by its queue policy; on a full queue drop_oldest and drop_newest evict a waiter and refuse refuses the arrival, each reporting queue_full (PR 185, 98fb8c9).
+      - Ticket 1070 - scripts/ticket_check.py checks a ticket draft for generated files missing from its scope, oversized audits and the planning items it links before it goes out; 1059's brief is its regression case (PR 176, 7e20c20).
+      - Ticket 1144 - CI checks that app/cas-image.json is current, as it already did for the demo image (PR 183, ba30387).
+      - Records audits, leaving their items accepted with gaps listed - 1059 IMP-0022 and its tests (PR 175, 189b345), 1083 TST-0025 and TST-0026 (PR 182, ca6ce37).
+    verification:
+      - Each passed review, QA and the lead's sign-off on its final head; the runtime tickets showed their new tests failing on main first.
+    remaining_work:
+      - 1083's runtime gaps (machines, lifetimes, traces, test capsules) need tickets once the overnight runtime chain drains.
+  - date: "2026-10-30"
+    task_id: trace_reading_ab_1152
+    summary: A one-pair test of making a developer read the plan trace before building found no gain on ticket 1152
+    status: verified
+    changes:
+      - Replayed 1152's implement stage from its spec commit 4a29f35 as two local Opus sub-agents (not InterChat seats). Arm A had the ticket as written and was stopped before committing, with its code complete. Arm B first read each Planning ID and its linked items back to the brainstorm, quoting what the ticket must satisfy and the cases it implies (241,480 tokens, 24 minutes).
+    verification:
+      - The known fault (a run whose chain runs out inside a map rule still succeeds and commits, caught at the lead's sign-off) was tested with the regression from 926e2e1. It failed on both arms with "expected a coded error, got None"; the exact-budget control passed on both. B quoted REQ-0037's "never changes a result silently" but still missed the case. Neither arm read later commits.
+    remaining_work:
+      - One pair, and not on an InterChat seat, so the setup differs from cap-dev's original run. Per owner, a seat-behaviour experiment runs on an InterChat seat next time. Not adopted.
+  - date: "2026-10-30"
+    task_id: overnight_plan_push_2026_10_30
+    summary: The overnight goal is met - runtime catch and finally, queues, timeouts, chains, compensation and byte budgets, fold, and a 50,000-capsule store load that fits the Fork are all on main
+    status: verified
+    changes:
+      - Merged - 1146 (f4e2cf7), 1148 (98fb8c9), 1150 (a0d02a1), 1152 (b8933a1), 1154 (711dbe1), 1156 (b50610f), 1158 (1709225), 1142 (462beb1), and 1211 (b0aa4fe, change-set setting values), plus 1070, 1083 and 1144.
+    verification:
+      - Each passed review, QA and the lead's sign-off on its final head with Traceability green. The lead's live probe on main 462beb1, Fork build 97 at 2 GiB, loaded and sealed 50,000 capsules in three runs, peak linear memory 1,700,593,664 bytes (fork/capsule-store/live-probes/build97-main-462beb1-50000.json).
+    remaining_work:
+      - owner paused new tickets at 05:49 GMT (memory.yaml ticket_pause); follow-ups are in active task runtime_followups_after_pause.
+  - date: "2026-10-30"
+    task_id: github_review_backlog_triage
+    summary: The github-review board was triaged - 44 backfilled findings closed as already fixed or duplicate, 7 real ones fixed
+    status: verified
+    changes:
+      - 43 already fixed and 1 duplicate moved to github-review-closed; 886, 894, 906, 908, 910, 914 and 918 merged (PRs 162-169, 171).
+    verification:
+      - Three QA-role sub-agents checked each finding against main e2864f0 on 2026-10-29.
+  - date: "2026-10-30"
+    task_id: context_scout_experiment
+    summary: The lead's own context scout experiment is closed; InterChat now attaches code-scout context to implement stages
+    status: verified
+    changes:
+      - The lead ran temp/ticket-scout/scout.py on tickets 232-693 (2026-10-27 to 29). Scouted tickets started in the right place, but most misses were rule details hints can't carry. InterChat #2049 now runs the Fork's scout on Capsuleer tickets, and seats report how useful it was.
+    verification:
+      - Evidence as recorded in the task (runs of 26-37 s and 113,078-218,764 tokens; every named function and file checked present).
+  - date: "2026-10-30"
+    task_id: qwen_trial_2026_10_29
+    summary: A Qwen3.8-Flash-Next trial seat ran one ticket overnight on a rented H200, then was removed
+    status: verified
+    changes:
+      - Seats cap-qwen, cap-qwen-2 and cap-qwen-3 ran from about 22:50 to 00:46 GMT on 2026-10-29. One seat with a 180,000-token window beat three at 131,072 (prefix-cache hit rate about 91% against 50%). Its one ticket (1081, an audit) cited lines correctly but failed review on three overstated claims.
+    verification:
+      - InterChat needed three fixes first - effort high mapped to xhigh, no output schema for vLLM, a declared context window. The seats were removed when the VM ended.
+  - date: "2026-10-30"
+    task_id: rules_alignment_2026_10_30
+    summary: Rules, skills and records realigned with owner's decisions after an audit of every rule source
+    status: verified
+    changes:
+      - Three audits (lead skills, seat skills, records) checked every rule source against owner's instructions and accepted decisions. Fixes - Codex findings follow codex_findings_to_backlog everywhere (skills, evals, AGENTS.md, superseded decisions); owner's standing rules moved from auto-memory into decisions; roster, spec-stage seats, timing host, pause handling and stale tasks corrected; ticket_check.py gained checks for the lead's own ticket faults.
+    verification:
+      - Merged as PR 195 (c96d14e). validate_traceability.py, the skill validator, the full regression suite (214 tests) and the pre-push gates passed; see the pull request for the per-file list.
+  - date: "2026-10-30"
+    task_id: terra_efficiency_header_ab
+    summary: The Terra efficiency-header A/B ended without a result to adopt
+    status: verified
+    changes:
+      - cap-fast-h (with the header) and cap-fast (without) ran tickets 593-866 from 2026-10-28 to 29. Most first-attempt failures traced to the lead's ticket text, not the seat, and the tickets differed in size, so the arms were never comparable. owner ended the experiment on 2026-10-30.
+    verification:
+      - Evidence as recorded in the task before it was closed.
+  - date: "2026-10-30"
+    task_id: housekeeping_2026_10_30
+    summary: Evidence from today's live probes and the failure analysis moved into the repository, and scratch, merged branches and worktrees tidied
+    status: verified
+    changes:
+      - Live Fork probe results and the build-96 server log moved from temp/ to fork/capsule-store/live-probes/; the failure analysis moved to PRD/research/agent-failure-analysis-2026-10-30.md and .csv. memory.yaml and fork/capsule-store/results.md point at the new paths.
+      - Unclaimed scratch in temp/ went to the housekeeping quarantine, and merged local branches were deleted, through scripts/housekeeping.py.
+    verification:
+      - validate_traceability.py --base origin/main passed with the new files mapped.
+  - date: "2026-10-30"
+    task_id: skill_failure_pattern_fixes
+    summary: The developer and reviewer skill fixes for the three largest failure types are kept after a one-pair replay
+    status: verified
+    changes:
+      - The developer skill's done/edges/class result rows and the reviewer skill's matching checks (PR 195, c96d14e), from the analysis of 248 failed stages (PRD/research/agent-failure-analysis-2026-10-30.md).
+    verification:
+      - InterChat replayed ticket 1211's round-1 implement stage on cap-dev-2 (Claude Opus 5.5 high) from ab/1211-skill-base (0c8c23f), commit e4001a2 on experiment/1211-1-1. The original round 1 (ca5a0d58) failed review (task 1243) because both checkers let a person field on a system value bypass its revision check. In the replay validate.mjs refuses that set ("only a personal value has a person", lead probe 2026-10-30), the compiler has the shared-with-person edge tests, and the run reports 0 differential disagreements. One pair, per decision ab_one_pair_first; the signal is positive, so the skills stay.
+    evidence:
+      - PRD/research/agent-failure-analysis-2026-10-30.md
+  - date: '2026-10-30'
+    task_id: project_progress_dashboard
+    summary: Add a live, read-only dashboard for the project plan and tracking records
+    status: verified
+    changes:
+    - Add a loopback-only Python server and a tabbed HTML page covering overview, planning, active work, verification,
+      documents, decisions, lessons and history.
+    - Read every PRD file, root tracking records, the CAS failure log and mapped Markdown guides; preserve recorded
+      statuses rather than inferring completion.
+    - Refresh source changes without losing filters, expanded rows or reader focus; expose missing or malformed sources
+      and disconnected refreshes.
+    - Add launch documentation, desktop preview configuration and BRN-0042 / REQ-0053 / ARC-0025 / IMP-0029 / TST-0037.
+    verification:
+    - node docs/dashboard/dashboard.browser.test.mjs passed 82 assertions on isolated fixtures and real records, including
+      all tabs, source updates, inert source HTML, keyboard/focus behaviour and desktop through 320 px layouts.
+    - python -m unittest scripts.tests.test_docs_dashboard -f passed; native symlink creation is unavailable on this
+      Windows host, with link and reparse guards tested separately.
+    - python -m unittest discover -s scripts/tests -f passed with exit 0 in an isolated copy of the change. The shared-checkout
+      run encountered transient Git merge scratch files; this is tracked as concurrent_merge_scratch_validation.
+    - The required Traceability check is enforced for main and administrators; up-to-date branches are not required
+      (GitHub branch protection API).
+    evidence:
+    - scripts/tests/test_docs_dashboard.py
+    - docs/dashboard/dashboard.browser.test.mjs
+    - docs/dashboard/README.md
+  - date: '2026-10-30'
+    task_id: dashboard_dark_charts
+    status: verified
+    summary: Add persistent dark mode and live progress charts to the project dashboard
+    changes:
+    - Add a compact theme toggle, system-theme default and browser-local preference, covering all views and the document
+      reader without a light-theme flash on reload.
+    - Chart current delivery and acceptance-test statuses and verified changelog entries by recorded date. Add exact-count
+      tooltips, keyboard activation, data tables and matching-record links; retain source refresh and read-only behaviour.
+    - Use an exact recorded-date filter for chart drill-down so entries that merely mention a date do not inflate
+      the opened list. Report missing sources and undated entries instead of inventing values.
+    - Extend REQ-0053, ARC-0025, IMP-0029 and TST-0037, preserving earlier evidence and history.
+    verification:
+    - node docs/dashboard/dashboard.browser.test.mjs passed, including both themes across all views and the reader
+      at desktop and 320 px, preference persistence, disabled storage, source updates, exact date filtering, chart
+      counts/tables/bar geometry and forced-colour encoding.
+    - 'The dataviz palette validator passed for #2a78d6 on #ffffff and #4289d2 on #182432; browser checks also passed
+      text/link contrast of at least 4.5:1 and chart-mark contrast of at least 3:1.'
+    - The focused real-data drill-down check opened exactly 32 verified entries recorded on 2026-10-28, excluding
+      an entry that only mentioned that date.
+    - Impact is confined to dashboard HTML/CSS/JavaScript, its browser test and records. The server, schemas, dependencies,
+      app and runtime are unchanged; their test suites were not rerun.
+    evidence:
+    - docs/dashboard/dashboard.browser.test.mjs
+    - docs/dashboard/README.md
+  - date: '2026-10-30'
+    task_id: dashboard_plain_copy
+    status: verified
+    summary: Remove dashboard taglines and use plain labels
+    changes:
+    - Apply unslop and humanizer to the authored UI copy. Remove the page taglines, decorative badge and repeated
+      generic task descriptions; use direct names for planning status, active tasks and changelog entries.
+    - Keep source documents, data, status definitions and factual warnings unchanged. Update the guide and title assertion
+      to match the new labels.
+    verification:
+    - node docs/dashboard/dashboard.browser.test.mjs passed 174 assertions, including the new wording checks and existing
+      theme, chart, document-reader and 320 px layout checks.
+    - Unslop preservation, phrase and silhouette checks reported no findings. The short-label, repetition and large-deletion
+      diagnostics were reviewed against the UI context and requested removal of filler; the source diff preserves
+      factual content.
+    evidence:
+    - docs/dashboard/dashboard.browser.test.mjs
+    - scripts/tests/test_docs_dashboard.py
+  - date: '2026-10-30'
+    task_id: dashboard_heading_help
+    status: verified
+    summary: Move dashboard explanations into question-mark help beside headings
+    changes:
+    - Move chart, count, release and page explanations into compact heading-help buttons. Keep errors, missing data,
+      undated entries and active filters visible; leave source-document content unchanged.
+    - Support hover, keyboard focus and click/tap pinning, Escape and outside-click dismissal, viewport-aware placement
+      and help above the source-reader dialog. Preserve open help across source refresh.
+    verification:
+    - node docs/dashboard/dashboard.browser.test.mjs passed 327 assertions, including heading-help behaviour in both
+      themes at desktop and 320 px, touch input, refresh preservation and reader-modal layering.
+    - python -m unittest scripts.tests.test_docs_dashboard -f passed after the tooltip changes (11 tests, one native-symlink
+      test skipped on Windows). The full Python suite passed during the copy correction; subsequent changes are confined
+      to the frontend and its browser checks.
+    evidence:
+    - docs/dashboard/dashboard.browser.test.mjs
+    - scripts/tests/test_docs_dashboard.py
+  - date: "2026-10-30"
+    task_id: ci_pr_quick_gates
+    summary: Pull requests run only the quick gates; the test suites run after merge, on main
+    status: verified
+    changes:
+      - .github/workflows/traceability.yml runs the validator, failure log, build, CAS pipeline and generated-file checks on pull requests. The Python suite, cargo test, validate.mjs, the matrix tests and the app steps run only on pushes to main. Timeout is 15 minutes for a pull request and 60 for a push (PR 204, 25560f3, 18:09 GMT).
+      - The pre-push hook no longer runs the Python suite (scripts/git_hooks.py). The lead skill's gate line says the same.
+      - owner approved the change ("yes for now") after a 90-minute merge wait.
+    verification:
+      - Pull-request checks on GitHub took 30 s (PR 224), 35 s (PR 222) and 1 min 51 s (PR 216).
+      - Cost found the same evening. PR 218 (the dashboard) merged at 20:07 with a test that fails on Python 3.11. No PR check ran the suite, so every push to main failed until PR 224 (3c727ff) fixed the test. Lesson recorded as pattern suites_after_merge_need_watching.
+  - date: "2026-10-30"
+    task_id: tickets_2026_10_30_evening_merges
+    summary: Twenty-one tickets merged between 13:38 and 21:22 GMT - test capsules, timer steps, write-notification clocks, eight Codex findings confirmed fixed, and eight records re-audits
+    status: verified
+    changes:
+      - Runtime - 1255 a rejected producer's reread retries admission (PR 194, a229aba); 1266 a for_each item shares its list's memory charge (PR 199, 092d011); 1264 a test capsule runs in isolation with every effect stubbed (PR 198, 7f190f8); 1222 write notifications use the run's effective clock (PR 197, af10203); 1276 timer_start and timer_cancel drive their script's timer (PR 203, cae2555).
+      - Codex findings already fixed on main, each closed with a regression test only - 1328 (c195f82), 1330 (eea38d4), 1336 (88eec47), 1348 (10c8293), 1322 (4ea89ed), 1324 (7373772), 1334 (bd6e464), 1350 (24cf490). Four more were cancelled as already fixed with an existing test - 1229, 1326, 1332, 1352.
+      - Records re-audits of the 2026-10-29 audits, each keeping its original date and listing what is still open - 1366 compiler (e2bb435), 1368 IMP-0013 (68fb2b2), 1370 IMP-0014 (91b9868), 1372 IMP-0020 (00c50e6), 1374 IMP-0022 (4c705ad), 1376 runtime and renderer (86710f9), 1378 TST-0022/0023 (a85ce4c), 1380 TST-0025/0026 (674f462).
+    verification:
+      - Each passed review, QA and the lead's sign-off on its final head, and merged by ticket merge; merge commits read from origin/main.
+    remaining_work:
+      - 1268 (state machines), 1271 (union and ranges branches) and 1278 (test-capsule recordings) are still in flight. 1303 waits for 1268.
+      - Runtime gaps the re-audits list as still open, among them an uncatalogued emit that the runtime raises instead of refusing (PRD/research/imp-0020-audit.md, Still open 12).
+  - date: "2026-10-30"
+    task_id: records_skill_docs_check
+    summary: The records skill now answers "docs up to date?" by checking the records against main and the board
+    status: verified
+    changes:
+      - .claude/skills/capsuleer-records/SKILL.md (project scope) - the description names the question, and a short "Catching the records up" section says what to compare. owner asked whether a skill covered "docs up to date"; none did, and that evening the records were missing 21 merged tickets.
+    verification:
+      - skill-creator's quick_validate.py - "Skill is valid!".
+  - date: '2026-10-30'
+    task_id: dashboard_tooltip_position
+    status: verified
+    summary: Keep dashboard tooltips beside their icons and chart values
+    changes:
+    - Use one viewport-based positioner for heading help and chart values. Centre help above its icon and flip below
+      when needed; position chart values beside the pointer or focused bar instead of at the card bottom.
+    - Convert viewport coordinates to the popup's CSS scale, fit the visible viewport and reposition on scrolling,
+      resizing and scale changes. Close help when its icon leaves the view.
+    - Replace bounds-only checks with gap, alignment and trigger-overlap assertions. Earlier heading-help checks did
+      not prove correct positioning.
+    verification:
+    - node docs/dashboard/dashboard.browser.test.mjs --tooltip-position passed 87 assertions; the full browser check
+      passed 413 assertions.
+    - Geometry checks cover CSS scales of 80%, 100%, 125% and 200%, both themes, desktop and 320 px widths, scrolling,
+      edge flipping, a zoomed visual viewport, the scale-measurement fallback and the source-reader dialog.
+    - Original assets at 1e4ae06930bb491419093291967deb6ca7171d64 fail the new geometry assertion when tested with
+      --tooltip-position --assets-ref 1e4ae06930bb491419093291967deb6ca7171d64.
+    - The live Browser pane measured the heading tooltip centred on its icon with an approximately 8 px gap. No backend,
+      dependency or capsule-runtime changes were needed.
+    evidence:
+    - docs/dashboard/dashboard.browser.test.mjs
+    - docs/dashboard/README.md
+  - date: "2026-10-31"
+    task_id: cas_usable_board_2026_10_31
+    summary: The first tickets toward a usable CAS - the runtime builds for the browser, menus open, and the store keeps setting values
+    status: verified
+    changes:
+      - Runtime - 1278 test-capsule recordings (PR 221, 70ffe92); 1268 state machines run (PR 201, 24b4d81); 1271 union and ranges branches (PR 202, 297aa92); 1515 debounce and throttle steps (PR 232, 814c9c0); 1513 the runtime builds to WebAssembly behind a plain C ABI (PR 230, 583d2d4); 1571 one helper decides which steps name an event (PR 239, d9ff4e8).
+      - App - 1517 a right-click, the context-menu key or Shift+F10 opens a capsule's menu, with Fold and Help working (PR 233, 7e311b3); the lead's fix for menu focus jumping back to the first item on a redraw or a StrictMode re-run, which failed main's post-merge run (PR 237, 5a43e0b).
+      - Schemas and compiler - 1527 refused examples at the use.max_items and loop.max_iterations ceilings (PR 231, 77fe78e); 1546 a capsule names the state machine behind its bar and pop-out through behaviour.show_machine and behaviour.pop_out_machine, checked by both checkers (PR 236, b4bcb0f).
+      - App - 1519 the app loads the runtime module and CAS's bottom bar opens and closes through casmachines.bar, with a contained error when the module fails to load, and CI installs the wasm32 target (PR 238, 82871d5).
+      - Store - 1543 saves scoped setting values and resets, including personal ones, across restarts (PR 235, c7e9374); 1573 emits the app image after each accepted change set, read through app_image (PR 241, 79f60b0); the lead pinned the Fork commit the vendored crates stamp, so the store suite builds without git (PR 240, 827bcde).
+      - Records - the goal and kanban notes (PR 229, 19e6504); decision capsules_name_their_machines (PR 234, dcf088c).
+    verification:
+      - Each ticket passed review, QA and the lead's sign-off and merged by ticket merge; merge commits read from origin/main. The lead's two fixes passed the PR's Traceability check; PR 237's regression fails without the fix and the browser menu tests passed 15 runs in a row.
+      - Main's post-merge run failed once (1515's merge, the menu focus race). The runs for PRs 237, 235 and 230 passed; those for 240, 236 and 239 were still running when this was written.
+    remaining_work:
+      - 1548 (bars and pop-out follow their settings' machines, replacing 1519's one-table pairing) can start. 1584 (capc's specific reason for a oneOf miss) is ready for implementation.
+      - The Linux seats' Rust toolchain has no wasm32 target, so their QA can't build the runtime or store modules; the lead ran those checks on Windows for 1513, 1519 and 1573.
+      - The live Fork host's handling of a failed scheduled image emit is unchecked.
+      - Ticket 1533 was cancelled (drag, layout and pop-out on the example machines) and 1535 declined (no event catalogue in an app image).
+  - date: "2026-10-31"
+    task_id: cas_usable_board_2026_10_31_morning
+    summary: The app reads the store, machines run one instance per capsule, capc names the real reason for a schema miss, and main's post-merge gate fits its time limit again
+    status: verified
+    changes:
+      - Compiler and checkers - 1584 capc reports the intended branch's own reason when a value matches no oneOf branch (PR 244, 23f9b01); 1606 validate.mjs's image and renderer-props checks pick that branch the same way (PR 248, c656a9e).
+      - Runtime - 1599 a session runs one instance of a state machine per capsule, keyed by an optional instance id, with the default instance unchanged (PR 245, bc764b8).
+      - App and store - 1596 started with a loopback store address, the app loads the store's image and setting values and resolves the shared, personal and override layers; a profile's read never returns another profile's personal values (PR 247, 72a85f6).
+      - Lead's fixes - tests build at opt-level 1, after the compiler test step passed the 60-minute post-merge limit and cancelled the runs for PRs 238, 243 and 244 (PR 249, 3c1e336); .env.example names BOAT_API_KEY and BOAT_API_BASE (PR 246, 487bc35).
+    verification:
+      - Each ticket passed review, QA and the lead's sign-off and merged by ticket merge. Where the Linux QA seats couldn't build wasm32 or run the browser tests, the lead ran them on Windows at sign-off (1599 acceptance runner, 1596 app suite 397 passed and the screen check).
+      - PR 249 - cargo test -p capsule-compiler --test incremental took 374 s at the default and 77 s at opt-level 1; the whole cargo test from a clean target passed in 212 s. The post-merge runs for PRs 248, 246, 245 and 247 then passed.
+    remaining_work:
+      - 1548 (bars and pop-out follow each capsule's own machine) is in its second fix round on cap-review; 1624 (change sets carry person state) is in its fix round.
+      - The store's person-state rows and the app's fold write follow 1624. A live run against a Fork host is still to do.
+  - date: "2026-10-31"
+    task_id: seat_and_team_basics_skills
+    summary: Add two skills for the mechanical failures that stalled work on 2026-10-31, one for every seat and one for the lead's seat and team work
+    status: verified
+    changes:
+      - Add .agents/skills/capsuleer-seat-basics (all seats, every stage) covering read-only mail turns versus claimed tasks, merge rounds clearing trace-map hashes, editing one hash in place instead of committing update_trace_hashes.py's re-wrap, keeping both sides of a README conflict, listing every command in Tests, telling a load timeout from a regression, spec stages with no behaviour, and blocker IDs.
+      - Add .claude/skills/capsuleer-team-ops (lead) covering the seat line-up and its limits, giving every seat all the roles it can do, retiring a stuck ticket and opening a fresh one, skipping spec on docs-only tickets, merge order for tickets sharing files, one Windows check at a time in the merge worktree, and amendments stripping code blocks.
+      - Point the developer, reviewer and QA skills at capsuleer-seat-basics, point capsuleer-lead at capsuleer-team-ops and drop its stale seat list, and name both in AGENTS.md's delegation section.
+    verification:
+      - skill-creator quick_validate reports all six new or changed skills valid.
+      - validate_traceability.py --base origin/main passes (1236 files) with the two new files mapped and seven hashes set in place.
+      - Not run - behaviour evals with sub-agents, since sub-agent runs need owner's go-ahead.
+    evidence:
+      - .agents/skills/capsuleer-seat-basics/SKILL.md
+      - .claude/skills/capsuleer-team-ops/SKILL.md
+  - date: "2026-10-31"
+    task_id: milestones_2_and_3_live
+    summary: CAS now loads from a real local Fork store, saves folds there and updates live; 15 tickets and 5 lead pull requests merged on 2026-10-31 after 1624
+    status: verified
+    changes:
+      - "Tickets merged, by pull request: 1640 (254), 1643 (255), 1652 (256), 1666 (257), 1690 (258), 1683 (259), 1678 (260), 1685 (261), 1657 (262), 1725 (266), 1748 (267), 1741 (268), 1786 (271), 1848 (274), and 1693 (270, merged by the lead on GitHub after the bus refused its branch; see pattern lead_commit_on_seat_branch_blocks_the_bus)."
+      - "Lead pull requests: 263 (SpacetimeDB 2.7.0 client), 264 (generated store bindings), 265 (hosted app checks in the developer skill), 269 (browser tests use Chrome on Windows, fixing main's CI), 273 (capsuleer-seat-basics and capsuleer-team-ops skills)."
+      - "Milestone 2 (changes persist) and milestone 3 (live updates) now work against a real store: 1678 starts a local store with CAS loaded, 1786 reads the host's positional replies, and 1741 subscribes to world_revision."
+    verification:
+      - "Lead's live check, 19:34 UK, at main c4dca1e (app and store code as merged in 78fbe45): scripts/dev_store.py --port 3311 --reset loaded 84 documents, and the app ran under Vite at 127.0.0.1:5173. CAS loaded in about 0.6 s in two windows. Folding Navigation in window A saved to the store, and window B showed it 1.2 s later without a reload; it persisted after A reloaded, and folding it back worked the same way. The only console error was a missing favicon."
+      - "Main's post-merge Traceability runs passed for 1741 (PR 268), 1786 (PR 271) and PR 273. The runs for 1848 and 1693 were still in progress when this was written."
+    evidence:
+      - scripts/dev_store.py
+      - app/src/live-store.ts
+      - app/src/store.ts
+    remaining_work:
+      - "Open: 1830 (stored-values test speed-up, merge round), 1850 (update_trace_hashes.py edits hashes in place), 1866 (a clean merge keeps a valid hash)."
+      - "InterChat: a lead command to record a doc-only conflict fix on a seat branch, waiting on owner's freeze decision (InterChat #7414)."
+  - date: "2026-10-31"
+    task_id: records_refresh_2026_10_31_night
+    summary: Record owner's cap on tickets in flight, ignore Git's merge scratch files, and close three finished tasks
+    status: verified
+    changes:
+      - Add decision tickets_in_flight_cap and point capsuleer-team-ops at it.
+      - Ignore .merge_file_* in .gitignore, so the validator's untracked-file listing (git ls-files --others --exclude-standard) no longer reports a merge driver's scratch copies; closes task concurrent_merge_scratch_validation.
+      - Close machine_readme_one_transition (ticket 1690, merged as 52322dea, says an event takes at most one transition) and glm_seat_trial (owner dropped GLM on 2026-10-31); housekeeping_cross_drive_quarantine is ticket 1882.
+    verification:
+      - A file named .merge_file_check in the checkout no longer appears in git ls-files --others --exclude-standard.
+      - validate_traceability.py --base origin/main passes.
+  - date: "2026-11-01"
+    task_id: overnight_2026_10_31
+    summary: Four tickets merged overnight; GitHub's check gate retired; DeepSeek inline fixer switched on; merge rounds lose QA
+    status: verified
+    changes:
+      - "Merged: 1866 (06b3bc11, clean merges keep a valid trace-map hash), 1882 (ae57f193, housekeeping quarantines on the project's drive and never leaves a partial copy), 1880 (3fb73b42, map_new_files.py inserts in place), 1884 (0f1301df, scripts/cas.py starts and stops CAS hidden). Lead PR 279 (0872a903, tickets in flight cap)."
+      - "Decisions github_gate_retired, deepseek_inline_fixer and merge_rounds_skip_qa; capsuleer-lead, capsuleer-qa and capsuleer-team-ops updated to match."
+      - "housekeeping skill states the new default quarantine (<the project's drive>/.housekeeping/<project>), the line ticket 1882 left to the lead."
+      - "memory.yaml: ci_self_hosted_runner closed (superseded by github_gate_retired) and housekeeping_cross_drive_quarantine closed (1882); merge_round_qa_switch opened."
+    verification:
+      - "Lead's Windows checks at sign-off: 1880 (25 mapper tests, validator), 1882 (39 housekeeping tests, a real D: to C: move to a 324-character path, a clean failed copy), 1884 (live start, reuse and stop with no windows; tests with port 5173 held)."
+      - "InterChat rules revisions 1741 (pr.required_checks off), 1744 (tickets.fixer cap-fix) and 1745 (scout embed model) were reported applied by InterChat. main's protection read back with no required status check, administrators enforced, and pull requests required."
+      - validate_traceability.py --base origin/main passes on this change.
+    evidence:
+      - decisions.yaml
+      - .claude/skills/capsuleer-lead/SKILL.md
+    remaining_work:
+      - "1877 (setting fields) in QA after its merge round; 1901 (floating drag) signed off, needs main merged in; 1957 (scripts/ci.py) in review; 1959 (dev_store --reset) in QA."
+  - date: "2026-11-01"
+    task_id: morning_2026_11_01
+    summary: Ten tickets and two lead PRs merged; merge rounds lose QA; the lead's live Windows runs caught what fixtures missed
+    status: verified
+    changes:
+      - "Merged overnight: 1877 (5356b0e3, setting fields show their resolved value), 1901 (516abc09, drag and arrow-key moves for floating capsules), 1959 (d02103f9, dev_store.py --reset), 1957 (4414fa98, scripts/ci.py runs the workflow locally), 1985 (a948d366, each screen check builds its own folder). Lead PR 288 (26f00fd6) keeps the two generated images LF."
+      - "Merged in the morning: 1981 (ef6d9899, a vanished place returns home), 1972 (1b32656a, editing settings with save and reset), 2019 (84aebc50, the Move menu's Place-in list), 2029 (3eb704fa, Reset all), 2058 (408f1346, Earlier and Later). Lead PR 295 (9704d826) gives the reviewer and QA skills the app's test setup."
+      - "memory.yaml: merge_round_qa_switch closed. InterChat rules revision 1761 sets tickets.merge_round_qa false, and merge rounds now go implement, review, sign-off."
+      - "The trace-map merge driver was repointed to D:/Projects/Capsuleer-merge/scripts/merge_trace_map.py, a checkout that stays on main (pattern merge_driver_runs_a_stale_checkout)."
+    verification:
+      - "Each merge commit above is on origin/main (git merge-base --is-ancestor, checked 2026-11-01)."
+      - "Lead sign-offs ran the full app suite and the screen check on owner's Windows PC, plus live runs on the real local store: 1972 (save, second window, reload, reset at 1440 and 375 px), 2019 (round 2 failed live, round 3 passed), 2029 (Reset all count and reset), 2058 (Earlier and Later, focus, reload)."
+      - "Full-suite failures under load were only afterAll browser-close timeouts and short expect.poll patience, the class ticket 2003 is fixing; each such file passed when rerun on its own."
+      - validate_traceability.py --base origin/main passes on this change.
+    evidence:
+      - patterns.yaml
+      - temp/drafts/QUEUE.md (lead scratch, not evidence on its own)
+    remaining_work:
+      - "2003 (tests pass under load on Windows): round 3 sign-off failed on one 60 s explicit test timeout under full load; fix waiting for the seats while linux-host is upgraded."
+      - "2064 (plain provenance words): review passed; QA waits for linux-host."
+      - "InterChat ticket #3421 (merge row and stage timers in the ticket pane), #3427 (seat checkout bugs)."
+  - date: "2026-11-01"
+    task_id: afternoon_2026_11_01
+    summary: Six tickets and two lead PRs merged; seats moved to GPT-6.1 Sol; the cog and status-line designs decided
+    status: verified
+    changes:
+      - "Merged: 2064 (8648c07a, plain provenance words), 2083 (65b9ab69, Swap with), 2095 (0c97e85a, the About panel from the brand), 2104 (b9ebf3e4, Rename and one title helper), 2141 (cce96027, short menu labels and \"About Capsuleer\" as the brand's name), 2123 (e244d05b, dragging a docked capsule into another host)."
+      - "Lead PRs 302 (c6549661) and 304 (98b6f761) make tests wait for focus after a live redraw; main's post-merge checks on 65b9ab69 and b9ebf3e4 had failed on it (pattern focus_checked_before_restore)."
+      - "decisions.yaml: seats_gpt_sol_only, cog_lists_compiled_fields and status_line_from_status_port."
+      - "patterns.yaml: focus_checked_before_restore, load_runs_on_windows and fix_round_checker_independence."
+    verification:
+      - "Each merge commit above is on origin/main (git merge-base --is-ancestor, checked 2026-11-01 18:1x GMT)."
+      - "Lead sign-offs on owner's Windows PC merged each ticket with current main and ran validate_traceability.py --base origin/main, plus the ticket's own unit and browser tests with screenshots at 1440 and 375 px: 2104 (Rename dialog), 2141 (Swap with list), 2123 (drag outlines, drop, grips clear of the tab border and focus ring)."
+      - "2123's first QA (lead) failed on header grips crossing the tab border at 1440 px; cap-fix's fix passed QA and the lead's sign-off."
+      - validate_traceability.py --base origin/main passes on this change.
+    evidence:
+      - decisions.yaml
+      - patterns.yaml
+    remaining_work:
+      - "2003 (full suite under load on Windows): round 7 fixed the settings-edit startup hang (separate foreground contexts); the lead's loaded run 1 then failed on a float-move real-time check and the bottom-bar Enter test. Both are in round 8."
+      - "2154 (resize floating capsules, grips clear of the focus ring) and 2159 (gaps as settings) in progress."
+      - "Next tickets: the cog (decision cog_lists_compiled_fields), the status line's schema addition then its drawing (decision status_line_from_status_port), the layout lock after 2154, layout weight and collapse order."
+      - "InterChat #3724 (a steer or stop on a hosted turn hangs until SIGTERM), shared board 20482 (resource board card), #3421 (merge row)."
+  - date: "2026-11-02"
+    task_id: night_2026_11_01
+    summary: Six tickets and eight lead PRs merged; the Capsuleer manual written; two Linux-font header failures on main fixed
+    status: verified
+    changes:
+      - "Merged tickets: 2003 (10ffb7f8, test scheduling for a loaded Windows PC), 2154 (db2bb753, floating capsules resize), 2188 (5b6791c3, focus returns after any redraw), 2197 (f04876bf, icon bars take the icon's size; the screen check samples inside rounded corners), 2159 (4eb57a5b, gaps and padding as settings)."
+      - "Lead PRs: 307 (70a5cd4f), 308 (66eca81b) and 309 (4c1f4953) fit CAS's header at 320 and 375 px with Linux fonts; 312 (89f565e2) and 313 (c33486e6) make the drag-move and bar-key tests wait for focus and the machine; 316 (ae018665) adds the Capsuleer manual (docs/manual/README.md, 11 screenshots); 317 (9db70021) gives CAS's header its own 8 px child gap, since 2159's 16 px default overflowed 320 px on the Ubuntu runner."
+      - "Opened: 2220 (floating D6 inside its time limit), 2224 (the settings cog, decision cog_lists_compiled_fields), 2229 (the status line in the schemas, decision status_line_from_status_port)."
+      - "patterns.yaml: Linux fonts for width-sensitive UI (ci_is_linux_python_311), three load-run lessons (load_runs_on_windows), spec_seats_set_at_claim."
+    verification:
+      - "Each merge commit above is on origin/main (git merge-base --is-ancestor, checked 2026-11-02 01:3x GMT)."
+      - "Lead sign-offs on owner's Windows PC: 2188 - QA full suite 75 files (1503 passed), the six new focus regressions fail on main and pass, two loaded runs passed (one with D6 excluded); 2197 - full suite 75 files, frameless-edges 12 of 12 with DejaVu Sans forced; 2159 - full suite 75 files (1558 passed), CAS screenshots at 1440 and 375 px judged, and the overlapping tests passed on its merge with main."
+      - "PR 317: the 320 px header test failed on main with the runner's exact 326.515625 under forced DejaVu Sans and passes with the fix; full suite 79 files passed; screen-check --faults passed."
+      - validate_traceability.py --base origin/main passes on this change.
+    evidence:
+      - patterns.yaml
+      - docs/manual/README.md
+    remaining_work:
+      - "Floating D6's screen check runs close to its 240 s limit under load and on the runner (ticket 2220 in implement); main's runs on 5b6791c3 and f04876bf also failed one-off browser tests (stacking layer 99 at 1440 px; the menu frame boxes at 375 px) that pass on Windows and with DejaVu forced - watch whether they recur."
+      - "The local store keeps the world it first loaded (memory.yaml store_reload_new_capsules)."
+      - "Next tickets: the status line drawn in the app after 2229, the layout lock, layout weight and collapse order."
+  - date: "2026-11-03"
+    task_id: day_and_night_2026_11_02_to_03
+    summary: Forty-two tickets and eleven lead PRs merged from 2 Nov 01:37 to 3 Nov 08:43 GMT; TST-0018 verified; named layouts, zone rules, loop batch approval and type revisions designed and built
+    status: verified
+    changes:
+      - "Tickets merged on 2 Nov - 2220 (c79a2576, floating D6 inside its time limit), 2224 (d4f74fd5, the cog opens bound setting fields), 2244 (d237efaa, CAS against an existing local store picks up changed capsules), 2248 (9402e017, the layout lock), 2229 (56d3311f, status line in the schemas), 2287 (ce905a8a, keyboard-only pass over every menu action), 2246 (5e82cdad, two GitHub-only browser flakes), 2299 (3b2a9208, the status line drawn), 2328 (7d920f7e, a float dropped before the lock saves), 2250 (cc07138e, layout.weight shares free space), 2337 (0d5eaaf7, main's GitHub run green again), 2352 (b1fb5ec7, IMP-0016/TST-0015 audit), 2335 (1a6f08e7, menus audit), 2370 (30061f5b, IMP-0017/TST-0014 audit), 2317 (165a8d9c, state.reduced_motion), 2390 (75652e4f, IMP-0014/TST-0012 audit; TST-0012 verified), 2400 (3a11375d, layout.collapse_order), 2373 (688999de, Make default), 2402 (a2b4e379, float settle fix), 2408 (70f074ad, layout-lock Fold test), 2427 (0f61ceba, rows give way to icons), 2451 (e480290b, box map in document order), 2464 (a1da92f9, IMP-0020/TST-0018 re-audit; IMP-0020 implemented), 2478 (b795c02d, IMP-0022/TST-0024 audit), 2435 (ee00d613, live-store first-connect flake), 2484 (bb0d6798, manual lists package types), 2445 (c34f0e0f, Escape during a float drag), 2504 (7650df6b, refused override example), 2507 (81e7c6e5, renderer contracts in both checkers), 2417 (07c32dcc, dock and text examples)."
+      - "Tickets merged on 3 Nov - 2397 (c68901bc, a dragged bar's thickness saved), 2497 (f880c08e, setting-field and Help words from text keys), 2539 (8a8d0c5e, screen test judges each capsule's own words), 2546 (a50ec96e, TST-0018 re-audit; TST-0018 verified), 2536 (ca9dae20, the layout type), 2549 (f2cbc149, a long grip drag no longer pops the bar out), 2529 (45d47ffd, long press opens the menu; Pop out and Dock entries), 2571 (1c1440ce, revision-writes research), 2564 (b9ad5d93, loop batch approval), 2583 (6ac0c7b8, type revisions in both checkers), 2559 (c71dce68, zone rules), 2580 (a0d1f244, named layouts by menu)."
+      - "Lead PRs - 327 (d56bcfef, ticket_check reports tickets too big for one turn), 335, 338 and 342 (be57f797, 394647e2, 40b2ce13, GitHub-only test fixes), 354 (952199d6, 90-minute push run), 358 (a28997b6, developers run the existing tests of each changed file), 359 (5901ccf3, CI rebuilds from this commit's sources), 363 (6ecbc29d, 1725's schema guard narrowed), 365 (fa2735ab, IANA tzdata 2026f vendored), 366 (cdd641cf, the app image may hold renderer-less capsules), 371 (c6fdca2a, runtime pop-out tests on the menu events)."
+      - "Cancelled - 2555 (the matrix.rs failure was the lead's shared build folder, pattern own_build_folder_per_checkout)."
+      - "decisions.yaml - seats_opus_sonnet (supersedes seats_gpt_sol_only and deepseek_inline_fixer), long_press_opens_menu, named_layouts, zone_rules_from_pinned_tzdata, money_loop_batch_approval, revision_writes_rulings. patterns.yaml - six lessons from the night. memory.yaml - the seat list as it stands."
+      - "PRD/research/revision-writes.md - two evidence lines corrected after review 2576 (the catalogue binding is recomputed after the foreground write; lib.rs:420-428 isn't about superseded types)."
+      - "owner's 2484 experiment (DeepSeek V4.1 Flash max, with and without the efficiency header, Sonnet 5.5 high, Opus 5.5 high, plus a second header version) re-measured on one definition with temp/exp2484/measure.py; every arm passed every quality check; results in temp/drafts/QUEUE.md and the session."
+    verification:
+      - "Each merge commit above is on origin/main (git log --merges --first-parent origin/main, checked 2026-11-04 17:0x GMT)."
+      - "Main's push runs on c71dce68 (41603717614) and a0d1f244 (41605359840) passed."
+      - validate_traceability.py --base origin/main passes on this change.
+    evidence:
+      - decisions.yaml
+      - patterns.yaml
+      - PRD/research/revision-writes.md
+    remaining_work:
+      - "Open tickets - 2608 (the store saves type revisions, implement round 2), 2618 (layout hotkey, in review), 2625 (catalogue revisions in both checkers)."
+      - "IMP-0014's failure-log wording (an entry per fault found, none needed otherwise, as PRD/README.md says) is still to reword before IMP-0014 can go implemented."
+      - "Logged for later - a layout naming a deleted capsule can never apply; dialog action buttons (Rename, Save layout) are unstyled."
+  - date: "2026-11-05"
+    task_id: night_2026_11_04_to_05
+    summary: Sixteen tickets and sixteen lead PRs merged from 4 Nov 18:38 to 5 Nov 08:28 GMT; themes, the Gallery and Map pages, validate.mjs retired, and an existing store now takes catalogue settings and themes added since it was built
+    status: verified
+    changes:
+      - "Tickets - 2608 (46f4aaa7, the store saves a change set's new type or type version), 2618 (35f19b62, Ctrl+Alt and the wheel step through saved layouts), 2625 (b1b96450, a change set can carry the setting catalogue's next revision), 2642 (0fd0d8bd, IMP-0017/TST-0014 re-check), 2645 (468a5573, store notices sit in the page's flow), 2649 (3a24c966, the store saves catalogue revisions), 2658 (f4fcc1ce, a named layout still applies when something it recorded is gone), 2653 (b89a5b2f, the rename test waits for the menu), 2668 (1d276869, the first-render move grip), 2665 (9eff5883, a change set adopts the next installed schema version), 2679 (91c1cd7a, a theme setting restyles the shell), 2682 (d34976b7, the Gallery page), 2685 (43006c32, validate.mjs's callers run capc), 2717 (7b2eff92, validate.mjs and the differential deleted), 2707 (2349f60c, the Map page), 2697 (cf3d6298, refresh brings a store's catalogue, themes and CAS capsules up to date)."
+      - "Lead PRs - 377 (4522d2c7), 379 (a8d2dbed), 380 (507a8869), 381 (1856d694), 389 (32fdb6fe), 390 (c7a8f057), 391 (21637639), 394 (ff653741), 395 (fd1b4b2c), 397 (571c0955), 398 (1a771ba2), 399 (57782bf3), 400 (578b58c9, dropped 2229's stale status-port guard that 2682 broke main on), 401 (c4f359fc, sign-off gates follow what a change touches), 405 (9be324b1, scripts/probe_brief.py and ticket_check.py's Probe line), 406 (37f9cb24, an empty page icon, so browsers stop logging a favicon 404)."
+      - "store_reload_new_capsules verified and closed by 2697. Three brief stops (2685 x3, 2697 x3, 2707 x1) led to the probe mechanism (pattern probe_the_brief_on_main); owner paused new tickets (memory.yaml open_questions ticket_pause_2026_11_05)."
+      - "This change - probe_brief.py gains a py gate (scripts/tests), team-ops says how to re-add a retired seat and to mark a PR ready before delegating a sign-off, triage rows for 2697's review notes and the Map tree on old stores."
+    verification:
+      - "Each merge commit above is on origin/main (git log --first-parent --merges origin/main, checked 2026-11-05 08:3x GMT)."
+      - "2697 - the lead's run of scripts/cas.py on a copy of owner's store (built 2026-11-01): setting catalogue 1 to 2 (added 4), themes added 1, cas.pages.map.tree held back, 28 capsules put; Settings drew no 'Missing text', the theme switched and survived a reload. Pre-check on 9df1d260 + main 37f9cb24: trace and the app suite (105 files, 2062 tests passed, 3 skipped) passed; on 3fcf3a3b + main 2349f60c: node, tsc, cargo, store, storewasm, devstore and unittest passed. Signed off by cap-w45."
+      - "Main's push run on 2349f60c (2707) failed on the favicon 404 that PR 406 fixes; the runs on 37f9cb24 and cf3d6298 were in progress when this was written."
+      - "probe_brief - scripts.tests.test_probe_brief and test_ticket_check, 69 tests, pass; validate_traceability.py --base origin/main passes."
+    evidence:
+      - scripts/probe_brief.py
+      - scripts/tests/test_probe_brief.py
+      - PRD/triage.md
+    remaining_work:
+      - "owner's call - lift the pause; a core-type step so the Map tree reaches stores made before 2707."
+      - "Check main's push runs on 37f9cb24 and cf3d6298 pass."
+  - date: "2026-11-05"
+    task_id: core_step_2737
+    summary: A store made before a core change adopts the core its new build ships, so the Map page's tree reaches owner's store; cas.py builds the runtime on every start; push runs on main get 150 minutes
+    status: verified
+    changes:
+      - "Ticket 2737 (2eadeccc, PR 409; owner allowed it during his pause) - core.json version 2 with a per-version content hash check; fork/capsule-store adopt_shipped_core (core document, core capsules and missing catalogue words in one checked revision); refresh_cas adopts the core first; 2697's held_back removed; cas.py builds capsule-runtime-wasm on every start; images and app-image fixtures rebuilt against core 2. The lead implemented it; cap-w46 failed review r1 on two Linux-only test faults, cap-w47 passed r2, cap-w48 signed off."
+      - "Lead PRs - 408 (790966ee, probe_brief builds the runtime before the app and screen gates) and 410 (5b253814, push runs on main get 150 minutes after two slow runners were cancelled at 90)."
+      - "patterns.yaml - windows_checks_miss_linux_ci and live_run_before_signoff."
+    verification:
+      - "Live run at 86eee5c2 on a fresh copy of owner's store (built 2026-11-01; his store untouched): core 1 to 2 adopted, setting catalogue 1 to 2, CAS set put 29; the Map tab showed its tree (487 rows, search field) at 1440 and 320 px with no missing text, console errors or overflow."
+      - "Lead pre-check on 86eee5c2 + main 790966ee: trace, store, storewasm, unittest and the app suite (105 files, 2062 tests) passed; screen and cargo on dfea1e48 + main. Round 2 changed only tests."
+      - "Merge commits 2eadeccc, 790966ee and 5b253814 are on origin/main (git log, checked 2026-11-05 10:2x GMT)."
+    evidence:
+      - fork/capsule-store/tests/core_adoption.rs
+      - scripts/tests/test_dev_store_refresh.py
+      - scripts/tests/test_cas.py
+    remaining_work:
+      - "owner's own store adopts the core the next time he starts CAS (python scripts/cas.py); the lead ran only copies."
+  - date: "2026-11-06"
+    task_id: night_2026_11_05_to_06
+    summary: Four tickets and three lead PRs merged from 5 Nov 10:38 to 6 Nov 09:16 GMT - Hide and the Map's Restore, capability lists, protected Map capsules and the Map's zoom view, plus generated images that merge line by line
+    status: verified
+    changes:
+      - "Tickets - 2745 (c5efbf2d, Hide from a capsule's menu, and the Map restores a hidden capsule), 2748 (845a3789, every capsule lists the actions it accepts and Help shows them, core 3; merged on GitHub after a generated-image clash and cancelled on the bus), 2755 (94e7b4a8, the Map's tabs and tree are protected and can't be hidden, and the Gallery shows a protected capsule), 2763 (e12a3e96, zoom into a capsule in the Map to see its children, ports, wires and stubs)."
+      - "Lead PRs - 412 (f76e3b66, seat checkouts are the lead's to clear), 413 (542193da, the GPT relief lead is gone), 417 (8ac9998c, capc writes the CAS and demo images one entry per line)."
+      - "owner asked why only one ticket ran at a time (6 Nov); the cause was the one-line generated image every CAS ticket rebuilt. PR 417 fixed it and the pool ran three tickets. A lead steer cost 2759 and 2763 their first turns (pattern hosted_steer_restarts_the_turn)."
+      - "This change - team-ops says never to steer a running seat with news and to land a doc-only clash with land.sh merge; patterns hosted_steer_restarts_the_turn and generated_files_merge_by_line; triage rows for review notes on 2745, 2748, 2755 and 2763."
+    verification:
+      - "Each merge commit above is on origin/main (git log --first-parent origin/main, checked 2026-11-06 09:3x GMT)."
+      - "2745 - lead pre-check on 9abdcb24 + main 542193da: trace, tsc, screen, scripts unittest and the app suite (107 files, 2080 passed, 3 skipped); live run on a copy of owner's store: Hide removed the floating note, the Map's Restore brought it back and it stayed after a reload."
+      - "2748 - lead pre-check on 0ccb9c94 + main: trace, node, tsc, screen, cargo, store, storewasm, unittest and the app suite (107 files, 2086 tests); live run adopted core 1 to 3 and Help showed What you can do at 1440 and 320 px."
+      - "PR 417 - pre-check on 78a38133 + main 845a3789: trace, store, unittest and the app suite (107 files, 2086 passed, 3 skipped); node, tsc, screen and cargo on d3e8266e; Traceability passed on the PR."
+      - "2755 round 2 - pre-check on fe34fac4 + main 8ac9998c: trace, tsc, screen, node and the app suite (108 files, 2107 passed, 3 skipped); live run at 1440 and 320 px: Hide disabled with Protected on both Map tabs, the Map tree and the Gallery's Protected capsule; the floating note's Hide enabled."
+      - "2763 - pre-check on 3a5ae02c + main 94e7b4a8: trace, tsc, screen, node and the app suite (110 files, 2120 passed, 3 skipped); live run at 1440 and 320 px zoomed into lib.min_level (two children with ports, one wire, two stubs) and Escape returned to the tree."
+      - "Main's push runs on 8ac9998c, 94e7b4a8 and e12a3e96 were in progress when this was written."
+    evidence:
+      - crates/capsule-compiler/src/lib.rs
+      - app/src/shown.test.tsx
+      - app/map-zoom-browser.test.mjs
+      - PRD/triage.md
+    remaining_work:
+      - "2759 (History) is with cap-w58. The command line (goal 4) and rollback (goal 7) are drafted to open when it merges."
+      - "Check main's push runs on 8ac9998c, 94e7b4a8 and e12a3e96 pass."
+  - date: "2026-11-07"
+    task_id: history_undo_and_solo_workflow
+    summary: History (2759) and Undo from History (2782) merged on 6 Nov with two lead PRs; then, at owner's word, the InterChat team workflow is quarantined and replaced by one builder with internal sub-agent reviews, short AGENTS.md and CLAUDE.md, two new skills and a records drift Stop hook
+    status: verified
+    changes:
+      - "Tickets - 2759 (7c5d8461, PR 420, the store keeps every saved change set and a History page lists them, core 4) and 2782 (fac90321, PR 423, Undo on a person's own History entries, as a new change set that puts back what it replaced)."
+      - "Lead PRs - 421 (8c90275d, every new seat starts with network on) and 422 (83e0b139, seats pick tests by impact and never run whole suites)."
+      - "owner stopped all work on 6 Nov about 16:00 UK; tickets 2785 (command line) and 2788 (Hide asks first) were left open with saved work (0bb22634 on seat/cap-w66/ticket-2785, ba3fa9a1 on seat/cap-w67/ticket-2788), now memory.yaml tasks command_line_2785 and hide_confirm_2788."
+      - "This change (branch solo/quarantine-interchat) - capsuleer-lead, capsuleer-team-ops and the four seat skills, scripts/seat_watch.py, scripts/ticket_check.py and its tests deleted, kept in Git at fac90321 (decisions keep_history_not_files and solo_build_internal_review, superseding 16 team decisions); new skills capsuleer-build and capsuleer-review; AGENTS.md and CLAUDE.md rewritten short; housekeeping, wwud, capsuleer-records and docs/manual/README.md cleared of InterChat; scripts/records_drift.py and its tests, run as a Stop hook from .claude/settings.json."
+      - "AGENTS.md - two rules from owner (decisions no_caps_without_evidence and keep_history_not_files); the drift hook lost its 14-day window and both hooks their 30 s timeouts, none of which had evidence behind it."
+      - "memory.yaml - interchat marked off; tasks spec_stage_trial, interchat_pane_ui_2345 and roadshow_codex_fallback dropped (InterChat's spec stage, InterChat's pane and the Codex launcher are no longer used here); open question ticket_pause_2026_11_05 dropped (the pause ended with the team); pattern product_work_goes_to_the_team marked retired."
+    verification:
+      - "2759 - lead pre-check on ed4ef950 + main 8c90275d (Windows): trace, tsc, screen, node, cargo, store (1000 s), storewasm, devstore, unittest (432 s) and the app suite (112 files, 2136 passed, 3 skipped) passed; live run at 3d07cad9 on a fresh copy of owner's store - the module republished without clearing, core 1 to 4 adopted, History listed the adoption, the refresh's sets and two saves newest first at 1440 and 320 px."
+      - "2782 - lead pre-check on 1c0808cc + main 7c5d8461 (Windows): trace, tsc, screen, store (1031 s), storewasm and the app suite (112 files, 2142 passed, 3 skipped) passed; live run on a store copy - three saves, Undo on the first brought back only the Gallery tab and logged revision 8 'Undo revision 5' by owner; after restarting CAS, a second Undo logged revision 9."
+      - "This change - scripts.tests.test_records_drift 23 passed; the hook run on the live repository listed exactly the four unrecorded merges above (fac90321, 83e0b139, 7c5d8461, 8c90275d) in about 2 s, and on a second stop only warned; skill-creator's quick_validate passed capsuleer-build, capsuleer-review, capsuleer-records, housekeeping and wwud; validate_traceability.py --base origin/main passed."
+    evidence:
+      - scripts/records_drift.py
+      - scripts/tests/test_records_drift.py
+      - .claude/skills/capsuleer-build/SKILL.md
+      - .claude/skills/capsuleer-review/SKILL.md
+    remaining_work:
+      - "The plugin-path override in .claude/settings.local.json takes effect only after a session restart; confirm then that InterChat's hooks and skills no longer load here."
+      - "Build command_line_2785 and hide_confirm_2788 with the new workflow."
+  - date: "2026-11-07"
+    task_id: records_after_solo_workflow
+    summary: PR 424 (one builder, internal reviews, records drift Stop hook) merged as 0f50c3c3; docs and records that still sent work through InterChat seats now match the solo workflow
+    status: verified
+    changes:
+      - "PR 424 merged as 0f50c3c3 on 7 Nov; D:/Projects/Capsuleer and D:/Projects/Capsuleer-merge moved to it, the branch and its worktree removed."
+      - "This change is branch records/after-solo-workflow."
+      - "memory.yaml - the local gates are scripts/ci.py and the validator; Fork questions go to the Fork repo and its wiki, then owner; runtime_followups_after_pause and parked_proposals_2026_10_28 no longer wait on tickets; cas_schema_revision and store_checks_only_what_changes set open (nothing in flight); S4's Fork limits come from the Fork's wiki or owner; command_line_2785 and hide_confirm_2788 take their outcome and acceptance lines as the spec; two seat proposals marked moot. decisions.yaml - fork_questions_without_interchat supersedes stack_on_the_fork's InterChat routing."
+      - "PRD/README.md (merge driver), fork/capsule-store/README.md (dev-store tests, local Fork probe), PRD/fork-capabilities.md (follow-up questions) and app/README.md (offline installs, Playwright) no longer refer to seats or InterChat's lead."
+    verification:
+      - "scripts/records_drift.py on main at 0f50c3c3 found no drift; validate_traceability.py --base origin/main passed on this branch."
+    evidence:
+      - memory.yaml
+      - PRD/README.md
+      - PRD/fork-capabilities.md
+      - app/README.md
+      - fork/capsule-store/README.md
+      - changelog.yaml
+      - PRD/traceability.yaml
+      - decisions.yaml
+  - date: "2026-11-07"
+    task_id: hide_confirm_2788
+    summary: Hide asks first (goal 2, REQ-0029) - a modal question with "Don't ask again", which saves the person's lifecycle.ask_before_remove = false beside placement.shown; the Gallery gains a capsule that hides without asking
+    status: verified
+    changes:
+      - "Branch feat/hide-confirm, built from the saved work on seat/cap-w67/ticket-2788 (ba3fa9a1) - app/src/hide-confirm.tsx (new), menu.tsx, shown.ts, menu.css; packages/cas/frame pages.showcase.quiet(.text).json and the cas.hide.* words; app/cas-image.json rebuilt with emit.mjs."
+      - "After review - the question can't be left or sent twice while its save runs, and a refused save gives focus back to Hide."
+    verification:
+      - "app/src/shown.test.tsx 34 passed; 7 of its tests fail without the feature (6 against main's menu.tsx, and the in-flight test against the first commit's dialog); vitest related on hide-confirm.tsx, menu.tsx and shown.ts - 47 files, 1219 tests passed; browser tests hide-restore (6, new keyboard test at 1440 and 375 px), menu, frame, gallery, map and frameless-edges passed; screen-check passed; validator passed."
+      - "Live run on a fresh copy of owner's store at 1440x900 and 320x700 (savvy-medium agent, headless Chrome) - the question fits (448x162 at 1440, 282x162 at 320) with focus on Hide; Escape keeps the note; Don't ask again then Enter hides it; restored from the Map, the next Hide goes at once; the quiet capsule never asks; no console or page errors, no overflow. Screenshots checked by the builder."
+      - "Review (Opus, review-high) - pass; its two in-flight findings fixed with a test; three untested edge paths logged on PRD/triage.md."
+    evidence:
+      - app/src/hide-confirm.tsx
+      - app/src/shown.test.tsx
+      - app/hide-restore-browser.test.mjs
+  - date: "2026-11-07"
+    task_id: build_skill_vitest_command
+    summary: skill capsuleer-build named a vitest flag this vitest doesn't have; it now says `vitest related --run`
+    status: verified
+    changes:
+      - "Branch tools/build-skill-vitest - .claude/skills/capsuleer-build/SKILL.md step 4: `npx vitest run --findRelatedTests` (refused by vitest with 'Unknown option') replaced by `npx vitest related --run --configLoader runner --bail 1`."
+    verification:
+      - "`npx vitest related --run --configLoader runner --bail 1` ran on the Hide-asks-first branch (47 files, 1219 tests passed); skill-creator's quick_validate passed capsuleer-build."
+    evidence:
+      - .claude/skills/capsuleer-build/SKILL.md
+  - date: "2026-11-07"
+    task_id: command_line_2785
+    summary: The bottom bar's command line (goal 4, REQ-0047) - a strict command (capsule, action, arguments, follow-ups chained with a colon) saves as one change set, and a wrong capsule, action or value is refused with the reason and the choices; the open bar now grows to hold what it draws
+    status: verified
+    changes:
+      - "Branch feat/command-line, built by a savvy-careful agent from the saved work on seat/cap-w66/ticket-2785 (0bb22634) - parser and checker in crates/capsule-runtime/src/command.rs through the wasm runtime; app/src/command.tsx; capsule cas.bar.bottom.command; core catalogue version 5."
+      - "Open bars stay open across a store refresh - bar-runtime.ts keeps the machines on screen until the new image's have started from their states, and keeps them if a runtime load fails; the frame keeps the command line's text and status across redraws."
+      - "Return round 1 (from the live run and review) - an open top or bottom bar takes its thickness as its least height and grows to hold its content; a bar the phone rule moves to the top or bottom takes its own space; a capsule with no heading keeps its content clear of its grip; an empty capsule name is refused."
+    verification:
+      - "cargo test -p capsule-runtime --test command 10 passed, -p capsule-runtime-wasm --test command 3 passed; vitest related (unit and timers) 45 files, 1197 tests passed; the whole browser project 55 files, 682 passed, 3 skipped (the frame and bar CSS reach every screen); screen-check, the catalogue version test, the validator and scripts/ci.py --event pr (12 steps) passed. New tests failed first - the bar layout test at 1440, 375 and 320, the failed-load test, the empty-name test and the phone placement test; the atomicity test passes on the old code too, as the parser refuses the whole text first."
+      - "Live run on a fresh copy of owner's store at 1440x900 and 320x700 (savvy-medium, headless Chrome), at b6ae40be - the two-step command saved as one History entry (Values set: 2) with both changes shown; the bar stayed open with Saved and focus in the field; the refused command saved nothing and showed the reason and Choices inside the bar; at 320 the bar pushes the page down; no console or page errors, no overflow. Screenshots checked by the builder."
+      - "Review (Opus, review-high) - pass; three findings fixed in return round 1, four logged on PRD/triage.md."
+    evidence:
+      - crates/capsule-runtime/tests/command.rs
+      - app/src/bar-runtime.test.tsx
+      - app/command-browser.test.mjs
+  - date: "2026-11-07"
+    task_id: goal4_move_check
+    summary: Goal 4's own check - one command moves the note and renames a tab - is a runtime test; goal 4's done line holds (all 521 CAS capsules publish a capability list, set and reset)
+    status: verified
+    changes:
+      - "Branch feat/goal4-move-check - crates/capsule-runtime/tests/command.rs gains a_command_moves_the_note_and_renames_a_tab (placement.float_x and float_y, then text.name, as one set of steps; an out-of-range position refused with its range)."
+    verification:
+      - "cargo test --offline -p capsule-runtime --test command - 11 passed. app/cas-image.json read on main d704a6fd - 521 capsules, each with capabilities [reset, set]; the core catalogue defines those two actions."
+    evidence:
+      - crates/capsule-runtime/tests/command.rs
+  - date: "2026-11-07"
+    task_id: release_goals_plan
+    summary: The release goals' audit and build order recorded as task release_goals in memory.yaml (PR 430, merged as 1130f101)
+    status: verified
+    changes:
+      - "memory.yaml - task release_goals with the audit's findings, the build order for goals 1 to 8, the three branches in progress and the decision on goal 1.2's theme source."
+    verification:
+      - "validate_traceability.py --base origin/main passed; PR 430 merged as 1130f101."
+    evidence:
+      - memory.yaml
+  - date: "2026-11-07"
+    task_id: goal3_every_wire
+    summary: Every wire in the CAS image now shows in the app map (goal 3, REQ-0035) - a wire between two children at any depth is drawn in their common zoom, and a capsule's own pass-through wire is a Through line on its node and in its own zoom
+    status: verified
+    changes:
+      - "Branch feat/map-wires (savvy-medium agent, then the builder after review) - app/src/app-map.tsx mapZoom and the Through line; cas.map.self_wire in packages/cas/frame/text.en-GB.json; app/cas-image.json rebuilt; a wire two capsules both declare is drawn once."
+    verification:
+      - "app/src/map-zoom.test.ts and app-map.test.ts, map-zoom-browser and map-browser - 4 files, 31 tests passed; the every-wire test covers all 80 wires of the CAS image; the climate.guard test and the browser Through-line test (relayuse.pass at 1440 and 375 px) fail on the old code; vitest related on app-map.tsx 1226 tests passed; screen-check and scripts/ci.py --event pr passed."
+      - "Live run by the builder on a fresh copy of owner's store at 1440x900 and 320x700 - climate.guard's zoom lists four wires including climate.guard.pick.out to climate.guard.check.b; no console or page errors, no overflow; screenshot checked."
+      - "Review (Opus, review-high) - fail on one gap (the Through line was never drawn by a test), fixed by the builder with a browser test; a duplicate-wire guard and two test fixes added; one design gap logged on PRD/triage.md."
+    evidence:
+      - app/src/map-zoom.test.ts
+      - app/map-zoom-browser.test.mjs
+  - date: "2026-11-07"
+    task_id: release_goals_branches
+    summary: memory.yaml's release_goals names the goal 2.1 branch, feat/removable-restorable, now in progress
+    status: verified
+    changes:
+      - "memory.yaml - release_goals evidence lists feat/removable-restorable."
+    verification:
+      - "validate_traceability.py --base origin/main passed."
+    evidence:
+      - memory.yaml
+  - date: "2026-11-07"
+    task_id: goal2_removable_restorable
+    summary: Hide honours lifecycle.removable and lifecycle.restorable (goal 2, REQ-0029), and the Gallery shows a capsule for each - "Can't be removed" and "Hides for good"
+    status: verified
+    changes:
+      - "Branch feat/removable-restorable (savvy-medium agent, then the builder after review) - removable false disables Hide with its reason (after Protected); restorable false makes Hide's question say the Map can't bring it back and the Map show Hidden with no Restore and the reason; a protected capsule keeps its Restore whatever its restorable says; app/src/shown.ts, menu.tsx, hide-confirm.tsx, app-map.tsx; capsules pages.showcase.unremovable and pages.showcase.final with their words; image and manual rebuilt."
+      - "Pages already refused Hide (their types lock placement); they now give the clearer reason, This capsule can't be removed."
+    verification:
+      - "app/src/shown.test.tsx 42 passed (the new unit tests fail on the old code, including the protected one against the first commit), hide-restore-browser 8 passed with the new test at 1440 and 375 px; the review ran shown, menu, app-map (77) and hide-restore and gallery browser tests (16); vitest related 1422; screen-check and scripts/ci.py --event pr passed."
+      - "Live run by the builder on a fresh copy of owner's store at 320x700 - Can't be removed: Hide disabled with This capsule can't be removed; Hides for good: the question warns, Enter hides it, the Map row shows Hidden and Can't be brought back with no Restore; no errors, no overflow. The 1440 live run was cut short by a stale port-3299 listener and a copied store with no login on another port; the 1440 browser test covers that width."
+      - "Review (Opus, review-high) - pass; its four notes fixed by the builder (protected keeps Restore, honest wording, a stored-value test, the test's capsule name)."
+    evidence:
+      - app/src/shown.test.tsx
+      - app/hide-restore-browser.test.mjs
+  - date: "2026-11-07"
+    task_id: release_goals_records
+    summary: Records for the goals in flight - feat/no-id-behaviour named in release_goals, a triage row for form-control borders, pattern core_step_needs_a_live_refresh
+    status: verified
+    changes:
+      - "memory.yaml, PRD/triage.md, patterns.yaml."
+    verification:
+      - "validate_traceability.py --base origin/main passed."
+    evidence:
+      - patterns.yaml
+  - date: "2026-11-07"
+    task_id: goal5_command_suggest
+    summary: The command bar suggests as you type and previews live (goal 5, REQ-0048) - a list of the valid next words, a preview of the shell with the command applied before Enter, Escape back to the saved world, Enter saving one change set
+    status: verified
+    changes:
+      - "Branch feat/command-suggest (savvy-careful agent, return round 1, then the builder) - crates/capsule-runtime/src/command.rs offers the valid next words (capsules, actions, settings the action can change, a choice or bool setting's values) and refuses a set of a setting with no personal scope or a value kind a command can't type, a reset of a value the person doesn't hold, and a reset with nothing held; app/src/store.ts commandPlan shared by saving and the preview; app/src/command.tsx combobox (arrows, Tab, Escape closes then clears) and the preview drawn through withStoredValues; app/src/App.tsx draws the preview image; words cas.command.preview and cas.command.suggestions."
+    verification:
+      - "capsule-runtime --test command 14 passed, capsule-runtime-wasm --test command 3 passed; vitest related 1395; command-browser 12 at 1440, 375 and 320 px; screen-check, the validator and scripts/ci.py --event pr passed. New tests failed first (the review's set and reset cases, chained refusals, a refusal cleared on edit, the empty reset)."
+      - "Live run by the builder on a fresh copy of owner's store at 1440x900 and 320x700 (before the review fixes) - typing cas.header.ho suggested cas.header.home; the full command showed the Home tab as Start with Preview: Enter saves, Escape clears; Escape restored Home; Enter saved one History entry (3 to 4) with the bar open and Saved; no errors, no overflow; screenshots checked."
+      - "Review (Opus, review-high) - fail on setting suggestions the save then refused; fixed in return round 1; re-review pass (an independent wasm check over all 521 capsules found no mismatch); its empty-reset dead end fixed by the builder."
+    evidence:
+      - crates/capsule-runtime/tests/command.rs
+      - app/src/command.test.ts
+      - app/command-browser.test.mjs
+  - date: "2026-11-07"
+    task_id: release_goals_records_2
+    summary: release_goals names feat/goal-proofs (goal 5's History and Undo proof, goal 6's broken-capsule proof), now in progress
+    status: verified
+    changes:
+      - "memory.yaml."
+    verification:
+      - "validate_traceability.py --base origin/main passed."
+    evidence:
+      - memory.yaml
+  - date: "2026-11-07"
+    task_id: goal1_frame_pairs
+    summary: The contrast check covers every colour pair the CAS frame draws (goal 1, REQ-0033) - a theme failing one is refused naming the theme and the pair, at compile, in a change set and when a store adopts the core; dark's loss red moves from #e74c3c to #e85243 to pass
+    status: verified
+    changes:
+      - "Branch feat/contrast-pairs (savvy-careful agent, return round 1, then the builder) - capsuleer-schemas/catalogue/core.json frame_pairs at core version 6 (text 4.5:1, non_text 3:1; line_2 border rows left out as decorative, decision frame_pairs_line_2); crates/capsule-compiler/src/contrast.rs and resolve.rs check every theme against them; capsuleer-schemas/themes/dark.json version 2 with loss #e85243; fork/capsule-store/src/lib.rs core adoption replaces held themes older than the shipped ones in the same commit, then checks the world; frame_pairs optional in core.schema.json so older cores read; app/src/theme.test.tsx reads the pairs from core."
+    verification:
+      - "cargo test capsule-compiler 371 (themes 9); fork/capsule-store core_adoption 6 and catalogue_revisions 11 (the old-dark-theme adoption test failed before the fix); core version test 8; theme.test.tsx 18 and theme-browser; vitest related 1124; screen-check and scripts/ci.py --event pr passed."
+      - "Live refresh of a fresh copy of owner's store - first run refused (couldn't adopt core 6 over the store's 1: T_CONTRAST dark loss on surface_2 4.33:1), fixed in return round 1; then CAS refresh adopted the shipped core catalogue, version 1 to 6, with no refusal; a command refusal drawn in the new dark red checked by the builder in a screenshot."
+      - "Review (Opus, review-high) - first review stopped once the live run found the adoption bug; fresh review fail on one row (accent on surface is drawn as text, so it needs 4.5:1), fixed by the builder, core 6 hash re-recorded (core 6 not yet on main)."
+    evidence:
+      - fork/capsule-store/tests/core_adoption.rs
+      - crates/capsule-compiler/tests/themes.rs
+  - date: "2026-11-07"
+    task_id: release_goals_records_3
+    summary: release_goals names feat/try-theme (goal 1.2, trying a theme from a file in Settings), now in progress
+    status: verified
+    changes:
+      - "memory.yaml."
+    verification:
+      - "validate_traceability.py --base origin/main passed."
+    evidence:
+      - memory.yaml
+  - date: "2026-11-08"
+    task_id: release_goals_records_4
+    summary: Decision theme_setting_refers_to_world_themes for goal 1.2, and two triage rows (check-only passing a set the save refuses; browser tests building React's development bundle)
+    status: verified
+    changes:
+      - "decisions.yaml, PRD/triage.md."
+    verification:
+      - "validate_traceability.py --base origin/main passed."
+    evidence:
+      - decisions.yaml
+  - date: "2026-11-08"
+    task_id: goal2_no_id_behaviour
+    summary: No behaviour is decided by a capsule's id (goal 2, REQ-0029) - Layouts is a menu item kind, the About brand a bar renderer input, the root keymap the root's interaction.keymap - and the refresh steps a store through every released setting catalogue version, so owner's store at 1 reaches 3 in one refresh
+    status: verified
+    changes:
+      - "Branch feat/no-id-behaviour (savvy-careful agent, return round 1, then the builder) - menu.schema.json item kind layouts, listed after Move in the default menu; setting catalogue 3 with setting-migration-3.json; renderer-contracts.json bar input about, set by packages/cas/frame/header.json; app/src/keys.ts root keymap from interaction.keymap; app/src/no-id-keys.test.ts."
+      - "Catalogue stepping (decision catalogue_steps_through_releases, amending Q3) - capsuleer-schemas/catalogue/releases/settings-2.json checked against setting-ledger.json; scripts/dev_store.py steps one released version per change set; fork/capsule-store/src/lib.rs saves ledger-recorded releases; migrations found by file name."
+    verification:
+      - "capsule-compiler 375 (menu_layouts 3); fork/capsule-store catalogue_revisions 12 and core_adoption 6; test_dev_store_refresh 56 and test_setting_catalogue_versions 9; app tsc -b and 7 files 180 tests (no-id-keys, menu, about, keys, theme, shown, command); vitest related 2091; screen-check and scripts/ci.py --event pr passed. New tests failed first."
+      - "Live refresh of a fresh copy of owner's store on the merged branch (builder) - core 1 to 6, setting catalogue 1 to 2 to 3 one released version at a time, no refusal; the agent's earlier live run showed the menu with Layouts and the About brand."
+      - "Review (Opus, review-high) - fail on records only (Q3 contradicted), fixed with decision catalogue_steps_through_releases; other notes on PRD/triage.md (catalogue steps not limited to the owner login, a resume test, search gaps)."
+    evidence:
+      - app/src/no-id-keys.test.ts
+      - scripts/tests/test_dev_store_refresh.py
   - date: "2026-11-08"
     task_id: fix_test_scheduling
     summary: Critical (breaks main) - app/test-scheduling.test.mjs failed on main; command-line.test.tsx and shown.test.tsx wait on real time and now run in the timers project, and command-browser uses the shared poll timeout
