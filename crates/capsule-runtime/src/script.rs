@@ -99,12 +99,13 @@ impl ScriptRun {
         }
         crate::trace::document(image, &self.script, steps, run_id)
     }
-    /// What the run started from, for [`Session::replay`]. Refused for a run the host didn't ask to trace, and for one
-    /// whose trace ends at a secret step: run again, it would show the steps the trace leaves out.
+    /// What the run started from, for [`Session::replay`]. Refused for a run the host didn't ask to trace, and for one a
+    /// secret decided (its trace ends at a secret step, or it read what such a run left): run again, it would show the
+    /// steps the trace leaves out.
     pub fn recording(&self) -> Result<&Recording, crate::Refusal> {
         match (&self.traced, &self.recording) {
             (None, _) => Err(crate::Refusal::new("R_REPLAY", "the run wasn't traced: ask for it with Inputs::traced")),
-            (Some(_), None) => Err(crate::Refusal::new("R_REPLAY", "the run's trace ends at a secret step, so it keeps no recording")),
+            (Some(_), None) => Err(crate::Refusal::new("R_REPLAY", "a secret decided the run, so it keeps no recording")),
             (Some(_), Some(recording)) => Ok(recording),
         }
     }
