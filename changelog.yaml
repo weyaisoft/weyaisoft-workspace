@@ -2119,3 +2119,14 @@ entries:
       - "validate_traceability.py --base origin/main passed."
     evidence:
       - memory.yaml
+  - date: "2026-11-08"
+    task_id: fix_main_browser_tests
+    summary: Critical (breaks main) - two browser tests failing on main fixed - the hidden announce regions made the page 1 px taller (PR 447), and a failed top or bottom bar drew its children beside its alert, clipping it (PR 449)
+    status: verified
+    changes:
+      - "Branch fix/main-browser-tests (savvy-careful agent) - app/src/style.css pins .setting-announce at top 0, left 0, so it takes no space in the page; a failed top or bottom bar's alert takes a row of its own; app/try-theme-browser.test.mjs checks both regions sit at the page's top-left corner."
+    verification:
+      - "hide-restore-browser and forms-browser failed on main bf296556 and pass with the fix (30 passed, 1 skipped); the whole browser project in two shards - 385 passed, then 317 passed and 3 skipped; tsc -b, test-scheduling, screen-check and scripts/ci.py --event pr passed."
+    evidence:
+      - app/src/style.css
+      - app/try-theme-browser.test.mjs
