@@ -534,3 +534,10 @@ patterns:
     approach: For any change to capsuleer-schemas/catalogue/core.json or the setting catalogue, run scripts/cas.py against a fresh copy of D:/Projects/Capsuleer-merge/temp/cas and read the refresh lines before review; add a store test that adopts the step over the old shipped state.
     examples:
       - 2026-11-07 - feat/contrast-pairs 40e0aef3 passed every test and ci.py, but the live refresh printed "couldn't adopt the shipped core version 6 over the store's 1 (HTTP 530) ... T_CONTRAST theme dark loss on surface_2 4.33:1".
+  - id: ci_py_skips_app_checks
+    name: scripts/ci.py runs no app type check or app unit tests, so app breakage reaches main
+    context: ci.py's 12 steps cover the records, capc, the generated files and the images. A type error in an app test file (2026-11-07, goal 6 branch) and two test-scheduling violations (command-line.test.tsx and shown.test.tsx waiting on real time in the unit project; a shortened poll timeout in command-browser) passed it and reached main.
+    approach: The build skill lists npx tsc -b and test-scheduling.test.mjs for app changes; run both before landing. Whether to add them to ci.py is a gate change, so it is logged rather than made.
+    examples:
+      - 2026-11-08 - test-scheduling failed on main 4ce03b50 (fixed on fix/test-scheduling).
+

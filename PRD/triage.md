@@ -71,4 +71,4 @@ ticket.
 | 2026-11-08, catalogue stepping | No test refuses a step partway (2 to 3) and checks that the next refresh resumes from 2; the code reads correct. | scripts/tests/test_dev_store_refresh.py | review of the catalogue stepping | test gap |
 | 2026-11-08, no id keys | The id-literal search misses ids built from pieces, prefix checks, ids in .css or .json under app/src, and text keys made from an id; it catches the cases it was written for. | app/src/no-id-keys.test.ts | review of no id keys | test gap |
 | 2026-11-08, no id keys | Migration 3 adds Layouts only to an exact stored copy of the old default menu; an edited copy keeps Move without Layouts. Migrations can't insert into one capsule's list. | capsuleer-schemas/catalogue/setting-migration-3.json | goal 2.4 build | edge case |
-
+| 2026-11-08, gate | scripts/ci.py runs no app type check (tsc -b) and none of the app's unit tests, so app breakage reaches main (pattern ci_py_skips_app_checks). Consider adding tsc -b and the fast unit project to the PR gate. | scripts/ci.py | test-scheduling failure on main | gate |
