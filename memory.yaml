@@ -50,6 +50,7 @@ active_tasks:
   - id: run_trace
     outcome: Goal 9 (REQ-0037) next slice - the runtime writes a capsuleer/trace@1 trace of each script run that capc accepts, redacted by the compiler's confidentiality labels, which emit now writes into the image (secret ports, outcomes, reached steps, handles, each script's access set).
     status: in_progress
+    branch: feat/run-trace
     acceptance_check: A runtime-written trace of corpus script runs passes capc unchanged; a run touching a secret records it redacted with its handle; a step reached through a secret outcome is left out; the CAS and demo images rebuild from emit.
     evidence: []
   - id: parked_proposals_2026_10_28
