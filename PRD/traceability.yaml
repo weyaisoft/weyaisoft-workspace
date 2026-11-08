@@ -92883,7 +92883,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: d59df133616e2cd3496bda965833017e01524ccc9b081876802a8d8ce23175f3
+  reviewed_sha256: 2c15392a95e0f59b49780a53814d8c99f35b344f55e3530e123119e0caf8df13
 - path: capsuleer-schemas/schemas/change-set.schema.json
   role: implementation
   mode: manifest
@@ -101734,7 +101734,7 @@ files:
   - id: TST-0024
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 3102114514d39379ae3abf4d4f029f22bbcfcd08b774b1ef4939b9e46bbd2e0c
+  reviewed_sha256: 08f36a31d2b61a1194e38454df0eda2bb21e5d9cb3b288be670ee49cb445c360
 - path: crates/capsule-runtime/tests/left_out.rs
   role: test
   mode: inline
@@ -106782,7 +106782,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: be870c0b91a54b149023d7b6e3fd55f10073f12d09ac8ca34de12cff45f3a384
+  reviewed_sha256: 860e9318ee191183408314782d12e5a7cd1953ac86636c239f1af74030a16af2
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -107167,7 +107167,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 1751e91ed93ff95173da8392d85f58fe7ee21755bf192c39bac9d4773ec34b57
+  reviewed_sha256: 64f65606ce99646a6f0724929f34b938a95d212f1e3314d601e7b3994d812afb
 - path: decisions.yaml
   role: support
   mode: inline

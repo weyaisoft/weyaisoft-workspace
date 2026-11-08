@@ -83,3 +83,65 @@ fn a_use_each_in_an_unbatched_loop_gets_the_loop_refusal_once_even_with_its_own_
     capsule(&mut doc, "batcheachloop.script.call")["logic"]["op"]["batch_approval"] = true.into();
     assert_eq!(refusals(&doc), loop_refusal);
 }
+
+/// A copy of capsule `from` as `id`, with its own title, appended to the package.
+fn add_copy(doc: &mut Value, from: &str, id: &str) {
+    let mut c = capsule(doc, from).clone();
+    c["id"] = id.into();
+    c["text"]["title_key"] = format!("capsule.{id}.title").into();
+    doc["text"][format!("capsule.{id}.title")] = id.into();
+    doc["capsules"].as_array_mut().unwrap().push(c);
+}
+
+#[test]
+fn a_use_each_of_a_script_whose_own_use_each_sets_batch_approval_is_still_refused() {
+    // batcheach.script's use each of the paying helper sets batch_approval; an outer script calls it once per item.
+    let mut doc = example("valid/use-each-batch-approval");
+    add_copy(&mut doc, "batcheach.script", "batcheach.outer");
+    add_copy(&mut doc, "batcheach.script.go", "batcheach.outer.go");
+    add_copy(&mut doc, "batcheach.script.call", "batcheach.outer.call");
+    capsule(&mut doc, "batcheach.outer")["flow"] = json!([{"from": "batcheach.outer.go", "exit": "next", "to": "batcheach.outer.call"}]);
+    capsule(&mut doc, "batcheach.outer")["logic"]["op"]["max_effects"] = 8.into();
+    for id in ["batcheach.outer.go", "batcheach.outer.call"] {
+        capsule(&mut doc, id)["home"]["capsule"] = "batcheach.outer".into();
+    }
+    let call = capsule(&mut doc, "batcheach.outer.call");
+    call["logic"]["op"] = json!({"name": "use", "component": "batcheach.script", "revision": 1, "each": true, "max_items": 2});
+    call["bindings"] = json!([]);
+    assert_eq!(refusals(&doc), vec!["L_LOOP_MONEY batcheach.outer probe.json.capsules[7].flow: batcheach.outer.call uses batcheach.script, which can move money, once per item (each), and neither it nor a loop around it sets batch_approval".to_string()]);
+    // Called plainly, once, the inner use each's own approval covers its batch.
+    capsule(&mut doc, "batcheach.outer.call")["logic"]["op"] = json!({"name": "use", "component": "batcheach.script", "revision": 1});
+    capsule(&mut doc, "batcheach.outer")["logic"]["op"]["max_effects"] = 4.into();
+    assert_eq!(refusals(&doc), Vec::<String>::new());
+}
+
+#[test]
+fn a_use_each_of_a_script_that_moves_money_only_through_a_compensation_is_refused() {
+    // The helper's pay moves no money, but its compensation, refund, does.
+    let mut doc = example("invalid/use-each-money-unbatched");
+    add_copy(&mut doc, "batcheachfree.helper.pay", "batcheachfree.helper.refund");
+    capsule(&mut doc, "batcheachfree.helper.pay")["logic"]["op"] = json!({"name": "effect", "action": "notify",
+        "moves_money": false, "needs_approval": false, "compensate": "batcheachfree.helper.refund"});
+    capsule(&mut doc, "batcheachfree.helper")["logic"]["op"]["max_effects"] = 2.into();
+    capsule(&mut doc, "batcheachfree.script")["logic"]["op"]["max_effects"] = 7.into();
+    assert_eq!(refusals(&doc), vec![format!("L_LOOP_MONEY batcheachfree.script probe.json.capsules[3].flow: {UNBATCHED}")]);
+}
+
+#[test]
+fn a_use_each_in_a_batched_loop_inside_an_unbatched_loop_is_accepted() {
+    let mut doc = example("valid/use-each-batch-loop");
+    add_copy(&mut doc, "batcheachloop.script.each", "batcheachloop.script.outer");
+    capsule(&mut doc, "batcheachloop.script.outer")["logic"]["op"] = json!({"name": "loop", "kind": "repeat_until", "max_iterations": 2});
+    capsule(&mut doc, "batcheachloop.script")["flow"] = json!([
+        {"from": "batcheachloop.script.go", "exit": "next", "to": "batcheachloop.script.outer"},
+        {"from": "batcheachloop.script.outer", "exit": "body", "to": "batcheachloop.script.each"},
+        {"from": "batcheachloop.script.each", "exit": "body", "to": "batcheachloop.script.call"},
+        {"from": "batcheachloop.script.each", "exit": "done", "to": "batcheachloop.script.tell"}]);
+    capsule(&mut doc, "batcheachloop.script")["logic"]["op"]["max_effects"] = 16.into();
+    assert_eq!(refusals(&doc), Vec::<String>::new());
+    // The inner loop's approval is what covers it: without it the outer loop's refusal is the one refusal.
+    capsule(&mut doc, "batcheachloop.script.each")["logic"]["op"]["batch_approval"] = false.into();
+    let refused = refusals(&doc);
+    assert_eq!(refused.len(), 1, "{refused:?}");
+    assert!(refused[0].contains("in loop batcheachloop.script."), "{refused:?}");
+}
