@@ -98,18 +98,30 @@ test('D2 an explicit home that names an inherited property is an unknown capsule
   const image = fixture('home'), lost = image.capsules.lost
   setFixed(lost, 'placement.target', 'constructor/children')
   lost.home = { capsule: 'constructor', revision: 1, host: 'children' }
-  // Nowhere to draw it: it's left out like any capsule whose home is missing, and the rest of the app draws.
+  // Nowhere to draw it: it isn't drawn, and (goal 6) its placement error shows once on the app root, naming it, as any
+  // capsule's does whose home is missing; the rest of the app draws.
   const { container } = render(<ImageView image={image} />)
   expect(at(container, 'lost')).toBeNull()
-  expect(screen.queryByRole('alert')).toBeNull()
+  expect(screen.getAllByRole('alert').map(alert => [alert.closest('[data-capsule-id]')?.getAttribute('data-capsule-id'), alert.textContent]))
+    .toEqual([['app', 'lost: Placement names an unknown capsule or host.']])
   expect(children(container, 'home')).toEqual(['before', 'z-tie', 'after'])
 })
 
-test.each(['', 'destination', '/children', 'destination/', 'destination/children/extra', 42, null])(
+test.each(['', 'destination', '/children', 'destination/', 'destination/children/extra'])(
   'D2 malformed target %j remains a contained error', target => {
     const { container } = render(<ImageView image={fixture(target)} />)
     expect(within(at(container, 'lost')).getByRole('alert')).toHaveTextContent('Placement target must be home, float or capsule-id/host.')
     expect(within(at(container, 'before')).getByText('Title before')).toBeVisible()
+    expect(within(at(container, 'after')).getByText('Title after')).toBeVisible()
+  })
+// Goal 6: a target that isn't text doesn't fit the setting, so it is ignored before anything reads it (src/store.ts
+// fittedImage): the capsule draws at home and says so once.
+test.each([42, null])(
+  'D2 a target of the wrong type %j is ignored with a contained error', target => {
+    const { container } = render(<ImageView image={fixture(target)} />)
+    expect(within(at(container, 'lost')).getByRole('alert'))
+      .toHaveTextContent(`placement.target: the compiled own value is ignored: value: expected text, got ${JSON.stringify(target)}.`)
+    expect(children(container, 'home')).toContain('lost')
     expect(within(at(container, 'after')).getByText('Title after')).toBeVisible()
   })
 

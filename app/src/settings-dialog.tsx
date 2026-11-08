@@ -1,6 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0031 REQ-0032 ARC-0015 IMP-0016 IMP-0018 TST-0015
 import { Component, useContext, useEffect, useId, useMemo, useRef, type CSSProperties, type ReactNode } from 'react'
-import { hostsFor, placement, rendererContracts, resolveProps, setting, text, type AppImage } from './image'
+import { hostsFor, numberSetting, placement, rendererContracts, resolveProps, setting, text, type AppImage } from './image'
 import { boundSetting, SettingAnnouncer, SettingEditContext } from './setting-field'
 import { capsuleTitle } from './rename'
 import { renderers } from './renderers'
@@ -39,8 +39,8 @@ export function fieldsFor(image: AppImage, locale: string, root: string, owner: 
     if (capsule.renderer !== 'setting_field' || !belongs(id)) return false
     try { return boundSetting(image, capsule, locale, []).capsule === owner }
     catch { return false } // An invalid binding is never offered as another capsule's setting.
-  }).map(([id]) => id).sort((a, b) => Number(setting(image.capsules[a], 'placement.order') ?? 0)
-    - Number(setting(image.capsules[b], 'placement.order') ?? 0) || a.localeCompare(b, 'en'))
+  }).map(([id]) => id).sort((a, b) => numberSetting(image.capsules[a], 'placement.order', 0)
+    - numberSetting(image.capsules[b], 'placement.order', 0) || a.localeCompare(b, 'en'))
 }
 
 // Keep the renderer and editing context used on the page. This second view has its own DOM/control ids, but the
@@ -50,7 +50,7 @@ function DialogField({ image, locale, id, errors }: { image: AppImage; locale: s
   const form = displayForm(capsule)
   const Renderer = renderers.setting_field
   const design = designSheet(id, setting(capsule, 'design.parts'), image.theme, { part: 'field', opacity })
-  const padding = Number(setting(capsule, 'layout.padding') ?? -1)
+  const padding = numberSetting(capsule, 'layout.padding', -1)
   return <section data-capsule-id={id} data-renderer="setting_field" data-form={form} data-part="field" data-part-of={id}
     data-frameless={setting(capsule, 'appearance.frameless') === true ? 'true' : undefined} aria-label={title}
     style={{ ...framelessStyle(capsule), ...(padding >= 0 ? { padding } : {}), '--capsule-opacity': opacity } as CSSProperties}>

@@ -2064,3 +2064,69 @@ entries:
       - "validate_traceability.py --base origin/main passed."
     evidence:
       - memory.yaml
+  - date: "2026-11-08"
+    task_id: goal6_contain_placement
+    summary: One capsule's placement or setting values no longer break or blank the shell (goal 6, REQ-0036, second slice) - wrong homes and placement loops are contained with one alert, unreadable setting values are dropped with an alert and guarded settings fail closed, and a failed container still draws its children
+    status: verified
+    changes:
+      - "Branch feat/contain-placement (savvy-careful agent over two return rounds, then the builder) - app/src/App.tsx scene() places a capsule only in a drawable host, resolves placement loops at the placement that is wrong (an app in a loop stays a root with its alert; a looping target falls back to home), shows each child's error in its slot; app/src/image.ts numberSetting; app/src/store.ts fittedImage drops wrong-typed values and entries with an unknown policy or no value anywhere, guarded settings (protected, locked, removable, moves, ask) taking their restrictive value; ?page= and left-out root fallbacks; the runtime leaves out a bad text or package-settings entry on its own; app/src/contain-fuzz.test.tsx (645 cases)."
+    verification:
+      - "After merging main - app tsc -b and 9 files 909 tests (test-scheduling, contain-fuzz 645, App, place-in, try-theme, setting-field-edit, theme, broken-capsule and try-theme browser tests); runtime left_out; screen-check and scripts/ci.py --event pr passed. The builder's fail-open fix - three new cases fail on the previous store.ts."
+      - "Live check by the builder on a fresh copy of owner's store - Home, Gallery, Settings and Map at 1440 and 320 px, no alerts, capsule logic running (16 to 23 machines), no overflow, no page errors."
+      - "Reviews (Opus, review-high) - four rounds: silent placement loops, a loop through the root removing healthy pages, silent children, a hidden loop alert, then a guarded entry with no layers failing open (fixed by the builder); the rest on PRD/triage.md."
+    evidence:
+      - app/src/contain-fuzz.test.tsx
+      - app/src/App.test.tsx
+  - date: "2026-11-08"
+    task_id: release_goals_records_8
+    summary: release_goals names feat/goal-proofs-2 (goal 1's every-capsule restyle test and goal 8's keyboard reach on every page), now in progress
+    status: verified
+    changes:
+      - "memory.yaml."
+    verification:
+      - "validate_traceability.py --base origin/main passed."
+    evidence:
+      - memory.yaml
+  - date: "2026-11-08"
+    task_id: goal1_goal8_proofs
+    summary: Two proofs - every drawn capsule on every CAS page restyles when the theme switches, with no reload (goal 1); every control on Gallery, Map, History and the command line is reachable by Tab, and every capsule's menu opens by Shift+F10 with focus back on Escape (goal 8)
+    status: verified
+    changes:
+      - "Branch feat/goal-proofs-2 (savvy-medium agent) - app/theme-browser.test.mjs goal 1 test (each colour checked against the two theme files, no allow-list); app/keyboard-reach-browser.test.mjs goal 8 test (every tab stop on the page reached by a round of Tab, menus by Shift+F10, no pointer events)."
+    verification:
+      - "Both files 21 passed at 1440 and 375 px (Home 20, Settings 24, Help 19, Gallery 42, Map 19, History 19 capsules restyled; 57, 36 and 33 tab stops at 1440 px); each test shown to fail when a page colour is pinned or a focus marker removed; tsc -b, test-scheduling, screen-check and scripts/ci.py --event pr passed."
+      - "Found: at 1440 px Shift+Tab can't reach the right-hand bar's six controls (the bar closes as focus leaves backwards); Tab reaches them. Fixed next on fix/right-bar-shift-tab."
+    evidence:
+      - app/theme-browser.test.mjs
+      - app/keyboard-reach-browser.test.mjs
+  - date: "2026-11-08"
+    task_id: release_goals_records_9
+    summary: Two browser tests found failing on main (bisected to PRs 447 and 449), fix branch fix/main-browser-tests named in release_goals; pattern shared_layout_needs_the_whole_browser_suite
+    status: verified
+    changes:
+      - "memory.yaml, patterns.yaml."
+    verification:
+      - "hide-restore-browser and forms-browser run at 4ce03b50, ae4592e2, a128b32f (pass), 19360c4d (hide-restore fails), 5da3ae84 and bf296556 (both fail); validate_traceability.py --base origin/main passed."
+    evidence:
+      - patterns.yaml
+  - date: "2026-11-08"
+    task_id: release_goals_records_10
+    summary: release_goals names feat/runs-hidden-transient (goal 2's last lifecycles), now in progress
+    status: verified
+    changes:
+      - "memory.yaml."
+    verification:
+      - "validate_traceability.py --base origin/main passed."
+    evidence:
+      - memory.yaml
+  - date: "2026-11-08"
+    task_id: fix_main_browser_tests
+    summary: Critical (breaks main) - two browser tests failing on main fixed - the hidden announce regions made the page 1 px taller (PR 447), and a failed top or bottom bar drew its children beside its alert, clipping it (PR 449)
+    status: verified
+    changes:
+      - "Branch fix/main-browser-tests (savvy-careful agent) - app/src/style.css pins .setting-announce at top 0, left 0, so it takes no space in the page; a failed top or bottom bar's alert takes a row of its own; app/try-theme-browser.test.mjs checks both regions sit at the page's top-left corner."
+    verification:
+      - "hide-restore-browser and forms-browser failed on main bf296556 and pass with the fix (30 passed, 1 skipped); the whole browser project in two shards - 385 passed, then 317 passed and 3 skipped; tsc -b, test-scheduling, screen-check and scripts/ci.py --event pr passed."
+    evidence:
+      - app/src/style.css
+      - app/try-theme-browser.test.mjs

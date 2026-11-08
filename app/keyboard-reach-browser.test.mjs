@@ -8,6 +8,8 @@
 // with the Back entry; it activates Fold, Help, Rename, Settings and each Move entry with Enter and checks each effect;
 // it checks Escape closes only the topmost layer (submenu, then menu, then a dialog) with focus back where it was; and
 // it checks a keyboard move cancelled with Escape puts the capsule back exactly and saves nothing.
+// Goal 8 adds the Gallery, Map and History pages and the bottom bar's command line: Tab and Shift+Tab each reach every
+// tab stop the page has, each capsule's menu opens with Shift+F10 and Escape returns focus to it.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -15,6 +17,7 @@ import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { STORE, fakeStore } from './src/fixtures/store'
+import { setFixed } from './src/fixtures/compiled'
 
 const heights = { 1440: 900, 375: 812 }
 // A profile token the fake host accepts for person-state writes (fixtures/store.ts's TOKEN), as float-move-browser does.
@@ -49,7 +52,7 @@ const labels = () => ['settings', 'move', 'fold', 'rename', 'help', 'hide'].map(
 
 // The app against the fake store, as menu-browser.test.mjs routes it. Every pointer press is counted, so a test that
 // means to use the keyboard alone can prove it did.
-async function open(width) {
+async function open(width, { image = cas, history } = {}) {
   const page = await browser.newPage({ viewport: { width, height: heights[width] }, deviceScaleFactor: 1 })
   await page.bringToFront() // keys.ts forgets the focused capsule when the window loses focus
   const errors = []
@@ -62,7 +65,7 @@ async function open(width) {
       window.addEventListener(name, () => { window.__pointerEvents += 1 }, true)
   })
   await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
-  const fake = fakeStore({ image: cas, values: [] })
+  const fake = fakeStore({ image, values: [], history })
   await page.route(`${origin}/v1/database/**/call/*`, async route => {
     const request = route.request(), response = await fake.fetch(request.url().replace(origin, STORE),
       { method: request.method(), headers: request.headers(), body: request.postData() })
@@ -383,6 +386,143 @@ for (const width of [1440, 375]) test(`at ${width} px a keyboard move cancelled 
     await page.waitForTimeout(900)
     expect(fake.changeSets(), 'a cancelled move saves nothing').toEqual([])
     expect(await pointers(page)).toBe(0)
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+})
+
+// Goal 8: on the Gallery, Map and History pages, with the bottom bar opened by keyboard so its command line is drawn,
+// a lap of Tab alone visits every tab stop the DOM draws on the way: every element it makes sequentially focusable
+// (tabIndex 0 or more), drawn and not disabled, and nothing else; a lap of Shift+Tab alone visits nothing else and
+// draws no stop that neither lap reached. aria-disabled controls stay tab stops, as a refused Restore does. Roving rows
+// and items (tabIndex -1: the Map tree's other rows, menu entries, docked move grips) are reached by arrow keys inside
+// their widget, so they aren't tab stops. Then each capsule Tab reached opens its menu with Shift+F10 and Escape returns
+// focus to it. The Map's tree is one tab stop, its current row, whose Restore and Zoom in are tab stops; typing into the
+// search and End in the tree make the hidden note that row, so Restore is one. History holds one of the person's own
+// setting saves, so Undo is one; a "Roll back to here..." control is held to the same rule wherever one is drawn.
+// Every tab stop on the page, each tagged with a key that names it, in document order.
+const tabStops = page => page.evaluate(() => {
+  const describe = element => {
+    const capsule = element.closest('[data-capsule-id]')?.getAttribute('data-capsule-id') ?? '-'
+    const label = element.getAttribute('aria-label') || element.labels?.[0]?.textContent || element.textContent || ''
+    const role = element.getAttribute('role')
+    if (element.hasAttribute('data-zone-for')) return `zone ${element.getAttribute('data-zone-for')}`
+    return `${capsule} ${element.tagName.toLowerCase()}${role ? `[${role}]` : ''}` +
+      `${element.hasAttribute('data-capsule-id') ? '' : ` "${label.trim().replace(/\s+/g, ' ').slice(0, 40)}"`}`
+  }
+  window.__describe = describe
+  const seen = new Map()
+  return [...document.querySelectorAll('*')].filter(element => element.tabIndex >= 0 && !element.matches(':disabled') &&
+      !element.closest('[inert]') && element.checkVisibility({ visibilityProperty: true }) &&
+      element.getBoundingClientRect().width > 0 && element.getBoundingClientRect().height > 0 &&
+      (element.matches('a[href], button, input, select, textarea, summary, [contenteditable="true"]') || element.hasAttribute('tabindex')))
+    .map(element => {
+      const base = describe(element), n = (seen.get(base) ?? 0) + 1
+      seen.set(base, n)
+      element.__reachKey = n === 1 ? base : `${base} #${n}`
+      return element.__reachKey
+    })
+})
+// The key of the element holding focus: its tag from tabStops, or a description when it wasn't one.
+const focusKey = page => page.evaluate(() => {
+  const element = document.activeElement
+  if (!element || element === document.body || element === document.documentElement) return null
+  return element.__reachKey ?? `untagged ${window.__describe?.(element) ??
+    `${element.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')} ${element.tagName.toLowerCase()}`}`
+})
+// One lap of key from the document: every element focus lands on, in order, until it comes back round, and every tab
+// stop the DOM drew on the way (a bar that opens on focus draws its controls only while it holds focus).
+async function lap(page, key, limit) {
+  await page.evaluate(() => { document.activeElement?.blur?.() })
+  const visited = [], drawn = new Set(await tabStops(page))
+  for (let i = 0; i < limit; i++) {
+    await page.keyboard.press(key)
+    for (const stop of await tabStops(page)) drawn.add(stop)
+    const at = await focusKey(page)
+    if (at === null) { if (visited.length) return { visited, drawn }; continue }
+    if (at === visited[0]) return { visited, drawn }
+    visited.push(at)
+  }
+  throw Error(`${key} did not come back round in ${limit} presses: ${visited.join(', ')}`)
+}
+const shownPages = page => page.evaluate(() => [...document.querySelectorAll('[data-renderer="page"]')].map(element => element.dataset.capsuleId))
+// Tab, from wherever focus is, to the element matching selector, within two laps of the page's elements.
+async function tabToElement(page, selector) {
+  const limit = 2 * await page.evaluate(() => document.querySelectorAll('[tabindex], button, input, select, textarea, a[href]').length) + 4
+  for (let i = 0; i < limit; i++) {
+    if (await page.evaluate(selector => document.activeElement?.matches(selector) === true, selector)) return
+    await page.keyboard.press('Tab')
+  }
+  throw Error(`Tab never reached ${selector}; focus is on ${await focusKey(page)}`)
+}
+const goal8 = [
+  { tab: 'cas.header.gallery', page: 'cas.pages.showcase', must: [] },
+  { tab: 'cas.header.map', page: 'cas.pages.map', search: 'cas.floating',
+    must: [() => word('action.restore.label'), () => word('cas.map.zoom_in'), () => word('cas.map.search')] },
+  { tab: 'cas.header.history', page: 'cas.pages.revisions', must: [() => 'Undo revision 4'] },
+]
+for (const width of [1440, 375]) test(`at ${width} px Tab and Shift+Tab reach every control on the Gallery, Map, History and the command line, and every capsule's menu opens by Shift+F10`, async () => {
+  const image = structuredClone(cas)
+  // A hidden note gives the Map a Restore; the person's own setting save gives History an Undo.
+  setFixed(image.capsules['cas.floating'], 'placement.shown', false)
+  const saved = { revision: 4, name: 'settings', made_by: { kind: 'person', id: PERSON }, saved_ms: Date.UTC(2026, 10, 7, 9, 0),
+    intent: 'Save navigation thickness', counts: { put: 0, delete: 0, set: 1, reset: 0, text: 0, state: 0, themes: 0, catalogues: 0, types: 0 } }
+  const { page, errors } = await open(width, { image, history: [saved] })
+  const unreached = []
+  try {
+    for (const surface of goal8) {
+      await tabToElement(page, `[data-capsule-id="${surface.tab}"]`)
+      await page.keyboard.press('Enter')
+      await expect.poll(() => shownPages(page)).toEqual([surface.page])
+      // The bottom bar opens by Enter on its closed strip; its command line is then drawn.
+      const bar = page.locator('[data-capsule-id="cas.bar.bottom"]')
+      if (await bar.getAttribute('data-state') !== 'open') {
+        await tabToElement(page, '[data-capsule-id="cas.bar.bottom"]')
+        await page.keyboard.press('Enter')
+        await expect.poll(() => bar.getAttribute('data-state')).toBe('open')
+      }
+      if (surface.search) {
+        await tabToElement(page, '[data-map-search]')
+        await page.keyboard.type(surface.search)
+        // The search keeps the note and its ancestors; End, the tree's own key, makes the note the row Tab reaches.
+        await expect.poll(() => page.locator('[data-map-row]').evaluateAll(rows => rows.map(row => row.dataset.mapRow)))
+          .toEqual(['cas.app', 'cas.pages.home', surface.search])
+        await tabToElement(page, '[data-map-row][tabindex="0"]')
+        await page.keyboard.press('End')
+        await expect.poll(() => page.locator('[data-map-row][tabindex="0"]').getAttribute('data-map-row')).toBe(surface.search)
+      }
+      if (surface.page === 'cas.pages.revisions') await page.locator('.history-undo').first().waitFor()
+      const stops = await tabStops(page)
+      expect(stops.length, `${surface.page}: one key per tab stop`).toBe(new Set(stops).size)
+      expect(stops.some(stop => stop.startsWith('cas.bar.bottom.command input')), `${surface.page}: the command field is a tab stop`).toBe(true)
+      for (const name of surface.must.map(get => get()))
+        expect(stops.some(stop => stop.includes(`"${name}`)), `${surface.page}: ${name} is a tab stop`).toBe(true)
+      const limit = 3 * stops.length + 6
+      const forward = await lap(page, 'Tab', limit)
+      const backward = await lap(page, 'Shift+Tab', limit)
+      // Tab alone reaches every tab stop the DOM draws on its lap. Shift+Tab reaches nothing else, and every stop it draws
+      // is reached by Tab or Shift+Tab. A hidden bar's zone opens the bar when focus reaches it and hands focus into it
+      // (src/frame.tsx), so the zone is reached when the bar itself took focus.
+      for (const [key, { visited, drawn }, laps] of [['Tab', forward, [forward]], ['Shift+Tab', backward, [forward, backward]]]) {
+        const reached = stop => laps.some(({ visited }) => visited.includes(stop) ||
+          (stop.startsWith('zone ') && visited.includes(`${stop.slice(5)} section`)))
+        const missed = [...drawn].filter(stop => !reached(stop)), extra = visited.filter(stop => !drawn.has(stop))
+        if (missed.length || extra.length) unreached.push({ page: surface.page, key, missed, extra })
+      }
+      // Each capsule Tab reached: Shift+F10 opens its menu and Escape gives focus back to it.
+      const capsules = forward.visited.filter(stop => !stop.includes('"')).map(stop => stop.split(' ')[0])
+      expect(capsules.length, `${surface.page}: Tab reached capsules`).toBeGreaterThan(3)
+      for (const id of capsules) {
+        await tabToElement(page, `[data-capsule-id="${id}"]`)
+        await page.keyboard.press('Shift+F10')
+        await expect.poll(() => menus(page).count(), `${surface.page}: Shift+F10 opens ${id}'s menu`).toBe(1)
+        await page.keyboard.press('Escape')
+        await expect.poll(() => menus(page).count()).toBe(0)
+        expect(await page.evaluate(() => document.activeElement?.getAttribute('data-capsule-id')),
+          `${surface.page}: Escape returns focus to ${id} itself`).toBe(id)
+      }
+    }
+    expect(unreached, 'every tab stop is reached by Tab and by Shift+Tab, and nothing else is').toEqual([])
+    expect(await pointers(page), 'no pointer events reached the page').toBe(0)
     expect(errors).toEqual([])
   } finally { await page.close() }
 })

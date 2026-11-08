@@ -5,21 +5,21 @@ import { createContext, useCallback, useContext, useEffect, useLayoutEffect, use
   type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { capsuleOpacity } from './theme'
-import { setting, type AppImage, type Capsule } from './image'
+import { numberSetting, setting, type AppImage, type Capsule } from './image'
 import type { FoldStore } from './fold'
 import { saveSettings, type StoredValueError } from './store'
 import { layoutLocked, type Session } from './place-in'
 import { DockMoveContext } from './drag-move'
 import { fixedSize, noResizes, resizeAxes, useFloatResizes, type FloatSize, type FloatResizes } from './float-resize'
 
-export const stackingPriority = (capsule: Capsule) => Number(setting(capsule, 'layout.layer') ?? 1) +
+export const stackingPriority = (capsule: Capsule) => numberSetting(capsule, 'layout.layer', 1) +
   (setting(capsule, 'layout.on_top') === true ? 100 : 0)
 
 // Rank floats separately from docked content. Equal settings retain the DOM's existing order.
 export function floatingPriorities(image: AppImage): Map<string, number> {
   const tuple = (c: Capsule) => [Number(setting(c, 'layout.on_top') === true),
-    Number(setting(c, 'placement.float_layer') ?? 5), Number(setting(c, 'layout.layer') ?? 1),
-    Number(setting(c, 'placement.order') ?? 0)]
+    numberSetting(c, 'placement.float_layer', 5), numberSetting(c, 'layout.layer', 1),
+    numberSetting(c, 'placement.order', 0)]
   const compare = (a: Capsule, b: Capsule) => {
     const x = tuple(a), y = tuple(b)
     return x.map((n,i) => n-y[i]).find(n => n !== 0) ?? 0
@@ -42,9 +42,9 @@ export function floatBox(capsule: Capsule, root: string, elements: ReadonlyMap<s
   const host = elements.get(root)?.querySelector(':scope > .host-contents')
   const area = host?.querySelector(':scope:not(.frame-undocked) > .frame-main') ?? host
   const rect = area?.getBoundingClientRect(), origin = { left: rect?.left ?? 0, top: rect?.top ?? 0 }
-  const width = fixedSize(capsule, 'width', resized) ?? Math.min(Number(setting(capsule, 'placement.float_width') ?? 380), window.innerWidth)
+  const width = fixedSize(capsule, 'width', resized) ?? Math.min(numberSetting(capsule, 'placement.float_width', 380), window.innerWidth)
   const height = fixedSize(capsule, 'height', resized) ?? Math.min(elements.get(capsule.declaration.id)?.getBoundingClientRect().height || 1, window.innerHeight)
-  const x = moved?.x ?? Number(setting(capsule, 'placement.float_x') ?? 0), y = moved?.y ?? Number(setting(capsule, 'placement.float_y') ?? 0)
+  const x = moved?.x ?? numberSetting(capsule, 'placement.float_x', 0), y = moved?.y ?? numberSetting(capsule, 'placement.float_y', 0)
   return { width, height, origin, left: clamp(origin.left + x, 0, window.innerWidth - width),
     top: clamp(origin.top + y, 0, window.innerHeight - height) }
 }

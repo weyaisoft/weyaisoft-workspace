@@ -315,10 +315,13 @@ test('a tab bound to a record that is not a placed page stays a plain tab', () =
   expect(container.querySelector('[data-capsule-id="cas.pages.home"]')).not.toBeNull()
 })
 
+// Goal 6: a compiled value that doesn't fit its setting is ignored before the frame reads it (src/store.ts fittedImage),
+// so the bar draws with the catalogue default and says once, on itself, what was ignored and why.
 test('a bad bar setting is reported at that bar and the rest of the frame still draws', () => {
   vi.spyOn(console, 'error').mockImplementation(() => {})
   const { at } = draw({ 'cas.bar.left': { 'behaviour.show': 'sideways' } })
-  expect(at('cas.bar.left')!.querySelector('[role="alert"]')!.textContent).toBe('behaviour.show must be one of always, slide, hover.')
+  expect([...at('cas.bar.left')!.querySelectorAll('[role="alert"]')].map(alert => alert.textContent)).toEqual(
+    ['behaviour.show: the compiled own value is ignored: value: expected one of always, slide, hover, got "sideways".'])
   expect(screen.getByText('Title cas.bar.right')).not.toBeNull()
 })
 

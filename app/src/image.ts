@@ -56,7 +56,8 @@ export const givenImage = (image: AppImage): unknown => givenImages.get(image) ?
 // This reader checks the image envelope. Per-capsule inputs are checked inside that capsule's boundary; a capsule entry
 // too broken to draw at all is left out on its own: not an object, no declaration or one with another id, or missing a
 // field the frame reads from outside the capsule's boundary while placing and labelling it (its type's id, its title key,
-// its compiled home's capsule and host). Anything else per capsule is that capsule's own error, shown in its boundary.
+// its compiled home's capsule and host, its renderer when it has one). Anything else per capsule is that capsule's own
+// error, shown in its boundary.
 // capc remains the compiler and schema validator; loading a raw world here is never supported.
 export async function readImage(value: unknown): Promise<AppImage> {
   if (!object(value) || value.schema !== 'capsuleer/app-image@1' || value.format_version !== 1)
@@ -77,9 +78,10 @@ export async function readImage(value: unknown): Promise<AppImage> {
   const broken = Object.keys(table).filter(id => {
     const entry = table[id]
     if (!object(entry) || !object(entry.declaration) || entry.declaration.id !== id) return true
-    const { declaration: { type }, text, home } = entry
+    const { declaration: { type }, text, home, renderer } = entry
     return !object(type) || typeof type.id !== 'string' || !object(text) || typeof text.title_key !== 'string' ||
-      (home !== undefined && !(object(home) && typeof home.capsule === 'string' && typeof home.host === 'string'))
+      (home !== undefined && !(object(home) && typeof home.capsule === 'string' && typeof home.host === 'string')) ||
+      (renderer !== undefined && typeof renderer !== 'string')
   })
   const capsules = Object.fromEntries(Object.entries(table).filter(([id]) => !broken.includes(id)))
   if (Object.keys(capsules).length === 0) throw Error('The image has no valid capsule entry.')
@@ -123,6 +125,15 @@ export function setting(capsule: Capsule, id: string): unknown {
   const entry = capsule.settings?.[id]
   if (entry?.policy === 'off') return undefined
   return resolve(entry, defaults.get(id)).value
+}
+// A numeric setting as the frame reads it outside every capsule's boundary (goal 6): its value when that is a finite
+// number; off when the capsule's type turns it off; otherwise (any other value) the catalogue's default, or off when the
+// catalogue has no numeric default. It never converts the value, so no stored or compiled value can throw here.
+export function numberSetting(capsule: Capsule, id: string, off: number): number {
+  const value = setting(capsule, id), fallback = defaults.get(id)
+  if (typeof value === 'number' && Number.isFinite(value)) return value
+  if (value === undefined) return off
+  return typeof fallback === 'number' && Number.isFinite(fallback) ? fallback : off
 }
 
 // The compiler leaves out a setting the capsule's type has on with neither an own nor a type value
@@ -188,15 +199,17 @@ export function placement(capsule: Capsule): Placement | undefined {
     ;[parent, host] = target.split('/')
   }
   if (!parent || !host) return undefined
-  return { parent, host, order: Number(setting(capsule, 'placement.order') ?? 0) }
+  return { parent, host, order: numberSetting(capsule, 'placement.order', 0) }
 }
 
 export function hostsFor(capsule: Capsule): string[] {
   const type = core.types.find(t => t.id === capsule.declaration.type.id)
   if (type) return (type.hosts ?? []).map(h => h.name)
   // Package types share the renderer's declared host vocabulary; they cannot add renderer inputs.
-  return ({ app: ['contents'], page: ['main'], bar: ['body'], frame: ['children'], group: ['members'],
-    dock: ['tabs'], table: ['toolbar', 'filters'], chart: ['toolbar'], logic_graph: ['nodes', 'steps'] } as Record<string, string[]>)[capsule.renderer ?? ''] ?? []
+  const shared: Record<string, string[]> = { app: ['contents'], page: ['main'], bar: ['body'], frame: ['children'], group: ['members'],
+    dock: ['tabs'], table: ['toolbar', 'filters'], chart: ['toolbar'], logic_graph: ['nodes', 'steps'] }
+  // An own entry only: a renderer named after an inherited property (constructor) has no hosts.
+  return capsule.renderer !== undefined && Object.hasOwn(shared, capsule.renderer) ? shared[capsule.renderer] : []
 }
 
 export function opName(capsule: Capsule): string | undefined {

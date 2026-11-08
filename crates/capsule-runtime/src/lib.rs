@@ -7,7 +7,8 @@
 //! [`Image::load`] refuses an image that isn't the app-image shape, was built against another core or setting
 //! catalogue, or whose schema-index digest differs from the one this runtime works out from the schemas it ships.
 //! A malformed capsule doesn't refuse the image (goal 6): it is left out on its own, with any program, script or
-//! machine that uses it, and [`Image::left_out`] reports each under its id; every other capsule runs.
+//! machine that uses it, and [`Image::left_out`] reports each under its id; every other capsule runs. A malformed text
+//! or package settings entry is left out on its own too, reported under its path.
 //! [`Session::evaluate`] runs one program's nodes in the image's evaluation order, wire by wire. Every value is
 //! known, unknown or an error ([`Runtime`]); host data reaches a program through [`Inputs`] - bound ports, the
 //! program's interface inputs, stored setting layers, state fields and the run's recorded time - and is checked
@@ -184,7 +185,7 @@ pub struct Image {
     pub(crate) zones: BTreeMap<String, time::ZoneRules>,
     /// Shipped setting definitions by id.
     settings: std::sync::Arc<BTreeMap<String, Json>>,
-    /// What loading left out, by capsule id, and why ([`Image::left_out`]).
+    /// What loading left out, by capsule id (or text or settings entry path), and why ([`Image::left_out`]).
     left_out: BTreeMap<String, Refusal>,
 }
 
@@ -195,15 +196,23 @@ const BODIES: [(&str, &str); 3] = [("programs", "program"), ("scripts", "script"
 
 /// The image against the app-image schema. An entry of the capsule, program, script or machine table that isn't its
 /// shape, or under an id that isn't a capsule id, is taken out of the image and reported under its id in `left_out`
-/// (a capsule's own report first); anything else the schema refuses (the image's schema, format version,
-/// built_against, theme, the tables themselves) refuses the whole image, as it always has. When it takes any entry
-/// out, it returns the image as given, which the schema-index digest is worked out from, as the compiler worked it out.
+/// (a capsule's own report first). So is an entry of the text table (under `$.text.<locale>.<key>`, or a whole locale
+/// under `$.text.<locale>` when its name or table isn't one) or of the package settings table (under
+/// `$.settings.<id>`): keys no capsule id can take. Anything else the schema refuses (the image's schema, format
+/// version, built_against, theme, the tables themselves) refuses the whole image, as it always has. When it takes any
+/// entry out, it returns the image as given, which the schema-index digest is worked out from, as the compiler worked
+/// it out.
 fn shape(json: &mut Json, left_out: &mut BTreeMap<String, Refusal>) -> Result<Option<Json>, Refusal> {
     let check = |pointer: &str, v: &Json| digest::check_image(pointer, v).map_err(|e| Refusal::new("R_SHAPE", e));
     let refuse = |e: &capsule_compiler::Diagnostic| Refusal::new("R_SHAPE", format!("not an app image: {} {}", e.path, e.message));
     let whole = check("", json)?;
     let Some(first) = whole.first() else { return Ok(None) };
-    let mut taken = vec![];
+    // Each entry taken out: its path in the image, and the key it is reported under.
+    let mut taken: Vec<(Vec<String>, String)> = vec![];
+    let mut take = |path: Vec<String>, key: String, why: String| {
+        left_out.entry(key.clone()).or_insert_with(|| Refusal::new("R_SHAPE", why));
+        taken.push((path, key));
+    };
     for (table, definition) in TABLES {
         for (id, entry) in entries(&json[table]) {
             let found = match check("/$defs/CapsuleId", &Json::String(id.clone()))?.first() {
@@ -212,17 +221,49 @@ fn shape(json: &mut Json, left_out: &mut BTreeMap<String, Refusal>) -> Result<Op
                     .map(|e| format!("$.{table}.{id}{} {}", e.path.strip_prefix('$').unwrap_or(&e.path), e.message)),
             };
             if let Some(why) = found {
-                taken.push((table, id.clone()));
-                left_out.entry(id.clone()).or_insert_with(|| Refusal::new("R_SHAPE", why));
+                take(vec![table.into(), id.clone()], id.clone(), why);
             }
+        }
+    }
+    // A text or package settings entry is checked as the image holds it, under its own name, so a malformed name is
+    // found too. The report keeps the path the schema refused inside the entry.
+    let report = |key: &str, under: &str, e: &capsule_compiler::Diagnostic| {
+        let inside = e.path.strip_prefix(under).filter(|rest| rest.is_empty() || rest.starts_with('.')).unwrap_or("");
+        format!("{key}{inside} {}", e.message)
+    };
+    for (locale, words) in entries(&json["text"]) {
+        let key = format!("$.text.{locale}");
+        if let Some(e) = check("/properties/text", &json!({ locale.clone(): {} }))?.first() {
+            take(vec!["text".into(), locale.clone()], key.clone(), format!("{key}: {}", e.message));
+            continue;
+        }
+        if !words.is_object() {
+            take(vec!["text".into(), locale.clone()], key.clone(), format!("{key} expected object"));
+            continue;
+        }
+        for (name, entry) in entries(words) {
+            if let Some(e) = check("/properties/text", &json!({ locale.clone(): { name.clone(): entry } }))?.first() {
+                let entry_key = format!("{key}.{name}");
+                take(vec!["text".into(), locale.clone(), name.clone()], entry_key.clone(), report(&entry_key, &format!("$.{locale}.{name}"), e));
+            }
+        }
+    }
+    for (id, entry) in entries(&json["settings"]) {
+        if let Some(e) = check("/properties/settings", &json!({ id.clone(): entry }))?.first() {
+            let key = format!("$.settings.{id}");
+            take(vec!["settings".into(), id.clone()], key.clone(), report(&key, &format!("$.{id}"), e));
         }
     }
     if taken.is_empty() {
         return Err(refuse(first));
     }
     let given = json.clone();
-    for (table, id) in taken {
-        json[table].as_object_mut().expect("the schema found entries in an object").remove(&id);
+    for (path, _) in taken {
+        let (last, parents) = path.split_last().expect("a taken entry has a path");
+        let parent = parents.iter().fold(&mut *json, |at, step| &mut at[step.as_str()]);
+        if let Some(table) = parent.as_object_mut() {
+            table.remove(last);
+        }
     }
     match check("", json)?.first() {
         Some(e) => Err(refuse(e)),
@@ -503,7 +544,8 @@ impl Image {
     /// What loading left out, by capsule id, and why: each malformed capsule or program, script or machine entry
     /// (R_SHAPE with the path the schema refused, or R_OP), each program, script or machine whose entry doesn't hold
     /// together (R_PROGRAM, R_SCRIPT or R_MACHINE), and each one that uses something left out (R_LEFT_OUT, with the
-    /// cause). The rest of the image runs.
+    /// cause); and each malformed text or package settings entry under its path (`$.text.<locale>.<key>`,
+    /// `$.text.<locale>`, `$.settings.<id>`, R_SHAPE). The rest of the image runs.
     pub fn left_out(&self) -> &BTreeMap<String, Refusal> {
         &self.left_out
     }
