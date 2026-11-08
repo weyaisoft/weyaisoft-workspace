@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { ImageView } from './App'
 import { frameImage, pages } from './fixtures/frame'
+import { lastStop } from './frame'
 
 let width = 1440
 beforeEach(() => { width = 1440; vi.spyOn(window, 'innerWidth', 'get').mockImplementation(() => width) })
@@ -351,6 +352,86 @@ test('a zone is a named button: focus opens its bar and moves focus in; Escape o
   act(() => at('cas.pages.home')!.focus())
   expect(at('cas.bar.left')).toBeNull()
   expect(zone()).not.toBeNull()
+})
+
+// Goal 8: Shift+Tab walks into a bar that opens on focus from its far end, the mirror of Tab, then leaves it closed.
+test('Shift+Tab onto a zone opens its bar at its last stop and walks back through it; Tab opens it at the bar itself', () => {
+  const { at, container } = draw({ 'cas.bar.left': { 'behaviour.show': 'slide', 'behaviour.closed': 'hidden' } })
+  const zone = () => container.querySelector<HTMLElement>('[data-zone-for="cas.bar.left"]')
+  const press = (shiftKey: boolean) => fireEvent.keyDown(document.activeElement!, { key: 'Tab', shiftKey })
+  const focusKey = () => {
+    const element = document.activeElement as HTMLElement
+    return `${element.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}${element.hasAttribute('data-capsule-id') ? '' : ` ${element.className}`}`
+  }
+  act(() => at('cas.navigation')!.focus())
+  press(true)
+  expect(at('cas.bar.left')!.dataset.state).toBe('open')
+  const bar = at('cas.bar.left')!, inside = [bar, ...bar.querySelectorAll<HTMLElement>('[data-capsule-id], [data-focus-stop]')]
+  expect(inside.length).toBeGreaterThan(1)
+  expect(document.activeElement).toBe(inside[inside.length - 1])
+  // Each Shift+Tab steps back one stop inside the bar, reaching the bar itself last; the next leaves and closes it.
+  const walked = [focusKey()]
+  for (let i = 1; i < inside.length; i++) { press(true); walked.push(focusKey()) }
+  expect(walked).toEqual(inside.reverse().map(element => {
+    const owner = element.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')
+    return element.hasAttribute('data-capsule-id') ? owner : `${owner} ${element.className}`
+  }))
+  expect(document.activeElement).toBe(at('cas.bar.left'))
+  press(true)
+  expect(at('cas.bar.left')).toBeNull()
+  expect(zone()).not.toBeNull()
+  // Tab forward onto the zone opens the bar with focus on the bar itself, as before.
+  press(false)
+  expect(at('cas.bar.left')!.dataset.state).toBe('open')
+  expect(document.activeElement).toBe(at('cas.bar.left'))
+})
+
+// The backward flag lasts only while the Shift+Tab is down: after its key-up, or a lost window focus, a zone focused
+// some other way (a screen reader, the window coming back) opens at the bar itself; Ctrl+Shift+Tab is not a step back.
+test.each([
+  ['after the key comes up', () => fireEvent.keyUp(window, { key: 'Tab', shiftKey: true })],
+  ['after the window loses focus', () => fireEvent.blur(window)],
+  ['for Ctrl+Shift+Tab', () => {}],
+])('a zone focused %s opens at the bar itself', (_, between) => {
+  const { at, container } = draw({ 'cas.bar.left': { 'behaviour.show': 'slide', 'behaviour.closed': 'hidden' } })
+  const zone = container.querySelector<HTMLElement>('[data-zone-for="cas.bar.left"]')!
+  fireEvent.keyDown(window, { key: 'Tab', shiftKey: true, ctrlKey: _ === 'for Ctrl+Shift+Tab' })
+  between()
+  act(() => zone.focus())
+  expect(at('cas.bar.left')!.dataset.state).toBe('open')
+  expect(document.activeElement).toBe(at('cas.bar.left'))
+})
+
+test('Shift+Tab onto a strip bar that opens on focus opens it at its last stop; one opened by hand keeps focus', () => {
+  const selection = draw({ 'cas.bar.left': { 'behaviour.show': 'slide', 'behaviour.opens': 'selection', 'behaviour.closed': 'strip' } }).at
+  act(() => selection('cas.navigation')!.focus())
+  fireEvent.keyDown(document.activeElement!, { key: 'Tab', shiftKey: true })
+  expect(selection('cas.bar.left')!.dataset.state).toBe('open')
+  const bar = selection('cas.bar.left')!, inside = bar.querySelectorAll<HTMLElement>('[data-capsule-id], [data-focus-stop]')
+  expect(document.activeElement).toBe(inside[inside.length - 1])
+  cleanup()
+  const manual = draw({ 'cas.bar.left': { 'behaviour.show': 'slide', 'behaviour.opens': 'manual', 'behaviour.closed': 'strip' } }).at
+  act(() => manual('cas.navigation')!.focus())
+  fireEvent.keyDown(document.activeElement!, { key: 'Tab', shiftKey: true })
+  expect(document.activeElement).toBe(manual('cas.bar.left'))
+  expect(manual('cas.bar.left')!.dataset.state).toBe('closed')
+  // Opening it by hand afterwards leaves focus on the bar.
+  fireEvent.keyDown(manual('cas.bar.left')!, { key: 'Enter' })
+  expect(manual('cas.bar.left')!.dataset.state).toBe('open')
+  expect(document.activeElement).toBe(manual('cas.bar.left'))
+})
+
+test('lastStop is the last drawn capsule or focus stop in a bar, or the bar itself when it holds none', () => {
+  const bar = document.createElement('section')
+  bar.innerHTML = '<section data-capsule-id="a" tabindex="0"><button data-focus-stop="">x</button></section>' +
+    '<button>plain</button><section data-capsule-id="b" tabindex="0" hidden></section>' +
+    '<div style="display: none"><button data-focus-stop="">gone</button></div>'
+  document.body.append(bar)
+  expect(lastStop(bar)).toBe(bar.querySelector('[data-focus-stop]'))
+  const empty = document.createElement('section')
+  document.body.append(empty)
+  expect(lastStop(empty)).toBe(empty)
+  bar.remove(); empty.remove()
 })
 
 test('Enter and Space open and close a bar that opens by hand, as a click does', () => {

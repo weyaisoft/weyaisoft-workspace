@@ -36,6 +36,14 @@ const mods = (event: KeyboardEvent | MouseEvent) => modifiers.filter(m => event[
 const held = (hold: Modifier[], event: KeyboardEvent | MouseEvent) => [...hold].sort().join('+') === mods(event).join('+')
 const chordKey = (chord: Chord) => [...(chord.modifiers ?? []).slice().sort(), chord.key].join('+')
 
+// Tab moves focus through the drawn capsules and these: a frame control marked data-focus-stop (a closed bar's edge
+// zone, in its parent's markup) is a Tab stop of its own, as is each control in a floating capsule. src/frame.tsx uses
+// the same rule to find an opened bar's last stop.
+export const controls = 'button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), a[href], [contenteditable="true"], [tabindex]'
+const floatControl = (e: EventTarget | null) => e instanceof HTMLElement && !e.hasAttribute('data-capsule-id') &&
+  !!e.closest('[data-floating="true"]') && e.matches(controls) && !e.matches(':disabled') && e.tabIndex >= 0
+export const focusStop = (e: EventTarget | null) => e instanceof HTMLElement && (e.hasAttribute('data-focus-stop') || floatControl(e))
+
 // Bindings are checked against keymap.schema.json itself, read as data. Only the keywords its definitions use are
 // understood; any other keyword throws, so a schema change is refused rather than half-checked. store.ts checks stored
 // setting values and their styles, menus and keymaps with the same reader (ticket 1596).
@@ -132,13 +140,8 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
   const consumed = new Set<string>()
   let press: { pointer: number; capsule: string; timer: ReturnType<typeof setTimeout> } | undefined
   let suppressClick = false
-  // A frame control marked data-focus-stop (a closed bar's edge zone, in its parent's markup) is a Tab stop of its own.
-  const controls = 'button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), a[href], [contenteditable="true"], [tabindex]'
-  const floatControl = (e: EventTarget | null) => e instanceof HTMLElement && !e.hasAttribute('data-capsule-id') &&
-    !!e.closest('[data-floating="true"]') && e.matches(controls) && !e.matches(':disabled') && e.tabIndex >= 0
-  const stop = (e: EventTarget | null) => e instanceof HTMLElement && (e.hasAttribute('data-focus-stop') || floatControl(e))
   const drawn = (stops = false) => { const root = app(); return [...root.querySelectorAll<HTMLElement>(stops ? `[data-capsule-id], [data-focus-stop], ${controls}` : '[data-capsule-id]')].concat(root)
-    .filter(e => (stop(e) || elements.get(e.dataset.capsuleId!) === e) && e.isConnected && !e.closest('[hidden], [inert]'))
+    .filter(e => (focusStop(e) || elements.get(e.dataset.capsuleId!) === e) && e.isConnected && !e.closest('[hidden], [inert]'))
     .filter(e => { for (let p: HTMLElement | null = e; p; p = p.parentElement) {
       const style = getComputedStyle(p); if (style.display === 'none' || style.visibility === 'hidden') return false
       if (p === root) break
@@ -255,7 +258,7 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
   }
   function focus(event: FocusEvent) {
     const id = owner(event.target)
-    if (id && event.target !== elements.get(id) && !stop(event.target)) { elements.get(id)!.focus(); return }
+    if (id && event.target !== elements.get(id) && !focusStop(event.target)) { elements.get(id)!.focus(); return }
     if (state.focused !== id) { state.focused = id; cancelPreview(); cancelPress(); rescope() }
     scan()
   }
