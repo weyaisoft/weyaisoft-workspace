@@ -4089,7 +4089,8 @@
     "revision": "The revision it is pinned to.",
     "timeout_ms": "Script calls only: maximum wait in ms; defaults to logic.call_timeout_ms.",
     "each": "When true, applies the component once per list position; all interface ports become lists.",
-    "max_items": "Required with each: maximum input list length; bounds script effect counting."
+    "max_items": "Required with each: maximum input list length; bounds script effect counting.",
+    "batch_approval": "Optional, with each only; true asks one approval, before the first call, for every money-moving action the calls would take. A use each of a money-moving script needs it, or a batched loop around it."
    },
    "ports": [
     {

@@ -383,7 +383,7 @@ Added on top of the engine's model (BRN-0008 to BRN-0011):
   count. Executions through a loop's body and done exits add when they reach the same step: a three-pass loop
   reaching one notify step through both exits needs `max_effects` of at least four.
   No money-moving effect runs in a loop unless the whole batch is approved at once (decision `scripting_choices`;
-  scripts have no parallel branches, so loops are the only batch). Every step a loop's `body` exit reaches runs
+  scripts have no parallel branches, so loops and a `use` with `each` are the only batches). Every step a loop's `body` exit reaches runs
   once per pass. A money-moving effect step there, directly, through a nested loop or through a `use` of a script
   that can move money, is refused unless that loop or an enclosing one sets `batch_approval: true`. A loop that
   sets it asks one approval request before its first pass. The request states the list of money-moving actions
@@ -392,7 +392,14 @@ Added on top of the engine's model (BRN-0008 to BRN-0011):
   counts: the step is refused when any path from a trigger enters an unbatched loop's body and reaches it without
   entering a batched loop's body, so a batched loop covers only the passes that run inside it, not a sibling loop
   that shares the step. An effect that moves no money but whose `compensate` chain does counts as money-moving,
-  since a failed run undoes it once per completed pass. capc applies this rule.
+  since a failed run undoes it once per completed pass. A `use` with `each` runs its script once per list item,
+  outside any loop, so a `use` with `each` of a script that can move money is a batch too (decision
+  `money_loop_batch_approval`). It is refused unless it sets `batch_approval: true` itself or every path to it
+  enters a batched loop's body; set, it asks one approval request before its first call, stating every
+  money-moving action the calls up to `max_items` would take. In an unbatched loop it keeps the loop's refusal
+  alone, even with its own `batch_approval`, since the loop repeats the batch. `batch_approval` on a `use` without
+  `each` is refused (`L_USE_EACH`). A plain `use` of such a script outside loops asks as each of its effects does.
+  capc applies this rule.
 
   | Example | What it checks |
   |---|---|
@@ -403,6 +410,10 @@ Added on top of the engine's model (BRN-0008 to BRN-0011):
   | [loop-money-unbatched.json](examples/invalid/loop-money-unbatched.json) | A money-moving effect directly in a loop body without `batch_approval` |
   | [loop-money-nested-unbatched.json](examples/invalid/loop-money-nested-unbatched.json) | One in a nested loop, where neither loop sets it |
   | [loop-money-use-unbatched.json](examples/invalid/loop-money-use-unbatched.json) | A loop body that uses a script that can move money, without it |
+  | [use-each-batch-approval.json](examples/valid/use-each-batch-approval.json) | A `use` with `each` of a script that can move money, setting `batch_approval` |
+  | [use-each-batch-loop.json](examples/valid/use-each-batch-loop.json) | The same `use` with `each`, without it, inside a loop that sets it |
+  | [use-each-money-unbatched.json](examples/invalid/use-each-money-unbatched.json) | A `use` with `each` of a script that can move money, with neither |
+  | [use-batch-approval-without-each.json](examples/invalid/use-batch-approval-without-each.json) | `batch_approval` on a `use` without `each` |
 
   Operation lookup uses a capsule's own `logic.op`, falling back to its type's `logic.op`. A program or
   script can therefore be used by reference without repeating the operation in its instance record.
@@ -632,7 +643,7 @@ The existing control ops have these additional forms:
 | `branch(kind: ranges, value_type, ranges: [{interval, exit}])` | Input `value: V`; first matching interval exit plus required `default` |
 | `loop(kind, max_iterations, batch_approval)` | Existing items/item or until ports, plus `index: int` in count, from 0 through 99999; body/done exits; `batch_approval` (optional) approves every money-moving action of all passes at once |
 | `return()` | Inputs are the containing script's outputs; ends the current run immediately, including from a branch or loop body |
-| `use(component, revision, each: true, max_items)` | Each interface port becomes a list of its original type, bounded by max_items; script calls retain next/catch/finally |
+| `use(component, revision, each: true, max_items, batch_approval)` | Each interface port becomes a list of its original type, bounded by max_items; script calls retain next/catch/finally; `batch_approval` (optional, with each only) approves every money-moving action of all calls at once |
 
 A branch without kind keeps its boolean `when` input and then/else exits. Multi-way branches require a
 flow edge for every arm and default; case names and arm exits cannot repeat. Arm exits cannot reuse
@@ -646,7 +657,9 @@ trigger or another path cannot bypass it. Return uses the existing finally routi
 input lists must have equal length at runtime and calls run in list order; empty lists make no calls.
 Outputs collect results in the same order. Each and max_items must appear together. A script call's
 maximum effects are multiplied by max_items when checking its caller; ordinary calls keep their
-existing signatures and timeout checks.
+existing signatures and timeout checks. The calls are a batch: a `use.each` of a script that can move money
+needs its own `batch_approval: true`, or a batched loop around it on every path, as the Scripts section
+describes. `batch_approval` is valid only with each.
 
 `examples/valid/new-type-ops.json` covers every new op, typed wires, both multi-way branches, early
 returns, loop index and list application of programs and scripts. Each new op has a refused signature

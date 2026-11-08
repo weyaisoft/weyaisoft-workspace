@@ -642,6 +642,15 @@ decisions:
     decision: A loop op has an optional batch_approval. Both checkers refuse a money-moving effect, a use of a script that can move money, or an effect whose compensation moves money, when some path from a trigger enters an unbatched loop's body and reaches it without entering a batched loop's body.
     consequences:
       - Built by ticket 2564 (b9ad5d93); its third round closed Codex's P1 (a batched sibling loop excusing an unbatched one) and P2 (compensations).
+  - id: use_each_batch_approval
+    date: "2026-11-08"
+    title: A use with each of a script that can move money needs batch_approval, as a money-moving loop does
+    status: accepted
+    context: The 2026-11-08 IMP-0022 re-audit found that a use with each runs its script once per list item outside any loop, so a script that moves money runs as a batch with no batch approval; decision money_loop_batch_approval covered only loops. Decided by the builder under wwud; owner can overturn it.
+    decision: "A use op with each: true may set batch_approval (refused without each, L_USE_EACH). capc refuses a use-each of a script that can move money with L_LOOP_MONEY unless it sets batch_approval or every trigger path to it enters a batched loop's body; one inside an unbatched loop keeps the loop's single refusal. As for loops, asking the approval is the host's."
+    consequences:
+      - Extends money_loop_batch_approval to the other way a script runs once per item.
+      - Built on branch fix/use-each-batch with examples use-each-batch-approval, use-each-batch-loop, use-each-money-unbatched and use-batch-approval-without-each, and crates/capsule-compiler/tests/use_each_money.rs.
   - id: revision_writes_rulings
     date: "2026-11-03"
     title: Change-set revisions of types, catalogues and schemas follow the research's favoured option on each open question

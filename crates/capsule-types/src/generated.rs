@@ -2853,6 +2853,9 @@ pub mod capsule {
         pub each: Option<OpUseEach>,
         #[serde(rename = "max_items", default, deserialize_with = "crate::present")]
         pub max_items: Option<crate::Integer>,
+        /// One approval for the whole batch (decision money_loop_batch_approval). The key may appear only with each; capc refuses it, true or false, on a use without each. A use with each of a script that can move money runs it once per item, so it is refused unless this use sets it to true or every path to the step runs inside the body of a loop that sets it. Only true asks the approval: one request, asked before the first call, states the list of money-moving actions every call up to max_items would take and covers them all; it is still owner's, and still expires and fails closed. Absent or false asks none.
+        #[serde(rename = "batch_approval", default, deserialize_with = "crate::present")]
+        pub batch_approval: Option<bool>,
     }
 
     json_const!(
