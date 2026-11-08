@@ -106963,7 +106963,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 17c60039f7e0ebaf9110da3b448d404e520d2493343b86e5c7aa8ba72b17b9c1
+  reviewed_sha256: cdcd069e660d0e18f391c0c9f791b0ae137c9803a7519b9bb47f7ff7fc87738d
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -107348,7 +107348,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 679521d5f9333d17ad7bbf700f3207037e6ae44e1d786ce302d51bb4c187c351
+  reviewed_sha256: d03575548b4c225cb7af4fbbf433d8bf4232ca664fbf7190e13247d5e7546412
 - path: decisions.yaml
   role: support
   mode: inline
