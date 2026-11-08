@@ -16038,7 +16038,7 @@ files:
   - id: TST-0018
     reviewed_revision: 6
     review_note: Ticket 2095 - exercise the header brand alongside the other focus stops in forward and reverse walks.
-  reviewed_sha256: dd74686cdb6d133e272382c4d8b42c431ca0bb4f6d06737c59b1fe5b62eafd24
+  reviewed_sha256: 97e406196136efd663d2375b2cf2b7acfd039ae14c2dd692fcb4ad83ea96e2b6
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -22161,7 +22161,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
       bottom, and target rails and strips.
-  reviewed_sha256: 8736af3e4453a5fb9f6aa3181b3ed35433b5e8bb0126654647d62605564c1e88
+  reviewed_sha256: 2da5fa44a96d9f16603a4a528bd0b495515d283fd413221ce1a534d1ee32f725
 - path: app/src/frame.tsx
   role: implementation
   mode: inline
@@ -29857,7 +29857,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2224 - exercise both menu keys and focus entry and return for Close and native Escape cancellation.
-  reviewed_sha256: 9f08b1b601a6d6dac11dbb1500e60b740383fa30aed953258f9c51104864a6b7
+  reviewed_sha256: 1286a4b9842d3e32004b5a3b93bc299e01c38fb413854cac062b41015bfac130
 - path: app/src/setting-field-words.test.tsx
   role: test
   mode: inline
@@ -30178,7 +30178,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1877 - setting-field capsules over the six layers and type locks, with per-field
       refusal display; reset and saving are deferred.
-  reviewed_sha256: 7d45f1137a215276ae60b38a4038271ebf64241a10ab261e35bbfe6f20fad0b7
+  reviewed_sha256: 3b8d841e7efa8ebd0fe3eb542e8ce04c3fd77420308bd1f1bfa801d52f48652c
 - path: app/src/settings-dialog.tsx
   role: implementation
   mode: inline
@@ -30286,7 +30286,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 draws compiled bound setting fields through their existing renderer and editing context, with app membership, live values, drafts and modal focus.
-  reviewed_sha256: 3f0e0ef385e986ab048851931eace74506a18f3c8c5dfd3c333c8ec8b0ae3c48
+  reviewed_sha256: f1209e01c28ca97fcfe993619353398ec0132238ea4009a06b63736d5d6b86de
 - path: app/src/shown.test.tsx
   role: test
   mode: inline

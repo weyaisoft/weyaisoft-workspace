@@ -184,6 +184,9 @@ export function useSettingEdits(store?: FoldStore): SettingEdits {
     const id = field.field, turn = act(id), last = () => newest.current.get(id) === turn
     writing.current.set(id, (writing.current.get(id) ?? 0) + 1)
     setErrors(previous => without(previous, id))
+    // The refusal no longer stands, so the assertive region stops holding it (browse mode could still reach it there);
+    // its turn stays, so the same refusal said again still changes the text.
+    setSpoken(previous => previous.refusal.text ? { ...previous, refusal: { ...previous.refusal, text: '' } } : previous)
     if (draft) {
       setPending(previous => new Map(previous).set(id, draft.value))
       setSaving(previous => new Map(previous).set(id, { capsule: field.capsule, setting: field.setting }))
@@ -436,12 +439,18 @@ function TryTheme({ v, field, why, refusal }: { v: RendererView; field: BoundSet
 // store update builds a new image and redraws every capsule, which would re-insert a region drawn in a field, and a
 // re-inserted alert is spoken again; these stay, so each speaks only when its text changes. Read by screen readers
 // only: the field shows the same refusal, and an accepted theme shows as the new choice. Each turn toggles a trailing
-// no-break space, so the same words said again still change the text.
+// no-break space, so the same words said again still change the text. The Settings… dialog draws a second copy inside
+// itself (settings-dialog.tsx), since a modal dialog makes the page's copy inert; each copy speaks only turns newer than
+// its mount, so the dialog's never opens holding an old refusal.
 export function SettingAnnouncer() {
   const { spoken } = useContext(SettingEditContext)
-  const say = ({ text, turn }: { text: string; turn: number }) => text && text + (turn % 2 ? '\u00a0' : '')
+  const [mounted] = useState(() => ({ refusal: spoken.refusal.turn, added: spoken.added.turn }))
+  const say = (kind: keyof Spoken) => {
+    const { text, turn } = spoken[kind]
+    return turn > mounted[kind] && text ? text + (turn % 2 ? '\u00a0' : '') : ''
+  }
   return <>
-    <span aria-live="assertive" className="setting-announce" data-setting-announce="refusal">{say(spoken.refusal)}</span>
-    <span aria-live="polite" className="setting-announce" data-setting-announce="added">{say(spoken.added)}</span>
+    <span aria-live="assertive" aria-atomic="true" className="setting-announce" data-setting-announce="refusal">{say('refusal')}</span>
+    <span aria-live="polite" aria-atomic="true" className="setting-announce" data-setting-announce="added">{say('added')}</span>
   </>
 }

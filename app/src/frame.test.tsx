@@ -22,9 +22,11 @@ const containerOf = (element: HTMLElement) => element.closest('.bar-slot')!.pare
 const slotted = (edge: Element) => [...edge.children].map(e => e.getAttribute('data-slot-for'))
 // Every element the app draws sits inside a capsule's outer element (the app's own included).
 // Every drawn element belongs to a capsule, except the setting fields' two screen-reader live regions, which are drawn
-// beside the capsules so a redraw never re-inserts them (setting-field.tsx SettingAnnouncer).
+// beside the capsules so a redraw never re-inserts them (setting-field.tsx SettingAnnouncer). Each is a bare text holder
+// with the class that clips it to nothing, so nothing visible can hide behind the mark.
 function allTagged(container: HTMLElement) {
-  return [...container.querySelectorAll('*')].every(element => element.closest('[data-capsule-id]') || element.matches('[data-setting-announce]'))
+  return [...container.querySelectorAll('*')].every(element => element.closest('[data-capsule-id]') ||
+    (element.matches('.setting-announce[data-setting-announce]') && !element.firstElementChild))
 }
 
 test('bars sit on their layout.edge in layout.edge_order at layout.thickness', () => {
