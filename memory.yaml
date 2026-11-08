@@ -47,6 +47,13 @@ open_questions: []
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
+  - id: store_trust
+    outcome: The store refuses made-up catalogue content and a person's theme that takes a shipped theme's id (the two security rows on PRD/triage.md).
+    status: in_progress
+    acceptance_check: Store tests show a catalogue step whose content differs from the released catalogue refused, a change-set theme with a shipped id refused, and the refresh's real steps and tried themes still accepted; the local gates pass.
+    evidence:
+      - "In progress - fix/store-trust."
+    blockers: []
   - id: cas_schema_revision
     outcome: The schema set carries the experiment fixes and the scripting model (IMP-0022, ARC-0018) - op, event, effect, error and gesture catalogues, change sets, run rules, errors, new data types and ops, variable lifetimes, state machines, and trace, log and test capsules - each enforced by validate.mjs with a valid and a refused example.
     status: open
