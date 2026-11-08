@@ -9510,7 +9510,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: bfbbf31bfc8d9159f73664fc902ebd9b25c353a98634037b9ed76ab706982b8d
+  reviewed_sha256: eb6b9db45134645db5801e5647b5e2ce872be52002baf52b1c34bebf2e109c26
 - path: README.md
   role: support
   mode: inline
@@ -94020,7 +94020,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 031eac7bd9fd44f86355565787275da445aaefce6c2f2155989f17eba809f68c
+  reviewed_sha256: 09cde6b68d62cdc264c1c554b4a1a38bd262725aacfc181a806bc656cc602e9f
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -109221,7 +109221,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 489d8f21adf023987bfbb1b6371f3ad1fd890dc723d1b6f2ac0b9c40c64a112e
+  reviewed_sha256: 986bf961c64f53043313569ea97e32697931ed64cd4bed8cfe9c2295b9555808
 - path: app/test-fonts/DejaVuSans.ttf
   role: support
   mode: manifest
@@ -111206,7 +111206,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 5e08f03670db302f9009881adac3552b9347c4239abdf7c53c00c4883758dd96
+  reviewed_sha256: d1e2f79e1497c2374a18f6865a9f140ba308e6d403884c69c49da6ba632e354f
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
