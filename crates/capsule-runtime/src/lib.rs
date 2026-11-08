@@ -1187,11 +1187,11 @@ impl<'a> Session<'a> {
         self.crossed.set(self.chain_tainted());
     }
     /// A script or machine run of `owner` ends; `root` is its frame path. One that a secret decided taints what it
-    /// wrote, what it would have written had it ended another way (`unwritten`: a shared write it didn't commit, a
-    /// machine it didn't start), everything it could have written on a way the secret didn't send it (each op state,
-    /// earlier value and throttle window below `root`, and each shared variable `owner` could set) and the runs it
-    /// started. Any other run's writes rest on public values alone, so they are public again. Gives whether a secret
-    /// decided the run.
+    /// wrote, what it would have written had it ended another way (`unwritten`: a machine instance it didn't start),
+    /// everything it could have written on a way the secret didn't send it (each op state, earlier value and throttle
+    /// window below `root`, and each shared variable `owner` could set, which covers a shared write it didn't commit)
+    /// and the runs it started. Any other run's writes rest on public values alone, so they are public again. Gives
+    /// whether a secret decided the run.
     pub(crate) fn settle(&mut self, unwritten: Vec<String>, root: &str, owner: &str) -> bool {
         let wrote = std::mem::take(&mut self.wrote);
         let crossed = self.crossed.get();

@@ -214,6 +214,8 @@ impl Session<'_> {
         let writes = self.writes.take().unwrap_or_default();
         let shared: Vec<String> = writes.shared.keys().cloned().collect();
         let mut unwritten = vec![];
+        // A shared write a failed run didn't commit is among those the machine could set, which settle marks when a
+        // secret decided the run.
         let after = if failure.is_none() {
             for variable in &shared {
                 self.touch("shared", variable);
@@ -221,7 +223,6 @@ impl Session<'_> {
             self.shared.extend(writes.shared);
             Current { state, locals: writes.locals.into_iter().next().unwrap_or_default() }
         } else {
-            unwritten.extend(shared.iter().map(|variable| crate::taint_key("shared", variable)));
             before
         };
         self.bytes = None;

@@ -305,19 +305,17 @@ impl<'a> Session<'a> {
         self.mark_crossed(&mut walk);
         let writes = self.writes.take().unwrap_or_default();
         let changed: Vec<String> = writes.shared.keys().cloned().collect();
-        // Shared variables change only when the run ends without an error.
-        let unwritten = if failure.is_none() {
+        // Shared variables change only when the run ends without an error. One a failed run didn't commit is among
+        // those the script could set, which settle marks when a secret decided the run.
+        if failure.is_none() {
             for variable in &changed {
                 self.touch("shared", variable);
             }
             self.shared.extend(writes.shared);
             self.queue_clock(walk.now);
             self.queue_writes(inputs, &changed);
-            vec![]
-        } else {
-            changed.iter().map(|variable| crate::taint_key("shared", variable)).collect()
-        };
-        let crossed = self.settle(unwritten, &format!("{script}/"), script);
+        }
+        let crossed = self.settle(vec![], &format!("{script}/"), script);
         self.bytes = None;
         Ok(ScriptRun { script: script.into(), trigger: trigger.into(), steps: walk.taken, values: frame.values, outputs: frame.outputs, effects: walk.effects, emits: walk.emits, failure, compensation_failures, traced: walk.traced, image: self.image.loaded, crossed })
     }
@@ -455,15 +453,9 @@ impl<'a> Session<'a> {
             self.mark_crossed(w);
             if let Some(traced) = &mut w.traced { crate::trace::cut(traced, self.image, &id); }
             if crate::trace::secret(self.image, &id) { self.crossed.set(true); }
-            let worked = self.work(f, &id, w);
-            // A rule that read what a run a secret decided left behind ends the trace before its failure is charged.
-            self.mark_crossed(w);
-            worked?;
+            self.work(f, &id, w)?;
         }
-        let delayed = self.delayed(f, w);
-        // A delayed value that read a marked one ends the trace before its failure is charged to a step.
-        self.mark_crossed(w);
-        delayed
+        self.delayed(f, w)
     }
 
     /// Once the run has read what a run that a secret decided left behind, the trace ends where it did (trace::taint).
@@ -483,6 +475,9 @@ impl<'a> Session<'a> {
             self.queue_checkpoint(true, w.taken.len());
             if matches!(taken, Ok(_) | Err(Stop::Return)) {
                 if let Err(error) = self.outputless(f, w, false) {
+                    // A rule or delayed value that read what a run a secret decided left behind ends the trace
+                    // before its failure is charged to the step.
+                    self.mark_crossed(w);
                     // The failure is the step's: its catch edge handles it, so its trace record says so.
                     let code = match &error { Stop::Fail(code, _) => Some(code.as_str()), Stop::Expired(_) => Some("timeout"), Stop::Return => None };
                     if let (Some(traced), Some(slot), Some(code)) = (&mut w.traced, slot, code) { crate::trace::charge(traced, slot, &step, code); }
