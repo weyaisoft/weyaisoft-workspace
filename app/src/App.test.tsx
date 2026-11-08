@@ -214,10 +214,10 @@ test('a placement cycle is contained before it can draw a capsule twice', () => 
   const fixture = image(capsule('frame', 'frame'), capsule('sibling'))
   own(fixture.capsules.app, 'placement.target', 'frame/children')
   const { container } = render(<ImageView image={fixture} />)
-  // Goal 6: the loop is found as placements are worked out. Neither capsule in it is placed; the app is still the root
-  // it is, and the loop shows once on it.
+  // Goal 6: the loop is found as placements are worked out. Only the app's own placement is wrong (it is drawn as the
+  // root whatever it says), so the app alone is placed nowhere, the loop shows once on it, and the frame draws.
   expect(placed(container)).toEqual([['app', 'Placement contains a cycle: app, frame.']])
-  expect(element(container, 'frame')).toBeNull()
+  expect(element(container, 'frame')).not.toBeNull()
   expect(screen.getByText('Title sibling')).not.toBeNull()
   expect(container.querySelectorAll('[data-capsule-id="app"]').length).toBe(1)
 })
@@ -381,19 +381,62 @@ test.each([
 })
 
 // The app capsule homed in its own page: the app is still the root it was (an app placed nowhere can only be drawn as
-// one), the loop shows once on it, and the page in the loop isn't drawn.
+// one), and only its placement is wrong: it alone is placed nowhere, the loop shows once on it, and the page and
+// everything on it draw.
 test('an app homed in its own page still draws, with its loop shown once', async () => {
   const given = structuredClone(cas) as unknown as { capsules: Record<string, { home?: Record<string, unknown> }> }
   given.capsules['cas.app'].home = { capsule: 'cas.pages.home', host: 'main', revision: 1 }
   const { container } = render(<ImageView image={await readImage(given)} />)
   expect(element(container, 'climate.app')).toBeNull()
   expect(placed(container)).toEqual([['cas.app', 'Placement contains a cycle: cas.app, cas.pages.home.']])
-  expect(element(container, 'cas.pages.home')).toBeNull()
-  expect(element(container, 'cas.header.settings')).not.toBeNull()
+  for (const id of ['cas.pages.home', 'cas.pages.home.text', 'cas.header.settings']) expect(element(container, id), id).not.toBeNull()
+})
+
+// A stored placement.target that loops back (say one Move saved before a later image changed homes) is treated as a
+// target whose place is gone: the capsule draws at home, with everything it holds, and says so once. Only a home that
+// loops too places it nowhere, its loop shown once on the root.
+test.each([
+  ['naming itself', (capsules: Record<string, Record<string, any>>) => {
+    capsules['cas.navigation'].settings['placement.target'] = { policy: 'on', layers: { own: { value: 'cas.navigation/body' } } } },
+  [['cas.navigation', 'Placement target loops back to it (cas.navigation), so it is drawn at home.']]],
+  ['into a frame homed in it', (capsules: Record<string, Record<string, any>>) => {
+    capsules['cas.navigation'].settings['placement.target'] = { policy: 'on', layers: { own: { value: 'cas.pages.showcase.full/children' } } }
+    capsules['cas.pages.showcase.full'].home = { capsule: 'cas.navigation', host: 'body', revision: 1 } },
+  [['cas.navigation', 'Placement target loops back to it (cas.navigation, cas.pages.showcase.full), so it is drawn at home.']]],
+])('a placement.target %s draws the capsule at home', async (_, edit, alerts) => {
+  const given = structuredClone(cas) as unknown as { capsules: Record<string, Record<string, any>> }
+  edit(given.capsules)
+  const { container } = render(<ImageView image={await readImage(given)} />)
+  expect(placed(container)).toEqual(alerts)
+  const navigation = element(container, 'cas.navigation')
+  for (const id of ['cas.navigation.home', 'cas.navigation.settings', 'cas.navigation.map', 'cas.navigation.help',
+    'cas.navigation.history', 'cas.navigation.gallery']) expect(navigation.querySelector(`[data-capsule-id="${id}"]`), id).not.toBeNull()
+})
+
+test('a looping placement.target whose home loops too places the capsule nowhere', async () => {
+  const given = structuredClone(cas) as unknown as { capsules: Record<string, Record<string, any>> }
+  given.capsules['cas.navigation'].settings['placement.target'] = { policy: 'on', layers: { own: { value: 'cas.navigation/body' } } }
+  given.capsules['cas.navigation'].home = { capsule: 'cas.navigation', host: 'body', revision: 1 }
+  const { container } = render(<ImageView image={await readImage(given)} />)
+  expect(element(container, 'cas.navigation')).toBeNull()
+  expect(placed(container)).toEqual([['cas.app', 'cas.navigation: Placement contains a cycle: cas.navigation.']])
+})
+
+// A loop whose first capsule's compiled home was left out by the reader still shows, on the root, beside that home's
+// own error.
+test('a loop through a capsule whose home was left out still shows on the root', async () => {
+  const given = structuredClone(cas) as unknown as { capsules: Record<string, Record<string, any>> }
+  given.capsules['cas.pages.home.text'].declaration = null
+  given.capsules['cas.pages.showcase.full'].home = { capsule: 'cas.pages.home.text', host: 'children', revision: 1 }
+  given.capsules['cas.pages.showcase.full'].settings['placement.target'] = { policy: 'on', layers: { own: { value: 'cas.pages.showcase.icon/children' } } }
+  given.capsules['cas.pages.showcase.icon'].home = { capsule: 'cas.pages.showcase.full', host: 'children', revision: 1 }
+  const { container } = render(<ImageView image={await readImage(given)} pageId="cas.pages.showcase" />)
+  expect(placed(container)).toContainEqual(['cas.app', 'cas.pages.showcase.full: Placement target loops back to it '
+    + '(cas.pages.showcase.full, cas.pages.showcase.icon), and its home is not a place the frame draws.'])
 })
 
 // Each child a failed container draws below its alert has a boundary of its own: one that throws while drawing its
-// outer element (here its pop-out state can't be read) leaves its siblings drawn.
+// outer element (here its pop-out state can't be read) shows its error in its place, naming it, and its siblings draw.
 test('a failed container child that throws outside its own boundary leaves its siblings drawn', async () => {
   quietErrors()
   const given = structuredClone(cas) as unknown as { capsules: Record<string, { ports: unknown }> }
@@ -402,7 +445,8 @@ test('a failed container child that throws outside its own boundary leaves its s
     errorFor: () => undefined, floating: () => false, hasPopOut: () => false, menuEntry() {},
     popOut: id => { if (id === 'cas.navigation.map') throw Error('The pop-out state cannot be read.'); return undefined } }
   const { container } = render(<ImageView image={await readImage(given)} barRuntime={machines} />)
-  expect(placed(container)).toEqual([['cas.navigation', 'The compiled ports have not arrived.']])
+  expect(placed(container)).toEqual([['cas.navigation', 'The compiled ports have not arrived.'],
+    ['cas.navigation', 'cas.navigation.map: The pop-out state cannot be read.']])
   expect(element(container, 'cas.navigation.map')).toBeNull()
   for (const child of ['cas.navigation.home', 'cas.navigation.settings', 'cas.navigation.help'])
     expect(element(container, child), child).not.toBeNull()

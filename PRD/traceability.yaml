@@ -17121,7 +17121,7 @@ files:
   - id: TST-0014
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 7f430f9df2bd4d19f8fc7f1703f4616b9444f03203051d31556fa4622351152a
+  reviewed_sha256: 85ebb65b7fb370aa7113f9b8012df0e67a11e0c21652a11fc6b805a91eedace2
 - path: app/src/App.tsx
   role: implementation
   mode: inline
@@ -17365,7 +17365,7 @@ files:
   - id: IMP-0021
     reviewed_revision: 5
     review_note: Ticket 2707 - first slice of the app map, the structure view with search; passes its rows to the renderer.
-  reviewed_sha256: 6c58a5cb68949e25c85e936ab9d7dcd449b48e73e68806d775c3647fe382ac99
+  reviewed_sha256: f7a906fa7136f017ab38afd8a817f73b641b2deaecedf52f0fe81d61d00ea6c8
 - path: app/src/app-map.test.ts
   role: test
   mode: inline
@@ -18815,7 +18815,7 @@ files:
   - id: TST-0011
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 582262b848b8d6d13c91c50f810d245b8caf590f513f0d0234b09986d67cddd3
+  reviewed_sha256: a8d8a52dd403bcbc0234cc8bc8dbc65b362d912d6f050a37387d5f5a712e9692
 - path: app/src/fixtures/compiled.ts
   role: test
   mode: inline

@@ -85,8 +85,19 @@ const fits = (name: string) => {
 }
 
 const SETTINGS_ON = 'cas.navigation'
-const cases = TARGETS.flatMap(([target, home, witness]) => [...fields, ...loops(target), ...target === SETTINGS_ON ? settings : []]
-  .map(([name, edit]) => [`${target}: ${name}`, target, home, witness, name, edit] as const))
+// The app capsule's own home and target, looping back to it directly or through a page: it is still the root, the loop
+// shows once on it, and nothing else moves.
+const app: Break[] = [
+  ['home in itself', (entry: Entry) => { entry.home = { capsule: ROOT, host: 'contents', revision: 1 } }],
+  ['home in its page', (entry: Entry) => { entry.home = { capsule: 'cas.pages.home', host: 'main', revision: 1 } }],
+  ['placement.target naming itself', (entry: Entry) => {
+    entry.settings['placement.target'] = { policy: 'on', layers: { own: { value: `${ROOT}/contents` } } } }],
+  ['placement.target into its page', (entry: Entry) => {
+    entry.settings['placement.target'] = { policy: 'on', layers: { own: { value: 'cas.pages.home/main' } } } }],
+]
+const cases = [...TARGETS.flatMap(([target, home, witness]) => [...fields, ...loops(target), ...target === SETTINGS_ON ? settings : []]
+  .map(([name, edit]) => [`${target}: ${name}`, target, home, witness, name, edit] as const)),
+  ...app.map(([name, edit]) => [`${ROOT}: ${name}`, ROOT, ROOT, 'cas.pages.home.text', name, edit] as const)]
 
 test.each(cases)('%s', async (_, target, home, witness, name, edit) => {
   vi.spyOn(console, 'error').mockImplementation(() => {})
