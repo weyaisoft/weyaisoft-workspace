@@ -9539,7 +9539,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: e1c48039ae16a191eb6b8d92a94256e0d14c2cc4706d2eca9ebd79e49fe5db59
+  reviewed_sha256: a889d29d4a7418b17cd2b361405aa1d04d11d5c313b989aa6465b18b38783b7c
 - path: README.md
   role: support
   mode: inline
@@ -94706,7 +94706,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: null
+  reviewed_sha256: 495599ee84637c3beaac836dd56c9fb87cc8e50116e819ec9c7971c28d5091ce
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -102565,7 +102565,7 @@ files:
     review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
       by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
       and rollback. Ticket 1513 exposes a read-only iterator for the JSON host boundary; dispatch is unchanged.'
-  reviewed_sha256: 85ef78f88373933c017d96dee10ec5488b15c36498ab8393b973be1c0186a94c
+  reviewed_sha256: c18bfcdf875f95de6b30ab0ac7a8482c0ef005e7c43865d95ad1fbeb8a655347
 - path: crates/capsule-runtime/src/queue.rs
   role: implementation
   mode: inline
@@ -102955,7 +102955,7 @@ files:
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
       marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
       and undos.
-  reviewed_sha256: 47c10ea90c778c1eefc5122311c4b7a465b2d0d4d18bb6c87b5d28c811bbe6ea
+  reviewed_sha256: 90bfbc2a7547b8e3c712bc2bfde9e4d2a5c439d943cf608c938e616afa452422
 - path: crates/capsule-runtime/tests/chains.rs
   role: test
   mode: inline
@@ -103278,7 +103278,7 @@ files:
       1 applies the lead''s correction (one transition per event): bar and layout toggle one step with
       the guard true, and the exact-limit case becomes an at-most-one-transition case; adds rule-action
       and shared-write regressions.'
-  reviewed_sha256: a02e6f3b3c34c1afc7df3056d3d6e524344a83bc3756e8a3f8a544a2efaaf534
+  reviewed_sha256: 8896bf800eafa8d3f2cd2355064695881c2fbed68b0c635d1af8c731f5b8d20d
 - path: crates/capsule-runtime/tests/scripts.rs
   role: test
   mode: inline
@@ -103566,7 +103566,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
-  reviewed_sha256: 6a7444699feb3204146dc746d3963f6c2b84c50c0fa56a2ba1353b538be4fbe9
+  reviewed_sha256: 9fcd4082fc52383546d3b07f3e11f4481176881a21df41c4a9318377f6d7485a
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
@@ -104866,7 +104866,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
       preserved terminal failures and separately ordered undo errors.
-  reviewed_sha256: d73841c9fb9b1827259206bf3bda028fc6c7cab85c73b55e9ce6b1a83d52a3e9
+  reviewed_sha256: 479fe2ebae077e9680910b9dee3ff9dedbfcb64e3f61a1d24791b61584781c32
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
