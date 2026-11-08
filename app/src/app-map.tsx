@@ -8,6 +8,8 @@
 // Restore, which saves the person's own placement.shown = true (src/shown.ts), so the capsule is drawn again in its
 // place. Restore is disabled with the store's, the layout lock's or the setting's reason, as the menu's Hide is, and a
 // refused save shows on its row. The focused row's Restore is the Tab stop after it; the others are reached by the arrows.
+// lifecycle.transient (goal 2): a hidden transient capsule (src/shown.ts) is gone for the person, so it and everything in
+// it have no rows.
 // Ticket 2763: Enter on a row, or its Zoom in (the focused row's last Tab stop), zooms to that capsule: its direct
 // children, each with its ports, the wires its declaration draws between them, and on each child a stub for every wire
 // in the image that crosses the zoomed capsule's edge there (mapZoom). Breadcrumbs above it zoom to any capsule it lives
@@ -22,7 +24,7 @@ import { LayoutContext } from './layouts'
 import { moveReason } from './place-in'
 import type { RendererView } from './renderers'
 import { SettingEditContext } from './setting-field'
-import { isFinal, saveShown, SHOWN, shownReason } from './shown'
+import { isFinal, isTransient, saveShown, SHOWN, shownReason } from './shown'
 import { MoveContext } from './stacking'
 
 // hidden is set where the capsule resolves placement.shown to false, with refused when that setting can't take the
@@ -50,11 +52,19 @@ export function mapRows(image: AppImage, locale: string): MapRow[] {
   const children = new Map<string | undefined, string[]>()
   for (const id of ids) children.set(parentOf(id), [...children.get(parentOf(id)) ?? [], id])
   const rows: MapRow[] = [], seen = new Set<string>()
-  const visit = (id: string, depth: number) => {
+  // A gone capsule's subtree is seen without rows, so none of it starts a tree of its own below.
+  const drop = (id: string) => {
     if (seen.has(id)) return
     seen.add(id)
+    for (const child of children.get(id) ?? []) drop(child)
+  }
+  const visit = (id: string, depth: number) => {
+    if (seen.has(id)) return
+    const hidden = setting(image.capsules[id], SHOWN) === false
+    if (hidden && isTransient(image, image.capsules[id])) return drop(id)
+    seen.add(id)
     const row: MapRow = { id, title: titleOf(id), depth, parent: parentOf(id) }
-    if (setting(image.capsules[id], SHOWN) === false)
+    if (hidden)
       Object.assign(row, { hidden: true, refused: moveReason(image, image.capsules[id], locale, SHOWN),
         ...isFinal(image, image.capsules[id]) && { final: true } })
     rows.push(row)

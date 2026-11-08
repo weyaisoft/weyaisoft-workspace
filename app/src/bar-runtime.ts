@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { type AppImage } from './image'
 import { loadRuntime } from './runtime'
-import { isFloating, isShown, machineBindings, startCapsuleMachines, type CapsuleMachines, type CapsuleStates, type MachineKind } from './capsule-machines'
+import { isFloating, isShown, machineBindings, startCapsuleMachines, type CapsuleMachines, type CapsuleStates, type MachineKind,
+  type ProgramClock } from './capsule-machines'
 
 const runtimeUrl = new URL('../../target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm', import.meta.url).href
 
@@ -34,11 +35,14 @@ export interface BarRuntime {
 // Stored settings affect bindings; the runtime still opens the unmodified compiled image (ticket 1596).
 // A new image, such as the one a store refresh brings after every save, keeps the machines on screen until its own have
 // started, and those start from the states the machines on screen had, so an open bar stays open.
+// Timed programs (lifecycle.runs_hidden, src/capsule-machines.ts) keep one clock each across every session of the page,
+// and the machines tick every period they give, redrawing when a tick changes an output.
 export function useBarRuntime(image: AppImage | undefined, locale: string, compiled: AppImage | undefined = image): BarRuntime {
   const bindings = useMemo(() => image ? machineBindings(image) : { show: {}, popOut: {} }, [image])
   const [loaded, setLoaded] = useState<{ machines?: CapsuleMachines; error?: string }>({})
   // The machines on screen, which the next session's machines start from and replace.
   const installed = useRef<CapsuleMachines | undefined>(undefined)
+  const clocks = useRef(new Map<string, ProgramClock>())
   const [version, redraw] = useState(0)
   const { machines, error } = loaded
   useEffect(() => {
@@ -56,7 +60,7 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
       try {
         const runtime = await loadRuntime(await fetch(runtimeUrl, { signal: controller.signal }))
         if (cancelled) return
-        opened = startCapsuleMachines(runtime, image, locale, compiled, installed.current?.states())
+        opened = startCapsuleMachines(runtime, image, locale, compiled, installed.current?.states(), { clocks: clocks.current })
         installed.current = opened; setLoaded({ machines: opened }); opened = undefined
       } catch (cause) {
         opened?.close(); opened = undefined
@@ -66,6 +70,12 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
     })()
     return () => { cancelled = true; controller.abort(); opened?.close() }
   }, [image, compiled, locale])
+  const period = machines?.period()
+  useEffect(() => {
+    if (!machines || period === undefined) return
+    const timer = setInterval(() => { if (machines.tick()) redraw(previous => previous + 1) }, period)
+    return () => clearInterval(timer)
+  }, [machines, period])
   const draw = useCallback((id: string) => {
     if (machines?.draw(id)) redraw(previous => previous + 1)
   }, [machines])

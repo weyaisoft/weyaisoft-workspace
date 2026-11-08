@@ -16,6 +16,12 @@
 // Hide is also refused, after Protected and before moveReason, for a capsule whose lifecycle.removable resolves false
 // (cas.setting.not_removable); Restore never passes it. A capsule whose lifecycle.restorable resolves false still hides,
 // but Hide's question says it can't come back (cas.hide.final) and the Map offers it no Restore (src/app-map.tsx).
+// lifecycle.transient (goal 2): a transient capsule is removed for the person when it closes, and Hide is its close. Hide
+// saves placement.shown = false as for any capsule and its question says it can't come back; hidden, the capsule and
+// everything in it leave the Map (src/app-map.tsx), and the stored value keeps it gone on reload. Only a reset of the
+// person's value (Settings' Reset, or the command bar's) brings it back. Nothing is deleted from the store: the
+// setting's help text doesn't ask for deletion, and a reset must be able to undo it. A protected capsule is never
+// transient, so the Map can always bring one back.
 import { resolvedSetting, type AppImage, type Capsule } from './image'
 import { saveSettings } from './store'
 import type { FoldStore } from './fold'
@@ -24,15 +30,22 @@ export const SHOWN = 'placement.shown'
 export const ASK = 'lifecycle.ask_before_remove'
 export const REMOVABLE = 'lifecycle.removable'
 export const RESTORABLE = 'lifecycle.restorable'
+export const TRANSIENT = 'lifecycle.transient'
 
 export function asksBeforeHide(image: AppImage, capsule: Capsule): boolean {
   return resolvedSetting(image, capsule, ASK)?.value === true
 }
 
-// A capsule whose lifecycle.restorable resolves false can be hidden but the Map won't bring it back. A protected capsule
-// always can be (REQ-0029: the Map and its restore control stay reachable), whatever its restorable says.
+// A capsule whose lifecycle.restorable resolves false, or a transient one, can be hidden but the Map won't bring it back.
+// A protected capsule always can be (REQ-0029: the Map and its restore control stay reachable), whatever they say.
 export function isFinal(image: AppImage, capsule: Capsule): boolean {
-  return resolvedSetting(image, capsule, RESTORABLE)?.value === false
+  return (resolvedSetting(image, capsule, RESTORABLE)?.value === false || isTransient(image, capsule))
+    && resolvedSetting(image, capsule, 'lifecycle.protected')?.value !== true
+}
+
+// A capsule whose lifecycle.transient resolves true and that isn't protected: hidden, it is gone for the person.
+export function isTransient(image: AppImage, capsule: Capsule): boolean {
+  return resolvedSetting(image, capsule, TRANSIENT)?.value === true
     && resolvedSetting(image, capsule, 'lifecycle.protected')?.value !== true
 }
 

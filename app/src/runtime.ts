@@ -22,7 +22,8 @@ export type StoredRow = [string, string, string, unknown]
 export interface RuntimeSession {
   start(machine: string, inputs?: RuntimeInputs, instance?: string): MachineRun
   event(machine: string, event: string, inputs?: RuntimeInputs, instance?: string): MachineRun
-  evaluate(program: string, inputs?: RuntimeInputs): Evaluation
+  // at is the run's recorded time, in ms since 1970, which a program's time-keeping rules (cycle, timer) read.
+  evaluate(program: string, inputs?: RuntimeInputs, at?: number): Evaluation
   command(text: string, stored?: StoredRow[]): CommandReply
   state(machine: string, instance?: string): string | undefined
   states(instance?: string): Record<string, string>
@@ -91,7 +92,8 @@ export async function loadRuntime(source: BufferSource | Response): Promise<Runt
     return {
       start: (machine, inputs, instance) => request<MachineRun>('start_machine', { machine, instance, inputs: recorded(inputs) }),
       event: (machine, event, inputs, instance) => request<MachineRun>('machine_event', { machine, event, instance, inputs: recorded(inputs) }),
-      evaluate: (program, inputs) => request<Evaluation>('evaluate', { program, inputs: recorded(inputs) }),
+      evaluate: (program, inputs, at) => request<Evaluation>('evaluate', { program,
+        inputs: { ...recorded(inputs), ...at !== undefined && { at } } }),
       command: (text, stored = []) => request<CommandReply>('command', { text, stored }),
       snapshot, states, state: (machine, instance) => states(instance)[machine],
       leftOut: Object.fromEntries(Object.entries(leftOut).map(([id, refusal]) => [id, new RuntimeRefusal(refusal.code, refusal.reason).message])),

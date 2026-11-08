@@ -156,3 +156,98 @@ test('state names and machine ids are read through one contracts module, and 151
   // There is no pop-out window yet: the README says the floating state shows on the capsule.
   expect(readme).toMatch(/no pop-out window/i)
 })
+
+// lifecycle.runs_hidden (goal 2, TST-0013): a program the app reads (an output named status or count) with a timed rule
+// (a cycle or timer) runs on a host clock each session reads, and the app evaluates it on each tick, at the clock's time.
+// While its capsule, or a capsule it lives in, is hidden, its clock runs on when its lifecycle.runs_hidden resolves true,
+// and stops when it resolves false, so it resumes where it paused. A new session (a store refresh's) goes on from the
+// clock, so the count carries over. The Gallery's running capsule counts up once a second from a cycle.
+const RUNNING = 'cas.pages.showcase.running', T0 = Date.parse('2026-11-08T09:00:00Z')
+// A host clock the test moves by hand, and the program clocks every session in a run shares.
+function host() {
+  let at = T0
+  return { now: () => at, move: ms => { at += ms }, clocks: new Map() }
+}
+// Opens the session for each image in turn, closing the last, as a store refresh replaces it.
+function sessions(time) {
+  let current
+  return {
+    open(image) { current?.close(); current = startCapsuleMachines(runtime, image, 'en-GB', cas, {}, time); return current },
+    close() { current?.close() },
+  }
+}
+const withShown = (image, id, shown) => { const copy = structuredClone(image); own(copy, id, 'placement.shown', shown); return copy }
+const runsHidden = value => { const copy = structuredClone(cas); own(copy, RUNNING, 'lifecycle.runs_hidden', value); return copy }
+
+test('a program with a timed rule runs on the host clock: each tick evaluates it at that time and says whether it changed', () => {
+  const time = host(), machines = startCapsuleMachines(runtime, cas, 'en-GB', cas, {}, time)
+  try {
+    expect(machines.period()).toBe(1000)
+    expect(machines.status(RUNNING)).toBe('Count: 0')
+    time.move(999)
+    expect(machines.tick()).toBe(false)
+    expect(machines.status(RUNNING)).toBe('Count: 0')
+    time.move(1)
+    expect(machines.tick()).toBe(true)
+    expect(machines.status(RUNNING)).toBe('Count: 1')
+    // A program without a timed rule keeps the value its one evaluation gave.
+    expect(machines.status('cas.pages.showcase.compact')).toBe('Two notes are waiting')
+  } finally { machines.close() }
+})
+
+test('the Gallery\'s running capsule resolves runs_hidden true from its own value; a capsule\'s default is false', () => {
+  expect(cas.capsules[RUNNING].settings['lifecycle.runs_hidden'].layers.own.value).toBe(true)
+  const copy = structuredClone(cas)
+  delete copy.capsules[RUNNING].settings['lifecycle.runs_hidden']
+  const time = host(), run = sessions(time)
+  try {
+    run.open(copy)
+    time.move(2000)
+    run.open(withShown(copy, RUNNING, false))
+    time.move(3000)
+    expect(run.open(copy).status(RUNNING)).toBe('Count: 2')
+  } finally { run.close() }
+})
+
+test('runs_hidden true: a hidden program keeps running, and restored it shows the count its clock reached', () => {
+  const time = host(), run = sessions(time)
+  try {
+    expect(run.open(cas).status(RUNNING)).toBe('Count: 0')
+    time.move(2000)
+    const hidden = run.open(withShown(cas, RUNNING, false))
+    // Hidden, nothing draws it, and it still runs: each tick evaluates it.
+    expect(hidden.period()).toBe(1000)
+    time.move(3000)
+    expect(hidden.tick()).toBe(true)
+    expect(run.open(cas).status(RUNNING)).toBe('Count: 5')
+  } finally { run.close() }
+})
+
+test('runs_hidden false: a hidden program is paused, and restored it resumes from where it paused, not from nought', () => {
+  const image = runsHidden(false), time = host(), run = sessions(time)
+  try {
+    run.open(image)
+    time.move(2000)
+    expect(run.open(image).status(RUNNING)).toBe('Count: 2')
+    const hidden = run.open(withShown(image, RUNNING, false))
+    expect(hidden.period()).toBeUndefined()
+    time.move(3000)
+    expect(hidden.tick()).toBe(false)
+    const restored = run.open(image)
+    expect(restored.status(RUNNING)).toBe('Count: 2')
+    time.move(1000)
+    expect(restored.tick()).toBe(true)
+    expect(restored.status(RUNNING)).toBe('Count: 3')
+  } finally { run.close() }
+})
+
+test('a program inside a hidden capsule is hidden too: runs_hidden false pauses it while its page is hidden', () => {
+  const image = runsHidden(false), time = host(), run = sessions(time)
+  try {
+    run.open(image)
+    time.move(1000)
+    run.open(withShown(image, 'cas.pages.showcase', false))
+    time.move(4000)
+    expect(run.open(image).status(RUNNING)).toBe('Count: 1')
+  } finally { run.close() }
+})

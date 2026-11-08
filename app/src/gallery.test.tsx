@@ -6,7 +6,7 @@
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, expect, test } from 'vitest'
 import { ImageView } from './App'
-import type { AppImage, Capsule } from './image'
+import { resolvedSetting, type AppImage, type Capsule } from './image'
 import type { BarRuntime } from './bar-runtime'
 import { countBadge } from './status-line'
 import { setFixed } from './fixtures/compiled'
@@ -89,4 +89,33 @@ test('countBadge draws only a whole number of at least 0 from an int output name
   expect(with_(c => { c.declaration.type = { id: 'acme.panel', version: 1 } })).toBeUndefined()
   // No program of its own.
   expect(with_((_, copy) => { delete (copy as unknown as { programs: Record<string, unknown> }).programs[COMPACT] })).toBeUndefined()
+})
+
+// Goal 2 (TST-0013): each lifecycle has its Gallery capsule, set by that capsule's own document, never by its id: the
+// protected one, the one that can't be removed, the one that hides without asking, the one that hides for good, the one
+// that keeps running while hidden and the transient one. Each other Gallery capsule takes the catalogue's default.
+test('the Gallery has one capsule for each lifecycle, each from its own value', () => {
+  const source = image()
+  const lifecycles: [string, unknown, string][] = [
+    ['lifecycle.protected', true, `${GALLERY}.protected`], ['lifecycle.removable', false, `${GALLERY}.unremovable`],
+    ['lifecycle.ask_before_remove', false, `${GALLERY}.quiet`], ['lifecycle.restorable', false, `${GALLERY}.final`],
+    ['lifecycle.runs_hidden', true, `${GALLERY}.running`], ['lifecycle.transient', true, `${GALLERY}.transient`]]
+  for (const [setting, value, id] of lifecycles) {
+    const holders = gallery(source).filter(other => resolvedSetting(source, source.capsules[other], setting)?.value === value)
+    expect(holders, setting).toEqual([id])
+    expect(resolvedSetting(source, source.capsules[id], setting)?.layer, setting).toBe('own')
+  }
+  // Moved to another capsule, the value takes its lifecycle with it.
+  const moved = image()
+  setFixed(moved.capsules[`${GALLERY}.full`], 'lifecycle.transient', true)
+  expect(gallery(moved).filter(id => resolvedSetting(moved, moved.capsules[id], 'lifecycle.transient')?.value === true))
+    .toEqual([`${GALLERY}.full`, `${GALLERY}.transient`])
+})
+
+test('the running capsule draws compact, its status line the count its program gives', () => {
+  const RUNNING = `${GALLERY}.running`
+  const counting = { ...runtime(() => undefined), status: (program: string) => program === RUNNING ? 'Count: 7' : undefined }
+  const drawn = draw(image(), counting).at(RUNNING)
+  expect(drawn.dataset.form).toBe('compact')
+  expect(drawn.querySelector('[data-part="status_line"]')?.textContent).toBe('Count: 7')
 })

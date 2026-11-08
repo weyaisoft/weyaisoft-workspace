@@ -549,3 +549,60 @@ test('a stored restorable true brings Restore back for the Gallery capsule that 
   expect(row(FINAL).querySelector('.app-map-hidden')).not.toBeNull()
   expect(restoreOf(FINAL)).not.toBeNull()
 })
+
+// lifecycle.transient (goal 2, TST-0013): a transient capsule is removed for the person when it closes. Hide is its
+// close: it saves the person's placement.shown = false as for any capsule, its question says it can't come back, and the
+// hidden capsule and everything in it leave the Map, so nothing offers to restore it, and the stored value keeps it gone
+// on reload. Only a reset of that value (Settings' Reset, or the command bar's reset) brings it back. A protected
+// capsule can't be hidden, so one a stored value hides keeps its row and Restore, transient or not.
+const TRANSIENT = 'lifecycle.transient', GONE = 'cas.pages.showcase.transient'
+
+test('the Gallery\'s transient capsule alone resolves lifecycle.transient true, from its own document', () => {
+  const image = casImage()
+  expect(Object.keys(image.capsules).filter(id => resolvedSetting(image, image.capsules[id], TRANSIENT)?.value === true))
+    .toEqual([GONE])
+  expect(resolvedSetting(image, image.capsules[GONE], TRANSIENT)?.layer).toBe('own')
+  expect(resolvedSetting(image, image.capsules[GONE], RESTORABLE)?.value).toBe(true)
+})
+
+test('a hidden transient capsule and everything in it leave the Map; shown, they keep their rows', () => {
+  const ids = (image: AppImage) => mapRows(image, 'en-GB').map(r => r.id)
+  expect(ids(casImage())).toEqual(expect.arrayContaining([GONE, `${GONE}.text`]))
+  const hidden = casImage(image => setFixed(image.capsules[GONE], SHOWN, false))
+  expect(ids(hidden)).toEqual(ids(casImage()).filter(id => id !== GONE && id !== `${GONE}.text`))
+  // Any capsule turned transient goes the same way, hidden by the person or by its own value.
+  const note = casImage(image => { setFixed(image.capsules[NOTE], TRANSIENT, true); setFixed(image.capsules[NOTE], SHOWN, false) })
+  expect(ids(note)).not.toContain(NOTE)
+})
+
+test('a protected transient capsule a stored value hides keeps its row and its Restore', () => {
+  const MAP_TAB = 'cas.header.map'
+  const image = casImage(image => { setFixed(image.capsules[MAP_TAB], TRANSIENT, true); setFixed(image.capsules[MAP_TAB], SHOWN, false) })
+  expect(mapRows(image, 'en-GB').find(r => r.id === MAP_TAB)).toMatchObject({ hidden: true })
+  expect(mapRows(image, 'en-GB').find(r => r.id === MAP_TAB)).not.toHaveProperty('final')
+})
+
+test('a transient capsule asks with the final line, hides, leaves the Map, and stays gone on reload until its value is reset', async () => {
+  const { fake } = await withStore(undefined, {}, GALLERY)
+  await waitFor(() => expect(at(GONE)).not.toBeNull())
+  fireEvent.click(hideItem(GONE))
+  await waitFor(() => expect(question()).not.toBeNull())
+  expect(question()).toHaveAccessibleDescription(word('cas.hide.final'))
+  await confirmHide()
+  await waitFor(() => expect(fake.changeSets()).toHaveLength(1))
+  expect((fake.changeSets()[0] as { set: { value: Record<string, unknown> }[] }).set.map(entry => [entry.value.capsule, entry.value.setting, entry.value.value]))
+    .toEqual([[GONE, SHOWN, false]])
+  await waitFor(() => expect(at(GONE)).toBeNull())
+  fireEvent.click(at('cas.header.map')!)
+  await waitFor(() => expect(row(NOTE)).not.toBeNull())
+  expect(document.querySelector(`[data-map-row="${GONE}"]`)).toBeNull()
+  // A reload reads the person's stored false: still gone, from the Gallery and the Map.
+  cleanup()
+  await withStore(undefined, { values: [stored(GONE, SHOWN, 'personal', false)] }, GALLERY)
+  await waitFor(() => expect(at(`${GALLERY}.final`)).not.toBeNull())
+  expect(at(GONE)).toBeNull()
+  // With the person's value reset there is none, and it is drawn again.
+  cleanup()
+  await withStore(undefined, {}, GALLERY)
+  await waitFor(() => expect(at(GONE)).not.toBeNull())
+})

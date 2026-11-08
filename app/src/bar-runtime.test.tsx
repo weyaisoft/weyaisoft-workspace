@@ -173,3 +173,34 @@ test('a text entry the runtime leaves out shows once on the root', async () => {
     .toEqual([['cas.app', bar.leftOut!['$.text.en-GB.cas.app.move']]])
   expect(bar.leftOut!['$.text.en-GB.cas.app.move']).toMatch(/^R_SHAPE: \$\.text\.en-GB\.cas\.app\.move missing "source"/)
 })
+
+// lifecycle.runs_hidden (goal 2, TST-0013): the Gallery's running capsule counts up once a second from a cycle. The hook
+// ticks every period its machines give and redraws when a tick changes an output, and each timed program's clock lasts
+// across the sessions a store refresh opens. So hidden by a stored placement.shown false, the program (its runs_hidden
+// true) runs on, and restored it shows the count its clock reached, not a fresh one.
+test('a timed program\'s status moves on each tick, and through a Hide and a Restore its clock runs on', async () => {
+  const RUNNING = 'cas.pages.showcase.running', SHOWN = 'placement.shown'
+  let at = Date.parse('2026-11-08T09:00:00Z')
+  vi.spyOn(Date, 'now').mockImplementation(() => at)
+  const intervals = vi.spyOn(globalThis, 'setInterval')
+  // Each session's tick, in the order the hook set them, every period (a second, the cycle's duration_ms).
+  const ticks = () => intervals.mock.calls.filter(([, ms]) => ms === 1000).map(([tick]) => tick as () => void)
+  vi.stubGlobal('fetch', fetches)
+  try {
+    const hook = renderHook(({ image }) => useBarRuntime(image, 'en-GB', compiled), { initialProps: { image: compiled } })
+    await waitFor(() => expect(ticks()).toHaveLength(1))
+    expect(hook.result.current.status?.(RUNNING)).toBe('Count: 0')
+    at += 2000
+    act(() => ticks()[0]())
+    expect(hook.result.current.status?.(RUNNING)).toBe('Count: 2')
+    // Hidden, it still ticks: its runs_hidden is true.
+    hook.rerender({ image: refreshed([stored(RUNNING, SHOWN, 'personal', false)]) })
+    await waitFor(() => expect(ticks()).toHaveLength(2))
+    at += 3000
+    act(() => ticks()[1]())
+    hook.rerender({ image: refreshed([stored(RUNNING, SHOWN, 'personal', true)]) })
+    await waitFor(() => expect(ticks()).toHaveLength(3))
+    expect(hook.result.current.status?.(RUNNING)).toBe('Count: 5')
+    hook.unmount()
+  } finally { vi.restoreAllMocks() }
+})

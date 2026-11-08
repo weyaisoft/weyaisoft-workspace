@@ -643,12 +643,54 @@
 - Intent: Give the quiet panel a line of content.
 - Description: The body of the quiet panel.
 
+### cas.pages.showcase.running
+
+- Type: program
+- Title: Keeps running while hidden
+- Intent: Show a capsule whose logic keeps running while it is hidden.
+- Description: A program drawn compact whose status line counts up once a second, from a cycle rule inside it. Its own lifecycle.runs_hidden is true, so its count goes on while it is hidden and shows the count reached when it is restored.
+
+### cas.pages.showcase.running.args
+
+- Type: rule
+- Title: Count for the status line
+- Intent: Hold the count for the status line's words.
+- Description: A record of the count, the one field the status line's template names.
+
+### cas.pages.showcase.running.count
+
+- Type: rule
+- Title: Count
+- Intent: Count up once a second while the program runs.
+- Description: A cycle that steps from 0 by 1 every second, up to 9999 and round again.
+
+### cas.pages.showcase.running.status
+
+- Type: rule
+- Title: Status text
+- Intent: Supply the running program's status line.
+- Description: The count put into the words cas.pages.gallery.running.status, wired to the program's status output.
+
 ### cas.pages.showcase.toolbar
 
 - Type: control
 - Title: Toolbar, a row
 - Intent: Show the toolbar form.
 - Description: A control drawn in the toolbar form: its parts laid out as one row.
+
+### cas.pages.showcase.transient
+
+- Type: panel
+- Title: Goes for good when closed
+- Intent: Show a transient capsule, removed for good when it is closed.
+- Description: A panel whose own lifecycle.transient is true, so once Hide closes it, it is gone: the Map doesn't list it and a reload doesn't bring it back. Only resetting the person's own Shown value brings it back.
+
+### cas.pages.showcase.transient.text
+
+- Type: text
+- Title: Hide this capsule from its menu: it goes for good.
+- Intent: Give the transient panel a line of content.
+- Description: The body of the transient panel.
 
 ### cas.pages.showcase.unremovable
 
