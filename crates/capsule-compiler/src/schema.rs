@@ -355,7 +355,9 @@ impl Schemas {
     /// schema's Op or OpName types is one. Today that is a capsule's and a type's logic op, a core catalogue's and a
     /// package's types and capsules, a core op signature's name, a change set's puts and a trace step's op. The ops in
     /// force are the loaded core catalogue's (`catalogue`) that the installed capsule schema allows; a core
-    /// catalogue's own sites rank every op the schema allows, since its signatures are what is being checked.
+    /// catalogue's own sites rank every op the schema allows, since its signatures are what is being checked. An op
+    /// name the schema doesn't list at all is refused as `unknown op NAME` (goal 11's unlisted ops, REQ-0039), in
+    /// place of the bare `S_ALTERNATIVE` or `S_ENUM` wording, which never said which name was wrong.
     pub fn suggest_ops(&self, doc: &Value, path: &str, catalogue: &BTreeSet<&str>, errors: &mut [Diagnostic]) {
         let Some(schema) = self.document_schema(doc).filter(|_| !errors.is_empty()) else {
             return;
@@ -369,8 +371,12 @@ impl Schemas {
             let Some(name) = name.as_str().filter(|name| !in_force.contains(name)) else {
                 continue;
             };
+            let unlisted = !allowed.iter().any(|a| s(a) == name);
             for d in errors.iter_mut().filter(|d| d.path == at || d.path == format!("{at}.name")) {
                 d.nearest = crate::resolve::nearest(name, in_force.iter().copied());
+                if unlisted && matches!(d.code, "S_ALTERNATIVE" | "S_ENUM") {
+                    d.message = format!("unknown op {name}");
+                }
             }
         }
     }
@@ -1163,7 +1169,16 @@ mod tests {
             schemas.suggest_ops(&doc, "doc", &catalogue, &mut errors);
             let op = errors.iter().find(|e| e.path == at || e.path == format!("{at}.name")).unwrap_or_else(|| panic!("{at}: {errors:?}"));
             assert_eq!(op.nearest, expected, "{at}");
+            // It names the op it doesn't know (goal 11, REQ-0039), whichever shape code refused it.
+            let name = if expected == core { "mth" } else { "compar" };
+            assert_eq!(op.message, format!("unknown op {name}"), "{at}");
+            assert!(["S_ALTERNATIVE", "S_ENUM"].contains(&op.code), "{at}: {}", op.code);
         }
+        // An op the schema lists but this catalogue lacks keeps its branch's own reasons: it isn't unknown to the shape.
+        let listed = serde_json::json!({"schema": "capsuleer/capsule@1", "logic": {"op": {"name": "map", "each": 5}}});
+        let mut errors = schemas.structure(&listed, "doc");
+        schemas.suggest_ops(&listed, "doc", &catalogue, &mut errors);
+        assert!(!errors.is_empty() && errors.iter().all(|e| !e.message.starts_with("unknown op")), "{errors:?}");
         // Those are every place the installed world document schemas let an op sit, so a schema that gains one
         // fails here until it has a regression above.
         fn reach<'a>(schemas: &'a Schemas, sc: &'a Value, base: &'a Value, at: String, stack: &mut Vec<*const Value>, out: &mut BTreeSet<String>) {

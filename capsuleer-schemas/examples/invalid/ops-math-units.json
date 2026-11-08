@@ -1,0 +1,86 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "typeops.math_units",
+  "made_by": {
+    "kind": "package",
+    "id": "typeops"
+  },
+  "intent": "Refuse arithmetic that adds a percent to a duration in ms.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "typeops.p.math_units",
+        "type": {
+          "id": "rule",
+          "version": 1
+        },
+        "revision": 1,
+        "owner": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "typeops"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.typeops.p.math_units.title",
+          "intent": "Adds a percent to a number of ms.",
+          "description": "math takes inputs and an output of one value type, so a percent and a duration in ms cannot be added."
+        },
+        "logic": {
+          "op": {
+            "name": "math",
+            "fn": "add"
+          }
+        },
+        "home": {
+          "capsule": "typeops.p",
+          "host": "nodes"
+        },
+        "bindings": [],
+        "ports": [
+          {
+            "name": "a",
+            "direction": "in",
+            "value_type": {
+              "kind": "decimal",
+              "min": "-100",
+              "max": "100",
+              "unit": "percent"
+            }
+          },
+          {
+            "name": "b",
+            "direction": "in",
+            "value_type": {
+              "kind": "decimal",
+              "min": "-100",
+              "max": "100",
+              "unit": "ms"
+            }
+          },
+          {
+            "name": "out",
+            "direction": "out",
+            "value_type": {
+              "kind": "decimal",
+              "min": "-100",
+              "max": "100",
+              "unit": "percent"
+            }
+          }
+        ]
+      },
+      "replaces_revision": null
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

@@ -1379,6 +1379,11 @@
   "path": ".put[0].capsule.ports[0].value_type",
   "message": "expected {\"kind\":\"list\",\"item\":{\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"percent\"},\"max_items\":4}, got {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"ms\"}"
  },
+ "ops-math-units.json": {
+  "code": "T_SHARED_TYPE",
+  "path": ".put[0].capsule.ports[1].value_type",
+  "message": "math ports sharing T must have the same value type"
+ },
  "ops-optional_make.json": {
   "code": "T_PORT_TYPE",
   "path": ".put[0].capsule.ports[0].value_type",
@@ -1497,7 +1502,7 @@
  "ops-unknown.json": {
   "code": "S_ALTERNATIVE",
   "path": ".put[0].capsule.logic.op",
-  "message": "matches 0 of oneOf"
+  "message": "unknown op sort_custom"
  },
  "package-needs-renderer.json": {
   "code": "R_UNKNOWN_NAME",
@@ -2173,6 +2178,11 @@
   "code": "S_RANGE",
   "path": ".capsules[5].logic.op.max_items",
   "message": "outside maximum 1024"
+ },
+ "value-types-canonical-differs.json": {
+  "code": "T_SHARED_TYPE",
+  "path": ".capsules[0].ports[1].value_type",
+  "message": "cache ports sharing T must have the same value type"
  },
  "value-types-different.json": {
   "code": "T_SHARED_TYPE",

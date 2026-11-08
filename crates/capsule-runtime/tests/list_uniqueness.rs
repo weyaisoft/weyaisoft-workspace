@@ -120,3 +120,26 @@ fn numeric_descriptors_keep_plain_canonical_uniqueness() {
         Value::parse(&vt, &json!([1, 1.0])).expect_err("canonical numeric spellings repeat");
     assert_eq!(error, "the list's items repeat");
 }
+
+// Goal 11 (REQ-0039), the one-capsule experiment's key-order case at run time: a record or map is equal to the same
+// fields written in another order, so a unique list holding both repeats, and one really different field does not.
+#[test]
+fn records_and_maps_written_in_any_key_order_are_equal() {
+    let record = json!({"kind":"object","fields":{"n":{"kind":"int"},"flag":{"kind":"bool"}}});
+    let map = json!({"kind":"map","value":{"kind":"int"}});
+    for (vt, one, other) in [
+        (&record, json!({"n": 1, "flag": true}), json!({"flag": true, "n": 1})),
+        (&map, json!({"b": 1, "a": 2}), json!({"a": 2, "b": 1})),
+    ] {
+        let (one, other) = (Value::parse(vt, &one).expect("valid"), Value::parse(vt, &other).expect("valid"));
+        assert_eq!(one, other, "{vt}");
+        let unique = json!({"kind":"list","item":vt,"unique":true});
+        assert_eq!(list(vec![one, other]).check(&unique).expect_err("they repeat").reason, "the list's items repeat");
+    }
+    let unique = json!({"kind":"list","item":record,"unique":true});
+    let error = Value::parse(&unique, &json!([{"n": 1, "flag": true}, {"flag": true, "n": 1}])).expect_err("written repeats");
+    assert_eq!(error, "the list's items repeat");
+    Value::parse(&unique, &json!([{"n": 1, "flag": true}, {"flag": false, "n": 1}])).expect("one field differs");
+    let different = Value::parse(&record, &json!({"flag": true, "n": 2})).expect("valid");
+    assert_ne!(Value::parse(&record, &json!({"n": 1, "flag": true})).expect("valid"), different);
+}

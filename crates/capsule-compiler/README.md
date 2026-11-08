@@ -124,7 +124,7 @@ only among logic-raised events; the confidentiality phase's `C_SECRET_EFFECT` (t
 actions the secret lists); and, added by ticket 373, `T_UNIT` (the declared units),
 `S_DOCUMENT` (the world document tags of the installed schema index) and the schema
 refusal of a misspelt logic op (`S_ALTERNATIVE` on a capsule's op object, `S_ENUM` on
-an op name): the loaded core catalogue's ops that the installed capsule schema allows,
+an op name, each worded `unknown op NAME` when the schema lists no such op): the loaded core catalogue's ops that the installed capsule schema allows,
 or in a core catalogue every op the schema allows, since its signatures are what is
 checked. The places come from the schemas, by walking a document alongside its schema to
 every value typed as the capsule schema's `Op` or `OpName`: a capsule's logic op and its
