@@ -66,6 +66,9 @@ for (const width of [1440, 375]) test(`a theme tried from a file by keyboard is 
   })
   const page = await context.newPage()
   page.on('pageerror', error => errors.push(error.message))
+  // File choosers are intercepted from the start: waitForEvent alone turns interception on with a round trip that a slow
+  // machine can lose to the Enter it waits on, and a chooser opened before then is never reported.
+  page.on('filechooser', () => {})
   const field = page.locator(`[data-capsule-id="${FIELD}"]`)
   const refusal = field.locator('[data-part="refusal"]')
   const focused = () => page.evaluate(() => document.activeElement?.textContent)

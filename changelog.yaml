@@ -2310,3 +2310,14 @@ entries:
     evidence:
       - fork/capsule-store/tests/rebuilt_session.rs
       - crates/capsule-compiler/tests/incremental.rs
+  - date: "2026-11-08"
+    task_id: try_theme_chooser_race
+    summary: "Main's push run no longer fails at the try-theme browser test - it now intercepts file choosers from the moment the page opens, so interception is on long before the Enter that opens the picker, instead of racing it"
+    status: verified
+    changes:
+      - "Branch fix/try-theme-ci - app/try-theme-browser.test.mjs adds a file chooser listener when the page opens; keyboard-pass-browser.test.mjs avoids the same race by starting its wait before it goes to Settings."
+    verification:
+      - "Main's push run 42481624917 (for PR 466) - 1 of 2921 app tests failed: try-theme-browser at 375px waited 120 s for a filechooser event. It was the test's first run on CI: the app tests last ran on main on 2026-11-06 (fac90321), before the test existed."
+      - "Reproduced locally with Chrome's CPU slowed 20 times (Emulation.setCPUThrottlingRate): the keydown, the button's click and the file input's click all ran with user activation (which had ended by keyup), yet no filechooser event came. With the listener added at page open, 2 throttled runs passed at 1440 and 375 px; unthrottled, the test passed 3 times before the fix and once after."
+    evidence:
+      - app/try-theme-browser.test.mjs
