@@ -188,3 +188,27 @@ fn a_held_theme_failing_the_new_frame_pairs_with_no_newer_shipped_one_is_refused
     assert!(error.contains("T_CONTRAST") && error.contains("theme dark frame pair loss on surface_2: token(loss) against token(surface_2) is 4.33:1; requires 4.5:1"), "{error}");
     assert!(store == before, "a refused adoption writes nothing");
 }
+
+/// store_trust (triage 2026-11-08, try a theme): core adoption, the way a shipped theme reaches a store with a release,
+/// still replaces the held dark theme with the shipped one; afterwards a change set replacing that shipped theme with a
+/// person's own is refused, and nothing is written.
+/// Expected red before the fix: the person's dark replaced the shipped one for the whole world.
+#[test]
+fn adoption_brings_the_shipped_theme_and_no_change_set_replaces_it() {
+    let mut store = before_frame_pairs(first_dark);
+    adopt_shipped_core(&mut store).unwrap_or_else(|e| panic!("{e}"));
+    let shipped_dark: Value = serde_json::from_str(embedded::BASELINE.iter()
+        .find(|(n, _)| n.replace('\\', "/").ends_with("themes/dark.json")).unwrap().1).unwrap();
+    assert_eq!(held_theme(&store, "dark"), shipped_dark, "adoption brought the shipped dark theme");
+    let mut mine = shipped_dark.clone();
+    mine["version"] = json!(shipped_dark["version"].as_u64().unwrap() + 1);
+    mine["tokens"]["accent"]["value"] = json!("#5b9bff");
+    let change = json!({"schema":"capsuleer/change-set@1","id":"themes.dark","made_by":{"kind":"person","id":"owner"},
+        "intent":"Try the theme dark","base_world_revision":store.metadata.revision,"check_only":false,"put":[],"delete":[],
+        "themes":[mine],"text":{},"state":[]});
+    let before = store.clone();
+    let error = apply_change_set(&mut store, "spec", &change.to_string(), &mut NoMeter).unwrap_err();
+    assert!(error.contains("R_THEME_SHIPPED"), "{error}");
+    assert!(store == before, "a refused theme writes nothing");
+    assert_eq!(held_theme(&store, "dark"), shipped_dark);
+}

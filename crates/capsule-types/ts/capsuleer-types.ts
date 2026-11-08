@@ -1080,7 +1080,7 @@ export namespace change_set {
      */
     types?: Array<ChangeSetTypesItem>;
     /**
-     * Themes to add, or to save at a newer version than the held one, each a whole theme document checked as a shipped theme is: the theme schema, the same token names and kinds as the world's default theme, and contrast in every theme. Applied before catalogues, so a catalogue step can offer a theme the same set brings. Each theme id may occur only once.
+     * Themes to add, or to save at a newer version than the held one, each a whole theme document checked as a shipped theme is: the theme schema, the same token names and kinds as the world's default theme, and contrast in every theme. Applied before catalogues, so a catalogue step can offer a theme the same set brings. Each theme id may occur only once. The store refuses a theme with the id of one CAS ships unless it is exactly the shipped theme.
      */
     themes?: Array<theme.Theme>;
     /**

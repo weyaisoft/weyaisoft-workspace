@@ -38,6 +38,13 @@ fn main() {
         out.push_str(&format!("({name:?}, include_str!({file:?})),\n"));
     }
     out.push_str("];\n");
+    // Every setting catalogue this build released before the one it ships, kept apart from the baseline (a world holds one
+    // catalogue): a catalogue step saves only what was released for its version.
+    out.push_str("pub const RELEASES: &[(&str, &str)] = &[\n");
+    for file in files(&schemas.join("catalogue").join("releases")) {
+        out.push_str(&format!("({:?}, include_str!({file:?})),\n", file.file_name().unwrap().to_str().unwrap()));
+    }
+    out.push_str("];\n");
     println!("cargo:rerun-if-changed={}", schemas.display());
     fs::write(PathBuf::from(env::var("OUT_DIR").unwrap()).join("embedded.rs"), out).unwrap();
 }

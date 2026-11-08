@@ -128,6 +128,21 @@ pub struct MemoryStore {
     pub cache: SessionCache,
     /// Plays a build that ships another setting catalogue version (ticket 2649); None ships this build's.
     pub ships_catalogue: Option<u64>,
+    /// Plays another build's setting catalogue releases by version; a version not here is this build's.
+    pub releases: BTreeMap<u64, ReleasedCatalogue>,
+}
+impl MemoryStore {
+    /// Plays a build that released exactly what `change`'s catalogue steps save from this store's world: each step's
+    /// resulting catalogue, and its carried migration.
+    pub fn plays_release(&mut self, change: &Value) {
+        let documents = materialize(self.rows()).expect("the world materializes");
+        let session = Session::from_documents(embedded::SCHEMAS, embedded::INDEX, &borrowed(&documents));
+        for entry in list(&change["catalogues"]) {
+            let revision = session.catalogue_revision(entry).expect("the step names the held catalogue");
+            let version = revision.catalogue.1["version"].as_u64().expect("the step names an integer version");
+            self.releases.insert(version, ReleasedCatalogue { catalogue: revision.catalogue.1, migration: revision.carried });
+        }
+    }
 }
 impl Backend for MemoryStore {
     fn world(&self) -> World { self.metadata.clone() }
@@ -142,6 +157,7 @@ impl Backend for MemoryStore {
     fn document_named(&self, name: &str) -> bool { self.documents.values().any(|d| d.active && d.name == name) }
     fn named_document(&self, name: &str) -> Option<Document> { self.documents.values().find(|d| d.active && d.name == name).cloned() }
     fn ships_catalogue_version(&self) -> u64 { self.ships_catalogue.unwrap_or_else(shipped_catalogue_version) }
+    fn released_catalogue(&self, version: u64) -> Option<ReleasedCatalogue> { self.releases.get(&version).cloned().or_else(|| released_catalogue(version)) }
     fn checkpoint(&self) -> Option<CheckedState> { self.checked.clone() }
     fn image(&self) -> Option<AppImage> { self.image.clone() }
     fn notification(&self) -> Option<WorldRevision> { self.notification.clone() }

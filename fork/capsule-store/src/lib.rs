@@ -207,6 +207,9 @@ pub trait Backend {
     /// The setting catalogue version this build ships, the only one a change set may save (ticket 2649). A test
     /// backend may play another build's.
     fn ships_catalogue_version(&self) -> u64 { shipped_catalogue_version() }
+    /// What this build released as setting catalogue `version`, the only content a catalogue step to it may save. A test
+    /// backend playing another build's version plays its release too.
+    fn released_catalogue(&self, version: u64) -> Option<ReleasedCatalogue> { released_catalogue(version) }
     fn checkpoint(&self) -> Option<CheckedState>;
     fn image(&self) -> Option<AppImage>;
     fn notification(&self) -> Option<WorldRevision>;
@@ -251,6 +254,105 @@ pub fn released_catalogue_versions() -> &'static [u64] {
         let ledger: Value = serde_json::from_str(text).expect("the shipped setting ledger is JSON");
         list(&ledger["versions"]).iter().filter_map(|record| record["version"].as_u64()).collect()
     })
+}
+/// A setting catalogue as this build released it: the catalogue, and the migration that steps to it when one ships.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ReleasedCatalogue { pub catalogue: Value, pub migration: Option<Value> }
+/// Setting catalogue `version` as this build released it: capsuleer-schemas/catalogue/settings.json for the version it
+/// ships, catalogue/releases/settings-<version>.json for one released before (the files scripts/dev_store.py's refresh
+/// steps a store through), with catalogue/setting-migration-<version>.json; None when it holds no such release.
+pub fn released_catalogue(version: u64) -> Option<ReleasedCatalogue> {
+    let find = |files: &[(&str, &'static str)], suffix: &str| files.iter().find(|(name, _)| name.replace('\\', "/").ends_with(suffix))
+        .and_then(|(_, text)| serde_json::from_str::<Value>(text).ok());
+    let catalogue = if version == shipped_catalogue_version() { find(embedded::BASELINE, "capsuleer-schemas/catalogue/settings.json") }
+        else { find(embedded::RELEASES, &format!("settings-{version}.json")) }.filter(|c| c["version"].as_u64() == Some(version))?;
+    let migration = find(embedded::BASELINE, &format!("capsuleer-schemas/catalogue/setting-migration-{version}.json"));
+    Some(ReleasedCatalogue { catalogue, migration })
+}
+/// The themes CAS ships, capsuleer-schemas/themes/, which every person shares.
+fn shipped_themes() -> &'static [Value] {
+    static THEMES: std::sync::OnceLock<Vec<Value>> = std::sync::OnceLock::new();
+    THEMES.get_or_init(|| embedded::BASELINE.iter().filter(|(n, _)| n.replace('\\', "/").contains("capsuleer-schemas/themes/"))
+        .map(|(_, text)| serde_json::from_str::<Value>(text).expect("a shipped theme is JSON"))
+        .filter(|theme| theme["schema"] == "capsuleer/theme@1").collect())
+}
+/// How a catalogue a step would save differs from the one released, or None when it is the release: the same fields and
+/// the same settings, compared as parsed JSON by id, since a step appends what it adds and revises in place. A setting the
+/// store held before the step (not one of `added`) keeps its held since, which no step can change: a store loaded while
+/// version 1 still listed settings that release 2 dates since 2 steps to the release as the refresh sends it.
+fn catalogue_difference(saved: &Value, released: &Value, added: &[&str]) -> Option<String> {
+    let fields = |c: &Value| c.as_object().map(|o| o.iter().filter(|(k, _)| *k != "settings").map(|(k, v)| (k.clone(), v.clone())).collect::<BTreeMap<_, _>>());
+    if fields(saved) != fields(released) { return Some("its fields other than settings differ".into()); }
+    let by_id = |c: &Value| -> Result<BTreeMap<String, Value>, String> {
+        let mut settings = BTreeMap::new();
+        for s in list(&c["settings"]) {
+            let id = s["id"].as_str().ok_or("a setting has no id")?;
+            if settings.insert(id.to_string(), s.clone()).is_some() { return Err(format!("it holds {id} twice")); }
+        }
+        Ok(settings)
+    };
+    let (saved, released) = match (by_id(saved), by_id(released)) { (Ok(s), Ok(r)) => (s, r), (Err(e), _) | (_, Err(e)) => return Some(e) };
+    let missing: Vec<&str> = released.keys().filter(|id| !saved.contains_key(*id)).map(String::as_str).collect();
+    let extra: Vec<&str> = saved.keys().filter(|id| !released.contains_key(*id)).map(String::as_str).collect();
+    let differs = |id: &str, s: &Value, r: &Value| {
+        if added.contains(&id) { return r != s; }
+        let mut r = r.clone();
+        r["since"] = s["since"].clone();
+        &r != s
+    };
+    let changed: Vec<&str> = saved.iter().filter(|(id, s)| released.get(*id).is_some_and(|r| differs(id, s, r))).map(|(id, _)| id.as_str()).collect();
+    let mut parts = vec![];
+    if !missing.is_empty() { parts.push(format!("it lacks {}", missing.join(", "))); }
+    if !extra.is_empty() { parts.push(format!("it holds {}, which the release lacks", extra.join(", "))); }
+    if !changed.is_empty() { parts.push(format!("its {} {} from the release", changed.join(", "), if changed.len() == 1 { "differs" } else { "differ" })); }
+    (!parts.is_empty()).then(|| parts.join("; "))
+}
+/// The refusal, as a report like the compiler's, of a change set saving what this build didn't ship: a catalogue step
+/// whose version this build neither ships nor released on the way (Q3), or whose catalogue or carried migration isn't the
+/// one released for that version, whoever sends it (triage 2026-11-08, catalogue stepping); or a theme with the id of
+/// one CAS ships but other content, since every person shares it and a new version comes only with a release (triage
+/// 2026-11-08, try a theme). The build's refresh sends shipped themes and released steps exactly as shipped.
+fn unshipped(store: &impl Backend, session: &Session, name: &str, change: &Value) -> Option<String> {
+    let refuse = |code: &'static str, path: String, message: String, fix: &str| {
+        let mut error = capsule_compiler::Diagnostic::new(capsule_compiler::Phase::Resolve, code, "", &path, message);
+        error.fix = fix.into();
+        Some(json!({"refusals":[error.json()],"skipped":[],"documents":store.world().documents}).to_string())
+    };
+    let ships = store.ships_catalogue_version();
+    for (index, entry) in list(&change["catalogues"]).iter().enumerate() {
+        let version = entry["version"].as_f64().filter(|f| f.fract() == 0.0 && *f >= 1.0).map(|f| f as u64)
+            .filter(|v| *v == ships || (*v < ships && released_catalogue_versions().contains(v)));
+        let Some(version) = version else {
+            return refuse("R_CATALOGUE_SHIPPED", format!("{name}.catalogues[{index}].version"),
+                format!("setting catalogue version {} is neither the version this build ships ({ships}) nor one it released on the way; an image emitted from it would be refused with R_CATALOGUE", entry["version"]),
+                "Save the setting catalogue version this build ships, or a version it released on the way; check any other in file mode.");
+        };
+        let fix = "Send the step the build's refresh sends: the setting catalogue and migration exactly as released.";
+        let Some(released) = store.released_catalogue(version) else {
+            return refuse("R_CATALOGUE_RELEASED", format!("{name}.catalogues[{index}]"),
+                format!("this build holds no setting catalogue released as version {version}, so it can't check the step's content"), fix);
+        };
+        let saved = match session.catalogue_revision(entry) { Ok(revision) => revision.catalogue.1, Err(error) => return Some(error) };
+        let added: Vec<&str> = list(&entry["add"]).iter().filter_map(|s| s["id"].as_str()).collect();
+        if let Some(difference) = catalogue_difference(&saved, &released.catalogue, &added) {
+            return refuse("R_CATALOGUE_RELEASED", format!("{name}.catalogues[{index}]"),
+                format!("the setting catalogue this step saves isn't the one this build released as version {version}: {difference}"), fix);
+        }
+        if let Some(carried) = entry.get("migration").filter(|m| m.is_object()) {
+            if released.migration.as_ref() != Some(carried) {
+                return refuse("R_CATALOGUE_RELEASED", format!("{name}.catalogues[{index}].migration"),
+                    format!("the migration this step carries isn't the one this build released as version {version}"), fix);
+            }
+        }
+    }
+    for (index, theme) in list(&change["themes"]).iter().enumerate() {
+        if shipped_themes().iter().any(|shipped| shipped["id"] == theme["id"] && shipped != theme) {
+            return refuse("R_THEME_SHIPPED", format!("{name}.themes[{index}].id"),
+                format!("theme {} ships with CAS and every person shares it; a change set can't replace it, and a new version of it comes only with a CAS release", theme["id"].as_str().unwrap_or("")),
+                "Give the theme an id of its own.");
+        }
+    }
+    None
 }
 /// A stored value's address, keyed as the compiler's settings check keys it: a person only for a personal value and
 /// a locale only for a locale value. Works for a setting-value document and a reset entry alike.
@@ -1025,17 +1127,9 @@ fn apply_cached(store: &mut impl Backend, name: &str, text: &str, meter: &mut im
     // Ticket 2649 (Q3): images emitted after a save are refused by R_CATALOGUE unless built against the setting catalogue
     // version this build ships, so the store saves no other, and a dry run gives the same verdict. File mode checks any.
     // A store more than one version behind is stepped by the build's refresh through each version this build released
-    // on the way (the compiler keeps each step to the held version plus one), so those are saved too.
-    let ships = store.ships_catalogue_version();
-    let saves = |v: &Value| v.as_f64().filter(|f| f.fract() == 0.0 && *f >= 1.0).map(|f| f as u64)
-        .is_some_and(|v| v == ships || (v < ships && released_catalogue_versions().contains(&v)));
-    if let Some((index, entry)) = list(&change["catalogues"]).iter().enumerate().find(|(_, e)| !saves(&e["version"])) {
-        let path = format!("{name}.catalogues[{index}].version");
-        let mut error = capsule_compiler::Diagnostic::new(capsule_compiler::Phase::Resolve, "R_CATALOGUE_SHIPPED", "", &path,
-            format!("setting catalogue version {} is neither the version this build ships ({ships}) nor one it released on the way; an image emitted from it would be refused with R_CATALOGUE", entry["version"]));
-        error.fix = "Save the setting catalogue version this build ships, or a version it released on the way; check any other in file mode.".into();
-        return Err(error.json().to_string());
-    }
+    // on the way (the compiler keeps each step to the held version plus one), so those are saved too, each only as
+    // released; and no change set replaces a theme CAS ships.
+    if let Some(refusal) = unshipped(store, &cache.0.as_ref().unwrap().1, name, &change) { return Err(refusal); }
     if change["check_only"] == true { return Ok(payload); }
     meter.start("write");
     let mut patch = match prepare(store,&cache.0.as_ref().unwrap().1,name,&change) { Ok(patch) => patch, Err(error) => { meter.end(); return Err(error); } };
