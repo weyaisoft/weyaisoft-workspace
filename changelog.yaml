@@ -2455,3 +2455,15 @@ entries:
       - crates/capsule-runtime/tests/scripts.rs
       - crates/capsule-runtime/tests/machines.rs
       - crates/capsule-runtime/src/lib.rs
+  - date: 2026-11-08
+    task_id: handover_2026_11_08
+    summary: "Records the state of goal 9's two branches and the stale-task hook so a fresh session can carry on from the records alone"
+    status: verified
+    changes:
+      - "Branch records/handover-2026-11-08 - memory.yaml: tasks goal9_run_trace, goal9_run_replay and stale_task_hook (branches, worktrees, pushed commits, findings, next steps) and owner's preference close_finished_background_tasks."
+      - "patterns.yaml - mutate_every_taint_rule, refresh_hashes_before_push, write_python_scripts_with_the_write_tool, keep_tool_output_small; CLAUDE.md points at the last."
+    verification:
+      - "Branch heads, pushes and open PRs checked with git ls-remote, git worktree list and gh pr list at 20:30 GMT; no background tasks or scheduled jobs were running. memory.yaml and patterns.yaml load with yaml.safe_load; the validator and scripts/ci.py --event pr passed before merge."
+    evidence:
+      - memory.yaml
+      - patterns.yaml
