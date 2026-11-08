@@ -761,7 +761,7 @@ decisions:
     title: A run's trace ends at the first step whose way is secret
     status: accepted
     context: REQ-0037 asks for a trace of each script run, and REQ-0040 says a secret must not show in what the run leaves behind. Which steps ran after a step whose outcome or reach is secret, and whether a later step failed, tell what the secret was.
-    decision: The runtime ends the trace at the first step, or the first rule with no output, whose outcome or reached label is true. That step is recorded with its exit and error code as secret and no inputs or outputs (a step only reached through a secret is left out). Steps still open when the trace ends are marked open at the end, and every later step is left out. A public rule's failure is charged to its step's record. A trace is written only against the image the run used. capc marks a timer step as decided by its timer. Decided by the builder; owner can overturn it.
+    decision: The runtime ends the trace at the first step, or the first rule with no output, whose outcome or reached label is true. That step is recorded with its exit and error code as secret and no inputs or outputs (a step only reached through a secret is left out). Steps still open when the trace ends are marked open at the end, and every later step is left out. A public rule's failure is charged to its step's record. A trace is written only against the image the run used. capc marks a timer step as decided by its timer, and a stateful rule or timer as hidden when a step on a secret way works it out or drives it, since it keeps that into later runs. Decided by the builder; owner can overturn it.
     consequences:
       - crates/capsule-runtime/src/trace.rs, script.rs; crates/capsule-compiler/src/confidentiality.rs.
       - A trace shows less of a run that touches a secret; size and budget leaks are on PRD/triage.md.
@@ -770,6 +770,6 @@ decisions:
     title: Replay reads a recording kept beside the trace, not the trace itself
     status: accepted
     context: Goal 9 also asks for a run to be replayed from what was recorded. The trace schema (capsuleer/trace@1) is closed, capc checks it, and it leaves out secret steps, so it cannot hold what a rerun needs.
-    decision: The host keeps a separate recording of each traced run - the trigger, the host inputs in the shape the wasm host sends, and the session's starting state (shared values, previous values, op state, throttle windows). Session::replay reruns from the recording and compares the result with the stored trace. The trace schema and capc stay as they are. Decided by the builder; owner can overturn it.
+    decision: A traced run keeps a recording beside its trace - its trigger, its host inputs (recorded clock, events and effect completions among them) and the session state it read (op states, values kept from earlier runs, shared variables, throttle windows, and a queued run's chain budget so far). Session::replay reruns it in a fresh session and gives the same run and trace. A run whose trace ends at a secret keeps no recording, since a replay would show what the trace leaves out. The recording lives in memory with the run; writing it to disk comes with goal 13's trace logging. The trace schema and capc stay as they are. Decided by the builder; owner can overturn it.
     consequences:
       - Branch feat/run-replay.

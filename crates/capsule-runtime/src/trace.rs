@@ -164,8 +164,10 @@ pub(crate) fn document(image: &Image, script: &str, steps: &[Traced], run_id: &s
         }
         let mut out = json!({"secret": true, "source": port_source(node, port)});
         let handles = list(&confidential(node)["handles"]);
-        if let Some(handle) = handles.iter().find(|h| h["port"] == port).map(|h| s(&h["capsule"])) {
-            out["handle"] = json!({"capsule": handle, "revision": image.capsules[handle].revision});
+        // A handle capsule left out of the image at load gives no handle.
+        let handle = handles.iter().find(|h| h["port"] == port).map(|h| s(&h["capsule"]));
+        if let Some((handle, c)) = handle.and_then(|h| image.capsules.get(h).map(|c| (h, c))) {
+            out["handle"] = json!({"capsule": handle, "revision": c.revision});
         }
         Some(out)
     };
@@ -227,6 +229,22 @@ mod tests {
     }
     fn known(b: bool) -> Runtime {
         Runtime::Known(Value::Bool(b))
+    }
+
+    #[test]
+    fn a_secret_anywhere_inside_a_value_counts() {
+        let secret = || Value::Secret { capsule: "k".into(), revision: 1 };
+        let plain = || Value::Bool(true);
+        assert!(!has_secret(&plain()));
+        assert!(has_secret(&secret()));
+        assert!(has_secret(&Value::List(vec![plain(), secret()])));
+        let inner = Value::Map(BTreeMap::from([("b".to_string(), secret())]));
+        assert!(has_secret(&Value::Record(BTreeMap::from([("a".to_string(), inner)]))));
+        assert!(has_secret(&Value::Optional(Some(Box::new(secret())))));
+        assert!(has_secret(&Value::Union { case: "x".into(), value: Box::new(Value::List(vec![secret()])) }));
+        assert!(!has_secret(&Value::Optional(None)));
+        assert!(!has_secret(&Value::List(vec![plain(), Value::Record(BTreeMap::new())])));
+        assert!(!has_secret(&Value::Union { case: "x".into(), value: Box::new(plain()) }));
     }
 
     #[test]

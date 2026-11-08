@@ -10763,7 +10763,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 2a26712db09ac4f8655c54759668e0089df3bc608825c0c8f7118e1e0660d432
+  reviewed_sha256: 11c1681d1ecfe8ce7bdeca494fc06b7f21460046910009693e25071a2add0d1f
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -11144,7 +11144,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: 36ec30bbbeae4d886d5c327404c48523437211ce93c95607072cde02603bb5b5
+  reviewed_sha256: 8d87d350d646653be3ba4ee0f26a5fc7ea9b0a06dab4b4ddf79d7e96244896c2
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -96125,7 +96125,7 @@ files:
     reviewed_revision: 9
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
-  reviewed_sha256: 4ea50656e06c004eeeb16a77cb3d9dfd483df4579f73bdee262ddc8c289b445c
+  reviewed_sha256: 873d4e106bd139d7f54943fc9889bf53f2a982e5806a881daa268a1ecaefea44
 - path: crates/capsule-compiler/src/confidentiality.rs
   role: implementation
   mode: inline
@@ -96229,7 +96229,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental labels.
-  reviewed_sha256: e9343329edf976b58ca7a383204735ccc23a122488e36e14c2788e386ca209bf
+  reviewed_sha256: df58a9af624735f092c798c5c66d632e95502713c3771ec643ed37949f3e3d49
 - path: crates/capsule-compiler/src/contrast.rs
   role: implementation
   mode: inline
@@ -101832,7 +101832,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 55afd69a1c489cf4742ccca849ae81975a9469a249cf7a630d430653b75e3fed
+  reviewed_sha256: 70ae493e1837ef1d490fb8c247fc49157f1d7aac076620a3cc865b7c57930012
 - path: crates/capsule-runtime/tests/left_out.rs
   role: test
   mode: inline
@@ -103566,7 +103566,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
-  reviewed_sha256: 527dd28cc010f55740b132bbddbb2b12e380c0358218495110291e024b877574
+  reviewed_sha256: 67c2412d9a61b2dd15391d98823965448d5d6c9511d0c24daac17a2c595b7909
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
@@ -107281,7 +107281,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 9791984b08574428cc998189cc64a413529f00cbb9d966b2b03369b174333425
+  reviewed_sha256: 98eebcfd39ac97f9b323ffd8ad9ae7aaed2d439916a1304ee509b16d6a1ebc7d
 - path: docs/dashboard/README.md
   role: support
   mode: inline

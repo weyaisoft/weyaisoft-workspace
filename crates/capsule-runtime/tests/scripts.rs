@@ -814,6 +814,9 @@ fn a_feedback_value_through_a_stateful_op_reads_alike_twice_in_a_run_and_moves_o
 /// raising state-and-time.json's lifetimes.finished, its when and value given by the host. The compiler counts the emit
 /// against max_effects too: four.
 fn emitter() -> Image {
+    compiled(&emitter_docs())
+}
+fn emitter_docs() -> Vec<(String, Json)> {
     let mut docs = compiler_support::world(&["state-and-time"]);
     let mut script = probe(&docs,"script","qa.emitter",json!({"name":"script","max_effects":4}),None);
     script["flow"] = json!([edge("qa.emitter.go","qa.emitter.each"),{"from":"qa.emitter.each","exit":"body","to":"qa.emitter.tell"}]);
@@ -827,7 +830,31 @@ fn emitter() -> Image {
         caps.push(c);
     }
     docs.extend(caps.into_iter().map(|c| (c["id"].as_str().unwrap().to_string(),c)));
-    compiled(&docs)
+    docs
+}
+
+#[test]
+fn a_secret_emit_rule_ends_the_trace_where_it_is_worked_out() {
+    // The emitter with no labels but, when asked, a secret way for its emit rule, which has no output.
+    let labelled = |secret: bool| {
+        let mut json: Json = serde_json::from_slice(&compiler_support::emit(&emitter_docs()).unwrap()).unwrap();
+        for c in json["capsules"].as_object_mut().unwrap().values_mut() { c.as_object_mut().unwrap().remove("confidential"); }
+        if secret { json["capsules"]["qa.emitter.raise"]["confidential"] = json!({"outcome": true}); }
+        Image::load(&serde_json::to_vec(&json).unwrap()).unwrap()
+    };
+    let inputs = Inputs::new().at(AT).json("qa.emitter.each","until",json!(false)).json("qa.emitter.tell","to",json!("ann"))
+        .json("qa.emitter.tell","message",json!("notice")).json("qa.emitter.raise","value",json!(true))
+        .json("qa.emitter.raise","when",json!(true)).traced();
+    let traced = |image: &Image| {
+        let run = Session::new(image,"en-GB").run("qa.emitter","qa.emitter.go",&inputs).unwrap();
+        assert_eq!((run.failure.clone(),run.effects.len(),run.emits.len()),(None,3,1));
+        let trace = run.trace(image,"qa.trace.emit").unwrap();
+        trace["steps"].as_array().unwrap().iter().map(|s| s["capsule"].as_str().unwrap().to_string()).collect::<Vec<_>>()
+    };
+    let open = traced(&labelled(false));
+    assert!(open.iter().any(|s| s == "qa.emitter.tell"),"{open:?}");
+    // The rule is due once go is taken, as it reads no step: the trace ends there, and the run itself is the same.
+    assert_eq!(traced(&labelled(true)),vec!["qa.emitter.go".to_string()]);
 }
 
 #[test]
