@@ -43,10 +43,43 @@ context:
 preferences:
   - id: uk_display
     description: Use GBP for selected UK display values and 24-hour Europe/London times where applicable. Preserve source currency and UTC timestamps in exports; label conversions and timezone boundaries.
+  - id: close_finished_background_tasks
+    description: "owner (2026-11-08) - close each of my own background tasks as soon as it ends, by calling mcp__roadshow-progress__background with action stop and its ids, so the roadshow agents panel never shows finished tasks as running. Never use all true while an agent of mine is running. He asked for a Stop hook to enforce this (task stale_task_hook)."
 open_questions: []
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
+  - id: goal9_run_trace
+    outcome: "Goal 9 (REQ-0037) part 1 - a script run writes its trace, with secret-decided steps hidden, including in later runs that read what a secret-decided run left behind (session taint)."
+    status: in_progress
+    acceptance_check: "feat/run-trace merged to main with scripts/ci.py --event pr and the traceability validator passing, and a changelog entry naming what ran."
+    evidence:
+      - "Branch feat/run-trace, worktree D:/Projects/Capsuleer-trace, pushed to origin at d01a6f6e (checked 2026-11-08 20:30 GMT). No PR yet. Commit 8dee2b62 is work in progress (review 5's fix); d01a6f6e refreshes trace hashes."
+      - "Review 5's fix, built - a crossed run marks state, previous and throttle under its frame path (Session.tainted_under) and every shared variable its owner could set (Session.could_set); touch now covers only shared variables and machine instances; settle(unwritten, root, owner). The branch's decisions.yaml, changelog.yaml and PRD/triage.md already describe it."
+      - "Mutation check (temp/rt31.py in that worktree; baseline passed) - caught - shared peek, shared touch, untaint, state peek, path marks, could set, hidden step, chain taint, chain start, guard secret. Survived - unwritten, previous peek, delayed mark, machine peek, machine touch."
+      - "Why they survived (worked out from the code) - the shared variables in unwritten are a subset of could_set (machine set actions are members of the machine body), so the shared part of unwritten in script.rs and machine.rs is dead and can go; keep the machine-key entry in machine.rs and mutation-test it. previous peek (script.rs, stateful reader) overlaps the state peek of the same node under the same path, and each covers the test alone; keep it and record the overlap. machine peek and touch were covered by path marks in the popout test, so tests/machines.rs now has a_secret_guard_marks_the_instance_even_when_the_next_run_reads_nothing_it_left (casmachines.bar), written but NOT yet run. delayed mark - plan is to replace the two marks in outputless (after work and after delayed) with one self.mark_crossed(w) in flow just before trace::charge; no test reaches it, so record it on PRD/triage.md as untested with review 5's other test gaps."
+    blockers: []
+    attempts:
+      - "Next, in order - (1) run the new machines.rs test, then mutate machine peek and touch against it (both must fail it); (2) drop the shared part of unwritten, move the delayed mark into flow, rerun the mutation set; (3) update changelog.yaml's verification text with the mutation list and counts, and PRD/triage.md with the untested marks and review 5's test-gap notes (nested open steps, crossing in a rule with no output, throttle, compensation, several machine runs); (4) wider tests in the background - cargo test --offline --workspace, the wasm build, app vitest related, screen-check; (5) map_new_files, update_trace_hashes, validator, ci.py --event pr; (6) optional review 6 by roadshow-progress:review-high; (7) PR, merge, record, delete temp/rt*.py and the logs in that worktree, remove the worktree and D:/Projects/Capsuleer-review-target (the reviewers' cargo target folder)."
+  - id: goal9_run_replay
+    outcome: "Goal 9 (REQ-0037) part 2 - replay a traced run from what it started with."
+    status: in_progress
+    acceptance_check: "feat/run-replay merged to main after feat/run-trace, with ci.py and the validator passing."
+    evidence:
+      - "Branch feat/run-replay, worktree D:/Projects/Capsuleer-replay, pushed to origin at e75908ec (checked 2026-11-08 20:30 GMT). No PR. It holds an older merge of feat/run-trace."
+    blockers:
+      - "goal9_run_trace must land first."
+    attempts:
+      - "Next - merge main (with run-trace) into feat/run-replay; add decision run_recording_beside_trace to decisions.yaml; the recording must carry the session taint (Session.tainted and tainted_under) or replay of a tainted run is refused; review, land. That finishes goal 9; goal 10 (REQ-0038, layout switch rollback and error-code examples) is next."
+  - id: stale_task_hook
+    outcome: "owner asked (2026-11-08) for a Stop hook that makes the lead close roadshow background-task rows still showing after their task ended."
+    status: in_progress
+    acceptance_check: "tools/stale-task-hook merged with scripts/stale_tasks.py wired as a second Stop hook, its tests passing, and no false block naming a live task."
+    evidence:
+      - "Branch tools/stale-task-hook, worktree D:/Projects/Capsuleer-taskhook, pushed to origin at 0d9176f8 (checked 2026-11-08 20:30 GMT). No PR. Adds scripts/stale_tasks.py, scripts/tests/test_stale_tasks.py (9 tests passed), a Stop hook in .claude/settings.json, notes in CLAUDE.md and changelog.yaml. Not live."
+      - "Internal review (roadshow-progress:review-high) said not ready. Findings to fix - (1) blocking - starts made by sub-agents are never seen, since sub-agent transcripts have no toolUseResult; parse starts from tool_result text paired by tool_use_id with a Bash, PowerShell or Monitor tool_use (tool names may carry a prefix, so match the suffix), taking the id from 'Command running in background with ID - X', 'was moved to the background (ID - X)' or 'Monitor started (task X'; skip entries whose type is api-request-blob (26,719 such lines in the main transcript); (2) it can name a live task - use the Stop hook input's background_tasks list (Claude Code 2.1.319's types declare it with id, type, status, description) as the in-flight list, never name an id on it, and treat a started, unclosed id not on it as finished; drop the Monitor folder guess and the missing-file-means-ended rule; (3) say in CLAUDE.md and the changelog that it blocks after most finished tasks, because the panel's own state can't be read; (4) remove the overclaims in its records (sub-agent coverage; it ran in about 1 to 1.4 s warm, not 4 s); (5) tests - text-only starts in all wordings, a sub-agent Monitor, the background_tasks exclusion, an api-request-blob duplicate counted once; drop the test asserting the missing-file rule; (6) PRD/traceability.yaml's reason for .claude/settings.json names only SessionStart - add the Stop hooks."
+      - "Why rows stick is in the roadshow-progress mod (another project, not ours to change) - its background rows live in memory and close when it finds the end line in a task's output file; it probably looks in the old Temp/claude/D--Projects-Capsuleer folder while tasks now write under Temp/claude/ea7b2019403937e7/SESSION/tasks, or skips files over its 4 MB read limit (unverified). Tell owner; its owner fixes it."
+    blockers: []
   - id: parked_proposals_2026_10_28
     outcome: Ideas owner raised on 2026-10-28 and the lead's proposals for them, parked so the team stays on the path to CAS (owner - "make a note of all this but lets stay on track for now"). Each needs owner's OK before planning items or work.
     status: open

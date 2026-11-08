@@ -8,4 +8,6 @@
   records it names.
 - Reviews and checks use this session's Agent tool only (Claude models); never Codex, GPT, `claude -p` or any
   outside agent.
+- Keep tool output small (pattern `keep_tool_output_small`): search instead of reading whole files, read only the
+  part you need, show only the end of long logs, and let sub-agents do bulk reading and send back conclusions.
 - Skills: `capsuleer-build`, `capsuleer-review`, `capsuleer-records`, `housekeeping`, `wwud`, `unslop`, `humanizer`.

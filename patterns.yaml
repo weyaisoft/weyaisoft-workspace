@@ -573,3 +573,27 @@ patterns:
     approach: "Add page.on('filechooser', () => {}) right after creating the page (or start the wait before the steps that lead to the key), then wait for the event as usual. To reproduce such a race, slow the page's CPU with a CDP session (Emulation.setCPUThrottlingRate, rate 20)."
     examples:
       - "2026-11-08 - keyboard-pass-browser.test.mjs already started its wait early; try-theme-browser.test.mjs didn't and failed on main's push run at 375 px; fixed on fix/try-theme-ci."
+  - id: mutate_every_taint_rule
+    name: "Prove each taint mark with a planted fault, and treat a survivor as dead or untested code"
+    context: "Run trace's session taint (2026-11-08) had 16 marks and reads. Tests passed, but a mutation run (remove one line, run its tests) showed 5 survived - two were redundant with a broader mark, one overlapped another read, and two had no test that reached them."
+    approach: "After any change to the taint rules in capsule-runtime, run a mutation script (one fault per run, files restored in finally, baseline first, stop if the baseline fails) in the background. For each survivor decide - remove it as redundant, add a test that fails without it, or record it on PRD/triage.md as untested."
+    examples:
+      - "2026-11-08 - temp/rt31.py in D:/Projects/Capsuleer-trace; survivors unwritten, previous peek, delayed mark, machine peek, machine touch (task goal9_run_trace)."
+  - id: refresh_hashes_before_push
+    name: "Pushing a branch with changed mapped files needs fresh trace hashes"
+    context: "The pre-push hook runs the traceability validator, so pushing a work-in-progress commit fails with 'content changed since its recorded review' for every mapped file edited since the last hash update."
+    approach: "After reviewing the change, run PY -B scripts/update_trace_hashes.py, commit, then push. Never use --no-verify."
+    examples:
+      - "2026-11-08 - feat/run-trace's push failed on PRD/triage.md until the hashes were refreshed (d01a6f6e)."
+  - id: write_python_scripts_with_the_write_tool
+    name: "A Python script holding backslash escapes goes through the Write tool, not a shell heredoc"
+    context: "Shell heredocs turned backslash-n inside Python string literals into real line breaks (SyntaxError, unterminated string literal), and a long heredoc holding quotes failed to parse at all."
+    approach: "Write such scripts to temp/ with the Write tool, then run the file."
+    examples:
+      - "2026-11-08 - temp/rt31.py, the run-trace mutation runner, failed this way on its first run; the handover script failed in bash before running and was rewritten with the Write tool."
+  - id: keep_tool_output_small
+    name: "Keep tool output small so a long session doesn't run out of context"
+    context: "A session building goal 9 (2026-11-08) filled its context and had to hand over through the records. Whole-file reads, long logs and cargo output use up context fast."
+    approach: "Search (Grep, grep -n) instead of reading whole files; read only the lines you need (offset and limit, sed -n); show only the end of long logs (tail, or grep for FAILED and the result line); let sub-agents do bulk reading and send back conclusions."
+    examples:
+      - "2026-11-08 - handover of tasks goal9_run_trace, goal9_run_replay and stale_task_hook."
