@@ -1855,21 +1855,26 @@ fn every_catalogue_error_code_ends_an_uncaught_run_with_it_and_takes_a_catch_exi
 
 #[test]
 fn the_error_handling_example_keeps_a_failure_rule_for_every_catalogue_code() {
-    fn ids(json: &Json, out: &mut Vec<String>) {
+    // Every object with an id, by id: the example's capsules.
+    fn capsules<'a>(json: &'a Json, out: &mut Vec<(&'a str, &'a Json)>) {
         match json {
             Json::Object(map) => {
-                if let Some(Json::String(id)) = map.get("id") { out.push(id.clone()); }
-                map.values().for_each(|v| ids(v, out));
+                if let Some(Json::String(id)) = map.get("id") { out.push((id, json)); }
+                map.values().for_each(|v| capsules(v, out));
             }
-            Json::Array(items) => items.iter().for_each(|v| ids(v, out)),
+            Json::Array(items) => items.iter().for_each(|v| capsules(v, out)),
             _ => {}
         }
     }
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../capsuleer-schemas/examples/valid/error-handling.json");
+    let example: Json = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
     let mut found = vec![];
-    ids(&serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap(), &mut found);
+    capsules(&example, &mut found);
     for code in catalogue_codes() {
-        assert!(found.contains(&format!("errorcases.failure.{code}")), "error-handling.json has no failure rule for {code}");
+        let id = format!("errorcases.failure.{code}");
+        let rule = found.iter().find(|(found, _)| *found == id).map(|(_, rule)| *rule);
+        let op = &rule.unwrap_or_else(|| panic!("error-handling.json has no failure rule for {code}"))["logic"]["op"];
+        assert_eq!((op["name"].as_str(), op["code"].as_str()), (Some("fail"), Some(code.as_str())), "{id}");
     }
 }
 
