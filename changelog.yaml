@@ -2214,3 +2214,16 @@ entries:
       - "owner's own check for each goal in PRD/goals.md; the open tasks in memory.yaml; PRD/triage.md."
     evidence:
       - PRD/goals.md
+  - date: "2026-11-08"
+    task_id: store_trust
+    summary: The store refuses made-up catalogue content and a person's theme that replaces a shipped one (the two security rows on PRD/triage.md) - a catalogue step saves only the catalogue and migration this build released for that version, and a change-set theme with a shipped id is refused unless it is exactly the shipped theme
+    status: verified
+    changes:
+      - "Branch fix/store-trust (complex-coding agent, then the builder) - fork/capsule-store/build.rs embeds catalogue/releases as embedded::RELEASES; fork/capsule-store/src/lib.rs checks each step against the release (R_CATALOGUE_RELEASED, naming what differs; a held setting keeps its since) and each theme against the shipped ones (R_THEME_SHIPPED), before the check-only return, as a report the app shows; native.rs plays_release for tests only; capsuleer-schemas/README.md and change-set.schema.json describe both rules."
+    verification:
+      - "fork/capsule-store catalogue_revisions 17, core_adoption 7, as_of 8 passed; the new refusal tests failed before the fix; the whole store suite passed (spike.rs alone after a first-run race, on PRD/triage.md); cargo check for wasm32; test_dev_store and test_dev_store_refresh 117 OK; validator and scripts/ci.py --event pr passed."
+      - "Live runs on fresh copies of owner's store by the builder - CAS refresh adopted core 1 to 6 and stepped the catalogue 1 to 2 to 3 to 4 with light added, and a second refresh changed nothing; trying mint from Settings was accepted and offered; the app's set rewritten to dark at version 3 was refused in the Theme field with \"theme dark ships with CAS and every person shares it...\" and nothing saved (screenshot checked)."
+      - "Review (Opus, review-high) - pass; the docs, wording and a real first-step test fixed by the builder; a theme squatting a future release's id on PRD/triage.md."
+    evidence:
+      - fork/capsule-store/tests/catalogue_revisions.rs
+      - fork/capsule-store/tests/core_adoption.rs

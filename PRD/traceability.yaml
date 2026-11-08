@@ -9510,7 +9510,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 7e8fd8ce5b19824a3ac43a80e3763d3bb459f0578c306ad8030242d48f893de7
+  reviewed_sha256: 18af0476d91cd5eae0a7e300e91257873120cb766ae00089b91e6179046d8f69
 - path: README.md
   role: support
   mode: inline
@@ -34735,7 +34735,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: e0c901e20c926c2245d9dbc1ce01dd14db3084bc60bd0c01c89a014e761f9003
+  reviewed_sha256: a4c4113f9c07fe8e7730ebab07ffe2e6b229b8c4fd26225ac67a3b199527fb19
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -93350,7 +93350,7 @@ files:
     reviewed_revision: 9
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
-  reviewed_sha256: 3e153f0e33b8c882f8f931a49114d016d90f928c50de5625f4bb55c0d8128a8e
+  reviewed_sha256: aaa03905a6db7911bb30d76194ec8de1071064205d17b8fd75b1ecc44f3e97e6
 - path: capsuleer-schemas/schemas/core.schema.json
   role: implementation
   mode: manifest
@@ -95004,7 +95004,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 194f85a8a3abb06c9f21c159609207c6b5b779ef0b7fbfc228a49aa480d7f25c
+  reviewed_sha256: 6ddb4361f296ced71e5af67d2186deb6426832d1140c24e18a4f134e500a12f6
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -110205,7 +110205,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: cee3a0f2ab6e9812a7990d1a10b96f117f0acc62b43a543bc6653e2006da1f23
+  reviewed_sha256: 32ba341da64e987aeb4ca4438df2ff761deeeef5b7227b49ab645790e65ab9d2
 - path: app/test-fonts/DejaVuSans.ttf
   role: support
   mode: manifest
@@ -111012,7 +111012,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 2649 - saves the valid catalogue example and a migrating one, restarts, interrupts the save,
       and checks the shipped version, dry runs and refusals.
-  reviewed_sha256: 63c2c652b391a8794b0b4b058bb7f2d95eefd952cd6471b825d081403abcefd4
+  reviewed_sha256: b864baaebbdd6cb088cd34dfb8207e75baae6cb593315812673c9f4adf8bce0a
 - path: fork/capsule-store/tests/core_adoption.rs
   role: test
   mode: inline
@@ -112190,7 +112190,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 192b13fdf083d66ccb59f94c1982027020fdff3633c25adc139f03327d1c5adc
+  reviewed_sha256: fdcc4642f89fe6c01bcac15927162ea610a3f6f59a1717b92b5a898e084b5551
 - path: packages/cas/.gitattributes
   role: support
   mode: inline

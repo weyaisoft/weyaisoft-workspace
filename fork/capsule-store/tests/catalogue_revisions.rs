@@ -407,6 +407,23 @@ fn an_old_store_without_light_takes_it_with_the_catalogue_step_and_emits() {
     assert_eq!(store.settings, values, "saved values are kept");
 }
 
+/// store_trust: the refresh's real first step for an old store without light - the released catalogue step with the
+/// shipped themes in the same set - passes the release check with no test hook, and the store then emits both themes.
+#[test]
+fn an_old_stores_first_refresh_step_with_the_shipped_themes_passes_the_release_check() {
+    let mut store = old_without(None, &["themes/light.json"]);
+    let mut step = refresh_step(&store);
+    step["themes"] = json!([shipped("themes/light.json")]);
+    apply(&mut store, &step).unwrap_or_else(|e| panic!("the refresh's first step with light: {e}"));
+    assert_eq!(held_version(&store), 2);
+    while held_version(&store) < shipped_catalogue_version() {
+        let step = refresh_step(&store);
+        apply(&mut store, &step).unwrap_or_else(|e| panic!("the released step from {}: {e}", held_version(&store)));
+    }
+    emit_app_image(&mut store).unwrap();
+    assert_eq!(image(&store)["themes"].as_object().unwrap().keys().collect::<Vec<_>>(), ["dark", "light"]);
+}
+
 /// Goal 2: a store more than one version behind is stepped by the build's refresh through each version this build
 /// released (setting-ledger.json's records), one set each. A build that ships 4 saves an old store's step from 1 to 2,
 /// then its steps from 2 to 3 and 3 to 4 under the migrations the world holds, each as the refresh builds it from the

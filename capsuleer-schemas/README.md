@@ -753,8 +753,9 @@ full. The store saves the entry with the rest of the set: the catalogue's docume
 and the new version, the ledger the added ids, a carried migration is a document of its own, and the values the step's
 migration maps or retires move with it. The saved world is then checked in full, and the catalogue identity the
 checkpoint is bound to is recomputed in the same commit. The store saves only the version its build ships (images
-built against another are refused with `R_CATALOGUE`), refusing any other with `R_CATALOGUE_SHIPPED`; file mode checks
-any next version.
+built against another are refused with `R_CATALOGUE`), refusing any other with `R_CATALOGUE_SHIPPED`, and saves a step only when its catalogue and any carried migration are the
+ones released for that version, whoever sends it (`R_CATALOGUE_RELEASED`, naming what differs); file mode checks any next
+version.
 
 | Example | What it checks |
 |---|---|
@@ -810,7 +811,9 @@ token names and kinds as the world's default theme (appearance.theme's default, 
 no such setting; `T_TOKEN`), and every token reference and contrast pair in every theme (`T_TOKEN`, `T_CONTRAST`, naming
 the theme, capsule, part, state and pair). Themes apply before `catalogues`, so a catalogue step can offer a theme the
 same set brings, and the checked session checks a set with `themes` in full. The store saves a new theme as a document
-of its own and a newer version in place of the held document, so the next emit carries it. capc's
+of its own and a newer version in place of the held document, so the next emit carries it. The store refuses a theme
+with the id of a theme CAS ships unless it is exactly the shipped theme (`R_THEME_SHIPPED`): every person shares those,
+and a new version comes only with a CAS release. capc's
 [themes.rs](../crates/capsule-compiler/tests/themes.rs) and the store's catalogue revision tests check them.
 
 A set can also move the world to the next version of a schema. A `schemas` entry is `{adopt, replaces}`, each a

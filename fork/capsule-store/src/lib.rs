@@ -304,7 +304,7 @@ fn catalogue_difference(saved: &Value, released: &Value, added: &[&str]) -> Opti
     let mut parts = vec![];
     if !missing.is_empty() { parts.push(format!("it lacks {}", missing.join(", "))); }
     if !extra.is_empty() { parts.push(format!("it holds {}, which the release lacks", extra.join(", "))); }
-    if !changed.is_empty() { parts.push(format!("its {} differ from the release", changed.join(", "))); }
+    if !changed.is_empty() { parts.push(format!("its {} {} from the release", changed.join(", "), if changed.len() == 1 { "differs" } else { "differ" })); }
     (!parts.is_empty()).then(|| parts.join("; "))
 }
 /// The refusal, as a report like the compiler's, of a change set saving what this build didn't ship: a catalogue step
