@@ -49,6 +49,15 @@ open_questions: []
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
+  - id: goal10_logic_failures
+    outcome: "Goal 10 (REQ-0038, test TST-0023) - logic fails with a code, catches it and rolls back."
+    status: in_progress
+    acceptance_check: "Every catalogue error code ends an uncaught run with it and takes a catch exit that lists it, in a runtime test that reads the catalogue; a CAS layout switch forced to fail part way leaves the store untouched, brings the old layout back and names the error code; ci.py and the validator pass."
+    evidence: []
+    blockers: []
+    attempts:
+      - "Scouted on main baf841ba (2026-11-08) - catch, finally and compensation are done and tested in the runtime (scripts.rs); 14 of 15 codes end a run in some test, approval_expired none, and nothing keeps that true; a layout switch is app code (app/src/layouts.tsx) writing one change set the store takes whole or refuses, rolled back only against a faked store refusal, with no way to force a failure and the store's code dropped (app/src/store.ts keeps only the message)."
+      - "Slice 1, branch feat/error-code-examples, worktree D:/Projects/Capsuleer-errors - a runtime test over core.json's errors through errorcases.s's fail step, and a check that error-handling.json keeps a failure rule for each code. Slice 2 - a fault switch that makes a layout switch fail part way, and the code on screen."
   - id: stale_task_hook
     outcome: "owner asked (2026-11-08) for a Stop hook that makes the lead close roadshow background-task rows still showing after their task ended."
     status: in_progress
