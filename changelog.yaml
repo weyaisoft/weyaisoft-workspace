@@ -2167,3 +2167,13 @@ entries:
       - app/src/rollback.test.tsx
       - app/rollback-browser.test.mjs
       - fork/capsule-store/tests/as_of.rs
+  - date: "2026-11-08"
+    task_id: release_goals_records_11
+    summary: release_goals names feat/keyboard-pass (goal 8's keyboard-only pass of goals 1 to 7), now in progress
+    status: verified
+    changes:
+      - "memory.yaml."
+    verification:
+      - "validate_traceability.py --base origin/main passed."
+    evidence:
+      - memory.yaml
