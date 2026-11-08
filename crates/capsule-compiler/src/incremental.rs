@@ -121,17 +121,25 @@ impl Summary {
     pub(super) fn index_labels(&mut self, world: &World, typed: &types::Typed) { self.labels.index_order(world, &typed.ports); }
     /// Refresh only the units invalidated by the accepted edit. Graph/index
     /// reconstruction computes no verdicts; unchanged units keep their results.
-    pub(super) fn advance(&mut self, world: &mut World, typed: &types::Typed, schemas: &Schemas, changed: &BTreeSet<String>, prose: bool) -> bool {
+    /// `values_moved`: the edit changed the stored values list other than by a load's append.
+    pub(super) fn advance(&mut self, world: &mut World, typed: &types::Typed, schemas: &Schemas, changed: &BTreeSet<String>, prose: bool, values_moved: bool) -> bool {
         self.revision = world.revision;
         for id in changed { if world.table("capsule").get(id).is_none() { self.packaged.remove(id); } }
         if prose { return true; }
         world.revision += 1;
         let w = &*world;
         let nodes = self.labels.trial(&w, &typed.ports, changed).1;
-        let policy = self.policy.rerun(changed, &BTreeSet::new());
+        let mut policy = self.policy.rerun(changed, &BTreeSet::new());
         let accept = self.acceptance.rerun(changed, &nodes);
         let secret = self.confidentiality.rerun(changed, &nodes);
+        // A stored value is a unit by its position, and a set or reset moves values: the stored one leaves the list and
+        // a set's joins its end. So when the list moved, every value's unit is dropped and run again where it now is.
+        if values_moved { policy.extend(self.policy.1.keys().filter(|unit| matches!(unit, Unit::Value(_))).cloned()); }
         self.policy.remove(&policy); self.acceptance.remove(&accept); self.confidentiality.remove(&secret);
+        if values_moved {
+            policy.retain(|unit| !matches!(unit, Unit::Value(_)));
+            policy.extend((0..w.values.len()).map(Unit::Value));
+        }
         self.labels.advance(&w, &typed.ports, changed);
         let mut errors = vec![];
         for unit in policy {

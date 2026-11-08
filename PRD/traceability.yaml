@@ -9512,7 +9512,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 85dd909a5a11bdd7f484c7a00010951c2b8bda57bbb066671c28743606816731
+  reviewed_sha256: e927b0737156b8ff80a0d9cfb1e43a6cc566fd6e6f2a67470a94393ef484ab1b
 - path: README.md
   role: support
   mode: inline
@@ -94679,7 +94679,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: db2c5b0e37616132a72efb9fb2fd57cdec90f2aa44b7c9e1e9c578597e487f04
+  reviewed_sha256: dc882ed139555f8a326f705383ffb749af1eb5ddea25b8e5b8ad25a414608b0e
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -96745,7 +96745,7 @@ files:
   - id: BRN-0038
     reviewed_revision: 1
     review_note: Ticket 517 - an origin of IMP-0010; reviewed for the world-wide shortcuts.
-  reviewed_sha256: a6d9346d4d700904776e675eb5bbc13b1491662db8d14936e91cb3a4c5de1a45
+  reviewed_sha256: c813e84d8df8a8278d5aebaedb305f3813a1db4710511c9ef719f902d39fee20
 - path: crates/capsule-compiler/src/lib.rs
   role: implementation
   mode: inline
@@ -97810,7 +97810,7 @@ files:
   - id: REQ-0051
     reviewed_revision: 1
     review_note: Ticket 2507 - a requirement IMP-0022 implements, cited with it.
-  reviewed_sha256: bed41320ca6aa45ac6e0a08a7fe74e3c1ffc3eed0b8218d957480eeee32580ad
+  reviewed_sha256: f34cb6152ec22e906cd5e7cceaf7dd022dfc73a40638106135ee5bfb0866ad21
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -103769,7 +103769,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: f352df2a7a1010e31dfe4f75fd682e92a02b4efc90b60368bc2cd31ec66778f8
+  reviewed_sha256: 7d6cb650dcbb4881e57ab4639627b40efa0a3ab2501bf9e30944c9565b1450a1
 - path: crates/capsule-compiler/tests/manual.rs
   role: test
   mode: inline
@@ -111174,6 +111174,91 @@ files:
     review_note: Ticket 1643 spec - save, read, reset, stale refusal, restart, check_only, stranded delete
       and an unchanged app image.
   reviewed_sha256: 86fbbaa3a02d04aa95d82b9e4ef8dc8cf5a6adb8158465dfbeab2dfa656a6bfe
+- path: fork/capsule-store/tests/rebuilt_session.rs
+  role: test
+  mode: inline
+  reason: A store session rebuilt from its rows after a restart saves the next setting reset, person-state reset or
+    undo as a store that never restarted does (PRD/triage.md, 2026-11-07, 2782).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0045
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0046
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: TST-0030
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  reviewed_sha256: 34bbd9067cb029c39fd5cbda68b57442b14ac8e0ecba89ca5ea06550e032187b
 - path: fork/capsule-store/tests/revision_edges.rs
   role: test
   mode: inline

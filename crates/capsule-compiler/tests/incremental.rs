@@ -864,6 +864,69 @@ fn advanced_state_bytes_and_next_reports_match_a_rebuilt_world() {
     }
 }
 
+/// A setting value a warm session saves is a stored value like any other: a later put-only change that makes it invalid
+/// is refused as a session rebuilt from the saved world refuses it. The baseline's summary holds a unit for each value
+/// it was built with; a value a set adds, or one a reset moves to another position, needs its unit too.
+#[test]
+fn saved_and_moved_setting_values_decide_later_puts_as_a_rebuilt_world() {
+    // mia's own width on cells, a cell: the bar type turns layout.width off, so a put making cells a bar leaves it
+    // refused by policy (A_VALUE_POLICY). No baseline value is on cells, so only this saved value decides the put.
+    let width = |capsule: &str, value: u64| json!({"value":{"schema":"capsuleer/setting-value@1","capsule":capsule,
+        "setting":"layout.width","scope":"personal","person":"mia","value":value,"revision":1,"changed_ms":1793950000000u64,
+        "changed_by":"mia"},"replaces_revision":null});
+    // owner's baseline width on rooms.main (capsuleer-schemas/examples/valid/value-personal-width.json).
+    let baseline = json!({"capsule":"rooms.main","setting":"layout.width","scope":"personal","person":"owner","revision":1});
+    let saves = [
+        ("set", vec![(json!([width("cells", 900)]), json!([]))]),
+        // The set appends both values; the reset then moves each down a position, so cells' value takes a position the
+        // baseline's summary never held.
+        ("reset", vec![(json!([width("rooms.main", 1000), width("cells", 900)]), json!([])), (json!([]), json!([baseline]))]),
+    ];
+    for (case, saves) in saves {
+        let mut session = Session::new(&Options::default());
+        assert!(session.check_documents(&[], 0).accepted());
+        // The saved world, kept independently: the session's documents carry no stored values (the store keeps those as
+        // rows), so each saved value is a document here, named as the session names it, and each reset removes its
+        // value's document. Saving drops the baseline's trial change sets.
+        let mut documents = session.world_documents();
+        documents.retain(|(_, text)| serde_json::from_str::<Value>(text).unwrap()["schema"] != "capsuleer/change-set@1");
+        let mut revision = 0;
+        for (set, reset) in saves {
+            for (i, entry) in set.as_array().unwrap().iter().enumerate() {
+                documents.push((format!("settings.set[{i}].value"), entry["value"].to_string()));
+            }
+            for entry in reset.as_array().unwrap() {
+                let address = |v: &Value| ["capsule", "setting", "scope", "person"].map(|key| v[key].clone());
+                documents.retain(|(_, text)| serde_json::from_str::<Value>(text).ok()
+                    .is_none_or(|v| v["schema"] != "capsuleer/setting-value@1" || address(&v) != address(entry)));
+            }
+            let save = json!({"schema":"capsuleer/change-set@1","id":"settings.mia","made_by":{"kind":"person","id":"mia"},
+                "intent":"Save mia's widths.","base_world_revision":revision,"check_only":false,"put":[],"delete":[],"text":{},
+                "set":set,"reset":reset});
+            let (checked, token) = session.check_change_set("settings", &save.to_string(), revision);
+            assert!(checked.accepted(), "{case}, r={revision}: {}", report(checked));
+            revision = session.advance(token.unwrap()).unwrap();
+        }
+        let mut cells = current_capsules(&session)["cells"].clone();
+        let old = cells["revision"].as_u64().unwrap();
+        cells["revision"] = json!(old + 1);
+        cells["type"]["id"] = json!("bar");
+        let mut rebuilt = source_session(&documents);
+        let saved = rebuilt.check_documents(&[], revision);
+        assert!(saved.accepted(), "{case}: the saved world is accepted: {}", report(saved));
+        for check_only in [true, false] {
+            let mut probe: Value = serde_json::from_str(&change(vec![json!({"capsule":cells,"replaces_revision":old})], revision)).unwrap();
+            probe["check_only"] = json!(check_only);
+            // Reports match but for their document counts, which differ by the values held as documents only here (the
+            // store reports its own count).
+            let checked = |session: &mut Session| { let mut r = report(session.check_change_set("probe", &probe.to_string(), revision).0); r["documents"] = Value::Null; r };
+            let full = checked(&mut rebuilt);
+            assert!(full["refusals"].as_array().unwrap().iter().any(|d| d["code"] == "A_VALUE_POLICY"), "{case}: {full}");
+            assert_eq!(checked(&mut session), full, "{case}, check_only={check_only}");
+        }
+    }
+}
+
 // Stage two: each world-wide shortcut, on the side of its condition where it holds and just outside it, where the phase
 // raises something and falls back to the full check. Each case must give the full check's report exactly and take the
 // path named: `prose` skips every phase; `units` reruns units, each phase either holding (its name) or falling back
