@@ -682,3 +682,21 @@ fn a_tried_theme_with_a_new_id_is_accepted() {
     emit_app_image(&mut store).unwrap();
     assert_eq!(image(&store)["themes"]["sea"], sea);
 }
+
+/// Triage 2026-11-08 (try a theme): a dry run promises the save. A theme whose label_key has no base-locale text is
+/// refused (TXT_MISSING_KEY) by the dry run as by the save, and neither writes anything.
+#[test]
+fn a_dry_run_refuses_a_theme_whose_name_has_no_base_locale_text_as_the_save_does() {
+    let mut store = loaded(&[], None);
+    let mut sea = shipped("themes/light.json");
+    sea["id"] = json!("sea"); sea["label_key"] = json!("theme.sea");
+    let before = store.clone();
+    for check_only in [true, false] {
+        let mut change = try_theme(0, &sea, check_only);
+        change["text"] = json!({});
+        let error = apply(&mut store, &change).expect_err(if check_only { "the dry run" } else { "the save" });
+        // The change set's own path: both verdicts come from the trial, not the save's full recheck.
+        assert!(error.contains("TXT_MISSING_KEY") && error.contains("theme.sea") && error.contains("themes[0].label_key"), "{error}");
+        assert!(store == before, "a refused theme writes nothing");
+    }
+}

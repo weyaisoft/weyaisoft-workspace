@@ -9512,7 +9512,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: b2fd4470d2f84579d6383a1064e24d9f907055db4a632314a2e15a546605e8b0
+  reviewed_sha256: 014635f95fd04eefa8411e4b0515c85a7dd8bf391b1723e70d0794004e615dca
 - path: README.md
   role: support
   mode: inline
@@ -94679,7 +94679,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 3fa4bb3884f84ff6e155d48640b1882bcc4214810762a89dc971c3a9d3160b1b
+  reviewed_sha256: b5dc79f1e3c05a9f1ad349e6962460e1be5744c3b85f786fe76f90616275e050
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -98144,7 +98144,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: 1a3854b8694612751751cc7f715de89059edea98efb966c626d7d2fe173f91ef
+  reviewed_sha256: 67380b303318ab59c978386e2328d219f9dd6d94d9970ab6e35f95bda33de23c
 - path: crates/capsule-compiler/src/types.rs
   role: implementation
   mode: inline
@@ -110781,7 +110781,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 2649 - saves the valid catalogue example and a migrating one, restarts, interrupts the save,
       and checks the shipped version, dry runs and refusals.
-  reviewed_sha256: b864baaebbdd6cb088cd34dfb8207e75baae6cb593315812673c9f4adf8bce0a
+  reviewed_sha256: 7b4d7f633f1c15feed908bff8f11f0518703865d7e47c077418414a3e5b99974
 - path: fork/capsule-store/tests/core_adoption.rs
   role: test
   mode: inline
