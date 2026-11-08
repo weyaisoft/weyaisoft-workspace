@@ -200,6 +200,28 @@ test('picking light restyles the drawn app root from the light tokens', async ()
   expect(redrawn.style.colorScheme).toBe('light')
 })
 
+// Triage 2679: the Theme field offers each theme by its name, the text of the theme document's label_key, and saves its id.
+test('the Theme field offers each theme by its name and keeps its id as the value', async () => {
+  const image = await readImage(structuredClone(cas))
+  // Deliberately unlike the id: the name must come from the theme's label_key text.
+  image.text['en-GB'][image.themes!.light.label_key] = { text: 'Daylight' }
+  const { container } = render(<ImageView image={image} pageId="cas.pages.settings" />)
+  const field = container.querySelector<HTMLElement>('[data-capsule-id="cas.pages.settings.theme"]')!
+  const options = within(field).getAllByRole('option') as HTMLOptionElement[]
+  expect(options.map(option => [option.value, option.textContent])).toEqual([['dark', 'Dark'], ['light', 'Daylight']])
+  expect(within(field).getByRole('combobox')).toHaveProperty('value', 'dark')
+})
+
+test('a Theme field choice the image carries no theme for is an error on the field, not a raw id', async () => {
+  const image = await readImage(structuredClone(cas))
+  delete image.themes!.light
+  quietErrors()
+  const { container } = render(<ImageView image={image} pageId="cas.pages.settings" />)
+  const field = container.querySelector<HTMLElement>('[data-capsule-id="cas.pages.settings.theme"]')!
+  expect(field.textContent).toContain('The image has no theme light. Recompile the image.')
+  expect(within(field).queryByRole('option')).toBeNull()
+})
+
 test('the reader refuses a theme list without the default theme or with a theme filed under another id', async () => {
   const { themes: _, ...older } = structuredClone(cas)
   await expect(readImage(older)).resolves.toBeTruthy()

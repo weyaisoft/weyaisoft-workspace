@@ -127,11 +127,17 @@ export function reducedMotion(image: AppImage, root: string, device: boolean): b
 // doesn't draw, or whose type turns the setting off, draws the default theme.
 export function activeTheme(image: AppImage, root: string): Theme {
   const capsule = Object.hasOwn(image.capsules, root) ? image.capsules[root] : undefined
-  const picked = capsule ? setting(capsule, 'appearance.theme') : undefined
+  const picked = capsule ? setting(capsule, THEME_SETTING) : undefined
   if (picked === undefined) return image.theme
+  return imageTheme(image, picked)
+}
+// The setting whose values are theme ids.
+export const THEME_SETTING = 'appearance.theme'
+// The image's theme with this id: the image's default theme stands for its own id. One the image lacks is an error.
+export function imageTheme(image: AppImage, id: unknown): Theme {
   const themes = { ...image.themes, [image.theme.id]: image.theme }
-  if (typeof picked !== 'string' || !Object.hasOwn(themes, picked)) throw Error(`The image has no theme ${String(picked)}. Recompile the image.`)
-  return themes[picked]
+  if (typeof id !== 'string' || !Object.hasOwn(themes, id)) throw Error(`The image has no theme ${String(id)}. Recompile the image.`)
+  return themes[id]
 }
 const reduceQuery = '(prefers-reduced-motion: reduce)'
 // jsdom has no matchMedia; a host without it answers no preference, as the stylesheet's media rule does.

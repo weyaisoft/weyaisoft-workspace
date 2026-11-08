@@ -29100,7 +29100,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1877 - setting-field capsules over the six layers and type locks, with per-field
       refusal display; reset and saving are deferred.
-  reviewed_sha256: 5a6d5c60b8f56896d6dbfde7dda8a894dcca32574aea77b7c16c1bc159a71674
+  reviewed_sha256: 2bcc3ec782aea3c31e1696e363c95d4df3305066f56bb65793a74d627a15dfef
 - path: app/src/settings-dialog.tsx
   role: implementation
   mode: inline
@@ -30849,7 +30849,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 - the contrast check computes WCAG AA ratios from the dark theme's tokens;
       switching themes, theme rules and reduced motion are later IMP-0019 work.
-  reviewed_sha256: f268c1e0fbbbdf5caa61d65537b4586472aff2d898a0ffe904ae557ca5d0fb23
+  reviewed_sha256: da13c9f3d6239df4a17fe5a1f47873fa409f1576c1bfdc80cfab8f847bc35f47
 - path: app/src/theme.ts
   role: implementation
   mode: inline
@@ -31003,7 +31003,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 43fca4d9127c59d5b5c3df190a47ec2367cd2d22e33303e7b1baa5461eb8fe8d
+  reviewed_sha256: 17d82d5e0bac656667234acbee2811338b625741fdfee0e74551be630fbdb582
 - path: app/setting-field-edit-browser.test.mjs
   role: test
   mode: inline

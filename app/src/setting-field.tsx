@@ -24,6 +24,7 @@ import { resolvedSetting, settingEntry, text, type AppImage, type Capsule, type 
 import { makeDefault, resetSetting, saveSettings, settingDefinition, settingMisfit, type StoredValueError } from './store'
 import type { FoldStore } from './fold'
 import type { RendererView } from './renderers'
+import { imageTheme, THEME_SETTING } from './theme'
 
 // Whether the person can keep their own value for the setting: 'personal' when they can, otherwise why not.
 type Personal = 'personal' | 'not_personal' | 'locked' | 'overridden'
@@ -34,6 +35,8 @@ export interface BoundSetting {
   shared: boolean
   // Why a value doesn't fit the setting's type, as the store would refuse it, or undefined when it fits.
   misfit: (value: unknown) => string | undefined
+  // A choice's values with the words each is shown by; undefined for other value types.
+  choices?: { value: unknown; label: string }[]
 }
 
 // The provenance tag's words for each layer: their text keys, and the English an image without them shows instead
@@ -77,7 +80,12 @@ export function boundSetting(image: AppImage, capsule: Capsule, locale: string, 
     : entry.layers?.global_override && Object.hasOwn(entry.layers.global_override, 'value') ? 'overridden' : 'personal'
   const common = entry.layers?.shared as Fields | undefined
   const shared = Array.isArray(definition.scopes) && definition.scopes.includes('shared') && !!common && !Object.hasOwn(common, 'closed')
-  return { label: text(image, locale, definition.label_key), type: definition.value_type, ...resolved,
+  // Triage 2679: a choice of theme shows each theme by its name, the text of its label_key, and keeps the id as the value.
+  // Other choices show their values. A theme the image lacks, or a name without text, is the field's error.
+  const values = definition.value_type.kind === 'choice' && Array.isArray(definition.value_type.values) ? definition.value_type.values : undefined
+  const choices = values?.map(value => ({ value, label: id === THEME_SETTING
+    ? text(image, locale, imageTheme(image, value).label_key) : String(value) }))
+  return { label: text(image, locale, definition.label_key), type: definition.value_type, ...resolved, choices,
     refusals: errors.filter(error => error.capsule === target && error.setting === id).map(error => error.message),
     field: capsule.declaration.id, capsule: target, setting: id, personal, shared,
     misfit: value => settingMisfit(image, id, definition.value_type, value) }
@@ -271,11 +279,11 @@ function Control({ field, id, described, editable }: { field: BoundSetting; id: 
       {...keyboard} ref={typedIn} onChange={event => enter(event.target.value)} onKeyDown={keyDown} onBlur={commit} />
       {unit && <span className="setting-unit">{unit}</span>}</>
   }
-  if (type.kind === 'choice' && Array.isArray(type.values)) {
-    const options = type.values
+  if (field.choices) {
+    const options = field.choices
     return <select value={String(value)} {...common} {...keyboard}
-      onChange={event => { const picked = options.find(option => String(option) === event.target.value); if (picked !== undefined) submit(picked) }}>
-      {options.map(option => <option key={String(option)} value={String(option)}>{String(option)}</option>)}</select>
+      onChange={event => { const picked = options.find(option => String(option.value) === event.target.value); if (picked) submit(picked.value) }}>
+      {options.map(option => <option key={String(option.value)} value={String(option.value)}>{option.label}</option>)}</select>
   }
   if (type.kind !== 'text') {
     // Other value types have no editor yet: their value shows as JSON and isn't edited here.
