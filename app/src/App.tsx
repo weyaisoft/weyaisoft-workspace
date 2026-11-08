@@ -13,7 +13,7 @@
 import { Component, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 import { floatingPriorities, keepStacking, movable, MoveContext, MoveGrip, ResizeGrip, StackSurface, stackingPriority, useFloatingGeometry,
   useFloatMoves, useMoved } from './stacking'
-import { givenImage, hostsFor, numberSetting, object, opName, placement, readImage, refusedEntriesOf, rendererContracts, resolveProps, setting, text, type AppImage, type Capsule, type Contract } from './image'
+import { givenImage, hostsFor, numberSetting, object, opName, placement, readImage, refusedEntriesOf, rendererContracts, resolveProps, setting, text, type AppImage, type Capsule, type Contract, type Placement } from './image'
 import { withTargets } from './place-in'
 import { DockMoveContext, useDockMoves } from './drag-move'
 import { capsuleTitle } from './rename'
@@ -85,12 +85,15 @@ class QuietBoundary extends Component<{ children: ReactNode }, { failed: boolean
 }
 
 // unplaced holds each capsule whose placement is an error and that has no drawable host to show it in (goal 6): its
-// home names a capsule that isn't loaded, or a host that capsule doesn't have. It is never drawn, so ImageView shows its
-// error on the app root, as it does a left-out entry's.
-interface Scene { children: Map<string, Map<string, string[]>>; errors: Map<string, string>; unplaced: Map<string, string> }
+// home names a capsule that isn't loaded, or a host that capsule doesn't have, or its placement loops back to it
+// through its parents. It is never drawn, so ImageView shows its error on the app root, as it does a left-out entry's;
+// a loop shows once, under the first capsule in it (the others are in quiet), naming every one.
+interface Scene {
+  children: Map<string, Map<string, string[]>>; errors: Map<string, string>; unplaced: Map<string, string>; quiet: Set<string>
+}
 function scene(image: AppImage): Scene {
   const children: Scene['children'] = new Map(), errors = new Map<string, string>(), unplaced = new Map<string, string>()
-  const order = new Map<string, number>()
+  const order = new Map<string, number>(), placed = new Map<string, Placement>(), quiet = new Set<string>()
   // A loaded capsule by id: an own entry only, so a target or home naming an inherited property (constructor,
   // toString, __proto__) is a capsule that isn't loaded.
   const loaded = (id: string) => Object.hasOwn(image.capsules, id) ? image.capsules[id] : undefined
@@ -120,7 +123,24 @@ function scene(image: AppImage): Scene {
         where = { parent: capsule.home.capsule, host: capsule.home.host, order: 0 }
       else { where = undefined; unplaced.set(id, (error as Error).message) }
     }
-    if (!where) continue
+    if (where) placed.set(id, where)
+  }
+  // A capsule whose chain of parents comes back to it is in a loop the root never reaches.
+  for (const id of placed.keys()) {
+    if (unplaced.has(id)) continue
+    const seen = new Set<string>()
+    let at: string | undefined = id
+    while (at !== undefined && !seen.has(at)) { seen.add(at); at = placed.get(at)?.parent }
+    if (at !== id) continue
+    const loop = [id]
+    for (let next = placed.get(id)!.parent; next !== id; next = placed.get(next)!.parent) loop.push(next)
+    loop.sort((a, b) => a.localeCompare(b, 'en'))
+    for (const member of loop) { errors.set(member, 'Placement contains a cycle.'); unplaced.set(member, 'Placement contains a cycle.') }
+    unplaced.set(loop[0], `Placement contains a cycle: ${loop.join(', ')}.`)
+    for (const member of loop.slice(1)) quiet.add(member)
+  }
+  for (const [id, where] of placed) {
+    if (unplaced.has(id)) continue
     order.set(id, where.order)
     const hosts = children.get(where.parent) ?? new Map<string, string[]>()
     hosts.set(where.host, [...(hosts.get(where.host) ?? []), id])
@@ -128,7 +148,7 @@ function scene(image: AppImage): Scene {
   }
   for (const hosts of children.values()) for (const ids of hosts.values())
     ids.sort((a, b) => (order.get(a)! - order.get(b)!) || a.localeCompare(b, 'en'))
-  return { children, errors, unplaced }
+  return { children, errors, unplaced, quiet }
 }
 
 // The form a drawn capsule takes in the form its host gives it: its placement.display, or full while it shows an alert.
@@ -191,7 +211,11 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
     ? commandPreview(compiled, store.values, commands.preview, store.address.profile) : undefined) ?? saved),
   [commands.preview, compiled, store, saved])
   const source = fitted.image
-  const roots = Object.entries(source.capsules).filter(([, c]) => c.renderer === 'app' && !c.home).map(([id]) => id).sort()
+  // An app capsule with no home is a root; so is one whose home places it nowhere (a loop, a missing capsule or host,
+  // goal 6), which can only be drawn as one, its placement error shown on it.
+  const nowhere = useMemo(() => scene(source).unplaced, [source])
+  const roots = Object.entries(source.capsules).filter(([id, c]) => c.renderer === 'app' && (!c.home || nowhere.has(id)))
+    .map(([id]) => id).sort()
   const root = appId ?? roots[0]
   const moved = useFloatMoves(source, root, elements.current, store)
   // Where the person put capsules from their menus this session (ticket 2019) stands in for the stored placement.target,
@@ -220,7 +244,7 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
       // A text or package settings entry the runtime left out (reported under its path, which names it) shows on the root.
       ...Object.entries(leftOut ?? {}).filter(([id]) => !out(id))
         .map(([id, message]) => ({ capsule: id.startsWith('$.') ? root : id, setting: '', message })),
-      ...[...layout.unplaced].filter(([id]) => !out(image.capsules[id].home?.capsule))
+      ...[...layout.unplaced].filter(([id]) => !layout.quiet.has(id) && !out(image.capsules[id].home?.capsule))
         .map(([id, message]) => ({ capsule: id, setting: '', message })), ...fitted.errors]
   }, [compiled, saved, leftOut, root, layout, image, fitted])
   // A fold or a move the store refused shows on its capsule as a stored-value error does.
@@ -522,7 +546,9 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
     const frame = useFrame(), folds = useContext(FoldContext), stored = useContext(StoredContext)
     const capsule = image.capsules[id]
     if (ancestors.includes(id)) throw Error('Placement contains a cycle.')
-    if (layout.errors.has(id)) throw Error(layout.errors.get(id))
+    // The root isn't placed anywhere, so a placement error of its own (it shows on it as a stored-value error does) never
+    // stands in for what it draws.
+    if (ancestors.length > 0 && layout.errors.has(id)) throw Error(layout.errors.get(id))
     if (problem) throw Error(problem)
     // A type with no renderer (a named layout, ticket 2536) is data the shell never draws.
     const renderer = capsule.renderer
@@ -657,9 +683,11 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
         part={name => ({ 'data-part': name, 'data-part-of': id })}
         folded={folds.folded(id)} fold={foldable(capsule) ? () => folds.toggle(id) : undefined} /></>
   }
-  // Goal 6: a capsule whose own content failed still draws its children below its alert, each in its own boundary, in a
-  // plain host of the host's kind, so one container's error never hides what it holds. A host arrange() refuses (its
-  // error is the alert), a child already drawn above it (a cycle) and a folded capsule's children are left out.
+  // Goal 6: a capsule whose own content failed still draws its children below its alert, in a plain host of the host's
+  // kind, so one container's error never hides what it holds. Each child has its own boundary inside its outer element,
+  // and a QuietBoundary around that, so one that fails while drawing its outer element takes no sibling with it. A host
+  // arrange() refuses (its error is the alert), a child already drawn above it and a folded capsule's children are left
+  // out.
   function Children({ id, ancestors, form }: { id: string; ancestors: string[]; form: Form }) {
     const frame = useFrame(), folds = useContext(FoldContext)
     if (form === 'full' && foldable(image.capsules[id]) && folds.folded(id)) return null
@@ -668,7 +696,8 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
       try { entries = arrange(image, id, form, ids, frame) } catch { return null }
       const shown = entries.filter(child => child.id !== id && !ancestors.includes(child.id))
       return shown.length ? <div key={host} className={`capsule-host host-${host}`} data-host={host}>
-        {shown.map(child => <Draw key={child.id} id={child.id} ancestors={[...ancestors, id]} parent={id} form={child.form} />)}
+        {shown.map(child => <QuietBoundary key={child.id}>
+          <Draw id={child.id} ancestors={[...ancestors, id]} parent={id} form={child.form} /></QuietBoundary>)}
       </div> : null
     })
   }

@@ -2,12 +2,14 @@
 // Goal 6 (REQ-0036): one failing capsule never takes the shell down. Each case breaks one field of one capsule entry in
 // the CAS image (null, or a value of the wrong type), reads it as the app does and draws it. The shell stays up, the
 // rest of the frame is drawn, and the break shows exactly one alert, in its place: on the capsule itself when that is
-// drawn; otherwise on the capsule its entry would be drawn in, or on the app root naming it. The capsules: a page's
-// child, a bar, a header tab and the navigation bar (a container with six children).
+// drawn; otherwise on the capsule its entry would be drawn in, or on the app root naming it. The structural breaks run
+// on four capsules: a page's child, a bar, a header tab and the navigation bar (a container with six children). The
+// setting value breaks run on the navigation bar alone: every one takes the same path, whatever the capsule (src/store.ts
+// fittedImage takes a value of the wrong type out before anything reads it), so four capsules would only repeat it.
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { ImageView } from './App'
-import { readImage, type AppImage } from './image'
+import { hostsFor, readImage, type AppImage, type Capsule } from './image'
 import { settingDefinition, shapeMisfit } from './store'
 import cas from '../cas-image.json'
 import catalogue from '../../capsuleer-schemas/catalogue/settings.json'
@@ -26,7 +28,7 @@ const TARGETS: [string, string, string][] = [
 // A value Number() and String() can't convert: both conversions throw.
 const POISON = { toString: 1, valueOf: 1 }
 type Entry = Record<string, any>
-type Break = [string, (entry: Entry) => void]
+type Break = [string, (entry: Entry, capsules: Record<string, Entry>) => void]
 const set = (path: string[], value: unknown) => (entry: Entry) => {
   let at = entry
   for (const key of path.slice(0, -1)) at = at[key] ??= {}
@@ -53,6 +55,19 @@ const fields: Break[] = [
   ...each('renderer props', ['declaration', 'content', 'props'], [null, 5, 'x', [], POISON, { no_such_input: 1 }]),
   ...each('declaration', ['declaration'], [null, 5, 'x']),
 ]
+// Placements that loop back: the capsule homed in itself (for one with no host, a host it doesn't have); and, for one
+// that holds capsules, its placement.target naming itself, and it homed in a frame that is homed in it.
+const LOOP_PARTNER = 'cas.pages.showcase.full'
+const loops = (target: string): Break[] => {
+  const host = hostsFor(cas.capsules[target as keyof typeof cas.capsules] as unknown as Capsule)[0]
+  const self: Break = ['home in itself', (entry: Entry) => { entry.home = { capsule: target, host: host ?? 'children', revision: 1 } }]
+  return host === undefined ? [self] : [self,
+    ['placement.target naming itself', (entry: Entry) => {
+      entry.settings['placement.target'] = { policy: 'on', layers: { own: { value: `${target}/${host}` } } } }],
+    ['home in a frame homed in it', (entry: Entry, capsules: Record<string, Entry>) => {
+      entry.home = { capsule: LOOP_PARTNER, host: 'children', revision: 1 }
+      capsules[LOOP_PARTNER].home = { capsule: target, host, revision: 1 } }]]
+}
 // Every catalogue setting, its own value null, unconvertible, or a primitive of the wrong kind.
 const settings: Break[] = catalogue.settings.flatMap(({ id, value_type: type }) =>
   [null, POISON, type.kind === 'text' ? 5 : 'x'].map((value): Break => [`setting ${id} ${JSON.stringify(value)}`, (entry: Entry) => {
@@ -69,13 +84,14 @@ const fits = (name: string) => {
   return !!type && shapeMisfit(type, JSON.parse(match[2])) === undefined
 }
 
-const cases = TARGETS.flatMap(([target, home, witness]) => [...fields, ...settings]
+const SETTINGS_ON = 'cas.navigation'
+const cases = TARGETS.flatMap(([target, home, witness]) => [...fields, ...loops(target), ...target === SETTINGS_ON ? settings : []]
   .map(([name, edit]) => [`${target}: ${name}`, target, home, witness, name, edit] as const))
 
 test.each(cases)('%s', async (_, target, home, witness, name, edit) => {
   vi.spyOn(console, 'error').mockImplementation(() => {})
   const given = structuredClone(cas) as unknown as { capsules: Record<string, Entry> }
-  edit(given.capsules[target])
+  edit(given.capsules[target], given.capsules)
   const { container } = render(<ImageView image={await readImage(given)} />)
   const at = (id: string) => container.querySelector(`[data-capsule-id="${id}"]`)
   // The shell is up: the root and a capsule elsewhere in the frame are drawn.

@@ -303,7 +303,7 @@ test('Edge: without a store, Float floats the capsule for the session, and the n
 
 // Goal 6: a move_to that isn't a list doesn't fit the setting, so it is ignored before anything reads it and the capsule
 // says so once (src/store.ts fittedImage); Move is still disabled.
-test('Edge: "only" entries naming inherited names, nothing usable or no list at all leave Move disabled, with no error', () => {
+test('Edge: "only" entries naming inherited names, nothing usable or no list at all leave Move disabled; a move_to that is not a list says so once', () => {
   for (const [move_to, alerts] of [[['constructor/children', 'toString/members', '__proto__/children', 'home'], []],
     ['dest/children', ['placement.move_to: the compiled own value is ignored: value: expected a list, got "dest/children".']], [[], []]] as const) {
     const { container, unmount } = render(<ImageView image={moving('only', { 'placement.move_to': move_to })} />)

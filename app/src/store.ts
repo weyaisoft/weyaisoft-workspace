@@ -6,7 +6,7 @@
 // The capsule store client (ticket 1596). A loopback store's read procedures give the app its image and the stored
 // setting values the active profile resolves with. Later write tickets add their calls here.
 import catalogue from '../../capsuleer-schemas/catalogue/settings.json'
-import { object, opName, readImage, settingEntry, type AppImage, type Fields } from './image'
+import { LAYERS, object, opName, readImage, settingEntry, type AppImage, type Fields } from './image'
 import { fitsSchema } from './keys'
 import { machineStatesFor } from './capsule-machines'
 
@@ -636,28 +636,36 @@ export function shapeMisfit(vt: Fields, v: unknown, path = 'value'): string | un
 // of the wrong type) taken out of its layer, as withStoredValues leaves out a stored one that doesn't fit. A setting
 // entry that isn't an object with an object of layers is taken out whole. So one malformed value never reaches a reader
 // outside the capsule's boundary, and its capsule draws with the value below it (or the catalogue default). Each capsule
-// with any taken out gets one error saying what and why. The given image comes back unchanged (the same object) when
+// with any taken out gets one error saying what and why. A setting that guards a capsule (GUARDED) doesn't fall back to
+// the layer below when the value taken out is the one that applies, or its whole entry is: that may be the permissive
+// default, so it takes its guarding value there instead. The given image comes back unchanged (the same object) when
 // every value has its shape.
+const GUARDED: Record<string, unknown> = { 'lifecycle.protected': true, 'layout.locked': true, 'lifecycle.removable': false,
+  'placement.moves': 'nowhere', 'lifecycle.ask_before_remove': true }
 export function fittedImage(image: AppImage): { image: AppImage; errors: StoredValueError[] } {
-  const errors: StoredValueError[] = [], drop: [string, string, string?][] = []
+  // Each value to take out: its capsule, setting and layer (none for the whole entry), and whether the guarding value
+  // stands in for it.
+  const errors: StoredValueError[] = [], drop: [string, string, string | undefined, boolean][] = []
   for (const [id, capsule] of Object.entries(image.capsules)) {
     if (!object(capsule.settings)) continue // Content reports the capsule's missing settings inside its boundary.
     const ignored: [string, string][] = []
     for (const [setting, entry] of Object.entries(capsule.settings as Record<string, unknown>)) {
       if (!object(entry) || (entry.layers !== undefined && !object(entry.layers))) {
         ignored.push([setting, `${setting}: the compiled setting entry is ignored: it is not an entry with layers.`])
-        drop.push([id, setting])
+        drop.push([id, setting, undefined, Object.hasOwn(GUARDED, setting)])
         continue
       }
       const type = definition(image, setting)?.value_type
-      for (const [layer, slot] of Object.entries(entry.layers ?? {})) {
+      const layers = entry.layers as Record<string, unknown> | undefined ?? {}
+      const applies = [...LAYERS].reverse().find(layer => object(layers[layer]) && Object.hasOwn(layers[layer] as Fields, 'value'))
+      for (const [layer, slot] of Object.entries(layers)) {
         if (!object(slot) || !Object.hasOwn(slot, 'value')) continue
         let why: string | undefined
         try { why = type ? shapeMisfit(type, slot.value) : 'the setting has no known value type' }
         catch { why = 'the value cannot be read' }
         if (!why) continue
         ignored.push([setting, `${setting}: the compiled ${layer} value is ignored: ${why}.`])
-        drop.push([id, setting, layer])
+        drop.push([id, setting, layer, layer === applies && Object.hasOwn(GUARDED, setting)])
       }
     }
     if (ignored.length) errors.push({ capsule: id, setting: ignored.length === 1 ? ignored[0][0] : '',
@@ -665,11 +673,15 @@ export function fittedImage(image: AppImage): { image: AppImage; errors: StoredV
   }
   if (!drop.length) return { image, errors }
   const result = { ...image, capsules: { ...image.capsules } }
-  for (const [id, setting, layer] of drop) {
+  for (const [id, setting, layer, guard] of drop) {
     const capsule = result.capsules[id] = { ...result.capsules[id], settings: { ...result.capsules[id].settings } }
-    if (layer === undefined) { delete capsule.settings[setting]; continue }
+    if (layer === undefined) {
+      if (guard) capsule.settings[setting] = { policy: 'on', layers: { own: { value: GUARDED[setting] } } }
+      else delete capsule.settings[setting]
+      continue
+    }
     const entry = capsule.settings[setting], { value: _, ...rest } = entry.layers![layer] as Fields
-    capsule.settings[setting] = { ...entry, layers: { ...entry.layers, [layer]: rest } }
+    capsule.settings[setting] = { ...entry, layers: { ...entry.layers, [layer]: guard ? { ...rest, value: GUARDED[setting] } : rest } }
   }
   return { image: result, errors }
 }

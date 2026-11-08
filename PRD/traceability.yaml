@@ -17121,7 +17121,7 @@ files:
   - id: TST-0014
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 4071b13a185786574ff194d3a59b8cd08da9fca0230531b52cc60dd601db3857
+  reviewed_sha256: 7f430f9df2bd4d19f8fc7f1703f4616b9444f03203051d31556fa4622351152a
 - path: app/src/App.tsx
   role: implementation
   mode: inline
@@ -17365,7 +17365,7 @@ files:
   - id: IMP-0021
     reviewed_revision: 5
     review_note: Ticket 2707 - first slice of the app map, the structure view with search; passes its rows to the renderer.
-  reviewed_sha256: 5746e8ad3f88c0559597fe3589f5789831e10b030e56bb6303748223ef2379fa
+  reviewed_sha256: 6c58a5cb68949e25c85e936ab9d7dcd449b48e73e68806d775c3647fe382ac99
 - path: app/src/app-map.test.ts
   role: test
   mode: inline
@@ -18815,7 +18815,7 @@ files:
   - id: TST-0011
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: b331e567fd4d0c1b3649f52181f67e2fdf388228529e5e9d4df43d85a1f01236
+  reviewed_sha256: 582262b848b8d6d13c91c50f810d245b8caf590f513f0d0234b09986d67cddd3
 - path: app/src/fixtures/compiled.ts
   role: test
   mode: inline
@@ -27113,7 +27113,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2003 - Wait for capsule focus after session placement redraws, keeping the asserted focus target.
-  reviewed_sha256: e7eabb2014288122ec5c3f31d8a4a4f3afd5d38b12a06e230f250d1f2d53a33f
+  reviewed_sha256: ad26b9c935ba0614eed6fef35e733823c8c7aed143de32e4c39ffbda9e035b03
 - path: app/src/place-in.ts
   role: implementation
   mode: inline
@@ -30351,7 +30351,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: dc777940d10d447ef029b64498f58f8b08caa51c84c15f936cf8e141b4e1d250
+  reviewed_sha256: e03a3195de2c5aeb333eb96a61f27b68e697357b96c6bd32e663496511143803
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline
