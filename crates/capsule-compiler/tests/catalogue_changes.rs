@@ -3,11 +3,11 @@
 //! corpus examples: a missing migration, a carried one, a value the step's migration maps or retires, and a put in the
 //! same set, whose own values the migration leaves as written. Ticket 2685: the only run of these shared cases since
 //! catalogue-changes.test.mjs moved here; one session checks them all, and a check changes nothing it holds. Since
-//! ticket 2697 the shipped catalogue is at version 2 and the cases step from 2 to 3.
+//! goal 1 (appearance.theme refers to a held theme) the shipped catalogue is at version 3 and the cases step from 3 to 4.
 mod support;
 use serde_json::{json, Value};
 
-/// The corpus, which holds no migration from the shipped version 2, without the corpus change set that steps from it.
+/// The corpus, which holds no migration from the shipped version 3, without the corpus change set that steps from it.
 fn world() -> Vec<(String, Value)> {
     let held = ["change-set-catalogue-revision"];
     let names = support::json_in("examples/valid");
@@ -19,7 +19,7 @@ fn world() -> Vec<(String, Value)> {
 fn shared_catalogue_change_cases() {
     let shared: Value = serde_json::from_str(include_str!("catalogue-change-cases.json")).unwrap();
     let docs = world();
-    assert!(!docs.iter().any(|(_, d)| d["schema"] == "capsuleer/migration@1" && d["layer"] == "setting-catalogue" && d["from_version"] == 2));
+    assert!(!docs.iter().any(|(_, d)| d["schema"] == "capsuleer/migration@1" && d["layer"] == "setting-catalogue" && d["from_version"] == 3));
     let mut session = support::session(&docs);
     let baseline = session.check_documents(&[], 0);
     assert!(baseline.accepted(), "baseline: {:?}", support::reasons(&baseline));
@@ -60,7 +60,7 @@ fn shared_catalogue_change_cases() {
     }
 }
 
-/// Ticket 2697: the ledger records the SHA-256 of the shipped catalogue's canonical JSON at version 2, so a catalogue that
+/// Ticket 2697: the ledger records the SHA-256 of the shipped catalogue's canonical JSON at each version from 2 (now 3), so a catalogue that
 /// gains or revises a setting while staying at a recorded version is refused, naming the version and the step to take.
 /// Raising the version (with its migration) steps past the record; a ledger with no record checks nothing, as an old
 /// store's ledger doesn't.
@@ -82,34 +82,34 @@ fn a_catalogue_change_without_a_version_step_is_refused() {
     let refused = |docs: &[(String, Value)], case: &str| {
         let report = support::check(docs, &[]);
         assert!(report.refusals.iter().any(|d| d.code == "E_CATALOGUE_UNSTEPPED" && d.path.ends_with("settings.json.version")
-            && d.message.contains("setting catalogue version 2 doesn't match") && d.message.contains("raise the version to 3")),
+            && d.message.contains("setting catalogue version 3 doesn't match") && d.message.contains("raise the version to 4")),
             "{case}: {:?}", support::reasons(&report));
     };
-    // Gains a setting at version 2, as layout.locked, layout.collapse_order and appearance.theme once were at version 1.
+    // Gains a setting at version 3, as layout.locked, layout.collapse_order and appearance.theme once were at version 1.
     refused(&edited(&|c, l| {
-        c["settings"].as_array_mut().unwrap().push(badge(2));
+        c["settings"].as_array_mut().unwrap().push(badge(3));
         l["settings"].as_array_mut().unwrap().push(json!("appearance.badge"));
     }), "added");
-    // Revises a setting at version 2 (a new default), or reorders the settings, which the canonical JSON keeps.
+    // Revises a setting at version 3 (a new default), or reorders the settings, which the canonical JSON keeps.
     refused(&edited(&|c, _| c["settings"][0]["default"] = json!(20000)), "revised default");
     refused(&edited(&|c, _| { c["settings"].as_array_mut().unwrap().swap(0, 1); }), "reordered");
-    // A record that names version 2 with another hash refuses the shipped catalogue too.
-    refused(&edited(&|_, l| l["versions"][0]["sha256"] = json!("0".repeat(64))), "another record");
-    // The step: version 3, the added setting since 3, its id in the ledger and the migration from 2 to 3.
+    // A record that names version 3 with another hash refuses the shipped catalogue too.
+    refused(&edited(&|_, l| l["versions"][1]["sha256"] = json!("0".repeat(64))), "another record");
+    // The step: version 4, the added setting since 4, its id in the ledger and the migration from 3 to 4.
     let mut stepped = edited(&|c, l| {
-        c["version"] = json!(3);
-        c["settings"].as_array_mut().unwrap().push(badge(3));
+        c["version"] = json!(4);
+        c["settings"].as_array_mut().unwrap().push(badge(4));
         l["settings"].as_array_mut().unwrap().push(json!("appearance.badge"));
     });
     let report = support::check(&stepped, &[]);
-    assert!(report.refusals.iter().any(|d| d.message.contains("has no migration from 2 to 3")), "a step needs its migration: {:?}", support::reasons(&report));
-    stepped.push(("migration-catalogue-3.json".into(), json!({"schema":"capsuleer/migration@1","layer":"setting-catalogue",
-        "from_version":2,"to_version":3,"steps":[{"op":"map_value","setting":"appearance.shape","map":[{"from":"pill","to":"rounded"}]}]})));
+    assert!(report.refusals.iter().any(|d| d.message.contains("has no migration from 3 to 4")), "a step needs its migration: {:?}", support::reasons(&report));
+    stepped.push(("migration-catalogue-4.json".into(), json!({"schema":"capsuleer/migration@1","layer":"setting-catalogue",
+        "from_version":3,"to_version":4,"steps":[{"op":"map_value","setting":"appearance.shape","map":[{"from":"pill","to":"rounded"}]}]})));
     let report = support::check(&stepped, &[]);
     assert!(report.accepted(), "a version step passes: {:?}", support::reasons(&report));
     // An old store's ledger records no version, so its catalogue isn't compared.
     let old = edited(&|c, l| {
-        c["settings"].as_array_mut().unwrap().push(badge(2));
+        c["settings"].as_array_mut().unwrap().push(badge(3));
         l["settings"].as_array_mut().unwrap().push(json!("appearance.badge"));
         l.as_object_mut().unwrap().remove("versions");
     });
@@ -126,8 +126,16 @@ fn the_shipped_migration_loads_with_the_catalogue() {
         && d["from_version"] == 1 && d["to_version"] == 2), "the migration loads with the catalogue files");
     let report = support::check(&base, &[]);
     assert!(report.accepted(), "{:?}", support::reasons(&report));
-    let missing: Vec<(String, Value)> = base.into_iter().filter(|(n, _)| n != "catalogue/setting-migration-2.json").collect();
+    let missing: Vec<(String, Value)> = base.iter().filter(|(n, _)| n != "catalogue/setting-migration-2.json").cloned().collect();
     let report = support::check(&missing, &[]);
     assert!(report.refusals.iter().any(|d| d.code == "E_CATALOGUE_MIGRATION" && d.message.contains("has no migration from 1 to 2")),
+        "{:?}", support::reasons(&report));
+    // Goal 1: the step from 2 to 3 (appearance.theme refers to a held theme) ships beside it and keeps dark and light.
+    let three = base.iter().find(|(n, _)| n == "catalogue/setting-migration-3.json").map(|(_, d)| d.clone()).expect("the step from 2 to 3 loads");
+    assert_eq!((&three["from_version"], &three["to_version"]), (&json!(2), &json!(3)));
+    assert_eq!(three["steps"], json!([{"op":"map_value","setting":"appearance.theme","map":[{"from":"dark","to":"dark"},{"from":"light","to":"light"}]}]));
+    let missing: Vec<(String, Value)> = base.into_iter().filter(|(n, _)| n != "catalogue/setting-migration-3.json").collect();
+    let report = support::check(&missing, &[]);
+    assert!(report.refusals.iter().any(|d| d.code == "E_CATALOGUE_MIGRATION" && d.message.contains("has no migration from 2 to 3")),
         "{:?}", support::reasons(&report));
 }

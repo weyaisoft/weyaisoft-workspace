@@ -583,8 +583,9 @@ fn build_inner(
     if let Some(e) = errors.into_iter().next() {
         return Err(error("E_EMIT_PORTS", &e.capsule, &e.path, e.message));
     }
-    // The image carries every shipped theme; `theme` is appearance.theme's default, so readers of one theme keep
-    // working. Each theme a person can pick must be one the image carries.
+    // The image carries every theme the world holds; `theme` is appearance.theme's default, so readers of one theme keep
+    // working. Each theme a person can pick must be one the image carries: appearance.theme refers to a held theme,
+    // which the value check holds to the world, so only its default is checked here (and a choice list's values).
     let choice = w.get("setting", "appearance.theme").ok_or_else(|| {
         error("E_EMIT_THEME", "", "$.theme", "the catalogue has no appearance.theme setting")
     })?;
@@ -846,6 +847,7 @@ mod tests {
             "catalogue/core.json",
             "catalogue/text.en-GB.json",
             "catalogue/setting-migration-2.json",
+            "catalogue/setting-migration-3.json",
         ]
         .iter()
         .map(|p| root().join(p))
