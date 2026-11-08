@@ -1991,3 +1991,13 @@ entries:
       - "test-scheduling.test.mjs 59 passed (failed on main 4ce03b50, then on a second rule once the first was fixed); command-line, shown and command-browser tests passed; quick_validate passed capsuleer-build."
     evidence:
       - app/vite.config.ts
+  - date: "2026-11-08"
+    task_id: release_goals_records_5
+    summary: release_goals names feat/as-of (goal 7.1, the store's as-of query), and pattern open_for_write_truncates_first
+    status: verified
+    changes:
+      - "memory.yaml, patterns.yaml."
+    verification:
+      - "validate_traceability.py --base origin/main passed."
+    evidence:
+      - patterns.yaml

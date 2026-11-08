@@ -541,3 +541,9 @@ patterns:
     examples:
       - 2026-11-08 - test-scheduling failed on main 4ce03b50 (fixed on fix/test-scheduling).
 
+  - id: open_for_write_truncates_first
+    name: open(p, 'w').write(open(p).read() + x) empties the file before reading it
+    context: Python evaluates open(p, 'w') - which truncates - before the inner read, so the file ends up holding only the appended text. Twice on 2026-11-08 this cut changelog.yaml to one entry; the validator caught it ("inline IDs differ from artifact mapping") both times.
+    approach: Read into a variable first, then write; or append with the shell (cat >> file). If the validator says a records file's inline IDs differ, check the file's length against main before anything else.
+    examples:
+      - 2026-11-08 - records/goal-branches and fix/test-scheduling changelog edits.
