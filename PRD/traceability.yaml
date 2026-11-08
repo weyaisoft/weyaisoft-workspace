@@ -9512,7 +9512,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: b825ed7f719ab7c7d0541b5d8e037f6034fd738de96c4898858d3f7f42f48f38
+  reviewed_sha256: 3e28c9f63a1f6638ee5ad22e5ad3ece795ac2fb62aa39611794c03345b3ba1ba
 - path: README.md
   role: support
   mode: inline
@@ -15461,7 +15461,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
-  reviewed_sha256: c1a30d5836724b23a174fdf00ef7db2560e04b9981704bf200ad985ef51586ea
+  reviewed_sha256: d8e1b41ac2632422eb59f05ec79519b882fd6f3b959779edc380f81cef40a59b
 - path: app/reorder-browser.test.mjs
   role: test
   mode: inline
@@ -18251,7 +18251,7 @@ files:
   - id: TST-0032
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 14005636c9a200e24993fbce0a665c7c11b455441291419c55d570bb8108a17f
+  reviewed_sha256: 02b01c22bc29c6f78d03334e9ccaeca09f041e0e3604ec469aea33160ab3b152
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -94679,7 +94679,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 04ddae3f8336166090604734c101a4a01e19462dd759a74dce2a9b3121920dff
+  reviewed_sha256: b90fbdf6a4fa00caaa84284ee5c344ba1f0655cddba7552be1a8190cb4e2c8aa
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
