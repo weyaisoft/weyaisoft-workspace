@@ -7,6 +7,7 @@ import { catalogueRenderers, readImage, settingEntry, type AppImage } from './im
 import { outerParts } from './renderers'
 import { activeTheme, contrast, designSheet, readTheme, themeStyle, type Theme } from './theme'
 import { frameImage } from './fixtures/frame'
+import { settingMisfit } from './store'
 import cas from '../cas-image.json'
 import core from '../../capsuleer-schemas/catalogue/core.json'
 
@@ -198,6 +199,32 @@ test('picking light restyles the drawn app root from the light tokens', async ()
   for (const [name, token] of Object.entries(cas.themes.light.tokens).filter(([, token]) => token.kind === 'colour'))
     expect(redrawn.style.getPropertyValue(`--theme-${name}`)).toBe(token.value)
   expect(redrawn.style.colorScheme).toBe('light')
+})
+
+// Triage 2679: the Theme field offers each theme by its name, the text of the theme document's label_key, and saves its id.
+test('the Theme field offers each theme by its name and keeps its id as the value', async () => {
+  const image = await readImage(structuredClone(cas))
+  // Deliberately unlike the id: the name must come from the theme's label_key text.
+  image.text['en-GB'][image.themes!.light.label_key] = { text: 'Daylight' }
+  const { container } = render(<ImageView image={image} pageId="cas.pages.settings" />)
+  const field = container.querySelector<HTMLElement>('[data-capsule-id="cas.pages.settings.theme"]')!
+  const options = within(field).getAllByRole('option') as HTMLOptionElement[]
+  expect(options.map(option => [option.value, option.textContent])).toEqual([['dark', 'Dark'], ['light', 'Daylight']])
+  expect(within(field).getByRole('combobox')).toHaveProperty('value', 'dark')
+})
+
+// Goal 1: appearance.theme refers to a theme the world holds, so the field offers every theme the image carries, a saved
+// one included, and a value naming a theme the image lacks doesn't fit, naming it.
+test('the Theme field offers every theme the image carries, and a theme it lacks does not fit', async () => {
+  const image = await readImage(structuredClone(cas))
+  image.themes!.mint = { ...image.themes!.light, id: 'mint', label_key: 'theme.mint' }
+  image.text['en-GB']['theme.mint'] = { text: 'Mint' }
+  const { container } = render(<ImageView image={image} pageId="cas.pages.settings" />)
+  const field = container.querySelector<HTMLElement>('[data-capsule-id="cas.pages.settings.theme"]')!
+  const options = within(field).getAllByRole('option') as HTMLOptionElement[]
+  expect(options.map(option => [option.value, option.textContent])).toEqual([['dark', 'Dark'], ['light', 'Light'], ['mint', 'Mint']])
+  expect(settingMisfit(image, 'appearance.theme', { kind: 'ref', to: 'theme' }, 'mint')).toBeUndefined()
+  expect(settingMisfit(image, 'appearance.theme', { kind: 'ref', to: 'theme' }, 'sepia')).toBe('value: theme "sepia" is not in the image')
 })
 
 test('the reader refuses a theme list without the default theme or with a theme filed under another id', async () => {

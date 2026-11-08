@@ -26,6 +26,28 @@ export const Capsule = __t.object("Capsule", {
 });
 export type Capsule = __Infer<typeof Capsule>;
 
+export const ChangeCounts = __t.object("ChangeCounts", {
+  put: __t.u64(),
+  delete: __t.u64(),
+  set: __t.u64(),
+  reset: __t.u64(),
+  text: __t.u64(),
+  state: __t.u64(),
+  themes: __t.u64(),
+  catalogues: __t.u64(),
+  types: __t.u64(),
+});
+export type ChangeCounts = __Infer<typeof ChangeCounts>;
+
+export const ChangeSetLog = __t.object("ChangeSetLog", {
+  revision: __t.u64(),
+  name: __t.string(),
+  madeBy: __t.string(),
+  savedMs: __t.u64(),
+  changeSet: __t.string(),
+});
+export type ChangeSetLog = __Infer<typeof ChangeSetLog>;
+
 export const CheckedState = __t.object("CheckedState", {
   singleton: __t.u8(),
   storeLock: __t.string(),
@@ -47,11 +69,31 @@ export const Document = __t.object("Document", {
 });
 export type Document = __Infer<typeof Document>;
 
+export const HistoryEntry = __t.object("HistoryEntry", {
+  revision: __t.u64(),
+  name: __t.string(),
+  get madeBy() {
+    return Maker;
+  },
+  savedMs: __t.u64(),
+  intent: __t.string(),
+  get counts() {
+    return ChangeCounts;
+  },
+});
+export type HistoryEntry = __Infer<typeof HistoryEntry>;
+
 export const ImageJob = __t.object("ImageJob", {
   scheduledId: __t.u64(),
   scheduledAt: __t.scheduleAt(),
 });
 export type ImageJob = __Infer<typeof ImageJob>;
+
+export const Maker = __t.object("Maker", {
+  kind: __t.string(),
+  id: __t.string(),
+});
+export type Maker = __Infer<typeof Maker>;
 
 export const PersonState = __t.object("PersonState", {
   id: __t.string(),
@@ -76,6 +118,17 @@ export const SettingValue = __t.object("SettingValue", {
 });
 export type SettingValue = __Infer<typeof SettingValue>;
 
+export const SettingValuesAsOf = __t.object("SettingValuesAsOf", {
+  revision: __t.u64(),
+  get values() {
+    return __t.array(SettingValue);
+  },
+  get unknown() {
+    return __t.array(UnknownValue);
+  },
+});
+export type SettingValuesAsOf = __Infer<typeof SettingValuesAsOf>;
+
 export const TextEntry = __t.object("TextEntry", {
   id: __t.string(),
   document: __t.u64(),
@@ -84,6 +137,17 @@ export const TextEntry = __t.object("TextEntry", {
   value: __t.string(),
 });
 export type TextEntry = __Infer<typeof TextEntry>;
+
+export const UnknownValue = __t.object("UnknownValue", {
+  id: __t.string(),
+  capsule: __t.string(),
+  setting: __t.string(),
+  scope: __t.string(),
+  person: __t.option(__t.string()),
+  locale: __t.option(__t.string()),
+  reason: __t.string(),
+});
+export type UnknownValue = __Infer<typeof UnknownValue>;
 
 export const World = __t.object("World", {
   singleton: __t.u8(),

@@ -367,6 +367,50 @@ test('Focus: Tab from the field reaches its editor', async () => {
   expect(document.activeElement).toBe(view.control())
 })
 
+// What the app's assertive live region (setting-field.tsx SettingAnnouncer) says: the page's copy, beside the capsules.
+const spokenRefusal = (root: ParentNode = document) => root.querySelector<HTMLElement>('[data-setting-announce="refusal"]')!
+test.each(['save refusal', 'not a whole number'] as const)('Spoken: a %s reaches the assertive region', async why => {
+  const source: FakeStore = { image: imageFor(), values: [stored(NAV, THICKNESS, 'personal', 360, { revision: 7 })] }
+  if (why === 'save refusal') source.reply = { apply_change_set: { status: 530,
+    body: JSON.stringify({ refusals: [{ code: 'R_REPLACES_REVISION', path: 'settings', message: 'Another window changed this setting.' }] }) } }
+  const view = await open(source)
+  const region = spokenRefusal(view.container)
+  expect(region).toHaveAttribute('aria-live', 'assertive')
+  expect(region).toHaveAttribute('aria-atomic', 'true')
+  expect(spokenRefusal(view.container).nextElementSibling).toHaveAttribute('aria-atomic', 'true')
+  commit(view.control(), why === 'save refusal' ? '420' : '8.5', 'Enter')
+  const words = why === 'save refusal' ? 'Another window changed this setting.' : 'Not saved: "8.5" is not a whole number.'
+  await waitFor(() => expect(region.textContent!.trim()).toContain(words))
+  expect(region.textContent!.trim()).toBe(view.field().querySelector('[data-part="refusal"]')!.textContent)
+})
+test("Spoken: the same refusal said twice changes the region's text, so it is spoken again", async () => {
+  const view = await open({ image: imageFor(), values: [stored(NAV, THICKNESS, 'personal', 360, { revision: 7 })] })
+  const region = spokenRefusal(view.container)
+  commit(view.control(), '8.5', 'Enter')
+  await waitFor(() => expect(region.textContent!.trim()).toBe('Not saved: "8.5" is not a whole number.'))
+  const first = region.textContent
+  commit(view.control(), '8.5', 'Enter')
+  await waitFor(() => expect(region.textContent).not.toBe(first))
+  expect(region.textContent!.trim()).toBe(first!.trim())
+  expect(view.fake.changeSets()).toEqual([])
+})
+test("Spoken: a write that clears the field's refusal clears the region too, keeping its turn", async () => {
+  const view = await open({ image: imageFor(), values: [stored(NAV, THICKNESS, 'personal', 360, { revision: 7 })] })
+  const region = spokenRefusal(view.container)
+  commit(view.control(), '8.5', 'Enter')
+  await waitFor(() => expect(region.textContent!.trim()).toBe('Not saved: "8.5" is not a whole number.'))
+  const first = region.textContent
+  commit(view.control(), '420', 'Enter')
+  await waitFor(() => expect(view.source.values?.find(v => v.setting === THICKNESS)?.value).toBe(420))
+  await settle()
+  expect(view.field().querySelector('[data-part="refusal"]')?.textContent ?? '').toBe('')
+  expect(region.textContent, 'a resolved refusal is not left in the region').toBe('')
+  // The turn is kept: the same refusal said again still differs from what the region said before.
+  commit(view.control(), '8.5', 'Enter')
+  await waitFor(() => expect(region.textContent!.trim()).toBe('Not saved: "8.5" is not a whole number.'))
+  expect(region.textContent).not.toBe(first)
+})
+
 // Ticket 2224 spec. Expected red: Settings is still disabled with the generic unavailable reason.
 // Use compiled setting_field capsules and the existing store transport; no dialog implementation is mocked.
 describe('2224 cog opens compiled setting fields', () => {
@@ -617,5 +661,23 @@ describe('2224 cog opens compiled setting fields', () => {
     expect(control).toBeDisabled()
     expect(description(control)).toBe(pageReason)
     expect(within(inPanel(dialog)).getByRole('button', { name: /^Reset$/ })).toBeDisabled()
+  })
+  test('Spoken: a refused value in the open dialog is spoken by an announcer inside the dialog, which opens empty', async () => {
+    const view = await open({ image: cogImage(), values: [stored(NAV, THICKNESS, 'personal', 360)] })
+    // A refusal on the page first: the dialog's announcer must not open holding it.
+    commit(view.control(), '7', 'Enter')
+    await waitFor(() => expect(spokenRefusal(view.container).textContent).toMatch(/\S/))
+    const dialog = panel(view.container)
+    const inside = dialog.querySelector<HTMLElement>('[data-setting-announce="refusal"]')
+    expect(inside, 'the dialog draws its own assertive region').not.toBeNull()
+    expect(inside).toHaveAttribute('aria-live', 'assertive')
+    expect(inside).toHaveAttribute('aria-atomic', 'true')
+    expect(inside!.textContent, 'it opens empty').toBe('')
+    expect(dialog.querySelector('[data-setting-announce="added"]')!.textContent).toBe('')
+    commit(editor(dialog), '8.5', 'Enter')
+    await waitFor(() => expect(inside!.textContent!.trim()).toBe('Not saved: "8.5" is not a whole number.'))
+    expect(inside!.textContent!.trim()).toBe(inPanel(dialog).querySelector('[data-part="refusal"]')!.textContent)
+    shut(dialog)
+    expect(document.querySelectorAll('[data-setting-announce]'), "the dialog's copy unmounts when it closes").toHaveLength(2)
   })
 })

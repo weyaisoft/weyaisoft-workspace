@@ -381,8 +381,17 @@ try {
       await paintedFrame()
       for (const element of drawn) if (!expected.has(element.getAttribute('data-capsule-id'))) return `${element.getAttribute('data-capsule-id')}: unexpected capsule`
       const nonempty = rect => rect.width > 0 && rect.height > 0
+      // The setting fields' live regions (setting-field.tsx SettingAnnouncer) are read by screen readers only: drawn
+      // beside the capsules, clipped to nothing, so a redraw never re-inserts what they've said. The exemption holds
+      // only for a region that is one text holder, no bigger than 1x1 px and clipping what overflows it.
+      for (const element of document.querySelectorAll('[data-setting-announce]')) {
+        const box = element.getBoundingClientRect()
+        if (element.firstElementChild || box.width > 1 || box.height > 1 || getComputedStyle(element).overflow !== 'hidden')
+          return `${element.tagName}: visible announce region`
+      }
+      const spoken = element => element.closest('[data-setting-announce]')
       for (const element of document.querySelectorAll('body *')) {
-        if (element === document.getElementById('root') || element.tagName === 'SCRIPT') continue
+        if (element === document.getElementById('root') || element.tagName === 'SCRIPT' || spoken(element)) continue
         const style = getComputedStyle(element)
         if (style.display === 'none' || style.visibility !== 'visible' || element.closest('[data-capsule-id]')) continue
         const range = document.createRange()
@@ -392,7 +401,7 @@ try {
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
       for (let node = walker.nextNode(); node; node = walker.nextNode()) {
         const parent = node.parentElement
-        if (!node.textContent.trim() || !parent || parent.closest('[data-capsule-id], script, style')) continue
+        if (!node.textContent.trim() || !parent || parent.closest('[data-capsule-id], [data-setting-announce], script, style')) continue
         const style = getComputedStyle(parent)
         if (style.display === 'none' || style.visibility !== 'visible') continue
         const range = document.createRange()
@@ -649,7 +658,7 @@ try {
           report.push(`${width}px: caught ${fault} injection at ${target}: ${reason}`)
           await clean(page)
         }
-        for (const fault of ['outside', 'zero-height', 'bare-text', 'unkeyed-text', 'foreign-text', 'hidden', 'invisible-ancestor', 'transparent', 'transparent-ancestor', 'off-screen', 'clipped', 'overlay', ...(width === 375 ? ['overflow'] : [])]) {
+        for (const fault of ['outside', 'zero-height', 'bare-text', 'unkeyed-text', 'foreign-text', 'hidden', 'invisible-ancestor', 'transparent', 'transparent-ancestor', 'off-screen', 'clipped', 'overlay', 'visible-announce', ...(width === 375 ? ['overflow'] : [])]) {
           await page.evaluate(fault => {
             window.__screenCleanup = []
             const restore = fn => window.__screenCleanup.push(fn)
@@ -680,12 +689,14 @@ try {
             if (fault === 'transparent-ancestor') style(document.querySelector('[data-host]'), 'opacity', '0')
             if (fault === 'off-screen') style(document.querySelector('[data-capsule-id]'), 'transform', 'translateX(-100000px)')
             if (fault === 'clipped') style(document.querySelector('[data-capsule-id]'), 'clip-path', 'inset(50%)')
+            // A visible element marked as a setting announce region must not slip past the exemption for those regions.
+            if (fault === 'visible-announce') { const e = document.createElement('div'); e.dataset.settingAnnounce = 'refusal'; e.textContent = 'intruder'; append(e) }
             if (fault === 'overlay') { const e = document.createElement('div'); e.style.cssText = 'position:fixed;inset:0;z-index:99999;background:white'; append(e) }
             if (fault === 'overflow') { const element = document.querySelector('[data-capsule-id]'); style(element, 'max-width', 'none'); style(element, 'width', '1000px') }
           }, fault)
           let reason = ''
           try { await inspect(page, image, width, errors) } catch (error) { reason = error.message }
-          const expected = { outside: 'visible element outside a capsule', 'zero-height': 'visible element outside a capsule', 'bare-text': 'visible text outside a capsule', 'unkeyed-text': 'unkeyed text inside a capsule: "Unkeyedword"', 'foreign-text': 'unkeyed text inside a capsule: "Reset"', hidden: 'not visible', 'invisible-ancestor': 'not visible', transparent: 'not visible', 'transparent-ancestor': 'not visible', 'off-screen': 'not visible', clipped: 'not visible', overlay: 'not visible', overflow: 'horizontal overflow' }[fault]
+          const expected = { outside: 'visible element outside a capsule', 'zero-height': 'visible element outside a capsule', 'bare-text': 'visible text outside a capsule', 'unkeyed-text': 'unkeyed text inside a capsule: "Unkeyedword"', 'foreign-text': 'unkeyed text inside a capsule: "Reset"', hidden: 'not visible', 'invisible-ancestor': 'not visible', transparent: 'not visible', 'transparent-ancestor': 'not visible', 'off-screen': 'not visible', clipped: 'not visible', overlay: 'not visible', 'visible-announce': 'visible announce region', overflow: 'horizontal overflow' }[fault]
           if (!reason.includes(expected)) throw Error(`${width}px: failed to catch ${fault} injection: ${reason || 'no error'}`)
           report.push(`${width}px: caught ${fault} injection`)
           await clean(page)

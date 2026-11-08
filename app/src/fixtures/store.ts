@@ -20,8 +20,14 @@
 // Ticket 2782 adds undo_change_set(revision, profile), as the store's (fork/capsule-store/src/lib.rs undo_change_set):
 // it works out the inverse of the profile's own logged set and reset entries from the change sets it accepted, and
 // applies it through apply_change_set as undo.<revision> (so changeSets() lists it), or refuses with the reason.
+// Goal 1 adds apply_change_set's themes: each is checked as the store checks one and, saved, joins the image's themes
+// with the set's text.
+// Goal 7 adds setting_values_as_of(revision, capsule, person), as the store's: the values right after revision, worked
+// out from the change sets it accepted, with what it can't give named, or a refusal naming the range its log covers.
 import { vi } from 'vitest'
 import { HISTORY_COUNTS, type HistoryEntry } from '../store'
+import { contrast, type Theme } from '../theme'
+import core from '../../../capsuleer-schemas/catalogue/core.json'
 
 export const STORE = 'http://127.0.0.1:3000'
 export const DB = 'capsules'
@@ -66,6 +72,7 @@ export function row(doc: ValueDocument, index = 0) {
 // A stored person-state row (ticket 1643): one per capsule, field and profile, as the store keeps it.
 export interface StateRow { capsule: string; field: string; profile: string; value: unknown; revision: number }
 type Procedure = 'app_image' | 'setting_values' | 'person_state' | 'apply_change_set' | 'read_world_revision' | 'history' | 'undo_change_set'
+  | 'setting_values_as_of'
 // What an undo can't hold yet, by history count, as the store's refusal names it.
 const UNDO_REFUSES: [keyof HistoryEntry['counts'], string][] = [['put', 'capsules put'], ['delete', 'capsules deleted'], ['text', 'text'],
   ['state', 'person state'], ['themes', 'themes'], ['catalogues', 'setting catalogues'], ['types', 'types']]
@@ -98,6 +105,14 @@ export function fakeStore(store: FakeStore) {
   const world = { revision: store.revision ?? 3, state: (store.state ?? []).map(r => ({ ...r })), log: [...store.history ?? []] }
   // The text of each change set it accepted, by the revision it made; entries given in history have none.
   const kept = new Map<number, Record<string, unknown>>()
+  // A stored value's address, keyed as the store's setting_id keys it, and a kept change set's set and reset entries.
+  const address = (doc: Partial<ValueDocument>) => JSON.stringify([doc.capsule, doc.setting, doc.scope, doc.scope === 'personal' ? doc.person : null,
+    doc.scope === 'locale' ? doc.locale : null])
+  const sets = (change: Record<string, unknown> | undefined) => (Array.isArray(change?.set) ? change.set : []) as { value: ValueDocument; replaces_revision: number | null }[]
+  const resets = (change: Record<string, unknown> | undefined) => (Array.isArray(change?.reset) ? change.reset : []) as (Partial<ValueDocument> & { revision: number })[]
+  // The value the newest kept set before `before` wrote at the address as that stored revision.
+  const written = (key: string, stored: number, before: number) => [...kept].filter(([made]) => made < before).reverse()
+    .map(([, c]) => sets(c).find(e => address(e.value) === key && e.value.revision === stored)?.value).find(Boolean)
   const at = store.at ?? STORE
   const fetch = vi.fn(async (input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
@@ -107,7 +122,8 @@ export function fakeStore(store: FakeStore) {
     if (store.unreachable) throw new TypeError('Failed to fetch')
     const name = /\/v1\/database\/[^/]+\/call\/([a-z_]+)$/.exec(url)?.[1] as Procedure | undefined
     if (!url.startsWith(at + '/v1/database/') || init.method !== 'POST' || !name ||
-        !['app_image', 'setting_values', 'person_state', 'apply_change_set', 'read_world_revision', 'history', 'undo_change_set'].includes(name))
+        !['app_image', 'setting_values', 'person_state', 'apply_change_set', 'read_world_revision', 'history', 'undo_change_set',
+          'setting_values_as_of'].includes(name))
       return new Response('not found', { status: 404 })
     if ((name === 'apply_change_set' || name === 'undo_change_set') && store.unreachableWrites) throw new TypeError('Failed to fetch')
     const raw = store.reply?.[name]
@@ -138,16 +154,9 @@ export function fakeStore(store: FakeStore) {
       const kinds = [...new Set(UNDO_REFUSES.filter(([count]) => entry.counts[count] > 0).map(([, kind]) => kind))]
       if (kinds.length) return refused('R_UNDO', at, `This change can't be undone yet: it changes ${kinds.join(', ')}`)
       if (!entry.counts.set && !entry.counts.reset) return refused('R_UNDO', at, `Revision ${revision} changes no values, so there is nothing to undo`)
-      const address = (doc: Partial<ValueDocument>) => JSON.stringify([doc.capsule, doc.setting, doc.scope, doc.scope === 'personal' ? doc.person : null,
-        doc.scope === 'locale' ? doc.locale : null])
-      const sets = (change: Record<string, unknown> | undefined) => (Array.isArray(change?.set) ? change.set : []) as { value: ValueDocument; replaces_revision: number | null }[]
-      const resets = (change: Record<string, unknown> | undefined) => (Array.isArray(change?.reset) ? change.reset : []) as (Partial<ValueDocument> & { revision: number })[]
       const before = () => refused('R_UNDO', at, `History doesn't reach back to the value before revision ${revision}`)
       const change = kept.get(revision)
       if (!change) return before()
-      // The value the newest kept set before the entry wrote at the address as that stored revision.
-      const written = (key: string, stored: number) => [...kept].filter(([made]) => made < revision).reverse()
-        .map(([, c]) => sets(c).find(e => address(e.value) === key && e.value.revision === stored)?.value).find(Boolean)
       const changed = (doc: Partial<ValueDocument>) => {
         const key = address(doc), later = [...kept].filter(([made]) => made > revision).reverse()
           .find(([, c]) => sets(c).some(e => address(e.value) === key) || resets(c).some(e => address(e) === key))
@@ -163,13 +172,13 @@ export function fakeStore(store: FakeStore) {
             ...(value.scope === 'locale' ? { locale: value.locale } : {}), revision: value.revision })
           continue
         }
-        const old = written(address(value), replaces_revision)
+        const old = written(address(value), replaces_revision, revision)
         if (!old) return before()
         set.push({ value: back(old, value.revision + 1), replaces_revision: value.revision })
       }
       for (const gone of resets(change)) {
         if (values.some(v => address(v) === address(gone))) return changed(gone)
-        const old = written(address(gone), gone.revision)
+        const old = written(address(gone), gone.revision, revision)
         if (!old) return before()
         set.push({ value: back(old, 1), replaces_revision: null })
       }
@@ -177,6 +186,37 @@ export function fakeStore(store: FakeStore) {
         base_world_revision: world.revision, check_only: false, put: [], delete: [], text: {}, state: [], set, reset }
       return fetch(url.replace(/undo_change_set$/, 'apply_change_set'), { method: 'POST', headers: init.headers,
         body: JSON.stringify([at, JSON.stringify(undo)]) })
+    } else if (name === 'setting_values_as_of') {
+      // setting_values_as_of(revision, capsule, person), as the store's: the values right after revision, from the current
+      // ones with each later kept change set's set and reset entries undone, newest first, and what the log can't give,
+      // named. The fake holds no setting catalogues, so it walks back no step; a history entry given without its text is a
+      // revision the log lacks.
+      const [capsule, person] = Array.isArray(body) && body.length === 3 ? body.slice(1).map(argument) : [false, false]
+      if (!Array.isArray(body) || !Number.isSafeInteger(body[0]) || body[0] < 0 || capsule === false || person === false)
+        return new Response('setting_values_as_of takes a u64 revision and two optional strings', { status: 400 })
+      const revision = body[0] as number, oldest = world.log[0]?.revision, range = `the log covers revisions ${oldest} to ${world.revision}`
+      const unknown: [string, ValueDocument | Partial<ValueDocument>][] = []
+      let held: ValueDocument[] = [...store.values ?? []], gap: number | undefined
+      const put = (key: string, doc: ValueDocument | undefined, gone: Partial<ValueDocument>, verb: string, r: number) => {
+        const index = held.findIndex(v => address(v) === key)
+        if (doc && index >= 0) held[index] = doc; else if (doc) held.push(doc); else if (index >= 0) held.splice(index, 1)
+        if (!doc && verb) unknown.push([`It was written before the log began; revision ${r} ${verb} it`, gone])
+      }
+      for (let r = world.revision; r > revision && oldest !== undefined && revision >= oldest; r--) {
+        const change = kept.get(r)
+        if (!change) { gap = r; break }
+        for (const { value, replaces_revision } of sets(change))
+          put(address(value), replaces_revision === null ? undefined : written(address(value), replaces_revision, r), value, replaces_revision === null ? '' : 'replaced', r)
+        for (const gone of resets(change)) put(address(gone), written(address(gone), gone.revision, r), gone, 'reset', r)
+      }
+      const shown = (doc: Partial<ValueDocument>) => (capsule === undefined || doc.capsule === capsule) && (doc.scope !== 'personal' || (person !== undefined && doc.person === person))
+      reply = oldest === undefined ? [1, `History holds no saved changes yet, so it can't look back to revision ${revision}`]
+        : revision < oldest ? [1, `Revision ${revision} is before the log began; ${range}`]
+        : revision > world.revision ? [1, `Revision ${revision} is after now; ${range}`]
+        : gap !== undefined ? [1, `The log has no entry for revision ${gap}, so it can't look back past it`]
+        : [0, [revision, held.filter(shown).map((doc, index) => row(doc, index)), unknown.filter(([, doc]) => shown(doc))
+          .map(([reason, doc]) => [address(doc), doc.capsule, doc.setting, doc.scope, option(doc.scope === 'personal' ? doc.person : undefined),
+            option(doc.scope === 'locale' ? doc.locale : undefined), reason])]]
     } else if (name === 'person_state') {
       // person_state(profile, capsule) returns only that profile's rows, optionally for one capsule; with no profile,
       // nothing (ticket 1643, REQ-0022).
@@ -252,7 +292,29 @@ export function fakeStore(store: FakeStore) {
         if (entry.replaces_revision !== null || capsule.revision !== 1 || Object.hasOwn(image?.capsules ?? {}, String(capsule.id)))
           return refused('R_REPLACES_REVISION', `${path}.replaces_revision`, `${String(capsule.id)} already exists`)
       }
+      // Goal 1: themes, checked as the store checks a theme (fork/capsule-store via capc): a held theme only at a newer
+      // version, the default theme's token names and kinds, and every colour pair the CAS frame draws (core's frame_pairs),
+      // refused with capc's T_CONTRAST wording, which names the theme and the pair. The image then carries the theme.
+      const themes = (Array.isArray(change.themes) ? change.themes : []) as Theme[]
+      const held = (store.image as { theme: Theme; themes?: Record<string, Theme> } | undefined)
+      for (const [i, theme] of themes.entries()) {
+        const path = `${body[0]}.themes[${i}]`, old = held?.themes?.[theme.id]
+        if (old && theme.version <= old.version) return refused('R_THEME_VERSION', `${path}.version`,
+          `theme ${theme.id} has version ${theme.version}, but the world holds version ${old.version}`)
+        const kinds = (t: Theme) => JSON.stringify(Object.entries(t.tokens).map(([name, token]) => [name, token.kind]).sort())
+        if (held && kinds(theme) !== kinds(held.theme)) return refused('T_TOKEN', `${path}.tokens`,
+          `T_TOKEN: theme ${theme.id} must declare the same tokens, of the same kinds, as the theme ${held.theme.id}`)
+        for (const pair of core.frame_pairs) {
+          const need = pair.use === 'text' ? 4.5 : 3
+          const ratio = contrast(String(theme.tokens[pair.foreground].value), String(theme.tokens[pair.background].value))
+          if (ratio < need) return refused('T_CONTRAST', path, `T_CONTRAST: theme ${theme.id} frame pair ${pair.foreground} on ` +
+            `${pair.background}: token(${pair.foreground}) against token(${pair.background}) is ${ratio.toFixed(2)}:1; requires ${need}:1`)
+        }
+      }
       if (change.check_only) return new Response('', { status: 200 })
+      for (const theme of themes) held!.themes = { ...held!.themes, [theme.id]: theme }
+      if (themes.length) for (const [locale, entries] of Object.entries(change.text as Record<string, Record<string, string>>))
+        for (const [key, text] of Object.entries(entries)) (image!.text[locale] ??= {})[key] = { text, source: { text: locale, path: `/entries/${key}` } }
       for (const doc of resetWrites) values.splice(values.findIndex(v => address(v) === address(doc)), 1)
       for (const { capsule } of puts) {
         const id = String(capsule.id), titleKey = (capsule.text as { title_key: string }).title_key

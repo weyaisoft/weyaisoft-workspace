@@ -202,6 +202,38 @@ export async function undoChangeSet(address: StoreAddress, revision: number, fet
   await post(address, 'undo_change_set', [revision, address.profile], fetcher)
 }
 
+// A stored value the store's as-of read can't give (goal 7), with the store's reason: one from before its log began, or
+// one a setting catalogue step since may have rewritten. A step that retired every value of a setting is named once, with
+// an empty capsule and scope.
+export interface UnknownValue { capsule: string; setting: string; scope: string; person?: string; locale?: string; reason: string }
+// UnknownValue in fork/capsule-store/src/lib.rs, positionally: id, capsule, setting, scope, person and locale (options), reason.
+function unknownRow(value: unknown, profile: string): UnknownValue {
+  const message = 'An unknown value in the store\'s as-of reply is malformed.'
+  if (!Array.isArray(value) || value.length !== 7 || !value.slice(0, 4).every(v => typeof v === 'string') || typeof value[6] !== 'string')
+    throw Error(message)
+  const string = (v: unknown) => { if (typeof v !== 'string') throw Error(message); return v }
+  const [, capsule, setting, scope, , , reason] = value as string[]
+  const person = optional(value[4], string, message), locale = optional(value[5], string, message)
+  if (scope === 'personal' && person !== profile) throw Error(`The unknown personal value of ${capsule}/${setting} belongs to another person; the store must not send it.`)
+  return { capsule, setting, scope, ...(person === undefined ? {} : { person }), ...(locale === undefined ? {} : { locale }), reason }
+}
+// The stored values the profile resolved with right after revision was saved, through the store's setting_values_as_of
+// (goal 7): the same values setting_values gave then, worked out by the store from its log, and what it can't give, named.
+// Its reply is a Result: [0, [revision, values, unknown]], or [1, reason] when the revision is outside the log (the
+// reason names the range it covers). Anything malformed, for another revision or another person, is refused.
+export async function settingValuesAsOf(address: StoreAddress, revision: number, fetcher: Fetcher = (input, init) => fetch(input, init)):
+  Promise<{ revision: number; values: StoredValue[]; unknown: UnknownValue[] }> {
+  if (!unsigned(revision)) throw Error('A revision is a whole number from 0.')
+  const reply = await call(address, 'setting_values_as_of', [revision, none, some(address.profile)], fetcher)
+  if (Array.isArray(reply) && reply.length === 2 && reply[0] === 1 && typeof reply[1] === 'string')
+    throw Error(`The store can't give the values as of revision ${revision}: ${reply[1]}`)
+  if (!Array.isArray(reply) || reply.length !== 2 || reply[0] !== 0 || !Array.isArray(reply[1]) || reply[1].length !== 3 ||
+      reply[1][0] !== revision || !Array.isArray(reply[1][1]) || !Array.isArray(reply[1][2]))
+    throw Error(`The store's setting_values_as_of reply is not the values as of revision ${revision}.`)
+  const [, rows, unknown] = reply[1] as [number, unknown[], unknown[]]
+  return { revision, values: rows.map(entry => settingValueRow(entry, address.profile)), unknown: unknown.map(entry => unknownRow(entry, address.profile)) }
+}
+
 // A person-state row the store keeps for the profile (ticket 1643): one per capsule and state field.
 export interface StoredState { capsule: string; field: string; value: unknown; revision: number }
 // The profile's person state, read once at load through person_state(profile, none). The store returns only that
@@ -281,6 +313,21 @@ export async function saveLayout(address: StoreAddress, base: number, capsule: F
     base_world_revision: base, check_only: false, put: [{ capsule, replaces_revision: null }], delete: [], text, state: [] }
   await post(address, 'apply_change_set', [id, JSON.stringify(change)], fetcher)
 }
+
+// Trying a theme (goal 1): one change set at the given world revision carrying the whole theme document and, in the base
+// locale, its name under its label_key: the theme's id with its first letter capitalised ("mint" is "Mint"). With
+// checkOnly the store checks it as it would save it and writes nothing. It resolves when the store accepted it; a
+// refusal (a pair failing contrast, say, which the store names with the theme) or an unreachable store rejects with the
+// reason, and nothing is saved.
+export async function tryTheme(address: StoreAddress, base: number, theme: { id: string; label_key: string }, checkOnly: boolean,
+  fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<void> {
+  const id = `themes.${crypto.randomUUID()}`
+  const change = { schema: 'capsuleer/change-set@1', id, made_by: { kind: 'person', id: address.profile }, intent: `Try the theme ${theme.id}`,
+    base_world_revision: base, check_only: checkOnly, put: [], delete: [], themes: [theme],
+    text: { 'en-GB': { [theme.label_key]: themeName(theme.id) } }, state: [] }
+  await post(address, 'apply_change_set', [id, JSON.stringify(change)], fetcher)
+}
+export const themeName = (id: string) => id.charAt(0).toUpperCase() + id.slice(1)
 
 // Applying a named layout (ticket 2580): one change set at the given world revision whose set entries make each of the
 // layout's values the profile's own (naming the stored revision each replaces, as saveSettings does) and whose reset
@@ -542,11 +589,13 @@ function checkValue(image: AppImage, vt: Fields, v: unknown, path: string, errs:
     case 'duration': if (t !== 'integer' || n < (vt.min_ms as number) || n > (vt.max_ms as number)) bad(`expected ${String(vt.min_ms)}..${String(vt.max_ms)} ms, got ${JSON.stringify(v)}`); break
     case 'timestamp': if (t !== 'integer' || n < 0) bad(`expected milliseconds since 1970, got ${JSON.stringify(v)}`); break
     case 'ref':
-      if (t !== 'string' || !(vt.to === 'token' || vt.to === 'part' ? TOKEN : DOTTED).test(s)) { bad(`expected a ${String(vt.to)} id, got ${JSON.stringify(v)}`); break }
+      if (t !== 'string' || !(vt.to === 'token' || vt.to === 'part' || vt.to === 'theme' ? TOKEN : DOTTED).test(s)) { bad(`expected a ${String(vt.to)} id, got ${JSON.stringify(v)}`); break }
       if (vt.to === 'setting' && !definition(image, s)) bad(`setting "${s}" does not exist`)
       // The image carries the types its capsules use, not the whole world's.
       if (vt.to === 'type' && !Object.values(image.capsules).some(c => c.declaration.type.id === s)) bad(`type "${s}" is not in the image`)
       if (vt.to === 'capsule' && !Object.hasOwn(image.capsules, s)) bad(`capsule "${s}" does not exist`)
+      // Goal 1: the image carries every theme the world holds, so a theme it lacks is one the store would refuse.
+      if (vt.to === 'theme' && !Object.hasOwn({ ...image.themes, [image.theme.id]: image.theme }, s)) bad(`theme "${s}" is not in the image`)
       break
     case 'list': {
       if (t !== 'array') { bad('expected a list'); break }

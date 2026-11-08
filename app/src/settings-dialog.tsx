@@ -1,7 +1,7 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0031 REQ-0032 ARC-0015 IMP-0016 IMP-0018 TST-0015
 import { Component, useContext, useEffect, useId, useMemo, useRef, type CSSProperties, type ReactNode } from 'react'
 import { hostsFor, numberSetting, placement, rendererContracts, resolveProps, setting, text, type AppImage } from './image'
-import { boundSetting, SettingEditContext } from './setting-field'
+import { boundSetting, SettingAnnouncer, SettingEditContext } from './setting-field'
 import { capsuleTitle } from './rename'
 import { renderers } from './renderers'
 import { capsuleOpacity, designSheet, framelessStyle, opacitySheet } from './theme'
@@ -105,5 +105,8 @@ export function SettingsPanel({ image, locale, capsule, fields, style, close }: 
         <DialogField image={image} locale={locale} id={field} errors={errors} />
       </FieldBoundary>)}
     </div>
+    {/* While the dialog is open the page's announcer (App.tsx) is inert, so this copy speaks the fields' refusals; it
+        mounts empty and unmounts with the dialog. */}
+    <SettingAnnouncer />
   </dialog>
 }
