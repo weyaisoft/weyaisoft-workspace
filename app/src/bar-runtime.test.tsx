@@ -88,6 +88,42 @@ test('a new image keeps the machines on screen until its own have started', asyn
   hook.unmount()
 })
 
+// Triage 2026-11-08 (pop-out binding gap): while a save that newly binds a pop-out machine waits for its own session, the
+// session on screen answers for what it binds, so the menu offers no Pop out that nothing can run; once the new session
+// has started, Pop out is offered and works.
+test('a save that binds a pop-out machine offers Pop out once a session can run it', async () => {
+  const FRAME = 'cas.pages.showcase.full'
+  const hook = await opened()
+  expect(hook.result.current.hasPopOut(FRAME)).toBe(false)
+  let release!: () => void
+  const held = new Promise<void>(resolve => { release = resolve })
+  fetches.mockImplementationOnce(async () => { await held; return new Response(module) })
+  hook.rerender({ image: refreshed([stored(FRAME, 'behaviour.pop_out', 'personal', true)]), from: compiled })
+  await act(async () => {})
+  expect(hook.result.current.hasPopOut(FRAME)).toBe(false)
+  expect(hook.result.current.hasPopOut(NOTES)).toBe(true)
+  await act(async () => { release(); await held })
+  await waitFor(() => expect(hook.result.current.hasPopOut(FRAME)).toBe(true))
+  act(() => hook.result.current.draw(FRAME))
+  act(() => hook.result.current.menuEntry(FRAME, 'pop_out'))
+  expect(hook.result.current.floating(FRAME)).toBe(true)
+  hook.unmount()
+})
+
+// And a save that makes a bar always shown draws it shown at once, not through the machine on its way out, so a runtime
+// that then fails to load can't leave it closed with no toggle (review of the pop-out binding gap).
+test('a save that unbinds a bar\'s show machine stops answering for it at once', async () => {
+  const hook = await opened()
+  act(() => hook.result.current.setOpen(BOTTOM, false))
+  expect(hook.result.current.has(BOTTOM)).toBe(true)
+  fetches.mockImplementationOnce(async () => new Response('', { status: 503 }))
+  hook.rerender({ image: refreshed([stored(BOTTOM, 'behaviour.show', 'personal', 'always')]), from: compiled })
+  expect(hook.result.current.has(BOTTOM)).toBe(false)
+  await waitFor(() => expect(hook.result.current.error).toBe('Cannot run capsule logic: Cannot load runtime: HTTP 503.'))
+  expect(hook.result.current.has(BOTTOM)).toBe(false)
+  hook.unmount()
+})
+
 test('a bar a stored value binds to another machine stays open through that machine', async () => {
   const hook = await opened()
   hook.rerender({ image: refreshed([stored(BOTTOM, 'behaviour.show_machine', 'shared', 'customshow.machine')]), from: compiled })

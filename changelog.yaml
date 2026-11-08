@@ -2413,3 +2413,17 @@ entries:
     evidence:
       - app/src/bar-runtime.test.tsx
       - app/rename-browser.test.mjs
+  - date: 2026-11-08
+    task_id: pop_out_binding_gap
+    summary: "Fixed the triage bug where, while a save's new image started its own machines, a save that bound a pop-out machine to a capsule that had none offered a Pop out that did nothing"
+    status: verified
+    changes:
+      - "Branch fix/pop-out-binding-gap - app/src/bar-runtime.ts: useBarRuntime answers hasPopOut, has and hasBindings from the bindings of the machines on screen (CapsuleMachines.bindings) until a new image's own have started, or from the image's when none are on screen; has also needs the new image to bind the bar, so a bar the save unbinds draws as the new image says at once."
+      - "app/src/bar-runtime.test.tsx - two tests: a save that binds a pop-out machine offers Pop out only once a session can run it, and then Pop out floats the capsule; a save that unbinds a bar's show machine stops has answering for it at once, and after a failed runtime load."
+      - "PRD/triage.md - row 2026-11-08, pop-out binding gap closed by this branch; a new row from the review: BarRuntime.hasBindings is never read outside tests."
+    verification:
+      - "app/src/bar-runtime.test.tsx passed (11 tests). Without the change the pop-out test failed (hasPopOut answered true for the newly bound frame while the new session was held), and with has reading only the machines' bindings the unbinding test failed. The tests related to app/src/bar-runtime.ts passed (47 files, 1943 tests); npx tsc -b passed; the 14 browser test files that use Pop out, the capsule menu or the bar machines passed (265 tests)."
+      - "Reviewed by an internal review agent: its finding that has would keep answering for a bar the save unbinds was fixed, with the unbinding test; its note on hasBindings went on triage."
+    evidence:
+      - app/src/bar-runtime.test.tsx
+      - app/src/bar-runtime.ts
