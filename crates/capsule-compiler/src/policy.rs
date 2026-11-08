@@ -205,7 +205,7 @@ fn items(
         }
     }
 }
-fn access(w: &World, root: &str) -> BTreeSet<String> {
+pub(super) fn access(w: &World, root: &str) -> BTreeSet<String> {
     let reach = w.component_nodes(root);
     let mut result = reach.clone();
     for id in reach {

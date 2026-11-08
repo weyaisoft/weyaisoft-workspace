@@ -393,6 +393,20 @@ fn contribute<'a>(w: &'a World, ports: &'a types::Ports, receivers: &Receivers<'
     if name == "set" {
         g.connect(pc(id), ("fired_variable", s(&o["variable"]), ""));
     }
+    // A compensating step runs only because its effect was reached and completed, wherever it sits in the script: a
+    // trace that recorded it would show the effect's hidden way.
+    if name == "effect" {
+        if let Some(undo) = o["compensate"].as_str() {
+            g.connect(decision(id), pc(undo));
+        }
+    }
+    // A timer_start or timer_cancel step drives its timer, and an error the timer reports is the step's: the step's
+    // way is as hidden as the timer's.
+    if name == "timer_start" || name == "timer_cancel" {
+        if let Some(timer) = o["timer"].as_str() {
+            g.connect(decision(timer), decision(id));
+        }
+    }
     if name == "state_set" {
         g.connect(pc(id), ("fired_state", s(&o["capsule"]), s(&o["field"])));
     }
@@ -989,6 +1003,55 @@ mod tests {
             assert_eq!(fresh.hidden(*node), full.hidden(*node), "{node:?}");
         }
         assert!(fresh.reached("t") && nodes.contains(&token(&key(pc("t")))) && nodes.contains(&token(&key(capsule("n")))));
+    }
+    #[test]
+    fn a_compensating_step_is_reached_through_its_effect() {
+        let mut w = World::default();
+        for kind in ["capsule", "type", "op", "setting", "event"] {
+            w.tables.insert(kind, BTreeMap::new());
+        }
+        put(&mut w, "type", json!({"id":"plain"}));
+        for name in ["script", "branch", "effect"] {
+            put(&mut w, "op", json!({"name":name}));
+        }
+        put(&mut w, "capsule", json!({"id":"s","type":{"id":"plain"},"logic":{"op":{"name":"script"}},"flow":[{"from":"b","exit":"then","to":"e"}]}));
+        put(&mut w, "capsule", json!({"id":"b","type":{"id":"plain"},"home":{"capsule":"s"},"logic":{"op":{"name":"branch"}}}));
+        put(&mut w, "capsule", json!({"id":"e","type":{"id":"plain"},"home":{"capsule":"s"},"logic":{"op":{"name":"effect","compensate":"u"}}}));
+        put(&mut w, "capsule", json!({"id":"u","type":{"id":"plain"},"home":{"capsule":"s"},"logic":{"op":{"name":"effect"}}}));
+        let ports = types::Ports::new();
+        let open = labels(&w, &ports);
+        assert!(!open.reached("e") && !open.reached("u"));
+        // The effect's own way is secret: whether its undo runs would show whether it completed.
+        w.tables.get_mut("capsule").unwrap().get_mut("e").unwrap().value["secret"] = json!(true);
+        let completed = labels(&w, &ports);
+        assert!(completed.outcome("e") && !completed.reached("e") && completed.reached("u"));
+        // The branch decides on a secret: the effect it leads to is hidden, and so is the undo off the flow.
+        w.tables.get_mut("capsule").unwrap().get_mut("e").unwrap().value.as_object_mut().unwrap().remove("secret");
+        w.tables.get_mut("capsule").unwrap().get_mut("b").unwrap().value["secret"] = json!(true);
+        let hidden = labels(&w, &ports);
+        assert!(hidden.reached("e") && hidden.reached("u"));
+    }
+    #[test]
+    fn a_timer_step_is_decided_by_its_timer() {
+        let mut w = World::default();
+        for kind in ["capsule", "type", "op", "setting", "event"] {
+            w.tables.insert(kind, BTreeMap::new());
+        }
+        put(&mut w, "type", json!({"id":"plain"}));
+        for name in ["script", "timer", "timer_start", "timer_cancel"] {
+            put(&mut w, "op", json!({"name":name}));
+        }
+        put(&mut w, "capsule", json!({"id":"s","type":{"id":"plain"},"logic":{"op":{"name":"script"}},"flow":[{"from":"go","exit":"next","to":"halt"}]}));
+        put(&mut w, "capsule", json!({"id":"t","type":{"id":"plain"},"home":{"capsule":"s"},"logic":{"op":{"name":"timer"}}}));
+        put(&mut w, "capsule", json!({"id":"go","type":{"id":"plain"},"home":{"capsule":"s"},"logic":{"op":{"name":"timer_start","timer":"t"}}}));
+        put(&mut w, "capsule", json!({"id":"halt","type":{"id":"plain"},"home":{"capsule":"s"},"logic":{"op":{"name":"timer_cancel","timer":"t"}}}));
+        let ports = types::Ports::new();
+        let open = labels(&w, &ports);
+        assert!(!open.outcome("go") && !open.outcome("halt"));
+        // The timer's way is secret (a secret feeds its reset, say): whether starting or stopping it failed says so.
+        w.tables.get_mut("capsule").unwrap().get_mut("t").unwrap().value["secret"] = json!(true);
+        let hidden = labels(&w, &ports);
+        assert!(hidden.outcome("t") && hidden.outcome("go") && hidden.outcome("halt"));
     }
     #[test]
     fn mirrored_reference_constants() {

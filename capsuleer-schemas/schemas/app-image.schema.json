@@ -30,6 +30,8 @@
         "schema_index": { "description": "The schema index entries the image is checked against: the sha256, in lower-case hex, of the canonical JSON array of the sorted $ids of this schema, of each schema a value the image carries is checked against by its value type's kind (the keymap schema for a keymap, the menu schema for a menu, the design schema for a style) - the values being the declared typed fields (setting values in declarations and layers by the setting's type, state-field defaults and op values by their value_type), each walked by its declared type, never by its shape - and of every schema those reach through $ref, each listed in schemas/index.json. A reader refuses an image whose digest differs from its own. Adding a schema the image doesn't use leaves it unchanged, as does a new version of the keymap schema for an image that carries no keymap; a new major version of one it uses changes it.", "type": "string", "pattern": "^[a-f0-9]{64}$" }
       }
     },
+    "world_revision": { "description": "The world revision the image was built from, which a trace of a run names. Omitted means 0.", "type": "integer", "minimum": 0 },
+    "confidential_settings": { "description": "The settings whose values a trace records redacted, sorted. Omitted when there are none.", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "urn:capsuleer:setting-definition:1#/$defs/SettingDefinition/properties/id" } },
     "settings": {
       "description": "Package-defined settings keyed by setting id, each definition and its default layers carried once. Omitted when there are none. Capsule settings stay sparse: absent entries use this table, or the shipped catalogue for core settings.",
       "type": "object",
@@ -155,6 +157,16 @@
           "additionalProperties": { "$ref": "#/$defs/Setting" }
         },
         "capabilities": { "description": "The capsule's capability list (ARC-0022, REQ-0047): the sorted ids of the core catalogue's actions it accepts, those whose every argument has allowed values for it. The allowed values are read from the image's settings and the catalogue, never copied here; a capsule whose type turns every setting off or locks it lists neither set nor reset.", "type": "array", "uniqueItems": true, "items": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" } },
+        "confidential": {
+          "description": "What a trace of a run must hide about this capsule, as the compiler's confidentiality labels decide it (REQ-0041, REQ-0051). Omitted when nothing is hidden.",
+          "type": "object", "additionalProperties": false, "minProperties": 1,
+          "properties": {
+            "ports": { "description": "Its ports whose values a trace records redacted, sorted.", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" } },
+            "outcome": { "description": "The way this step goes is secret or derived from a secret: a trace records its exit and error code redacted, and the step at most once.", "const": true },
+            "reached": { "description": "This step is reached through a redacted outcome: a trace leaves it out, since its presence would show the way.", "const": true },
+            "handles": { "description": "For each secret port only one secret capsule can reach: that capsule, which a redacted record names as its handle.", "type": "array", "minItems": 1, "items": { "type": "object", "required": ["port", "capsule"], "additionalProperties": false, "properties": { "port": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" }, "capsule": { "$ref": "#/$defs/CapsuleId" } } } }
+          }
+        },
         "source": { "$ref": "#/$defs/Source" }
       }
     },
@@ -292,6 +304,10 @@
       "type": "object", "additionalProperties": false, "required": ["from", "to", "source"],
       "properties": { "from": { "$ref": "#/$defs/PortPin" }, "to": { "$ref": "#/$defs/PortPin" }, "source": { "$ref": "#/$defs/Source" } }
     },
+    "Access": {
+      "description": "Every capsule a run of this script or machine could reach, as the compiler's policy works it out: its members, the variables they bind, the capsules wired into them, the capsules a state_get reads and the variables a change trigger watches, sorted. A trace of a run names exactly these.",
+      "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/CapsuleId" }
+    },
     "Script": {
       "type": "object", "additionalProperties": false, "required": ["revision", "steps", "edges", "wires", "source"],
       "properties": {
@@ -318,6 +334,7 @@
         },
         "wires": { "description": "Data wires between the script's steps and its interface, sorted by target capsule, then target port.", "type": "array", "items": { "$ref": "#/$defs/Wire" } },
         "finally": { "description": "The cleanup entry every path passes, when the script has one.", "type": "object", "additionalProperties": false, "required": ["capsule", "revision", "source"], "properties": { "capsule": { "$ref": "#/$defs/CapsuleId" }, "revision": { "type": "integer", "minimum": 1 }, "source": { "$ref": "#/$defs/Source" } } },
+        "access": { "$ref": "#/$defs/Access" },
         "source": { "$ref": "#/$defs/Source" }
       }
     },
@@ -363,6 +380,7 @@
           "items": { "type": "object", "additionalProperties": false, "required": ["capsule", "revision", "source"], "properties": { "capsule": { "$ref": "#/$defs/CapsuleId" }, "revision": { "type": "integer", "minimum": 1 }, "source": { "$ref": "#/$defs/Source" } } }
         },
         "wires": { "description": "Sorted by target capsule, then target port.", "type": "array", "items": { "$ref": "#/$defs/Wire" } },
+        "access": { "$ref": "#/$defs/Access" },
         "source": { "$ref": "#/$defs/Source" }
       }
     },
