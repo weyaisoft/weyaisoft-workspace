@@ -783,7 +783,7 @@ with its cases in `crates/capsule-compiler/tests/catalogue-change-cases.json`).
 
 A store more than one version behind is stepped by the build's refresh (`scripts/dev_store.py`, run by
 `scripts/cas.py`) through every version in turn, one checked change set each, so each step uses that version's own
-catalogue and migration. A person never steps a catalogue (decision Q3). The store saves the version its build ships and
+catalogue and migration (decision catalogue_steps_through_releases, amending Q3). The store saves the version its build ships and
 the versions it released on the way, which are the ones `catalogue/setting-ledger.json` records. A refused step stops
 the refresh there, and the store keeps the version it reached. To release version N+1 when `catalogue/settings.json` is
 at N:

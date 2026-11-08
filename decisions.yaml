@@ -699,3 +699,13 @@ decisions:
     decision: With restorable off the Map shows the capsule Hidden with no Restore and says why, and Hide's question says the Map can't bring it back (History's Undo and the command bar still can). A capsule whose lifecycle.protected resolves true keeps its Restore whatever restorable says. Decided by the builder; owner can overturn it.
     consequences:
       - app/src/shown.ts isFinal; tests in app/src/shown.test.tsx.
+  - id: catalogue_steps_through_releases
+    date: "2026-11-08"
+    title: The build's refresh steps a store through every released setting catalogue version (amends Q3)
+    status: accepted
+    context: Decision revision_writes_rulings (Q3) says a store saves only a version its runtime ships. owner's store is at setting catalogue 1; feat/no-id-behaviour ships 3, and the refresh stepped one version at a time, so his store could not be refreshed and its image would be refused.
+    decision: The build's refresh (scripts/dev_store.py, run by scripts/cas.py) steps a store through each released version in order, one checked change set per version, each with that release's catalogue (capsuleer-schemas/catalogue/releases/settings-N.json, checked against setting-ledger.json before any write) and migration. The store saves the shipped version and the versions setting-ledger.json records as released on the way; each step is one version up. A store left at an intermediate version by a refused step emits an image the app's runtime refuses until the next refresh completes the steps. Amends Q3; decided by the builder, owner can overturn it.
+    consequences:
+      - fork/capsule-store/src/lib.rs accepts ledger-recorded releases; capsuleer-schemas/README.md "Adding a setting catalogue release".
+      - The store does not check who sends a catalogue step (on PRD/triage.md).
+
