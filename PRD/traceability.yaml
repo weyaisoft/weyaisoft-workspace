@@ -9510,7 +9510,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 3314278f90abb7cd512410a0eb91c006da9d4562056e9422efde7bc2317a6a4e
+  reviewed_sha256: 7e8fd8ce5b19824a3ac43a80e3763d3bb459f0578c306ad8030242d48f893de7
 - path: README.md
   role: support
   mode: inline
@@ -10391,7 +10391,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1548 - bindings from settings, two bars on one machine, a pop-out round trip and
       refused events.
-  reviewed_sha256: 887e7b8d6ebb37fdf12103c8f4e41d16203026c166286ef8e0179818b052e0e9
+  reviewed_sha256: bbd4e1e13df4c7c71453840d5f758e5a03e79bc8c3367a80e06294510b3f2e08
 - path: app/cas-image.json
   role: support
   mode: generated
@@ -10734,7 +10734,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: b081205addbab8468d507d71bbf1000caccb5aee2af00e3ee4da974969c37cc2
+  reviewed_sha256: bbb5a26e29ba694fd729be6a3e6215ea261ed20e49982043d92138448ba9b8fb
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -18880,7 +18880,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2299 - a capsule program's status output is evaluated once per session for its status line.
-  reviewed_sha256: 4c2815541f0ccfd3f32c1e19324d01ca19a1dc4991da81e4950ac7186edfcfa7
+  reviewed_sha256: 86a4bcf46b5814463c2070896b626aa0e86ed472bf1d0d24857726365dd0d759
 - path: app/src/collapse-order.test.tsx
   role: test
   mode: inline
@@ -30929,7 +30929,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: a38da8ac089efee555d60f22f6370877dc2756c033702a09dac64b3681e62a37
+  reviewed_sha256: 92a135ac66acdf5abf59c9547b50c5fb13ff6f4066b7a9ed3216d58ebe6bde59
 - path: app/src/shown.ts
   role: implementation
   mode: inline
@@ -31037,7 +31037,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: 456601ca7df559c7b47e4bca27b5e76beb6443b1e8874192c5dd380342a18096
+  reviewed_sha256: 4442357bce359a1a8905e278f6bf43d2b552cccb32ffdf7a2d53b44a0fd01503
 - path: app/src/stacking.tsx
   role: implementation
   mode: inline
@@ -95004,7 +95004,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 7ebb55330aed52209fb794bacfc8ddff22154c0689530ef9a58e73ecc9256def
+  reviewed_sha256: 194f85a8a3abb06c9f21c159609207c6b5b779ef0b7fbfc228a49aa480d7f25c
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -112190,7 +112190,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 67a864bc3ed5d057123c05128218477a8f70753770ad9d33fd61c5d88c8be692
+  reviewed_sha256: fdcc4642f89fe6c01bcac15927162ea610a3f6f59a1717b92b5a898e084b5551
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -120021,7 +120021,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: 09f91b60e0648c3f6f9a3ef725e7ea5155c5b3a764b76c34fd8e24cfd7fc85cf
+  reviewed_sha256: e9d0ecb9c0d3ed2ac699d2640fcf07dd5ab7e4e2a56f60bffbf288d64776d3ca
 - path: packages/cas/manual.md
   role: support
   mode: generated
