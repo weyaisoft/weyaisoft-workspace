@@ -2029,3 +2029,13 @@ entries:
     evidence:
       - fork/capsule-store/tests/as_of.rs
       - app/src/as-of.test.ts
+  - date: "2026-11-08"
+    task_id: release_goals_records_6
+    summary: release_goals names feat/rollback (goal 7's rollback of chosen capsules from History), now in progress
+    status: verified
+    changes:
+      - "memory.yaml."
+    verification:
+      - "validate_traceability.py --base origin/main passed."
+    evidence:
+      - memory.yaml
