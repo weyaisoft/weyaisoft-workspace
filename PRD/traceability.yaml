@@ -6945,7 +6945,7 @@ files:
   reason: Mapped from its trace comment (BRN-0002 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012
     BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026
     BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0022
-    REQ-0029 REQ-0033 REQ-0035 REQ-0036 REQ-0047 REQ-0048 REQ-0045 REQ-0046 REQ-0032).
+    REQ-0029 REQ-0033 REQ-0035 REQ-0036 REQ-0047 REQ-0048 REQ-0045 REQ-0046 REQ-0032 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0043 REQ-0044 REQ-0050 REQ-0051).
   references:
   - id: BRN-0002
     reviewed_revision: 2
@@ -7061,7 +7061,34 @@ files:
   - id: REQ-0032
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: a59b4f618c5055cccfc48065acd0169d9db1c779b21b0212fa1cb36c0a0becc4
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Added as goal 9 on 2026-11-08; reviewed against revision 3.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Added as goal 10 on 2026-11-08; reviewed against revision 2.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Added as goal 11 on 2026-11-08; reviewed against revision 2.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Added as goal 12 on 2026-11-08; reviewed against revision 3.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Added as goal 13 on 2026-11-08; reviewed against revision 3.
+  - id: REQ-0043
+    reviewed_revision: 2
+    review_note: Added as goal 14 on 2026-11-08; reviewed against revision 2.
+  - id: REQ-0044
+    reviewed_revision: 2
+    review_note: Added as goal 15 on 2026-11-08; reviewed against revision 2.
+  - id: REQ-0050
+    reviewed_revision: 2
+    review_note: Added as goal 16 on 2026-11-08; reviewed against revision 2.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Added as goal 17 on 2026-11-08; reviewed against revision 1.
+  reviewed_sha256: 288cfd45facbfe688cc3bcb2fdfc8daa19011806f0f568af77b8db952d5a3685
 - path: PRD/implementation.yaml
   role: planning
   mode: inline
@@ -94679,7 +94706,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: a2a6197bccf678dce5d95345a9eb2b0e4a490935bc04c2ca03729ab80ef10bd8
+  reviewed_sha256: 7fe9e047af60af114a8481fe682f2d5b69315195bb8eb992c5246bbd8e4d19c0
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
