@@ -2,7 +2,7 @@
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0004
-revision: 39
+revision: 40
 document: implementation_plan
 status: draft
 title: Implementation and verification
@@ -335,8 +335,8 @@ items:
     review_note: Reviewed ARC-0009 revision 3 in the plan audit; no further change needed here.
   - id: IMP-0022
     relation: depends_on
-    reviewed_revision: 4
-    review_note: Reviewed IMP-0022 revision 4 in the plan audit; no further change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed IMP-0022 revision 5 - it is implemented and capc now enforces its rules; this item's porting from validate.mjs is history (ticket 2717 deleted it), so no change needed here.
   - id: REQ-0007
     relation: implements
     reviewed_revision: 2
@@ -2297,8 +2297,8 @@ items:
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: TST-0024
     relation: depends_on
-    reviewed_revision: 4
-    review_note: Reviewed TST-0024 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed TST-0024 revision 5 - its status moved to verified with evidence; its checks are unchanged, so no change needed here.
   - id: TST-0025
     relation: depends_on
     reviewed_revision: 5
@@ -2368,16 +2368,16 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: IMP-0022
-  revision: 4
+  revision: 5
   kind: product_delivery
   title: Revise the schema set - experiment fixes and the scripting model - before anything else
   description: First delivery. Add to capsuleer-schemas, in ARC-0018's order, the catalogues, the change-set
     document and its full write vocabulary, run rules, errors, data types and ops, variable lifetime, the state
     machine type, trace, log and test capsules, renderer input contracts, and the opaque secret type with the
     secret capsule, with the schema index, canonical comparison of value types and owner's answers to the four
-    scripting choices. validate.mjs enforces every rule that can be checked before a run, and each addition has
-    a valid and a refused example; behaviour during a run belongs to the runtime (IMP-0011).
-  status: accepted
+    scripting choices. capc (validate.mjs until ticket 2717) enforces every rule that can be checked before a run,
+    and each addition has a valid and a refused example; behaviour during a run belongs to the runtime (IMP-0011).
+  status: implemented
   origin_ids:
   - BRN-0011
   - BRN-0012
@@ -2431,7 +2431,19 @@ items:
     summary: Add the full write vocabulary and renderer input contracts, and say which rules belong to the runtime (plan audit).
   - revision: 4
     summary: Include the opaque secret type and secret capsule (REQ-0051).
-  evidence: []
+  - revision: 5
+    summary: Implemented - the 2026-11-08 re-audit (PRD/research/imp-0022-audit.md) found every clause holding on main dbfeefc5,
+      the 2026-11-02 gaps closed; the pre-run checker is capc since ticket 2717 deleted validate.mjs.
+  evidence:
+  - path: capsuleer-schemas/examples/expect-capc.json
+    check: cargo run --offline -p capsule-compiler --bin capc -- corpus (76 valid documents together; 441 refused examples, each with its pinned refusal)
+    result: pass
+  - path: crates/capsule-compiler/tests/renderer_props_checkers.rs
+    check: cargo test --offline -p capsule-compiler --test renderer_props --test renderer_props_checkers (4 and 5 passed)
+    result: pass
+  - path: crates/capsule-compiler/tests/schema_adoption.rs
+    check: cargo test --offline -p capsule-compiler --test schema_adoption (5 passed)
+    result: pass
 - id: IMP-0023
   revision: 4
   kind: experiment_delivery
@@ -2462,8 +2474,8 @@ items:
     review_note: Reviewed ARC-0019 revision 2 - its acceptance changes only its status.
   - id: IMP-0022
     relation: depends_on
-    reviewed_revision: 4
-    review_note: Reviewed IMP-0022 revision 4 in the plan audit; no further change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed IMP-0022 revision 5 - its status moved to implemented and its pre-run checker is named capc; nothing this item relies on changed, so no change needed here.
   history:
   - revision: 1
     summary: Plan the see-and-run experiment.
@@ -2512,8 +2524,8 @@ items:
     review_note: Reviewed REQ-0037 revision 3 in the plan audit; no further change needed here.
   - id: IMP-0022
     relation: depends_on
-    reviewed_revision: 4
-    review_note: Reviewed IMP-0022 revision 4 in the plan audit; no further change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed IMP-0022 revision 5 - its status moved to implemented and its pre-run checker is named capc; nothing this item relies on changed, so no change needed here.
   - id: IMP-0011
     relation: depends_on
     reviewed_revision: 4
@@ -2573,8 +2585,8 @@ items:
     review_note: Reviewed REQ-0038 revision 2 - its acceptance changes only its status.
   - id: IMP-0022
     relation: depends_on
-    reviewed_revision: 4
-    review_note: Reviewed IMP-0022 revision 4 in the plan audit; no further change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed IMP-0022 revision 5 - its status moved to implemented and its pre-run checker is named capc; nothing this item relies on changed, so no change needed here.
   - id: IMP-0011
     relation: depends_on
     reviewed_revision: 4
@@ -2596,13 +2608,13 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: TST-0024
-  revision: 4
+  revision: 5
   kind: acceptance_test
   title: The new types and ops compute correctly and refuse mismatches
   description: Each new value type and op has valid and refused examples; arithmetic on mismatched units and
     unlisted ops are refused; value types with reordered keys compare equal; interval values outside their
     bounds are refused; and each new op computes its expected results at run time on fixed inputs.
-  status: accepted
+  status: verified
   origin_ids:
   - BRN-0007
   - BRN-0008
@@ -2632,8 +2644,8 @@ items:
     review_note: Reviewed REQ-0039 revision 2 - its acceptance changes only its status.
   - id: IMP-0022
     relation: depends_on
-    reviewed_revision: 4
-    review_note: Reviewed IMP-0022 revision 4 in the plan audit; no further change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed IMP-0022 revision 5 - implemented, with capc as the pre-run checker; no change needed here.
   - id: IMP-0011
     relation: depends_on
     reviewed_revision: 4
@@ -2647,7 +2659,19 @@ items:
     summary: Check the new ops compute their results at run time (plan audit).
   - revision: 4
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 5
+    summary: Verified - the 2026-11-08 re-audit found every clause holding, including named zones (Europe/London's clock
+      changes) and a committed example-coverage test, now run by the Traceability workflow.
+  evidence:
+  - path: capsuleer-schemas/example-coverage.test.mjs
+    check: node --test capsuleer-schemas/example-coverage.test.mjs (4 passed)
+    result: pass
+  - path: crates/capsule-runtime/tests/evaluate.rs
+    check: cargo test --offline -p capsule-runtime --test evaluate (44 passed, including named_zones_follow_the_pinned_rules and dates_and_times)
+    result: pass
+  - path: capsuleer-schemas/examples/expect-capc.json
+    check: cargo run --offline -p capsule-compiler --bin capc -- corpus (76 valid documents together; 441 refused examples, each with its pinned refusal)
+    result: pass
 - id: TST-0025
   revision: 5
   kind: acceptance_test
@@ -2693,8 +2717,8 @@ items:
     review_note: Reviewed REQ-0040 revision 3 in the plan audit; no further change needed here.
   - id: IMP-0022
     relation: depends_on
-    reviewed_revision: 4
-    review_note: Reviewed IMP-0022 revision 4 in the plan audit; no further change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed IMP-0022 revision 5 - its status moved to implemented and its pre-run checker is named capc; nothing this item relies on changed, so no change needed here.
   - id: IMP-0011
     relation: depends_on
     reviewed_revision: 4
@@ -2760,8 +2784,8 @@ items:
     review_note: Reviewed REQ-0041 revision 3 in the plan audit; no further change needed here.
   - id: IMP-0022
     relation: depends_on
-    reviewed_revision: 4
-    review_note: Reviewed IMP-0022 revision 4 in the plan audit; no further change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed IMP-0022 revision 5 - its status moved to implemented and its pre-run checker is named capc; nothing this item relies on changed, so no change needed here.
   - id: IMP-0011
     relation: depends_on
     reviewed_revision: 4
@@ -3519,8 +3543,8 @@ items:
     review_note: Reviewed ARC-0023 revision 2 in the plan audit; no further change needed here.
   - id: IMP-0022
     relation: depends_on
-    reviewed_revision: 4
-    review_note: Reviewed IMP-0022 revision 4 in the plan audit; no further change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed IMP-0022 revision 5 - its status moved to implemented and its pre-run checker is named capc; nothing this item relies on changed, so no change needed here.
   history:
   - revision: 1
     summary: Plan the capability matrix; owner approved it on 2026-10-27.
@@ -3637,8 +3661,8 @@ items:
     review_note: Reviewed against REQ-0051's acceptance points.
   - id: IMP-0022
     relation: depends_on
-    reviewed_revision: 4
-    review_note: The schema checks.
+    reviewed_revision: 5
+    review_note: Reviewed IMP-0022 revision 5 - its status moved to implemented and its pre-run checker is named capc; nothing this item relies on changed, so no change needed here.
   - id: IMP-0011
     relation: depends_on
     reviewed_revision: 4

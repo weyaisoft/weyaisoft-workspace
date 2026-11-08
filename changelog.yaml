@@ -2240,3 +2240,26 @@ entries:
     evidence:
       - fork/capsule-store/tests/core_adoption.rs
       - scripts/tests/test_dev_store_refresh.py
+  - date: "2026-11-08"
+    task_id: cas_schema_revision
+    summary: The schema revision is implemented - every clause of IMP-0022 holds on main with capc as the pre-run checker, and TST-0024 is verified; the example-coverage test now runs in the Traceability workflow
+    status: verified
+    changes:
+      - "Branch records/close-open-tasks - PRD/implementation.yaml IMP-0022 revision 5 (implemented, capc named as the checker) and TST-0024 revision 5 (verified), with evidence and the eight dependent reviews advanced; PRD/research/imp-0022-audit.md re-audit 2026-11-08; .github/workflows/traceability.yml runs capsuleer-schemas/example-coverage.test.mjs."
+    verification:
+      - "Re-audit by a QA sub-agent (Opus, qa-high) on main dbfeefc5 - capc corpus (76 valid, 441 refused, each pinned), renderer_props 4 and renderer_props_checkers 5, capsule-runtime evaluate 44, schema_adoption 5, example-coverage 4; every 2026-11-02 gap closed."
+      - "validate_traceability.py --base origin/main and scripts/ci.py --event pr passed."
+    remaining_work:
+      - "A use with each of a script that moves money isn't held to batch_approval; the builder builds that check next."
+    evidence:
+      - PRD/research/imp-0022-audit.md
+  - date: "2026-11-08"
+    task_id: runtime_followups_after_pause
+    summary: Both runtime follow-ups are settled - the for_each loop's memory charge was built (ticket 1266, merge 092d011f), and the differential's time budget no longer applies, since ticket 2717 deleted validate.mjs and the differential
+    status: verified
+    changes:
+      - "decisions.yaml - differential_budget and differential_budget_isolated superseded by capsule_compiler."
+    verification:
+      - "git log origin/main shows 092d011f (ticket 1266) and 7b2eff92 (ticket 2717); crates/capsule-compiler/README.md records the differential's deletion."
+    evidence:
+      - decisions.yaml
