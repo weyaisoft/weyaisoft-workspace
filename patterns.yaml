@@ -547,3 +547,9 @@ patterns:
     approach: Read into a variable first, then write; or append with the shell (cat >> file). If the validator says a records file's inline IDs differ, check the file's length against main before anything else.
     examples:
       - 2026-11-08 - records/goal-branches and fix/test-scheduling changelog edits.
+  - id: shared_layout_needs_the_whole_browser_suite
+    name: A change to shared layout lands only after the whole browser project passes
+    context: PR 447 (try-a-theme, hidden announce regions beside the capsules) and PR 449 (placement containment in App.tsx) landed after their scoped browser tests, and each broke a browser test elsewhere on main (hide-restore's note shifted 1 px; forms-browser's bar alert clipped). Found only when a later branch ran the whole browser project. Separately, a builder was told a test "passes on main" without checking, which cost a round.
+    approach: When a change touches App.tsx, frame.tsx, style.css, renderers, setting-field or anything drawn on every page, run the whole browser project (sharded if needed) before landing, as skill capsuleer-build says for shared ground. Never tell an agent something holds on main without running it there first.
+    examples:
+      - 2026-11-08 - bisected on main - a128b32f passes, 19360c4d (PR 447) fails hide-restore; 19360c4d passes forms-browser, 5da3ae84 (PR 449) fails it. Fixed on fix/main-browser-tests.
