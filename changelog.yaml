@@ -1957,3 +1957,13 @@ entries:
       - "validate_traceability.py --base origin/main passed."
     evidence:
       - memory.yaml
+  - date: "2026-11-08"
+    task_id: release_goals_records_4
+    summary: Decision theme_setting_refers_to_world_themes for goal 1.2, and two triage rows (check-only passing a set the save refuses; browser tests building React's development bundle)
+    status: verified
+    changes:
+      - "decisions.yaml, PRD/triage.md."
+    verification:
+      - "validate_traceability.py --base origin/main passed."
+    evidence:
+      - decisions.yaml
