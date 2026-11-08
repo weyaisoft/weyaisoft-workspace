@@ -2438,3 +2438,20 @@ entries:
       - "scripts/validate_traceability.py --base origin/main and scripts/ci.py --event pr passed."
     evidence:
       - PRD/goals.md
+  - date: 2026-11-08
+    task_id: run_start_snapshot
+    summary: "Goal 9 (REQ-0037): a script or machine run now reads shared variables as they stood when it started; its own shared writes, and a called script's, apply only when it ends without an error"
+    status: verified
+    changes:
+      - "Branch feat/run-start-snapshot - crates/capsule-runtime/src/lib.rs: Session::variable reads a shared variable from the Session (an earlier run's write, else the host's value, else its starting value), never the run's pending writes; a local variable still reads what the run set, as the run's working state. A shared read takes a fresh byte charge for the start value instead of sharing the pending write's. The module note says so."
+      - "crates/capsule-runtime/tests/machines.rs - a machine run that sets a shared variable and then reads it sees the start value, and the next event sees the write."
+      - "PRD/triage.md - three rows from the review: a caught failing callee still commits its shared writes (already so before this change), the flow still clears worked-out rules after a shared set or call, and Undo.shared is unused."
+      - "crates/capsule-runtime/tests/scripts.rs - five tests now pin the snapshot: a shared variable set and read in one run reads its start value and the next run sees the write; a loop that bumps a shared counter reads the start value on every pass; a wired shared variable and rules two wires away read the start value; a called script's set waits for the caller's run to end; the byte-budget recovery test uses a local variable, which still reads its own write. New: a shared read after the run's own set pays the start value's bytes (bound and wired), and the called-script test also checks that a callee's write commits when it is the run's only one."
+      - "decisions.yaml - run_snapshot_shared_only: shared variables read the start snapshot, locals keep read-your-write, wired values are already fixed for a run; decided by the builder, owner can overturn it."
+    verification:
+      - "cargo test -p capsule-runtime -p capsule-compiler passed (scripts 168 tests, machines 27). With the old Session::variable the four snapshot tests failed (163 passed, 4 failed), and with origin/main's runtime the machine test failed (it read floating, not docked). The byte-charge test failed without its fix (the run ended with no error). The wasm runtime built, and the 15 app test files that load it passed (928 tests), before and after the review fix."
+      - "Reviewed by an internal review agent: its blocking finding, that a shared read after the run's own set shared the pending write's byte charge, was fixed with a test; its two should-fix tests were added; its notes went on triage."
+    evidence:
+      - crates/capsule-runtime/tests/scripts.rs
+      - crates/capsule-runtime/tests/machines.rs
+      - crates/capsule-runtime/src/lib.rs

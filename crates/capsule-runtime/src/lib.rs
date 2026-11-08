@@ -75,8 +75,10 @@
 //! [`Session::start_machine_instance`] and [`Session::machine_event_instance`] take an optional instance id;
 //! the original methods use the default instance. A failed run keeps its instance's previous state and locals
 //! and commits no shared write; recordings, shared variables and run budgets remain in the same Session.
-//! Left for later stages: package effect actions (which end the run with refused); snapshots taken at a
-//! run's start, the store write of shared variables, a program's
+//! A run reads shared variables as they stood when it started: its own shared writes, and a called script's, apply
+//! only when it ends without an error (REQ-0037). Its local variables are its working state and read what it set.
+//! Left for later stages: package effect actions (which end the run with refused); the store write of shared
+//! variables, a program's
 //! max_effects and traces; and waking a program when a timer or cycle comes due, which is the run queue's. Zones
 //! other than UTC and the fixed Etc/GMT offsets follow the rules the image pins (zone_rules).
 //!
@@ -1128,9 +1130,10 @@ impl<'a> Session<'a> {
         self.bytes.as_ref().and_then(|budget| budget.slots.get(&format!("{path}{id}#{port}"))).cloned().into_iter().collect()
     }
     fn variable_owner(&self, path: &str, id: &str) -> Vec<std::rc::Rc<ValueBytes>> {
-        // A variable the image doesn't hold has no write to own: its read has already given refused.
-        let scope = if self.image.capsules.get(id).is_some_and(|c| c.op["audience"] == "shared") { "shared" } else { path };
-        self.byte_owner("",&format!("@write:{scope}:{id}"),"value")
+        // A shared read is the run's start snapshot, never its pending write (REQ-0037), so it takes a fresh charge
+        // as before any set. A variable the image doesn't hold has no write to own: its read has already given refused.
+        if self.image.capsules.get(id).is_some_and(|c| c.op["audience"] == "shared") { return vec![]; }
+        self.byte_owner("",&format!("@write:{path}:{id}"),"value")
     }
     fn byte_publish(&mut self, path: &str, id: &str, values: &Outs, owners: ByteOwners) -> Result<(),(String,String)> {
         self.bytes.as_mut().map_or(Ok(()),|budget| budget.publish_owned(path,id,values,owners))
@@ -1399,23 +1402,18 @@ impl<'a> Session<'a> {
         })
     }
 
-    /// A variable's current value. In a script run, what the run has set; a local variable otherwise starts from its
-    /// starting value in every run. A shared one then holds what an earlier run of this Session set, else the host's
-    /// value, else its starting value; outside a script run a local one is the host's, else its starting value.
+    /// A variable's current value. In a script run a local variable holds what the run has set, else its starting value.
+    /// A shared one reads the snapshot taken when the run started, never the run's own writes, which apply when it ends
+    /// (REQ-0037): what an earlier run of this Session set, else the host's value, else its starting value. Outside a
+    /// script run a local one is the host's, else its starting value.
     fn variable(&self, id: &str, inputs: &Inputs) -> Runtime {
         let Some(c) = self.image.capsules.get(id).filter(|c| c.op["name"] == "variable") else {
             return Runtime::error(value::REFUSED, format!("{id} is not a variable in the image"));
         };
         let starting = || Value::parse(&c.op["value_type"], &c.op["value"]).map_or_else(|e| Runtime::error(value::PARSE_FAILED, e), Runtime::Known);
         let shared = c.op["audience"] == "shared";
-        if let Some(writes) = &self.writes {
-            let set = if shared { writes.shared.get(id) } else { writes.locals.last().and_then(|l| l.get(id)) };
-            if let Some(v) = set {
-                return v.clone();
-            }
-            if !shared {
-                return starting();
-            }
+        if let Some(writes) = self.writes.as_ref().filter(|_| !shared) {
+            return writes.locals.last().and_then(|l| l.get(id)).cloned().unwrap_or_else(starting);
         }
         if let Some(v) = self.shared.get(id).filter(|_| shared) {
             return v.clone();

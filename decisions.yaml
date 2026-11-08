@@ -746,3 +746,12 @@ decisions:
     decision: SettingAnnouncer's two visually hidden live regions (assertive for refusals, polite for acceptances) are drawn once beside the capsules and once inside the Settings dialog, outside any capsule. They are not interface - childless, 1x1 px, overflow hidden - and frame.test and screen-check exempt only elements meeting that shape, so no visible UI can use the exemption. Decided by the builder; owner can overturn it.
     consequences:
       - app/src/setting-field.tsx, app/src/settings-dialog.tsx, app/screen-check.mjs visible-announce fault.
+
+  - id: run_snapshot_shared_only
+    date: "2026-11-08"
+    title: A run's start snapshot covers shared variables; local variables keep the run's own writes
+    status: accepted
+    context: REQ-0037 says a run reads its wired values and variables as one snapshot taken when it starts, and its writes apply when it ends. The runtime let a run read its own pending shared writes. Local variables live only for the run (or its script frame) and are how a loop counts or accumulates.
+    decision: During a script or machine run a shared variable reads the value it held when the run started - an earlier run's committed write, else the host's value, else its starting value - and the run's own shared writes apply only when it ends without an error. A local variable is the run's working state, not a value other runs can see, so it reads what the run has set. Wired values are already fixed for a run. Decided by the builder; owner can overturn it.
+    consequences:
+      - crates/capsule-runtime/src/lib.rs Session::variable.
