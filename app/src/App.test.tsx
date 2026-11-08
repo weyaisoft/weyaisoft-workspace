@@ -7,9 +7,10 @@
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App, ImageView, measureCapsules } from './App'
-import { readImage, rendererContracts, resolveProps, type AppImage, type Capsule } from './image'
+import { givenImage, readImage, refusedEntriesOf, rendererContracts, resolveProps, type AppImage, type Capsule } from './image'
 import { renderers, type RendererView } from './renderers'
 import demo from '../demo-image.json'
+import cas from '../cas-image.json'
 import synthetic from '../../capsuleer-schemas/examples/renderer-props/synthetic-contracts.json'
 import defaultsCase from '../../capsuleer-schemas/examples/renderer-props/valid/sample-label-defaults.json'
 
@@ -222,6 +223,117 @@ test('raw worlds and incompatible image versions are refused', async () => {
 
 test.each([undefined, null, '', 'not-a-digest', 'A'.repeat(64), 123])('missing or malformed schema digest %s is refused', async schema_index => {
   await expect(readImage({ ...demo, built_against: { ...demo.built_against, schema_index } })).rejects.toThrow('valid schema digest')
+})
+
+// Goal 6 (REQ-0036): a capsule entry too broken to draw is left out on its own. The rest of the image is read and
+// drawn, its error shows on the capsule its compiled home names (or once on the app root when it has no such place),
+// and the runtime still opens the image as given.
+const LIMIT = 'climate.guard.limit'
+const breaks: [string, (entry: Record<string, unknown>) => unknown][] = [
+  ['a null declaration', entry => ({ ...entry, declaration: null })],
+  ['no declaration', ({ declaration: _, ...entry }) => entry],
+  ['a declaration with another id', entry => ({ ...entry, declaration: { ...(entry.declaration as object), id: 'climate.guard.other' } })],
+]
+test.each(breaks)('an entry with %s is left out on its own, its error on its home', async (_, broken) => {
+  const given = structuredClone(demo) as unknown as { capsules: Record<string, unknown> }
+  given.capsules[LIMIT] = broken(given.capsules[LIMIT] as Record<string, unknown>)
+  const read = await readImage(given)
+  expect(Object.hasOwn(read.capsules, LIMIT)).toBe(false)
+  expect(Object.keys(read.capsules)).toHaveLength(Object.keys(demo.capsules).length - 1)
+  expect(refusedEntriesOf(read)).toEqual([{ id: LIMIT, message: `Invalid compiled capsule entry: ${LIMIT}.`, place: 'climate.guard' }])
+  expect(givenImage(read)).toBe(given)
+  const { container } = render(<ImageView image={read} />)
+  const alerts = [...container.querySelectorAll('[role="alert"]')].map(alert => alert.textContent)
+  expect(alerts).toEqual([`Invalid compiled capsule entry: ${LIMIT}.`])
+  expect(within(element(container, 'climate.guard')).getByRole('alert').textContent).toBe(`Invalid compiled capsule entry: ${LIMIT}.`)
+  expect(element(container, 'climate.guard.pick')).not.toBeNull()
+})
+
+test('an entry with no place to draw it reports once on the app root, and whole-image problems still refuse', async () => {
+  const given = structuredClone(demo) as unknown as { capsules: Record<string, unknown> }
+  given.capsules[LIMIT] = null
+  const read = await readImage(given)
+  expect(refusedEntriesOf(read)).toEqual([{ id: LIMIT, message: `Invalid compiled capsule entry: ${LIMIT}.` }])
+  const { container } = render(<ImageView image={read} />)
+  expect([...container.querySelectorAll('[role="alert"]')].map(alert => alert.textContent)).toEqual([`Invalid compiled capsule entry: ${LIMIT}.`])
+  expect(within(element(container, 'climate.app')).getAllByRole('alert')).toHaveLength(1)
+  // An image read whole has nothing left out, and opens as it is.
+  const whole = await readImage(demo)
+  expect(refusedEntriesOf(whole)).toEqual([])
+  expect(givenImage(whole)).toBe(whole)
+  // No entry left to draw, or no capsule table, is the image's own problem.
+  const none = structuredClone(demo) as unknown as { capsules: Record<string, unknown> }
+  for (const id of Object.keys(none.capsules)) none.capsules[id] = null
+  await expect(readImage(none)).rejects.toThrow('no valid capsule entry')
+  await expect(readImage({ ...demo, capsules: [] })).rejects.toThrow('no capsule or text table')
+})
+
+// The schema digest reads every capsule before readImage leaves a broken one out, so per-capsule data it can't read
+// is skipped or counted as untyped (as the runtime's digest.rs does), never a refusal of the whole image.
+test('a null settings entry is read, not a whole-image refusal', async () => {
+  const nullEntry = structuredClone(demo) as unknown as { capsules: Record<string, { settings: Record<string, unknown> }> }
+  nullEntry.capsules['climate.guard.pick'].settings['content.probe'] = null
+  const read = await readImage(nullEntry)
+  expect(Object.hasOwn(read.capsules, 'climate.guard.pick')).toBe(true)
+  const { container } = render(<ImageView image={read} />)
+  expect(element(container, 'climate.guard.limit')).not.toBeNull()
+})
+
+test('a keymap target naming no setting is counted as untyped, not a whole-image refusal', async () => {
+  const keymap = structuredClone(demo) as unknown as { capsules: Record<string, { declaration: { values: Record<string, { bindings: { target: unknown }[] }> } }> }
+  keymap.capsules['keymaps.tables'].declaration.values['content.keymap.bindings'].bindings[0].target = { kind: 'setting', setting: 5, value: 1 }
+  expect(Object.keys((await readImage(keymap)).capsules)).toHaveLength(Object.keys(demo.capsules).length)
+})
+
+// A left-out entry whose home isn't drawn shows on the root, naming its home, as a stored-value error does; a hidden bar
+// holding one draws to show it.
+test('a left-out entry whose home is on another page or a hidden bar still shows its error', async () => {
+  const TEXT = 'cas.pages.home.text', COMMAND = 'cas.bar.bottom.command'
+  const given = structuredClone(cas) as unknown as { capsules: Record<string, { declaration: unknown }> }
+  given.capsules[TEXT].declaration = null
+  const read = await readImage(given)
+  const { container } = render(<ImageView image={read} pageId="cas.pages.settings" />)
+  const alerts = () => [...container.querySelectorAll('[role="alert"]')].map(alert => alert.textContent)
+  expect(alerts()).toEqual([`cas.pages.home: Invalid compiled capsule entry: ${TEXT}.`])
+  expect(within(element(container, 'cas.app')).getAllByRole('alert')).toHaveLength(1)
+  cleanup()
+  const bar = structuredClone(cas) as unknown as { capsules: Record<string, { declaration: unknown }> }
+  bar.capsules[COMMAND].declaration = null
+  const view = render(<ImageView image={await readImage(bar)} />)
+  expect(within(element(view.container, 'cas.bar.bottom')).getByRole('alert').textContent).toBe(`Invalid compiled capsule entry: ${COMMAND}.`)
+  expect(view.container.querySelectorAll('[role="alert"]')).toHaveLength(1)
+})
+
+// The frame reads a capsule's type, title key and home from outside its boundary while placing and labelling it, so an
+// entry missing one is left out too, its error on its home (or the root); and a bar whose title can't be resolved
+// reports it inside itself, never taking down the app it is drawn in.
+test.each([
+  ['a null type', (entry: Record<string, any>) => { entry.declaration.type = null }, 'cas.header'],
+  ['a null text', (entry: Record<string, any>) => { entry.text = null }, 'cas.header'],
+  ['a null home', (entry: Record<string, any>) => { entry.home = null }, 'cas.app'],
+])('an entry with %s is left out with its error on its place', async (_, edit, place) => {
+  const given = structuredClone(cas) as unknown as { capsules: Record<string, Record<string, any>> }
+  edit(given.capsules['cas.header.home'])
+  const read = await readImage(given)
+  expect(refusedEntriesOf(read).map(entry => entry.id)).toEqual(['cas.header.home'])
+  const { container } = render(<ImageView image={read} />)
+  const alerts = [...container.querySelectorAll('[role="alert"]')]
+  expect(alerts.map(alert => [alert.closest('[data-capsule-id]')?.getAttribute('data-capsule-id'), alert.textContent]))
+    .toEqual([[place, 'Invalid compiled capsule entry: cas.header.home.']])
+  expect(element(container, 'cas.header.settings')).not.toBeNull()
+  expect(element(container, 'cas.floating')).not.toBeNull()
+})
+
+test('a bar whose title has no text reports it inside itself and the app still draws', async () => {
+  quietErrors()
+  const given = structuredClone(cas) as unknown as { capsules: Record<string, { text: { title_key: string } }> }
+  given.capsules['cas.bar.bottom'].text.title_key = 'no.such.key'
+  const { container } = render(<ImageView image={await readImage(given)} />)
+  const alerts = [...container.querySelectorAll('[role="alert"]')]
+  expect(alerts.map(alert => [alert.closest('[data-capsule-id]')?.getAttribute('data-capsule-id'), alert.textContent]))
+    .toEqual([['cas.bar.bottom', 'Missing text in en-GB.']])
+  expect(element(container, 'cas.floating')).not.toBeNull()
+  expect(element(container, 'cas.header')).not.toBeNull()
 })
 
 test('a mismatched schema digest is refused by the loader before any capsule draws', async () => {

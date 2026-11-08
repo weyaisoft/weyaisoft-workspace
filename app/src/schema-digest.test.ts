@@ -8,8 +8,10 @@ import alerts from '../../capsuleer-schemas/examples/app-image/valid/alerts-and-
 import damp from '../../capsuleer-schemas/examples/app-image/valid/damp-and-loop.json'
 import demo from '../demo-image.json'
 
+// One capsule with the fields the image reader needs to draw it (src/image.ts), plus the typed values under test.
 function sample(declaration: Fields = {}, settings: Fields = {}): AppImage {
-  return { capsules: { sample: { declaration: { id: 'sample', ...declaration }, settings } } } as unknown as AppImage
+  return { capsules: { sample: { declaration: { id: 'sample', type: { id: 'text', version: 1 }, ...declaration },
+    text: { title_key: 'capsule.sample.title' }, settings } } } as unknown as AppImage
 }
 const value = { bindings: [] }, keymap = { kind: 'keymap' }
 const state = (value_type: Fields, defaultValue: unknown) => sample({ state_fields: { example: { value_type, default: defaultValue } } })

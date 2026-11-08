@@ -21,7 +21,7 @@ import { SettingEditContext } from './setting-field'
 import { commandValues, loadStore, saveCommand, withStoredValues, type CommandStep, type StoredValue } from './store'
 import { loadRuntime, type CommandReply, type Runtime, type RuntimeSession, type StoredRow } from './runtime'
 import type { FoldStore } from './fold'
-import type { AppImage } from './image'
+import { givenImage, type AppImage } from './image'
 
 const runtimeUrl = new URL('../../target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm', import.meta.url).href
 // The runtime module is loaded once, on first use; a failed load is tried again on the next.
@@ -82,7 +82,7 @@ export type CommandOutcome = { saved: true } | { refused: { reason: string; choi
 export async function runCommand(text: string, store: FoldStore, locale: string, open: () => Promise<Runtime> = runtime):
   Promise<CommandOutcome> {
   const current = await loadStore(store.address)
-  const session = (await open()).open(current.image, locale)
+  const session = (await open()).open(givenImage(current.image), locale)
   let reply: CommandReply
   try { reply = session.command(text, storedRows(current.values, store.address.profile, locale)) } finally { session.close() }
   if ('refused' in reply) return { refused: { reason: reply.refused.reason, choices: reply.refused.choices } }
@@ -116,7 +116,7 @@ function useCommandSession(compiled: AppImage | undefined, locale: string): Runt
     let cancelled = false
     void runtime().then(module => {
       if (cancelled) return
-      const opened = module.open(compiled, locale), previous = open.current
+      const opened = module.open(givenImage(compiled), locale), previous = open.current
       open.current = opened; setSession(opened); previous?.close()
     }).catch(() => undefined) // Without a session nothing is suggested or previewed; Enter says why it can't run.
     return () => { cancelled = true }

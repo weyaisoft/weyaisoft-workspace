@@ -147,7 +147,7 @@ impl Session<'_> {
             return Err(Refusal::new("R_QUEUE", "a scheduled run cannot enter another scheduler"));
         }
         if !(if script { self.image.scripts.contains_key(owner) } else { self.image.programs.contains_key(owner) }) {
-            return Err(Refusal::new(if script { "R_SCRIPT" } else { "R_PROGRAM" }, format!("no scheduled capsule {owner} in the image")));
+            return Err(self.image.absent(owner, if script { "R_SCRIPT" } else { "R_PROGRAM" }, "scheduled capsule"));
         }
         if after == 0 && !arrivals.is_empty() {
             return Err(Refusal::new("R_QUEUE", "arrivals must follow an executed step or node"));

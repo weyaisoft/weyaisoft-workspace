@@ -13,7 +13,7 @@
 import { Component, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 import { floatingPriorities, keepStacking, movable, MoveContext, MoveGrip, ResizeGrip, StackSurface, stackingPriority, useFloatingGeometry,
   useFloatMoves, useMoved } from './stacking'
-import { hostsFor, object, opName, placement, readImage, rendererContracts, resolveProps, setting, text, type AppImage, type Capsule, type Contract } from './image'
+import { hostsFor, object, opName, placement, readImage, refusedEntriesOf, rendererContracts, resolveProps, setting, text, type AppImage, type Capsule, type Contract } from './image'
 import { withTargets } from './place-in'
 import { DockMoveContext, useDockMoves } from './drag-move'
 import { capsuleTitle } from './rename'
@@ -189,10 +189,20 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
   const edits = useSettingEdits(store)
   // A bar's dragged thickness is saved for the person and shows a refused save on the bar (ticket 2397).
   const barSizes = useBarSizes(image, root, store)
+  // Goal 6 (REQ-0036): a capsule entry the reader left out shows its error on the capsule it would be drawn in (else on
+  // the root), and one the runtime left out (a malformed capsule, or a program, script or machine that uses one) on
+  // itself. Both then show as a stored-value error does: on the root, naming it, while that capsule isn't drawn.
+  const leftOut = barRuntime?.leftOut
+  const contained = useMemo(() => {
+    const refused = refusedEntriesOf(compiled ?? saved)
+    return [...refused.map(entry => ({ capsule: entry.place ?? root, setting: '', message: entry.message })),
+      ...Object.entries(leftOut ?? {}).filter(([id]) => !refused.some(entry => entry.id === id))
+        .map(([id, message]) => ({ capsule: id, setting: '', message }))]
+  }, [compiled, saved, leftOut, root])
   // A fold or a move the store refused shows on its capsule as a stored-value error does.
-  const given = useMemo(() => folds.errors.length || moved.errors.length || barSizes.errors.length || layouts.errors.length
-    ? [...storedErrors, ...folds.errors, ...moved.errors, ...barSizes.errors, ...layouts.errors] : storedErrors,
-    [storedErrors, folds.errors, moved.errors, barSizes.errors, layouts.errors])
+  const given = useMemo(() => folds.errors.length || moved.errors.length || barSizes.errors.length || layouts.errors.length || contained.length
+    ? [...storedErrors, ...contained, ...folds.errors, ...moved.errors, ...barSizes.errors, ...layouts.errors] : storedErrors,
+    [storedErrors, contained, folds.errors, moved.errors, barSizes.errors, layouts.errors])
   // A stored-value error shows on its capsule while that capsule is drawn. Every capsule the frame doesn't draw now
   // (not shown, on another page, in a folded or closed parent or a form without a body) is unmounted, so its error
   // shows on the app root instead, naming the capsule; no error is lost.
@@ -563,10 +573,13 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
               before: index > 0 ? child.id : undefined, after: index < cell.length - 1 ? child.id : undefined })), spaces)
           } else spaces.set(cell[0].id, cellSpaces.get(cell[0].id)!)
         }
+        // A bar's label is read here, outside its boundary: a title it can't resolve leaves the slot unlabelled, and the
+        // bar reports it inside its own boundary, so one capsule's missing text never takes down its host.
+        const labelOf = (child: string) => { try { return capsuleTitle(image, locale, child) } catch { return undefined } }
         const draw = (child: string, childForm: Form) => image.capsules[child].renderer === 'bar'
           ? <BarSlot key={child} image={image} id={child} form={childForm}
             showError={!!frame.machines?.errorFor(child) || stored.errors.some(error => error.capsule === child)}
-            label={capsuleTitle(image, locale, child)}>
+            label={labelOf(child)}>
             <Draw id={child} ancestors={[...ancestors, id]} parent={id} form={childForm} /></BarSlot>
           : gave.has(child) && childForm === 'full'
             ? <Draw key={child} id={child} ancestors={[...ancestors, id]} parent={id} form="icon" gaveWay style={spaces.get(child)} />

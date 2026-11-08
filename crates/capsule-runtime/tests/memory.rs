@@ -55,12 +55,14 @@ fn repeated_load_and_drop_does_not_retain_historical_images() {
         println!("live bytes after replacement {revision}: {live}");
         assert!(live <= warm + 3 * 1024 * 1024, "historical image data retained: warm={warm}, live={live}");
     }
-    // Eviction must not turn a previously refused image into an accepted one.
+    // Eviction must not turn a previously refused capsule into an accepted one: it stays left out (goal 6), with
+    // the same report, every time.
     image["text"]["en-GB"]["capsule.monitor.damp.title"]["text"] = json!("Monitor Damp");
     image["capsules"]["monitor.damp"]["renderer"] = json!("Not a renderer");
-    let refusal = Image::load(&serde_json::to_vec(&image).unwrap()).err().unwrap();
-    assert_eq!(refusal.code, "R_SHAPE");
+    let left_out = |image: &Value| Image::load(&serde_json::to_vec(image).unwrap()).unwrap().left_out().clone();
+    let refusal = left_out(&image);
+    assert_eq!(refusal["monitor.damp"].code, "R_SHAPE");
     for _ in 0..2 {
-        assert_eq!(Image::load(&serde_json::to_vec(&image).unwrap()).err().unwrap(), refusal);
+        assert_eq!(left_out(&image), refusal);
     }
 }

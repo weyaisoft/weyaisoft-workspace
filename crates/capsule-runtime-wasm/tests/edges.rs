@@ -92,3 +92,37 @@ fn close_invalidates_only_its_handle_and_handles_are_not_reused() {
     ok(json!({"op":"close","session":next}));
     ok(json!({"op":"close","session":other}));
 }
+
+/// Goal 6 (REQ-0036): open reports what loading left out, each under its capsule id, and the rest of the image runs.
+#[test]
+fn open_reports_left_out_capsules_and_the_rest_runs() {
+    assert_eq!(ok(json!({"op":"open","image":image(),"locale":"en-GB"}))["left_out"], json!({}));
+    let mut broken = image();
+    broken["capsules"]["cas.pages.home.text"]["declaration"]["content"] = json!({"props":null});
+    broken["capsules"]["casmachines.bar.apply"].as_object_mut().unwrap().remove("ports");
+    let opened = ok(json!({"op":"open","image":broken,"locale":"en-GB"}));
+    let left_out = opened["left_out"].as_object().unwrap();
+    assert_eq!(left_out.keys().collect::<Vec<_>>(), ["cas.pages.home.text", "casmachines.bar", "casmachines.bar.apply"]);
+    assert_eq!(left_out["cas.pages.home.text"], json!({"code":"R_SHAPE",
+        "reason":"$.capsules.cas.pages.home.text.declaration.content.props expected object, got null"}));
+    assert_eq!(left_out["casmachines.bar"]["code"], "R_LEFT_OUT");
+    let id = opened["session"].as_u64().unwrap();
+    let (status, refusal) = request(json!({"op":"start_machine","session":id,"machine":"casmachines.bar","instance":"cas.bar.bottom"}));
+    assert_eq!((status, refusal), (1, left_out["casmachines.bar"].clone()), "a left-out machine refuses with its own report");
+    let started = ok(json!({"op":"start_machine","session":id,"machine":"machines.bar_show","instance":"cas.bar.bottom"}));
+    assert_eq!((started["state"].clone(), started["failure"].clone()), (json!("hidden"), Json::Null));
+}
+
+/// Goal 6: a refusal leaves the session (and the module) working; a later evaluate of an unrelated program runs.
+#[test]
+fn a_left_out_program_refuses_and_the_next_call_still_runs() {
+    let mut broken = image();
+    broken["capsules"]["climate.max_humidity"].as_object_mut().unwrap().remove("ports");
+    let id = open(&broken);
+    let (status, refusal) = request(json!({"op":"evaluate","session":id,"program":"climate.guard"}));
+    assert_eq!((status, refusal["code"].clone()), (1, json!("R_LEFT_OUT")), "{refusal}");
+    let damp = ok(json!({"op":"evaluate","session":id,"program":"monitor.damp","inputs":{"ports":[["cells.humidity","value","75"]]}}));
+    assert_eq!(damp["verdict"], json!({"state":"known","value":true}));
+    let other = open(&image());
+    assert_eq!(ok(json!({"op":"evaluate","session":other,"program":"climate.guard","inputs":{"ports":[["cells.humidity","value","75"]]}}))["failure"], Json::Null);
+}
