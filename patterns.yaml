@@ -554,9 +554,9 @@ patterns:
     examples:
       - 2026-11-08 - bisected on main - a128b32f passes, 19360c4d (PR 447) fails hide-restore; 19360c4d passes forms-browser, 5da3ae84 (PR 449) fails it. Fixed on fix/main-browser-tests.
   - id: quote_yaml_prose_with_colons
-    name: A records value that is prose holding ": " goes in double quotes
-    context: Records entries written as plain YAML scalars break when the prose holds a colon followed by a space (each: true, a time, a label). The validator then fails on the whole file, and a sub-agent sharing the worktree can't run it.
-    approach: Write any prose value that may hold ": " in double quotes, escaping inner double quotes; after writing, load the file with yaml.safe_load before anything else.
+    name: "A records value that is prose holding a colon and a space goes in double quotes"
+    context: "Records entries written as plain YAML scalars break when the prose holds a colon followed by a space (each: true, a time, a label). The validator then fails on the whole file, and a sub-agent sharing the worktree can't run it."
+    approach: "Write any prose value that may hold a colon and a space in double quotes, escaping inner double quotes; after writing, load the file with yaml.safe_load before anything else, and run that check on its own, never chained into a commit."
     examples:
-      - 2026-10-26 - an unquoted memory.yaml value reached PR 6 (pattern pipe_hides_exit_code).
-      - 2026-11-08 - decision use_each_batch_approval ("A use op with each: true ...") broke decisions.yaml; the use-each builder found it when the validator failed, and ran its checks in a clean checkout.
+      - "2026-10-26 - an unquoted memory.yaml value reached PR 6 (pattern pipe_hides_exit_code)."
+      - "2026-11-08 - decision use_each_batch_approval (A use op with each: true ...) broke decisions.yaml; the use-each builder found it when the validator failed, and ran its checks in a clean checkout. Writing this lesson then broke patterns.yaml the same way, and a chained commit took it; fixed in the next commit before any push."
