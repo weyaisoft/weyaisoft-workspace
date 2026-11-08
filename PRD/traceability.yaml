@@ -20022,7 +20022,7 @@ files:
   - id: TST-0030
     reviewed_revision: 3
     review_note: Ticket 2759 - the first content-history slice of TST-0030.
-  reviewed_sha256: null
+  reviewed_sha256: ee3bce5967e80a6e1115f13d2dba4c81386f60309ec06a5fb4f5c192ee04f63b
 - path: app/src/fixtures/swap.ts
   role: test
   mode: inline
@@ -110387,7 +110387,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 34444c1e7935c1c4faede8357d41d71139ba44fd5a617047933afe3393381dfb
+  reviewed_sha256: ae44e76591be48b90c28bedf58426870a22560193e6751c4be79db898d402585
 - path: fork/capsule-store/tests/catalogue_revisions.rs
   role: test
   mode: inline
