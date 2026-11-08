@@ -1,4 +1,4 @@
-// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0037 REQ-0041 REQ-0051 ARC-0013 IMP-0011
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0051 ARC-0013 IMP-0011
 //! A script run's trace (REQ-0037, REQ-0041): each step it took, with its op, the values wired into it and out of it,
 //! and how it ended, written as a capsuleer/trace@1 document capc accepts. What a trace must hide comes from the image,
 //! where emit wrote the checker's own confidentiality labels (REQ-0051): a value whose port, origin or source is

@@ -101730,6 +101730,30 @@ files:
     BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028
     BRN-0030 BRN-0038 BRN-0039 REQ-0037 REQ-0041 REQ-0051 ARC-0013 IMP-0011).
   references:
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Added with IMP-0011, which implements it; trace.rs writes the run traces IMP-0011 builds the runtime for.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Added with IMP-0011, which implements it; trace.rs writes the run traces IMP-0011 builds the runtime for.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Added with IMP-0011, which implements it; trace.rs writes the run traces IMP-0011 builds the runtime for.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Added with IMP-0011, which implements it; trace.rs writes the run traces IMP-0011 builds the runtime for.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Added with IMP-0011, which implements it; trace.rs writes the run traces IMP-0011 builds the runtime for.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Added with IMP-0011, which implements it; trace.rs writes the run traces IMP-0011 builds the runtime for.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Added with IMP-0011, which implements it; trace.rs writes the run traces IMP-0011 builds the runtime for.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Added with IMP-0011, which implements it; trace.rs writes the run traces IMP-0011 builds the runtime for.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
@@ -101808,7 +101832,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 9a9490154c4abe20a35f6dd23f4e5ebe35ae25bc2187a79a34f995cbb2a4187e
+  reviewed_sha256: 55afd69a1c489cf4742ccca849ae81975a9469a249cf7a630d430653b75e3fed
 - path: crates/capsule-runtime/tests/left_out.rs
   role: test
   mode: inline
