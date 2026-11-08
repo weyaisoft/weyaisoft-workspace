@@ -7,7 +7,7 @@
 import { afterEach, expect, test, vi } from 'vitest'
 import cas from '../cas-image.json'
 import { loadStoredValues, saveCommand, withStoredValues, type StoredValue } from './store'
-import { commandPreview, runCommand, storedRows, suggestions, type CommandParse } from './command'
+import { commandPreview, hiddenRefusal, runCommand, storedRows, suggestions, type CommandParse } from './command'
 import { loadRuntime } from './runtime'
 import { readImage } from './image'
 import { DB, PROFILE, STORE, fakeStore, stored } from './fixtures/store'
@@ -134,6 +134,49 @@ test('a command whose first step is valid and whose second is refused saves noth
   expect(fake.world.log).toHaveLength(0)
   expect(own(await loadStoredValues(address, fake.fetch))).toEqual([])
   expect(store.refresh).not.toHaveBeenCalled()
+})
+
+// Hide's lifecycle refusals hold for a command (src/shown.ts hideRefusal): a command can't hide a protected capsule, or one
+// whose lifecycle.removable resolves false, and saves nothing; it can once the person's own removable is true, and a
+// capsule already hidden isn't hidden anew. Such a command previews nothing.
+test("a command can't hide what Hide can't: a protected or unremovable capsule is refused with Hide's reason", async () => {
+  const fake = fakeStore({ image: cas, revision: 3, values: [] })
+  vi.stubGlobal('fetch', fake.fetch)
+  const store = { address, revision: 3, rows: [], values: [], refresh: vi.fn(async () => undefined) }
+  expect(await runCommand('cas.pages.map.tree set setting placement.shown value false', store, 'en-GB', runtime)).toEqual({ refused: {
+    reason: 'cas.pages.map.tree: Protected', choices: [] } })
+  expect(await runCommand('cas.floating set setting appearance.opacity value 60 : cas.pages.showcase.unremovable set setting placement.shown value false',
+    store, 'en-GB', runtime)).toEqual({ refused: { reason: "cas.pages.showcase.unremovable: This capsule can't be removed", choices: [] } })
+  expect(fake.changeSets()).toEqual([])
+  expect(store.refresh).not.toHaveBeenCalled()
+  const compiled = await readImage(structuredClone(cas))
+  expect(hiddenRefusal(compiled, [], [{ capsule: 'cas.pages.map.tree', action: 'set', setting: 'placement.shown', value: false }], PROFILE))
+    .toBe('cas.pages.map.tree: cas.setting.protected')
+  // The person's own removable, set in the same command, lets it hide, as it lets Hide.
+  expect(await runCommand('cas.pages.showcase.unremovable set setting lifecycle.removable value true : set setting placement.shown value false',
+    store, 'en-GB', runtime)).toEqual({ saved: true })
+  expect(own(await loadStoredValues(address, fake.fetch))).toEqual([['cas.pages.showcase.unremovable', 'lifecycle.removable', true, 1],
+    ['cas.pages.showcase.unremovable', 'placement.shown', false, 1]])
+})
+
+test("Hide's refusal reads the image as the shell draws it, so a malformed protection still guards", async () => {
+  // The map tree's own lifecycle.protected made a string: fittedImage gives a guarding setting its guarding value, so the
+  // drawn tree is protected and a command hiding it is refused with Hide's reason.
+  const compiled = await readImage(structuredClone(cas))
+  const layers = (compiled.capsules['cas.pages.map.tree'].settings as Record<string, { layers: Record<string, { value?: unknown }> }>)[
+    'lifecycle.protected'].layers
+  layers.own.value = 'yes'
+  const hide = [{ capsule: 'cas.pages.map.tree', action: 'set' as const, setting: 'placement.shown', value: false }]
+  expect(hiddenRefusal(compiled, [], hide, PROFILE)).toBe('cas.pages.map.tree: cas.setting.protected')
+})
+
+test('a protected capsule hidden by a value saved before its protection can be set again and brought back', async () => {
+  const fake = fakeStore({ image: cas, revision: 3, values: [stored('cas.pages.map.tree', 'placement.shown', 'personal', false)] })
+  vi.stubGlobal('fetch', fake.fetch)
+  const store = { address, revision: 3, rows: [], values: [], refresh: vi.fn(async () => undefined) }
+  expect(await runCommand('cas.pages.map.tree set setting placement.shown value false', store, 'en-GB', runtime)).toEqual({ saved: true })
+  expect(await runCommand('cas.pages.map.tree reset setting placement.shown', store, 'en-GB', runtime)).toEqual({ saved: true })
+  expect(own(await loadStoredValues(address, fake.fetch))).toEqual([])
 })
 
 // Goal 5 (REQ-0048): the command bar's suggestions and live preview, read through the same runtime module.

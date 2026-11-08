@@ -2321,3 +2321,17 @@ entries:
       - "Reproduced locally with Chrome's CPU slowed 20 times (Emulation.setCPUThrottlingRate): the keydown, the button's click and the file input's click all ran with user activation (which had ended by keyup), yet no filechooser event came. With the listener added at page open, 2 throttled runs passed at 1440 and 375 px; unthrottled, the test passed 3 times before the fix and once after."
     evidence:
       - app/try-theme-browser.test.mjs
+  - date: "2026-11-08"
+    task_id: command_honours_hide
+    summary: "A command can no longer hide what the capsule menu's Hide can't - a protected capsule, or one whose lifecycle.removable resolves false, is refused with Hide's reason, and the command bar draws no preview of it"
+    status: verified
+    changes:
+      - "Branch fix/command-honours-hide - app/src/shown.ts hideRefusal compares the image before and after a change and refuses a capsule it newly hides that is protected or not removable (read after the change, so the person's own removable set in the same command counts). app/src/command.tsx hiddenRefusal runs it on the image as the shell draws it (withStoredValues, then fittedImage, so a malformed protection still guards); runCommand checks it before saving, and the command line gives such steps no preview, so none is drawn and the status doesn't say Preview; the check runs once per change of steps, on an image as drawn now made once per store read. Tests - app/src/command.test.ts 3, app/src/command-line.test.tsx 1 more check."
+      - "PRD/triage.md - the removable-and-restorable row now names only History's Undo of a Restore; 2 new rows from the review (the command line ignores layout.locked; layout apply and History rollback can hide a protected capsule)."
+    verification:
+      - "Without the fix the new test failed: the command hiding cas.pages.map.tree (protected) saved. With it, src/command.test.ts and src/command-line.test.tsx passed (22 tests), and app tsc -b passed."
+    evidence:
+      - app/src/command.test.ts
+      - app/src/command-line.test.tsx
+    remaining_work:
+      - "History's Undo of a Restore, a saved layout and a History rollback can still hide a protected or unremovable capsule, and the command line ignores layout.locked (PRD/triage.md)."
