@@ -2427,3 +2427,14 @@ entries:
     evidence:
       - app/src/bar-runtime.test.tsx
       - app/src/bar-runtime.ts
+  - date: 2026-11-08
+    task_id: goals_9_to_17
+    summary: "Added goals 9 to 17 to PRD/goals.md, from the requirements already accepted for this release, once goals 1 to 8 were done"
+    status: verified
+    changes:
+      - "Branch records/goals-9-17 - PRD/goals.md: goals 9 to 17 (REQ-0037, REQ-0038, REQ-0039, REQ-0040, REQ-0041, REQ-0043, REQ-0044, REQ-0050, REQ-0051), in the order the PRD lists them, each with its acceptance and a check; the paragraph that held them back is replaced by a note that the lead added them and owner can reorder or drop them."
+      - "PRD/traceability.yaml - the goals page's map entry references the nine requirements at their current revisions."
+    verification:
+      - "scripts/validate_traceability.py --base origin/main and scripts/ci.py --event pr passed."
+    evidence:
+      - PRD/goals.md
