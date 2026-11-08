@@ -2508,3 +2508,21 @@ entries:
       - crates/capsule-runtime/tests/scripts.rs
       - crates/capsule-runtime/tests/chains.rs
       - crates/capsule-runtime/tests/debounce_throttle.rs
+  - date: "2026-11-08"
+    task_id: logic_failures
+    summary: "Goal 10 (REQ-0038) - every catalogue error code is shown failing uncaught with its code and caught by a catch exit that lists it, and a CAS layout switch can be made to fail part way: the store refuses it whole, the shell keeps its layout and the alert names the store's code."
+    status: verified
+    changes:
+      - "Branch feat/error-code-examples - crates/capsule-runtime/tests/scripts.rs: a test reads core.json's 15 error codes and, for each, runs errorcases.s's fail step uncaught (the run ends with the code, after finally) and caught (the catch exit runs); a second checks error-handling.json keeps a fail rule with each code."
+      - "app/src/store.ts - the store address takes &fault=layout-switch (any other fault is refused); each store refusal the app shows is led by its code unless the message already starts with the code and a colon. app/src/layouts.tsx - under the fault a layout apply's last entry names one revision past the stored one (faulted), so the store refuses the change set there and writes none of it."
+      - "decisions.yaml - layout_switch_fault; decided by the builder, owner can overturn it."
+      - "PRD/triage.md - approval_expired has no raise path of its own (review 1); a refused app address shows on an unstyled page (UI check)."
+    verification:
+      - "Mutation checks, each taken out alone and its test run: catch ignoring codes, catch never taken, an example rule removed or holding the wrong code; the fault ignored or hitting the first entry, the code dropped or doubled, an unknown fault kept - each made its test fail."
+      - "cargo test --offline -p capsule-runtime --test scripts (189 passed); vitest of store, layouts, history, rollback, try-theme and command tests (162 passed); vitest related on store.ts and layouts.tsx (95 files, 2585 passed), the test rules (59 passed) and both layout browser files (24 passed); npx tsc -b clean; validate_traceability and ci.py --event pr passed (13 steps on 0bc6c86e)."
+      - "Live on a copy of owner's store (scripts/cas.py, app port 5274), headless at 1440 and 320 px: under the fault the real store refused the switch with R_REPLACES_REVISION, the world revision stayed put (9 at 1440, 12 at 320), the bar kept its size through a reload and the alert named the code; without the fault the same layout applied (revision up by one). No sideways overflow; the only console error was the refused write's HTTP 530."
+      - "Review 1 (roadshow-progress:review-high, slice 1) - pass; its fix (each example rule's fail code checked) made, its approval_expired note on triage. Review 2 (slice 2) - fail: history and rollback tests still expected refusals without the code, and the part-way test's layout had one entry; fixed, with a two-entry test. Review 3 (on the fixes) - pass, nine more refusal-showing test files run (all passed). UI check (roadshow-progress:qa-high) - pass at 1440, 375 and 320 px by mouse, keyboard only (Shift+F10, arrows, Enter) and the held Ctrl+Alt wheel, plus a refused unknown fault."
+    evidence:
+      - crates/capsule-runtime/tests/scripts.rs
+      - app/src/store.test.ts
+      - app/src/layouts.test.tsx
