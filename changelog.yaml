@@ -2001,3 +2001,19 @@ entries:
       - "validate_traceability.py --base origin/main passed."
     evidence:
       - patterns.yaml
+  - date: "2026-11-08"
+    task_id: goal6_contain_entries
+    summary: One malformed capsule, program, script or machine entry no longer stops capsule logic or the shell (goal 6, REQ-0036, first slice) - the runtime and the app's image reader leave out only the bad entry and show its error on its place; plus goal 5's History and Undo proof
+    status: verified
+    changes:
+      - "Branch feat/goal-proofs (savvy-medium agent for the proofs, savvy-careful agent for the fix over two return rounds, then the builder) - crates/capsule-runtime/src/lib.rs and machine.rs check each entry on its own and leave a failing one out (R_SHAPE, R_PROGRAM, R_SCRIPT, R_MACHINE), with users left out as R_LEFT_OUT with the cause, the cascade run to a fixed point over body capsules, components and variable bindings, and revision checks needing both sides; app/src/image.ts readImage and schema-digest.ts leave malformed entries out; app/src/App.tsx shows each error on its place or once on the root; a bar title without text no longer takes the shell down."
+      - "app/command-browser.test.mjs proves goal 5's last line (a two-step command, one History entry, Undo takes back both changes); app/broken-capsule-browser.test.mjs builds with production NODE_ENV."
+      - "Skill capsuleer-build lists npx tsc -b (ci.py doesn't type-check the app)."
+    verification:
+      - "capsule-runtime all 15 test binaries and capsule-runtime-wasm pass (left_out.rs and edges.rs cases failed first); app tsc -b, 8 files 214 tests (App, bar-runtime, schema-digest, runtime, command, shown, theme, test-scheduling), broken-capsule, command and capsule-machines browser tests 27 at 1440 and 375 px, all after merging main; screen-check and scripts/ci.py --event pr passed."
+      - "Live check by the builder on a fresh copy of owner's store at 1440x900 and 320x700 - 19 and 18 machines running, the bottom bar opens, no alerts, no page errors."
+      - "Reviews (Opus, review-high) - three rounds; the third reviewer's probes (626 per-entry breaks on the built runtime) found no trap or whole-image refusal, but found two app-side paths (a wrong home hides a capsule silently, a crafted setting value blanks the page); re-planned as the next slice, feat/contain-placement, so goal 6 stays open."
+    evidence:
+      - crates/capsule-runtime/tests/left_out.rs
+      - app/broken-capsule-browser.test.mjs
+      - app/command-browser.test.mjs
