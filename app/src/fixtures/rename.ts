@@ -14,8 +14,9 @@ export function renameFixture(): AppImage {
   const image = structuredClone(cas) as unknown as AppImage
   for (const [key, text] of Object.entries(RENAME_WORDS)) image.text['en-GB'][key] = { text,
     source: { text: 'en-GB', path: `/entries/${key}` } } as AppImage['text'][string][string]
+  // Layouts follows Move as in the shipped default menu (goal 2: the item, not the menu's id, draws it).
   setFixed(image.capsules['menus.default'], 'content.menu.items', { items: [
-    { kind: 'action', action: 'rename' }, { kind: 'action', action: 'move' }] })
+    { kind: 'action', action: 'rename' }, { kind: 'action', action: 'move' }, { kind: 'layouts' }] })
   // Both sets of page tabs are drawn at phone width, so the renamed header tab can be found as a swap partner from
   // the navigation tab's Move menu. No swap is performed by the Rename tests.
   setFixed(image.capsules['cas.navigation'], 'placement.phone', 'keep')

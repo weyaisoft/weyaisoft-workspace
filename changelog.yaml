@@ -1967,3 +1967,17 @@ entries:
       - "validate_traceability.py --base origin/main passed."
     evidence:
       - decisions.yaml
+  - date: "2026-11-08"
+    task_id: goal2_no_id_behaviour
+    summary: No behaviour is decided by a capsule's id (goal 2, REQ-0029) - Layouts is a menu item kind, the About brand a bar renderer input, the root keymap the root's interaction.keymap - and the refresh steps a store through every released setting catalogue version, so owner's store at 1 reaches 3 in one refresh
+    status: verified
+    changes:
+      - "Branch feat/no-id-behaviour (savvy-careful agent, return round 1, then the builder) - menu.schema.json item kind layouts, listed after Move in the default menu; setting catalogue 3 with setting-migration-3.json; renderer-contracts.json bar input about, set by packages/cas/frame/header.json; app/src/keys.ts root keymap from interaction.keymap; app/src/no-id-keys.test.ts."
+      - "Catalogue stepping (decision catalogue_steps_through_releases, amending Q3) - capsuleer-schemas/catalogue/releases/settings-2.json checked against setting-ledger.json; scripts/dev_store.py steps one released version per change set; fork/capsule-store/src/lib.rs saves ledger-recorded releases; migrations found by file name."
+    verification:
+      - "capsule-compiler 375 (menu_layouts 3); fork/capsule-store catalogue_revisions 12 and core_adoption 6; test_dev_store_refresh 56 and test_setting_catalogue_versions 9; app tsc -b and 7 files 180 tests (no-id-keys, menu, about, keys, theme, shown, command); vitest related 2091; screen-check and scripts/ci.py --event pr passed. New tests failed first."
+      - "Live refresh of a fresh copy of owner's store on the merged branch (builder) - core 1 to 6, setting catalogue 1 to 2 to 3 one released version at a time, no refusal; the agent's earlier live run showed the menu with Layouts and the About brand."
+      - "Review (Opus, review-high) - fail on records only (Q3 contradicted), fixed with decision catalogue_steps_through_releases; other notes on PRD/triage.md (catalogue steps not limited to the owner login, a resume test, search gaps)."
+    evidence:
+      - app/src/no-id-keys.test.ts
+      - scripts/tests/test_dev_store_refresh.py

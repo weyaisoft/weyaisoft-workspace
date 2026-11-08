@@ -180,6 +180,10 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
     }
     maps.set(id, result); return result
   }
+  function rootKeymap(): string | undefined {
+    const root = image.capsules[rootId], named = root && setting(root, 'interaction.keymap')
+    return typeof named === 'string' ? named : undefined
+  }
   function active(): Use[] {
     const uses: Use[] = []
     // The built-in keymap belongs to the app, so its focused and hovered keys follow whichever capsule has them.
@@ -194,10 +198,13 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
       if (existing < 0) uses.push(use)
       else if (depth(owner) > depth(uses[existing].owner)) uses[existing] = use
     })
-    if (image.capsules['keymaps.default']) add('keymaps.default', rootId, true)
+    // The app's keymap is the one its root capsule's interaction.keymap names (goal 2: never a capsule id). A capsule
+    // naming the same keymap shares the app's bindings rather than adding its own.
+    const appKeymap = rootKeymap()
+    if (appKeymap !== undefined && image.capsules[appKeymap]) add(appKeymap, rootId, true)
     for (const element of drawn()) {
       const id = element.dataset.capsuleId!, selected = setting(image.capsules[id], 'interaction.keymap')
-      if (typeof selected === 'string' && selected !== 'keymaps.default') add(selected, id)
+      if (typeof selected === 'string' && selected !== appKeymap) add(selected, id)
     }
     return uses
   }

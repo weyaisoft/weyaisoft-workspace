@@ -18,10 +18,12 @@ pub fn json_in(dir: impl AsRef<Path>) -> Vec<String> {
     names.sort();
     names
 }
-/// The retired validate.mjs's BASE: the four catalogue files with the shipped setting-catalogue migration (ticket 2697),
-/// then the themes, each under its path from the schemas root.
+/// The retired validate.mjs's BASE: the four catalogue files with every shipped setting-catalogue migration (ticket 2697,
+/// capsule_compiler::setting_migrations), then the themes, each under its path from the schemas root.
 pub fn base() -> Vec<(String, Value)> {
-    let mut docs: Vec<(String, Value)> = ["settings", "setting-ledger", "text.en-GB", "core", "setting-migration-2"].iter().map(|n| format!("catalogue/{n}.json")).map(|p| (p.clone(), read(&p))).collect();
+    let mut names: Vec<String> = ["settings", "setting-ledger", "text.en-GB", "core"].iter().map(|n| format!("catalogue/{n}.json")).collect();
+    names.extend(capsule_compiler::setting_migrations(&root()).iter().map(|p| format!("catalogue/{}", p.file_name().unwrap().to_string_lossy())));
+    let mut docs: Vec<(String, Value)> = names.into_iter().map(|p| (p.clone(), read(&p))).collect();
     docs.extend(json_in("themes").into_iter().map(|n| format!("themes/{n}")).map(|p| (p.clone(), read(&p))));
     docs
 }

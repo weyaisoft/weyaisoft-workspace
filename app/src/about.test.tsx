@@ -236,3 +236,34 @@ test('CAS\'s text and the committed image carry the About words', async () => {
     expect((cas as unknown as AppImage).text['en-GB'][key]?.text, `${key} in cas-image.json`).toBe(source.entries[key])
   }
 })
+
+// Goal 2 (TST-0013): the brand is the bar renderer's about input, written in the header's own document
+// (packages/cas/frame/header.json, content.props.about), not the id cas.header. Expected red on the base commit: the
+// header is the brand whatever its document says, and a bar contract with no about input refuses the prop.
+const setAbout = (copy: AppImage, id: string, about?: boolean) => {
+  const declaration = copy.capsules[id].declaration as { content?: unknown }
+  if (about === undefined) delete declaration.content
+  else declaration.content = { props: { about } }
+}
+const brands = (container: HTMLElement) => [...container.querySelectorAll<HTMLElement>('[data-about-brand]')]
+  .map(b => b.closest<HTMLElement>('[data-capsule-id]')?.dataset.capsuleId)
+test('goal 2: the shipped header is the brand because its document says so', () => {
+  expect((cas.capsules['cas.header'].declaration as { content?: unknown }).content).toEqual({ props: { about: true } })
+  const { container } = render(<ImageView image={image()} />)
+  expect(brands(container)).toEqual(['cas.header'])
+})
+test.each([undefined, false])('goal 2: with about %j in its document the header\'s title is plain text', about => {
+  const { container } = render(<ImageView image={image(WORDS, copy => setAbout(copy, 'cas.header', about))} />)
+  expect(brands(container)).toEqual([])
+  expect(heading(container)).toHaveTextContent('Capsuleer')
+})
+test('goal 2: another bar whose document says about: true is the brand and opens About', () => {
+  const { container } = render(<ImageView image={image(WORDS, copy => {
+    setAbout(copy, 'cas.header'); setAbout(copy, 'cas.bar.bottom', true)
+  })} />)
+  expect(brands(container)).toEqual(['cas.bar.bottom'])
+  const button = container.querySelector<HTMLElement>('[data-capsule-id="cas.bar.bottom"] [data-about-brand]')!
+  expect(button).toHaveAccessibleName(`Details about ${button.textContent}`)
+  fireEvent.click(button)
+  expect(screen.getAllByRole('dialog')).toHaveLength(1)
+})

@@ -1,0 +1,81 @@
+{
+ "schema": "capsuleer/migration@1",
+ "layer": "setting-catalogue",
+ "from_version": 2,
+ "to_version": 3,
+ "steps": [
+  {
+   "op": "map_value",
+   "setting": "content.menu.items",
+   "map": [
+    {
+     "from": {
+      "items": [
+       {
+        "kind": "action",
+        "action": "settings"
+       },
+       {
+        "kind": "action",
+        "action": "move"
+       },
+       {
+        "kind": "action",
+        "action": "fold"
+       },
+       {
+        "kind": "action",
+        "action": "rename"
+       },
+       {
+        "kind": "action",
+        "action": "help"
+       },
+       {
+        "kind": "separator"
+       },
+       {
+        "kind": "action",
+        "action": "hide"
+       }
+      ]
+     },
+     "to": {
+      "items": [
+       {
+        "kind": "action",
+        "action": "settings"
+       },
+       {
+        "kind": "action",
+        "action": "move"
+       },
+       {
+        "kind": "layouts"
+       },
+       {
+        "kind": "action",
+        "action": "fold"
+       },
+       {
+        "kind": "action",
+        "action": "rename"
+       },
+       {
+        "kind": "action",
+        "action": "help"
+       },
+       {
+        "kind": "separator"
+       },
+       {
+        "kind": "action",
+        "action": "hide"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}
