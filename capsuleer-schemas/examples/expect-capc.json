@@ -2149,10 +2149,20 @@
   "path": ".capsules[0].ports[0]",
   "message": "unit kelvin is not declared"
  },
+ "use-batch-approval-without-each.json": {
+  "code": "L_USE_EACH",
+  "path": ".capsules[5].logic.op",
+  "message": "use batch_approval needs each"
+ },
  "use-cycle.json": {
   "code": "L_USE_CYCLE",
   "path": ".capsules[0]",
   "message": "component uses itself, directly or through other components"
+ },
+ "use-each-money-unbatched.json": {
+  "code": "L_LOOP_MONEY",
+  "path": ".capsules[3].flow",
+  "message": "batcheachfree.script.call uses batcheachfree.helper, which can move money, once per item (each), and neither it nor a loop around it sets batch_approval"
  },
  "use-future-revision.json": {
   "code": "R_COMPONENT_REVISION",

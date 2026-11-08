@@ -869,6 +869,10 @@ impl<'a> Logic<'a> {
                 "use each and max_items must be declared together",
             );
         }
+        // Decision money_loop_batch_approval: only a use with each runs a batch, so only it may ask for one approval.
+        if kind == "use" && o.get("batch_approval").is_some() && o["each"] != true {
+            issue(errors, "L_USE_EACH", id, &at, "use batch_approval needs each");
+        }
     }
 
     fn script(&self, id: &str, c: &Value, path: &str, errors: &mut Vec<Diagnostic>) {
@@ -1283,11 +1287,27 @@ impl<'a> Logic<'a> {
                 (step, reachable(&graph, body), unapproved)
             })
             .collect();
+        // A use with each runs its script once per item, a batch outside any loop (2026-11-08 IMP-0022 re-audit): a use each
+        // of a script that can move money needs its own batch_approval unless every path to it enters a batched loop's
+        // body. In an unbatched loop it keeps the loop's refusal alone, one per step.
         let own_money = |step: &str| self.kind(step) == "effect" && self.moves_money(step, &mut BTreeSet::new());
         for step in &steps {
             let around: Vec<_> = loops.iter().filter(|(_, _, unapproved)| unapproved.contains(step)).collect();
+            if around.is_empty() {
+                let o = self.op(step);
+                if self.call(step) && o["each"] == true && o["batch_approval"] != true && free.contains(step.as_str())
+                    && self.moves_money(step, &mut BTreeSet::new())
+                {
+                    let message = format!(
+                        "{step} uses {}, which can move money, once per item (each), and neither it nor a loop around it sets batch_approval",
+                        s(&o["component"])
+                    );
+                    issue(errors, "L_LOOP_MONEY", id, &format!("{path}.flow"), message);
+                }
+                continue;
+            }
             let undo = if self.kind(step) == "effect" && !own_money(step) { self.compensation(step).into_iter().find(|u| own_money(u)) } else { None };
-            if around.is_empty() || (undo.is_none() && !self.moves_money(step, &mut BTreeSet::new())) {
+            if undo.is_none() && !self.moves_money(step, &mut BTreeSet::new()) {
                 continue;
             }
             let inner = around.iter().min_by_key(|(_, body, _)| body.len()).map(|(id, ..)| id.as_str()).unwrap_or_default();

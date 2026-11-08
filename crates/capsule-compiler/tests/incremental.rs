@@ -20,6 +20,10 @@ unsafe impl std::alloc::GlobalAlloc for Allocator {
 fn report(r: Report) -> Value {
     json!({"accepted": r.accepted(), "refusals": r.refusals.iter().map(|d| d.json()).collect::<Vec<_>>(), "skipped":r.skipped,"documents":r.documents})
 }
+// The small generated world. Sizes include the installed baseline (472 capsules once the use-each batch-approval
+// examples landed), and change-sets.mjs's trials need the generated part to reach the script bundle: the shell form,
+// the program bundle, nine single capsules and the 17-capsule script bundle, 38 capsules. 500 left too little room.
+const SMALL: usize = 600;
 fn generated(size: usize) -> (PathBuf, Options) {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let unique = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
@@ -49,7 +53,7 @@ fn loaded_catalogue_metadata_keeps_full_refusals() {
 
 #[test]
 fn dependency_complete_loads_match_full_state_and_refusals() {
-    for size in [500, 2000] {
+    for size in [SMALL, 2000] {
         let (_, options) = generated(size);
         let mut batched = Session::new(&options);
         assert!(batched.check_documents(&[], 0).accepted());
@@ -131,7 +135,7 @@ fn load_audit_refusal_rebuilds_the_previous_prefix() {
 
 #[test]
 fn contrast_loads_and_replacements_match_full_reports_and_state() {
-    for size in [500,2000] {
+    for size in [SMALL, 2000] {
         let (_,options) = generated(size);
         let mut session = Session::with_world(&options);
         assert!(session.check_documents(&[],0).accepted());
@@ -183,7 +187,7 @@ fn contrast_loads_and_replacements_match_full_reports_and_state() {
 
 #[test]
 fn generated_change_sets_match_full_reports_in_order() {
-    for size in [500, 2000] {
+    for size in [SMALL, 2000] {
         let (output, options) = generated(size);
         let mut session = Session::with_world(&options);
         let baseline = report(session.check_documents(&[], 0));
@@ -276,7 +280,7 @@ fn document_session(options: &Options, revise: bool, invalid: bool) -> (Session,
 
 #[test]
 fn shortcut_boundaries_preserve_full_refusals() {
-    for size in [500, 2000] {
+    for size in [SMALL, 2000] {
         let (output, options) = generated(size);
         let (mut session, program, trace) = document_session(&options, true, false);
         let baseline = report(session.check_documents(&[], 0));
@@ -585,7 +589,7 @@ fn saving_refused_dry_runs_and_session_tokens() {
 
 #[test]
 fn saved_restored_trials_and_accepted_chains_match_full_checks() {
-    for size in [500, 2000] {
+    for size in [SMALL, 2000] {
         let (output, options) = generated(size);
         let mut original = Session::with_world(&options);
         assert!(original.check_documents(&[], 0).accepted());
@@ -637,7 +641,7 @@ fn saved_restored_trials_and_accepted_chains_match_full_checks() {
 
 #[test]
 fn advanced_inserts_deletes_and_text_keep_materialised_reports() {
-    let (output, options) = generated(500);
+    let (output, options) = generated(SMALL);
     let mut session = Session::with_world(&options);
     assert!(session.check_documents(&[], 0).accepted());
     let trials: Vec<Value> = serde_json::from_slice(&fs::read(output.join("trials.json")).unwrap()).unwrap();
@@ -724,7 +728,7 @@ fn advanced_labels_and_component_readers_match_full_reports() {
 
 #[test]
 fn a_replacement_does_not_reallocate_all_standalone_source_names() {
-    let (output, options) = generated(500);
+    let (output, options) = generated(SMALL);
     let trials: Vec<Value> = serde_json::from_slice(&fs::read(output.join("trials.json")).unwrap()).unwrap();
     let template = trials.iter().find(|t| t["kind"] == "new").unwrap()["change"]["put"][0]["capsule"].clone();
     let mut counts = vec![];
@@ -771,7 +775,7 @@ fn advanced_state_bytes_and_next_reports_match_a_rebuilt_world() {
     let schema_text: Vec<_> = json_paths(&schema_root.join("schemas")).into_iter().filter(|p| p.file_name().unwrap() != "index.json")
         .map(|p| (p.file_name().unwrap().to_string_lossy().into_owned(), fs::read_to_string(p).unwrap())).collect();
     let index = fs::read_to_string(schema_root.join("schemas/index.json")).unwrap();
-    for size in [500, 2000] {
+    for size in [SMALL, 2000] {
         let (output, options) = generated(size);
         let mut session = Session::with_world(&options);
         assert!(session.check_documents(&[], 0).accepted());
@@ -901,7 +905,7 @@ fn world_wide_shortcuts_match_full_reports() {
         ("labels change a trace must redact", vec![replace("observability.data_program.value", |c| c["secret"] = json!(true))],
             Some("C_TRACE_VALUE"), &["units", "evolution", "policy", "acceptance", "confidentiality.full"]),
     ];
-    for size in [500, 2000] {
+    for size in [SMALL, 2000] {
         let (_output, options) = generated(size);
         let mut session = Session::with_world(&options);
         let baseline = report(session.check_documents(&[], 0));

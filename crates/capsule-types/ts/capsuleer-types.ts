@@ -1859,6 +1859,10 @@ export namespace capsule {
      */
     each?: OpUseEach;
     max_items?: number;
+    /**
+     * One approval for the whole batch (decision money_loop_batch_approval). With each only; capc refuses it on a use without each. A use with each of a script that can move money runs it once per item, so it is refused unless this use sets it or every path to the step runs inside the body of a loop that sets it. Set, one approval request asked before the first call states the list of money-moving actions every call up to max_items would take and covers them all; it is still owner's, and still expires and fails closed. Default false.
+     */
+    batch_approval?: boolean;
   }
 
   export type OpUseName = "use";
