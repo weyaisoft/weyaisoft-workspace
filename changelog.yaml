@@ -2077,3 +2077,13 @@ entries:
     evidence:
       - app/src/contain-fuzz.test.tsx
       - app/src/App.test.tsx
+  - date: "2026-11-08"
+    task_id: release_goals_records_8
+    summary: release_goals names feat/goal-proofs-2 (goal 1's every-capsule restyle test and goal 8's keyboard reach on every page), now in progress
+    status: verified
+    changes:
+      - "memory.yaml."
+    verification:
+      - "validate_traceability.py --base origin/main passed."
+    evidence:
+      - memory.yaml
