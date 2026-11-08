@@ -2177,3 +2177,13 @@ entries:
       - "validate_traceability.py --base origin/main passed."
     evidence:
       - memory.yaml
+  - date: "2026-11-08"
+    task_id: goal8_keyboard_pass
+    summary: Goal 8's check proven - owner's check for goals 1 to 7 done in a browser with the keyboard alone, at 1440 and 375 px, with no pointer events and focus returning after every menu and dialog
+    status: verified
+    changes:
+      - "Branch feat/keyboard-pass (savvy-careful agent) - app/keyboard-pass-browser.test.mjs: themes (Light restyles every capsule; the low-contrast file refused naming its pair), Hide asks first and Protected, the Map (search, zoom, Restore), a two-step command and a refusal, suggestions and preview, one failing capsule leaving every other tab stop, and History rollback of one of three changes."
+    verification:
+      - "keyboard-pass-browser 14 passed at 1440 and 375 px after merging main; keyboard-reach 14 passed; tsc -b, test-scheduling, screen-check and scripts/ci.py --event pr passed. No keyboard gap found."
+    evidence:
+      - app/keyboard-pass-browser.test.mjs
