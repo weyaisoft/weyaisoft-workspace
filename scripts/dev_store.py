@@ -21,8 +21,10 @@ In order, it:
 A database it published and loaded is refreshed on the next run through one checked change set containing only
 CAS package differences. Before that, when the checkout ships a newer setting catalogue than the store holds, it
 republishes the store module over the database without clearing it and steps the catalogue through one checked change
-set with `catalogues` and the catalogue text it needs (ticket 2697). Every shipped theme the store's world lacks or
-holds at an older version comes in that set's `themes`, or in a set of its own when the catalogue needs no step, also
+set per released version, in order, each with `catalogues` holding that version's released catalogue
+(capsuleer-schemas/catalogue/releases/, checked against the ledger) and the catalogue text it needs (ticket 2697). A
+refused step stops there; the store keeps the version it reached. Every shipped theme the store's world lacks or
+holds at an older version comes in the first set's `themes`, or in a set of its own when the catalogue needs no step, also
 after the republish. First of all, when the checkout ships a newer core catalogue than the store's world holds, the
 republished module adopts it (adopt_shipped_core: the core changes only with a release, never by change set). The
 module is also republished, without clearing, whenever the one this checkout builds differs from the one last published
@@ -165,7 +167,7 @@ def owner_rows(result):
 
 
 def refresh_cas(args, data, server):
-    """Step the setting catalogue when the checkout ships a newer one, and bring in the shipped themes the store lacks or
+    """Step the setting catalogue through each released version when the checkout ships a newer one, and bring in the shipped themes the store lacks or
     holds older, then diff actual owner tables against CAS's package; apply_change_set decides each set atomically.
     Never write saved rows."""
     config = data / f"cli-{args.port}.toml"
@@ -199,9 +201,12 @@ def refresh_cas(args, data, server):
         step = catalogue_step(rows, revision)
         themes, brought = theme_step(rows)
         stepped = revision
-    if step or themes:
-        # The shipped themes the store lacks come in the catalogue step's set, before the catalogues that may offer them,
-        # so the revision it saves emits; with no step they are a set of their own.
+    first = step and step[0]["catalogues"][0]["replaces_version"]
+    # A store behind the checkout steps through every released version in turn, one checked set each (Q3: the build's
+    # refresh steps, never a person); a refused step stops there, and the store keeps the version it had reached.
+    while step or themes:
+        # The shipped themes the store lacks come in the first catalogue step's set, before the catalogues that may offer
+        # them, so the revision it saves emits; with no step they are a set of their own.
         catalogue, proposed = step or (dict(
             schema="capsuleer/change-set@1", id="cas.themes", made_by={"kind": "agent", "id": "dev-store"},
             intent="Bring in the shipped themes without resetting saved values or person state",
@@ -214,14 +219,21 @@ def refresh_cas(args, data, server):
         # and themes.
         if not published:
             republish(args, data, server)
+            published = True
         status, body, _ = request(server, route + "/call/apply_change_set",
                                   [CATALOGUE_NAME, json.dumps(catalogue, ensure_ascii=False)], token=token)
         if status != 200:
-            raise Refused(f"CAS refresh {what} refused (HTTP {status}); proposed {proposed}; store reason: {body}")
+            held = f"; the store stays at setting catalogue {step[0]['catalogues'][0]['replaces_version']}" if step else ""
+            raise Refused(f"CAS refresh {what} refused (HTTP {status}){held}; proposed {proposed}; store reason: {body}")
         print(f"CAS refresh {'stepped the setting catalogue' if step else 'brought in the shipped themes'}; {proposed}.")
         stepped = revision + 1
+        reached = step and step[0]["catalogues"][0]["version"]
         rows = owner_tables(server, route, token)
         revision, change, summary, notes = package_change(rows)
+        step = catalogue_step(rows, revision)
+        themes, brought = theme_step(rows)
+        if reached and not step and reached - first > 1:
+            print(f"CAS refresh stepped the setting catalogue from {first} to {reached}, one released version at a time.")
     for note in notes:
         print(note)
     if change is None:
@@ -359,8 +371,10 @@ def core_step(rows):
 
 
 def catalogue_step(rows, revision):
-    """The change set stepping the store's held setting catalogue to the checkout's, with a summary, or None when the
-    store holds the shipped version (ticket 2697). It adds the settings the store lacks and revises the ones whose
+    """The change set stepping the store's held setting catalogue to the next released version, with a summary, or None
+    when the store holds the shipped version (ticket 2697). A store more than one version behind takes one step per
+    call, each to that version's released catalogue (catalogue_release), so refresh_cas calls again until it holds
+    the shipped one; every release up to the shipped version is checked first. It adds the settings the store lacks and revises the ones whose
     definitions differ, keeping each held setting's since, which a revision can't change. The step's migration is the
     store's when it holds one, otherwise the one shipped beside the catalogue; the catalogue text the store lacks or
     holds otherwise comes with it. The store decides whether the step fits."""
@@ -381,9 +395,11 @@ def catalogue_step(rows, revision):
         if version < held_version:
             raise Refused(f"CAS refresh: the store holds setting catalogue version {held_version}, newer than the shipped "
                           f"{version}; no store writes attempted")
-        if version != held_version + 1:
-            raise Refused(f"CAS refresh steps the setting catalogue one version at a time, but the store holds "
-                          f"{held_version} and the checkout ships {version}; no store writes attempted")
+        # The next version's catalogue as released. Every later one is checked too, so a broken release refuses before
+        # the first write rather than part way through.
+        releases = {v: catalogue_release(v, shipped) for v in range(held_version + 1, version + 1)}
+        version = held_version + 1
+        shipped = releases[version]
         old = {setting["id"]: setting for setting in held["settings"]}
         add = [setting for setting in shipped["settings"] if setting["id"] not in old]
         revise = [dict(setting, since=old[setting["id"]]["since"]) for setting in shipped["settings"]
@@ -423,6 +439,38 @@ def catalogue_step(rows, revision):
     return change, summary
 
 
+def canonical_json(value):
+    """capc's canonical JSON for catalogue content: keys in UTF-16 order, no spaces; a non-integral number is refused."""
+    if isinstance(value, dict):
+        keys = sorted(value, key=lambda key: key.encode("utf-16-be"))
+        return "{" + ",".join(json.dumps(key, ensure_ascii=False) + ":" + canonical_json(value[key]) for key in keys) + "}"
+    if isinstance(value, list):
+        return "[" + ",".join(canonical_json(item) for item in value) + "]"
+    if isinstance(value, float):
+        raise ValueError("a catalogue number with no canonical spelling")
+    return json.dumps(value, ensure_ascii=False)
+
+
+def catalogue_release(version, shipped):
+    """The setting catalogue exactly as released at `version`: the shipped settings.json for its own version, else
+    releases/settings-<version>.json (capsuleer-schemas/README.md, "Adding a setting catalogue release"). Refused,
+    naming the release, unless its version and its content's SHA-256 are the ones the checkout's ledger records."""
+    folder = ROOT / CATALOGUE
+    name = "settings.json" if version == shipped["version"] else f"releases/settings-{version}.json"
+    try:
+        release = shipped if version == shipped["version"] else json.loads((folder / name).read_text(encoding="utf-8"))
+        ledger = json.loads((folder / "setting-ledger.json").read_text(encoding="utf-8"))
+        recorded = {record["version"]: record["sha256"] for record in ledger["versions"]}.get(version)
+        digest = hashlib.sha256(canonical_json(release).encode("utf-8")).hexdigest()
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        raise Refused(f"CAS refresh could not read setting catalogue release {version} ({CATALOGUE}{name}) or the "
+                      "ledger; no store writes attempted") from None
+    if release.get("version") != version or recorded is None or digest != recorded:
+        raise Refused(f"CAS refresh: setting catalogue release {version} ({CATALOGUE}{name}) isn't the content the ledger "
+                      f"records for version {version}; no store writes attempted")
+    return release
+
+
 def theme_step(rows):
     """The shipped themes the store's world lacks or holds at an older version, whole, as change-set themes, with a
     summary (ticket 2697). A held theme at the shipped version or newer stays as it is. The store checks each as a
@@ -456,6 +504,17 @@ def capsule_content(capsule):
     return json.dumps({key: value for key, value in capsule.items() if key != "revision"}, sort_keys=True)
 
 
+def setting_migrations(folder):
+    """Every setting-catalogue migration in the catalogue folder (setting-migration-<version>.json), in version order,
+    as fork/capsule-store/build.rs and capsule_compiler::setting_migrations list them."""
+    found = []
+    for path in Path(folder).glob("setting-migration-*.json"):
+        number = path.stem.removeprefix("setting-migration-")
+        if number.isdigit():
+            found.append((int(number), path))
+    return [path for _, path in sorted(found)]
+
+
 def world_documents(root=ROOT):
     """The [name, text] pairs to load, named by their path from root: the store's embedded baseline in the order
     build.rs embeds it, then every JSON file in packages/cas/frame/, sorted by name."""
@@ -463,14 +522,15 @@ def world_documents(root=ROOT):
     build = (root / "fork/capsule-store/build.rs").read_text(encoding="utf-8")
     catalogue = re.findall(r'"(catalogue/[^"]+\.json)"', build)
     folders = re.findall(r'paths\.extend\(files\(&schemas\.join\("([^"]+)"\)\)\)', build)
-    if not catalogue or not folders:
+    migrations = 'paths.extend(migrations(&schemas.join("catalogue")));' in build
+    if not catalogue or not folders or not migrations:
         raise RuntimeError("fork/capsule-store/build.rs no longer lists its baseline as this script reads it")
     schemas = root / "capsuleer-schemas"
 
     def json_files(folder):
         return sorted((p for p in folder.iterdir() if p.is_file() and p.suffix == ".json"), key=lambda p: p.name)
 
-    paths = [schemas / name for name in catalogue]
+    paths = [schemas / name for name in catalogue] + setting_migrations(schemas / "catalogue")
     for folder in folders:
         paths += json_files(schemas / folder)
     paths += json_files(root / "packages/cas/frame")

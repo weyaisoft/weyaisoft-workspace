@@ -517,3 +517,31 @@ test('unknown keymaps and malformed bindings are reported, and unmounting remove
   fireEvent.keyDown(document.body, { key: 'w' })
   expect(snapshot()).toMatchObject({ focused: undefined, raised: [expect.anything()] })
 })
+
+// Goal 2 (TST-0013): the app's own keymap, whose focused and hovered keys follow whichever capsule has them, is the one
+// the root capsule's interaction.keymap names, not the id keymaps.default. Expected red on the base commit: only a
+// keymap with that id followed focus, and it did so whatever the root named.
+test.each(['keys.root', 'keymaps.default'])('goal 2: the keymap the root names (%s) is the app\'s, so its focused keys follow focus', id => {
+  const root = (fixture: AppImage) => own(fixture.capsules.app, 'interaction.keymap', id)
+  const child = own(capsule('child'), 'interaction.keymap', 'keys.unused', 'off')
+  const fixture = image(child, keymap(id, { trigger: chord('f1'), target: act_('help'), scope: 'focused' }))
+  root(fixture)
+  const { at } = draw(fixture)
+  act(() => at('child').focus())
+  press('F1')
+  expect(input().raised.map(r => [r.capsule, r.keymap])).toEqual([['child', id]])
+  expect(input().errors).toEqual([])
+})
+
+test('goal 2: a keymap called keymaps.default is no one\'s when the root names another', () => {
+  const child = own(capsule('child'), 'interaction.keymap', 'keys.unused', 'off')
+  const fixture = image(child, keymap('keys.root', { trigger: chord('f1'), target: act_('help'), scope: 'focused' }),
+    keymap('keymaps.default', { trigger: chord('f2'), target: act_('fold'), scope: 'focused' }))
+  own(fixture.capsules.app, 'interaction.keymap', 'keys.root')
+  const { at } = draw(fixture)
+  act(() => at('child').focus())
+  press('F2')
+  expect(input().raised).toEqual([])
+  press('F1')
+  expect(input().raised.map(r => [r.capsule, r.keymap])).toEqual([['child', 'keys.root']])
+})

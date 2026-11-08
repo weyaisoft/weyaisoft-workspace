@@ -87,14 +87,14 @@ run before any example is checked.
 | `schemas/setting-definition.schema.json` | One setting: id, group, value type, default, allowed scopes, labels, dependencies, summonable, versioning |
 | `schemas/setting-catalogue.schema.json` | The single list of every setting (`catalogue/settings.json`) |
 | `schemas/text.schema.json` | One locale's words for every text key (`catalogue/text.en-GB.json`); every key must resolve in en-GB |
-| `schemas/setting-ledger.schema.json` | Every setting id ever shipped (`catalogue/setting-ledger.json`), so a removed setting is caught, and the SHA-256 of each shipped catalogue version's canonical JSON from version 2 on, so a setting added or revised without a version step is caught (capc's `E_CATALOGUE_UNSTEPPED`). Each version's migration ships beside the catalogue (`catalogue/setting-migration-2.json`) and loads with it |
+| `schemas/setting-ledger.schema.json` | Every setting id ever shipped (`catalogue/setting-ledger.json`), so a removed setting is caught, and the SHA-256 of each shipped catalogue version's canonical JSON from version 2 on, so a setting added or revised without a version step is caught (capc's `E_CATALOGUE_UNSTEPPED`). Each version's migration ships beside the catalogue (`catalogue/setting-migration-<version>.json`) and loads with it, and each earlier version's exact catalogue is kept in `catalogue/releases/` (Adding a setting catalogue release) |
 | `schemas/setting-value.schema.json` | One stored value, sparse, with scope, person / locale, revision (compare-and-swap) |
 | `schemas/capsule.schema.json` | **The First Capsule**: identity, family, text keys, home, renderer inputs, ports, bindings, logic op, wires, verdict, script flow, instance values |
 | `schemas/capsule-type.schema.json` | A capsule type: renderer, forms, defaults, policy, Design parts, hosts, fixed ports, family, logic op |
 | `schemas/design.schema.json` | Design: named parts and the part style (properties per state: base, hover, active, focus, selected, disabled) |
 | `schemas/theme.schema.json` | A theme: kinded tokens (colour, px, font, font size, shadow, animation) |
 | `schemas/keymap.schema.json` | Hotkeys: triggers (chord, sequence, hold + wheel, hold + click, long press), targets (action, setting, menu, capsule), scope (global, focused, hovered) |
-| `schemas/menu.schema.json` | A right-click menu's items: action, setting (toggle, picker or field), part style, submenu, separator |
+| `schemas/menu.schema.json` | A right-click menu's items: action, setting (toggle, picker or field), part style, submenu, linked menu, Layouts, separator |
 | `schemas/renderer-contracts.json` | Each catalogue renderer's input contract, keyed by renderer id: the `content.props` it reads (name, value type, required, default) |
 | `schemas/renderer-props.schema.json` | The format of the renderer contract table |
 | `schemas/core.schema.json` | What the app ships: approved renderers, core units, core types, every op's signature, the events logic listens to, the effect actions scripts take, and built-in capsules such as the default menu (`catalogue/core.json`) |
@@ -229,6 +229,8 @@ Its items are the setting `content.menu.items`:
 - submenus written in place, nested as deep as needed
 - **links to other menu capsules**, opened as submenus: reusable groups (Layout, Look, Place...) that many menus
   share and that people follow through from group to group
+- `{ "kind": "layouts" }`: the Layouts submenu (Save layout, then the person's saved layouts), wherever a menu lists it;
+  the catalogue's default menu lists it straight after Move (setting catalogue version 3)
 - separators
 
 Every capsule names its menu capsule in `interaction.menu`. The built-in `menus.default` is used unless a type or
@@ -773,9 +775,33 @@ any next version.
 | [change-set-catalogue-migration-step.json](examples/invalid/change-set-catalogue-migration-step.json) | A carried migration for another step |
 | [change-set-catalogue-migration-target.json](examples/invalid/change-set-catalogue-migration-target.json) | A carried migration that renames to an unknown setting |
 
-The corpus holds the migration from 1 to 2, so a missing migration, a carried one, and a value the migration maps or
-retires are checked by capc on the corpus without it ([catalogue_changes.rs](../crates/capsule-compiler/tests/catalogue_changes.rs),
+The corpus holds every shipped migration (to 3), so a missing migration, a carried one, and a value the migration maps
+or retires are checked by capc on the corpus without the example that steps to 4 ([catalogue_changes.rs](../crates/capsule-compiler/tests/catalogue_changes.rs),
 with its cases in `crates/capsule-compiler/tests/catalogue-change-cases.json`).
+
+#### Adding a setting catalogue release
+
+A store more than one version behind is stepped by the build's refresh (`scripts/dev_store.py`, run by
+`scripts/cas.py`) through every version in turn, one checked change set each, so each step uses that version's own
+catalogue and migration (decision catalogue_steps_through_releases, amending Q3). The store saves the version its build ships and
+the versions it released on the way, which are the ones `catalogue/setting-ledger.json` records. A refused step stops
+the refresh there, and the store keeps the version it reached. To release version N+1 when `catalogue/settings.json` is
+at N:
+
+1. Copy `catalogue/settings.json`, unchanged, to `catalogue/releases/settings-N.json`. `releases/` holds every released
+   version from 2 below the shipped one; `settings.json` is always the newest.
+2. Make the change in `catalogue/settings.json`, set its `version` to N+1, and give any added setting `since: N+1` and
+   its id in the ledger's `settings`.
+3. Record version N+1 and the SHA-256 of the new catalogue's canonical JSON in the ledger's `versions`. The hash is
+   `sha256` in `scripts/tests/test_setting_catalogue_versions.py`.
+4. Add `catalogue/setting-migration-<N+1>.json`, the step from N, with at least one step. Every baseline finds it by
+   name (`capsule_compiler::setting_migrations`, `fork/capsule-store/build.rs` and `dev_store.setting_migrations`), so
+   nothing lists it by hand.
+5. Rebuild what the catalogue feeds (the CAS and demo images, the matrix, the generated types and the app-image fixtures'
+   `built_against`), and move the version numbers in the catalogue change examples and tests on by one.
+
+`test_setting_catalogue_versions.py` checks that each release in `releases/` matches its ledger hash and that none is
+missing. The refresh checks the same before its first write, and refuses naming the release that doesn't match.
 
 A set can also bring themes (ticket 2697). Each `themes` entry is a whole `capsuleer/theme@1` document that adds a theme
 the world lacks, or replaces a held one at a newer version (an older or equal version is refused with `R_THEME_VERSION`,
@@ -1255,7 +1281,9 @@ Props are checked against the contract's inputs:
 - every value must fit its input's value type;
 - an optional input left out takes its default.
 
-In version 1, no renderer takes props. Every input the examples and catalogue give a renderer already has a home
+One renderer takes a prop: `bar`'s optional `about` (bool, default false) makes the bar's title the app's brand, a
+button that opens the About panel. CAS's header sets it in its own document (`packages/cas/frame/header.json`), so no
+capsule is the brand by its id. Every other input the examples and catalogue give a renderer already has a home
 elsewhere:
 
 - settings: table columns, sort and paging; chart height, legend and range; menu items; keymap bindings

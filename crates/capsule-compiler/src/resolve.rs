@@ -2914,8 +2914,8 @@ mod tests {
             root.join("catalogue/setting-ledger.json"),
             root.join("catalogue/text.en-GB.json"),
             root.join("catalogue/core.json"),
-            root.join("catalogue/setting-migration-2.json"),
         ];
+        paths.extend(crate::setting_migrations(&root));
         paths.extend(crate::json_files(&root.join("themes")));
         paths.extend(crate::json_files(&root.join("examples/valid")));
         let mut docs: Vec<_> = paths
@@ -3001,8 +3001,8 @@ mod tests {
             root.join("catalogue/setting-ledger.json"),
             root.join("catalogue/text.en-GB.json"),
             root.join("catalogue/core.json"),
-            root.join("catalogue/setting-migration-2.json"),
         ];
+        paths.extend(crate::setting_migrations(&root));
         paths.extend(crate::json_files(&root.join("themes")));
         paths.extend(crate::json_files(&root.join("examples/valid")));
         // The world without its example change sets, which are checked against revision 0 only.

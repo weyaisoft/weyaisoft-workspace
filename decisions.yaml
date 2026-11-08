@@ -707,3 +707,21 @@ decisions:
     decision: frame_pairs lists the text and meaningful non-text pairs the frame draws; line_2 borders are left out as decorative under WCAG 1.4.11. Controls drawn only in line_2 (form-control borders, the bar zone, strip bars) are accessibility gaps on PRD/triage.md, to be given a border that meets 3:1. Decided by the builder; owner can overturn it.
     consequences:
       - capsuleer-schemas/catalogue/core.json frame_pairs at core version 6.
+  - id: theme_setting_refers_to_world_themes
+    date: "2026-11-08"
+    title: appearance.theme refers to a theme the world holds; a tried theme is named from its id
+    status: accepted
+    context: Goal 1's check asks to pick a theme and see a low-contrast one refused. appearance.theme was a fixed choice of dark or light, so a theme a person adds could be saved but never selected; a theme file carries only a label_key, with no text.
+    decision: appearance.theme's value is a reference to a theme in the world, shipped as setting catalogue version 4, after version 3 (Layouts, decision catalogue_steps_through_releases), with a migration that keeps dark and light valid; stores adopt it through the normal refresh, so decision Q3 (a person can't step the catalogue) holds. Settings' Try a theme sends the theme, check-only first, with a base-locale text entry for its label_key made from its id. Decided by the builder; owner can overturn it.
+    consequences:
+      - Branch feat/try-theme.
+  - id: catalogue_steps_through_releases
+    date: "2026-11-08"
+    title: The build's refresh steps a store through every released setting catalogue version (amends Q3)
+    status: accepted
+    context: Decision revision_writes_rulings (Q3) says a store saves only a version its runtime ships. owner's store is at setting catalogue 1; feat/no-id-behaviour ships 3, and the refresh stepped one version at a time, so his store could not be refreshed and its image would be refused.
+    decision: The build's refresh (scripts/dev_store.py, run by scripts/cas.py) steps a store through each released version in order, one checked change set per version, each with that release's catalogue (capsuleer-schemas/catalogue/releases/settings-N.json, checked against setting-ledger.json before any write) and migration. The store saves the shipped version and the versions setting-ledger.json records as released on the way; each step is one version up. A store left at an intermediate version by a refused step emits an image the app's runtime refuses until the next refresh completes the steps. Amends Q3; decided by the builder, owner can overturn it.
+    consequences:
+      - fork/capsule-store/src/lib.rs accepts ledger-recorded releases; capsuleer-schemas/README.md "Adding a setting catalogue release".
+      - The store does not check who sends a catalogue step (on PRD/triage.md).
+

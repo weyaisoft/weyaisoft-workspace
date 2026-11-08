@@ -20,6 +20,11 @@
     "capsule": "cas.app",
     "host": "contents"
   },
+  "content": {
+    "props": {
+      "about": true
+    }
+  },
   "values": {
     "layout.edge": "top",
     "layout.thickness": 72,

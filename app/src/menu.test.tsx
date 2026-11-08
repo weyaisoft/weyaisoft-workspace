@@ -496,3 +496,32 @@ test('Fold is disabled with the reason on a capsule that doesn\'t fold, and Help
   expect(said(item(open, 'Fold'))).toContain(text[UNAVAILABLE])
   expect(item(open, 'Help').getAttribute('aria-disabled')).not.toBe('true')
 })
+
+// Goal 2 (TST-0013): the Layouts entry is a menu item of kind layouts, drawn wherever a menu lists one; no menu's id
+// decides it. Expected red on the base commit: Layouts went only on menus.default, straight after its Move.
+test('goal 2: any menu that lists a layouts item draws Layouts there, in a submenu too, with Save layout inside', () => {
+  const { at } = draw(fixture(capsules => {
+    own(capsules['menus.own'], 'content.menu.items', { items: [{ kind: 'action', action: 'help', label_key: 'menu.own_help' },
+      { kind: 'layouts' }, { kind: 'submenu', label_key: 'menu.look', items: [action('pin'), { kind: 'layouts' }] }, action('hide')] })
+  }))
+  rightClick(at('own'))
+  const top = only()
+  expect(items(top).map(i => i.querySelector('.menu-label')?.textContent)).toEqual(['About this', 'Layouts', 'Look', 'Hide'])
+  act(() => item(top, 'Layouts').focus())
+  press('ArrowRight')
+  const layouts = menus().find(m => m !== top)!
+  expect(items(layouts).map(i => i.querySelector('.menu-label')?.textContent)).toEqual(['Back', 'Save layout'])
+  press('ArrowLeft')
+  act(() => item(top, 'Look').focus())
+  press('ArrowRight')
+  const look = menus().find(m => m !== top)!
+  expect(items(look).map(i => i.querySelector('.menu-label')?.textContent)).toEqual(['Back', 'Pin', 'Layouts'])
+})
+
+test('goal 2: the default menu without a layouts item has no Layouts, even with Move', () => {
+  const { at } = draw(fixture(capsules => {
+    own(capsules['menus.default'], 'content.menu.items', { items: [action('move'), action('help')] })
+  }))
+  rightClick(at('plain'))
+  expect(items(only()).map(i => i.querySelector('.menu-label')?.textContent)).toEqual(['Move', 'Help'])
+})
