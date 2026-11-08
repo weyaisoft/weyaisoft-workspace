@@ -141,6 +141,123 @@ fn popout_starts_docked_pops_out_on_the_menu_entry_and_docks_on_a_guarded_dock()
 }
 
 #[test]
+fn a_guard_a_secret_decides_marks_the_instance_and_every_later_run_on_it() {
+    let (m, open) = ("casmachines.popout", "casmachines.popout.open");
+    // The corpus with no labels but, when asked, a secret popout guard.
+    let image = |secret: bool| {
+        let mut json: Json = serde_json::from_slice(&capsule_compiler::emit(&capsule_compiler::Options::default()).unwrap()).unwrap();
+        for c in json["capsules"].as_object_mut().unwrap().values_mut() { c.as_object_mut().unwrap().remove("confidential"); }
+        if secret { json["capsules"]["casmachines.popout.allowed"]["confidential"] = json!({"outcome": true}); }
+        Image::load(&serde_json::to_vec(&json).unwrap()).unwrap()
+    };
+    let pop = || at().json(open, "capsule", json!(m));
+    let crossed = |image: &Image| {
+        let mut session = Session::new(image, "en-GB");
+        vec![session.start_machine(m, &at()).unwrap().reached_secret(), session.machine_event(m, POP_OUT, &pop()).unwrap().reached_secret(),
+            session.machine_event(m, DOCK, &guard(m, true)).unwrap().reached_secret(), session.machine_event(m, POP_OUT, &pop()).unwrap().reached_secret()]
+    };
+    assert_eq!(crossed(&image(false)), vec![false; 4]);
+    // Popping out reads no guard. Docking does, so whether the popout docked is the secret, and so is every later run
+    // on the instance, which starts from the state the dock left.
+    assert_eq!(crossed(&image(true)), vec![false, false, true, true]);
+}
+
+#[test]
+fn an_event_with_no_transition_after_a_secret_guard_reads_only_the_instance_mark() {
+    let (m, open) = ("casmachines.popout", "casmachines.popout.open");
+    let image = |secret: bool| {
+        let mut json: Json = serde_json::from_slice(&capsule_compiler::emit(&capsule_compiler::Options::default()).unwrap()).unwrap();
+        for c in json["capsules"].as_object_mut().unwrap().values_mut() { c.as_object_mut().unwrap().remove("confidential"); }
+        if secret { json["capsules"]["casmachines.popout.allowed"]["confidential"] = json!({"outcome": true}); }
+        Image::load(&serde_json::to_vec(&json).unwrap()).unwrap()
+    };
+    let crossed = |image: &Image| {
+        let mut session = Session::new(image, "en-GB");
+        session.start_machine(m, &at()).unwrap();
+        session.machine_event(m, POP_OUT, &at().json(open, "capsule", json!(m))).unwrap();
+        let docked = session.machine_event(m, DOCK, &guard(m, true)).unwrap();
+        // Docked has no dock transition: the event runs no action and reads no guard, only which state the dock left.
+        let again = session.machine_event(m, DOCK, &guard(m, true)).unwrap();
+        assert!(again.transitions.is_empty() && again.actions.is_empty());
+        vec![docked.reached_secret(), again.reached_secret()]
+    };
+    assert_eq!(crossed(&image(false)), vec![false, false]);
+    assert_eq!(crossed(&image(true)), vec![true, true]);
+}
+
+#[test]
+fn a_secret_guard_marks_what_the_next_unguarded_press_reads() {
+    let m = "casmachines.bar";
+    let image = |secret: bool| {
+        let mut json: Json = serde_json::from_slice(&capsule_compiler::emit(&capsule_compiler::Options::default()).unwrap()).unwrap();
+        for c in json["capsules"].as_object_mut().unwrap().values_mut() { c.as_object_mut().unwrap().remove("confidential"); }
+        if secret { json["capsules"]["casmachines.bar.allowed"]["confidential"] = json!({"outcome": true}); }
+        Image::load(&serde_json::to_vec(&json).unwrap()).unwrap()
+    };
+    let crossed = |image: &Image| {
+        let mut session = Session::new(image, "en-GB");
+        vec![session.start_machine(m, &at()).unwrap().reached_secret(), session.machine_event(m, PRESS, &at()).unwrap().reached_secret(),
+            session.machine_event(m, PRESS, &guard(m, true)).unwrap().reached_secret(), session.machine_event(m, PRESS, &at()).unwrap().reached_secret()]
+    };
+    assert_eq!(crossed(&image(false)), vec![false; 4]);
+    // The bar shows on an unguarded press and hides on a guarded one. The last press reads no guard, only the
+    // instance's state and earlier values under its path, both of which the hiding run marked.
+    assert_eq!(crossed(&image(true)), vec![false, false, true, true]);
+}
+
+#[test]
+fn a_failed_start_a_secret_decided_marks_the_instance_it_left_unstarted() {
+    // The popout's value is shared, and docking first copies it into the local seen: so a start reads what the last
+    // popout to dock or pop out left, and a value size of 1 fails it at that copy.
+    let (m, value, seen, copy, open) = ("casmachines.popout", "casmachines.popout.value", "casmachines.popout.seen", "casmachines.popout.copy", "casmachines.popout.open");
+    let image = |secret: bool| {
+        let mut docs = compiler_support::world(&["state-machines"]);
+        compiler_support::capsule_mut(&mut docs, value)["logic"]["op"]["audience"] = json!("shared");
+        let mut local = compiler_support::capsule_mut(&mut docs, value).clone();
+        local["id"] = json!(seen);
+        local["logic"]["op"]["audience"] = json!("local");
+        let mut step = compiler_support::capsule_mut(&mut docs, "casmachines.popout.apply").clone();
+        step["id"] = json!(copy);
+        step["logic"]["op"]["variable"] = json!(seen);
+        docs.extend([local, step].into_iter().map(|c| (c["id"].as_str().unwrap().to_string(), c)));
+        let mut machine_json = machine(&mut docs, m);
+        machine_json["states"][0]["entry"] = json!([copy, "casmachines.popout.reset"]);
+        set_machine(&mut docs, m, machine_json);
+        compiler_support::capsule_mut(&mut docs, m)["wires"].as_array_mut().unwrap()
+            .push(json!({"from":{"capsule":value,"port":"value"},"to":{"capsule":copy,"port":"value"}}));
+        let bytes = compiler_support::emit(&docs).unwrap_or_else(|r| panic!("invalid machine fixture: {:?}", compiler_support::reasons(&r)));
+        let mut json: Json = serde_json::from_slice(&bytes).unwrap();
+        for c in json["capsules"].as_object_mut().unwrap().values_mut() { c.as_object_mut().unwrap().remove("confidential"); }
+        if secret { json["capsules"]["casmachines.popout.allowed"]["confidential"] = json!({"outcome": true}); }
+        Image::load(&serde_json::to_vec(&json).unwrap()).unwrap()
+    };
+    let (a, b, c) = (Some("a"), Some("b"), Some("c"));
+    let pop = || at().json(open, "capsule", json!(m));
+    let crossed = |image: &Image| {
+        let mut session = Session::new(image, "en-GB");
+        let mut runs = vec![];
+        for instance in [a, c] {
+            runs.push(session.start_machine_instance(m, instance, &at()).unwrap());
+        }
+        runs.push(session.machine_event_instance(m, a, POP_OUT, &pop()).unwrap());
+        // A secret decides that a docks, so it decides the shared value too.
+        runs.push(session.machine_event_instance(m, a, DOCK, &guard(m, true)).unwrap());
+        // b's start reads that value, so the secret decides that the start fails.
+        runs.push(session.start_machine_instance(m, b, &at().stored("override", m, "logic.value_bytes", json!(1))).unwrap());
+        // c pops out on public grounds alone, so the shared value it sets is public again.
+        runs.push(session.machine_event_instance(m, c, POP_OUT, &pop()).unwrap());
+        // b starts again and reads that public value, but that it could start at all is what the failed start left.
+        // The instance mark says so; so do the marks under b's path, as its entry actions read earlier values there
+        // again, so this fails only with both taken out.
+        runs.push(session.start_machine_instance(m, b, &at()).unwrap());
+        assert_eq!(runs.iter().map(|run| run.failure.is_some()).collect::<Vec<_>>(), vec![false, false, false, false, true, false, false]);
+        runs.iter().map(|run| run.reached_secret()).collect::<Vec<_>>()
+    };
+    assert_eq!(crossed(&image(false)), vec![false; 7]);
+    assert_eq!(crossed(&image(true)), vec![false, false, false, true, true, false, true]);
+}
+
+#[test]
 fn drag_release_applies_the_event_delta_and_a_guarded_press_resets_it() {
     let (m, value, next) = ("casmachines.drag", "casmachines.drag.value", "casmachines.drag.next");
     let mut session = Session::new(corpus(), "en-GB");

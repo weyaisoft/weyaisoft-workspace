@@ -5816,7 +5816,7 @@ files:
     reviewed_revision: 3
     review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
-  reviewed_sha256: 6ac05d3721ceda1551198a66d7f82d2fb093c491cee9bce7b5bb0fea8700f86f
+  reviewed_sha256: f70c59ca0be3fce75e2e3313531c0903e51705843f5f45152d034912b6b99479
 - path: Cargo.lock
   role: support
   mode: generated
@@ -9539,7 +9539,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 74737cefa91d37a091bc4d397740cc782970a3bd3f8f1100b46df8638d2af8ea
+  reviewed_sha256: a889d29d4a7418b17cd2b361405aa1d04d11d5c313b989aa6465b18b38783b7c
 - path: README.md
   role: support
   mode: inline
@@ -94706,7 +94706,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: bcf9b7380bec3a41d5ea0a94cae36665c324ab0b485fd023199b0cda1b9c46fb
+  reviewed_sha256: 0489946242abc413a8ec2ea77e9224637e4ca0ef4cc2e5c804bc2f0912b757f6
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -101832,7 +101832,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 0f1118124390390607cacd9f007603586ebaba70ec674857192ac7229243d24d
+  reviewed_sha256: bdd1b827088494cc7b5797bd6b339b376f341ee4ab27fdc33488e47e94e7377f
 - path: crates/capsule-runtime/tests/left_out.rs
   role: test
   mode: inline
@@ -102565,7 +102565,7 @@ files:
     review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
       by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
       and rollback. Ticket 1513 exposes a read-only iterator for the JSON host boundary; dispatch is unchanged.'
-  reviewed_sha256: 085e94a5f74946a545f9aaa3ab8a04f9f1cd02b8847283fefd983ce01bc6d4cd
+  reviewed_sha256: c18bfcdf875f95de6b30ab0ac7a8482c0ef005e7c43865d95ad1fbeb8a655347
 - path: crates/capsule-runtime/src/queue.rs
   role: implementation
   mode: inline
@@ -102711,7 +102711,7 @@ files:
       at the script run's effective clock. Ticket 1222 covers write notifications after waits and effect
       completions, including pre-start inherited records and the same request-admission boundary for emitted
       notifications.
-  reviewed_sha256: 07e88b869cc37d8315986482e9af9f9b3da3b98ec69ba679dd2b2ab7ad03878e
+  reviewed_sha256: 87384f2d287a543201a455097388090c2227423ff506ec6e7526eb4ff323e406
 - path: crates/capsule-runtime/src/script.rs
   role: implementation
   mode: inline
@@ -102955,7 +102955,7 @@ files:
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
       marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
       and undos.
-  reviewed_sha256: 76bffb96cc6f6e16a5d5097e9747d50112779daec102be2ed9b12b4a0f99b70b
+  reviewed_sha256: null
 - path: crates/capsule-runtime/tests/chains.rs
   role: test
   mode: inline
@@ -103095,7 +103095,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
       inputs and independent-trigger boundaries through the merged queue interface.
-  reviewed_sha256: ce675743e56b9df9049d016b94ea2d92b8f67e79775c6f788e828697fb4667ea
+  reviewed_sha256: ed7a6979d93fc7c3e6a59a0eb81278595103b450422f6f588831ac05aded6c47
 - path: crates/capsule-runtime/tests/machines.rs
   role: test
   mode: inline
@@ -103278,7 +103278,7 @@ files:
       1 applies the lead''s correction (one transition per event): bar and layout toggle one step with
       the guard true, and the exact-limit case becomes an at-most-one-transition case; adds rule-action
       and shared-write regressions.'
-  reviewed_sha256: dd1b617821960a8ba01c0a41a7c86c0d37639f80aff3163745187beb67bf34ba
+  reviewed_sha256: 8896bf800eafa8d3f2cd2355064695881c2fbed68b0c635d1af8c731f5b8d20d
 - path: crates/capsule-runtime/tests/scripts.rs
   role: test
   mode: inline
@@ -103566,7 +103566,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
-  reviewed_sha256: 398e5f8182e32b5f8e7c94319c7948968c1b6bb9dc21e32d00481b8c6326849a
+  reviewed_sha256: 5cf8b9ca63329910c5b8a1f3195e0d02b4608cb50e6ec9c203ce158329776874
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
@@ -104866,7 +104866,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
       preserved terminal failures and separately ordered undo errors.
-  reviewed_sha256: d50105c164515d2e1ef3fe3fd5becd669abea106221936a1282d50389f30620c
+  reviewed_sha256: d2d70a6407ccd18d19ae147a924d8cd5f5286bc5b38d8df9422a7fbda607b1b1
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -107281,7 +107281,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 3ecc3d2303cb0cc61d0eef8335d3f72714010bc43c0f59fbed36e5d11a111dfa
+  reviewed_sha256: null
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -112178,7 +112178,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: c4ee2fa05c14ce09c93fec2f780d8827d4c95095da746110713ae86df3d83e9b
+  reviewed_sha256: null
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -120179,7 +120179,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: f19443d5cebb91c7c906fdab6e2df4aeb773cab344e8a9c36e50fe5d61345e1e
+  reviewed_sha256: c62e500e0048b099bf879669107866e0d726ec99329ffc5ca724fd7f13313d06
 - path: scripts/README.md
   role: support
   mode: inline

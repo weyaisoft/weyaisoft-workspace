@@ -25,6 +25,8 @@ pub(crate) struct Chain {
     runs: u64,
     steps: u64,
     exhausted: bool,
+    /// A run in the chain was decided by a secret, so every run after it is too.
+    tainted: bool,
 }
 pub(crate) struct Queue {
     owner: String,
@@ -177,7 +179,7 @@ impl Session<'_> {
                 queue.policy = policy;
                 queue.now = active.inputs.at;
                 queue.active_chain = active.chain;
-                let chain = queue.chains.entry(active.chain).or_insert(Chain { max_runs, max_steps, runs: 0, steps: 0, exhausted: false });
+                let chain = queue.chains.entry(active.chain).or_insert(Chain { max_runs, max_steps, runs: 0, steps: 0, exhausted: false, tainted: false });
                 if chain.runs == chain.max_runs { chain.exhausted = true; }
                 else { chain.runs += 1; }
                 completed.push((active.id, execute(self, &active.trigger, &active.inputs)?));
@@ -216,6 +218,15 @@ impl Session<'_> {
     }
     pub(crate) fn chain_exhausted(&self) -> bool {
         self.queue.as_ref().is_some_and(|q| q.chains[&q.active_chain].exhausted)
+    }
+    /// Whether a run that a secret decided started the active run, directly or through others.
+    pub(crate) fn chain_tainted(&self) -> bool {
+        self.queue.as_ref().is_some_and(|q| q.chains.get(&q.active_chain).is_some_and(|c| c.tainted))
+    }
+    pub(crate) fn taint_chain(&mut self) {
+        if let Some(chain) = self.queue.as_mut().and_then(|q| q.chains.get_mut(&q.active_chain)) {
+            chain.tainted = true;
+        }
     }
 
     pub(crate) fn queue_time(&mut self, script: bool, inputs: &Inputs, index: usize) {
