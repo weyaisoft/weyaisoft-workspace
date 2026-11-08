@@ -111956,7 +111956,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 5ed2177736e251e00a5ed597dd0d70b91b0fc58a77fc66225ba39dba06f1df50
+  reviewed_sha256: 1c69a4b5097b9e2fe9e3011daf7fece0d38545240164876bb769d6470a1bdfaf
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -122137,7 +122137,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 584 - pre-push runs capc only after capsule, schema or compiler changes and stops
       at its refusal. Revision 5 records status and evidence; the mapped coverage is unchanged.
-  reviewed_sha256: 25a1151493c042e59930b69981c905aa39ff67157be52a265c74b0e3977d13ce
+  reviewed_sha256: bd4298bfe9ef0bcfd7f698a0e6406201d4af4387cbb6ac04fce5721498e0cd45
 - path: scripts/tests/test_housekeeping.py
   role: test
   mode: inline
@@ -122388,7 +122388,7 @@ files:
   - id: TST-0004
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 0edd33342949a4e7bc8136710e3a85b9d5083937e4a7d49dc559ef54241449dd
+  reviewed_sha256: a51abbe714c8b640640ded30d50fe4afb68a2507e9f3de34ac37686116294af5
 - path: scripts/tests/test_session_brief.py
   role: test
   mode: inline

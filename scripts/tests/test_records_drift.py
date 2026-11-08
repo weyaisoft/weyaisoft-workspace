@@ -17,7 +17,9 @@ from unittest.mock import patch
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import git_hooks  # noqa: E402
 import records_drift  # noqa: E402
+from git_test_support import isolate_git_environment  # noqa: E402
 
 HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 NOW = int(time.time())  # git compares commit dates with the real clock, so they are dated back from now
@@ -28,6 +30,9 @@ class Repo:
     """A throwaway repository with main, origin/main and worktrees for branches."""
 
     def __init__(self, test):
+        # An inherited GIT_DIR or GIT_WORK_TREE would point these fixture commands, and records_drift's own git
+        # calls, at the repository the suite runs from instead of this one.
+        isolate_git_environment(test)
         self.tmp = tempfile.TemporaryDirectory()
         test.addCleanup(self.tmp.cleanup)
         self.root = os.path.join(self.tmp.name, "repo")
@@ -38,7 +43,8 @@ class Repo:
         self.commit({"changelog.yaml": "entries: []\n", "memory.yaml": "active_tasks: []\n"}, "start", age=10)
 
     def git(self, *args, cwd=None, age=0):
-        env = {**os.environ, "GIT_AUTHOR_DATE": f"@{NOW - age * DAY} +0000", "GIT_COMMITTER_DATE": f"@{NOW - age * DAY} +0000"}
+        date = f"@{NOW - age * DAY} +0000"
+        env = {**git_hooks.git_environment(), "GIT_AUTHOR_DATE": date, "GIT_COMMITTER_DATE": date}
         done = subprocess.run(["git", "-C", cwd or self.root, *args], capture_output=True, text=True, env=env,
                               creationflags=HIDDEN, check=True)
         return done.stdout.strip()
