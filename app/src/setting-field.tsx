@@ -184,9 +184,10 @@ export function useSettingEdits(store?: FoldStore): SettingEdits {
     const id = field.field, turn = act(id), last = () => newest.current.get(id) === turn
     writing.current.set(id, (writing.current.get(id) ?? 0) + 1)
     setErrors(previous => without(previous, id))
-    // The refusal no longer stands, so the assertive region stops holding it (browse mode could still reach it there);
-    // its turn stays, so the same refusal said again still changes the text.
-    setSpoken(previous => previous.refusal.text ? { ...previous, refusal: { ...previous.refusal, text: '' } } : previous)
+    // A new write replaces what the regions held, so neither keeps stale words browse mode could still reach; their turns
+    // stay, so the same words said again still change the text.
+    setSpoken(previous => previous.refusal.text || previous.added.text
+      ? { refusal: { ...previous.refusal, text: '' }, added: { ...previous.added, text: '' } } : previous)
     if (draft) {
       setPending(previous => new Map(previous).set(id, draft.value))
       setSaving(previous => new Map(previous).set(id, { capsule: field.capsule, setting: field.setting }))
