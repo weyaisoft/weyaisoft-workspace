@@ -392,8 +392,7 @@ for (const width of [1440, 375]) test(`at ${width} px a keyboard move cancelled 
 
 // Goal 8: on the Gallery, Map and History pages, with the bottom bar opened by keyboard so its command line is drawn,
 // a lap of Tab alone visits every tab stop the DOM draws on the way: every element it makes sequentially focusable
-// (tabIndex 0 or more), drawn and not disabled, and nothing else; a lap of Shift+Tab alone visits nothing else and
-// draws no stop that neither lap reached. aria-disabled controls stay tab stops, as a refused Restore does. Roving rows
+// (tabIndex 0 or more), drawn and not disabled, and nothing else; a lap of Shift+Tab alone does the same backwards. aria-disabled controls stay tab stops, as a refused Restore does. Roving rows
 // and items (tabIndex -1: the Map tree's other rows, menu entries, docked move grips) are reached by arrow keys inside
 // their widget, so they aren't tab stops. Then each capsule Tab reached opens its menu with Shift+F10 and Escape returns
 // focus to it. The Map's tree is one tab stop, its current row, whose Restore and Zoom in are tab stops; typing into the
@@ -429,18 +428,21 @@ const focusKey = page => page.evaluate(() => {
   return element.__reachKey ?? `untagged ${window.__describe?.(element) ??
     `${element.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')} ${element.tagName.toLowerCase()}`}`
 })
-// One lap of key from the document: every element focus lands on, in order, until it comes back round, and every tab
-// stop the DOM drew on the way (a bar that opens on focus draws its controls only while it holds focus).
+// One lap of key from the document: every element focus lands on, in order, until it comes back round, every tab
+// stop the DOM drew on the way (a bar that opens on focus draws its controls only while it holds focus), and every bar
+// slot focus was inside.
 async function lap(page, key, limit) {
   await page.evaluate(() => { document.activeElement?.blur?.() })
-  const visited = [], drawn = new Set(await tabStops(page))
+  const visited = [], drawn = new Set(await tabStops(page)), slots = new Set()
   for (let i = 0; i < limit; i++) {
     await page.keyboard.press(key)
     for (const stop of await tabStops(page)) drawn.add(stop)
     const at = await focusKey(page)
-    if (at === null) { if (visited.length) return { visited, drawn }; continue }
-    if (at === visited[0]) return { visited, drawn }
+    if (at === null) { if (visited.length) return { visited, drawn, slots }; continue }
+    if (at === visited[0]) return { visited, drawn, slots }
     visited.push(at)
+    const slot = await page.evaluate(() => document.activeElement?.closest('[data-slot-for]')?.getAttribute('data-slot-for'))
+    if (slot) slots.add(slot)
   }
   throw Error(`${key} did not come back round in ${limit} presses: ${visited.join(', ')}`)
 }
@@ -499,12 +501,12 @@ for (const width of [1440, 375]) test(`at ${width} px Tab and Shift+Tab reach ev
       const limit = 3 * stops.length + 6
       const forward = await lap(page, 'Tab', limit)
       const backward = await lap(page, 'Shift+Tab', limit)
-      // Tab alone reaches every tab stop the DOM draws on its lap. Shift+Tab reaches nothing else, and every stop it draws
-      // is reached by Tab or Shift+Tab. A hidden bar's zone opens the bar when focus reaches it and hands focus into it
-      // (src/frame.tsx), so the zone is reached when the bar itself took focus.
-      for (const [key, { visited, drawn }, laps] of [['Tab', forward, [forward]], ['Shift+Tab', backward, [forward, backward]]]) {
-        const reached = stop => laps.some(({ visited }) => visited.includes(stop) ||
-          (stop.startsWith('zone ') && visited.includes(`${stop.slice(5)} section`)))
+      // Tab alone reaches every tab stop the DOM draws on its lap, and Shift+Tab alone reaches every stop it draws on its
+      // own, the same as Tab backwards. A hidden bar's zone opens the bar when focus reaches it and hands focus into it
+      // (src/frame.tsx): going forward to the bar itself, going backward to the bar's last control. So the zone is
+      // reached when focus went inside the bar's slot on that lap.
+      for (const [key, { visited, drawn, slots }] of [['Tab', forward], ['Shift+Tab', backward]]) {
+        const reached = stop => visited.includes(stop) || (stop.startsWith('zone ') && slots.has(stop.slice(5)))
         const missed = [...drawn].filter(stop => !reached(stop)), extra = visited.filter(stop => !drawn.has(stop))
         if (missed.length || extra.length) unreached.push({ page: surface.page, key, missed, extra })
       }
