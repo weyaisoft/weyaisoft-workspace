@@ -234,6 +234,25 @@ export async function settingValuesAsOf(address: StoreAddress, revision: number,
   return { revision, values: rows.map(entry => settingValueRow(entry, address.profile)), unknown: unknown.map(entry => unknownRow(entry, address.profile)) }
 }
 
+// Rolling back (goal 7, REQ-0046): one change set at the given world revision, through apply_change_set, that makes the
+// chosen values what they were as of an earlier revision. Each set entry puts back a document as the as-of read gave it,
+// saved now by the profile (the next revision after the one it replaces, or 1 when none is stored), and each reset entry
+// removes a value stored since, at its stored revision. It resolves when the store accepted the whole set; a refusal or an
+// unreachable store rejects with the reason, and the store writes none of it.
+export async function saveRollback(address: StoreAddress, base: number,
+  set: { value: StoredValue; replaces_revision: number | null }[],
+  reset: { capsule: string; setting: string; scope: StoredValue['scope']; person?: string; locale?: string; revision: number }[],
+  intent: string, fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<void> {
+  const id = `rollback.${crypto.randomUUID()}`, now = Date.now()
+  const change = { schema: 'capsuleer/change-set@1', id, made_by: { kind: 'person', id: address.profile }, intent,
+    base_world_revision: base, check_only: false, put: [], delete: [], text: {}, state: [],
+    set: set.map(({ value, replaces_revision }) => ({ replaces_revision,
+      value: { ...value, revision: (replaces_revision ?? 0) + 1, changed_ms: now, changed_by: address.profile } })),
+    reset: reset.map(({ capsule, setting, scope, person, locale, revision }) => ({ capsule, setting, scope,
+      ...(scope === 'personal' ? { person } : {}), ...(scope === 'locale' ? { locale } : {}), revision })) }
+  await post(address, 'apply_change_set', [id, JSON.stringify(change)], fetcher)
+}
+
 // A person-state row the store keeps for the profile (ticket 1643): one per capsule and state field.
 export interface StoredState { capsule: string; field: string; value: unknown; revision: number }
 // The profile's person state, read once at load through person_state(profile, none). The store returns only that

@@ -10733,7 +10733,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 16c1a087fa9a883b371bcf9f604b842d527abe5ec863bc9ff08e547be157f562
+  reviewed_sha256: e0ab70e083299de8e427d059c6068511161ebb0852061e5017e58985131c3bc1
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -13263,7 +13263,7 @@ files:
   - id: TST-0030
     reviewed_revision: 3
     review_note: Ticket 2759 - the first content-history slice of TST-0030; reviewed against revision 3.
-  reviewed_sha256: df5a844ff04001ec9d8ef0963e4557f8572e319336cb5a4ed7305f230314d169
+  reviewed_sha256: 9e55baebd62110f77a2f9962eb2fe0bfcca0ed710f19b8a33afbc4699cc2127c
 - path: app/index.html
   role: implementation
   mode: inline
@@ -15185,6 +15185,90 @@ files:
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: fa54b3ebfeb42974c2f1659d7146581b4fa41a62b01329874af1dadacfb5db04
+- path: app/rollback-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Goal 7 - owner's check in the built app at 1440 and 375 px by keyboard, three changes and one rolled back from History.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0045
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0046
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: TST-0030
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  reviewed_sha256: c415552acf8fa2bd380930a942f3e1e73d485bd7fdf3f6026a5775fe4ccbcc88
 - path: app/rounded-corners-screen.test.mjs
   role: test
   mode: inline
@@ -17365,7 +17449,7 @@ files:
   - id: IMP-0021
     reviewed_revision: 5
     review_note: Ticket 2707 - first slice of the app map, the structure view with search; passes its rows to the renderer.
-  reviewed_sha256: 80d1769793bafd4b5fe42b4965d6448f98aa1406597b0456e5183c8c7c6d4f9f
+  reviewed_sha256: a0e45831868029981ae9b1628e2a3d06c5b1afd60756a0b914873271e44875da
 - path: app/src/app-map.test.ts
   role: test
   mode: inline
@@ -17681,7 +17765,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 2b0d760d08e05f5615597d372c26a3d01e291cffcb534967aa5cf0b32b96ff11
+  reviewed_sha256: eeb2fccb9c77005813aae0cd52e5358ed9efd4be4ad23a9a8e39117f9f0cbd91
 - path: app/src/bar-runtime.test.tsx
   role: test
   mode: inline
@@ -19826,7 +19910,7 @@ files:
   - id: TST-0030
     reviewed_revision: 3
     review_note: Ticket 2759 - the first content-history slice of TST-0030.
-  reviewed_sha256: 9b0524efb994f5a842248c9755acfbf35a98f097b16d70b6afd68cc44c673108
+  reviewed_sha256: 2b22acbbc0bd28fb4e21e3d7b658185b15efa486848fde6a5f6294f7948a79a1
 - path: app/src/fixtures/swap.ts
   role: test
   mode: inline
@@ -23317,6 +23401,180 @@ files:
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
   reviewed_sha256: a8b47a56aa02c0f6ef3a07ca47dfe3355304c063e1c8cc15c2d384ddcba88b60
+- path: app/src/rollback.test.tsx
+  role: test
+  mode: inline
+  reason: Goal 7 - the rollback panel's rows, its change set, unknown and refused cases, Undo, keyboard and redraws.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0045
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0046
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: TST-0030
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  reviewed_sha256: dfbc13cb35416db19d7d7f51b52daea0cbc42e7f2aabbd6b7df818af722ed963
+- path: app/src/rollback.tsx
+  role: implementation
+  mode: inline
+  reason: Goal 7 - the History page's rollback panel, listing what differs since a revision and saving the one change set that rolls it back.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0044
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0045
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0046
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0021
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0025
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  reviewed_sha256: 8d3b9ddf158ea6f42ee938c6849222804edfe605e6a9905d1bbc720c38a77074
 - path: app/src/text-keys.test.tsx
   role: test
   mode: inline
@@ -23752,7 +24010,7 @@ files:
   - id: TST-0030
     reviewed_revision: 3
     review_note: Ticket 2759 - the first content-history slice of TST-0030; reviewed against revision 3.
-  reviewed_sha256: 6e87f1186fd03f68397c3bbe3a62590e338de4441f247c75b1c408ce9eeb2158
+  reviewed_sha256: dde83fbd03ffa7643bef349b856231b746c709d482d84eaadfa594a154be77b8
 - path: app/src/history.tsx
   role: implementation
   mode: inline
@@ -23842,7 +24100,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 216eddf6d70831e78b069d3277f57091ed8be13ebb78fb3b8ebb276d138b9fd8
+  reviewed_sha256: dc60da0b0bd1b64bfe048f9b764cd5a08565356926c2c941f6af22110e186ac7
 - path: app/src/image.ts
   role: implementation
   mode: inline
@@ -28595,7 +28853,7 @@ files:
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
-  reviewed_sha256: 27883437229d57e8e63947fd4b7dc915268dd816512ef7b5ea2543cfa00a0c6b
+  reviewed_sha256: 0a015632f1474b23c7358ed5b1d87c053181a1576f992b6ed3abc33446bef7d0
 - path: app/src/reset-all.test.tsx
   role: test
   mode: inline
@@ -30853,7 +31111,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 4b598af93a10187c32e35fc0d358d9b2078e0dc7773bce11b4b958937f411a76
+  reviewed_sha256: 1ab7f9af31ff721cc9d264297db590b3c6838f5cafeea8b25691f788e848da04
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline
@@ -31372,7 +31630,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 8af00aedff1ca6e2b47a897b65cad3ede56dbe8577fc840dfb5299eb9b56e611
+  reviewed_sha256: 1b4bdbd74dc25dd865b0e77f63f07569fa682a4474c01c8542698fce2ed59837
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
@@ -109221,7 +109479,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 986bf961c64f53043313569ea97e32697931ed64cd4bed8cfe9c2295b9555808
+  reviewed_sha256: c59f6c6b253aaa74c42407c0fcbefe2350c609af2209e6c4051186e22510015a
 - path: app/test-fonts/DejaVuSans.ttf
   role: support
   mode: manifest
@@ -109935,7 +110193,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 34444c1e7935c1c4faede8357d41d71139ba44fd5a617047933afe3393381dfb
+  reviewed_sha256: a3055baa08baaa5b26482aa12e1d59c1c47541a14c6991abc63d3f4c87b4275c
 - path: fork/capsule-store/tests/catalogue_revisions.rs
   role: test
   mode: inline
@@ -118542,7 +118800,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: e185e2d55f8617512df521297827e4a0ef5eba86dc89a9d5319245789502941e
+  reviewed_sha256: fb2d877ccbfc2f6555b9c30c0bfbc300b230eaab05e1a8bf751215cb25ba8d90
 - path: packages/cas/manual.md
   role: support
   mode: generated

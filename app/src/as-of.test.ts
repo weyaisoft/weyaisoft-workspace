@@ -26,6 +26,8 @@ test('settingValuesAsOf gives exactly the values held then, across sets and a re
     expect(await settingValuesAsOf(address, n + 1, fake.fetch)).toEqual({ revision: n + 1, values, unknown: [] })
   expect(then[0].map(v => v.value)).toEqual([70, 1111])
   expect(fake.calls.at(-1)!.body).toEqual([3, { none: [] }, { some: PROFILE }])
+  // Just before the log's oldest entry, every entry is undone: only what was stored before it.
+  expect(await settingValuesAsOf(address, 0, fake.fetch)).toEqual({ revision: 0, values: (await loadStoredValues(address, fakeStore({ values: [shared] }).fetch)), unknown: [] })
 })
 
 test('a value from before the log is named, not guessed, and a revision outside the log is refused with the range', async () => {
@@ -40,6 +42,9 @@ test('a value from before the log is named, not guessed, and a revision outside 
     unknown: [{ capsule: 'rooms.main', setting: 'layout.width', scope: 'personal', person: PROFILE,
       reason: 'It was written before the log began; revision 2 replaced it' }] })
   await expect(settingValuesAsOf(address, 3, fake.fetch)).rejects.toThrow('Revision 3 is after now; the log covers revisions 1 to 2')
+  const later = fakeStore({ values: [], revision: 4, history: [{ revision: 4, name: 'n', made_by: { kind: 'person', id: PROFILE }, saved_ms: 0,
+    intent: '', counts: { put: 0, delete: 0, set: 0, reset: 0, text: 0, state: 0, themes: 0, catalogues: 0, types: 0 } }] })
+  await expect(settingValuesAsOf(address, 2, later.fetch)).rejects.toThrow('Revision 2 is before the log began; the log covers revisions 4 to 4')
   const calls = fake.calls.length
   for (const revision of [-1, 1.5, Number.NaN]) await expect(settingValuesAsOf(address, revision, fake.fetch)).rejects.toThrow(/whole number/)
   expect(fake.calls.length, 'a bad revision sends nothing').toBe(calls)

@@ -9,7 +9,7 @@
 // trace: REQ-0047 ARC-0022 IMP-0026
 // trace: REQ-0048 REQ-0050
 import type { ComponentType, ReactNode } from 'react'
-import type { Fields } from './image'
+import type { AppImage, Fields } from './image'
 import type { Form } from './frame'
 import { drawsBody, Icon } from './forms'
 import { FoldToggle } from './fold'
@@ -46,6 +46,9 @@ export interface RendererView {
   count?: number
   // An app_map's rows: every capsule in the image, in tree order by its home, resolved by the engine (src/app-map.tsx).
   map?: readonly MapRow[]
+  // A history's drawn image and locale, which its rollback panel reads capsule titles, setting labels and layers from
+  // (src/rollback.tsx).
+  world?: { image: AppImage; locale: string }
 }
 export type Renderer = ComponentType<RendererView>
 

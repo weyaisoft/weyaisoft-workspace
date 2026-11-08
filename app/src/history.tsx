@@ -8,10 +8,14 @@
 // Ticket 2782: each of the person's own entries that holds only setting values set and reset has an Undo button. Pressing
 // it asks the store to undo that entry (src/store.ts undoChangeSet); the undo is a new entry at the top, and a refusal
 // shows its reason on that row. Others' entries, and entries holding anything else, have none.
-import { useContext, useEffect, useState } from 'react'
+// Goal 7 (REQ-0046): every entry has a "Roll back to here…" control that opens the rollback panel under it
+// (src/rollback.tsx). What the page has read, the open panel and where focus was are kept with the image view
+// (HistoryContext), so a store update, which draws the page anew, keeps them and focus goes back where it was.
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { RendererView } from './renderers'
 import { SettingEditContext } from './setting-field'
 import { HISTORY_COUNTS, loadHistory, undoChangeSet, type HistoryEntry } from './store'
+import { ROLLBACK_WORDS, RollbackPanel, type RollbackState } from './rollback'
 
 // The page shows this many of the newest entries; older ones stay in the store for the rollback slice.
 export const HISTORY_LIMIT = 100
@@ -58,9 +62,35 @@ export function historyRows(entries: readonly HistoryEntry[], word: Word): Histo
 export const offersUndo = (entry: HistoryEntry, profile: string) => entry.made_by.kind === 'person' && entry.made_by.id === profile &&
   entry.counts.set + entry.counts.reset > 0 && HISTORY_COUNTS.every(count => count === 'set' || count === 'reset' || entry.counts[count] === 0)
 
+// A History capsule's state that outlives a redraw: its last read, its rollback panel, and the element that had focus (by its
+// data-history-focus key), with whether focus should move there now.
+interface HistoryState extends RollbackState { read?: { at: string; entries?: HistoryEntry[]; error?: string } }
+interface HistoryFocus { current?: string; move?: boolean }
+export interface HistoryMemory {
+  states: ReadonlyMap<string, HistoryState>
+  update: (capsule: string, patch: (state: HistoryState) => Partial<HistoryState>) => void
+  focus: Map<string, HistoryFocus>
+}
+const EMPTY: HistoryState = { off: new Set() }
+export function useHistoryMemory(): HistoryMemory {
+  const [states, setStates] = useState<ReadonlyMap<string, HistoryState>>(new Map())
+  const focus = useRef(new Map<string, HistoryFocus>())
+  return useMemo(() => ({ states, focus: focus.current, update: (capsule, patch) => setStates(previous => {
+    const state = previous.get(capsule) ?? EMPTY
+    return new Map(previous).set(capsule, { ...state, ...patch(state) })
+  }) }), [states])
+}
+export const HistoryContext = createContext<HistoryMemory | undefined>(undefined)
+
 export function History({ view }: { view: RendererView }) {
   const store = useContext(SettingEditContext).store
-  const [read, setRead] = useState<{ at: string; entries?: HistoryEntry[]; error?: string }>()
+  // Drawn outside an image view, the page keeps its own.
+  const own = useHistoryMemory(), memory = useContext(HistoryContext) ?? own
+  const capsule = view.part('list')['data-part-of'], state = memory.states.get(capsule) ?? EMPTY
+  const update = (patch: (state: HistoryState) => Partial<HistoryState>) => memory.update(capsule, patch)
+  const focus = memory.focus.get(capsule) ?? memory.focus.set(capsule, {}).get(capsule)!
+  const read = state.read, setRead = (next: HistoryState['read']) => update(() => ({ read: next }))
+  const list = useRef<HTMLOListElement>(null), prefix = useId()
   // Each pressed row's undo: on its way, or refused with the reason. The count reads the history again after an undo.
   const [undoing, setUndoing] = useState<ReadonlyMap<number, { error?: string }>>(new Map())
   const [undone, setUndone] = useState(0)
@@ -87,13 +117,39 @@ export function History({ view }: { view: RendererView }) {
     await store.refresh?.().catch(() => undefined)
     setUndone(n => n + 1)
   }
+  // Focus is tracked by key while it is on the page's own controls, and given back when the page is drawn anew (the element
+  // that had it is gone, so focus is on the body) or when opening or closing a panel moves it.
+  useLayoutEffect(() => {
+    const track = (event: FocusEvent) => {
+      const target = event.target instanceof HTMLElement ? event.target : null
+      focus.current = target && list.current?.contains(target) ? target.dataset.historyFocus : undefined
+    }
+    document.addEventListener('focusin', track, true)
+    return () => document.removeEventListener('focusin', track, true)
+  }, [])
+  useLayoutEffect(() => {
+    const active = document.activeElement
+    if (!focus.current || !(focus.move || !active || active === document.body)) return
+    const target = [...list.current?.querySelectorAll<HTMLElement>('[data-history-focus]') ?? []].find(e => e.dataset.historyFocus === focus.current)
+    if (target && !target.matches(':disabled')) { focus.move = false; target.focus() }
+  })
+  const moveTo = (key: string) => { focus.current = key; focus.move = true }
+  const toggle = (revision: number) => {
+    const opening = state.open !== revision
+    update(() => ({ open: opening ? revision : undefined, off: new Set(), refusal: undefined, saving: false }))
+    moveTo(opening ? `panel:${revision}` : `rollback:${revision}`)
+  }
+  const close = (revision: number) => {
+    update(() => ({ open: undefined, off: new Set(), refusal: undefined, saving: false }))
+    moveTo(`rollback:${revision}`)
+  }
   if (!store) return <p className="history-note">{said(view.word, WORDS.no_store)}</p>
   // The last read stays drawn while the next one is on its way, so a save doesn't blank the list.
   if (!read) return <p className="history-note" role="status">{said(view.word, WORDS.loading)}</p>
   if (read.error !== undefined) return <p className="history-note" role="alert">{fill(said(view.word, WORDS.failed), { reason: read.error })}</p>
   const rows = historyRows(read.entries!, view.word)
   if (!rows.length) return <p className="history-note">{said(view.word, WORDS.none)}</p>
-  return <ol className="history-list" aria-label={view.title}>
+  return <ol ref={list} className="history-list" aria-label={view.title}>
     {rows.map((row, n) => {
       const refusal = undoing.get(row.revision)?.error
       return <li key={row.revision} className="history-entry" data-revision={row.revision}>
@@ -106,7 +162,14 @@ export function History({ view }: { view: RendererView }) {
           aria-label={fill(said(view.word, WORDS.undo_label), { revision: row.revision })}
           aria-busy={undoing.has(row.revision) && refusal === undefined} onClick={() => { void undo(row.revision) }}>
           {said(view.word, WORDS.undo)}</button>}
+        <button type="button" className="reset-link history-rollback" data-focus-stop="" data-history-focus={`rollback:${row.revision}`}
+          aria-label={fill(said(view.word, ROLLBACK_WORDS.label), { revision: row.revision })} aria-expanded={state.open === row.revision}
+          aria-controls={state.open === row.revision ? `${prefix}-rollback-${row.revision}` : undefined} onClick={() => toggle(row.revision)}>
+          {said(view.word, ROLLBACK_WORDS.open)}</button>
         {refusal !== undefined && <p className="history-refusal" role="alert">{fill(said(view.word, WORDS.refused), { reason: refusal })}</p>}
+        {state.open === row.revision && view.world && <RollbackPanel revision={row.revision} id={`${prefix}-rollback-${row.revision}`}
+          store={store} world={view.world} word={view.word} state={state} set={update} close={() => close(row.revision)}
+          saved={() => { close(row.revision); setUndone(n => n + 1) }} />}
       </li>
     })}
   </ol>

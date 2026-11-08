@@ -473,9 +473,10 @@ fn moved_from(migration: &Value, setting: &str, now: &Value) -> Option<Value> {
 /// mapped or retired. A value the log carries is given in the form it had then, carried through any step between its
 /// write and then. What the log can't say is in `unknown`, named, never guessed: a value from before the log began that a
 /// later change replaced or reset, or that a later step may have rewritten. Values whose source document has gone since
-/// carry document 0. Only what setting_values shows the same reader is returned (REQ-0022), narrowed the same way. A
-/// revision before the log's oldest entry or after now is refused, naming the range the log covers, and so is a walk past
-/// a revision the log lacks. Reading writes nothing. Capsule documents and their own values are not walked back.
+/// carry document 0. Only what setting_values shows the same reader is returned (REQ-0022), narrowed the same way. The
+/// revision just before the log's oldest entry gives the state before it, with every logged entry undone; one further
+/// back, or after now, is refused, naming the range the log covers, and so is a walk past a revision the log lacks.
+/// Reading writes nothing. Capsule documents and their own values are not walked back.
 pub fn setting_values_as_of(store: &impl Backend, revision: u64, capsule: Option<&str>, person: Option<&str>) -> Result<SettingValuesAsOf,String> {
     let mut log = store.log();
     log.sort_by_key(|row| row.revision);
@@ -484,7 +485,7 @@ pub fn setting_values_as_of(store: &impl Backend, revision: u64, capsule: Option
         return Err(format!("History holds no saved changes yet, so it can't look back to revision {revision}"));
     };
     let range = format!("the log covers revisions {oldest} to {now}");
-    if revision < oldest { return Err(format!("Revision {revision} is before the log began; {range}")); }
+    if revision < oldest.saturating_sub(1) { return Err(format!("Revision {revision} is before the log began; {range}")); }
     if revision > now { return Err(format!("Revision {revision} is after now; {range}")); }
     let changes: BTreeMap<u64, Value> = log.iter().map(|row| logged(row).map(|change| (row.revision, change))
         .ok_or_else(|| format!("logged change set {} is not a JSON object", row.revision))).collect::<Result<_,_>>()?;

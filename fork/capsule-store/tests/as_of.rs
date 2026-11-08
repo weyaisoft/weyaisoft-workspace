@@ -118,17 +118,49 @@ fn a_revision_outside_the_log_is_refused_with_the_range_it_covers() {
     assert_eq!(setting_values_as_of(&store, 0, None, None).unwrap_err(), "History holds no saved changes yet, so it can't look back to revision 0");
     save(&mut store, "mia", json!([{"value":width(Some("mia"), 1111, 1),"replaces_revision":null}]), json!([]));
     save(&mut store, "mia", json!([{"value":width(Some("mia"), 1222, 2),"replaces_revision":1}]), json!([]));
-    assert_eq!(setting_values_as_of(&store, 0, None, None).unwrap_err(), "Revision 0 is before the log began; the log covers revisions 1 to 2");
     assert_eq!(setting_values_as_of(&store, 3, None, None).unwrap_err(), "Revision 3 is after now; the log covers revisions 1 to 2");
-    // A store whose log began after its first revision covers only what the log holds.
+    // A store whose log began after its first revision covers only what the log holds, and the state just before it.
     let mut later = store.clone();
     later.log.remove(&1);
-    assert_eq!(setting_values_as_of(&later, 1, None, None).unwrap_err(), "Revision 1 is before the log began; the log covers revisions 2 to 2");
+    assert_eq!(setting_values_as_of(&later, 0, None, None).unwrap_err(), "Revision 0 is before the log began; the log covers revisions 2 to 2");
+    // As of 1 is the state before 2: mia's width then was written before the log began, so it is named, not given.
+    let before = as_of(&later, 1, Some("mia"));
+    assert_eq!(state(&before.values), state(&as_of(&store, 1, Some("mia")).values).into_iter().filter(|(id, _)| *id != address(Some("mia"))).collect::<Vec<_>>());
+    assert_eq!(before.unknown.iter().map(|u| (u.id.as_str(), u.reason.as_str())).collect::<Vec<_>>(),
+        vec![(address(Some("mia")).as_str(), "It was written before the log began; revision 2 replaced it")]);
     // A revision the walk back must undo but the log lacks is refused, not skipped.
     save(&mut store, "mia", json!([{"value":width(Some("mia"), 1333, 3),"replaces_revision":2}]), json!([]));
     let mut gap = store.clone();
     gap.log.remove(&2);
     assert_eq!(setting_values_as_of(&gap, 1, None, None).unwrap_err(), "The log has no entry for revision 2, so it can't look back past it");
+}
+
+#[test]
+fn as_of_just_before_the_oldest_entry_undoes_every_entry() {
+    let mut store = loaded();
+    let (start, owner) = (views(&store), store.settings[&address(Some("owner"))].clone());
+    save(&mut store, "mia", json!([{"value":width(Some("mia"), 1111, 1),"replaces_revision":null},
+        {"value":width(None, 1000, 1),"replaces_revision":null}]), json!([]));
+    save(&mut store, "mia", json!([{"value":width(Some("mia"), 1222, 2),"replaces_revision":1}]), json!([]));
+    let before = store.clone();
+    // The state before revision 1, the log's oldest entry: both saves undone, for every reader.
+    for ((capsule, person), held) in VIEWS.iter().zip(&start) {
+        let read = setting_values_as_of(&store, 0, *capsule, *person).unwrap();
+        assert_eq!(read, SettingValuesAsOf { revision:0, values:held.clone(), unknown:vec![] }, "as of 0 for {capsule:?} {person:?}");
+    }
+    assert!(store == before, "an as-of read writes nothing");
+    // A value from before the log that a logged change replaced is named, not guessed, as at any other revision.
+    save(&mut store, "owner", json!([{"value":width(Some("owner"), 950, 2),"replaces_revision":1}]), json!([]));
+    let read = as_of(&store, 0, Some("owner"));
+    assert_eq!(read.unknown, vec![UnknownValue { id:owner.id.clone(), capsule:"rooms.main".into(), setting:"layout.width".into(),
+        scope:"personal".into(), person:Some("owner".into()), locale:None,
+        reason:"It was written before the log began; revision 3 replaced it".into() }]);
+    assert!(!read.values.iter().any(|v| v.id == owner.id));
+    // One further back is before the log began.
+    let mut later = store.clone();
+    later.log.remove(&1);
+    assert!(setting_values_as_of(&later, 1, None, Some("mia")).is_ok());
+    assert_eq!(setting_values_as_of(&later, 0, None, None).unwrap_err(), "Revision 0 is before the log began; the log covers revisions 2 to 3");
 }
 
 /// The shipped world at setting catalogue version 3 without the corpus change set that steps from it, on a build that

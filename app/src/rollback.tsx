@@ -1,0 +1,199 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0034 BRN-0038 BRN-0039 REQ-0044 REQ-0045 REQ-0046 ARC-0021 IMP-0025
+// Goal 7 (REQ-0046): rolling a chosen set of capsules back to an earlier revision, from the History page (src/history.tsx).
+// The panel under an entry reads the store's values as of that revision (src/store.ts settingValuesAsOf) and lists every
+// capsule whose values the person may change that differ between then and now: their own personal values, and shared
+// values where the image leaves the setting's shared layer open, as the store would allow them. Each row is checked to
+// start with and says what changes; a capsule the log can't account for is disabled with the store's reason, never a guess.
+// Roll back saves one change set (src/store.ts saveRollback) that makes exactly the chosen capsules' values what they were
+// then and touches nothing else; a refusal shows in the panel and saves nothing.
+import { useEffect, useLayoutEffect, useRef } from 'react'
+import { resolvedSetting, settingEntry, text, type AppImage, type Fields } from './image'
+import { capsuleTitle } from './rename'
+import type { FoldStore } from './fold'
+import { saveRollback, settingDefinition, settingValuesAsOf, withStoredValues, type StoredValue, type UnknownValue } from './store'
+
+type Word = (key: string) => string
+const said = (word: Word, [key, english]: [string, string]) => { try { return word(key) } catch { return english } }
+const fill = (words: string, values: Record<string, string | number>) =>
+  words.replace(/\{(\w+)\}/g, (all, name: string) => Object.hasOwn(values, name) ? String(values[name]) : all)
+// The text keys of the panel's words (packages/cas/frame/text.en-GB.json), and the English an image without them shows.
+export const ROLLBACK_WORDS = {
+  open: ['cas.history.rollback', 'Roll back to here…'], label: ['cas.history.rollback.label', 'Roll back to here… (revision {revision})'],
+  title: ['cas.history.rollback.title', 'Roll back to revision {revision}'],
+  loading: ['cas.history.rollback.loading', 'Reading the values as of revision {revision}…'],
+  failed: ['cas.history.rollback.failed', 'The values as of revision {revision} could not be read: {reason}'],
+  none: ['cas.history.rollback.none', 'Nothing you can change differs from revision {revision}.'],
+  change: ['cas.history.rollback.change', '{setting} {now} → {then}'], unset: ['cas.history.rollback.unset', 'none'],
+  unknown: ['cas.history.rollback.unknown', 'Can\'t roll back {setting}. {reason}.'],
+  save: ['cas.history.rollback.save', 'Roll back'], cancel: ['cas.history.rollback.cancel', 'Cancel'],
+  refused: ['cas.history.rollback.refused', 'Not rolled back. {reason}'],
+  one: ['cas.history.rollback.intent.one', 'Roll back {title} to revision {revision}'],
+  many: ['cas.history.rollback.intent.many', 'Roll back {count} capsules to revision {revision}'],
+} satisfies Record<string, [string, string]>
+
+export interface AsOf { revision: number; values: StoredValue[]; unknown: UnknownValue[] }
+type Address = { capsule: string; setting: string; scope: string; person?: string; locale?: string }
+// A stored value's address, as the store's setting_id keys it: a person only for a personal value, a locale for a locale one.
+const addressOf = (v: Address) => JSON.stringify([v.capsule, v.setting, v.scope, v.scope === 'personal' ? v.person ?? null : null,
+  v.scope === 'locale' ? v.locale ?? null : null])
+const sorted = (v: unknown): unknown => Array.isArray(v) ? v.map(sorted) : v !== null && typeof v === 'object'
+  ? Object.fromEntries(Object.keys(v).sort().map(k => [k, sorted((v as Fields)[k])])) : v
+const same = (a: unknown, b: unknown) => JSON.stringify(sorted(a)) === JSON.stringify(sorted(b))
+
+// Whether the profile may change the value at an address: its own personal value, or a shared one, where the setting allows
+// that scope, the capsule's type doesn't turn it off or lock it, and the image leaves that layer open (capc's value check,
+// policy.rs value_unit, as the store applies it). A capsule the image no longer has can't be changed.
+function mayChange(image: AppImage, profile: string, v: Address) {
+  if (v.scope === 'personal' ? v.person !== profile : v.scope !== 'shared') return false
+  const capsule = Object.hasOwn(image.capsules, v.capsule) ? image.capsules[v.capsule] : undefined
+  const entry = capsule && settingEntry(image, capsule, v.setting)
+  const scopes = settingDefinition(image, v.setting)?.scopes, slot = entry?.layers?.[v.scope] as Fields | undefined
+  return !!entry && entry.policy !== 'off' && entry.policy !== 'locked' && Array.isArray(scopes) && scopes.includes(v.scope) &&
+    !!slot && !Object.hasOwn(slot, 'closed')
+}
+const label = (image: AppImage, locale: string, setting: string) => {
+  const key = (settingDefinition(image, setting) as Fields | undefined)?.label_key
+  try { return typeof key === 'string' ? text(image, locale, key) : setting } catch { return setting }
+}
+// What a setting of the capsule resolves to with the given stored values in its store layers instead of the drawn ones.
+function resolvedWith(image: AppImage, profile: string, id: string, setting: string, values: readonly StoredValue[]) {
+  const capsule = structuredClone(image.capsules[id]), entry = capsule.settings?.[setting]
+  for (const layer of ['shared', 'personal', 'global_override']) delete (entry?.layers?.[layer] as Fields | undefined)?.value
+  const { image: then } = withStoredValues({ ...image, capsules: { ...image.capsules, [id]: capsule } },
+    values.filter(v => v.capsule === id && v.setting === setting), profile)
+  return resolvedSetting(then, then.capsules[id], setting)?.value
+}
+
+// One value a rollback changes: as it is stored now, and as it was then (none: removed since, or put since).
+export interface RollbackChange extends Address { now?: StoredValue; then?: StoredValue }
+// One capsule the panel lists: its changes, what they do in words, and why the log can't account for it (none: it can go back).
+export interface RollbackRow { capsule: string; title: string; changes: RollbackChange[]; line: string; unknown: string[] }
+// The capsules whose values the profile may change that differ between as of a revision and now, by capsule id, each with
+// its changes in address order. A value the log can't give isn't compared: its capsule is listed with the store's reason.
+// A catalogue step's marker (no capsule) stands for every listed capsule that can hold its setting.
+export function rollbackRows(image: AppImage, locale: string, word: Word, profile: string, now: readonly StoredValue[], asOf: AsOf): RollbackRow[] {
+  const may = (v: Address) => mayChange(image, profile, v)
+  const unknown = new Set(asOf.unknown.filter(u => u.capsule).map(addressOf))
+  const pairs = new Map<string, RollbackChange>()
+  for (const [side, values] of [['now', now], ['then', asOf.values]] as const)
+    for (const v of values.filter(may)) {
+      const key = addressOf(v), pair = pairs.get(key) ?? { capsule: v.capsule, setting: v.setting, scope: v.scope,
+        ...(v.scope === 'personal' ? { person: v.person } : {}), ...(v.scope === 'locale' ? { locale: v.locale } : {}) }
+      pairs.set(key, { ...pair, [side]: v })
+    }
+  const rows = new Map<string, { changes: RollbackChange[]; unknown: string[] }>()
+  const row = (id: string) => rows.get(id) ?? rows.set(id, { changes: [], unknown: [] }).get(id)!
+  for (const [key, pair] of [...pairs].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0))
+    if (!unknown.has(key) && !(pair.now && pair.then && same(pair.now.value, pair.then.value))) row(pair.capsule).changes.push(pair)
+  const why = (u: UnknownValue) => fill(said(word, ROLLBACK_WORDS.unknown), { setting: label(image, locale, u.setting), reason: u.reason })
+  for (const u of asOf.unknown) if (u.capsule && may(u)) row(u.capsule).unknown.push(why(u))
+  for (const u of asOf.unknown) if (!u.capsule)
+    for (const [id, r] of rows) if (resolvedSetting(image, image.capsules[id], u.setting)) r.unknown.push(why(u))
+  const shown = (v: unknown) => v === undefined ? said(word, ROLLBACK_WORDS.unset) : typeof v === 'string' ? v
+    : typeof v === 'number' || typeof v === 'boolean' ? String(v) : JSON.stringify(v)
+  const titled = (id: string) => { try { return capsuleTitle(image, locale, id) } catch { return id } }
+  return [...rows].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([id, r]) => ({ capsule: id, title: titled(id), ...r,
+    line: r.changes.map(c => fill(said(word, ROLLBACK_WORDS.change), { setting: label(image, locale, c.setting),
+      now: shown(c.now ? c.now.value : resolvedWith(image, profile, id, c.setting, now)),
+      then: shown(c.then ? c.then.value : resolvedWith(image, profile, id, c.setting, now.filter(v => addressOf(v) !== addressOf(c)))) })).join(', ') }))
+}
+// The change set's entries for the chosen rows: each value as it was then put back over the one stored now (or where none
+// is), and each value stored since removed at its stored revision.
+export function rollbackEntries(rows: readonly RollbackRow[]) {
+  const changes = rows.flatMap(r => r.changes)
+  return {
+    set: changes.filter(c => c.then).map(c => ({ value: c.then!, replaces_revision: c.now?.revision ?? null })),
+    reset: changes.filter(c => !c.then).map(({ capsule, setting, scope, person, locale, now }) =>
+      ({ capsule, setting, scope: scope as StoredValue['scope'], person, locale, revision: now!.revision })),
+  }
+}
+
+// The panel's state, kept with the image view (src/history.tsx's memory) so a live update that draws the page anew keeps it.
+export interface RollbackState {
+  open?: number; off: ReadonlySet<string>; saving?: boolean; refusal?: string
+  asOf?: { revision: number; at: number; now: StoredValue[]; read?: AsOf; error?: string }
+}
+interface PanelProps {
+  revision: number; id: string; store: FoldStore; world: { image: AppImage; locale: string }; word: Word
+  state: RollbackState; set: (patch: (state: RollbackState) => Partial<RollbackState>) => void
+  close: () => void; saved: () => void
+}
+export function RollbackPanel({ revision, id, store, world, word, state, set, close, saved }: PanelProps) {
+  const region = useRef<HTMLElement>(null), shut = useRef(close)
+  shut.current = close
+  const at = store.revision, key = JSON.stringify([store.address.store, store.address.db, store.address.profile, at])
+  // The values as of the revision, read again when the store moves; the last read stays drawn meanwhile.
+  useEffect(() => {
+    const kept = state.asOf
+    if (kept && kept.revision === revision && kept.at === at && kept.read) return
+    let live = true
+    const now = store.values ?? []
+    settingValuesAsOf(store.address, revision).then(read => { if (live) set(() => ({ asOf: { revision, at, now, read } })) },
+      (error: Error) => { if (live) set(() => ({ asOf: { revision, at, now, error: error.message } })) })
+    return () => { live = false }
+  }, [revision, key])
+  // Escape closes the panel: the keymap's close action, raised on the History capsule for the key it took while focus is in
+  // the panel, or the key itself when no keymap took it. Focus goes back to the control (src/history.tsx).
+  useLayoutEffect(() => {
+    const panel = region.current, section = panel?.closest('[data-capsule-id]')
+    if (!panel || !section) return
+    const dispatched = (event: Event) => {
+      const target = (event as CustomEvent<{ target?: Record<string, unknown> }>).detail?.target
+      if (target?.kind === 'action' && target.action === 'close' && panel.contains(document.activeElement)) { event.stopPropagation(); shut.current() }
+    }
+    const key = (event: KeyboardEvent) => { if (event.key === 'Escape' && !event.defaultPrevented) { event.preventDefault(); shut.current() } }
+    section.addEventListener('capsule-dispatch', dispatched)
+    panel.addEventListener('keydown', key)
+    return () => { section.removeEventListener('capsule-dispatch', dispatched); panel.removeEventListener('keydown', key) }
+  }, [])
+  const words = (entry: [string, string], values: Record<string, string | number> = {}) => fill(said(word, entry), { revision, ...values })
+  const asOf = state.asOf?.revision === revision ? state.asOf : undefined
+  const rows = asOf?.read ? rollbackRows(world.image, world.locale, word, store.address.profile, asOf.now, asOf.read) : undefined
+  const chosen = rows?.filter(r => !r.unknown.length && !state.off.has(r.capsule)) ?? []
+  const save = async () => {
+    if (!asOf?.read || state.saving || !chosen.length) return
+    const { set: puts, reset } = rollbackEntries(chosen)
+    const intent = chosen.length === 1 ? words(ROLLBACK_WORDS.one, { title: chosen[0].title }) : words(ROLLBACK_WORDS.many, { count: chosen.length })
+    set(() => ({ saving: true, refusal: undefined }))
+    try {
+      await saveRollback(store.address, asOf.at, puts, reset, intent)
+    } catch (error) {
+      set(() => ({ saving: false, refusal: (error as Error).message }))
+      return
+    }
+    saved()
+    await store.refresh?.().catch(() => undefined)
+  }
+  const toggle = (capsule: string) => set(previous => {
+    const off = new Set(previous.off)
+    if (!off.delete(capsule)) off.add(capsule)
+    return { off }
+  })
+  return <section ref={region} id={id} className="rollback-panel" aria-labelledby={`${id}-title`} tabIndex={-1} data-focus-stop=""
+    data-history-focus={`panel:${revision}`} aria-busy={state.saving || !rows}>
+    <h3 id={`${id}-title`} className="rollback-title">{words(ROLLBACK_WORDS.title)}</h3>
+    {asOf?.error !== undefined ? <p className="rollback-note" role="alert">{words(ROLLBACK_WORDS.failed, { reason: asOf.error })}</p>
+      : !rows ? <p className="rollback-note" role="status">{words(ROLLBACK_WORDS.loading)}</p>
+      : !rows.length ? <p className="rollback-note">{words(ROLLBACK_WORDS.none)}</p>
+      : <ul className="rollback-rows">{rows.map(r => {
+        const box = `${id}-${r.capsule}`, blocked = r.unknown.length > 0
+        return <li key={r.capsule} className="rollback-row" data-capsule={r.capsule}>
+          <input type="checkbox" id={box} checked={!blocked && !state.off.has(r.capsule)} disabled={blocked || state.saving}
+            aria-describedby={blocked ? `${box}-line ${box}-why` : `${box}-line`} onChange={() => toggle(r.capsule)}
+            {...(blocked ? {} : { 'data-focus-stop': '', 'data-history-focus': `box:${revision}:${r.capsule}` })} />
+          <label htmlFor={box} className="rollback-capsule"><span className="rollback-name">{r.title}</span>{' '}
+            <span className="rollback-id">{r.capsule}</span></label>
+          <span id={`${box}-line`} className="rollback-line">{r.line}</span>
+          {blocked && <p id={`${box}-why`} className="rollback-why">{r.unknown.join(' ')}</p>}
+        </li>
+      })}</ul>}
+    {state.refusal !== undefined && <p className="rollback-refusal" role="alert">{words(ROLLBACK_WORDS.refused, { reason: state.refusal })}</p>}
+    <div className="rollback-actions">
+      {!!rows?.length && <button type="button" className="history-undo" disabled={!chosen.length || state.saving} aria-busy={state.saving}
+        onClick={() => { void save() }} {...(chosen.length && !state.saving ? { 'data-focus-stop': '' } : {})}
+        data-history-focus={`save:${revision}`}>{words(ROLLBACK_WORDS.save)}</button>}
+      <button type="button" className="history-undo" data-focus-stop="" data-history-focus={`cancel:${revision}`}
+        onClick={() => shut.current()}>{words(ROLLBACK_WORDS.cancel)}</button>
+    </div>
+  </section>
+}

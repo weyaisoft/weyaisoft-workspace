@@ -1,0 +1,178 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0034 BRN-0038 BRN-0039 REQ-0045 REQ-0046 TST-0030
+// @vitest-environment node
+// Goal 7 (REQ-0046), owner's check in the built app against the store's fake (as history-browser.test.mjs), at 1440 and
+// 375 px, by keyboard: the person changes three things on Settings (the navigation thickness, the note's opacity, the
+// status line), opens History, Tabs to the first change's "Roll back to here…", opens its panel with Enter, unchecks the
+// status line with Space, and rolls back. Only the opacity goes back: back on Settings the thickness and the status line keep
+// their changes. The rollback is the top History entry, by the person, with Undo. Nothing overflows sideways, and the page
+// raises no error.
+import { afterAll, beforeAll, expect, test } from 'vitest'
+import { readFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { chromium } from 'playwright-core'
+import { build, preview } from 'vite'
+import { fakeStore } from './src/fixtures/store'
+
+const PERSON = 'ann', HISTORY = 'cas.pages.revisions', LIST = 'cas.pages.revisions.list'
+const outDir = join(tmpdir(), `capsuleer-rollback-browser-${process.pid}`)
+let browser, server, origin, cas
+beforeAll(async () => {
+  cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
+  await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } })
+  server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir },
+    preview: { host: '127.0.0.1', port: 0 } })
+  origin = `http://127.0.0.1:${server.httpServer.address().port}`
+  browser = await chromium.launch({ headless: true,
+    ...(process.platform === 'win32' || process.env.CAPSULEER_CHROME === '1' ? { channel: 'chrome' } : {}) })
+}, 120000)
+afterAll(async () => {
+  await browser?.close()
+  if (server) await new Promise((resolve, reject) => server.httpServer.close(error => error ? reject(error) : resolve()))
+})
+
+const word = key => cas.text['en-GB'][key].text
+const shown = page => page.evaluate(() => [...document.querySelectorAll('[data-renderer="page"]')].map(element => element.dataset.capsuleId))
+const fieldOf = key => Object.values(cas.capsules).find(c => c.renderer === 'setting_field' && c.family?.binding?.key === key).declaration.id
+const focused = page => page.evaluate(() => {
+  const e = document.activeElement
+  return e?.dataset.capsuleId ?? e?.getAttribute('aria-label') ?? e?.getAttribute('data-history-focus') ?? e?.tagName
+})
+const noOverflow = async (page, width) => {
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+  for (const box of await page.locator(`[data-capsule-id="${LIST}"] li`).evaluateAll(list => list.map(row => row.getBoundingClientRect().toJSON()))) {
+    expect(box.x).toBeGreaterThanOrEqual(-1); expect(box.x + box.width).toBeLessThanOrEqual(width + 1)
+  }
+}
+
+for (const width of [1440, 375]) {
+  test(`at ${width} px three changes, one rolled back from History by keyboard, and only that one goes back`, async () => {
+    const context = await browser.newContext({ viewport: { width, height: width === 375 ? 812 : 900 } })
+    const fake = fakeStore({ image: cas, values: [], at: origin }), errors = []
+    await context.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
+    await context.route(`${origin}/v1/database/**`, async route => {
+      const request = route.request(), response = await fake.fetch(request.url(), { method: request.method(),
+        headers: request.headers(), body: request.postData() })
+      await route.fulfill({ status: response.status, body: await response.text(), contentType: 'application/json' })
+    })
+    const page = await context.newPage()
+    page.on('pageerror', error => errors.push(error.message))
+    const thickness = page.locator(`[data-capsule-id="${fieldOf('cas.navigation/layout.thickness')}"]`).getByRole('spinbutton')
+    const opacity = page.locator(`[data-capsule-id="${fieldOf('cas.floating/appearance.opacity')}"]`).getByRole('spinbutton')
+    const status = page.locator(`[data-capsule-id="${fieldOf('cas.app/appearance.show_status_line')}"]`).getByRole('switch')
+    const read = () => fake.procedures().lastIndexOf('setting_values') > fake.procedures().lastIndexOf('apply_change_set')
+    const type = async (input, value) => {
+      await input.click(); await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.type(value); await page.keyboard.press('Enter')
+    }
+    try {
+      await page.goto(`${origin}/?store=${encodeURIComponent(origin)}&db=capsules&profile=${PERSON}&page=cas.pages.settings`)
+      await thickness.waitFor()
+      const unsavedOpacity = await opacity.inputValue()
+      expect(await status.isChecked()).toBe(true)
+      // Three changes, each saved and read back before the next.
+      await type(thickness, '320')
+      await expect.poll(() => fake.world.log.length).toBe(1); await expect.poll(read).toBe(true)
+      await type(opacity, '55')
+      await expect.poll(() => fake.world.log.length).toBe(2); await expect.poll(read).toBe(true)
+      await status.focus(); await page.keyboard.press('Space')
+      await expect.poll(() => fake.world.log.length).toBe(3); await expect.poll(read).toBe(true)
+      const [first] = fake.world.log
+      await page.locator('[data-capsule-id="cas.header.history"]').click()
+      await expect.poll(() => shown(page)).toEqual([HISTORY])
+      const rows = page.locator(`[data-capsule-id="${LIST}"] li.history-entry`)
+      await expect.poll(() => rows.count()).toBe(3)
+      // By keyboard: from the list's capsule, Tab to the first change's Roll back to here… (past the newer rows' controls).
+      await rows.nth(2).locator('.history-intent').click()
+      expect(await focused(page)).toBe(LIST)
+      const control = `${word('cas.history.rollback')} (revision ${first.revision})`
+      for (let n = 0; n < 10 && await focused(page) !== control; n++) await page.keyboard.press('Tab')
+      expect(await focused(page)).toBe(control)
+      const link = page.getByRole('button', { name: control })
+      expect(await link.evaluate(e => [getComputedStyle(e).outlineStyle, getComputedStyle(e).outlineWidth])).toEqual(['solid', '3px'])
+      // Compact: a link on its row, not a full-size button.
+      const linkBox = await link.boundingBox()
+      expect(linkBox.height).toBeLessThan(40)
+      expect(await link.evaluate(e => getComputedStyle(e).textDecorationLine)).toBe('underline')
+      await page.keyboard.press('Enter')
+      const panel = page.getByRole('region', { name: `Roll back to revision ${first.revision}` })
+      await panel.waitFor()
+      expect(await focused(page)).toBe(`panel:${first.revision}`)
+      const boxes = panel.getByRole('checkbox')
+      await expect.poll(() => boxes.count()).toBe(2)
+      expect(await panel.locator('.rollback-row').evaluateAll(list => list.map(row => row.dataset.capsule))).toEqual(['cas.app', 'cas.floating'])
+      expect(await panel.textContent()).toContain(`Opacity 55 → ${unsavedOpacity}`)
+      // Tab to the status line's row and uncheck it with Space; Tab on to Roll back and press it.
+      await page.keyboard.press('Tab')
+      expect(await focused(page)).toBe(`box:${first.revision}:cas.app`)
+      await page.keyboard.press('Space')
+      expect(await boxes.first().isChecked()).toBe(false)
+      await page.keyboard.press('Tab')
+      expect(await focused(page)).toBe(`box:${first.revision}:cas.floating`)
+      await page.keyboard.press('Tab')
+      expect(await focused(page)).toBe(`save:${first.revision}`)
+      await noOverflow(page, width)
+      const panelBox = await panel.boundingBox()
+      expect(panelBox.x).toBeGreaterThanOrEqual(0); expect(panelBox.x + panelBox.width).toBeLessThanOrEqual(width)
+      await page.screenshot({ path: join(tmpdir(), `capsuleer-rollback-panel-${width}.png`) })
+      await page.keyboard.press('Enter')
+      await expect.poll(() => fake.world.log.length).toBe(4)
+      expect(fake.changeSets().at(-1)).toMatchObject({ intent: `Roll back Floating note to revision ${first.revision}`, set: [],
+        reset: [{ capsule: 'cas.floating', setting: 'appearance.opacity', scope: 'personal', person: PERSON }] })
+      // The panel closes, focus is back on its control, and the rollback is the top entry by the person, with Undo.
+      await expect.poll(() => panel.count()).toBe(0)
+      await expect.poll(() => focused(page)).toBe(control)
+      await expect.poll(() => rows.count()).toBe(4)
+      const top = rows.first()
+      expect(await top.locator('.history-intent').textContent()).toBe(`Roll back Floating note to revision ${first.revision}`)
+      expect(await top.locator('.history-maker').textContent()).toBe(PERSON)
+      expect(await top.getByRole('button', { name: `Undo revision ${fake.world.revision}` }).count()).toBe(1)
+      await noOverflow(page, width)
+      await page.screenshot({ path: join(tmpdir(), `capsuleer-rollback-after-${width}.png`) })
+      expect(await page.getByRole('alert').allTextContents()).toEqual([])
+      // Back on Settings only the opacity went back.
+      await page.locator('[data-capsule-id="cas.header.settings"]').click()
+      await thickness.waitFor()
+      await expect.poll(() => opacity.inputValue()).toBe(unsavedOpacity)
+      expect(await thickness.inputValue()).toBe('320')
+      expect(await status.isChecked()).toBe(false)
+      expect(errors).toEqual([])
+    } finally { await context.close() }
+  })
+
+  test(`at ${width} px Escape closes the rollback panel and focus returns to its control`, async () => {
+    const context = await browser.newContext({ viewport: { width, height: width === 375 ? 812 : 900 } })
+    const fake = fakeStore({ image: cas, values: [], at: origin }), errors = []
+    await context.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
+    await context.route(`${origin}/v1/database/**`, async route => {
+      const request = route.request(), response = await fake.fetch(request.url(), { method: request.method(),
+        headers: request.headers(), body: request.postData() })
+      await route.fulfill({ status: response.status, body: await response.text(), contentType: 'application/json' })
+    })
+    const page = await context.newPage()
+    page.on('pageerror', error => errors.push(error.message))
+    const opacity = page.locator(`[data-capsule-id="${fieldOf('cas.floating/appearance.opacity')}"]`).getByRole('spinbutton')
+    try {
+      await page.goto(`${origin}/?store=${encodeURIComponent(origin)}&db=capsules&profile=${PERSON}&page=cas.pages.settings`)
+      await opacity.waitFor()
+      await opacity.click(); await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.type('40'); await page.keyboard.press('Enter')
+      await expect.poll(() => fake.world.log.length).toBe(1)
+      await page.locator('[data-capsule-id="cas.header.history"]').click()
+      const rows = page.locator(`[data-capsule-id="${LIST}"] li.history-entry`)
+      await expect.poll(() => rows.count()).toBe(1)
+      const revision = fake.world.log[0].revision, control = `${word('cas.history.rollback')} (revision ${revision})`
+      await page.getByRole('button', { name: control }).focus()
+      await page.keyboard.press('Enter')
+      const panel = page.getByRole('region', { name: `Roll back to revision ${revision}` })
+      await panel.waitFor()
+      await expect.poll(() => panel.textContent()).toContain(word('cas.history.rollback.none').replace('{revision}', String(revision)))
+      await page.keyboard.press('Tab')
+      expect(await focused(page)).toBe(`cancel:${revision}`)
+      await page.keyboard.press('Escape')
+      await expect.poll(() => panel.count()).toBe(0)
+      expect(await focused(page)).toBe(control)
+      expect(await page.getByRole('button', { name: control }).getAttribute('aria-expanded')).toBe('false')
+      expect(await shown(page)).toEqual([HISTORY])
+      expect(errors).toEqual([])
+    } finally { await context.close() }
+  })
+}
