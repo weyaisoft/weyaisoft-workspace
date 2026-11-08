@@ -67,7 +67,7 @@ export const outerPart = (renderer: string, form: string) =>
 // fold action still works. data-folds marks such a heading, so the right-click menu (src/menu.tsx) offers Fold only
 // where folding hides something.
 // plain is frameless content: its heading stays in the DOM, hidden, as a hidden title's does.
-function Surface({ view, head, title, children }: { view: RendererView; head?: string; title?: string; children?: ReactNode }) {
+function Surface({ view, head, title, brand, children }: { view: RendererView; head?: string; title?: string; brand?: boolean; children?: ReactNode }) {
   const badge = view.count !== undefined
     ? <span className="capsule-count-badge" {...view.part('count_badge')}>{view.count}</span> : undefined
   if (view.form === 'icon') return <><Icon name={view.readSetting('appearance.icon')} title={view.title} part={view.part('icon')} />{badge}</>
@@ -83,8 +83,8 @@ function Surface({ view, head, title, children }: { view: RendererView; head?: s
   const replacesTitle = view.form === 'line' && status !== undefined
   // Keep the heading in the DOM so the menu can still discover its fold action when the title is hidden.
   const hideTitle = (view.form === 'plain' || view.readSetting('appearance.show_title') === false) && !replacesTitle
-  // CAS's brand is the header bar's title; the other bars keep their ordinary title text.
-  const brand = head === 'bar_head' && view.part(head)['data-part-of'] === 'cas.header'
+  // The app's brand is the title of a bar whose document sets the bar renderer's about input (goal 2: CAS's header,
+  // packages/cas/frame/header.json); the other bars keep their ordinary title text.
   const label = brand ? <button type="button" data-focus-stop="" data-about-brand=""
     aria-label={aboutBrandName(view.word, view.title)}
     style={{ font: 'inherit', color: 'inherit', background: 'none', border: 0, padding: 0, textAlign: 'inherit', cursor: 'pointer' }}
@@ -98,7 +98,9 @@ function Surface({ view, head, title, children }: { view: RendererView; head?: s
 }
 function AppRenderer(v: RendererView) { return <Surface view={v}>{v.hosts.contents}</Surface> }
 function PageRenderer(v: RendererView) { return <Surface view={v}>{v.hosts.main}</Surface> }
-function BarRenderer(v: RendererView) { return <Surface view={v} head="bar_head" title="bar_name">{v.hosts.body}</Surface> }
+function BarRenderer(v: RendererView) {
+  return <Surface view={v} head="bar_head" title="bar_name" brand={v.inputs.about === true}>{v.hosts.body}</Surface>
+}
 function FrameRenderer(v: RendererView) { return <Surface view={v} head="head" title="title">{v.hosts.children}</Surface> }
 function GroupRenderer(v: RendererView) { return <Surface view={v} head="head" title="title">{v.hosts.members}</Surface> }
 function DockRenderer(v: RendererView) { return <Surface view={v} head="head" title="title">{v.hosts.tabs}</Surface> }

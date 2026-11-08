@@ -846,6 +846,7 @@ mod tests {
             "catalogue/core.json",
             "catalogue/text.en-GB.json",
             "catalogue/setting-migration-2.json",
+            "catalogue/setting-migration-3.json",
         ]
         .iter()
         .map(|p| root().join(p))

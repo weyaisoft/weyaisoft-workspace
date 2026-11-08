@@ -34,9 +34,9 @@ import './menu.css'
 // the layout lock's or the setting's reason, and a refused save shows in the menu. While the capsule's
 // lifecycle.ask_before_remove resolves true (ticket 2788) an enabled Hide asks first (src/hide-confirm.tsx) and saves
 // from there. Every other item needs the store or
-// a setting editor, so it shows as disabled with the text table's reason. The default menu (menus.default) has Layouts straight after its
-// Move item (ticket 2580, src/layouts.tsx): Save layout, then the person's layouts by name, each previewed while it is
-// focused or hovered.
+// a setting editor, so it shows as disabled with the text table's reason. A layouts item draws Layouts wherever a menu
+// lists one (goal 2; the shipped default menu lists it straight after Move; ticket 2580, src/layouts.tsx): Save layout,
+// then the person's layouts by name, each previewed while it is focused or hovered.
 // Without a store Save layout gives the store's reason and no layout is listed; under the layout lock the layouts give
 // the lock's reason, as Move does, and Save layout still works.
 
@@ -116,6 +116,8 @@ interface Acts {
   steps: Step[]; reorder: (step: Step) => void; swaps: Swap[]; swap: (swap: Swap) => void
   renameReason?: string; layoutReason?: string; hideReason?: string
   settingsReason?: string
+  // The Layouts entry, for a layouts item in the menu capsule owner's items.
+  layouts: (owner: string) => Entry
 }
 function level(image: AppImage, locale: string, owner: string, title: string, list: Item[], act: Acts, path: string[]): Level {
   const word = (key: unknown) => text(image, locale, String(key))
@@ -124,6 +126,7 @@ function level(image: AppImage, locale: string, owner: string, title: string, li
     const own = typeof item.label_key === 'string' ? item.label_key : undefined
     switch (item.kind) {
       case 'separator': return 'separator'
+      case 'layouts': return act.layouts(owner)
       case 'action': {
         const action = String(item.action), label = word(own ?? `action.${action}.label`)
         if (action === 'rename') return act.renameReason ? { label, reason: act.renameReason }
@@ -266,28 +269,25 @@ export function MenuLayer({ image, locale, open, style, elements, close, follow 
       const folds = foldable(capsule) && !!elements.get(open.capsule)?.querySelector(':scope > .capsule-heading[data-folds]')
       const hideReason = shownReason(key => text(image, locale, key), store, moves.locked, moveReason(image, capsule, locale, SHOWN),
         resolvedSetting(image, capsule, 'lifecycle.protected')?.value === true, resolvedSetting(image, capsule, REMOVABLE)?.value === false)
-      const top = level(image, locale, id as string, capsuleLabel(image, locale, id as string),
-        items(setting(menu, 'content.menu.items')), { run, folds, places, moveReason: blocked, place, steps, reorder,
-          swaps, swap, layoutReason: moves.locked ? layoutLockReason(image, locale) : undefined,
-          renameReason: renameReason(image, locale, open.capsule, store),
-          hideReason, settingsReason: fields.length ? undefined : noSettingsReason(image, locale) }, [id as string])
-      const extra = popOutEntry()
-      let entries = top.entries
-      const move = items(setting(menu, 'content.menu.items')).findIndex(item => item.kind === 'action' && item.action === 'move')
-      if (id === 'menus.default' && move >= 0) {
-        // Ticket 2580: Layouts goes with Move, straight after it; a default menu without Move has neither.
+      // Ticket 2580: Save layout, then the person's layouts by name, for each layouts item (goal 2).
+      const layoutsEntry = (submenuOwner: string): Entry => {
         const title = layoutWord(image, locale, 'title'), save = layoutWord(image, locale, 'save'), profile = store?.address.profile
         let noStore = 'Read-only without a store'
         try { noStore = text(image, locale, 'cas.setting.no_store') } catch { /* The image predates the key. */ }
         const locked = moves.locked ? layoutLockReason(image, locale) : undefined
         const listed = profile ? ownLayouts(image, profile) : []
-        const layoutsEntry: Entry = { label: title, submenu: { owner: id as string, title, entries: [
+        return { label: title, submenu: { owner: submenuOwner, title, entries: [
           profile ? { label: save, run: () => setSaving(true) } : { label: save, reason: noStore },
           ...listed.map((layout): Entry => locked || !layouts ? { label: layout.name, reason: locked ?? text(image, locale, 'action.unavailable') }
             : { label: layout.name, preview: layout.id, run: () => { close(); layouts.apply(layout) } })] } }
-        entries = [...entries.slice(0, move + 1), layoutsEntry, ...entries.slice(move + 1)]
       }
-      return { opens, owner, hideReason, top: { ...top, entries: extra ? [...entries, extra] : entries } }
+      const top = level(image, locale, id as string, capsuleLabel(image, locale, id as string),
+        items(setting(menu, 'content.menu.items')), { run, folds, places, moveReason: blocked, place, steps, reorder,
+          swaps, swap, layoutReason: moves.locked ? layoutLockReason(image, locale) : undefined,
+          renameReason: renameReason(image, locale, open.capsule, store),
+          hideReason, settingsReason: fields.length ? undefined : noSettingsReason(image, locale), layouts: layoutsEntry }, [id as string])
+      const extra = popOutEntry()
+      return { opens, owner, hideReason, top: extra ? { ...top, entries: [...top.entries, extra] } : top }
     } catch (error) { return { owner, error: (error as Error).message } }
   }, [image, locale, open.capsule, run, elements, moves, place, reorder, swap, drawnKey, store, fields, popOutEntry, layouts, close])
   const levels: Level[] = []

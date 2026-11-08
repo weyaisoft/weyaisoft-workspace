@@ -811,11 +811,21 @@ class CatalogueStepTests(unittest.TestCase):
     def shipped(self):
         return json.loads((self.package / "capsuleer-schemas/catalogue/settings.json").read_text(encoding="utf-8"))
 
+    def checkout_at_2(self):
+        """The checkout as it was when it shipped setting catalogue version 2, before goal 2's step to 3 gave the default
+        menu its layouts item: a store steps one version at a time, so a store at 1 steps against this."""
+        shipped = self.shipped()
+        menu = next(s for s in shipped["settings"] if s["id"] == "content.menu.items")
+        menu["default"]["items"].remove({"kind": "layouts"})
+        shipped["version"] = 2
+        self.write("capsuleer-schemas/catalogue/settings.json", shipped)
+
     def old_store(self, *, migration=True):
         """owner's store: the catalogue at version 1 without the settings since 2, their ids and text, and no ledger
         record, and only the dark theme (light came with ticket 2679); the module predates catalogues and themes. With
         `migration` it holds the corpus's old 1->2 migration, as stores built before ticket 2697 do; without, it holds
-        none and the shipped one must be carried."""
+        none and the shipped one must be carried. It steps against the checkout at version 2 (checkout_at_2)."""
+        self.checkout_at_2()
         self.loaded()
         host = self.host
         added = [s for s in self.shipped()["settings"] if s["since"] == 2]
@@ -829,7 +839,8 @@ class CatalogueStepTests(unittest.TestCase):
         del ledger["versions"]
         row["template"] = json.dumps(ledger)
         for row in host.documents:
-            if row["name"] in ("capsuleer-schemas/catalogue/setting-migration-2.json", LIGHT):
+            if row["name"] in ("capsuleer-schemas/catalogue/setting-migration-2.json",
+                               "capsuleer-schemas/catalogue/setting-migration-3.json", LIGHT):
                 row["active"] = False
         if migration:
             host.documents.append(dict(ordinal=len(host.documents), name="capsuleer-schemas/examples/valid/migration-catalogue-2.json",
@@ -903,6 +914,39 @@ class CatalogueStepTests(unittest.TestCase):
         shipped = json.loads((self.package / "capsuleer-schemas/catalogue/setting-migration-2.json").read_text(encoding="utf-8"))
         self.assertEqual(step["catalogues"][0]["migration"], shipped)
         self.assertTrue(self.host.held_migration(1))
+
+    def test_goal_2_store_at_2_steps_to_3_giving_the_default_menu_its_layouts_item(self):
+        # A store stepped by ticket 2697 holds version 2 and its migration, but not the step to 3 (goal 2).
+        self.loaded()
+        shipped = self.shipped()
+        self.assertEqual(shipped["version"], 3)
+        menu = next(s for s in shipped["settings"] if s["id"] == "content.menu.items")
+        old_menu = copy.deepcopy(menu)
+        old_menu["default"]["items"].remove({"kind": "layouts"})
+        row, catalogue = self.host.held("capsuleer/setting-catalogue@1")
+        catalogue["version"] = 2
+        catalogue["settings"] = [old_menu if s["id"] == menu["id"] else s for s in catalogue["settings"]]
+        row["template"] = json.dumps(catalogue)
+        for row in self.host.documents:
+            if row["name"] == "capsuleer-schemas/catalogue/setting-migration-3.json":
+                row["active"] = False
+        self.seed_saved_rows()
+        saved = copy.deepcopy((self.host.settings, self.host.states))
+        output = self.run_refresh()
+        (step,) = self.host.changes
+        (entry,) = step["catalogues"]
+        self.assertEqual((entry["replaces_version"], entry["version"], entry["add"]), (2, 3, []))
+        self.assertEqual(entry["revise"], [menu])
+        carried = json.loads((self.package / "capsuleer-schemas/catalogue/setting-migration-3.json").read_text(encoding="utf-8"))
+        self.assertEqual(entry["migration"], carried)
+        self.assertEqual(carried["steps"], [dict(op="map_value", setting=menu["id"],
+                                                 map=[{"from": old_menu["default"], "to": menu["default"]}])])
+        _, catalogue = self.host.held("capsuleer/setting-catalogue@1")
+        self.assertEqual(catalogue["version"], 3)
+        self.assertIn(menu, catalogue["settings"])
+        self.assertEqual((self.host.settings, self.host.states), saved, "saved values and person state are kept")
+        self.assertIn("CAS refresh stepped the setting catalogue; setting catalogue 2 to 3: added 0, revised 1, migration carried",
+                      output)
 
     def test_2697_step_comes_before_the_cas_package_set_at_the_next_revision(self):
         self.old_store()

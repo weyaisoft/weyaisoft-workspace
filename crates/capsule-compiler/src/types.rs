@@ -2481,6 +2481,7 @@ mod tests {
             root.join("catalogue/text.en-GB.json"),
             root.join("catalogue/core.json"),
             root.join("catalogue/setting-migration-2.json"),
+            root.join("catalogue/setting-migration-3.json"),
         ];
         paths.extend(crate::json_files(&root.join("themes")));
         paths.extend(crate::json_files(&root.join("examples/valid")));

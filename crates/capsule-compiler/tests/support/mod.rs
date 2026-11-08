@@ -21,7 +21,7 @@ pub fn json_in(dir: impl AsRef<Path>) -> Vec<String> {
 /// The retired validate.mjs's BASE: the four catalogue files with the shipped setting-catalogue migration (ticket 2697),
 /// then the themes, each under its path from the schemas root.
 pub fn base() -> Vec<(String, Value)> {
-    let mut docs: Vec<(String, Value)> = ["settings", "setting-ledger", "text.en-GB", "core", "setting-migration-2"].iter().map(|n| format!("catalogue/{n}.json")).map(|p| (p.clone(), read(&p))).collect();
+    let mut docs: Vec<(String, Value)> = ["settings", "setting-ledger", "text.en-GB", "core", "setting-migration-2", "setting-migration-3"].iter().map(|n| format!("catalogue/{n}.json")).map(|p| (p.clone(), read(&p))).collect();
     docs.extend(json_in("themes").into_iter().map(|n| format!("themes/{n}")).map(|p| (p.clone(), read(&p))));
     docs
 }

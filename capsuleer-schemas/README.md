@@ -87,14 +87,14 @@ run before any example is checked.
 | `schemas/setting-definition.schema.json` | One setting: id, group, value type, default, allowed scopes, labels, dependencies, summonable, versioning |
 | `schemas/setting-catalogue.schema.json` | The single list of every setting (`catalogue/settings.json`) |
 | `schemas/text.schema.json` | One locale's words for every text key (`catalogue/text.en-GB.json`); every key must resolve in en-GB |
-| `schemas/setting-ledger.schema.json` | Every setting id ever shipped (`catalogue/setting-ledger.json`), so a removed setting is caught, and the SHA-256 of each shipped catalogue version's canonical JSON from version 2 on, so a setting added or revised without a version step is caught (capc's `E_CATALOGUE_UNSTEPPED`). Each version's migration ships beside the catalogue (`catalogue/setting-migration-2.json`) and loads with it |
+| `schemas/setting-ledger.schema.json` | Every setting id ever shipped (`catalogue/setting-ledger.json`), so a removed setting is caught, and the SHA-256 of each shipped catalogue version's canonical JSON from version 2 on, so a setting added or revised without a version step is caught (capc's `E_CATALOGUE_UNSTEPPED`). Each version's migration ships beside the catalogue (`catalogue/setting-migration-2.json`, `catalogue/setting-migration-3.json`) and loads with it |
 | `schemas/setting-value.schema.json` | One stored value, sparse, with scope, person / locale, revision (compare-and-swap) |
 | `schemas/capsule.schema.json` | **The First Capsule**: identity, family, text keys, home, renderer inputs, ports, bindings, logic op, wires, verdict, script flow, instance values |
 | `schemas/capsule-type.schema.json` | A capsule type: renderer, forms, defaults, policy, Design parts, hosts, fixed ports, family, logic op |
 | `schemas/design.schema.json` | Design: named parts and the part style (properties per state: base, hover, active, focus, selected, disabled) |
 | `schemas/theme.schema.json` | A theme: kinded tokens (colour, px, font, font size, shadow, animation) |
 | `schemas/keymap.schema.json` | Hotkeys: triggers (chord, sequence, hold + wheel, hold + click, long press), targets (action, setting, menu, capsule), scope (global, focused, hovered) |
-| `schemas/menu.schema.json` | A right-click menu's items: action, setting (toggle, picker or field), part style, submenu, separator |
+| `schemas/menu.schema.json` | A right-click menu's items: action, setting (toggle, picker or field), part style, submenu, linked menu, Layouts, separator |
 | `schemas/renderer-contracts.json` | Each catalogue renderer's input contract, keyed by renderer id: the `content.props` it reads (name, value type, required, default) |
 | `schemas/renderer-props.schema.json` | The format of the renderer contract table |
 | `schemas/core.schema.json` | What the app ships: approved renderers, core units, core types, every op's signature, the events logic listens to, the effect actions scripts take, and built-in capsules such as the default menu (`catalogue/core.json`) |
@@ -229,6 +229,8 @@ Its items are the setting `content.menu.items`:
 - submenus written in place, nested as deep as needed
 - **links to other menu capsules**, opened as submenus: reusable groups (Layout, Look, Place...) that many menus
   share and that people follow through from group to group
+- `{ "kind": "layouts" }`: the Layouts submenu (Save layout, then the person's saved layouts), wherever a menu lists it;
+  the catalogue's default menu lists it straight after Move (setting catalogue version 3)
 - separators
 
 Every capsule names its menu capsule in `interaction.menu`. The built-in `menus.default` is used unless a type or
@@ -1255,7 +1257,9 @@ Props are checked against the contract's inputs:
 - every value must fit its input's value type;
 - an optional input left out takes its default.
 
-In version 1, no renderer takes props. Every input the examples and catalogue give a renderer already has a home
+One renderer takes a prop: `bar`'s optional `about` (bool, default false) makes the bar's title the app's brand, a
+button that opens the About panel. CAS's header sets it in its own document (`packages/cas/frame/header.json`), so no
+capsule is the brand by its id. Every other input the examples and catalogue give a renderer already has a home
 elsewhere:
 
 - settings: table columns, sort and paging; chart height, legend and range; menu items; keymap bindings
