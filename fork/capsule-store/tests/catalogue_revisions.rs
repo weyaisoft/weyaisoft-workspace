@@ -700,3 +700,34 @@ fn a_dry_run_refuses_a_theme_whose_name_has_no_base_locale_text_as_the_save_does
         assert!(store == before, "a refused theme writes nothing");
     }
 }
+
+/// Triage 2026-11-08 (review of the stored value text keys): a carried migration's map values name text keys too, as a
+/// menu item's label_key. One naming a key with no en-GB text is refused (TXT_MISSING_KEY) at the change set's own
+/// migration path by the dry run as by the save, and neither writes anything; with its text in the same set it saves.
+/// Expected red before the fix: the dry run accepted it and the save's full check refused the set as a whole.
+#[test]
+fn a_carried_migrations_text_keys_are_checked_by_the_dry_run_as_by_the_save() {
+    let mut store = loaded(&UNHELD, Some(5));
+    let menu = |key: &str| {
+        let (mut change, _) = migrating(0);
+        change["catalogues"][0]["migration"]["steps"].as_array_mut().unwrap().push(json!({"op":"map_value","setting":"content.menu.items",
+            "map":[{"from":{"items":[{"kind":"separator"}]},"to":{"items":[{"kind":"action","action":"settings","label_key":key}]}}]}));
+        change
+    };
+    store.plays_release(&menu("spec.menu.missing"));
+    let before = store.clone();
+    for check_only in [true, false] {
+        let mut change = menu("spec.menu.missing");
+        change["check_only"] = json!(check_only);
+        let error = apply(&mut store, &change).expect_err(if check_only { "the dry run" } else { "the save" });
+        assert!(error.contains("TXT_MISSING_KEY") && error.contains("spec.menu.missing")
+            && error.contains("spec.catalogues[0].migration.steps[3].map[0].to.items[0].label_key"), "{error}");
+        // The save is refused by the trial's own text check, not by the saved world's full check falling back.
+        assert!(!error.contains("the saved world's full check refused"), "{error}");
+        assert!(store == before, "a refused migration writes nothing");
+    }
+    let mut named = menu("spec.menu.mine");
+    named["text"]["en-GB"]["spec.menu.mine"] = json!("Mine");
+    store.plays_release(&named);
+    apply(&mut store, &named).unwrap_or_else(|e| panic!("a migration whose text comes with it saves: {e}"));
+}

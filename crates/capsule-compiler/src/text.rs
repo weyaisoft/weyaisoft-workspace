@@ -236,6 +236,11 @@ impl State {
                     self.collect(def, &format!("{path}.catalogues[{i}].{field}[{j}]"), "");
                 }
             }
+            // And the migration it carries, whose map values can name keys as a menu item's label_key (triage
+            // 2026-11-08, review of the stored value text keys).
+            if entry["migration"].is_object() {
+                self.collect(&entry["migration"], &format!("{path}.catalogues[{i}].migration"), "");
+            }
         }
         // And a theme it adds or replaces, whose label_key the save checks (triage 2026-11-08, try a theme).
         for (i, theme) in crate::list(&doc["themes"]).iter().enumerate() {
