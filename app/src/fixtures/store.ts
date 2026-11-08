@@ -23,7 +23,9 @@
 // Goal 1 adds apply_change_set's themes: each is checked as the store checks one and, saved, joins the image's themes
 // with the set's text.
 // Goal 7 adds setting_values_as_of(revision, capsule, person), as the store's: the values right after revision, worked
-// out from the change sets it accepted, with what it can't give named, or a refusal naming the range its log covers.
+// out from the change sets it accepted, with what it can't give named, or a refusal naming the range its log covers. The
+// revision just before the log's oldest entry gives the state before it, every logged entry undone. It holds no setting
+// catalogue steps, so each value's current form (forward) is the value itself.
 import { vi } from 'vitest'
 import { HISTORY_COUNTS, type HistoryEntry } from '../store'
 import { contrast, type Theme } from '../theme'
@@ -202,7 +204,7 @@ export function fakeStore(store: FakeStore) {
         if (doc && index >= 0) held[index] = doc; else if (doc) held.push(doc); else if (index >= 0) held.splice(index, 1)
         if (!doc && verb) unknown.push([`It was written before the log began; revision ${r} ${verb} it`, gone])
       }
-      for (let r = world.revision; r > revision && oldest !== undefined && revision >= oldest; r--) {
+      for (let r = world.revision; r > revision && oldest !== undefined && revision >= oldest - 1; r--) {
         const change = kept.get(r)
         if (!change) { gap = r; break }
         for (const { value, replaces_revision } of sets(change))
@@ -211,12 +213,14 @@ export function fakeStore(store: FakeStore) {
       }
       const shown = (doc: Partial<ValueDocument>) => (capsule === undefined || doc.capsule === capsule) && (doc.scope !== 'personal' || (person !== undefined && doc.person === person))
       reply = oldest === undefined ? [1, `History holds no saved changes yet, so it can't look back to revision ${revision}`]
-        : revision < oldest ? [1, `Revision ${revision} is before the log began; ${range}`]
+        : revision < oldest - 1 ? [1, `Revision ${revision} is before the log began; ${range}`]
         : revision > world.revision ? [1, `Revision ${revision} is after now; ${range}`]
         : gap !== undefined ? [1, `The log has no entry for revision ${gap}, so it can't look back past it`]
         : [0, [revision, held.filter(shown).map((doc, index) => row(doc, index)), unknown.filter(([, doc]) => shown(doc))
           .map(([reason, doc]) => [address(doc), doc.capsule, doc.setting, doc.scope, option(doc.scope === 'personal' ? doc.person : undefined),
-            option(doc.scope === 'locale' ? doc.locale : undefined), reason])]]
+            option(doc.scope === 'locale' ? doc.locale : undefined), reason]),
+          // With no catalogue step, each value's current form is the value itself.
+          held.filter(shown).map((doc, index) => [row(doc, index)[0], option(JSON.stringify(doc)), option(undefined)])]]
     } else if (name === 'person_state') {
       // person_state(profile, capsule) returns only that profile's rows, optionally for one capsule; with no profile,
       // nothing (ticket 1643, REQ-0022).

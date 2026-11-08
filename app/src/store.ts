@@ -217,21 +217,61 @@ function unknownRow(value: unknown, profile: string): UnknownValue {
   if (scope === 'personal' && person !== profile) throw Error(`The unknown personal value of ${capsule}/${setting} belongs to another person; the store must not send it.`)
   return { capsule, setting, scope, ...(person === undefined ? {} : { person }), ...(locale === undefined ? {} : { locale }), reason }
 }
+// One as-of value in the current setting catalogue's form (REQ-0046): its document carried through every catalogue step
+// since (value), none when a step since retired it (neither), or why that can't be worked out (reason, naming the step).
+export type ForwardValue = { value: StoredValue } | { retired: true } | { reason: string }
+// ForwardValue in fork/capsule-store/src/lib.rs, positionally: id, body and reason (options). Its id must be its value's.
+function forwardRow(value: unknown, of: StoredValue, id: string, profile: string): ForwardValue {
+  const message = 'A current form in the store\'s as-of reply is malformed.'
+  if (!Array.isArray(value) || value.length !== 3 || value[0] !== id) throw Error(message)
+  const string = (v: unknown) => { if (typeof v !== 'string') throw Error(message); return v }
+  const body = optional(value[1], string, message), reason = optional(value[2], string, message)
+  if (body !== undefined && reason !== undefined) throw Error(message)
+  if (reason !== undefined) return { reason }
+  if (body === undefined) return { retired: true }
+  const now = storedValue(body, profile)
+  if (now.capsule !== of.capsule || now.setting !== of.setting || now.scope !== of.scope || now.person !== of.person || now.locale !== of.locale)
+    throw Error(`The current form of ${of.capsule}/${of.setting} in the store's as-of reply is for another value.`)
+  return { value: now }
+}
 // The stored values the profile resolved with right after revision was saved, through the store's setting_values_as_of
-// (goal 7): the same values setting_values gave then, worked out by the store from its log, and what it can't give, named.
-// Its reply is a Result: [0, [revision, values, unknown]], or [1, reason] when the revision is outside the log (the
-// reason names the range it covers). Anything malformed, for another revision or another person, is refused.
+// (goal 7): the same values setting_values gave then, worked out by the store from its log, what it can't give, named,
+// and each value's current form (forward, in the values' order), which a rollback compares and saves. Its reply is a
+// Result: [0, [revision, values, unknown, forward]], or [1, reason] when the revision is outside the log (the reason names
+// the range it covers). Anything malformed, for another revision or another person, is refused.
 export async function settingValuesAsOf(address: StoreAddress, revision: number, fetcher: Fetcher = (input, init) => fetch(input, init)):
-  Promise<{ revision: number; values: StoredValue[]; unknown: UnknownValue[] }> {
+  Promise<{ revision: number; values: StoredValue[]; unknown: UnknownValue[]; forward: ForwardValue[] }> {
   if (!unsigned(revision)) throw Error('A revision is a whole number from 0.')
   const reply = await call(address, 'setting_values_as_of', [revision, none, some(address.profile)], fetcher)
   if (Array.isArray(reply) && reply.length === 2 && reply[0] === 1 && typeof reply[1] === 'string')
     throw Error(`The store can't give the values as of revision ${revision}: ${reply[1]}`)
-  if (!Array.isArray(reply) || reply.length !== 2 || reply[0] !== 0 || !Array.isArray(reply[1]) || reply[1].length !== 3 ||
-      reply[1][0] !== revision || !Array.isArray(reply[1][1]) || !Array.isArray(reply[1][2]))
+  if (!Array.isArray(reply) || reply.length !== 2 || reply[0] !== 0 || !Array.isArray(reply[1]) || reply[1].length !== 4 ||
+      reply[1][0] !== revision || !Array.isArray(reply[1][1]) || !Array.isArray(reply[1][2]) || !Array.isArray(reply[1][3]) ||
+      reply[1][3].length !== reply[1][1].length)
     throw Error(`The store's setting_values_as_of reply is not the values as of revision ${revision}.`)
-  const [, rows, unknown] = reply[1] as [number, unknown[], unknown[]]
-  return { revision, values: rows.map(entry => settingValueRow(entry, address.profile)), unknown: unknown.map(entry => unknownRow(entry, address.profile)) }
+  const [, rows, unknown, forward] = reply[1] as [number, unknown[], unknown[], unknown[]]
+  const values = rows.map(entry => settingValueRow(entry, address.profile))
+  return { revision, values, unknown: unknown.map(entry => unknownRow(entry, address.profile)),
+    forward: forward.map((entry, n) => forwardRow(entry, values[n], (rows[n] as unknown[])[0] as string, address.profile)) }
+}
+
+// Rolling back (goal 7, REQ-0046): one change set at the given world revision, through apply_change_set, that makes the
+// chosen values what they were as of an earlier revision. Each set entry puts back a document as the as-of read gave it,
+// saved now by the profile (the next revision after the one it replaces, or 1 when none is stored), and each reset entry
+// removes a value stored since, at its stored revision. It resolves when the store accepted the whole set; a refusal or an
+// unreachable store rejects with the reason, and the store writes none of it.
+export async function saveRollback(address: StoreAddress, base: number,
+  set: { value: StoredValue; replaces_revision: number | null }[],
+  reset: { capsule: string; setting: string; scope: StoredValue['scope']; person?: string; locale?: string; revision: number }[],
+  intent: string, fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<void> {
+  const id = `rollback.${crypto.randomUUID()}`, now = Date.now()
+  const change = { schema: 'capsuleer/change-set@1', id, made_by: { kind: 'person', id: address.profile }, intent,
+    base_world_revision: base, check_only: false, put: [], delete: [], text: {}, state: [],
+    set: set.map(({ value, replaces_revision }) => ({ replaces_revision,
+      value: { ...value, revision: (replaces_revision ?? 0) + 1, changed_ms: now, changed_by: address.profile } })),
+    reset: reset.map(({ capsule, setting, scope, person, locale, revision }) => ({ capsule, setting, scope,
+      ...(scope === 'personal' ? { person } : {}), ...(scope === 'locale' ? { locale } : {}), revision })) }
+  await post(address, 'apply_change_set', [id, JSON.stringify(change)], fetcher)
 }
 
 // A person-state row the store keeps for the profile (ticket 1643): one per capsule and state field.

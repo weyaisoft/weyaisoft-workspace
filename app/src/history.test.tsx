@@ -131,7 +131,8 @@ test('the page offers Undo on the person\'s own rows alone, by keyboard, and nam
   await withStore({ history: [entry(1, { made_by: { kind: 'person', id: PROFILE } }), entry(2, { made_by: { kind: 'person', id: 'ann' } }),
     entry(3, { made_by: { kind: 'person', id: PROFILE }, counts: { ...none, put: 1, set: 1 } }), entry(4, { made_by: { kind: 'system', id: 'capsuleer' }, counts: none })] })
   await waitFor(() => expect(list()!.querySelectorAll('li')).toHaveLength(4))
-  const buttons = [...list()!.querySelectorAll<HTMLButtonElement>('li button')]
+  // Every row also has its Roll back to here… control (goal 7, src/rollback.test.tsx); Undo is on the person's own alone.
+  const buttons = [...list()!.querySelectorAll<HTMLButtonElement>('li button.history-undo')]
   expect(buttons.map(button => button.closest('li')!.dataset.revision)).toEqual(['1'])
   expect(buttons[0]).toHaveAccessibleName('Undo revision 1')
   expect(buttons[0]).toHaveTextContent(word('cas.history.undo'))
@@ -148,7 +149,7 @@ test('Undo saves the undo as a new entry at the top, and a refusal shows its rea
   })
   await waitFor(() => expect(list()!.querySelectorAll('li')).toHaveLength(2))
   const row = (revision: number) => list()!.querySelector<HTMLElement>(`li[data-revision="${revision}"]`)!
-  within(row(4)).getByRole('button').click()
+  within(row(4)).getByRole('button', { name: 'Undo revision 4' }).click()
   await waitFor(() => expect(list()!.querySelectorAll('li')).toHaveLength(3))
   const top = list()!.querySelector<HTMLElement>('li')!
   expect(top.dataset.revision).toBe('6')
@@ -161,7 +162,7 @@ test('Undo saves the undo as a new entry at the top, and a refusal shows its rea
   expect(within(list()!).queryAllByRole('alert')).toEqual([])
   // Undoing it again is refused: the value changed again at revision 6. The reason shows on that row, and nothing is written.
   const changes = fake.changeSets().length
-  within(row(4)).getByRole('button').click()
+  within(row(4)).getByRole('button', { name: 'Undo revision 4' }).click()
   await waitFor(() => expect(within(row(4)).getByRole('alert')).toHaveTextContent(
     'Not undone. The store refused the change: cas.navigation layout.thickness changed again at revision 6; undo that first.'))
   expect(within(row(5)).queryByRole('alert')).toBeNull()

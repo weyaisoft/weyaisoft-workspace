@@ -2153,3 +2153,17 @@ entries:
       - "Review (Opus, review-high) - pass; the page list widened and a setting-field check added by the builder; the rest on PRD/triage.md."
     evidence:
       - app/grip-overlap-browser.test.mjs
+  - date: "2026-11-08"
+    task_id: goal7_rollback
+    summary: Roll back chosen capsules to an earlier revision from History (goal 7, REQ-0045 and REQ-0046) - each entry's "Roll back to here..." lists the capsules changed since, with what changes; Roll back saves one change set for the ticked ones only, in the current catalogue's form, and History shows it with its maker
+    status: verified
+    changes:
+      - "Branch feat/rollback (savvy-careful agent, return round 1) - app/src/rollback.tsx panel and change set; app/src/history.tsx Roll back to here... on each entry and Roll back to before revision N... after the last, HistoryContext keeping the panel and focus across store rebuilds; app/src/store.ts saveRollback; fork/capsule-store/src/lib.rs as-of gives each value carried forward through later catalogue steps (forward), and accepts the revision before the oldest entry; app/src/keys.ts focuses a pressed capsule with preventScroll."
+    verification:
+      - "fork/capsule-store as_of 8 and undo 11; app rollback 16, history 14, as-of 4, test-scheduling 59; rollback and history browser tests at 1440 and 375 px; the whole browser project after merging main (381, then 325 and 3 skipped); grip, rollback and history tests again after merging the phone-grip fix (135); tsc -b, screen-check and scripts/ci.py --event pr passed."
+      - "Live runs on fresh copies of owner's store (agent) - owner's check: three changes, Roll back with only Floating note ticked restored only it (revision 10 by owner, with Undo); a rollback to before the catalogue steps listed only the two capsules owner changed; screenshots checked by the builder."
+      - "Reviews (Opus, review-high) - first fail (a rollback across a catalogue step wrote old-form values; a merge conflict), fixed in return round 1; re-review pass; its notes on PRD/triage.md."
+    evidence:
+      - app/src/rollback.test.tsx
+      - app/rollback-browser.test.mjs
+      - fork/capsule-store/tests/as_of.rs
