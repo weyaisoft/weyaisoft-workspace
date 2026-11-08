@@ -241,6 +241,11 @@ impl State {
         for (i, theme) in crate::list(&doc["themes"]).iter().enumerate() {
             self.collect(theme, &format!("{path}.themes[{i}]"), "");
         }
+        // And a stored value it sets, as a menu item's label_key, which the saved world's full check reads from the value
+        // document (triage 2026-11-08, review of the dry-run text check).
+        for (i, entry) in crate::list(&doc["set"]).iter().enumerate() {
+            self.collect(&entry["value"], &format!("{path}.set[{i}].value"), "");
+        }
         for &(i, entry) in puts {
             self.collect(&entry["capsule"], &format!("{path}.put[{i}].capsule"), "");
         }
