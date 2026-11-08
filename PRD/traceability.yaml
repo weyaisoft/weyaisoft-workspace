@@ -33610,7 +33610,7 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Ticket 2679 - picks Light from Settings at 1440 and 375 px; frame, page, bar and floating note restyle at once, a reload keeps it, Reset brings dark back.
-  reviewed_sha256: 6d978b47cb60872ddd105b2b1297359b1cad97a890582f6a54c29dc7d2b027b9
+  reviewed_sha256: 0aa30fe6c8cf7d3752511920610afe528469bf2d9b0073bed0d04e31820fbac9
 - path: app/test-scheduling.test.mjs
   role: test
   mode: inline
@@ -131371,7 +131371,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2287 spec - the browser acceptance test for every opening route, keyboard reach, Escape layering and a cancelled move.
-  reviewed_sha256: 8c276807672df835bd114adc7c23be5412b60b49c1bd0e3f09cb54f520fa4139
+  reviewed_sha256: cfd27692b84306f0a5c5de2d335f8bcb3fe5c7066a0da6addc596082269ebc7a
 - path: app/status-line-browser.test.mjs
   role: test
   mode: inline
