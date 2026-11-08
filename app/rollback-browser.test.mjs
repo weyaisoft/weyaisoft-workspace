@@ -48,7 +48,11 @@ const noOverflow = async (page, width) => {
 for (const width of [1440, 375]) {
   test(`at ${width} px three changes, one rolled back from History by keyboard, and only that one goes back`, async () => {
     const context = await browser.newContext({ viewport: { width, height: width === 375 ? 812 : 900 } })
-    const fake = fakeStore({ image: cas, values: [], at: origin }), errors = []
+    // Four older entries, so with the panel open the History list runs past the bottom of the screen, as a store's does.
+    const older = Array.from({ length: 4 }, (_, n) => ({ revision: n + 1, name: `catalogue.${n + 1}`, made_by: { kind: 'system', id: 'capsuleer' },
+      saved_ms: Date.UTC(2026, 10, 1, 8, n), intent: `Step ${n + 1}`,
+      counts: { put: 0, delete: 0, set: 0, reset: 0, text: 0, state: 0, themes: 0, catalogues: 1, types: 0 } }))
+    const fake = fakeStore({ image: cas, values: [], at: origin, revision: 4, history: older }), errors = []
     await context.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
     await context.route(`${origin}/v1/database/**`, async route => {
       const request = route.request(), response = await fake.fetch(request.url(), { method: request.method(),
@@ -71,16 +75,16 @@ for (const width of [1440, 375]) {
       expect(await status.isChecked()).toBe(true)
       // Three changes, each saved and read back before the next.
       await type(thickness, '320')
-      await expect.poll(() => fake.world.log.length).toBe(1); await expect.poll(read).toBe(true)
+      await expect.poll(() => fake.world.log.length).toBe(5); await expect.poll(read).toBe(true)
       await type(opacity, '55')
-      await expect.poll(() => fake.world.log.length).toBe(2); await expect.poll(read).toBe(true)
+      await expect.poll(() => fake.world.log.length).toBe(6); await expect.poll(read).toBe(true)
       await status.focus(); await page.keyboard.press('Space')
-      await expect.poll(() => fake.world.log.length).toBe(3); await expect.poll(read).toBe(true)
-      const [first] = fake.world.log
+      await expect.poll(() => fake.world.log.length).toBe(7); await expect.poll(read).toBe(true)
+      const first = fake.world.log[4]
       await page.locator('[data-capsule-id="cas.header.history"]').click()
       await expect.poll(() => shown(page)).toEqual([HISTORY])
       const rows = page.locator(`[data-capsule-id="${LIST}"] li.history-entry`)
-      await expect.poll(() => rows.count()).toBe(3)
+      await expect.poll(() => rows.count()).toBe(7)
       // By keyboard: from the list's capsule, Tab to the first change's Roll back to here… (past the newer rows' controls).
       await rows.nth(2).locator('.history-intent').click()
       expect(await focused(page)).toBe(LIST)
@@ -101,6 +105,15 @@ for (const width of [1440, 375]) {
       await expect.poll(() => boxes.count()).toBe(2)
       expect(await panel.locator('.rollback-row').evaluateAll(list => list.map(row => row.dataset.capsule))).toEqual(['cas.app', 'cas.floating'])
       expect(await panel.textContent()).toContain(`Opacity 55 → ${unsavedOpacity}`)
+      // A mouse click toggles a row too, even where the History list runs past the bottom of the screen: pressing in a
+      // capsule focuses it without scrolling the page under the pointer (keys.ts).
+      const note = panel.getByRole('checkbox', { name: /Floating note/ })
+      expect(await page.locator(`[data-capsule-id="${LIST}"]`).evaluate(e => e.getBoundingClientRect().bottom > innerHeight)).toBe(true)
+      for (const want of [false, true]) {
+        await note.click()
+        expect(await note.isChecked()).toBe(want)
+      }
+      await page.getByRole('region', { name: `Roll back to revision ${first.revision}` }).focus()
       // Tab to the status line's row and uncheck it with Space; Tab on to Roll back and press it.
       await page.keyboard.press('Tab')
       expect(await focused(page)).toBe(`box:${first.revision}:cas.app`)
@@ -115,13 +128,13 @@ for (const width of [1440, 375]) {
       expect(panelBox.x).toBeGreaterThanOrEqual(0); expect(panelBox.x + panelBox.width).toBeLessThanOrEqual(width)
       await page.screenshot({ path: join(tmpdir(), `capsuleer-rollback-panel-${width}.png`) })
       await page.keyboard.press('Enter')
-      await expect.poll(() => fake.world.log.length).toBe(4)
+      await expect.poll(() => fake.world.log.length).toBe(8)
       expect(fake.changeSets().at(-1)).toMatchObject({ intent: `Roll back Floating note to revision ${first.revision}`, set: [],
         reset: [{ capsule: 'cas.floating', setting: 'appearance.opacity', scope: 'personal', person: PERSON }] })
       // The panel closes, focus is back on its control, and the rollback is the top entry by the person, with Undo.
       await expect.poll(() => panel.count()).toBe(0)
       await expect.poll(() => focused(page)).toBe(control)
-      await expect.poll(() => rows.count()).toBe(4)
+      await expect.poll(() => rows.count()).toBe(8)
       const top = rows.first()
       expect(await top.locator('.history-intent').textContent()).toBe(`Roll back Floating note to revision ${first.revision}`)
       expect(await top.locator('.history-maker').textContent()).toBe(PERSON)
