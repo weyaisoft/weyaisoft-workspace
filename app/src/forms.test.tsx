@@ -113,8 +113,10 @@ test('the form comes from the resolved setting, type default then own value, nev
 test('a display that isn\'t a form, or one the capsule\'s type doesn\'t have, is that capsule\'s own error', () => {
   quietErrors()
   const { at } = draw(formsImage(base, { 'forms.line': { 'placement.display': 'banner' }, 'forms.full.child1': { 'placement.display': 'toolbar' } }))
-  expect(within(at('forms.line')!).getByRole('alert').textContent)
-    .toBe('placement.display must be one of full, compact, icon, plain, inline, control, line, toolbar.')
+  // Goal 6: a value that isn't one of the setting's choices is ignored before anything reads it (src/store.ts
+  // fittedImage), and the capsule says so once.
+  expect(within(at('forms.line')!).getByRole('alert').textContent).toBe('placement.display: the compiled own value is ignored: '
+    + 'value: expected one of full, compact, icon, plain, inline, control, line, toolbar, got "banner".')
   expect(within(at('forms.full.child1')!).getByRole('alert').textContent).toBe('A text capsule can\'t be drawn toolbar.')
   expect(screen.getAllByRole('alert')).toHaveLength(2)
   expect(at('forms.full.child2')!.dataset.form).toBe('full')

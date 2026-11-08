@@ -117,6 +117,11 @@ test.each(['destination rejects mover', 'source rejects partner'] as const)('D1 
   const control = side === 'destination rejects mover' ? 'beta' : 'alpha'
   image.capsules[control].declaration.type.id = 'control'; image.capsules[control].renderer = 'control'
   image.capsules[control].home = { capsule: restricted, revision: 1, host: 'toolbar' }
+  // A table has no members host: the shelf's other members move to the other shelf, so none is left with nowhere to be
+  // drawn (goal 6 shows such a capsule's error on the root).
+  for (const entry of Object.values(image.capsules))
+    if (entry.home?.capsule === restricted && entry.home.host === 'members')
+      entry.home = { ...entry.home, capsule: restricted === 'left' ? 'right' : 'left' }
   const { container } = render(<ImageView image={image} />)
   expect(at(container, 'alpha')).not.toBeNull(); expect(at(container, 'beta')).not.toBeNull()
   noSwap(container)

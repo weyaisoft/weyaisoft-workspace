@@ -192,9 +192,12 @@ test('a live refresh can remove every page and later restore them without restor
   source.image = next; publish(fake, 4n, 4n)
   await changed(container, 'No pages remain')
   expect(container.querySelector('[data-renderer="page"]')).toBeNull()
-  expect(screen.queryAllByRole('alert')).toEqual([])
+  // Goal 6: cas.floating's home was Home, so it now has nowhere to be drawn, and says so once on the app root.
+  expect(screen.queryAllByRole('alert').map(alert => alert.textContent))
+    .toEqual(['cas.floating: Placement names an unknown capsule or host.'])
   source.image = image('Pages restored'); publish(fake, 5n, 5n)
   await changed(container, 'Pages restored')
+  expect(screen.queryAllByRole('alert')).toEqual([])
   expect(at(container, 'cas.pages.home')).not.toBeNull()
   expect(at(container, 'cas.pages.settings')).toBeNull()
 })

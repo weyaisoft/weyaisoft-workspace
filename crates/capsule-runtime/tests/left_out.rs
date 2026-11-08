@@ -280,3 +280,42 @@ fn a_declaration_filed_under_another_id_is_left_out_on_its_own() {
     bar_opens(&image);
     damp_runs(&image);
 }
+
+#[test]
+fn a_malformed_text_or_package_setting_entry_is_left_out_on_its_own() {
+    // One entry of the text table or the package settings table that isn't its shape is left out under its path, as a
+    // capsule entry is; a locale whose table isn't one is left out whole. The rest of the image loads and runs, and the
+    // text and settings it still holds read as before.
+    let move_text = "Move (drag, or press the arrow keys)";
+    let edits: [(&dyn Fn(&mut Json), &str, &str); 6] = [
+        (&|image| image["text"]["en-GB"]["cas.app.move"] = json!(5), "$.text.en-GB.cas.app.move", "expected object"),
+        (&|image| { image["text"]["en-GB"]["cas.app.move"].as_object_mut().unwrap().remove("source"); }, "$.text.en-GB.cas.app.move", "missing \"source\""),
+        (&|image| image["text"]["en-GB"]["Not A Key"] = image["text"]["en-GB"]["cas.app.move"].clone(), "$.text.en-GB.Not A Key", ""),
+        (&|image| image["text"]["xx-yy"] = json!({}), "$.text.xx-yy", ""),
+        (&|image| image["settings"]["content.acme.zoom"] = json!(null), "$.settings.content.acme.zoom", "expected object"),
+        (&|image| image["settings"]["content.acme.zoom"]["definition"]["value_type"] = json!(5), "$.settings.content.acme.zoom", ""),
+    ];
+    for (edit, path, why) in edits {
+        let mut broken = cas();
+        edit(&mut broken);
+        let image = load(&broken).unwrap_or_else(|r| panic!("{path}: one malformed entry refused the whole image: {r}"));
+        assert_eq!(ids(image.left_out().keys().map(String::as_str)), [path]);
+        let refusal = &image.left_out()[path];
+        assert_eq!(refusal.code, "R_SHAPE", "{path}");
+        assert!(refusal.message.starts_with(path) && refusal.message.contains(why), "{path}: {}", refusal.message);
+        assert_eq!(ids(image.capsules()), ids(load(&cas()).unwrap().capsules()), "{path}: every capsule stays");
+        if !path.ends_with("cas.app.move") {
+            assert_eq!(image.text("en-GB", "cas.app.move"), Some(move_text), "{path}");
+        } else {
+            assert_eq!(image.text("en-GB", "cas.app.move"), None, "{path}: the malformed entry is out");
+        }
+        bar_opens(&image);
+        damp_runs(&image);
+    }
+    // A locale whose table isn't an object is left out whole, and the image still loads.
+    let mut broken = cas();
+    broken["text"]["fr-FR"] = json!(5);
+    let image = load(&broken).unwrap_or_else(|r| panic!("a malformed locale refused the whole image: {r}"));
+    assert_eq!(ids(image.left_out().keys().map(String::as_str)), ["$.text.fr-FR"]);
+    bar_opens(&image);
+}
