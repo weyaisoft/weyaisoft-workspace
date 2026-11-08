@@ -78,6 +78,9 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
   const draw = useCallback((id: string) => {
     if (machines?.draw(id)) redraw(previous => previous + 1)
   }, [machines])
+  // What the machines on screen bind, so the frame and the menu offer only what they can run; until a new image's own
+  // machines have started, its bindings aren't theirs (triage 2026-11-08, pop-out binding gap). With none, the image's.
+  const bound = machines?.bindings ?? bindings
   const run = (act: (current: CapsuleMachines) => void) => {
     if (!machines) return
     try { act(machines) } catch { /* Refused events leave the screen unchanged. */ }
@@ -85,8 +88,8 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
   }
   return useMemo(() => ({
     ready: !!machines || error !== undefined,
-    hasBindings: Object.keys(bindings.show).length + Object.keys(bindings.popOut).length > 0,
-    has: id => Object.hasOwn(bindings.show, id),
+    hasBindings: Object.keys(bound.show).length + Object.keys(bound.popOut).length > 0,
+    has: id => Object.hasOwn(bound.show, id),
     draw,
     status: program => machines?.status(program),
     count: program => machines?.count(program),
@@ -99,9 +102,9 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
     errorFor: (id, kind) => kind ? machines?.errors[id]?.[kind] : Object.values(machines?.errors[id] ?? {}).join(' ') || undefined,
     popOut: id => machines?.state(id, 'pop_out'),
     floating: id => isFloating(machines?.state(id, 'pop_out')),
-    hasPopOut: id => !!machines && Object.hasOwn(bindings.popOut, id),
+    hasPopOut: id => !!machines && Object.hasOwn(bound.popOut, id),
     menuEntry: (id, entry) => run(current => current.menuEntry(id, entry)),
-  }), [bindings, machines, error, draw, watch, version])
+  }), [bound, machines, error, draw, watch, version])
 }
 
 declare global { interface Window { capsuleMachines?: () => CapsuleStates } }

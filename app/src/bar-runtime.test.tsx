@@ -88,6 +88,28 @@ test('a new image keeps the machines on screen until its own have started', asyn
   hook.unmount()
 })
 
+// Triage 2026-11-08 (pop-out binding gap): while a save that newly binds a pop-out machine waits for its own session, the
+// session on screen answers for what it binds, so the menu offers no Pop out that nothing can run; once the new session
+// has started, Pop out is offered and works.
+test('a save that binds a pop-out machine offers Pop out once a session can run it', async () => {
+  const FRAME = 'cas.pages.showcase.full'
+  const hook = await opened()
+  expect(hook.result.current.hasPopOut(FRAME)).toBe(false)
+  let release!: () => void
+  const held = new Promise<void>(resolve => { release = resolve })
+  fetches.mockImplementationOnce(async () => { await held; return new Response(module) })
+  hook.rerender({ image: refreshed([stored(FRAME, 'behaviour.pop_out', 'personal', true)]), from: compiled })
+  await act(async () => {})
+  expect(hook.result.current.hasPopOut(FRAME)).toBe(false)
+  expect(hook.result.current.hasPopOut(NOTES)).toBe(true)
+  await act(async () => { release(); await held })
+  await waitFor(() => expect(hook.result.current.hasPopOut(FRAME)).toBe(true))
+  act(() => hook.result.current.draw(FRAME))
+  act(() => hook.result.current.menuEntry(FRAME, 'pop_out'))
+  expect(hook.result.current.floating(FRAME)).toBe(true)
+  hook.unmount()
+})
+
 test('a bar a stored value binds to another machine stays open through that machine', async () => {
   const hook = await opened()
   hook.rerender({ image: refreshed([stored(BOTTOM, 'behaviour.show_machine', 'shared', 'customshow.machine')]), from: compiled })

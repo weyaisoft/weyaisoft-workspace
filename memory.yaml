@@ -47,6 +47,12 @@ open_questions: []
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
+  - id: pop_out_binding_gap
+    outcome: "Branch fix/pop-out-binding-gap - while a save's new image starts its own machines, useBarRuntime answers has, hasPopOut and hasBindings from the machines on screen, so the menu offers no Pop out that nothing can run (PRD/triage.md, 2026-11-08, pop-out binding gap)."
+    status: in_progress
+    acceptance_check: "app/src/bar-runtime.test.tsx 'a save that binds a pop-out machine offers Pop out once a session can run it' fails without the fix and passes with it; the tests related to app/src/bar-runtime.ts pass."
+    evidence:
+      - "Without the fix the new test failed: hasPopOut answered true for the newly bound frame while the new session was held."
   - id: parked_proposals_2026_10_28
     outcome: Ideas owner raised on 2026-10-28 and the lead's proposals for them, parked so the team stays on the path to CAS (owner - "make a note of all this but lets stay on track for now"). Each needs owner's OK before planning items or work.
     status: open
