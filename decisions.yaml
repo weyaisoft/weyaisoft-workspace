@@ -783,3 +783,11 @@ decisions:
     consequences:
       - app/src/store.ts storeAddress (fault) and post (refusal codes); app/src/layouts.tsx faulted and the apply.
       - Every store refusal the app shows now names its code, in the layout, history, rollback, theme and setting alerts.
+  - id: unknown_op_wording
+    date: "2026-11-08"
+    title: capc names an op the schema doesn't list
+    status: accepted
+    context: Goal 11 (REQ-0039) asks that unlisted ops be refused with a coded reason. capc refused them at the shape check as S_ALTERNATIVE "matches 0 of oneOf" (an op object) or S_ENUM listing every op name (an op name), which said neither which name was wrong nor that it was an op.
+    decision: Where the schema lists no op of that name, the shape refusal at the op keeps its code and nearest names and is worded "unknown op NAME". An op the schema lists but the catalogue lacks is unchanged - resolve refuses it as R_UNKNOWN_NAME "unknown op NAME" - and so is an op whose other fields are wrong. Decided by the builder; owner can overturn it.
+    consequences:
+      - crates/capsule-compiler/src/schema.rs suggest_ops; capsuleer-schemas/examples/expect-capc.json pins ops-unknown.json as "unknown op sort_custom".
