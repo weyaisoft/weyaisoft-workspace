@@ -10,6 +10,7 @@ import { drawsBody, flowed, type Display } from './forms'
 import type { BarRuntime } from './bar-runtime'
 import { MoveContext } from './stacking'
 import type { BarSizes } from './bar-size'
+import { controls, focusStop } from './keys'
 
 // How a drawn capsule appears: one of the display forms (src/forms.tsx), or a closed bar's rail, strip or hidden
 // (hidden draws only the bar's edge zone). The frame chooses compact for a dock's unchosen tab and a rail's children,
@@ -224,15 +225,21 @@ export function frameProps(image: AppImage, id: string, form: Form, parent: stri
 // The listeners are native: when the zone is swapped for the bar under the pointer, Chrome sends the slot its
 // pointerleave without the pointerout that React's synthetic onPointerLeave is built from.
 // For the keyboard, the zone is a named button and a focus stop (data-focus-stop, which keys.ts honours). Focus,
-// Enter or Space opens the bar and focus moves into it. Escape inside an open bar closes it: the keymap's close
-// action when a keymap binds Escape (keys.ts takes the key and raises capsule-dispatch), otherwise the key itself.
+// Enter or Space opens the bar and focus moves into it: to the bar itself, or to its last stop when Shift+Tab brought
+// focus there, so going backwards walks the bar's controls in reverse as Tab walks them forward. A bar that opens on
+// focus and is closed to a strip does the same when Shift+Tab reaches the strip. Escape inside an open bar closes it:
+// the keymap's close action when a keymap binds Escape (keys.ts takes the key and raises capsule-dispatch), otherwise
+// the key itself.
 // Focus leaving a selection bar or a bar closed to nothing closes it, as does the window losing focus.
 // Every close goes through shut(). When focus was inside the bar, it goes back to the bar's opener once the bar has
 // closed: its zone when closed to nothing, otherwise the bar itself (rail or strip). That focus doesn't reopen it.
 export function BarSlot({ image, id, form, label, children, showError }: { image: AppImage; id: string; form: Form; label?: string; children: ReactNode; showError?: boolean }) {
   const frame = useFrame()
   const floating = setting(image.capsules[id], 'placement.target') === 'float' || frame.machines?.floating(id)
-  const slot = useRef<HTMLDivElement>(null), refocus = useRef<'bar' | 'opener'>()
+  const slot = useRef<HTMLDivElement>(null), refocus = useRef<'bar' | 'last' | 'opener'>()
+  // Whether the key press moving focus right now is Shift+Tab: set as the key goes down, before keys.ts or the browser
+  // moves focus, and cleared when a key comes up or a pointer goes down.
+  const backward = useRef(false)
   const bar = validBar(image.capsules[id], frame.phone)
   const show = bar?.show, closed = bar?.closed, opens = bar?.opens, setOpen = frame.setOpen
   // An edge opener represents a drawn bar even while its capsule body is absent.
@@ -265,6 +272,25 @@ export function BarSlot({ image, id, form, label, children, showError }: { image
       shut(event.relatedTarget === null)
     })
     const away = unconsumed(() => { if (!covered()) shut() })
+    const view = element.ownerDocument.defaultView ?? window
+    const press = (event: KeyboardEvent) => { backward.current = event.key === 'Tab' && event.shiftKey }
+    const lift = () => { backward.current = false }
+    // Shift+Tab onto a closed bar that opens on focus (a strip; a bar drawn as a rail has its own stops in it already)
+    // opens it, and focus then goes to its last stop.
+    const arrive = (event: FocusEvent) => {
+      const bar = section()
+      if (backward.current && opens !== 'manual' && event.target === bar && bar.getAttribute('data-state') !== 'open' &&
+        !element.contains(event.relatedTarget as Node | null)) refocus.current = 'last'
+    }
+    // Focus moving out of the slot before the bar opened (a focus the opener's quiet mark held shut) drops that wish.
+    // The zone going away as the bar opens takes focus nowhere, which keeps it.
+    const left = (event: FocusEvent) => {
+      if (refocus.current === 'last' && event.relatedTarget instanceof Node && !element.contains(event.relatedTarget))
+        refocus.current = undefined
+    }
+    view.addEventListener('keydown', press, true); view.addEventListener('keyup', lift, true)
+    view.addEventListener('pointerdown', lift, true)
+    element.addEventListener('focusin', arrive); element.addEventListener('focusout', left)
     if (show === 'hover') element.addEventListener('pointerenter', enter)
     element.addEventListener('pointerleave', leave)
     element.addEventListener('keydown', key)
@@ -276,28 +302,49 @@ export function BarSlot({ image, id, form, label, children, showError }: { image
       element.removeEventListener('pointerenter', enter); element.removeEventListener('pointerleave', leave)
       element.removeEventListener('keydown', key); element.removeEventListener('capsule-dispatch', dispatched)
       element.removeEventListener('focusout', out); window.removeEventListener('blur', away)
+      view.removeEventListener('keydown', press, true); view.removeEventListener('keyup', lift, true)
+      view.removeEventListener('pointerdown', lift, true)
+      element.removeEventListener('focusin', arrive); element.removeEventListener('focusout', left)
     }
   }, [id, show, closed, opens, setOpen, frame.close])
-  // After the bar opens from its zone, focus moves into it; after a close that held focus, back to its opener.
+  // After the bar opens from its zone, focus moves into it (to its last stop going backwards); after a close that held
+  // focus, back to its opener.
   useEffect(() => {
     const want = refocus.current, element = slot.current
-    if (!want || !element || (want === 'bar' ? form !== 'full' : form === 'full')) return
+    if (!want || !element || (want === 'opener' ? form === 'full' : form !== 'full')) return
     refocus.current = undefined
+    const bar = [...element.querySelectorAll('[data-capsule-id]')].find(child => child.getAttribute('data-capsule-id') === id)
     const target = form === 'hidden' ? element.querySelector('[data-zone-for]')
-      : [...element.querySelectorAll('[data-capsule-id]')].find(child => child.getAttribute('data-capsule-id') === id)
+      : want === 'last' && bar instanceof HTMLElement ? lastStop(bar) : bar
     if (!(target instanceof HTMLElement) || document.activeElement === target) return
     if (want === 'opener') frame.quiet.current = id
     target.focus()
   }, [form, id, frame.quiet])
   if (!bar) return children
-  const open = () => { refocus.current = 'bar'; setOpen(id, true) }
+  const open = (to: 'bar' | 'last' = 'bar') => { refocus.current = to; setOpen(id, true) }
   return <div ref={slot} className={`bar-slot slot-${bar.edge}`} data-slot-for={id} style={floating ? { display: 'contents' } : undefined}>
     {form === 'hidden' && !showError
       ? <div className={`frame-zone zone-${bar.edge}`} data-zone-for={id} data-focus-stop="" role="button" tabIndex={0}
-        aria-label={label} aria-expanded="false" onClick={unconsumed(open)} onKeyDown={pressed(open)}
-        onFocus={unconsumed(() => { if (!hushed(frame, id)) open() })} />
+        aria-label={label} aria-expanded="false" onClick={unconsumed(() => open())} onKeyDown={pressed(() => open())}
+        onFocus={unconsumed(() => { if (!hushed(frame, id)) open(backward.current ? 'last' : 'bar') })} />
       : children}
   </div>
+}
+
+// An open bar's last Tab stop, by the rule keys.ts moves focus with (focusStop): the last drawn capsule or focus stop
+// inside it, or the bar itself when it holds none.
+export function lastStop(bar: HTMLElement): HTMLElement {
+  const drawn = (e: HTMLElement) => {
+    if (e.closest('[hidden], [inert]')) return false
+    for (let p: HTMLElement | null = e; p && p !== bar; p = p.parentElement) {
+      const style = getComputedStyle(p)
+      if (style.display === 'none' || style.visibility === 'hidden') return false
+    }
+    return true
+  }
+  const stops = [...bar.querySelectorAll<HTMLElement>(`[data-capsule-id], [data-focus-stop], ${controls}`)]
+    .filter(e => (e.hasAttribute('data-capsule-id') || focusStop(e)) && drawn(e))
+  return stops[stops.length - 1] ?? bar
 }
 
 // The drag handle on an open, resizable bar's inner edge. It is the bar's own markup, so it stays inside the capsule.

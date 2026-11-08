@@ -22250,7 +22250,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
       bottom, and target rails and strips.
-  reviewed_sha256: 0d32164cbba946ecee25d62b0996ef14396dbae2b56ca05afc6045514bddd037
+  reviewed_sha256: 751672dd9a4bcfb88e4e85c74aeb854294a6c7bc86584f7f9ebcd1dc3ffdb458
 - path: app/src/frame.tsx
   role: implementation
   mode: inline
@@ -22432,7 +22432,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: d5678df112bbb3fee588c6351b8b5ab9084c876ea0c7c92cd7e4abc5875bf84c
+  reviewed_sha256: 44c004dc74507a3e7ef194e4d1568d85585288c1570886510703628e6704c679
 - path: app/src/frameless.test.tsx
   role: test
   mode: inline
@@ -25000,7 +25000,7 @@ files:
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Ticket 1693 - preserve DOM and keyboard ancestry for floating placement.
-  reviewed_sha256: 33482b0fd4b2ff39e4d2c80b3f015ebbb02145264572e206f3cf3fbc37a2b4ff
+  reviewed_sha256: 1f5df942e42fe1af88454ac5cc22315f0c6b7002dea8d65a97a1490fb42fa980
 - path: app/src/main.tsx
   role: implementation
   mode: inline
@@ -131371,7 +131371,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2287 spec - the browser acceptance test for every opening route, keyboard reach, Escape layering and a cancelled move.
-  reviewed_sha256: cfd27692b84306f0a5c5de2d335f8bcb3fe5c7066a0da6addc596082269ebc7a
+  reviewed_sha256: 08008c080288cba0f083f6a29bc7afd313b25d9daaff141678275dfc0f1aecad
 - path: app/status-line-browser.test.mjs
   role: test
   mode: inline
