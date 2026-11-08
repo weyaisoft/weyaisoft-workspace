@@ -711,10 +711,17 @@ pub struct Inputs {
     ports: BTreeMap<PortKey, Input>,
     state: BTreeMap<PortKey, Json>,
     stored: BTreeMap<(String, String, String), Json>,
+    trace: bool,
 }
 impl Inputs {
     pub fn new() -> Self {
         Self::default()
+    }
+    /// Keep each step the run takes, so its trace can be written ([`ScriptRun::trace`]). Off unless asked, since a
+    /// trace copies every value a step reads and gives.
+    pub fn traced(mut self) -> Self {
+        self.trace = true;
+        self
     }
     /// The run's recorded time, in ms since 1970; without one, clock and the time-keeping ops give unknown.
     pub fn at(mut self, ms: i64) -> Self {

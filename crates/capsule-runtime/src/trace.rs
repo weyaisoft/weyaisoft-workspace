@@ -8,7 +8,7 @@
 use crate::script::Frame;
 use crate::{list, s, Image, PortKey, Refusal, Runtime, Value};
 use serde_json::{json, Map, Value as Json};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// One step as the run took it, before redaction: its outcome and the values it read and gave.
 #[derive(Clone, Debug, PartialEq)]
@@ -22,29 +22,31 @@ pub(crate) struct Traced {
 }
 
 impl Traced {
-    /// A step's record once it has ended. A step stopped before it was taken (over a budget) read and gave nothing. An
-    /// input is recorded only where one wire feeds it, so its source is fixed; a trace's ports need not be complete.
-    pub(crate) fn of(image: &Image, f: &Frame, id: &str, taken: bool, exit: Option<&str>, code: Option<&str>) -> Self {
-        let (mut inputs, mut outputs) = (vec![], vec![]);
-        if taken {
-            let wires = &image.body(&f.script).wires;
-            for port in image.capsules[id].ports.iter() {
-                if !port.input {
-                    if let Some(v) = f.values.get(&(id.to_string(), port.name.clone())) {
-                        outputs.push((port.name.clone(), v.clone()));
-                    }
-                    continue;
-                }
-                let mut feeding = wires.iter().filter(|x| x.to.0 == id && x.to.1 == port.name);
-                if let (Some(wire), None) = (feeding.next(), feeding.next()) {
-                    let value = if wire.from.0 == f.script { f.interface.get(&wire.from.1) } else { f.values.get(&wire.from) };
-                    if let Some(v) = value {
-                        inputs.push((port.name.clone(), wire.from.clone(), v.clone()));
-                    }
-                }
+    /// A step as it begins. One stopped before it was taken (over a budget) keeps no inputs or outputs.
+    pub(crate) fn new(id: &str) -> Self {
+        Self { capsule: id.into(), exit: None, code: None, inputs: vec![], outputs: vec![] }
+    }
+    /// The inputs the step read on this visit. An input is recorded only where one wire it reads feeds it and gave
+    /// one value, so its source is fixed; a trace's ports need not be complete.
+    pub(crate) fn read(&mut self, image: &Image, f: &Frame, id: &str, read: &BTreeMap<String, Vec<Runtime>>) {
+        let wires = &image.body(&f.script).wires;
+        for port in image.capsules[id].ports.iter().filter(|p| p.input) {
+            let mut feeding = wires.iter().filter(|x| x.to.0 == id && x.to.1 == port.name && !crate::script::starts_own_timer(image, &x.from, id));
+            if let (Some(wire), None, Some([value])) = (feeding.next(), feeding.next(), read.get(&port.name).map(Vec::as_slice)) {
+                self.inputs.push((port.name.clone(), wire.from.clone(), value.clone()));
             }
         }
-        Self { capsule: id.into(), exit: exit.map(Into::into), code: code.map(Into::into), inputs, outputs }
+    }
+    /// How the step ended, and the outputs it gave on this visit: those set since `mark`, so a value left from an
+    /// earlier visit or pass is never recorded as this one's.
+    pub(crate) fn finish(&mut self, image: &Image, f: &Frame, mark: u64, exit: Option<&str>, code: Option<&str>) {
+        (self.exit, self.code) = (exit.map(Into::into), code.map(Into::into));
+        let id = self.capsule.clone();
+        for port in image.capsules[&id].ports.iter().filter(|p| !p.input) {
+            if let Some(v) = f.set_since(&(id.clone(), port.name.clone()), mark) {
+                self.outputs.push((port.name.clone(), v.clone()));
+            }
+        }
     }
 }
 
@@ -140,4 +142,50 @@ pub(crate) fn document(image: &Image, script: &str, steps: &[Traced], run_id: &s
         "access": access,
         "steps": out,
     }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::BTreeMap;
+
+    fn corpus() -> Image {
+        Image::load(&capsule_compiler::emit(&capsule_compiler::Options::default()).unwrap()).unwrap()
+    }
+    fn known(b: bool) -> Runtime {
+        Runtime::Known(Value::Bool(b))
+    }
+
+    #[test]
+    fn a_step_records_only_the_outputs_it_gave_on_this_visit() {
+        let image = corpus();
+        let mut f = Frame::new(&image, "alerts.on_alert", "alerts.on_alert".into(), BTreeMap::new(), &[]);
+        let over = ("alerts.on_alert.over".to_string(), "out".to_string());
+        f.put([(over.clone(), known(false))]);
+        // A later visit that failed before giving anything: the earlier pass's value is not this one's.
+        let mark = f.sets;
+        let mut failed = Traced::new("alerts.on_alert.over");
+        failed.finish(&image, &f, mark, None, Some("refused"));
+        assert_eq!(failed.outputs, vec![]);
+        f.put([(over, known(true))]);
+        let mut given = Traced::new("alerts.on_alert.over");
+        given.finish(&image, &f, mark, Some("next"), None);
+        assert_eq!(given.outputs, vec![("out".to_string(), known(true))]);
+    }
+
+    #[test]
+    fn a_step_records_the_value_it_read_not_what_its_source_holds_now() {
+        let image = corpus();
+        let mut f = Frame::new(&image, "alerts.on_alert", "alerts.on_alert".into(), BTreeMap::new(), &[]);
+        // The source has moved on since (a stateful read takes an earlier run's value), so only the read counts.
+        f.put([(("alerts.on_alert.over".to_string(), "out".to_string()), known(true))]);
+        let mut big = Traced::new("alerts.on_alert.big");
+        big.read(&image, &f, "alerts.on_alert.big", &BTreeMap::from([("when".to_string(), vec![known(false)])]));
+        let source = ("alerts.on_alert.over".to_string(), "out".to_string());
+        assert_eq!(big.inputs, vec![("when".to_string(), source, known(false))]);
+        // Two values read on one port have no single source to name: the port is left out.
+        let mut both = Traced::new("alerts.on_alert.big");
+        both.read(&image, &f, "alerts.on_alert.big", &BTreeMap::from([("when".to_string(), vec![known(false), known(true)])]));
+        assert_eq!(both.inputs, vec![]);
+    }
 }

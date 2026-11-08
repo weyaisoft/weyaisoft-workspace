@@ -48,18 +48,21 @@ pub struct ScriptRun {
     /// Failed compensation attempts, in attempt order, identified by compensating step. The terminal failure after
     /// finally stays in failure unchanged; remaining undos are attempted even when an earlier undo fails.
     pub compensation_failures: Vec<(String, Runtime)>,
-    /// Each step as it ended, for the run's trace.
-    pub(crate) traced: Vec<crate::trace::Traced>,
+    /// Each step as it ended, for the run's trace, when the host asked for one.
+    pub(crate) traced: Option<Vec<crate::trace::Traced>>,
 }
 impl ScriptRun {
     pub fn value(&self, capsule: &str, port: &str) -> Option<&Runtime> {
         self.values.get(&(capsule.to_string(), port.to_string()))
     }
     /// The run as a capsuleer/trace@1 document named `run_id` (a dotted id), redacted as the image's confidentiality
-    /// labels say, which capc accepts against the world the image was built from. Refused for a malformed run id, or
-    /// an image emitted without its scripts' access sets.
+    /// labels say, which capc accepts against the world the image was built from. Refused for a run the host didn't
+    /// ask to trace ([`crate::Inputs::traced`]), a malformed run id, or an image emitted without its scripts' access sets.
     pub fn trace(&self, image: &crate::Image, run_id: &str) -> Result<serde_json::Value, crate::Refusal> {
-        crate::trace::document(image, &self.script, &self.traced, run_id)
+        let Some(steps) = &self.traced else {
+            return Err(crate::Refusal::new("R_TRACE", "the run wasn't traced: ask for it with Inputs::traced"));
+        };
+        crate::trace::document(image, &self.script, steps, run_id)
     }
     pub fn compensation_failures(&self) -> &[(String, Runtime)] { &self.compensation_failures }
 }
@@ -85,6 +88,12 @@ fn needed(id: &str, port: &str, r: Runtime) -> Result<Value, Stop> {
 }
 fn first(ins: &Ins, port: &str) -> Runtime {
     ins.get(port).and_then(|v| v.first()).cloned().unwrap_or_else(|| Runtime::unknown(format!("input {port} has no writer")))
+}
+
+/// A timer_start gives its started signal to its own timer when it runs (drive_timer); read again from an earlier
+/// run's values, it would start the timer again after it stops, so that wire is never read.
+pub(crate) fn starts_own_timer(image: &Image, from: &PortKey, id: &str) -> bool {
+    image.capsules.get(&from.0).is_some_and(|c| c.op["name"] == "timer_start" && c.op["timer"] == id)
 }
 
 /// One running script: the one the trigger started, or one a use step called.
@@ -113,6 +122,9 @@ pub(crate) struct Frame {
     /// it reads: no step reads them, so the frame works each out once, when those steps have been taken.
     entered: BTreeSet<String>,
     outputless: Vec<(String, BTreeSet<String>)>,
+    /// When each value was last set, counted in sets, so a step's trace records what it gave on this visit only.
+    stamps: BTreeMap<PortKey, u64>,
+    pub(crate) sets: u64,
 }
 pub(crate) struct EffectBudget { script: String, limit: u64, taken: Cell<u64> }
 impl Frame {
@@ -127,7 +139,19 @@ impl Frame {
             .filter(|m| !sc.steps.contains(*m) && !image.capsules[*m].op.is_null() && image.capsules[*m].ports.iter().all(|p| p.input))
             .map(|m| (m.clone(), read_steps(image, script, m)))
             .collect();
-        Self { script: script.into(), path, interface, interface_bytes: BTreeMap::new(), values: BTreeMap::new(), unread: BTreeMap::new(), worked: BTreeMap::new(), working: BTreeSet::new(), delayed: BTreeSet::new(), budgets, outputs: BTreeMap::new(), output_bytes: BTreeMap::new(), entered: BTreeSet::new(), outputless }
+        Self { script: script.into(), path, interface, interface_bytes: BTreeMap::new(), values: BTreeMap::new(), unread: BTreeMap::new(), worked: BTreeMap::new(), working: BTreeSet::new(), delayed: BTreeSet::new(), budgets, outputs: BTreeMap::new(), output_bytes: BTreeMap::new(), entered: BTreeSet::new(), outputless, stamps: BTreeMap::new(), sets: 0 }
+    }
+    /// Sets values, stamping each with the set count.
+    pub(crate) fn put(&mut self, values: impl IntoIterator<Item = (PortKey, Runtime)>) {
+        for (key, value) in values {
+            self.sets += 1;
+            self.stamps.insert(key.clone(), self.sets);
+            self.values.insert(key, value);
+        }
+    }
+    /// A value set since the set count was `mark`.
+    pub(crate) fn set_since(&self, key: &PortKey, mark: u64) -> Option<&Runtime> {
+        self.stamps.get(key).filter(|at| **at > mark).and_then(|_| self.values.get(key))
     }
     fn effect(&self) -> Result<(), Stop> {
         for budget in &self.budgets {
@@ -172,8 +196,8 @@ fn read_steps(image: &Image, script: &str, id: &str) -> BTreeSet<String> {
 pub(crate) struct Walk<'i> {
     inputs: &'i Inputs,
     pub(crate) taken: Vec<String>,
-    /// Each step as it ended, in the order the steps began.
-    pub(crate) traced: Vec<crate::trace::Traced>,
+    /// Each step as it ended, in the order the steps began, when the host asked for a trace.
+    pub(crate) traced: Option<Vec<crate::trace::Traced>>,
     step_budget: i64,
     time_budget: i64,
     pub(crate) effects: Vec<crate::Effect>,
@@ -291,7 +315,7 @@ impl<'a> Session<'a> {
             };
             crate::value::integer(&value).ok_or_else(|| Refusal::new("R_SETTING", format!("{owner} {id} is not a whole number")))
         };
-        Ok(Walk { inputs, taken: vec![], traced: vec![], step_budget: limit("logic.step_budget")?, time_budget: limit("logic.time_budget_ms")?, effects: vec![], emits: vec![], stack: vec![owner.into()], stats: Stats::default(), now: inputs.at, deadlines: vec![], events_used: BTreeSet::new(), completions_used: BTreeSet::new(), undos: vec![], compensating: None })
+        Ok(Walk { inputs, taken: vec![], traced: inputs.trace.then(Vec::new), step_budget: limit("logic.step_budget")?, time_budget: limit("logic.time_budget_ms")?, effects: vec![], emits: vec![], stack: vec![owner.into()], stats: Stats::default(), now: inputs.at, deadlines: vec![], events_used: BTreeSet::new(), completions_used: BTreeSet::new(), undos: vec![], compensating: None })
     }
 
     /// Validates the recorded clock and every recording before a run can change session state, even an unused or
@@ -336,7 +360,7 @@ impl<'a> Session<'a> {
             self.queue_checkpoint(true, w.taken.len());
             let values = undo.frame.values.into_iter().filter(|((step, _), _)| step == &undo.target).collect();
             self.remember(&undo.frame.path, &values);
-            if undo.frame.path == root.path { root.values.extend(values); }
+            if undo.frame.path == root.path { root.put(values); }
             self.writes = writes;
             w.stack = stack;
             let error = match result {
@@ -430,7 +454,7 @@ impl<'a> Session<'a> {
                     if let Some(budget) = &mut self.bytes {
                         for port in error.keys() { budget.slots.remove(&format!("{}{step}#{port}",f.path)); }
                     }
-                    f.values.extend(error.into_iter().map(|(port,value)| ((step.clone(),port),value)));
+                    f.put(error.into_iter().map(|(port,value)| ((step.clone(),port),value)));
                     catch
                 }
                 Err(Stop::Return) => return Err(Stop::Return),
@@ -442,9 +466,9 @@ impl<'a> Session<'a> {
 
     /// Takes one step, within the run's budgets, and gives the exit it leaves through.
     pub(crate) fn step(&mut self, f: &mut Frame, id: &str, w: &mut Walk) -> Result<&'a str, Stop> {
-        // The step's trace record keeps its place before any step a call takes inside it.
-        let (slot, before) = (w.traced.len(), w.taken.len());
-        w.traced.push(crate::trace::Traced::of(self.image, f, id, false, None, None));
+        // The step's trace record keeps its place before any step a loop or call takes inside it.
+        let (slot, mark) = (w.traced.as_ref().map_or(0, Vec::len), f.sets);
+        if let Some(traced) = &mut w.traced { traced.push(crate::trace::Traced::new(id)); }
         let result = self.step_inner(f,id,w);
         let (exit,code) = match &result {
             Ok(exit) => (Some(*exit),None),
@@ -453,7 +477,7 @@ impl<'a> Session<'a> {
             Err(Stop::Expired(_)) => (None,Some("timeout")),
         };
         self.test_outcome(id,exit,code);
-        w.traced[slot] = crate::trace::Traced::of(self.image, f, id, w.taken.len() > before, exit, code);
+        if let Some(traced) = &mut w.traced { traced[slot].finish(self.image, f, mark, exit, code); }
         result
     }
 
@@ -462,6 +486,8 @@ impl<'a> Session<'a> {
         self.take(f, id, w)?;
         let op = &image.capsules[id].op;
         let read = self.ins(f, id, w)?;
+        // No step begins between this one's start and its read, so its record is the last.
+        if let Some(record) = w.traced.as_mut().and_then(|t| t.last_mut()) { record.read(image, f, id, &read.values); }
         let ins = &read.values;
         self.delayed(f, w)?;
         match s(&op["name"]) {
@@ -475,7 +501,7 @@ impl<'a> Session<'a> {
                     f.values.retain(|(step,_),_| step != id);
                     return Err(Stop::Fail(code,reason));
                 }
-                f.values.extend(payload.into_iter().map(|(port,value)| ((id.into(),port),value)));
+                f.put(payload.into_iter().map(|(port,value)| ((id.into(),port),value)));
                 f.unread.retain(|(step,_),_| step != id);
                 Ok("next")
             }
@@ -527,7 +553,7 @@ impl<'a> Session<'a> {
                 self.drive_timer(f, id, "start", w)?;
                 let outs = Outs::from([("started".into(), Runtime::Known(Value::Signal))]);
                 self.byte_values(&f.path,id,&outs).map_err(|(code,reason)| Stop::Fail(code,reason))?;
-                f.values.extend(outs.into_iter().map(|(port,value)| ((id.into(),port),value)));
+                f.put(outs.into_iter().map(|(port,value)| ((id.into(),port),value)));
                 Ok("next")
             }
             "timer_cancel" => {
@@ -541,7 +567,7 @@ impl<'a> Session<'a> {
                     f.worked.clear();
                 }
                 self.byte_publish(&f.path,id,&outs,owners).map_err(|(code,reason)| Stop::Fail(code,reason))?;
-                f.values.extend(outs.into_iter().map(|(port, r)| ((id.to_string(), port), r)));
+                f.put(outs.into_iter().map(|(port, r)| ((id.to_string(), port), r)));
                 Ok("next")
             }
             "return" => {
@@ -601,9 +627,7 @@ impl<'a> Session<'a> {
         for port in c.ports.iter().filter(|p| p.input && Some(p.name.as_str()) != replaced) {
             let mut values = vec![];
             for wire in image.body(&f.script).wires.iter().filter(|x| x.to.0 == id && x.to.1 == port.name) {
-                // A timer_start gives its started signal to its own timer when it runs (drive_timer); read again from
-                // an earlier run's values, it would start the timer again after it stops.
-                if image.capsules.get(&wire.from.0).is_some_and(|from| from.op["name"] == "timer_start" && from.op["timer"] == id) {
+                if starts_own_timer(image, &wire.from, id) {
                     continue;
                 }
                 w.stats.wires += 1;
@@ -649,7 +673,7 @@ impl<'a> Session<'a> {
         if let (Some(budget),Some(owner)) = (&mut self.bytes,held.first()) {
             budget.slots.insert(format!("{}{}#{}",f.path,from.0,from.1),owner.clone());
         }
-        if f.unread.remove(from).is_some() { f.values.insert(from.clone(),value.clone()); }
+        if f.unread.remove(from).is_some() { f.put([(from.clone(),value.clone())]); }
         Ok((value,held))
     }
 
@@ -662,7 +686,7 @@ impl<'a> Session<'a> {
         let c = &self.image.capsules[id];
         if !f.working.insert(id.to_string()) {
             for port in c.ports.iter().filter(|p| !p.input) {
-                f.values.insert((id.to_string(), port.name.clone()), Runtime::error(REFUSED, format!("{id}'s inputs lead back to itself")));
+                f.put([((id.to_string(), port.name.clone()), Runtime::error(REFUSED, format!("{id}'s inputs lead back to itself")))]);
             }
             return Ok(());
         }
@@ -678,7 +702,7 @@ impl<'a> Session<'a> {
             } else {
                 self.node(id, &read, &f.interface, &mut f.interface_bytes, w.inputs, &f.path, &mut w.stack, &mut w.stats, &mut w.emits)
             };
-            f.values.extend(outs.into_iter().map(|(port, r)| ((id.to_string(), port), r)));
+            f.put(outs.into_iter().map(|(port, r)| ((id.to_string(), port), r)));
             if self.chain_exhausted() { return Err(fail(crate::queue::CHAIN_BUDGET, crate::queue::CHAIN_REASON)); }
             match failure {
                 Some((code, reason)) => Err(Stop::Fail(code, reason)),
@@ -722,7 +746,7 @@ impl<'a> Session<'a> {
             w.stats.nodes += 1;
             let (outs, failure) = self.node(timer, &read, &f.interface, &mut f.interface_bytes, w.inputs, &f.path, &mut w.stack, &mut w.stats, &mut w.emits);
             let error = outs.values().find_map(|r| match r { Runtime::Error { code, reason } => Some((code.clone(), reason.clone())), _ => None });
-            f.values.extend(outs.into_iter().map(|(port, r)| ((timer.to_string(), port), r)));
+            f.put(outs.into_iter().map(|(port, r)| ((timer.to_string(), port), r)));
             match failure.or(error) {
                 Some((code, reason)) => Err(Stop::Fail(code, reason)),
                 None => Ok(()),
@@ -821,7 +845,7 @@ impl<'a> Session<'a> {
             owners.insert("item".into(),held);
         }
         self.byte_publish(&f.path,id,&outs,owners).map_err(|(code,reason)| Stop::Fail(code,reason))?;
-        f.values.extend(outs.into_iter().map(|(port,value)| ((id.into(),port),value)));
+        f.put(outs.into_iter().map(|(port,value)| ((id.into(),port),value)));
         self.forget(f);
         body.map_or(Ok(()), |b| self.flow(f, b, w))
     }
@@ -891,7 +915,7 @@ impl<'a> Session<'a> {
             w.advance(Some(end.unwrap_or(*at)));
             w.expired()?;
             self.byte_values(&f.path,id,&values).map_err(|(code,reason)| Stop::Fail(code,reason))?;
-            f.values.extend(values.into_iter().map(|(port, value)| ((id.into(), port), value)));
+            f.put(values.into_iter().map(|(port, value)| ((id.into(), port), value)));
             if kind == "throttle" { self.throttle_windows.insert(window_key, end.unwrap_or_else(|| at.saturating_add(duration))); }
             return Ok(());
         }
@@ -936,7 +960,7 @@ impl<'a> Session<'a> {
             return Err(error);
         }
         for port in c.ports.iter().filter(|p| !p.input) {
-            f.values.insert((id.into(), port.name.clone()), Runtime::unknown("the host takes the effect after the run"));
+            f.put([((id.into(), port.name.clone()), Runtime::unknown("the host takes the effect after the run"))]);
         }
         // The request handler always needs approval; a step can raise its action's need but not lower it.
         let needs_approval = c.op["needs_approval"] == true || *approval || handler == "request";
@@ -1004,7 +1028,7 @@ impl<'a> Session<'a> {
         let values = recorded_payload(c.ports.iter().filter(|p| !p.input && !matches!(p.name.as_str(),"error_code"|"error_reason"))
             .map(|p| (p.name.as_str(),&p.value_type)),payload).map_err(|e| fail(REFUSED,e.message))?;
         let produced = self.byte_values(&f.path,id,&values);
-        if produced.is_ok() { f.values.extend(values.into_iter().map(|(port,value)| ((id.into(),port),value))); }
+        if produced.is_ok() { f.put(values.into_iter().map(|(port,value)| ((id.into(),port),value))); }
         // A completed action still needs undo when a caller's tighter deadline has crossed.
         self.completed_effect(f,id,w);
         produced.map_err(|(code,reason)| Stop::Fail(code,reason))

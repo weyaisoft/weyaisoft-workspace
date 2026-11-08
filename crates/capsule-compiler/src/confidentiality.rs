@@ -393,6 +393,13 @@ fn contribute<'a>(w: &'a World, ports: &'a types::Ports, receivers: &Receivers<'
     if name == "set" {
         g.connect(pc(id), ("fired_variable", s(&o["variable"]), ""));
     }
+    // A compensating step runs only because its effect was reached and completed, wherever it sits in the script: a
+    // trace that recorded it would show the effect's hidden way.
+    if name == "effect" {
+        if let Some(undo) = o["compensate"].as_str() {
+            g.connect(decision(id), pc(undo));
+        }
+    }
     if name == "state_set" {
         g.connect(pc(id), ("fired_state", s(&o["capsule"]), s(&o["field"])));
     }
@@ -989,6 +996,33 @@ mod tests {
             assert_eq!(fresh.hidden(*node), full.hidden(*node), "{node:?}");
         }
         assert!(fresh.reached("t") && nodes.contains(&token(&key(pc("t")))) && nodes.contains(&token(&key(capsule("n")))));
+    }
+    #[test]
+    fn a_compensating_step_is_reached_through_its_effect() {
+        let mut w = World::default();
+        for kind in ["capsule", "type", "op", "setting", "event"] {
+            w.tables.insert(kind, BTreeMap::new());
+        }
+        put(&mut w, "type", json!({"id":"plain"}));
+        for name in ["script", "branch", "effect"] {
+            put(&mut w, "op", json!({"name":name}));
+        }
+        put(&mut w, "capsule", json!({"id":"s","type":{"id":"plain"},"logic":{"op":{"name":"script"}},"flow":[{"from":"b","exit":"then","to":"e"}]}));
+        put(&mut w, "capsule", json!({"id":"b","type":{"id":"plain"},"home":{"capsule":"s"},"logic":{"op":{"name":"branch"}}}));
+        put(&mut w, "capsule", json!({"id":"e","type":{"id":"plain"},"home":{"capsule":"s"},"logic":{"op":{"name":"effect","compensate":"u"}}}));
+        put(&mut w, "capsule", json!({"id":"u","type":{"id":"plain"},"home":{"capsule":"s"},"logic":{"op":{"name":"effect"}}}));
+        let ports = types::Ports::new();
+        let open = labels(&w, &ports);
+        assert!(!open.reached("e") && !open.reached("u"));
+        // The effect's own way is secret: whether its undo runs would show whether it completed.
+        w.tables.get_mut("capsule").unwrap().get_mut("e").unwrap().value["secret"] = json!(true);
+        let completed = labels(&w, &ports);
+        assert!(completed.outcome("e") && !completed.reached("e") && completed.reached("u"));
+        // The branch decides on a secret: the effect it leads to is hidden, and so is the undo off the flow.
+        w.tables.get_mut("capsule").unwrap().get_mut("e").unwrap().value.as_object_mut().unwrap().remove("secret");
+        w.tables.get_mut("capsule").unwrap().get_mut("b").unwrap().value["secret"] = json!(true);
+        let hidden = labels(&w, &ports);
+        assert!(hidden.reached("e") && hidden.reached("u"));
     }
     #[test]
     fn mirrored_reference_constants() {

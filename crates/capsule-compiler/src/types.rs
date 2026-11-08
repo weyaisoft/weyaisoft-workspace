@@ -1284,6 +1284,7 @@ pub(super) struct Typed {
     pub(super) flow: Provenance,
 }
 checkpoint_struct!(Typed { ports, flow });
+#[cfg(test)]
 pub(super) fn check(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>) -> Ports {
     typed(w, schemas, errors).ports
 }

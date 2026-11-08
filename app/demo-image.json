@@ -1796,7 +1796,7 @@
   },
   "errorcases.s.undo": {
    "capabilities": ["reset","set"],
-   "confidential": {"outcome":true,"ports":["capsule","error_code","error_reason"]},
+   "confidential": {"outcome":true,"ports":["capsule","error_code","error_reason"],"reached":true},
    "declaration": {"bindings":[{"port":"capsule","source":{"kind":"context","ref":"layout.previous"}}],"home":{"capsule":"errorcases.s","host":"steps"},"id":"errorcases.s.undo","logic":{"op":{"action":"open_capsule","moves_money":false,"name":"effect","needs_approval":false,"timeout_ms":300000}},"origin":{"created_ms":1793059200000,"made_by":{"id":"errorcases","kind":"package"}},"owner":{"id":"errorcases","kind":"package"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"A static schema example of coded failures, explicit flow and bounded cleanup; execution belongs to the runtime.","intent":"Declares the error-handling contract for s.undo.","title_key":"capsule.errorcases.s.undo.title"},"type":{"id":"step","version":1}},
    "execution": {"op":{"action":"open_capsule","moves_money":false,"name":"effect","needs_approval":false,"timeout_ms":300000},"source":{"capsule":"errorcases.s.undo","path":"/logic/op"}},
    "home": {"capsule":"errorcases.s","host":"steps","revision":1},

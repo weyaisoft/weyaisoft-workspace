@@ -2018,6 +2018,26 @@ mod compensation {
     }
 
     #[test]
+    fn a_compensated_run_is_traced_through_its_undo_steps_and_passes_capc() {
+        let docs = declarations(false,false,true,"refused");
+        let image = compiled(&docs);
+        let run = Session::new(&image,"en-GB").run(SCRIPT,GO,&inputs().traced()).unwrap();
+        let trace = run.trace(&image,"qa.trace.compensated").unwrap();
+        let verdict = compiler_support::check(&docs,&[("compensated.json".into(),trace.clone())]);
+        assert_eq!(compiler_support::reasons(&verdict),Vec::<String>::new());
+        let json: Json = serde_json::from_slice(&compiler_support::emit(&docs).unwrap()).unwrap();
+        let labels = |id: &str| json["capsules"][id]["confidential"].clone();
+        let recorded: Vec<&str> = trace["steps"].as_array().unwrap().iter().map(|s| s["capsule"].as_str().unwrap()).collect();
+        let expected: Vec<&str> = run.steps.iter().map(String::as_str).filter(|id| labels(id)["reached"] != true).collect();
+        assert_eq!(recorded,expected);
+        // An undo is never more open than the effect it undoes: hidden when that effect's way is.
+        for (undo,effect) in [(UNDO_A,A),(UNDO_B,B)] {
+            assert!(labels(effect)["outcome"] != true || labels(undo)["reached"] == true,"{undo}: {}",labels(undo));
+        }
+        assert!(expected.contains(&GO));
+    }
+
+    #[test]
     fn two_completed_effects_are_undone_in_reverse_order_after_finally() {
         let result = run(&declarations(false,false,true,"refused"),&inputs());
         assert_eq!(error_code(&result),"refused");
@@ -3635,7 +3655,7 @@ mod trace_acceptance {
         compiler_support::reasons(&compiler_support::check(&compiler_support::corpus(), traces))
     }
     fn traced(script: &str, trigger: &str, inputs: &Inputs, run_id: &str) -> (capsule_runtime::ScriptRun, Json) {
-        let run = Session::new(image(), "en-GB").run(script, trigger, inputs).unwrap();
+        let run = Session::new(image(), "en-GB").run(script, trigger, &inputs.clone().traced()).unwrap();
         let trace = run.trace(image(), run_id).unwrap();
         (run, trace)
     }
@@ -3653,17 +3673,23 @@ mod trace_acceptance {
         assert_eq!(refusals(&docs), Vec::<String>::new());
         let json: Json = serde_json::from_slice(emitted()).unwrap();
         let labels = |id: &str| json["capsules"][id]["confidential"].clone();
-        for (run, trace) in &runs {
+        for (i, (run, trace)) in runs.iter().enumerate() {
             let recorded: Vec<&str> = trace["steps"].as_array().unwrap().iter().map(|s| s["capsule"].as_str().unwrap()).collect();
             // Every step taken is recorded, in order, but those the labels leave out: one reached through a
-            // confidential outcome, and a confidential decision's later visits. A budget's refused step is recorded.
+            // confidential outcome, and a confidential decision's later visits.
             let mut decided = std::collections::BTreeSet::new();
-            let expected: Vec<&str> = run.steps.iter().map(String::as_str)
+            let mut expected: Vec<&str> = run.steps.iter().map(String::as_str)
                 .filter(|id| labels(id)["reached"] != true && (labels(id)["outcome"] != true || decided.insert(*id)))
                 .collect();
-            assert!(recorded.len() >= expected.len() && recorded[..expected.len()] == expected[..], "{} {recorded:?} {:?}", trace["run_id"], run.steps);
-            assert!(recorded.len() <= expected.len() + 1);
+            // The budget run's refused step was never taken, but is recorded with its code.
+            if i == 3 {
+                expected.push(recorded.last().unwrap());
+            }
+            assert_eq!(recorded, expected, "{} {:?}", trace["run_id"], run.steps);
         }
+        // The steps of a script a use step calls are recorded with the caller's.
+        let alert: Vec<&str> = runs[0].1["steps"].as_array().unwrap().iter().map(|s| s["capsule"].as_str().unwrap()).collect();
+        assert!(alert.contains(&"alerts.log.start") && alert.contains(&"alerts.log.end"), "{alert:?}");
         // The loop decides on an unresolved context input, which is confidential: its way is redacted and the steps
         // it reaches are left out.
         assert_eq!(labels("loopboth.script.each")["outcome"], true, "{}", labels("loopboth.script.each"));
@@ -3696,8 +3722,35 @@ mod trace_acceptance {
     }
 
     #[test]
-    fn a_malformed_run_id_is_refused() {
-        let run = Session::new(image(), "en-GB").run(ON_ALERT, START, &alert(&["ann"])).unwrap();
+    fn without_its_labels_a_secret_is_still_redacted() {
+        let unlabelled = changed(|json| {
+            for c in json["capsules"].as_object_mut().unwrap().values_mut() {
+                c.as_object_mut().unwrap().remove("confidential");
+            }
+        });
+        let run = Session::new(&unlabelled, "en-GB").run("vault.report", "vault.report.start", &Inputs::new().at(AT).traced()).unwrap();
+        let trace = run.trace(&unlabelled, "qa.trace.unlabelled").unwrap();
+        let post = trace["steps"].as_array().unwrap().iter().find(|s| s["capsule"] == "vault.report.post").unwrap();
+        assert_eq!(post["inputs"]["token"]["secret"], true, "{post}");
+        assert!(post["inputs"]["token"].get("value").is_none(), "{post}");
+        assert!(!serde_json::to_string(&trace).unwrap().contains("vault.status_token"));
+    }
+
+    #[test]
+    fn a_trace_is_refused_for_an_untraced_run_a_malformed_id_or_an_image_without_access_sets() {
+        let session = || Session::new(image(), "en-GB");
+        let untraced = session().run(ON_ALERT, START, &alert(&["ann"])).unwrap();
+        let refusal = untraced.trace(image(), "qa.trace.untraced").unwrap_err();
+        assert_eq!(refusal.code, "R_TRACE");
+        assert!(refusal.message.contains("traced"), "{}", refusal.message);
+        let run = session().run(ON_ALERT, START, &alert(&["ann"]).traced()).unwrap();
         assert_eq!(run.trace(image(), "Not An Id").unwrap_err().code, "R_TRACE");
+        let bare = changed(|json| {
+            json["scripts"][ON_ALERT].as_object_mut().unwrap().remove("access");
+        });
+        let run = Session::new(&bare, "en-GB").run(ON_ALERT, START, &alert(&["ann"]).traced()).unwrap();
+        let refusal = run.trace(&bare, "qa.trace.bare").unwrap_err();
+        assert_eq!(refusal.code, "R_TRACE");
+        assert!(refusal.message.contains("access set"), "{}", refusal.message);
     }
 }
