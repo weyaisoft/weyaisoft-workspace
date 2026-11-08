@@ -59,9 +59,10 @@ pub struct ScriptRun {
 }
 
 /// What a traced run started from - its script, trigger and host inputs (the recorded clock, events and effect
-/// completions among them), and the session state it could read: op states, values kept from earlier runs, shared
-/// variables, throttle windows and, for a queued run, its causal chain's budget so far. State that a run a secret
-/// decided left behind is left out: a run that read it would have its trace end at a secret and keep no recording. [`Session::replay`] runs it
+/// completions among them), and the session state it could read: shared variables, and the op states, values kept
+/// from earlier runs and throttle windows under its script's path (a run reads no other), and for a queued run its
+/// causal chain's budget so far. State that a run a secret decided left behind is left out: a run that read it would
+/// have its trace end at a secret and keep no recording. [`Session::replay`] runs it
 /// again from this alone and gives the same run, a time-out included (REQ-0037).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Recording {
@@ -349,22 +350,26 @@ impl<'a> Session<'a> {
         }
         let crossed = self.settle(vec![], &format!("{script}/"), script);
         self.bytes = None;
-        // A run a secret decided keeps no recording: run again, it would show what its trace hides.
-        let recording = started.filter(|_| !crossed && !walk.traced.as_deref().is_some_and(crate::trace::ended)).map(Box::new);
+        // A run a secret decided keeps no recording: run again, it would show what its trace hides. Its trace ends
+        // where the secret decided it (mark_crossed), so an ended trace covers every such run.
+        let recording = started.filter(|_| !walk.traced.as_deref().is_some_and(crate::trace::ended)).map(Box::new);
         Ok(ScriptRun { script: script.into(), trigger: trigger.into(), steps: walk.taken, values: frame.values, outputs: frame.outputs, effects: walk.effects, emits: walk.emits, failure, compensation_failures, traced: walk.traced, image: self.image.loaded, recording, crossed })
     }
 
-    /// The session state a run starting now could read, but none a run that a secret decided left behind, with what
-    /// the run was given.
+    /// The session state a run of `script` starting now could read, but none a run that a secret decided left behind,
+    /// with what the run was given. Op state, earlier values and throttle windows live under the path of the run that
+    /// keeps them, so the run's own are those under `script/`.
     fn started(&self, script: &str, trigger: &str, inputs: &Inputs) -> Recording {
         fn public<V: Clone>(map: &BTreeMap<String, V>, open: impl Fn(&str) -> bool) -> BTreeMap<String, V> {
             map.iter().filter(|(key, _)| open(key)).map(|(key, v)| (key.clone(), v.clone())).collect()
         }
+        let root = format!("{script}/");
+        let own = |kind: &'static str| { let root = &root; move |key: &str| key.starts_with(root.as_str()) && !self.marked(kind, key) };
         Recording { script: script.into(), trigger: trigger.into(), locale: self.locale.clone(), inputs: inputs.clone(),
-            state: public(&self.state, |key| !self.marked("state", key)),
-            previous: public(&self.previous, |key| !self.marked("previous", key)),
+            state: public(&self.state, own("state")),
+            previous: public(&self.previous, own("previous")),
             shared: public(&self.shared, |key| !self.marked("shared", key)),
-            throttle_windows: public(&self.throttle_windows, |key| !self.marked("throttle", key)),
+            throttle_windows: public(&self.throttle_windows, own("throttle")),
             chain: self.chain_so_far(), image: self.image.loaded }
     }
 

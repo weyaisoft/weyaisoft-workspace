@@ -1047,6 +1047,36 @@ fn a_recording_leaves_out_what_a_secret_decided_run_left_behind() {
 }
 
 #[test]
+fn a_recording_keeps_only_its_own_scripts_state() {
+    // go leaves the cache seen's state and plain's earlier value under qa.taint/; qa.marker reads neither.
+    let image = taint_image(&[]);
+    let mut session = Session::new(&image,"en-GB");
+    session.run("qa.taint","qa.taint.go",&taint_inputs()).unwrap();
+    let marker = session.run("qa.marker","qa.marker.go",&taint_inputs()).unwrap();
+    let recording = marker.recording().unwrap();
+    let held = format!("{recording:?}").split_once("trace: true }, ").unwrap().1.to_string();
+    for left in ["qa.taint.seen","qa.taint.plain"] { assert!(!held.contains(left),"{left} kept in {held}"); }
+    // qa.mark is a shared variable, which any run may read.
+    assert!(held.contains("\"qa.mark\""),"{held}");
+    assert_eq!(Session::replay(&image,recording).unwrap(),marker);
+    // A later qa.taint run keeps them.
+    let again = session.run("qa.taint","qa.taint.go6",&taint_inputs()).unwrap();
+    let held = format!("{:?}",again.recording().unwrap()).split_once("trace: true }, ").unwrap().1.to_string();
+    for left in ["qa.taint.seen","qa.taint.plain"] { assert!(held.contains(left),"{left} missing from {held}"); }
+}
+
+#[test]
+fn a_replay_runs_in_the_recorded_locale() {
+    // boom fails with a reason text in the session's locale; a locale the image has no text for shows the key.
+    let image = taint_image(&[]);
+    let reason = |run: &capsule_runtime::ScriptRun| format!("{:?}",run.failure);
+    let english = Session::new(&image,"en-GB").run("qa.taint","qa.taint.go5",&taint_inputs()).unwrap();
+    let other = Session::new(&image,"xx-XX").run("qa.taint","qa.taint.go5",&taint_inputs()).unwrap();
+    assert_ne!(reason(&english),reason(&other));
+    assert_eq!(Session::replay(&image,other.recording().unwrap()).unwrap(),other);
+}
+
+#[test]
 fn an_emit_in_a_script_raises_its_event_once_beside_its_effects_and_only_on_a_known_true() {
     let image = emitter();
     let inputs = |when: Option<bool>| {

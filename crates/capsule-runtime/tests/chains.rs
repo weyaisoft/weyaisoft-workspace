@@ -146,6 +146,10 @@ fn a_run_a_secret_decided_hides_the_runs_it_started() {
     // Whether the child raised the event that started the second run is the secret: the second run shows no step.
     let hidden = runs(&labelled(true));
     assert_eq!(hidden,vec![(true,vec![GO.to_string(),CHILD_GO.to_string()]),(true,vec![])]);
+    // Neither keeps a recording, the second, which started marked, included.
+    let kept = |image: &Image| batch(image,&input(Some(2),Some(10),false).traced()).0.iter().map(|(_,run)| run.recording().is_ok()).collect::<Vec<_>>();
+    assert_eq!(kept(&labelled(false)),[true,true]);
+    assert_eq!(kept(&labelled(true)),[false,false]);
 }
 
 #[test]
