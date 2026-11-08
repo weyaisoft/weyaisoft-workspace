@@ -337,12 +337,14 @@ decisions:
   - id: differential_budget
     date: "2026-10-28"
     title: The differential between validate.mjs and capc must finish in under 50 seconds on the lead's PC
-    status: accepted
+    status: superseded
+    superseded_by: capsule_compiler
     context: Compiler tickets required the differential to run in under 40 s. As the compiler ported every check, main itself reached 35 to 40 s on this PC, and timings swing by several seconds when another seat's cargo build shares the machine; ticket 373's review failed on 40.60 s in one of two runs with no defect found. Decided by the lead; owner can overturn it.
     decision: The budget is under 50 s on this PC, checked twice under cargo test --offline. A ticket that adds more than about 10% to the differential says why.
     consequences:
       - crates/capsule-compiler/README.md states the 50 s budget (ticket 373).
       - Seats on linux-host report their own before-and-after timings; QA and the lead time it on this PC.
+      - "2026-11-08 - superseded: ticket 2717 (merge 7b2eff92) deleted validate.mjs and the differential, so capc is the one checker (decision capsule_compiler) and there is nothing left to time."
   - id: independent_subagent_signoff
     date: "2026-10-28"
     title: An independent sub-agent may sign off when no one on the team can
@@ -356,11 +358,13 @@ decisions:
   - id: differential_budget_isolated
     date: "2026-10-28"
     title: The differential's 50 s budget is timed on its own, best of two
-    status: accepted
+    status: superseded
+    superseded_by: capsule_compiler
     context: Supersedes the measuring part of differential_budget. Timed inside the full cargo suite while other seats build on the same PC, the differential swings from about 37 s to 58 s with no code change. On 2026-10-28 ticket 457, which changes no compiler code, failed QA at 51.01 s that way, blocking a merge on machine load. Decided by the lead; owner can overturn it.
     decision: The budget is under 50 s for cargo test -p capsule-compiler --offline --test differential -- --nocapture --test-threads=1 run on its own on the lead's PC, best of two runs. Full-suite timings are reported but don't block. A ticket that adds more than about 10% to the isolated time still says why.
     consequences:
       - differential_budget's 50 s limit and 10% rule stand; only how it is measured changes.
+      - "2026-11-08 - superseded: ticket 2717 (merge 7b2eff92) deleted validate.mjs and the differential, so capc is the one checker (decision capsule_compiler) and there is nothing left to time."
   - id: team_balance
     date: "2026-10-28"
     title: A balanced team - one developer on each model, review on Sol, QA on Opus, every seat on high

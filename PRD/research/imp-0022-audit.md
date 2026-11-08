@@ -138,3 +138,22 @@ TST-0024 stays **accepted**, and nothing is added to it. The union and ranges ga
 - IMP-0022: the ARC-0018 delivery (`memory.yaml` `cas_schema_revision`) is finished only once the four lines above are closed; its order can't be re-checked by a command.
 - TST-0024: a ticket must pin zone rules in the image and test `time_at` and `time_parts` (`crates/capsule-runtime/src/ops.rs:402-415`, both through `zone_offset`) on a named zone such as `Europe/London`, including a daylight-saving change. `date_add` needs no zone rules (`ops.rs:391`).
 - TST-0024 (not a gap in the clause, but nothing keeps it true): a committed test that every new value type and op keeps a valid and a refused example would replace this audit's one-off probe.
+
+## Re-audit 2026-11-08 (the builder, a QA sub-agent on main dbfeefc5)
+
+validate.mjs is gone (ticket 2717, merge 7b2eff92), so "validate.mjs enforces" now reads as capc: ARC-0018 already says
+"validate.mjs, then the compiler". Every gap in the 2026-11-02 list is closed:
+
+| Gap | Now | Command | Printed |
+| --- | --- | --- | --- |
+| Type, catalogue and schema revision writes | `change-set.schema.json` has `types`, `themes`, `catalogues` and `schemas`, with valid examples and pinned refusals (`R_TYPE_CORE`, `R_CATALOGUE_CORE`, `R_SCHEMA_INSTALLED`); the valid schema adoption is a committed test, since the toolchain ships one version of each schema | `cargo run --offline -p capsule-compiler --bin capc -- corpus`; `cargo test --offline -p capsule-compiler --test schema_adoption` | `PASS corpus: 76 valid documents together; 441 refused examples, each with its pinned refusal`; 5 passed |
+| Renderer contracts enforced before a run | capc reads `renderer-contracts.json` (`crates/capsule-compiler/src/types.rs`) and checks `content.props`; 6 refused props examples pinned | `cargo test --offline -p capsule-compiler --test renderer_props --test renderer_props_checkers` | 4 and 5 passed |
+| Money-moving effects in a loop | `batch_approval` on loops (`capsule.schema.json`), checked in `crates/capsule-compiler/src/logic.rs` (`L_LOOP_MONEY`); scripts have no parallel branches (README) | capc corpus | valid `loop-batch-approval`, `loop-batch-inner`; 5 refused `loop-money-*` |
+| A refused change set at scope override | `examples/invalid/change-set-setting-override-locked.json`, pinned `A_VALUE_POLICY` | capc corpus | pass |
+| Named zones for `time_at` and `time_parts` | images pin `zone_rules` (tzdata 2026f); `evaluate.rs` asserts Europe/London's 2026-03-29 and 2026-10-25 changes | `cargo test --offline -p capsule-runtime --test evaluate` | 44 passed |
+| A committed example-coverage test | `capsuleer-schemas/example-coverage.test.mjs`, now a Traceability workflow step | `node --test capsuleer-schemas/example-coverage.test.mjs` | 4 passed |
+
+IMP-0022 moves to **implemented** and TST-0024 to **verified** (revision 5 each). IMP-0022 isn't verified: none of its
+other tests (TST-0022, TST-0023, TST-0025, TST-0026) is verified. One question the audit raised went to the builder:
+a `use` with `each: true` of a script that moves money runs it once per item outside any loop, and isn't held to
+`batch_approval`; the builder decided it counts as a batch (decision money_loop_batch_approval) and builds the check.

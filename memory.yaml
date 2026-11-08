@@ -47,23 +47,6 @@ open_questions: []
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
-  - id: cas_schema_revision
-    outcome: The schema set carries the experiment fixes and the scripting model (IMP-0022, ARC-0018) - op, event, effect, error and gesture catalogues, change sets, run rules, errors, new data types and ops, variable lifetimes, state machines, and trace, log and test capsules - each enforced by validate.mjs with a valid and a refused example.
-    status: open
-    acceptance_check: node validate.mjs passes on every valid example and refuses every refused example for its stated reason; TST-0024 and the schema-level parts of TST-0022, TST-0023, TST-0025 and TST-0026 pass; validate_traceability.py --base origin/main passes.
-    evidence:
-      - Run as InterChat tickets (pattern product_work_goes_to_the_team). Step 1A, canonical comparison and the schema index - ticket 1, merged as PR 17 (eb85d8d, 2026-10-27); the lead ran node validate.mjs (29 valid, 60 refused), the traceability check and the 94 unit tests on 57cc085.
-      - Step 1B, op, event and effect signatures - ticket 3, merged as PR 22 (27050c2); its Codex follow-up (package type ports, loop effect counts) - ticket 25, PR 23 (17e3d4b).
-      - Step 2, change sets (change-set@1) - ticket 30, merged as PR 25 (834892e); its Codex follow-up (a replaced capsule must take exactly the next revision) - ticket 36, PR 27 (efc4a27). Review and QA reported node validate.mjs at 34 valid and 77 refused; the lead reran it, the unit tests and the traceability check on 9d60d43, all passing.
-      - Step 3, run rules and budgets - ticket 44, merged as PR 31 (e7e3613); its Codex follow-up (programs without a logic field still get the limits) - ticket 51, PR 33 (da3de4e).
-      - Step 4, errors, catch, finally, compensation and timeouts - ticket 56, PR 36; QA passed on 3940a5c (36 valid examples, all expected refusals, 98 tests).
-      - Next in ARC-0018's order - data types, variable lifetimes, state machines, and trace, log and test capsules, one ticket each.
-      - Step 8, trace, log and test capsules - ticket 103, merged as PR 62 (90c472c) after six rounds; on the merge the lead ran validate.mjs, the matrix, app-image, renderer-props and cargo differential checks (zero disagreements). Codex found four gaps no current use can hit (traces checked against the edited world, error-exit and signal-input tests, secret branch outcomes recorded unredacted), now ticket 188, which must land before runtime work (IMP-0011). Then the opaque secret type (REQ-0051).
-      - Ticket 188 (step 8's follow-up) merged as PR 69 (ce3189f) after five rounds. Codex then found two more control-flow leaks and unbounded state-machine propagation; ticket 234 rebuilds trace confidentiality on one program-counter label (decision trace_confidentiality_pc_label), and runtime work (IMP-0011) waits for it.
-      - Ticket 282 (the opaque secret type, the last step) merged as PR 79 (02ebe98) on 2026-10-28. Every step has landed; closing the task needs its acceptance tests checked and IMP-0022's status moved.
-      - 2026-10-29 - ticket 1059 audited IMP-0022 and its tests against the code (PR 175, PRD/research/imp-0022-audit.md); the items stay accepted until the gaps it lists are closed.
-      - 2026-11-07 - nothing in flight since the InterChat team stopped (decision solo_build_internal_review); open until the builder reaches it in PRD/goals.md order.
-    blockers: []
   - id: store_checks_only_what_changes
     outcome: The capsule store follows the Fork's database guide (decision stack_on_the_fork, Fork wiki/web/low-latency-apps.md rules 4 and 5). Clients check a draft change set locally with the wasm compiler. The store's reducer checks only what the change set can affect, using summary tables kept in the same transaction. Emitting the image and a periodic full check run in a scheduled reducer after the commit. ARC-0014's draft text ("runs the compiler on the world plus the change set") is revised to match, and an incremental change-set checking ticket follows ticket 446.
     status: open
@@ -79,15 +62,6 @@ active_tasks:
       - 2026-10-29 - the initial load still ends with one whole-world check in one call, which ran out of fuel at 50,000 capsules on build 94 (results.md). Build 95 (Fork, Lobby 6118) raises module memory to 2 GiB, but the per-call budget is still about 60 s. Ticket 990 loads in dependency-ordered batches, each checked incrementally. Peak live heap at 50,000 was 2,224,683,137 bytes, just over 2 GiB, so memory needs its own ticket. The lead runs the live probe on build 95 after 990 lands; ARC-0014 can be accepted then.
       - 2026-10-30 - ticket 990 merged as PR 170 (f99d9f7). On a quiet, exclusively booked linux-host (Ryzen 7 5800X) the slowest accepted call at 50,000 capsules took 4.0205 s and 4.0408 s (two runs); the lead's earlier fails on a busy host were withdrawn (pattern time_targets_on_a_quiet_host). The lead's live probe on a fresh build-96 standalone (127.0.0.1:3299, 2 GiB) failed at batch 10 with HTTP 530 and rust_oom inside Session::save_state while it encoded the raw checked state (fork/capsule-store/live-probes/build96-990-50000-server.txt). Batch 9's call took 6.03 s inside the Fork. Ticket 1142 streams the saved state through deflate (miniz_oxide, vendored by PR 180); at 50,000 capsules it is 248,694,332 bytes raw and 18,922,046 gzipped (tools/worldgen/state-579-moved.md).
       - 2026-11-07 - nothing in flight since the InterChat team stopped (decision solo_build_internal_review); open until the builder reaches it in PRD/goals.md order.
-    blockers: []
-  - id: runtime_followups_after_pause
-    outcome: Two follow-ups from the overnight runtime tickets are built or declined.
-    status: open
-    acceptance_check: Each is built, or declined by owner.
-    evidence:
-      - A script loop charges each item again on top of its still-live list (crates/capsule-runtime/src/script.rs:673-679) while map, filter, reduce and group share the list's charge (lib.rs:1243); it errs safe but can refuse a run that fits (1156's review and QA).
-      - The differential took 48.35 s best of two on linux-host at 1211's head, about 1.6 s under its 50 s budget (1211's QA); the lead's PC took 36.79 s.
-      - 2026-10-30 - the pause lifted; the loop charge is ticket 1266. The lead opened no ticket for the differential - its 50 s budget is timed on the lead's PC (decision differential_budget), where it took 36.79 s - and put that to owner.
     blockers: []
   - id: parked_proposals_2026_10_28
     outcome: Ideas owner raised on 2026-10-28 and the lead's proposals for them, parked so the team stays on the path to CAS (owner - "make a note of all this but lets stay on track for now"). Each needs owner's OK before planning items or work.

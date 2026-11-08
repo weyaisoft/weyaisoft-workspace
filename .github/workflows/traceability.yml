@@ -112,6 +112,11 @@ jobs:
       - name: Check schemas and examples
         if: github.event_name == 'push' && steps.paths.outputs.compiled == 'true'
         run: cargo run --offline -p capsule-compiler --bin capc -- corpus
+      # trace: REQ-0039 TST-0024
+      # Every value type and op keeps a valid and a refused example (TST-0024); without a gate nothing kept it true.
+      - name: Check every value type and op keeps a valid and a refused example
+        if: steps.paths.outputs.compiled == 'true'
+        run: node --test capsuleer-schemas/example-coverage.test.mjs
       - name: Check the capability matrix is current
         if: steps.paths.outputs.compiled == 'true'
         run: cargo run --offline -p capsule-compiler --bin capc -- matrix --check
