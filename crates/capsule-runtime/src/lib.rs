@@ -1126,8 +1126,9 @@ pub struct Session<'a> {
     machines: BTreeMap<(String, Option<String>), machine::Current>,
     throttle_windows: BTreeMap<String, i64>,
     test: Option<Box<test::Test>>,
-    /// What script and machine runs that a secret decided left behind (REQ-0037), by taint_key: op state, earlier
-    /// values, shared variables, throttle windows and machine instances. A run that reads one is decided by it too.
+    /// The shared variables and machine instances that script and machine runs a secret decided left behind or could
+    /// have written (REQ-0037), by taint_key. A run that reads one is decided by it too. (Op state, earlier values and
+    /// throttle windows are marked by path, in tainted_under.)
     tainted: BTreeSet<String>,
     /// Paths under which a run that a secret decided may have written, by taint_key of kind and path: every op state,
     /// earlier value and throttle window below one is tainted for the rest of the Session, since a secret can decide

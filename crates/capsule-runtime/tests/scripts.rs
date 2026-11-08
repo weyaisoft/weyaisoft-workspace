@@ -860,7 +860,8 @@ fn a_secret_emit_rule_ends_the_trace_where_it_is_worked_out() {
 /// A script whose call triggers each leave or read something a run keeps in the Session. go: b decides whether keep
 /// sets qa.mark and count and note work out the cache seen and the plain rule plain. go2: r1 reads qa.mark. go3: s1
 /// reads seen's state. go4: s2 reads the cache prior, which reads plain's earlier value. go5: like go, but the run fails
-/// after keep2's set. go6: keep3 sets qa.mark with no branch before it.
+/// after keep2's set. go6: keep3 sets qa.mark with no branch before it. go7: b3 decides whether the run uses qa.marker,
+/// which sets qa.mark2. go8: r2 reads qa.mark2.
 fn taint_docs() -> Vec<(String, Json)> {
     let mut docs = compiler_support::base();
     let count = json!({"kind":"decimal","unit":"count"});
@@ -871,23 +872,28 @@ fn taint_docs() -> Vec<(String, Json)> {
         exit("count","next","note"),exit("note","next","end"),exit("go2","next","r1"),exit("r1","then","end"),exit("r1","else","end"),
         exit("go3","next","s1"),exit("s1","next","end"),exit("go4","next","s2"),exit("s2","next","end"),
         exit("go5","next","b2"),exit("b2","then","keep2"),exit("b2","else","end"),exit("keep2","next","boom"),
-        exit("go6","next","keep3"),exit("keep3","next","end")]);
+        exit("go6","next","keep3"),exit("keep3","next","end"),
+        exit("go7","next","b3"),exit("b3","then","mark"),exit("b3","else","end"),exit("mark","next","end"),
+        exit("go8","next","r2"),exit("r2","then","end"),exit("r2","else","end")]);
     script["wires"] = json!([wire(&t("seen"),"out",&t("count"),"value"),wire(&t("plain"),"out",&t("note"),"value"),
         wire(&t("seen"),"out",&t("s1"),"value"),wire(&t("plain"),"out",&t("prior"),"value"),wire(&t("prior"),"out",&t("s2"),"value")]);
     let mut caps = vec![script];
-    for go in ["go","go2","go3","go4","go5","go6"] {
+    for go in ["go","go2","go3","go4","go5","go6","go7","go8"] {
         caps.push(probe(&docs,"step",&t(go),json!({"name":"trigger","on":"call"}),Some("qa.taint")));
     }
     for (id,op,bound) in [("b",json!({"name":"branch"}),Some("when")),("b2",json!({"name":"branch"}),Some("when")),
+        ("b3",json!({"name":"branch"}),Some("when")),
         ("keep",json!({"name":"set","variable":"qa.mark"}),Some("value")),("keep2",json!({"name":"set","variable":"qa.mark"}),Some("value")),
         ("keep3",json!({"name":"set","variable":"qa.mark"}),Some("value")),("count",json!({"name":"set","variable":"qa.n1"}),None),
         ("note",json!({"name":"set","variable":"qa.n2"}),None),("r1",json!({"name":"branch"}),None),
+        ("r2",json!({"name":"branch"}),None),
         ("s1",json!({"name":"set","variable":"qa.n3"}),None),("s2",json!({"name":"set","variable":"qa.n4"}),None),
         ("boom",json!({"name":"fail","code":"refused","reason_key":"capsule.menus.default.title"}),None),
         ("end",json!({"name":"return"}),None)] {
         let mut c = probe(&docs,"step",&t(id),op,Some("qa.taint"));
         if let Some(port) = bound { c["bindings"] = json!([binding(port)]); }
         if id == "r1" { c["bindings"] = json!([{"port":"when","source":{"kind":"variable","ref":"qa.mark"}}]); }
+        if id == "r2" { c["bindings"] = json!([{"port":"when","source":{"kind":"variable","ref":"qa.mark2"}}]); }
         caps.push(c);
     }
     for (id,op) in [("seen",json!({"name":"cache","max_age_ms":1000})),("prior",json!({"name":"cache","max_age_ms":1000})),
@@ -897,12 +903,22 @@ fn taint_docs() -> Vec<(String, Json)> {
         if id == "seen" { c["bindings"] = json!([binding("value")]); }
         caps.push(c);
     }
+    caps.push(probe(&docs,"use",&t("mark"),json!({"name":"use","component":"qa.marker","revision":1}),Some("qa.taint")));
+    let mut marker = probe(&docs,"script","qa.marker",json!({"name":"script","max_effects":0}),None);
+    marker["flow"] = json!([edge("qa.marker.go","qa.marker.set"),edge("qa.marker.set","qa.marker.end")]);
+    caps.push(marker);
+    caps.push(probe(&docs,"step","qa.marker.go",json!({"name":"trigger","on":"call"}),Some("qa.marker")));
+    let mut set = probe(&docs,"step","qa.marker.set",json!({"name":"set","variable":"qa.mark2"}),Some("qa.marker"));
+    set["bindings"] = json!([binding("value")]);
+    caps.push(set);
+    caps.push(probe(&docs,"step","qa.marker.end",json!({"name":"return"}),Some("qa.marker")));
     let mut variable = |id: &str, ty: Json, value: Json| {
         let mut v = probe(&docs,"variable",id,json!({"name":"variable","value_type":ty,"value":value,"audience":"shared","lifetime":"session"}),None);
         v["ports"] = json!([]);
         v
     };
     caps.push(variable("qa.mark",json!({"kind":"bool"}),json!(false)));
+    caps.push(variable("qa.mark2",json!({"kind":"bool"}),json!(false)));
     for n in ["qa.n1","qa.n2","qa.n3","qa.n4"] { caps.push(variable(n,count.clone(),json!("0"))); }
     docs.extend(caps.into_iter().map(|c| (c["id"].as_str().unwrap().to_string(),c)));
     docs
@@ -918,9 +934,9 @@ fn taint_inputs() -> Inputs { taint_inputs_when(true) }
 /// The taint script's inputs, with the branches b and b2 going `when`'s way.
 fn taint_inputs_when(when: bool) -> Inputs {
     let mut inputs = Inputs::new().at(AT).value("qa.taint.seen","value",count("1"));
-    for id in ["b","b2"] { inputs = inputs.json(&format!("qa.taint.{id}"),"when",json!(when)); }
+    for id in ["b","b2","b3"] { inputs = inputs.json(&format!("qa.taint.{id}"),"when",json!(when)); }
     for id in ["keep","keep2","keep3"] { inputs = inputs.json(&format!("qa.taint.{id}"),"value",json!(true)); }
-    inputs.traced()
+    inputs.json("qa.marker.set","value",json!(true)).traced()
 }
 /// Each step of a run's trace, with its exit.
 fn traced_exits(image: &Image, run: &capsule_runtime::ScriptRun) -> Vec<(String, Json)> {
@@ -960,6 +976,12 @@ fn a_shared_variable_a_secret_decided_hides_the_step_that_reads_it_in_a_later_ru
     assert_eq!(after_when(&open,&["go"],"go2",false).0,vec![false]);
     // A run that fails never writes qa.mark, but that it didn't is b2's secret too.
     assert_eq!(after(&labelled,&["go5"],"go2"),(vec![true],hidden));
+    // So it is when b3 sends the run past the script it uses, which would have set qa.mark2.
+    let used = taint_image(&["b3"]);
+    let hidden = vec![step_exit("go8",json!("next")),step_exit("r2",json!({"secret":true}))];
+    assert_eq!(after_when(&used,&["go7"],"go8",false),(vec![true],hidden.clone(),None));
+    assert_eq!(after_when(&used,&["go7"],"go8",true),(vec![true],hidden,None));
+    assert_eq!(after_when(&open,&["go7"],"go8",false),(vec![false],vec![step_exit("go8",json!("next")),step_exit("r2",json!("else")),step_exit("end",Json::Null)],None));
     // A later run that sets qa.mark on public values alone makes it public again.
     assert_eq!(after(&labelled,&["go","go6"],"go2"),(vec![true,false],vec![step_exit("go2",json!("next")),step_exit("r1",json!("then")),step_exit("end",Json::Null)]));
 }

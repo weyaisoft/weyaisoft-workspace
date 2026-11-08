@@ -186,7 +186,7 @@ fn an_event_with_no_transition_after_a_secret_guard_reads_only_the_instance_mark
 }
 
 #[test]
-fn a_secret_guard_marks_the_instance_even_when_the_next_run_reads_nothing_it_left() {
+fn a_secret_guard_marks_what_the_next_unguarded_press_reads() {
     let m = "casmachines.bar";
     let image = |secret: bool| {
         let mut json: Json = serde_json::from_slice(&capsule_compiler::emit(&capsule_compiler::Options::default()).unwrap()).unwrap();
