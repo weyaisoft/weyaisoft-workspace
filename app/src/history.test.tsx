@@ -13,9 +13,10 @@ import { App, ImageView } from './App'
 import { historyRows, HISTORY_LIMIT, offersUndo, savedTime } from './history'
 import type { AppImage } from './image'
 import { schemaDigests } from './schema-digest'
-import { loadHistory, loadStoredValues, saveSettings, undoChangeSet, type HistoryEntry } from './store'
+import { loadHistory, loadStoredValues, resetSetting, saveSettings, undoChangeSet, withStoredValues, type HistoryEntry, type StoredValue } from './store'
+import { undoHideRefusal } from './rollback'
 import { live } from './fixtures/live-connection'
-import { fakeStore, STORE, DB, PROFILE, storeQuery, type FakeStore } from './fixtures/store'
+import { fakeStore, stored, STORE, DB, PROFILE, storeQuery, type FakeStore } from './fixtures/store'
 import cas from '../cas-image.json'
 
 vi.mock('./module_bindings', async original => {
@@ -168,6 +169,96 @@ test('Undo saves the undo as a new entry at the top, and a refusal shows its rea
   expect(within(row(5)).queryByRole('alert')).toBeNull()
   expect(fake.changeSets()).toHaveLength(changes)
   expect(fake.world.revision).toBe(6)
+})
+
+test("Undo can't hide what Hide can't: undoing a protected capsule's restore is refused with Hide's reason; removable going back with it hides", async () => {
+  const TREE = 'cas.pages.map.tree', FIXED = 'cas.pages.showcase.unremovable', SHOWN = 'placement.shown', REMOVABLE = 'lifecycle.removable'
+  const address = { store: STORE, db: DB, profile: PROFILE }
+  const fake = await withStore({ revision: 3 }, async fake => {
+    await saveSettings(address, 3, [{ capsule: TREE, setting: SHOWN, value: false, replaces_revision: null }], 'Hide tree', fake.fetch)
+    await saveSettings(address, 4, [{ capsule: FIXED, setting: REMOVABLE, value: true, replaces_revision: null },
+      { capsule: FIXED, setting: SHOWN, value: false, replaces_revision: null }], 'Hide panel', fake.fetch)
+    await saveSettings(address, 5, [{ capsule: TREE, setting: SHOWN, value: true, replaces_revision: 1 }], 'Restore tree', fake.fetch)
+    await saveSettings(address, 6, [{ capsule: FIXED, setting: REMOVABLE, value: false, replaces_revision: 1 },
+      { capsule: FIXED, setting: SHOWN, value: true, replaces_revision: 1 }], 'Restore panel', fake.fetch)
+  })
+  await waitFor(() => expect(list()!.querySelectorAll('li')).toHaveLength(4))
+  const row = (revision: number) => list()!.querySelector<HTMLElement>(`li[data-revision="${revision}"]`)!
+  const mine = async () => (await loadStoredValues(address, fake.fetch)).map(v => [v.capsule, v.setting, v.value])
+  const stored = await mine(), changes = fake.changeSets().length
+  // Undoing the tree's restore would hide it again, and the tree is protected: refused before the store is asked.
+  within(row(6)).getByRole('button', { name: 'Undo revision 6' }).click()
+  await waitFor(() => expect(within(row(6)).getByRole('alert')).toHaveTextContent(`: ${word('cas.setting.protected')}`))
+  expect(within(row(6)).getByRole('alert').textContent).toMatch(/^Not undone. /)
+  expect(fake.changeSets()).toHaveLength(changes)
+  expect(await mine()).toEqual(stored)
+  // Undoing the panel's restore puts its removable true back with the hide, so Hide would allow it: it goes.
+  within(row(7)).getByRole('button', { name: 'Undo revision 7' }).click()
+  await waitFor(() => expect(fake.world.revision).toBe(8))
+  expect(fake.changeSets().at(-1)).toMatchObject({ id: 'undo.7' })
+  expect(await mine()).toEqual([[TREE, SHOWN, true], [FIXED, REMOVABLE, true], [FIXED, SHOWN, false]])
+  expect(within(row(7)).queryByRole('alert')).toBeNull()
+})
+
+test("Undo can't hide an unremovable capsule whose removable stays false", async () => {
+  const FIXED = 'cas.pages.showcase.unremovable', SHOWN = 'placement.shown'
+  const address = { store: STORE, db: DB, profile: PROFILE }
+  const fake = await withStore({ revision: 3 }, async fake => {
+    await saveSettings(address, 3, [{ capsule: FIXED, setting: SHOWN, value: false, replaces_revision: null }], 'Hide panel', fake.fetch)
+    await saveSettings(address, 4, [{ capsule: FIXED, setting: SHOWN, value: true, replaces_revision: 1 }], 'Restore panel', fake.fetch)
+  })
+  await waitFor(() => expect(list()!.querySelectorAll('li')).toHaveLength(2))
+  const row = list()!.querySelector<HTMLElement>('li[data-revision="5"]')!
+  within(row).getByRole('button', { name: 'Undo revision 5' }).click()
+  await waitFor(() => expect(within(row).getByRole('alert')).toHaveTextContent(`: ${word('cas.setting.not_removable')}`))
+  expect(fake.world.revision).toBe(5)
+})
+
+test("Undo can't hide by putting back a reset value, nor by removing a value over a hidden one below it", async () => {
+  const FIXED = 'cas.pages.showcase.unremovable', SHOWN = 'placement.shown'
+  const address = { store: STORE, db: DB, profile: PROFILE }
+  // A reset of the person's own hide: undoing it would put the hide back.
+  const reset = await withStore({ revision: 3 }, async fake => {
+    await saveSettings(address, 3, [{ capsule: FIXED, setting: SHOWN, value: false, replaces_revision: null }], 'Hide panel', fake.fetch)
+    await resetSetting(address, 4, [{ capsule: FIXED, setting: SHOWN, revision: 1 }], 'Show panel', fake.fetch)
+  })
+  await waitFor(() => expect(list()!.querySelectorAll('li')).toHaveLength(2))
+  const resetRow = list()!.querySelector<HTMLElement>('li[data-revision="5"]')!
+  within(resetRow).getByRole('button', { name: 'Undo revision 5' }).click()
+  await waitFor(() => expect(within(resetRow).getByRole('alert')).toHaveTextContent(`: ${word('cas.setting.not_removable')}`))
+  expect(reset.world.revision).toBe(5)
+  cleanup()
+  // The person's own show over a shared hide: undoing it removes the show, so the shared hide would draw.
+  const shared = await withStore({ revision: 3, values: [stored(FIXED, SHOWN, 'shared', false)] }, async fake => {
+    await saveSettings(address, 3, [{ capsule: FIXED, setting: SHOWN, value: true, replaces_revision: null }], 'Show panel', fake.fetch)
+  })
+  await waitFor(() => expect(list()!.querySelectorAll('li')).toHaveLength(1))
+  const sharedRow = list()!.querySelector<HTMLElement>('li[data-revision="4"]')!
+  within(sharedRow).getByRole('button', { name: 'Undo revision 4' }).click()
+  await waitFor(() => expect(within(sharedRow).getByRole('alert')).toHaveTextContent(`: ${word('cas.setting.not_removable')}`))
+  expect(shared.world.revision).toBe(4)
+})
+
+test('Undo is refused with the reason when the values before the entry can\'t be read, and writes nothing', async () => {
+  const address = { store: STORE, db: DB, profile: PROFILE }
+  const fake = await withStore({ revision: 3, reply: { setting_values_as_of: { body: JSON.stringify([1, 'the log is broken']) } } }, async fake => {
+    await saveSettings(address, 3, [{ capsule: 'cas.navigation', setting: 'layout.thickness', value: 300, replaces_revision: null }], 'Set thickness', fake.fetch)
+  })
+  await waitFor(() => expect(list()!.querySelectorAll('li')).toHaveLength(1))
+  const row = list()!.querySelector<HTMLElement>('li[data-revision="4"]')!
+  within(row).getByRole('button', { name: 'Undo revision 4' }).click()
+  await waitFor(() => expect(within(row).getByRole('alert')).toHaveTextContent(/^Not undone. The store can't give the values as of revision \d: the log is broken$/))
+  expect(fake.world.revision).toBe(4)
+})
+
+test("undoHideRefusal counts an override's enabled switch as a change: putting an enabled hide back on a protected capsule is refused", () => {
+  const TREE = 'cas.pages.map.tree', SHOWN = 'placement.shown'
+  const image = structuredClone(cas) as unknown as AppImage
+  const hide = (enabled: boolean): StoredValue => ({ schema: 'capsuleer/setting-value@1', capsule: TREE, setting: SHOWN, scope: 'override',
+    value: false, enabled, revision: 1 })
+  const now = [hide(false)], drawn = withStoredValues(image, now, PROFILE).image
+  expect(undoHideRefusal(drawn, 'en-GB', word, PROFILE, now, [hide(true)], now)).toMatch(new RegExp(`: ${word('cas.setting.protected')}$`))
+  expect(undoHideRefusal(drawn, 'en-GB', word, PROFILE, now, now, now)).toBeUndefined()
 })
 
 test('undoChangeSet calls the store\'s reducer with the revision and profile, and refuses a bad revision first', async () => {

@@ -9512,7 +9512,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: a28ec2266c413f42a38a2676c3d0bdbe597ae09db7091ae9283849620a740b6b
+  reviewed_sha256: b2fd4470d2f84579d6383a1064e24d9f907055db4a632314a2e15a546605e8b0
 - path: README.md
   role: support
   mode: inline
@@ -24039,7 +24039,7 @@ files:
   - id: IMP-0025
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 25c014f9b19020d3e18238c51cae854bbe1eef02161d6dcfd0e8c862ffc63e01
+  reviewed_sha256: b2e758134c0887e93eedd4afa19a282316b6b21225b6853e581ea299d55ff9fe
 - path: app/src/text-keys.test.tsx
   role: test
   mode: inline
@@ -24577,7 +24577,7 @@ files:
   - id: TST-0030
     reviewed_revision: 3
     review_note: Ticket 2759 - the first content-history slice of TST-0030; reviewed against revision 3.
-  reviewed_sha256: dde83fbd03ffa7643bef349b856231b746c709d482d84eaadfa594a154be77b8
+  reviewed_sha256: 7e8e201e7f34990337efeea40357741a9d207719033e9b18a9bf926b69fe26dd
 - path: app/src/history.tsx
   role: implementation
   mode: inline
@@ -24667,7 +24667,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 71b33edd717efafc2584fb84e4fce43b5dfdef1b66ccc31813488ad4193aefac
+  reviewed_sha256: 9e2191f354d740cdc779fbc47a680935bd15235b0c5cea074dcc8e5f95f51731
 - path: app/src/image.ts
   role: implementation
   mode: inline
@@ -31031,7 +31031,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: 603d32c4e76bc9ba2afdaca5741279e876450097d7363b33b07c4ac172271da0
+  reviewed_sha256: 3c1f95bada19c61c8af83f42c6cb68107043954a12e0e70c5ba62d5f73c81755
 - path: app/src/stacking.tsx
   role: implementation
   mode: inline
@@ -94679,7 +94679,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 9dbe763bfc4763f2513670ee23d85d5d2b53d1142a0e5de1a514205cd8a28b43
+  reviewed_sha256: 3fa4bb3884f84ff6e155d48640b1882bcc4214810762a89dc971c3a9d3160b1b
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline

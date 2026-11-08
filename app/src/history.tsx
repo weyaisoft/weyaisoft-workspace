@@ -7,7 +7,11 @@
 // read says why.
 // Ticket 2782: each of the person's own entries that holds only setting values set and reset has an Undo button. Pressing
 // it asks the store to undo that entry (src/store.ts undoChangeSet); the undo is a new entry at the top, and a refusal
-// shows its reason on that row. Others' entries, and entries holding anything else, have none.
+// shows its reason on that row. Others' entries, and entries holding anything else, have none. Before asking the store, it
+// reads the values as of the revision before the entry and as of it, and refuses an undo that would newly hide a capsule
+// Hide can't (protected, or lifecycle.removable resolving false) with Hide's reason (src/rollback.tsx undoHideRefusal); a
+// failed read refuses it with the read's reason, and drawn without an image to check against it offers no Undo, so
+// nothing is undone unchecked.
 // Goal 7 (REQ-0046): every entry has a "Roll back to here…" control that opens the rollback panel under it
 // (src/rollback.tsx), and after the last entry "Roll back to before revision <last>…" opens it as of the revision before,
 // so the oldest change listed can be rolled back too. What the page has read, the open panel and where focus was are kept with the image view
@@ -15,8 +19,8 @@
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { RendererView } from './renderers'
 import { SettingEditContext } from './setting-field'
-import { HISTORY_COUNTS, loadHistory, undoChangeSet, type HistoryEntry } from './store'
-import { ROLLBACK_WORDS, RollbackPanel, type RollbackState } from './rollback'
+import { HISTORY_COUNTS, loadHistory, settingValuesAsOf, undoChangeSet, type HistoryEntry } from './store'
+import { ROLLBACK_WORDS, RollbackPanel, undoHideRefusal, type RollbackState } from './rollback'
 
 // The page shows this many of the newest entries; older ones stay in the store for the rollback slice.
 export const HISTORY_LIMIT = 100
@@ -104,9 +108,14 @@ export function History({ view }: { view: RendererView }) {
     return () => { live = false }
   }, [at, undone])
   const undo = async (revision: number) => {
-    if (!store || (undoing.has(revision) && !undoing.get(revision)!.error)) return
+    const world = view.world
+    if (!store || !world || (undoing.has(revision) && !undoing.get(revision)!.error)) return
     setUndoing(previous => new Map(previous).set(revision, {}))
     try {
+      const now = store.values ?? []
+      const [before, after] = await Promise.all([settingValuesAsOf(store.address, revision - 1), settingValuesAsOf(store.address, revision)])
+      const hidden = undoHideRefusal(world.image, world.locale, view.word, store.address.profile, now, before.values, after.values)
+      if (hidden) throw Error(hidden)
       await undoChangeSet(store.address, revision)
     } catch (error) {
       setUndoing(previous => new Map(previous).set(revision, { error: (error as Error).message }))
@@ -179,7 +188,7 @@ export function History({ view }: { view: RendererView }) {
         <span className="history-maker">{row.maker}</span>
         <span className="history-intent">{row.intent}</span>
         <span className="history-counts">{row.counts}</span>
-        {offersUndo(read.entries![n], store.address.profile) && <button type="button" className="history-undo" data-focus-stop=""
+        {view.world && offersUndo(read.entries![n], store.address.profile) && <button type="button" className="history-undo" data-focus-stop=""
           aria-label={fill(said(view.word, WORDS.undo_label), { revision: row.revision })}
           aria-busy={undoing.has(row.revision) && refusal === undefined} onClick={() => { void undo(row.revision) }}>
           {said(view.word, WORDS.undo)}</button>}
