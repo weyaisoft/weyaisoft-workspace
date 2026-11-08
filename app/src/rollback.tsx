@@ -5,7 +5,7 @@
 // values where the image leaves the setting's shared layer open, as the store would allow them. Each row is checked to
 // start with and says what changes; a capsule the log can't account for is disabled with the store's reason, never a guess.
 // So is one whose rollback would newly hide it while Hide can't (protected, or its lifecycle.removable resolving false
-// after the rollback): disabled with Hide's reason (src/shown.ts capsuleHideRefusal).
+// after the rollback): disabled with Hide's reason (src/shown.ts capsuleHideRefusal). undoHideRefusal checks History's Undo the same way.
 // Values are compared and saved in the current setting catalogue's form: each value as of then carried forward through every
 // catalogue step since (the store's forward), so a capsule only a step changed isn't listed, and nothing is put back in a
 // form the catalogue no longer has (REQ-0046). Roll back saves one change set (src/store.ts saveRollback) that makes
@@ -44,6 +44,9 @@ type Address = { capsule: string; setting: string; scope: string; person?: strin
 // A stored value's address, as the store's setting_id keys it: a person only for a personal value, a locale for a locale one.
 const addressOf = (v: Address) => JSON.stringify([v.capsule, v.setting, v.scope, v.scope === 'personal' ? v.person ?? null : null,
   v.scope === 'locale' ? v.locale ?? null : null])
+// Just a stored value's address fields, as addressOf keys them.
+const addressFields = (v: Address): Address => ({ capsule: v.capsule, setting: v.setting, scope: v.scope,
+  ...(v.scope === 'personal' ? { person: v.person } : {}), ...(v.scope === 'locale' ? { locale: v.locale } : {}) })
 const sorted = (v: unknown): unknown => Array.isArray(v) ? v.map(sorted) : v !== null && typeof v === 'object'
   ? Object.fromEntries(Object.keys(v).sort().map(k => [k, sorted((v as Fields)[k])])) : v
 const same = (a: unknown, b: unknown) => JSON.stringify(sorted(a)) === JSON.stringify(sorted(b))
@@ -84,6 +87,28 @@ function rolledBack(image: AppImage, profile: string, id: string, changes: reado
   return withStoredValues({ ...image, capsules: { ...image.capsules, [id]: capsule } }, values, profile).image
 }
 
+// Why undoing a change set would newly hide a capsule while Hide can't (src/history.tsx): its title and Hide's reason, or
+// none. before and after are the values as of the revision before the change set and as of it, so the addresses whose
+// value (or, for an override, whether it is enabled) differs between them are the ones it changed. Undo puts each back as
+// it was before (fork/capsule-store undo_change_set) and refuses unless each still holds what the change set left, so a
+// capsule with a placement.shown among them is drawn with those values back over the values now.
+export function undoHideRefusal(image: AppImage, locale: string, word: Word, profile: string, now: readonly StoredValue[],
+  before: readonly StoredValue[], after: readonly StoredValue[]): string | undefined {
+  const was = new Map(before.map(v => [addressOf(v), v])), left = new Map(after.map(v => [addressOf(v), v]))
+  const changes = new Map<string, RollbackChange[]>()
+  for (const key of new Set([...was.keys(), ...left.keys()])) {
+    const old = was.get(key), set = left.get(key), v = (old ?? set)!
+    if (old && set && same(old.value, set.value) && old.enabled === set.enabled) continue
+    changes.set(v.capsule, [...changes.get(v.capsule) ?? [], { ...addressFields(v), ...(old ? { then: old } : {}) }])
+  }
+  for (const [id, c] of [...changes].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0))
+    if (c.some(x => x.setting === SHOWN) && Object.hasOwn(image.capsules, id)) {
+      const hidden = capsuleHideRefusal(word, image, rolledBack(image, profile, id, c, now), id)
+      if (hidden) { let title = id; try { title = capsuleTitle(image, locale, id) } catch { /* the id stands in */ } return `${title}: ${hidden}` }
+    }
+  return undefined
+}
+
 // One value a rollback changes: as it is stored now, and as it was then (none: removed since, or put since).
 export interface RollbackChange extends Address { now?: StoredValue; then?: StoredValue }
 // One capsule the panel lists: its changes, what they do in words, and why the log can't account for it (none: it can go back).
@@ -107,8 +132,7 @@ export function rollbackRows(image: AppImage, locale: string, word: Word, profil
   const pairs = new Map<string, RollbackChange>()
   for (const [side, values] of [['now', now], ['then', then]] as const)
     for (const v of values.filter(may)) {
-      const key = addressOf(v), pair = pairs.get(key) ?? { capsule: v.capsule, setting: v.setting, scope: v.scope,
-        ...(v.scope === 'personal' ? { person: v.person } : {}), ...(v.scope === 'locale' ? { locale: v.locale } : {}) }
+      const key = addressOf(v), pair = pairs.get(key) ?? addressFields(v)
       pairs.set(key, { ...pair, [side]: v })
     }
   const rows = new Map<string, { changes: RollbackChange[]; unknown: string[] }>()

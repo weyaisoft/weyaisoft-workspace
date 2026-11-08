@@ -67,8 +67,8 @@ const lifecycleReason = (word: (key: string) => string, isProtected: boolean, no
     : notRemovable ? said(word, 'cas.setting.not_removable', "This capsule can't be removed") : undefined
 
 // Hide's lifecycle refusals hold for anything else that would hide a capsule: a command (src/command.tsx), a saved layout
-// (src/layouts.tsx) and a History rollback (src/rollback.tsx). before and after are the image as drawn before and after
-// the change. A capsule the change newly hides (its placement.shown resolves false after it and not before) is refused
+// (src/layouts.tsx), a History rollback and History's Undo (src/rollback.tsx). before and after are the image as drawn
+// before and after the change. A capsule the change newly hides (its placement.shown resolves false after it and not before) is refused
 // when it is protected or its lifecycle.removable resolves false, both read after the change, since removable can take
 // the person's own value and a command may change it alongside. One capsule's refusal: its reason, or undefined.
 export function capsuleHideRefusal(word: (key: string) => string, before: AppImage, after: AppImage, id: string): string | undefined {

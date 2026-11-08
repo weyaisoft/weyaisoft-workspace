@@ -2349,3 +2349,14 @@ entries:
       - app/src/rollback.test.tsx
     remaining_work:
       - "History's Undo of a Restore can still hide a protected or unremovable capsule (PRD/triage.md)."
+  - date: "2026-11-08"
+    task_id: undo_honours_hide
+    summary: "History's Undo can no longer hide what the capsule menu's Hide can't - a protected capsule, or one whose lifecycle.removable resolves false"
+    status: verified
+    changes:
+      - "Branch fix/undo-honours-hide - app/src/history.tsx reads the values as of the revision before the entry and as of it before asking the store to undo, and refuses an undo that would newly hide such a capsule with Hide's reason; a failed read refuses it with the read's reason, and History drawn without an image offers no Undo. app/src/rollback.tsx undoHideRefusal works out what the undo puts back (each address whose value, or override's enabled, differs between the two reads, back as it was before) and draws each capsule with a placement.shown among them that way (src/shown.ts capsuleHideRefusal)."
+      - "PRD/triage.md - the removable-and-restorable row closed by this branch; a new row from the review: the store's undo puts back a value in the form the log first wrote it, not carried through catalogue steps since."
+    verification:
+      - "Without the fix each of the 5 new tests in app/src/history.test.tsx failed (the override test with enabled left out of the comparison); with it app/src/history.test.tsx and app/src/rollback.test.tsx passed (37 tests), app tsc -b passed, and the 53 test files related to the changed files passed (2008 tests)."
+    evidence:
+      - app/src/history.test.tsx
