@@ -49,6 +49,13 @@ open_questions: []
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
+  - id: goal11_value_examples
+    outcome: "Goal 11 (REQ-0039) - its acceptance line holds with checked examples: each new type and op has valid and refused examples, mismatched units and unlisted ops are refused with a coded reason that says what is wrong, and the experiment's key-order case passes both ways."
+    status: in_progress
+    acceptance_check: "feat/value-examples merged with - capc's refusal of an op name the schema doesn't list says 'unknown op NAME' (with its nearest names), pinned on ops-unknown.json; refused examples for math and interval_math on two different units; a refused key-order counterpart to value-types-canonical.json (same fields reordered, one really different); a runtime test that records and maps built in different field orders are equal; a committed app image carrying zone rules; corpus, compiler and runtime tests passing; reviewed."
+    evidence:
+      - "Gap analysis on main 0e0b43fc (2026-11-08) - types, ops, branch, return, loop index, use-each, format through text keys and zone rules in emit were already built, each with valid and refused examples (capsuleer-schemas/examples, expect-capc.json); example-coverage.test.mjs passes. Missing - the four examples and test above, and the unknown-op refusal said only 'matches 0 of oneOf'."
+    blockers: []
   - id: stale_task_hook
     outcome: "owner asked (2026-11-08) for a Stop hook that makes the lead close roadshow background-task rows still showing after their task ended."
     status: in_progress
