@@ -595,6 +595,85 @@ function misfit(image: AppImage, setting: string, type: Fields, value: unknown):
 // A setting field (src/setting-field.tsx) refuses a value before saving it with the same check.
 export { misfit as settingMisfit }
 
+// Why a value doesn't have its value type's shape, or undefined when it does: the JSON kind each value type takes and
+// the choices a choice takes, through lists, maps, records, optionals and unions. Not ranges, formats, what a value
+// names (a capsule, setting, menu or theme token) or what is inside a keymap, menu, Design style or interval record:
+// their readers check those, binding by binding and part by part, and a compiled image names only what capc found.
+export function shapeMisfit(vt: Fields, v: unknown, path = 'value'): string | undefined {
+  const t = typeOf(v), r = v as Fields
+  let shown = ''
+  try { shown = `, got ${JSON.stringify(v)}` } catch { /* named without its value */ }
+  const want = (fits: boolean, what: string) => fits ? undefined : `${path}: expected ${what}${shown}`
+  const first = (checks: Iterable<string | undefined>) => { for (const why of checks) if (why) return why }
+  switch (vt.kind) {
+    case 'bool': return want(t === 'boolean', 'true/false')
+    case 'int': case 'duration': case 'timestamp': case 'time_of_day': return want(t === 'integer', 'a whole number')
+    case 'decimal': case 'text': case 'date': case 'zone': case 'ref': case 'length': return want(t === 'string', 'text')
+    case 'choice': return want(Array.isArray(vt.values) && vt.values.includes(v), `one of ${(vt.values as unknown[]).join(', ')}`)
+    case 'colour': return want(t === 'string' || (t === 'object' && typeof r.token === 'string'), 'a colour or {"token": name}')
+    case 'optional': return v === null ? undefined : shapeMisfit(vt.of as Fields, v, path)
+    case 'list': return want(t === 'array', 'a list') ?? first((v as unknown[]).map((x, i) => shapeMisfit(vt.item as Fields, x, `${path}[${i}]`)))
+    case 'map': return want(t === 'object', 'keyed entries') ?? first(Object.entries(r).map(([k, x]) => shapeMisfit(vt.value as Fields, x, `${path}.${k}`)))
+    case 'object': {
+      const fields = vt.fields as Record<string, Fields>
+      return want(t === 'object', 'a record') ?? first(Object.entries(r).map(([k, x]) => Object.hasOwn(fields, k)
+        ? shapeMisfit(fields[k], x, `${path}.${k}`) : `${path}: unknown field "${k}"`))
+    }
+    case 'union': {
+      const cases = vt.cases as Record<string, Fields>
+      return want(t === 'object' && typeof r.case === 'string' && Object.hasOwn(cases, r.case), 'a tagged union record')
+        ?? shapeMisfit(cases[r.case as string], r.value, `${path}.value`)
+    }
+    case 'interval': return want(t === 'object', 'an interval record')
+    case 'style': return want(t === 'object', 'a Design part style')
+    case 'keymap': return want(t === 'object', 'a keymap')
+    case 'menu': return want(t === 'object', 'a menu')
+    default: return `${path}: a ${String(vt.kind)} setting has no value here`
+  }
+}
+
+// Goal 6 (REQ-0036): the image with every setting value that hasn't its setting's shape (shapeMisfit: null, or a value
+// of the wrong type) taken out of its layer, as withStoredValues leaves out a stored one that doesn't fit. A setting
+// entry that isn't an object with an object of layers is taken out whole. So one malformed value never reaches a reader
+// outside the capsule's boundary, and its capsule draws with the value below it (or the catalogue default). Each capsule
+// with any taken out gets one error saying what and why. The given image comes back unchanged (the same object) when
+// every value has its shape.
+export function fittedImage(image: AppImage): { image: AppImage; errors: StoredValueError[] } {
+  const errors: StoredValueError[] = [], drop: [string, string, string?][] = []
+  for (const [id, capsule] of Object.entries(image.capsules)) {
+    if (!object(capsule.settings)) continue // Content reports the capsule's missing settings inside its boundary.
+    const ignored: [string, string][] = []
+    for (const [setting, entry] of Object.entries(capsule.settings as Record<string, unknown>)) {
+      if (!object(entry) || (entry.layers !== undefined && !object(entry.layers))) {
+        ignored.push([setting, `${setting}: the compiled setting entry is ignored: it is not an entry with layers.`])
+        drop.push([id, setting])
+        continue
+      }
+      const type = definition(image, setting)?.value_type
+      for (const [layer, slot] of Object.entries(entry.layers ?? {})) {
+        if (!object(slot) || !Object.hasOwn(slot, 'value')) continue
+        let why: string | undefined
+        try { why = type ? shapeMisfit(type, slot.value) : 'the setting has no known value type' }
+        catch { why = 'the value cannot be read' }
+        if (!why) continue
+        ignored.push([setting, `${setting}: the compiled ${layer} value is ignored: ${why}.`])
+        drop.push([id, setting, layer])
+      }
+    }
+    if (ignored.length) errors.push({ capsule: id, setting: ignored.length === 1 ? ignored[0][0] : '',
+      message: ignored.map(([, message]) => message).join(' ') })
+  }
+  if (!drop.length) return { image, errors }
+  const result = { ...image, capsules: { ...image.capsules } }
+  for (const [id, setting, layer] of drop) {
+    const capsule = result.capsules[id] = { ...result.capsules[id], settings: { ...result.capsules[id].settings } }
+    if (layer === undefined) { delete capsule.settings[setting]; continue }
+    const entry = capsule.settings[setting], { value: _, ...rest } = entry.layers![layer] as Fields
+    capsule.settings[setting] = { ...entry, layers: { ...entry.layers, [layer]: rest } }
+  }
+  return { image: result, errors }
+}
+
 const LAYER: Record<string, string> = { shared: 'shared', personal: 'personal', override: 'global_override' }
 // The image with the stored values in each capsule's shared, personal and global_override layers for the profile:
 // shared values, the profile's own personal values and enabled overrides. A layer the image marks closed, a setting

@@ -155,3 +155,21 @@ test('refusals the runtime gives for capsules the frame never draws show on the 
   expect(alerts[0]).toMatch(/^climate.guard: R_LEFT_OUT: program climate.guard uses climate.max_humidity, which was left out \(R_SHAPE: /)
   expect(bar.error).toBeUndefined()
 })
+
+// Goal 6: a malformed text entry no longer refuses the whole image in the runtime. It is left out under its path, and
+// the app root shows that once, as it reads; every capsule still runs and draws.
+test('a text entry the runtime leaves out shows once on the root', async () => {
+  const image = structuredClone(compiled) as unknown as { text: Record<string, Record<string, Record<string, unknown>>> }
+  delete image.text['en-GB']['cas.app.move'].source
+  vi.stubGlobal('fetch', fetches)
+  let bar!: BarRuntime
+  function Shell() { bar = useBarRuntime(image as unknown as AppImage, 'en-GB'); return <ImageView image={image as unknown as AppImage} barRuntime={bar} /> }
+  const { container } = render(<Shell />)
+  await waitFor(() => expect(bar.leftOut).toBeDefined())
+  expect(bar.error).toBeUndefined()
+  expect(Object.keys(bar.leftOut!)).toEqual(['$.text.en-GB.cas.app.move'])
+  expect([...container.querySelectorAll('[role="alert"]')].map(alert =>
+    [alert.closest('[data-capsule-id]')?.getAttribute('data-capsule-id'), alert.textContent]))
+    .toEqual([['cas.app', bar.leftOut!['$.text.en-GB.cas.app.move']]])
+  expect(bar.leftOut!['$.text.en-GB.cas.app.move']).toMatch(/^R_SHAPE: \$\.text\.en-GB\.cas\.app\.move missing "source"/)
+})

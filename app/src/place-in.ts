@@ -8,7 +8,7 @@
 // cas.place.home and cas.place.float. Earlier and Later (ticket 2058) and Swap with (ticket 2083) are further below.
 // trace: TST-0016
 import core from '../../capsuleer-schemas/catalogue/core.json'
-import { hostsFor, placement, setting, settingEntry, text, type AppImage, type Capsule, type Fields } from './image'
+import { hostsFor, numberSetting, placement, setting, settingEntry, text, type AppImage, type Capsule, type Fields } from './image'
 import { settingDefinition } from './store'
 import { capsuleLabel } from './rename'
 
@@ -161,7 +161,7 @@ export function stepsFor(image: AppImage, id: string, locale: string, drawn: Rea
   if (!moving || setting(moving, 'placement.moves') === 'nowhere' || afloat(id, moving)
     || moveReason(image, moving, locale, 'placement.order')) return []
   const host = parentOf(moving)
-  const order = (c: Capsule) => Number(setting(c, 'placement.order') ?? 0)
+  const order = (c: Capsule) => numberSetting(c, 'placement.order', 0)
   const siblings = Object.entries(image.capsules).filter(([at, c]) => drawn.has(at) && setting(c, 'placement.shown') !== false
     && !afloat(at, c) && parentOf(c) === host)
     .sort(([a, x], [b, y]) => (order(x) - order(y)) || a.localeCompare(b, 'en')).map(([at]) => at)
@@ -191,7 +191,7 @@ export function swapsFor(image: AppImage, id: string, locale: string, drawn: Rea
   floating: (id: string) => boolean = () => false): Swap[] {
   const { loaded, hostType, parentOf } = places(image)
   const word = (key: unknown, fallback: string) => wordIn(image, locale, key, fallback)
-  const order = (c: Capsule) => Number(setting(c, 'placement.order') ?? 0)
+  const order = (c: Capsule) => numberSetting(c, 'placement.order', 0)
   const placed = (at: string, c: Capsule) => drawn.has(at) && setting(c, 'placement.shown') !== false && !floating(at)
     && setting(c, 'placement.target') !== 'float'
   const writable = (c: Capsule) => setting(c, 'placement.moves') !== 'nowhere'

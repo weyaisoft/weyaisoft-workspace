@@ -7,8 +7,10 @@
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App, ImageView, measureCapsules } from './App'
-import { givenImage, readImage, refusedEntriesOf, rendererContracts, resolveProps, type AppImage, type Capsule } from './image'
+import { givenImage, numberSetting, readImage, refusedEntriesOf, rendererContracts, resolveProps, type AppImage, type Capsule } from './image'
 import { renderers, type RendererView } from './renderers'
+import { floatingPriorities, stackingPriority } from './stacking'
+import { capsuleOpacity } from './theme'
 import demo from '../demo-image.json'
 import cas from '../cas-image.json'
 import synthetic from '../../capsuleer-schemas/examples/renderer-props/synthetic-contracts.json'
@@ -334,6 +336,82 @@ test('a bar whose title has no text reports it inside itself and the app still d
     .toEqual([['cas.bar.bottom', 'Missing text in en-GB.']])
   expect(element(container, 'cas.floating')).not.toBeNull()
   expect(element(container, 'cas.header')).not.toBeNull()
+})
+
+// Goal 6: where every alert shows, by the capsule drawing it.
+const placed = (container: HTMLElement) => [...container.querySelectorAll('[role="alert"]')]
+  .map(alert => [alert.closest('[data-capsule-id]')?.getAttribute('data-capsule-id'), alert.textContent])
+
+// A home naming a host its capsule doesn't have, or a capsule that isn't there, leaves the capsule nowhere the frame
+// draws. It isn't drawn, and its placement error shows once on the app root, naming it.
+test.each([
+  ['a host its capsule does not have', (home: Record<string, unknown>) => { home.host = 'nohost' }],
+  ['a capsule that is not there', (home: Record<string, unknown>) => { home.capsule = 'no.such.capsule' }],
+])('a capsule whose home names %s shows its error once on the root', async (_, edit) => {
+  const given = structuredClone(cas) as unknown as { capsules: Record<string, { home: Record<string, unknown> }> }
+  edit(given.capsules['cas.header.home'].home)
+  const { container } = render(<ImageView image={await readImage(given)} />)
+  expect(element(container, 'cas.header.home')).toBeNull()
+  expect(placed(container)).toEqual([['cas.app', 'cas.header.home: Placement names an unknown capsule or host.']])
+  expect(element(container, 'cas.header.settings')).not.toBeNull()
+})
+
+// A ?page= naming a page the reader left out shows the first page, with that page's error once on the root.
+test('a ?page= naming a left-out page shows the first page', async () => {
+  const given = structuredClone(cas) as unknown as { capsules: Record<string, { declaration: unknown }> }
+  given.capsules['cas.pages.settings'].declaration = null
+  const { container } = render(<ImageView image={await readImage(given)} pageId="cas.pages.settings" />)
+  expect([...container.querySelectorAll('[data-renderer="page"]')].map(page => page.getAttribute('data-capsule-id'))).toEqual(['cas.pages.home'])
+  expect(placed(container)).toEqual([['cas.app', 'Invalid compiled capsule entry: cas.pages.settings.']])
+})
+
+// With the app capsule's own entry left out there is no app to draw, and the one alert says why.
+test('a left-out app entry says why there is no app', async () => {
+  const given = structuredClone(cas) as unknown as { capsules: Record<string, { declaration: unknown }> }
+  given.capsules['cas.app'].declaration = null
+  render(<ImageView image={await readImage(given)} appId="cas.app" />)
+  expect(screen.getAllByRole('alert').map(alert => alert.textContent))
+    .toEqual(['The image has no matching app capsule. Invalid compiled capsule entry: cas.app.'])
+  cleanup()
+  const one = structuredClone(demo) as unknown as { capsules: Record<string, { declaration: unknown }> }
+  one.capsules['climate.app'].declaration = null
+  render(<ImageView image={await readImage(one)} />)
+  expect(screen.getAllByRole('alert').map(alert => alert.textContent))
+    .toEqual(['The image has no matching app capsule. Invalid compiled capsule entry: climate.app.'])
+})
+
+// A container whose own content fails (here the navigation bar, its ports malformed) still draws its children below
+// its alert, each in its own boundary.
+test('a failed container still draws its children below its alert', async () => {
+  quietErrors()
+  const given = structuredClone(cas) as unknown as { capsules: Record<string, { ports: unknown }> }
+  given.capsules['cas.navigation'].ports = 5
+  const { container } = render(<ImageView image={await readImage(given)} />)
+  expect(placed(container)).toEqual([['cas.navigation', 'The compiled ports have not arrived.']])
+  const navigation = element(container, 'cas.navigation')
+  for (const child of ['cas.navigation.home', 'cas.navigation.settings', 'cas.navigation.map'])
+    expect(navigation.querySelector(`[data-capsule-id="${child}"]`), child).not.toBeNull()
+  const alert = within(navigation).getByRole('alert'), home = element(container, 'cas.navigation.home')
+  expect(alert.compareDocumentPosition(home) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+})
+
+// A setting value no number conversion can read (Number() and String() both throw on it) is read as the setting's
+// default by every numeric read outside a capsule's boundary, so ImageView's own drawing never throws on it.
+test('numeric settings read a value that is not a finite number as the default', () => {
+  const POISON = { toString: 1, valueOf: 1 }
+  const odd = capsule('odd', 'frame')
+  for (const [id, value] of [['placement.float_layer', POISON], ['layout.layer', POISON], ['placement.order', '7'],
+    ['appearance.opacity', null], ['layout.child_gap', Infinity], ['layout.padding', [3]]] as const) own(odd, id, value)
+  expect(() => Number(odd.settings['layout.layer'].layers!.own!.value)).toThrow(TypeError)
+  expect(floatingPriorities(image(odd)).get('odd')).toBeTypeOf('number')
+  expect(stackingPriority(odd)).toBe(1)
+  expect(capsuleOpacity(odd)).toBe(1)
+  expect([numberSetting(odd, 'placement.order', 0), numberSetting(odd, 'layout.child_gap', 16), numberSetting(odd, 'layout.padding', -1)])
+    .toEqual([0, 16, -1])
+  // A finite number is read as it is, and a setting the capsule's type turns off takes the reader's off value.
+  own(odd, 'layout.layer', 3)
+  odd.settings['placement.order'] = { policy: 'off', layers: { own: { value: 4 } } }
+  expect([stackingPriority(odd), numberSetting(odd, 'placement.order', -5)]).toEqual([3, -5])
 })
 
 test('a mismatched schema digest is refused by the loader before any capsule draws', async () => {

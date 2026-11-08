@@ -17121,7 +17121,7 @@ files:
   - id: TST-0014
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: c98ddb39ed630a0df3621bf47c6d4005bfc4a0118ab655b6cb8608408883ce4f
+  reviewed_sha256: 4071b13a185786574ff194d3a59b8cd08da9fca0230531b52cc60dd601db3857
 - path: app/src/App.tsx
   role: implementation
   mode: inline
@@ -17365,7 +17365,7 @@ files:
   - id: IMP-0021
     reviewed_revision: 5
     review_note: Ticket 2707 - first slice of the app map, the structure view with search; passes its rows to the renderer.
-  reviewed_sha256: 80d1769793bafd4b5fe42b4965d6448f98aa1406597b0456e5183c8c7c6d4f9f
+  reviewed_sha256: 5746e8ad3f88c0559597fe3589f5789831e10b030e56bb6303748223ef2379fa
 - path: app/src/app-map.test.ts
   role: test
   mode: inline
@@ -17684,7 +17684,7 @@ files:
   - id: TST-0032
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 4dcc5899eda7298ce4fed7f68ac41b98be1cde62da9544bde0fb2870bd11ee64
+  reviewed_sha256: e7b4388c91724e516c94eaffcf15757341545e731488ebb3826e591f62998556
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -18727,6 +18727,95 @@ files:
     reviewed_revision: 2
     review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
   reviewed_sha256: 49206decae5328a984b003eb6d480dc7cbbdf89f3867fb261ee35cb43da492d5
+- path: app/src/contain-fuzz.test.tsx
+  role: test
+  mode: inline
+  reason: Goal 6 (REQ-0036) - single-entry malformations (null and wrong types for home, settings and each setting
+    value, ports, text, type, renderer, content and renderer props) of a page child, a bar, a header tab and the
+    navigation bar each draw with the shell up and exactly one alert in the capsule's place.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: TST-0011
+    reviewed_revision: 5
+    review_note: Mapped when the file was added; reviewed against revision 5.
+  reviewed_sha256: b331e567fd4d0c1b3649f52181f67e2fdf388228529e5e9d4df43d85a1f01236
 - path: app/src/fixtures/compiled.ts
   role: test
   mode: inline
@@ -20574,7 +20663,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 060a9d8c552e89c7813898ce7b56b280ebace0573110b5e3a4cc33889e8faeb0
+  reviewed_sha256: 20353d1650074e340291937a17ce1bb06fe1dc61cde922a9ff3bd64bdf371ae9
 - path: app/src/float-settle.test.tsx
   role: test
   mode: inline
@@ -21555,7 +21644,7 @@ files:
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Ticket 1158 retains the fold persistence limit as a documentation acceptance test.
-  reviewed_sha256: 656bd7b687c62c6d642dd7f27caca63d066b8043b608b91cfb65232c2bc6f343
+  reviewed_sha256: 1fd62bb36eef16256c3f2fc7bc558f6013597fcc7df6da6c9364f19f34c49c05
 - path: app/src/forms.tsx
   role: implementation
   mode: inline
@@ -21862,7 +21951,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
       bottom, and target rails and strips.
-  reviewed_sha256: 8bf59c9e75cc46a4b2db2e7ff9c8ca791eeeaee403ccab0a02e83771d96b15b1
+  reviewed_sha256: a0654d4d3adc86a2620b6551a2482d1372699e19b5400a295eb3953870d2b505
 - path: app/src/frame.tsx
   role: implementation
   mode: inline
@@ -23927,7 +24016,7 @@ files:
   - id: IMP-0016
     reviewed_revision: 5
     review_note: Ticket 1877 - provenance follows the same six-layer order setting() resolves in.
-  reviewed_sha256: 878816d143a4c667a5cabe3cd24a88dcc3e7c9c86017f1b71eb889ade1a6a12d
+  reviewed_sha256: e97a18f69d663e56c0590d7db7dd33fc2975276af9c7b30879e7b1dde768f334
 - path: app/src/keep-focus-edges.test.tsx
   role: test
   mode: inline
@@ -24980,7 +25069,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
       UI state, atomic failure and reconnect recovery.
-  reviewed_sha256: 06cef396a632cb9b1412832fce5978c0f68db0001b68233b4d7e8ec95040a25b
+  reviewed_sha256: ada071084b44c36752b3d65f9d2e0bf342658480fecee44b7484df6894e1270c
 - path: app/src/live-store.ts
   role: implementation
   mode: inline
@@ -27024,7 +27113,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2003 - Wait for capsule focus after session placement redraws, keeping the asserted focus target.
-  reviewed_sha256: 0a0befd89111f87acf942496a7f486b1f2c45f2d6ba15d1e3c80ff89244e53dc
+  reviewed_sha256: e7eabb2014288122ec5c3f31d8a4a4f3afd5d38b12a06e230f250d1f2d53a33f
 - path: app/src/place-in.ts
   role: implementation
   mode: inline
@@ -27142,7 +27231,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2141 - Place-in and Swap labels shorten capsule titles while retaining the host words.
-  reviewed_sha256: 08e9670568fd222b4b723eba66e8a236649d9e61d404e5b7df85e4ef6256bf24
+  reviewed_sha256: 1300efe882b4923b1d134fe4f6b6f983fdee4fa3b3f21e8bcf8e8e8d3a6bca6a
 - path: app/src/placement-home.test.tsx
   role: test
   mode: inline
@@ -27246,7 +27335,7 @@ files:
   - id: TST-0014
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 68eeea8ba0caa69f822fefb34fe341662583b407fad2262c6e34375c16dc6e51
+  reviewed_sha256: 244f2428cd4c5169b53443620acdcd634a063d5ff9f20361c7d991aa0cc19805
 - path: app/src/registry-check.ts
   role: implementation
   mode: inline
@@ -29397,7 +29486,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 draws compiled bound setting fields through their existing renderer and editing context, with app membership, live values, drafts and modal focus.
-  reviewed_sha256: 3f0e0ef385e986ab048851931eace74506a18f3c8c5dfd3c333c8ec8b0ae3c48
+  reviewed_sha256: 0670be30f9410536488eba26ed769c677fe0ca0d1e1fc0e41fb0bd93a0331853
 - path: app/src/shown.test.tsx
   role: test
   mode: inline
@@ -29785,7 +29874,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2287 - a keyboard move cancelled with Escape goes back exactly and saves no change set.
-  reviewed_sha256: 23a48761dfb28381724ee2ab510fec1a619d37fa77dd675d3c66241f04fbc067
+  reviewed_sha256: 29f7c727d330b3896b54f4c611f4594972c48a84685baa807ac1bafc2a5a145b
 - path: app/src/store-encoding.test.tsx
   role: test
   mode: inline
@@ -30262,7 +30351,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 62280720120c251583cb1d1465153ab5a0e362edd42b75ee9f1d3d4642578079
+  reviewed_sha256: dc777940d10d447ef029b64498f58f8b08caa51c84c15f936cf8e141b4e1d250
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline
@@ -30890,7 +30979,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2003 - Runtime guard verifies unit async patience; wait for focus after stored and session swaps without changing the focus assertion.
-  reviewed_sha256: 9cb83d258c66e991e6f8e91dc2ffa94cd81bddc22ecbe5d2c17601e11bc67303
+  reviewed_sha256: b19c0a566e901c284ad0d4487613072ba0570ae6bb666a9672743676658295ec
 - path: app/src/theme.test.tsx
   role: test
   mode: inline
@@ -31192,7 +31281,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 43fca4d9127c59d5b5c3df190a47ec2367cd2d22e33303e7b1baa5461eb8fe8d
+  reviewed_sha256: 8901b558e70a16432a258240c6424de5907aac7a9d71089a0f0e21790770e83d
 - path: app/setting-field-edit-browser.test.mjs
   role: test
   mode: inline
@@ -100449,7 +100538,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 45262c9d0c75d6ec75b3e4ed2be2d9c2b5223aa43017a326fb82766c4ecca72d
+  reviewed_sha256: 2bd90a50223a553820f6093116020834f931463a43693ea606457378ccb2850a
 - path: crates/capsule-runtime/tests/test_recordings.rs
   role: test
   mode: inline
@@ -103373,7 +103462,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
       preserved terminal failures and separately ordered undo errors.
-  reviewed_sha256: 9d261c36ac84810e8897ca90f60d686dc8463f5013d83a328bb2c35748901b80
+  reviewed_sha256: d62102d4e76fb008a445f3d52c11c83c4cc88cba2271aebe98224ebd3f143cb7
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -128540,7 +128629,7 @@ files:
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
-  reviewed_sha256: 066c2c80794f20af8faae325d2a9be2ae9834fbaa0ce750e60dc5fbe6cc861bb
+  reviewed_sha256: 395eadfb35ee88669dad747d4ed6c48b5d21384349b406c7efbef124650358c0
 - path: crates/capsule-runtime-wasm/tests/abi.rs
   role: test
   mode: inline

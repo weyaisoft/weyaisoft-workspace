@@ -1,6 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0030 ARC-0015 IMP-0017
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { setting, type AppImage, type Capsule } from './image'
+import { numberSetting, setting, type AppImage, type Capsule } from './image'
 import type { FoldStore } from './fold'
 import type { StoredValueError } from './store'
 
@@ -9,11 +9,11 @@ export const resizeAxes = (capsule: Capsule) => ({ width: setting(capsule, 'layo
   height: setting(capsule, 'layout.resizable') === true })
 export function boundSize(capsule: Capsule, side: 'width' | 'height', value: number) {
   return Math.min(side === 'width' ? window.innerWidth : window.innerHeight,
-    Math.max(Number(setting(capsule, `layout.min_${side}`) ?? 40),
-      Math.min(Number(setting(capsule, `layout.max_${side}`) ?? 4000), Math.round(value))))
+    Math.max(numberSetting(capsule, `layout.min_${side}`, 40),
+      Math.min(numberSetting(capsule, `layout.max_${side}`, 4000), Math.round(value))))
 }
 export function fixedSize(capsule: Capsule, side: 'width' | 'height', session?: FloatSize) {
-  const value = session?.[side] ?? Number(setting(capsule, `layout.${side}`) ?? -1)
+  const value = session?.[side] ?? numberSetting(capsule, `layout.${side}`, -1)
   return resizeAxes(capsule)[side] && value !== -1 ? boundSize(capsule, side, value) : undefined
 }
 export interface FloatResizes {
