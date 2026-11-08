@@ -96,6 +96,18 @@ class ShippedCatalogueTests(unittest.TestCase):
         ledger["versions"].append(dict(version=stepped["version"] + 1, sha256="0" * 64))
         self.assertIn("above the catalogue's", unstepped(stepped, ledger))
 
+    def test_each_earlier_version_ships_its_release_with_the_content_the_ledger_records(self):
+        # Goal 2: a store more than one version behind steps through every release (scripts/dev_store.py's
+        # catalogue_release), so each version from 2 below the shipped one keeps its exact catalogue in releases/.
+        records = {record["version"]: record["sha256"] for record in self.ledger["versions"]}
+        releases = sorted(path.name for path in (CATALOGUE / "releases").glob("*.json"))
+        self.assertEqual(releases, [f"settings-{v}.json" for v in range(2, self.catalogue["version"])])
+        for version in range(2, self.catalogue["version"]):
+            with self.subTest(version=version):
+                release = read(f"releases/settings-{version}.json")
+                self.assertEqual(release["version"], version)
+                self.assertEqual(sha256(release), records[version], f"releases/settings-{version}.json")
+
     def test_canonical_json_is_capcs(self):
         self.assertEqual(canonical({"b": [1, True, None], "a": "café \"x\"\n"}), '{"a":"café \\"x\\"\\n","b":[1,true,null]}')
         with self.assertRaises(ValueError):
@@ -110,7 +122,8 @@ class ShippedCatalogueTests(unittest.TestCase):
 CORE_VERSIONS = {2: "14c68d5284992fad2963b70406d77ed2c083ce0889373d89ccc09bc72ab4639f",
                  3: "038758027e5724442eb4c3e18519ffdc255ae65f5ba58b89e1e2edf4723461c0",
                  4: "fa763ace8577c6d49223d9baf7ea2df559b1f52abb8a46598b260747b51d1c33",
-                 5: "a09f8f1061c4effd3de9675a364721bd07eeb43973b7b3fb7c8b899e07dd2fb6"}
+                 5: "a09f8f1061c4effd3de9675a364721bd07eeb43973b7b3fb7c8b899e07dd2fb6",
+                 6: "f15d6555574950cf9dee81ee2b7315f58eacf2bd6a46d5e7097d8743b2915209"}
 
 
 class ShippedCoreTests(unittest.TestCase):

@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/setting-catalogue@1",
- "version": 2,
+ "version": 3,
  "settings": [
   {
    "id": "logic.wait_timeout_ms",
@@ -2061,6 +2061,9 @@
      {
       "kind": "action",
       "action": "move"
+     },
+     {
+      "kind": "layouts"
      },
      {
       "kind": "action",

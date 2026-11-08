@@ -558,8 +558,9 @@ placement order, wrapping at either end; capsules that are not displayed are ski
 capsule's markup moves to the capsule. The focused capsule has a blue outline. The one exception is a frame control
 marked `data-focus-stop` (a closed bar's edge zone): it is a Tab stop in document order and keeps its focus.
 
-Bindings come only from keymap capsules in the image: `keymaps.default` is always active, and each drawn capsule
-adds the keymap its `interaction.keymap` resolves to (the fixed layers, as for every setting; `off` adds none).
+Bindings come only from keymap capsules in the image: the app's own keymap, the one the root capsule's
+`interaction.keymap` names (CAS's resolves to `keymaps.default`, the catalogue default), is always active, and each
+drawn capsule adds the keymap its `interaction.keymap` resolves to (the fixed layers, as for every setting; `off` adds none).
 A reused keymap counts once, at the innermost capsule using it. Scopes follow the schema: global anywhere in the
 app, acting on the focused capsule or the app; focused while focus is in the using capsule or inside it; hovered
 while the pointer is over it. The built-in keymap's focused and hovered keys follow whichever capsule has focus
@@ -609,7 +610,9 @@ Not supported yet:
 ### About
 <!-- trace: REQ-0034 ARC-0015 IMP-0020 TST-0018 -->
 
-Click the Capsuleer brand in the header, or focus it and press Enter or Space, to open About (`src/about.tsx`).
+Click the Capsuleer brand in the header, or focus it and press Enter or Space, to open About (`src/about.tsx`). The
+brand is the title of any bar whose document sets the bar renderer's `about` input (CAS's header,
+`packages/cas/frame/header.json`, sets `content.props.about` to true).
 It shows the loaded app's title, description, core and setting catalogue versions, the first 12 characters of its
 schema digest, and the capsule count. Labels come from the image's text table, with English fallbacks for missing keys.
 The modal uses the theme and fits the viewport; focus moves to Close. Escape or Close returns focus to the brand.
@@ -683,7 +686,8 @@ the store again; the returned person state replaces its optimistic fold override
 A right-click on a capsule opens the menu capsule its `interaction.menu` resolves to (the catalogue default is
 `menus.default`), instead of the browser's own menu; so does the keymap's `open_menu` action, which CAS binds to the
 context-menu key and Shift+F10. `src/menu.tsx` draws it from that menu capsule's `content.menu.items`, in order:
-actions, separators, submenus written in place and linked menu capsules (opened beside it, to six levels). It opens at
+actions, separators, submenus written in place, linked menu capsules (opened beside it, to six levels) and the Layouts
+submenu, wherever an item of kind `layouts` stands. No menu gets an entry by its id. It opens at
 the pointer, or against its capsule when `content.menu.opens` is `anchored` or `pinned`, or when a key opened it, and
 it stays inside the viewport. It sits beside the app root, outside every capsule, so the keymap leaves its keys to it.
 

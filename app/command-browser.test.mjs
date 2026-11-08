@@ -117,7 +117,7 @@ for (const width of [1440, 375]) {
       await expect.poll(() => page.locator('[data-capsule-id="cas.header.home"]').textContent()).toContain('Start')
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
       // The field is clear, still has focus, and says Saved.
-      await expect.poll(() => line.locator('[role="status"]').textContent(), { timeout: 5000 }).toBe(word('cas.command.saved'))
+      await expect.poll(() => line.locator('[role="status"]').textContent()).toBe(word('cas.command.saved'))
       expect(await input.inputValue()).toBe('')
       expect(await input.evaluate(e => e === document.activeElement)).toBe(true)
       expect(await page.evaluate(() => [...window.barSeen])).toEqual(['open:true'])

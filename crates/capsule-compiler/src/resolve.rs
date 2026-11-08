@@ -366,6 +366,8 @@ struct World {
     changes: Vec<Entry>,
     traces: Vec<Entry>,
     themes: BTreeMap<String, Value>,
+    // The colour pairs the CAS frame draws (core's frame_pairs), which every theme is checked against.
+    frame_pairs: Vec<Entry>,
     revision: u64,
     text: text::State,
     catalogues: Vec<Entry>,
@@ -382,13 +384,13 @@ impl Codec for World {
     fn encode(&self, out: &mut dyn Sink) {
         self.tables.encode(out); self.component_children.encode(out);
         self.values.encode(out); self.person_state.encode(out); self.migrations.encode(out); self.changes.encode(out); self.traces.encode(out);
-        self.themes.encode(out); self.revision.encode(out); self.text.encode(out);
+        self.themes.encode(out); self.frame_pairs.encode(out); self.revision.encode(out); self.text.encode(out);
         self.catalogues.encode(out); self.ledger.encode(out); self.packages.encode(out);
     }
     fn decode(input: &mut Reader<'_>) -> Result<Self, String> {
         Ok(Self { tables: Codec::decode(input)?, component_children: Codec::decode(input)?,
             values: Codec::decode(input)?, person_state: Codec::decode(input)?, migrations: Codec::decode(input)?, changes: Codec::decode(input)?, traces: Codec::decode(input)?,
-            themes: Codec::decode(input)?, revision: Codec::decode(input)?, text: Codec::decode(input)?,
+            themes: Codec::decode(input)?, frame_pairs: Codec::decode(input)?, revision: Codec::decode(input)?, text: Codec::decode(input)?,
             catalogues: Codec::decode(input)?, ledger: Codec::decode(input)?, packages: Codec::decode(input)?, ..Self::default() })
     }
 }
@@ -644,6 +646,8 @@ impl World {
                     },
                 );
             }
+            self.frame_pairs = list(&doc["frame_pairs"]).iter().enumerate()
+                .map(|(i, pair)| Entry { value: pair.clone(), path: format!("{path}.frame_pairs[{i}]") }).collect();
             for (i, r) in list(&doc["renderers"]).iter().enumerate() {
                 self.tables.get_mut("renderer").unwrap().insert(
                     s(&r["id"]).into(),
@@ -2910,8 +2914,8 @@ mod tests {
             root.join("catalogue/setting-ledger.json"),
             root.join("catalogue/text.en-GB.json"),
             root.join("catalogue/core.json"),
-            root.join("catalogue/setting-migration-2.json"),
         ];
+        paths.extend(crate::setting_migrations(&root));
         paths.extend(crate::json_files(&root.join("themes")));
         paths.extend(crate::json_files(&root.join("examples/valid")));
         let mut docs: Vec<_> = paths
@@ -2997,8 +3001,8 @@ mod tests {
             root.join("catalogue/setting-ledger.json"),
             root.join("catalogue/text.en-GB.json"),
             root.join("catalogue/core.json"),
-            root.join("catalogue/setting-migration-2.json"),
         ];
+        paths.extend(crate::setting_migrations(&root));
         paths.extend(crate::json_files(&root.join("themes")));
         paths.extend(crate::json_files(&root.join("examples/valid")));
         // The world without its example change sets, which are checked against revision 0 only.

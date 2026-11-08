@@ -2174,6 +2174,10 @@ export namespace core_schema {
    */
   export interface Core {
     /**
+     * The colour pairs the CAS frame itself draws (app/src/style.css): a theme token drawn on another. Optional so a core from before the table (version 5 and older) still reads; every shipped core from version 6 lists them. capc refuses a theme in which any pair falls below its use's WCAG 2.2 contrast ratio, the same rule it applies to design.parts: text 4.5:1, non_text (borders, outlines, markers) 3:1.
+     */
+    frame_pairs?: Array<CoreFramePairsItem>;
+    /**
      * Closed catalogue of trace log levels.
      */
     log_levels: Array<value_types.Token>;
@@ -2214,6 +2218,14 @@ export namespace core_schema {
      */
     capsules?: Array<capsule.Capsule>;
   }
+
+  export interface CoreFramePairsItem {
+    foreground: value_types.Token;
+    background: value_types.Token;
+    use: CoreFramePairsItemUse;
+  }
+
+  export type CoreFramePairsItemUse = "text" | "non_text";
 
   export interface CoreTriggerKindsItem {
     name: TriggerKindName;
@@ -2692,7 +2704,7 @@ export namespace menu {
    */
   export type Action = "settings" | "move" | "fold" | "rename" | "help" | "hide" | "restore" | "delete" | "pin" | "explorer" | "activate" | "behaviours";
 
-  export type Item = ItemAction | ItemSetting | ItemPartStyle | ItemSubmenu | ItemMenu | ItemSeparator;
+  export type Item = ItemAction | ItemSetting | ItemPartStyle | ItemSubmenu | ItemMenu | ItemSeparator | ItemLayouts;
 
   export interface ItemAction {
     kind: ItemActionKind;
@@ -2766,6 +2778,15 @@ export namespace menu {
   }
 
   export type ItemSeparatorKind = "separator";
+
+  /**
+   * The Layouts submenu: Save layout, then the person's saved layouts by name, each previewed while it is focused or hovered and applied when chosen.
+   */
+  export interface ItemLayouts {
+    kind: ItemLayoutsKind;
+  }
+
+  export type ItemLayoutsKind = "layouts";
 
   export interface Menu {
     items: Array<Item>;
@@ -2901,7 +2922,7 @@ export namespace package {
 export namespace renderer_contracts {
 
   /**
-   * What each catalogue renderer reads from a capsule's content.props, looked up by renderer id: const.renderers.<renderer id>. The const is the one table every reader uses, in the format renderer-props.schema.json describes; a document valid against this schema is exactly that table. In version 1 no renderer takes props: each says so in no_props, with where it reads its inputs instead.
+   * What each catalogue renderer reads from a capsule's content.props, looked up by renderer id: const.renderers.<renderer id>. The const is the one table every reader uses, in the format renderer-props.schema.json describes; a document valid against this schema is exactly that table. A renderer that takes no props says so in no_props, with where it reads its inputs instead; bar's one input, about, marks the app's brand.
    */
   export type RendererContracts = {
     schema: "capsuleer/renderer-contracts@1";
@@ -2918,8 +2939,16 @@ export namespace renderer_contracts {
       };
       bar: {
         version: 1;
-        props: Record<string, never>;
-        no_props: "Takes no props. It draws the capsules in its body host; its edge, thickness, length and closed state (rail, strip, panel or expanded) are the layout and behaviour settings.";
+        props: {
+          about: {
+            purpose: "True makes the bar's title the app's brand, a button that opens the About panel; false leaves it plain text. The bar reads everything else from settings and draws its body host.";
+            value_type: {
+              kind: "bool";
+            };
+            required: false;
+            default: false;
+          };
+        };
       };
       cell: {
         version: 1;

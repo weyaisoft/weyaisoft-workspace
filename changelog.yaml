@@ -1924,3 +1924,80 @@ entries:
       - crates/capsule-runtime/tests/command.rs
       - app/src/command.test.ts
       - app/command-browser.test.mjs
+  - date: "2026-11-07"
+    task_id: release_goals_records_2
+    summary: release_goals names feat/goal-proofs (goal 5's History and Undo proof, goal 6's broken-capsule proof), now in progress
+    status: verified
+    changes:
+      - "memory.yaml."
+    verification:
+      - "validate_traceability.py --base origin/main passed."
+    evidence:
+      - memory.yaml
+  - date: "2026-11-07"
+    task_id: goal1_frame_pairs
+    summary: The contrast check covers every colour pair the CAS frame draws (goal 1, REQ-0033) - a theme failing one is refused naming the theme and the pair, at compile, in a change set and when a store adopts the core; dark's loss red moves from #e74c3c to #e85243 to pass
+    status: verified
+    changes:
+      - "Branch feat/contrast-pairs (savvy-careful agent, return round 1, then the builder) - capsuleer-schemas/catalogue/core.json frame_pairs at core version 6 (text 4.5:1, non_text 3:1; line_2 border rows left out as decorative, decision frame_pairs_line_2); crates/capsule-compiler/src/contrast.rs and resolve.rs check every theme against them; capsuleer-schemas/themes/dark.json version 2 with loss #e85243; fork/capsule-store/src/lib.rs core adoption replaces held themes older than the shipped ones in the same commit, then checks the world; frame_pairs optional in core.schema.json so older cores read; app/src/theme.test.tsx reads the pairs from core."
+    verification:
+      - "cargo test capsule-compiler 371 (themes 9); fork/capsule-store core_adoption 6 and catalogue_revisions 11 (the old-dark-theme adoption test failed before the fix); core version test 8; theme.test.tsx 18 and theme-browser; vitest related 1124; screen-check and scripts/ci.py --event pr passed."
+      - "Live refresh of a fresh copy of owner's store - first run refused (couldn't adopt core 6 over the store's 1: T_CONTRAST dark loss on surface_2 4.33:1), fixed in return round 1; then CAS refresh adopted the shipped core catalogue, version 1 to 6, with no refusal; a command refusal drawn in the new dark red checked by the builder in a screenshot."
+      - "Review (Opus, review-high) - first review stopped once the live run found the adoption bug; fresh review fail on one row (accent on surface is drawn as text, so it needs 4.5:1), fixed by the builder, core 6 hash re-recorded (core 6 not yet on main)."
+    evidence:
+      - fork/capsule-store/tests/core_adoption.rs
+      - crates/capsule-compiler/tests/themes.rs
+  - date: "2026-11-07"
+    task_id: release_goals_records_3
+    summary: release_goals names feat/try-theme (goal 1.2, trying a theme from a file in Settings), now in progress
+    status: verified
+    changes:
+      - "memory.yaml."
+    verification:
+      - "validate_traceability.py --base origin/main passed."
+    evidence:
+      - memory.yaml
+  - date: "2026-11-08"
+    task_id: release_goals_records_4
+    summary: Decision theme_setting_refers_to_world_themes for goal 1.2, and two triage rows (check-only passing a set the save refuses; browser tests building React's development bundle)
+    status: verified
+    changes:
+      - "decisions.yaml, PRD/triage.md."
+    verification:
+      - "validate_traceability.py --base origin/main passed."
+    evidence:
+      - decisions.yaml
+  - date: "2026-11-08"
+    task_id: goal2_no_id_behaviour
+    summary: No behaviour is decided by a capsule's id (goal 2, REQ-0029) - Layouts is a menu item kind, the About brand a bar renderer input, the root keymap the root's interaction.keymap - and the refresh steps a store through every released setting catalogue version, so owner's store at 1 reaches 3 in one refresh
+    status: verified
+    changes:
+      - "Branch feat/no-id-behaviour (savvy-careful agent, return round 1, then the builder) - menu.schema.json item kind layouts, listed after Move in the default menu; setting catalogue 3 with setting-migration-3.json; renderer-contracts.json bar input about, set by packages/cas/frame/header.json; app/src/keys.ts root keymap from interaction.keymap; app/src/no-id-keys.test.ts."
+      - "Catalogue stepping (decision catalogue_steps_through_releases, amending Q3) - capsuleer-schemas/catalogue/releases/settings-2.json checked against setting-ledger.json; scripts/dev_store.py steps one released version per change set; fork/capsule-store/src/lib.rs saves ledger-recorded releases; migrations found by file name."
+    verification:
+      - "capsule-compiler 375 (menu_layouts 3); fork/capsule-store catalogue_revisions 12 and core_adoption 6; test_dev_store_refresh 56 and test_setting_catalogue_versions 9; app tsc -b and 7 files 180 tests (no-id-keys, menu, about, keys, theme, shown, command); vitest related 2091; screen-check and scripts/ci.py --event pr passed. New tests failed first."
+      - "Live refresh of a fresh copy of owner's store on the merged branch (builder) - core 1 to 6, setting catalogue 1 to 2 to 3 one released version at a time, no refusal; the agent's earlier live run showed the menu with Layouts and the About brand."
+      - "Review (Opus, review-high) - fail on records only (Q3 contradicted), fixed with decision catalogue_steps_through_releases; other notes on PRD/triage.md (catalogue steps not limited to the owner login, a resume test, search gaps)."
+    evidence:
+      - app/src/no-id-keys.test.ts
+      - scripts/tests/test_dev_store_refresh.py
+  - date: "2026-11-08"
+    task_id: fix_test_scheduling
+    summary: Critical (breaks main) - app/test-scheduling.test.mjs failed on main; command-line.test.tsx and shown.test.tsx wait on real time and now run in the timers project, and command-browser uses the shared poll timeout
+    status: verified
+    changes:
+      - "Branch fix/test-scheduling - app/vite.config.ts timers list; app/command-browser.test.mjs line 120; skill capsuleer-build lists test-scheduling.test.mjs; pattern ci_py_skips_app_checks; a triage row on the gate."
+    verification:
+      - "test-scheduling.test.mjs 59 passed (failed on main 4ce03b50, then on a second rule once the first was fixed); command-line, shown and command-browser tests passed; quick_validate passed capsuleer-build."
+    evidence:
+      - app/vite.config.ts
+  - date: "2026-11-08"
+    task_id: release_goals_records_5
+    summary: release_goals names feat/as-of (goal 7.1, the store's as-of query), and pattern open_for_write_truncates_first
+    status: verified
+    changes:
+      - "memory.yaml, patterns.yaml."
+    verification:
+      - "validate_traceability.py --base origin/main passed."
+    evidence:
+      - patterns.yaml

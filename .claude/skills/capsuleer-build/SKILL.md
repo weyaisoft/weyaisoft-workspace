@@ -55,6 +55,9 @@ Follow what changed to the tests that cover it, and run those:
   `cargo build -p capsule-runtime-wasm --target wasm32-unknown-unknown --release --offline`
 - app type check: `npx tsc -b` in `app/` whenever app or test files changed; `scripts/ci.py` doesn't type-check
   the app
+- app test rules: `npx vitest run --configLoader runner test-scheduling.test.mjs` whenever an app test file is
+  added or changed (real-time waits go in the timers project; browser files keep the shared timeouts); `ci.py` doesn't
+  run it
 - Rust: `cargo test --offline -p <crate> --test <file>`
 - scripts: `python -B -m unittest discover -s scripts/tests -p test_<name>.py -f` with `temp/traceability-venv`
   (the tests import their helpers from `scripts/tests`, so name the file, not a dotted module)

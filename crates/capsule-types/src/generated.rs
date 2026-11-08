@@ -3379,6 +3379,9 @@ pub mod core_schema {
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct Core {
+        /// The colour pairs the CAS frame itself draws (app/src/style.css): a theme token drawn on another. Optional so a core from before the table (version 5 and older) still reads; every shipped core from version 6 lists them. capc refuses a theme in which any pair falls below its use's WCAG 2.2 contrast ratio, the same rule it applies to design.parts: text 4.5:1, non_text (borders, outlines, markers) 3:1.
+        #[serde(rename = "frame_pairs", default, deserialize_with = "crate::present")]
+        pub frame_pairs: Option<Vec<CoreFramePairsItem>>,
         /// Closed catalogue of trace log levels.
         #[serde(rename = "log_levels")]
         pub log_levels: Vec<super::value_types::Token>,
@@ -3414,6 +3417,25 @@ pub mod core_schema {
         /// Built-in capsules every app has, such as the default right-click menu.
         #[serde(rename = "capsules", default, deserialize_with = "crate::present")]
         pub capsules: Option<Vec<super::capsule::Capsule>>,
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct CoreFramePairsItem {
+        #[serde(rename = "foreground")]
+        pub foreground: super::value_types::Token,
+        #[serde(rename = "background")]
+        pub background: super::value_types::Token,
+        #[serde(rename = "use")]
+        pub use_: CoreFramePairsItemUse,
+    }
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+    pub enum CoreFramePairsItemUse {
+        #[serde(rename = "text")]
+        Text,
+        #[serde(rename = "non_text")]
+        NonText,
     }
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
@@ -4439,6 +4461,7 @@ pub mod menu {
         Submenu(ItemSubmenu),
         Menu(ItemMenu),
         Separator(ItemSeparator),
+        Layouts(ItemLayouts),
     }
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
@@ -4554,6 +4577,18 @@ pub mod menu {
 
     json_const!(
         ItemSeparatorKind = r#""separator""#
+    );
+
+    /// The Layouts submenu: Save layout, then the person's saved layouts by name, each previewed while it is focused or hovered and applied when chosen.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct ItemLayouts {
+        #[serde(rename = "kind")]
+        pub kind: ItemLayoutsKind,
+    }
+
+    json_const!(
+        ItemLayoutsKind = r#""layouts""#
     );
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
@@ -4764,8 +4799,8 @@ pub mod package {
 pub mod renderer_contracts {
 
     json_const!(
-        /// What each catalogue renderer reads from a capsule's content.props, looked up by renderer id: const.renderers.<renderer id>. The const is the one table every reader uses, in the format renderer-props.schema.json describes; a document valid against this schema is exactly that table. In version 1 no renderer takes props: each says so in no_props, with where it reads its inputs instead.
-        RendererContracts = r#"{"schema":"capsuleer/renderer-contracts@1","renderers":{"app":{"version":1,"props":{},"no_props":"Takes no props. It draws the capsules in its contents host, its current page and bars, each by its own renderer, and reads its look and behaviour from its settings."},"app_map":{"version":1,"props":{},"no_props":"Takes no props. It draws the image's compiled capsules, not a host: one row each, as a tree by its home, labelled by its text.title_key (its id when it has none) and its id, with a search field over them."},"bar":{"version":1,"props":{},"no_props":"Takes no props. It draws the capsules in its body host; its edge, thickness, length and closed state (rail, strip, panel or expanded) are the layout and behaviour settings."},"cell":{"version":1,"props":{},"no_props":"Takes no props. Its value is its value port, filled by its binding (a table field), with the port's value type and unit; the field it stands for is its family binding (kind cell)."},"chart":{"version":1,"props":{},"no_props":"Takes no props in version 1. Height, legend, crosshair, range and line count are the settings content.chart.height, content.chart.legend, content.chart.crosshair, content.chart.range and content.chart.max_lines; its toolbar is a host. Where its series come from is not decided yet (README, Renderer input contracts)."},"command":{"version":1,"props":{},"no_props":"Takes no props. It draws a labelled text field; Enter reads the command against the session's image and the capsules' capability lists (the runtime's command call) and saves the steps as one change set through the store; Escape clears it. A refusal keeps the text and shows its reason and choices under the field; without a store it says why."},"control":{"version":1,"props":{},"no_props":"Takes no props in version 1. It reads its label from text.title_key and its look from settings. Which kind it is (button, switch, value or chip) and what it shows or acts on are not decided yet (README, Renderer input contracts)."},"dock":{"version":1,"props":{},"no_props":"Takes no props. It draws one capsule from its tabs host at a time and the rest as tabs or icons, each labelled by its own text.title_key; its form and look are settings."},"frame":{"version":1,"props":{},"no_props":"Takes no props. Its heading is text.title_key, its body is the capsules in its children host, and its status line, toolbar, fold, edges and look are settings and Design parts."},"group":{"version":1,"props":{},"no_props":"Takes no props. It draws the capsules in its members host, with its optional label from text.title_key and its fold and look from settings."},"history":{"version":1,"props":{},"no_props":"Takes no props. It draws the store's history, not the image or a host: the saved change sets read through the store's history procedure, newest first, each with its revision, saved time, maker, intent and counts; without a store it says why."},"keymap":{"version":1,"props":{},"no_props":"Takes no props. Its bindings are the setting content.keymap.bindings and whether it shows hints is content.keymap.show_hints."},"logic_graph":{"version":1,"props":{},"no_props":"Takes no props. It draws the capsules in its nodes or steps host with a program's wires and verdict or a script's flow, and its own interface ports."},"logic_node":{"version":1,"props":{},"no_props":"Takes no props. It draws its logic op (logic.op, or its type's op) and its resolved ports, with the op's parameters as written in the capsule."},"menu":{"version":1,"props":{},"no_props":"Takes no props. Its items are the setting content.menu.items and how it opens is content.menu.opens."},"page":{"version":1,"props":{},"no_props":"Takes no props. It draws the capsules in its main host and reads its title from text.title_key and its layout and look from its settings."},"setting_field":{"version":1,"props":{},"no_props":"Takes no props. The setting it edits is its family binding (kind setting, key <capsule id>/<setting id>); its label, value type, provenance and reset come from that setting's definition and layers."},"tab":{"version":1,"props":{},"no_props":"Takes no props. The record it selects is its family binding (kind record), its label is text.title_key, and its look is settings."},"table":{"version":1,"props":{},"no_props":"Takes no props in version 1. Columns, sort, page size and pinning are the settings content.table.columns, content.table.sort, content.table.page_size and content.table.pinned_first; its toolbar and filters are its hosts. Where its rows come from is not decided yet (README, Renderer input contracts)."},"text":{"version":1,"props":{},"no_props":"Takes no props in version 1. It reads its label from text.title_key and its look from settings. Which text key it shows beyond its label, and where its placeholder values come from, are not decided yet (README, Renderer input contracts)."}}}"#
+        /// What each catalogue renderer reads from a capsule's content.props, looked up by renderer id: const.renderers.<renderer id>. The const is the one table every reader uses, in the format renderer-props.schema.json describes; a document valid against this schema is exactly that table. A renderer that takes no props says so in no_props, with where it reads its inputs instead; bar's one input, about, marks the app's brand.
+        RendererContracts = r#"{"schema":"capsuleer/renderer-contracts@1","renderers":{"app":{"version":1,"props":{},"no_props":"Takes no props. It draws the capsules in its contents host, its current page and bars, each by its own renderer, and reads its look and behaviour from its settings."},"app_map":{"version":1,"props":{},"no_props":"Takes no props. It draws the image's compiled capsules, not a host: one row each, as a tree by its home, labelled by its text.title_key (its id when it has none) and its id, with a search field over them."},"bar":{"version":1,"props":{"about":{"purpose":"True makes the bar's title the app's brand, a button that opens the About panel; false leaves it plain text. The bar reads everything else from settings and draws its body host.","value_type":{"kind":"bool"},"required":false,"default":false}}},"cell":{"version":1,"props":{},"no_props":"Takes no props. Its value is its value port, filled by its binding (a table field), with the port's value type and unit; the field it stands for is its family binding (kind cell)."},"chart":{"version":1,"props":{},"no_props":"Takes no props in version 1. Height, legend, crosshair, range and line count are the settings content.chart.height, content.chart.legend, content.chart.crosshair, content.chart.range and content.chart.max_lines; its toolbar is a host. Where its series come from is not decided yet (README, Renderer input contracts)."},"command":{"version":1,"props":{},"no_props":"Takes no props. It draws a labelled text field; Enter reads the command against the session's image and the capsules' capability lists (the runtime's command call) and saves the steps as one change set through the store; Escape clears it. A refusal keeps the text and shows its reason and choices under the field; without a store it says why."},"control":{"version":1,"props":{},"no_props":"Takes no props in version 1. It reads its label from text.title_key and its look from settings. Which kind it is (button, switch, value or chip) and what it shows or acts on are not decided yet (README, Renderer input contracts)."},"dock":{"version":1,"props":{},"no_props":"Takes no props. It draws one capsule from its tabs host at a time and the rest as tabs or icons, each labelled by its own text.title_key; its form and look are settings."},"frame":{"version":1,"props":{},"no_props":"Takes no props. Its heading is text.title_key, its body is the capsules in its children host, and its status line, toolbar, fold, edges and look are settings and Design parts."},"group":{"version":1,"props":{},"no_props":"Takes no props. It draws the capsules in its members host, with its optional label from text.title_key and its fold and look from settings."},"history":{"version":1,"props":{},"no_props":"Takes no props. It draws the store's history, not the image or a host: the saved change sets read through the store's history procedure, newest first, each with its revision, saved time, maker, intent and counts; without a store it says why."},"keymap":{"version":1,"props":{},"no_props":"Takes no props. Its bindings are the setting content.keymap.bindings and whether it shows hints is content.keymap.show_hints."},"logic_graph":{"version":1,"props":{},"no_props":"Takes no props. It draws the capsules in its nodes or steps host with a program's wires and verdict or a script's flow, and its own interface ports."},"logic_node":{"version":1,"props":{},"no_props":"Takes no props. It draws its logic op (logic.op, or its type's op) and its resolved ports, with the op's parameters as written in the capsule."},"menu":{"version":1,"props":{},"no_props":"Takes no props. Its items are the setting content.menu.items and how it opens is content.menu.opens."},"page":{"version":1,"props":{},"no_props":"Takes no props. It draws the capsules in its main host and reads its title from text.title_key and its layout and look from its settings."},"setting_field":{"version":1,"props":{},"no_props":"Takes no props. The setting it edits is its family binding (kind setting, key <capsule id>/<setting id>); its label, value type, provenance and reset come from that setting's definition and layers."},"tab":{"version":1,"props":{},"no_props":"Takes no props. The record it selects is its family binding (kind record), its label is text.title_key, and its look is settings."},"table":{"version":1,"props":{},"no_props":"Takes no props in version 1. Columns, sort, page size and pinning are the settings content.table.columns, content.table.sort, content.table.page_size and content.table.pinned_first; its toolbar and filters are its hosts. Where its rows come from is not decided yet (README, Renderer input contracts)."},"text":{"version":1,"props":{},"no_props":"Takes no props in version 1. It reads its label from text.title_key and its look from settings. Which text key it shows beyond its label, and where its placeholder values come from, are not decided yet (README, Renderer input contracts)."}}}"#
     );
 }
 

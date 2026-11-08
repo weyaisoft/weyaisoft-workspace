@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:capsuleer:menu:1",
   "title": "Capsuleer right-click menu",
-  "description": "A capsule's right-click (context) menu, built from the capsule itself: built-in actions, any setting in the catalogue (shown as a toggle, a picker or a link to its field), any Design part (opens its style), submenus written in place, links to other menu capsules (reusable groups opened as submenus, followed through to any depth up to six levels), and separators. The menu is the setting interaction.menu, so it layers like every value: catalogue default, type default, the capsule's own, shared, personal, global override. Opened by right-click, Shift+F10, the context-menu key or a long press.",
+  "description": "A capsule's right-click (context) menu, built from the capsule itself: built-in actions, any setting in the catalogue (shown as a toggle, a picker or a link to its field), any Design part (opens its style), submenus written in place, links to other menu capsules (reusable groups opened as submenus, followed through to any depth up to six levels), the Layouts submenu, and separators. The menu is the setting interaction.menu, so it layers like every value: catalogue default, type default, the capsule's own, shared, personal, global override. Opened by right-click, Shift+F10, the context-menu key or a long press.",
   "$defs": {
     "Action": {
       "description": "Built-in actions. settings: open its cog; move: start keyboard moving; fold; rename; help; hide; restore; delete (only where removal is allowed); pin; explorer; activate (operate a control); behaviours: edit this menu.",
@@ -154,6 +154,19 @@
           "properties": {
             "kind": {
               "const": "separator"
+            }
+          }
+        },
+        {
+          "description": "The Layouts submenu: Save layout, then the person's saved layouts by name, each previewed while it is focused or hovered and applied when chosen.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "layouts"
             }
           }
         }

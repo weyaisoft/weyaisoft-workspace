@@ -1951,7 +1951,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 3
     review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
-  reviewed_sha256: 4ffb94e43a07e210bee1386e053140d376b73dbb0d66844c12b5616c8771e172
+  reviewed_sha256: null
 - path: .claude/skills/capsuleer-records/SKILL.md
   role: implementation
   mode: inline
@@ -9510,7 +9510,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 2d7220fbd8aa4bb344f4ed3243e4f611b38c77880b137517b2eab2a70549b648
+  reviewed_sha256: 9e73d8dc718cbf80a2c992abc30b31d9c74bbcfb2519e27360d5d6e37d58ce89
 - path: README.md
   role: support
   mode: inline
@@ -9867,7 +9867,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 documents compiled bound fields in the Settings dialog, app membership, ordering, shared editing and modal focus.
-  reviewed_sha256: 2b0be5de6b3d92beaac54278c4b1519a39c9d467d956e92c0aa4f44be9e5fe9e
+  reviewed_sha256: dc63c33ff0421b116983e8d924d5ba09be178ad744cea25e500ab4cf42458985
 - path: app/bar-size-browser.test.mjs
   role: test
   mode: inline
@@ -10625,6 +10625,7 @@ files:
   - capsuleer-schemas/catalogue/setting-ledger.json
   - capsuleer-schemas/catalogue/settings.json
   - capsuleer-schemas/catalogue/setting-migration-2.json
+  - capsuleer-schemas/catalogue/setting-migration-3.json
   - capsuleer-schemas/catalogue/text.en-GB.json
   - capsuleer-schemas/themes/dark.json
   - capsuleer-schemas/examples/valid/bar-left.json
@@ -10732,7 +10733,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 800aaf7f12b862fc3f0dab9243a6cbecae66bd9f35abdde99f2d3fba70f0ba6b
+  reviewed_sha256: 16c1a087fa9a883b371bcf9f604b842d527abe5ec863bc9ff08e547be157f562
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -11031,6 +11032,7 @@ files:
   - capsuleer-schemas/catalogue/setting-ledger.json
   - capsuleer-schemas/catalogue/settings.json
   - capsuleer-schemas/catalogue/setting-migration-2.json
+  - capsuleer-schemas/catalogue/setting-migration-3.json
   - capsuleer-schemas/catalogue/text.en-GB.json
   - capsuleer-schemas/themes/dark.json
   - capsuleer-schemas/examples/valid/bar-left.json
@@ -11111,7 +11113,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: d9351868ecf8a89a8560fd11c05b178225f745618b431a566878424539c1c452
+  reviewed_sha256: af96c1194a421b5a2330c39b5a2e36cdc113a0ebd8ccbb4990d6614a1d79c188
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -17941,7 +17943,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
-  reviewed_sha256: 04098775b15a214bfcb8204cbf53e5d49e3ba367ece4d094e6dc587f3cdf75fe
+  reviewed_sha256: cdc810e1cb8e00a38d554042d22e75908ab3194b79d1c95cb557a1d67c2b0c47
 - path: app/src/bar-size.test.tsx
   role: test
   mode: inline
@@ -19550,7 +19552,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
-  reviewed_sha256: c68047ff47179aff6902ad0690a33c6c8470850fbed1e373d03953b49b65731d
+  reviewed_sha256: f7266f9be256210d169dd5b790224566c1258fd21aa126b349bea8e70ccf5276
 - path: app/src/fixtures/store.ts
   role: test
   mode: inline
@@ -22654,7 +22656,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2141 - CAS template, custom words and missing-key fallback acceptance checks.
-  reviewed_sha256: 8c1851592ee69567365d04712ccb7f1c19f6b7f8a6e7adebfb18a8dcfff8fe1d
+  reviewed_sha256: 195674d6ab18ac543a6f4e2099c7cd73b32bb056550a12a2497d3d0ff00f9ea4
 - path: app/src/help.test.tsx
   role: test
   mode: inline
@@ -23113,6 +23115,105 @@ files:
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: fbf142c7290dc85f8322197a897122f69e3ca4a18c8b5fb450b124e122628541
+- path: app/src/no-id-keys.test.ts
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013
+    BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026
+    BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0029
+    TST-0013).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Mapped when the file was added; reviewed against revision 5.
+  reviewed_sha256: a8b47a56aa02c0f6ef3a07ca47dfe3355304c063e1c8cc15c2d384ddcba88b60
 - path: app/src/text-keys.test.tsx
   role: test
   mode: inline
@@ -24233,7 +24334,7 @@ files:
   - id: TST-0014
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 54595f4ac0ecbfe1ccf5eabce0505cf0a763cb01842ef153a5d7918f3ba51fd2
+  reviewed_sha256: a936ea82bd0f98c90e3127c30b48447e8fbcde96c9b4fbe377b24c589db31635
 - path: app/src/keys.ts
   role: implementation
   mode: inline
@@ -24409,7 +24510,7 @@ files:
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Ticket 1693 - preserve DOM and keyboard ancestry for floating placement.
-  reviewed_sha256: b44e4721a5a879d21e866578cde7576f54a5a6f099c52c33ceb342088237abe7
+  reviewed_sha256: 33482b0fd4b2ff39e4d2c80b3f015ebbb02145264572e206f3cf3fbc37a2b4ff
 - path: app/src/main.tsx
   role: implementation
   mode: inline
@@ -25152,7 +25253,7 @@ files:
   - id: TST-0014
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 86fbf18914bd61fd70c60728f0e2eca7a4bb364f7a22d9e19c67ef359c20d481
+  reviewed_sha256: 5f146f35c4240e094fdd7ba34b774d0aa582bf51656215df6fe63e523e3bb1ab
 - path: app/src/menu.tsx
   role: implementation
   mode: inline
@@ -25320,7 +25421,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: f6dcf0bb96763a40b7c078eb3360e438bb77f2aac2c4fd63a6c5ad7450eed697
+  reviewed_sha256: dc1bcb1479c7dc31ac4a6d8f9af39461cdbace0808b0c136392f499508feff4a
 - path: app/src/module_bindings/app_image_procedure.ts
   role: implementation
   mode: generated
@@ -27903,7 +28004,7 @@ files:
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
-  reviewed_sha256: 065ba0bc731e5fdfc5fe920b9d4f7960da1d3518255fa049618156453fe3ae67
+  reviewed_sha256: 27883437229d57e8e63947fd4b7dc915268dd816512ef7b5ea2543cfa00a0c6b
 - path: app/src/reset-all.test.tsx
   role: test
   mode: inline
@@ -30937,7 +31038,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 - the contrast check computes WCAG AA ratios from the dark theme's tokens;
       switching themes, theme rules and reduced motion are later IMP-0019 work.
-  reviewed_sha256: c70dec663e626f96bd97b89b5ede57f112b4eca020a4b9a49f03c1845652328b
+  reviewed_sha256: f268c1e0fbbbdf5caa61d65537b4586472aff2d898a0ffe904ae557ca5d0fb23
 - path: app/src/theme.ts
   role: implementation
   mode: inline
@@ -32821,7 +32922,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
-  reviewed_sha256: acba9671f2666eb269237313f3a6c78f39323e9d5ea7e1742d2972a8a446b0d2
+  reviewed_sha256: bda5e1424d275d21adefa72517d674330b377b295723baea7407c89db27d3311
 - path: capsuleer-schemas/README.md
   role: support
   mode: inline
@@ -33114,7 +33215,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 50464db8eb2e120b7b0b2115181ffbbe3c331d826b0440fb83d094f3f0da3730
+  reviewed_sha256: e0c901e20c926c2245d9dbc1ce01dd14db3084bc60bd0c01c89a014e761f9003
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -33313,7 +33414,23 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: aa0fbb6224bc01ba5284b93a5f6ad22dcfee37edcd8a4fdfff4ac8b271f3f202
+  reviewed_sha256: e96d1e5f9f192b064bc8b7dabff1e7c757f8721da2ebf4a6fb08d311e018f99a
+- path: capsuleer-schemas/catalogue/releases/settings-2.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; the setting catalogue exactly as released at version 2, kept
+    so a store at 1 steps through it to the shipped version (goal 2)
+  references:
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: cdb57bc6564ea7d5d0fb47278237ad57fa13e3885f14b62e5055c77af869da0b
 - path: capsuleer-schemas/catalogue/setting-ledger.json
   role: support
   mode: manifest
@@ -33454,7 +33571,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: d897406a7b11fa261a4b488b4cda6c3228154972d7ef6b0fad64c6aa6da4cb33
+  reviewed_sha256: b6145e966d61517a9a0ceb09deb639789bcbbc282086daa5a97a3cb39d352635
 - path: capsuleer-schemas/catalogue/setting-migration-2.json
   role: support
   mode: manifest
@@ -33486,6 +33603,22 @@ files:
     reviewed_revision: 3
     review_note: Ticket 2697 - appearance.theme reaches stores built before it through this step.
   reviewed_sha256: 1da087e706e8d0a0565fd65dc2990440c79356324198ada1f0f603514895eff7
+- path: capsuleer-schemas/catalogue/setting-migration-3.json
+  role: support
+  mode: manifest
+  reason: 'JSON can''t hold a trace comment; the setting catalogue''s step from 2 to 3 (goal 2: the default
+    menu''s layouts item), shipped beside the catalogue and loaded wherever its files load'
+  references:
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: 0fb9aaf925e66e1f56219ee8e20bf64e56943a1f8c22cfbfec4d45a27f405a8b
 - path: capsuleer-schemas/catalogue/settings.json
   role: support
   mode: manifest
@@ -33623,7 +33756,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: cdb57bc6564ea7d5d0fb47278237ad57fa13e3885f14b62e5055c77af869da0b
+  reviewed_sha256: f0d3add62ba92cf9d006c8dc1a9fe14cc9490a8332e59ab78e342537ca37c95d
 - path: capsuleer-schemas/catalogue/text.en-GB.json
   role: support
   mode: manifest
@@ -33960,7 +34093,7 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
       and the differential to capc's corpus and nearest-name tests; no change needed here.
-  reviewed_sha256: 57b19f32e0d776205754856181fff2c6e446ab6e21e1c14d23b0288b5003cc5d
+  reviewed_sha256: 29ffba4dc868b26172ea9831872803c59346a22eaaacb4a87a8d45d034fe3fa2
 - path: capsuleer-schemas/examples/invalid/app-with-home.json
   role: support
   mode: manifest
@@ -34146,7 +34279,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 7e1c8c29199e121657e8d4a544cbbdb087ec2c5a2addc50f1ee147354bcc79f0
+  reviewed_sha256: 49689094067912e6a1b72acab977f460d7f3031224126dd33e6fee8d7fef2f63
 - path: capsuleer-schemas/examples/invalid/change-set-bad-capsule.json
   role: test
   mode: manifest
@@ -34316,7 +34449,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Ticket 2625 - setting catalogue revision writes in both checkers.
-  reviewed_sha256: be2e3237842d93f2c50bdde33faf2a45a83b1d5a8761d555e66e400b5edb2fef
+  reviewed_sha256: ace056a33d25cae47e6318bff1eff9d974031b7e40f60db64d20989065707989
 - path: capsuleer-schemas/examples/invalid/change-set-catalogue-add-since.json
   role: implementation
   mode: manifest
@@ -34371,7 +34504,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Ticket 2625 - setting catalogue revision writes in both checkers.
-  reviewed_sha256: 8733897fbff21cf786125554d62a27465a5437325f84a15b224fbd12cd251d8b
+  reviewed_sha256: da8b39f6337b45966a9542cd965025d7b27484f6d0bb6aa56e6d993ebda21d80
 - path: capsuleer-schemas/examples/invalid/change-set-catalogue-core.json
   role: implementation
   mode: manifest
@@ -34481,7 +34614,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Ticket 2625 - setting catalogue revision writes in both checkers.
-  reviewed_sha256: 91cf984b8ef855dedc6edc4c09f289cc396de6a3bc6370534b8d911b299ccaeb
+  reviewed_sha256: 1e4781431bebbe65d30c423485e5bd9ffda94954ab28d6ab1a056479b6213654
 - path: capsuleer-schemas/examples/invalid/change-set-catalogue-migration-step.json
   role: implementation
   mode: manifest
@@ -34536,7 +34669,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Ticket 2625 - setting catalogue revision writes in both checkers.
-  reviewed_sha256: a04890275c0d1684904ddcbad68959cd2ee8a85499423928382ee013b1ba1f10
+  reviewed_sha256: 46cd0b12b40ed27313f08f3121e15161b2f9708b69c8466b30bc26bbbbb5d61a
 - path: capsuleer-schemas/examples/invalid/change-set-catalogue-migration-target.json
   role: implementation
   mode: manifest
@@ -34591,7 +34724,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Ticket 2625 - setting catalogue revision writes in both checkers.
-  reviewed_sha256: 6be60a5721d4420026e49ea50543d9bd57bb7d38978a5f006ce22db8b83f59ec
+  reviewed_sha256: cfe5b51dc135c8c92a59749fa23fc89a2f8d0e7b40d7eee41e004bfcba693fe1
 - path: capsuleer-schemas/examples/invalid/change-set-catalogue-new.json
   role: implementation
   mode: manifest
@@ -34646,7 +34779,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Ticket 2625 - setting catalogue revision writes in both checkers.
-  reviewed_sha256: 3dd8b3b2c65e0ac527f10655c2a489da1d5e60982357b979558dd8c1c5560b6b
+  reviewed_sha256: 8dc40c2e9b12728eb62ec4e3ac592053ef3207420c7e5507af5e9c07eebb7b0c
 - path: capsuleer-schemas/examples/invalid/change-set-catalogue-revise-group.json
   role: implementation
   mode: manifest
@@ -34701,7 +34834,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Ticket 2625 - setting catalogue revision writes in both checkers.
-  reviewed_sha256: 4b1d6cc20368beb47f6aeddf6ebfcd62b10814bb7a9ff5bb2246af0bd0bb3cc0
+  reviewed_sha256: eb19c83bdce344a2cf1cbad0ae0f00995015c55e6c72978522b933c49ad7ca4f
 - path: capsuleer-schemas/examples/invalid/change-set-catalogue-revise-scope.json
   role: implementation
   mode: manifest
@@ -34756,7 +34889,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Ticket 2625 - setting catalogue revision writes in both checkers.
-  reviewed_sha256: 876a47f03cd0b84b846fe0e684fa9db5d5c194fd5a04163f4c5c5bf644b757f7
+  reviewed_sha256: 891f07c0ece48c3bdbe6f6d7394ab25cffc47bc347afc8bd2b0848e7629fba7f
 - path: capsuleer-schemas/examples/invalid/change-set-catalogue-revise-since.json
   role: implementation
   mode: manifest
@@ -34811,7 +34944,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Ticket 2625 - setting catalogue revision writes in both checkers.
-  reviewed_sha256: d9b49f6b51d13629712fb6fe1707e9bcc0962a43a72534f392a34c911142d7dc
+  reviewed_sha256: 2f6522cf1c3ce4de45e4aed61f3ff157f6bbd6755ae91581112b44c9cc238a08
 - path: capsuleer-schemas/examples/invalid/change-set-catalogue-revise-unknown.json
   role: implementation
   mode: manifest
@@ -34866,7 +34999,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Ticket 2625 - setting catalogue revision writes in both checkers.
-  reviewed_sha256: 775f40304437eead6050e1bb057de75bdb3c25dc4ce60ede6de6d56beafac111
+  reviewed_sha256: 93115552d0b1598dbb7e9f6c12f9f291e58b4b6b8b4360c487ac6715f3b90e51
 - path: capsuleer-schemas/examples/invalid/change-set-catalogue-stale.json
   role: implementation
   mode: manifest
@@ -34921,7 +35054,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Ticket 2625 - setting catalogue revision writes in both checkers.
-  reviewed_sha256: f6994f1582cf054d190142ed71208a4d9488db8241ef53cfc0809decf908211b
+  reviewed_sha256: 80307a9bd40fd9c0b6a9dfca97ac629dda3cf5ca9b361fb2045d4e091caa33da
 - path: capsuleer-schemas/examples/invalid/change-set-catalogue-twice.json
   role: implementation
   mode: manifest
@@ -34976,7 +35109,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Ticket 2625 - setting catalogue revision writes in both checkers.
-  reviewed_sha256: 8f8296d90e2df7101e8648a513e9e4724390635ccd1e9e1678637f98bbc51372
+  reviewed_sha256: 97a6bee6403fb048bf215bcc8f9f371a311f0318a43eaa4a8c88e80ee62c942e
 - path: capsuleer-schemas/examples/invalid/change-set-catalogue-value-fit.json
   role: implementation
   mode: manifest
@@ -35031,7 +35164,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Ticket 2625 - setting catalogue revision writes in both checkers.
-  reviewed_sha256: db2a7148f6284862dde38f87cced56bb7d8b9a36c4892c4af1034e94580a43cd
+  reviewed_sha256: 266f2a131f60172cb70fc926cebe78263ffdd16190830bfeda6bb65cf2844f8b
 - path: capsuleer-schemas/examples/invalid/change-set-catalogue-version-skip.json
   role: implementation
   mode: manifest
@@ -35086,7 +35219,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Ticket 2625 - setting catalogue revision writes in both checkers.
-  reviewed_sha256: f51f414b9c78c391b792c69aca0d0a8c05efdb5cd31f0a7ed2566e9b489fe3c9
+  reviewed_sha256: 275f63496f6fa1c155b25af4a13d8d0dcee4c20b49128ff5a7e77e67d76565c7
 - path: capsuleer-schemas/examples/invalid/change-set-delete-used.json
   role: test
   mode: manifest
@@ -52507,7 +52640,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 8f1dd5a52ca5b23cada931f6e38829526b95a8c94e2dc276883226e673e4fea1
+  reviewed_sha256: 68733645b529457a789e45a2b1e6e1334c1d8b724af6854c502c039647085d2d
 - path: capsuleer-schemas/examples/invalid/name-too-long.json
   role: support
   mode: manifest
@@ -84206,7 +84339,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Ticket 2625 - setting catalogue revision writes in both checkers.
-  reviewed_sha256: 32224d00451bc49418500a2c1381012c499e194436bdf06e5d7192206d6be08f
+  reviewed_sha256: 822bc714358cb3cd232ba373368e0f168d7193fbfd5cb45f9d91083e5570b402
 - path: capsuleer-schemas/examples/valid/change-set-revision-base.json
   role: test
   mode: manifest
@@ -90146,6 +90279,7 @@ files:
   - capsuleer-schemas/catalogue/setting-ledger.json
   - capsuleer-schemas/catalogue/settings.json
   - capsuleer-schemas/catalogue/setting-migration-2.json
+  - capsuleer-schemas/catalogue/setting-migration-3.json
   - capsuleer-schemas/catalogue/text.en-GB.json
   - capsuleer-schemas/examples/valid/bar-left.json
   - capsuleer-schemas/examples/valid/cell-family.json
@@ -90381,6 +90515,7 @@ files:
   - capsuleer-schemas/catalogue/setting-ledger.json
   - capsuleer-schemas/catalogue/settings.json
   - capsuleer-schemas/catalogue/setting-migration-2.json
+  - capsuleer-schemas/catalogue/setting-migration-3.json
   - capsuleer-schemas/catalogue/text.en-GB.json
   - capsuleer-schemas/examples/valid/bar-left.json
   - capsuleer-schemas/examples/valid/cell-family.json
@@ -90617,6 +90752,7 @@ files:
   - capsuleer-schemas/catalogue/setting-ledger.json
   - capsuleer-schemas/catalogue/settings.json
   - capsuleer-schemas/catalogue/setting-migration-2.json
+  - capsuleer-schemas/catalogue/setting-migration-3.json
   - capsuleer-schemas/catalogue/text.en-GB.json
   - capsuleer-schemas/examples/valid/bar-left.json
   - capsuleer-schemas/examples/valid/cell-family.json
@@ -90851,7 +90987,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: 99308a08a6492edc5a60e9953e6008d227e23545fbeade687b32ec9f6770b028
+  reviewed_sha256: 8060ac88946a3ba59c95963f0e1ff293be72106776617090432cca4ea087cfdd
 - path: capsuleer-schemas/matrix/types.json
   role: support
   mode: generated
@@ -90863,6 +90999,7 @@ files:
   - capsuleer-schemas/catalogue/setting-ledger.json
   - capsuleer-schemas/catalogue/settings.json
   - capsuleer-schemas/catalogue/setting-migration-2.json
+  - capsuleer-schemas/catalogue/setting-migration-3.json
   - capsuleer-schemas/catalogue/text.en-GB.json
   - capsuleer-schemas/examples/valid/bar-left.json
   - capsuleer-schemas/examples/valid/cell-family.json
@@ -91821,7 +91958,7 @@ files:
     reviewed_revision: 1
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
-  reviewed_sha256: 84f8a5809245e8462682f65ffb3bc89a01239c299122e90710fa1a294c67c73f
+  reviewed_sha256: d1c0b068f78084f6af86a23581f5ce3dd0b82f96ae922c64e769e29db25e0f0d
 - path: capsuleer-schemas/schemas/design.schema.json
   role: support
   mode: manifest
@@ -92034,7 +92171,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed REQ-0007 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here.
-  reviewed_sha256: be428f651dd693509277700a03487a8eb7972ddea42456fa1aea3d7150558f80
+  reviewed_sha256: 5cabc04377d114e5ac086795e6c8f8710140377fdabb64c93f1d6aeab3ae8ecf
 - path: capsuleer-schemas/schemas/migration.schema.json
   role: support
   mode: manifest
@@ -93143,7 +93280,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed REQ-0007 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here.
-  reviewed_sha256: 8ae52c0a70ac02c8f3110e54480c84fec045792ab9227c362f0e9acbd0fe73c9
+  reviewed_sha256: 1ee11d15a0e5aad2460db0ba69be897930aeae8778b1c9d94c882df13e292c2f
 - path: capsuleer-schemas/themes/light.json
   role: support
   mode: manifest
@@ -93292,7 +93429,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 1d2824e078c015d1f42d6f489f8ecd3fa7eddb699dcdd2a283275622e63fecd9
+  reviewed_sha256: e54d5afb348bbf416c509a158f3e21213d1849f76e2abae8fb27ccf8b3b4c0e4
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -93894,7 +94031,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 426 - reviewed the compiler's check and emit built for wasm32-unknown-unknown
       behind a C ABI, with native parity tests and the Node harness timing it against native capc.
-  reviewed_sha256: d8e43dd41b78c558a339297ac40bc65a110423184b5cbbb6081025f2e3732f18
+  reviewed_sha256: a1bcda8db4fd3eef6f49ce55b57117db36792c27652bcb48a1fc7446784be31f
 - path: crates/capsule-compiler/Cargo.toml
   role: implementation
   mode: inline
@@ -94970,7 +95107,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 990 - select changed capsules, type defaults and themes without a whole-world
       style scan.
-  reviewed_sha256: 7e9b9850c98177c4a3205e9130f3723910df79ddd06f650cc284041eac5ee0a9
+  reviewed_sha256: cbbeb6504ac7736b92977822fad4d42bdfa5a48320c847b7ba2606b6e48756af
 - path: crates/capsule-compiler/src/emit.rs
   role: implementation
   mode: inline
@@ -95170,7 +95307,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 6cc2a616da8c191cbda251ee676c617e79c6b44414d595fd40891f16cfd6cdc4
+  reviewed_sha256: 21d1ce274965ba1b992ca165dacc39573557da77a87e1e2271eda55f7d621f48
 - path: crates/capsule-compiler/src/evolution.rs
   role: implementation
   mode: inline
@@ -95578,7 +95715,7 @@ files:
   - id: REQ-0051
     reviewed_revision: 1
     review_note: Ticket 2507 - a requirement IMP-0022 implements, cited with it.
-  reviewed_sha256: eac710b2facda68bf4d54693d9d95876c8c028e725d8488206b84bc3901454e9
+  reviewed_sha256: 574450940b0bf9e7ea44bba1bcb86fbef89c5627e59678899543c40d29c551c1
 - path: crates/capsule-compiler/src/logic.rs
   role: implementation
   mode: inline
@@ -95704,7 +95841,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: 46a5bf0b9af62a663e49b23244235708f252457ad279ed884cd82b5c3248ac0b
+  reviewed_sha256: 7d7bfc7c2bba33dd48a3ac015cbb0e3875e094dba37749d788ea3182837bb586
 - path: crates/capsule-compiler/src/manual.rs
   role: implementation
   mode: inline
@@ -96435,7 +96572,7 @@ files:
   - id: REQ-0051
     reviewed_revision: 1
     review_note: Ticket 2507 - a requirement IMP-0022 implements, cited with it.
-  reviewed_sha256: 15115179351017fdaedce83cf54a9638e60c61adc683b6114a944c04af6e0545
+  reviewed_sha256: bed41320ca6aa45ac6e0a08a7fe74e3c1ffc3eed0b8218d957480eeee32580ad
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -96997,7 +97134,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: f9bbbf977edf058e8fc94285aa16edbb64675e5209119abe751b352a690115c7
+  reviewed_sha256: bd31ab75dcad7b04dc80f0bd051b633b10ab59f82014d16f173f4299e00b6d93
 - path: crates/capsule-compiler/src/tzdata.rs
   role: implementation
   mode: inline
@@ -97280,7 +97417,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Ticket 2625 - setting catalogue revision writes in both checkers.
-  reviewed_sha256: 74268ec567c17f5eb4a4b34a9a9b557bd2fd973c74cc3620ea265a6222bd22aa
+  reviewed_sha256: cc00173315b38c0934f0403132ff890f76b56b1cf6d10d5b1b7e47f9053f442d
 - path: crates/capsule-compiler/tests/catalogue_changes.rs
   role: test
   mode: inline
@@ -97367,7 +97504,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Ticket 2625 - checks setting catalogue revisions in a change set against a world without the held migration.
-  reviewed_sha256: 670c0e43e709c53f20efcd81cd63408d3699e3e104783ad0bd7c932351f9c2b3
+  reviewed_sha256: 09f72615cc468af4adb92fdde6dcf37b04049e1545fe55b0d50e24ef14c9ade4
 - path: crates/capsule-compiler/tests/collapse_order.rs
   role: test
   mode: inline
@@ -98059,6 +98196,105 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   reviewed_sha256: ede95c6438ebbb19f039503755bd17a7cd973329f7e0b0a9856b73719114336e
+- path: crates/capsule-compiler/tests/menu_layouts.rs
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013
+    BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026
+    BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0029
+    TST-0013).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Mapped when the file was added; reviewed against revision 5.
+  reviewed_sha256: 2a129594b0430547568f93ce5914612bd8fca3bc1af06d2fe97764d3bd865a2a
 - path: crates/capsule-compiler/tests/parse_limits.rs
   role: test
   mode: inline
@@ -100426,7 +100662,7 @@ files:
   - id: TST-0007
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 5e33c15d182e57a0383719f0054587cc026281055bb68c7aab5d324fda73aabe
+  reviewed_sha256: a2bd6cff3b09f093ec6d5a7c38772b0195da52e0fc8ce8c67e3b108e4d92c2e5
 - path: crates/capsule-compiler/tests/themes.rs
   role: test
   mode: inline
@@ -100522,7 +100758,7 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Ticket 2679 - the image carries every shipped theme; emit refuses an unshipped choice or mismatched tokens.
-  reviewed_sha256: af208c7e180b1beed32ba3df12eb3ff73dfa9940884c4ffcc6e6c82d3f5e33c9
+  reviewed_sha256: 60c9d3ec2e35faf5a85fd08c1139988d0c77bfd771aa1d563affaba9003697d4
 - path: crates/capsule-compiler/tests/value_formats.rs
   role: test
   mode: inline
@@ -102176,7 +102412,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: eafbe60ea609863bc90e9622fb190757e5fc5a8cae3545734bb23f422ebad8e4
+  reviewed_sha256: abb29d43fe93c8fcd0037ba124016ef84e4053a7e7c86c24191929408db42347
 - path: crates/capsule-compiler/tests/manual.rs
   role: test
   mode: inline
@@ -105152,7 +105388,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 63a196e62a20f31ba6e05ed9d2e05387d473c919dd1ac8dce3147b93eabd27fa
+  reviewed_sha256: 2f963d2603e15824b21d533732489c66270d9ca5fe2c02646e921b46f7bb7de9
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -105537,7 +105773,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: b67dde712b6ca8802ce5dd09cd532fe6704c8ed2d94f8386d32dc7e099c6e6c4
+  reviewed_sha256: f3b7c7783f96976b438ccecb22956d953aebbef70b558123fa012ab530828ddd
 - path: decisions.yaml
   role: support
   mode: inline
@@ -105555,7 +105791,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: ad0f61bfaac7a2117453510006c8ccbc319b0d0936cbbd23904aa918f187d658
+  reviewed_sha256: e55f133c190c97c6ea9d876d637bd0b2b21391fd87a01bd5f7433eb41d925369
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -106216,7 +106452,7 @@ files:
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 550 - S4 filesystem-free schema embedding and ordered native fixture sources.
-  reviewed_sha256: 7c4853c0275c10f45a580c196a24ef4bbad5649f39ecf40995a7d56d20733d62
+  reviewed_sha256: 9624d3f98f7398f7cc48c4a5d9ddd84fe6292ac11ff4348435043808ae5bb9f9
 - path: fork/capsule-store/live-probes/build96-990-50000-server.txt
   role: support
   mode: manifest
@@ -108394,7 +108630,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 94055f83536ea19d3b129b355fab26d9d82655b9596d2936008a00e8695eadff
+  reviewed_sha256: db27ccbfd625bf0d92299842d26e7b9ce9da32b54708fb3469b56eee5dffe9b6
 - path: app/test-fonts/DejaVuSans.ttf
   role: support
   mode: manifest
@@ -109098,7 +109334,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 2649 - saves the valid catalogue example and a migrating one, restarts, interrupts the save,
       and checks the shipped version, dry runs and refusals.
-  reviewed_sha256: a66822f2a7d90205c129595e983ba8d3ce29dff3bc027cec267fb5ac19d24192
+  reviewed_sha256: f0d064762dcc24b703c69c2562463361ecd5cb6c6ac104864190fa031a106d57
 - path: fork/capsule-store/tests/core_adoption.rs
   role: test
   mode: inline
@@ -109204,7 +109440,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: ffe43c11185d299486d37cb27365acf3f3d04e807fb77d6d9902f420472fedd3
+  reviewed_sha256: ff898f35b7327f256f714064fb325b94ec8f8b07ab889e15adef972a52e01d33
 - path: fork/capsule-store/tests/history.rs
   role: test
   mode: inline
@@ -110276,7 +110512,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 3761dab06bfccd0aa68093112271107c25fafdf923f839f2ca5c5745e8a74ec6
+  reviewed_sha256: 6be8bdd0a5f12e977487cc5c88cddba697913027086ca539b190218f5c5e27c1
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -112094,7 +112330,7 @@ files:
   - id: TST-0012
     reviewed_revision: 6
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  reviewed_sha256: 0882e3c49663c692a1c5efeca7f538d7da13db1f50aff01f20b1164c6c9af56e
+  reviewed_sha256: f3ccd68d8465565d698a729bbe13c0a12874b3a643e2c5a02cb5c1bd817d979e
 - path: packages/cas/frame/header.map.json
   role: implementation
   mode: manifest
@@ -117782,7 +118018,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 4e096bb1c38df6fd86e55225f0dfffaf3f48c62affc3889ecfe9659e4eb74301
+  reviewed_sha256: 03420f8cbd435dba9a61c2be9773fece03f3e694671b9016ac86f162811e65cc
 - path: scripts/README.md
   role: support
   mode: inline
@@ -118307,7 +118543,7 @@ files:
   - id: BRN-0034
     reviewed_revision: 1
     review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
-  reviewed_sha256: ba3a82a229917c73771fb3716662cce75493418fe5aca5c683442e99a46a8575
+  reviewed_sha256: 7526ff04aa68d5c49500c238ebe8d3ded80636a3f1d97e0c89d797063a29df81
 - path: scripts/docs_dashboard.py
   role: implementation
   mode: inline
@@ -119442,7 +119678,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 35edd15e23b34cdbcffb327849474b6a821beab658ce6bdbdf9609475f1f1be0
+  reviewed_sha256: 0bfd18fd572136699a60c6859914b3b96160bd7073a69b3ca7d521aa1e4a5a2e
 - path: scripts/tests/test_dev_store_refresh.py
   role: test
   mode: inline
@@ -119543,7 +119779,7 @@ files:
   - id: BRN-0034
     reviewed_revision: 1
     review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
-  reviewed_sha256: d6f0aaec628f4b0a342285c876ad561d07d723501e245693f2a75a98d0b31362
+  reviewed_sha256: 8a250eb3e7721e8c65c4bd83dbc8366f8684adc898d66ce4dc401157ea2c059c
 - path: scripts/tests/test_docs_dashboard.py
   role: test
   mode: inline
@@ -120301,7 +120537,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Ticket 2697 - the shipped-files version-step check beside capc's E_CATALOGUE_UNSTEPPED.
-  reviewed_sha256: 3e27623ddbec47ec32144cb4d228dd3e278013d6d3838f22db57b6d7005068c4
+  reviewed_sha256: aa620ae5d9e8fd2129353b9ec767b6e128e27911b7ecb57706dd79d883a16e2a
 - path: scripts/tests/test_tzdata_table.py
   role: test
   mode: inline
@@ -121666,7 +121902,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Ticket 123 - adds the renderer input contracts to the schema set.
-  reviewed_sha256: c6010e04bdcd433a1884fc88176249fc27c65f4cd1ad7cd351503959ee81f03d
+  reviewed_sha256: 2c9d98d191e3ba774c015d8feb1fdc7d48900f4fdae066c36de12e75b525c538
 - path: capsuleer-schemas/schemas/renderer-props.schema.json
   role: implementation
   mode: manifest
@@ -123039,7 +123275,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 89ba1739be76de2cec3509e294df7623a0f6e22debb4050ac4fc0fbc0bd143d4
+  reviewed_sha256: b34a20c90b992e400bddbaa0601910835e7abf632d74b62ffd8863255b53563e
 - path: capsuleer-schemas/examples/app-image/valid/confidential-ports.json
   role: support
   mode: manifest
@@ -123178,7 +123414,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: c1c39b30b7e502ec21d92d2ae5c40a6e818f22babf9a638e778899c907e8bd85
+  reviewed_sha256: da3eb3f0a10d2640f06b959a3da510e2ad90b5260ce4dc9185890b564ba1a208
 - path: capsuleer-schemas/examples/app-image/valid/damp-and-loop.json
   role: support
   mode: manifest
@@ -123369,7 +123605,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 3f75825d6f5b8bf1612dd912c918a348777f73c6359da41c787dd68646695d50
+  reviewed_sha256: 1acd694c0c6fc56ca7ccda26a73ba400247e0e7d9b6a3d86834bdcd39849dffa
 - path: capsuleer-schemas/examples/app-image/valid/machines.json
   role: support
   mode: manifest
@@ -123560,7 +123796,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 373decf43bca730c2648ad810aa65e72e90651bf0425a901cdb36c8d72febb37
+  reviewed_sha256: 7680580c42e681aa352ed378a88e1ccb1416db074a21b2ae025cd36ec381f837
 - path: capsuleer-schemas/examples/app-image/valid/package-units.json
   role: support
   mode: manifest
@@ -123628,7 +123864,7 @@ files:
   - id: IMP-0009
     reviewed_revision: 6
     review_note: Reviewed IMP-0009 revision 6 (ticket 2685) - only its evidence moved to tests/app_image.rs; no change needed here.
-  reviewed_sha256: 7ae9dd4a4c3404f25165ec61b42258145cce14d6aeafa540b74c245349094623
+  reviewed_sha256: 665bbee2417b70789c86ff01314952deb5019c6b77871dba5181c56dde25401f
 - path: capsuleer-schemas/schemas/app-image.schema.json
   role: implementation
   mode: manifest

@@ -2,7 +2,8 @@
 //! WCAG 2.2 contrast for design parts. T_CONTRAST refuses one failing colour pair per
 //! theme, subject, part and state. Parts with no effective background are not checked;
 //! no renderer background is guessed. Theme tokens supply values, type defaults are
-//! overlaid by capsule properties, and each state's properties override base.
+//! overlaid by capsule properties, and each state's properties override base. Every theme is also checked against
+//! the colour pairs the CAS frame itself draws (core's frame_pairs): text 4.5:1, non_text 3:1.
 // trace: REQ-0024 REQ-0025 ARC-0014 IMP-0010
 use super::World;
 use crate::{entries, integer, s, Diagnostic, Phase};
@@ -123,6 +124,10 @@ pub(super) fn check(world: &World, errors: &mut Vec<Diagnostic>) {
         }
     }
     for (theme_id, theme) in &world.themes {
+        // A trial that changes no theme leaves the frame pairs as the held world checked them.
+        if selection.is_none_or(|q| q.all || q.themes.contains(theme_id)) {
+            frame_pairs(world, theme_id, theme, errors);
+        }
         for (kind, id, path, parts) in &subjects {
             if let Some(q) = selection {
                 if !q.all && !q.themes.contains(theme_id)
@@ -213,6 +218,36 @@ pub(super) fn check(world: &World, errors: &mut Vec<Diagnostic>) {
                 }
             }
         }
+    }
+}
+
+/// The theme against each colour pair the frame draws. A pair naming a token the theme lacks, or one that isn't a
+/// colour, is refused: the frame can't be drawn from it, and no colour is guessed.
+fn frame_pairs(world: &World, theme_id: &str, theme: &Value, errors: &mut Vec<Diagnostic>) {
+    for pair in &world.frame_pairs {
+        let (foreground, background) = (s(&pair.value["foreground"]), s(&pair.value["background"]));
+        let where_ = format!("theme {theme_id} frame pair {foreground} on {background}");
+        let token = |name: &str| {
+            let token = &theme["tokens"][name];
+            (token["kind"] == "colour").then(|| colour(s(&token["value"]))).flatten()
+        };
+        let (Some(front), Some(back)) = (token(foreground), token(background)) else {
+            let missing = if token(foreground).is_none() { foreground } else { background };
+            let mut error = Diagnostic::new(Phase::Types, "T_TOKEN", "", &pair.path,
+                format!("T_TOKEN: {where_}: token {missing} is not a colour in this theme"));
+            error.fix = "Declare every token the frame draws as a colour in every theme.".into();
+            errors.push(error);
+            continue;
+        };
+        let threshold = if pair.value["use"] == "text" { 4.5 } else { 3.0 };
+        let actual = ratio(front, back);
+        if actual >= threshold {
+            continue;
+        }
+        let mut error = Diagnostic::new(Phase::Types, "T_CONTRAST", "", &pair.path,
+            format!("T_CONTRAST: {where_}: token({foreground}) against token({background}) is {actual:.2}:1; requires {threshold}:1"));
+        error.fix = "Choose theme colours meeting the WCAG contrast threshold for every pair the frame draws.".into();
+        errors.push(error);
     }
 }
 

@@ -8,6 +8,7 @@ import { outerParts } from './renderers'
 import { activeTheme, contrast, designSheet, readTheme, themeStyle, type Theme } from './theme'
 import { frameImage } from './fixtures/frame'
 import cas from '../cas-image.json'
+import core from '../../capsuleer-schemas/catalogue/core.json'
 
 // jsdom has Crypto but no SubtleCrypto. Use the host's real SHA-256 implementation.
 beforeEach(async () => vi.stubGlobal('crypto', (await vi.importActual<{ webcrypto: Crypto }>('node:crypto')).webcrypto))
@@ -136,13 +137,14 @@ for (const form of ['full', 'rail', 'strip']) test(`capsule opacity composes wit
   expect(getComputedStyle(bar).opacity).toBe('0.125')
 })
 
-test('in every shipped theme, body text, secondary text, the accent and errors meet WCAG AA (4.5:1) on the surfaces they are drawn on', () => {
+test('in every shipped theme, every colour pair the frame draws (core frame_pairs) meets WCAG AA: text 4.5:1, non-text 3:1', () => {
   expect(Object.keys(cas.themes).sort()).toEqual(['dark', 'light'])
+  expect(core.frame_pairs.length).toBeGreaterThan(0)
   for (const theme of Object.values(cas.themes).map(readTheme)) {
     const colour = (name: string) => theme.tokens[name].value as string
-    for (const [text, surface] of [['text', 'surface'], ['text', 'surface_2'], ['text_2', 'surface'], ['text_2', 'surface_2'],
-      ['accent', 'surface_2'], ['loss', 'surface']])
-      expect(contrast(colour(text), colour(surface)), `${theme.id}: ${text} on ${surface}`).toBeGreaterThanOrEqual(4.5)
+    for (const { foreground, background, use } of core.frame_pairs)
+      expect(contrast(colour(foreground), colour(background)), `${theme.id}: ${foreground} on ${background}`)
+        .toBeGreaterThanOrEqual(use === 'text' ? 4.5 : 3)
   }
   expect(contrast('#ffffff', '#000000')).toBeCloseTo(21)
 })

@@ -72,8 +72,9 @@ def embedded_baseline(root):
     catalogue = re.findall(r'"(catalogue/[^"]+\.json)"', build)
     folders = re.findall(r'paths\.extend\(files\(&schemas\.join\("([^"]+)"\)\)\)', build)
     assert catalogue and folders, "build.rs no longer lists its baseline the way this test reads it"
+    assert 'paths.extend(migrations(&schemas.join("catalogue")));' in build, "build.rs embeds every shipped migration"
     schemas = root / "capsuleer-schemas"
-    paths = [schemas / name for name in catalogue]
+    paths = [schemas / name for name in catalogue] + dev_store.setting_migrations(schemas / "catalogue")
     for folder in folders:
         paths += sorted((p for p in (schemas / folder).iterdir() if p.suffix == ".json"), key=lambda p: p.name)
     return paths
