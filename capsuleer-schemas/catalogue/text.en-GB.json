@@ -178,7 +178,7 @@
   "setting.appearance.show_status_line.label": "Show status line",
   "setting.appearance.show_title.help": "Show title (appearance): on or off. It can be set for everyone or just for you.",
   "setting.appearance.show_title.label": "Show title",
-  "setting.appearance.theme.help": "Theme (appearance): any theme the app holds, shipped or tried from a file. It restyles the whole app at once. It can be set for everyone or just for you.",
+  "setting.appearance.theme.help": "Theme (appearance): one of dark, light. It restyles the whole app at once. It can be set for everyone or just for you.",
   "setting.appearance.theme.label": "Theme",
   "setting.attention.attachable.help": "Attachable (attention): on or off. It can be set for everyone or just for you.",
   "setting.attention.attachable.label": "Attachable",

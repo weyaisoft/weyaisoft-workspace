@@ -215,12 +215,11 @@ class RefreshHost(support.FakeHost):
 
     def image(self):
         # Ticket 2697: the store's emit refuses a world whose appearance.theme offers a theme it doesn't hold (E_EMIT_THEME).
-        # Since goal 1 it may refer to any held theme (a ref to theme), so only a choice list's values and the default count.
         _, catalogue = self.held("capsuleer/setting-catalogue@1")
         choice = next((s for s in catalogue["settings"] if s["id"] == "appearance.theme"), None)
         themes = {key: doc for key, (_, doc) in self.themes().items()}
         if choice is not None:
-            for key in choice["value_type"].get("values", []) + [choice["default"]]:
+            for key in choice["value_type"]["values"] + [choice["default"]]:
                 if key not in themes:
                     raise AssertionError(f"E_EMIT_THEME: appearance.theme offers the theme {key}, which isn't shipped")
         image = json.loads((support.ROOT / "app/cas-image.json").read_text(encoding="utf-8"))

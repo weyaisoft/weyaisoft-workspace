@@ -18,7 +18,7 @@ fn main() {
     }
     out.push_str(&format!("];\npub const INDEX: &str = include_str!({:?});\n", schemas.join("schemas/index.json")));
     out.push_str("pub const BASELINE: &[(&str, &str)] = &[\n");
-    let mut paths: Vec<_> = ["catalogue/settings.json", "catalogue/setting-ledger.json", "catalogue/text.en-GB.json", "catalogue/core.json", "catalogue/setting-migration-2.json", "catalogue/setting-migration-3.json"]
+    let mut paths: Vec<_> = ["catalogue/settings.json", "catalogue/setting-ledger.json", "catalogue/text.en-GB.json", "catalogue/core.json", "catalogue/setting-migration-2.json"]
         .iter().map(|p| schemas.join(p)).collect();
     paths.extend(files(&schemas.join("themes")));
     paths.extend(files(&schemas.join("examples/valid")));

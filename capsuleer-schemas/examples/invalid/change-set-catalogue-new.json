@@ -12,7 +12,7 @@
     {
       "catalogue": "setting_catalogue",
       "replaces_version": null,
-      "version": 4,
+      "version": 3,
       "add": [
         {
           "id": "appearance.badge",
@@ -26,7 +26,7 @@
             "personal"
           ],
           "label_key": "setting.appearance.badge.label",
-          "since": 4,
+          "since": 3,
           "help_key": "setting.appearance.badge.help"
         }
       ],

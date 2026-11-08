@@ -44,7 +44,7 @@ fn the_light_theme_has_the_dark_themes_tokens_and_the_light_colour_scheme() {
     assert_eq!(kinds(&light), kinds(&dark));
     let choice = read("catalogue/settings.json")["settings"].as_array().unwrap().iter()
         .find(|s| s["id"] == "appearance.theme").cloned().unwrap();
-    assert_eq!(choice["value_type"], json!({"kind": "ref", "to": "theme"}), "a theme the world holds, not a fixed list");
+    assert_eq!(choice["value_type"], json!({"kind": "choice", "values": ["dark", "light"]}));
     assert_eq!(choice["default"], "dark");
     assert_eq!(choice["scopes"], json!(["shared", "personal"]));
 }
@@ -66,16 +66,15 @@ fn emit_refuses_a_theme_whose_tokens_differ_from_the_default_themes() {
 }
 
 #[test]
-fn a_default_theme_the_world_doesnt_hold_is_refused() {
+fn emit_refuses_a_theme_choice_that_isnt_shipped() {
     let mut docs = themes_world();
     let settings = doc(&mut docs, "catalogue/settings.json");
     let choice = settings["settings"].as_array_mut().unwrap().iter_mut().find(|s| s["id"] == "appearance.theme").unwrap();
-    choice["default"] = json!("sepia");
+    choice["value_type"]["values"].as_array_mut().unwrap().push(json!("sepia"));
     // A test-only catalogue is no shipped version, so the ledger records no hash for it (ticket 2697).
     doc(&mut docs, "catalogue/setting-ledger.json").as_object_mut().unwrap().remove("versions");
-    // Goal 1: appearance.theme refers to a held theme, so its default is checked as a value is, naming the theme.
-    let reasons = reasons(&check(&docs, &[]));
-    assert!(reasons.iter().any(|r| r.starts_with("T_VALUE  catalogue/settings.json.settings[") && r.contains("default: the world holds no theme sepia")),
+    let reasons = refused(&docs);
+    assert!(reasons.iter().any(|r| r.contains("E_EMIT_THEME") && r.contains("appearance.theme offers the theme sepia, which isn't shipped")),
         "{reasons:?}");
 }
 
@@ -98,12 +97,12 @@ fn theme_refusals(session: &mut capsule_compiler::Session, themes: Value) -> Vec
 }
 
 /// Ticket 2697: a change set's themes add a theme the world lacks; saving it gives the world both themes, so the image
-/// that carried only dark now carries light too, and a newer version of a held theme replaces it in place.
+/// that refused appearance.theme's light now emits it, and a newer version of a held theme replaces it in place.
 #[test]
 fn a_change_sets_theme_is_accepted_saved_and_emitted() {
     let mut session = without_light();
-    let image: Value = serde_json::from_slice(&session.emit_documents(&[], 0).unwrap_or_else(|r| panic!("{:?}", reasons(&r)))).unwrap();
-    assert_eq!(image["themes"].as_object().unwrap().keys().collect::<Vec<_>>(), ["dark"], "the image carries the themes the world holds");
+    let refused = reasons(&session.emit_documents(&[], 0).expect_err("light isn't shipped yet"));
+    assert!(refused.iter().any(|r| r.contains("appearance.theme offers the theme light, which isn't shipped")), "{refused:?}");
     let (report, token) = session.check_change_set("spec", &themes_change(0, json!([read("themes/light.json")])), 0);
     assert!(report.accepted(), "{:?}", reasons(&report));
     let revision = session.advance(token.unwrap()).unwrap();
@@ -192,34 +191,4 @@ fn a_change_sets_theme_failing_a_frame_pair_is_refused_naming_the_pair() {
     assert!(refused.iter().any(|r| r.starts_with("T_CONTRAST")
         && r.contains("theme light frame pair text_2 on surface: token(text_2) against token(surface) is 1.00:1; requires 4.5:1")), "{refused:?}");
     assert!(session.save_state(0).unwrap() == held, "a refused theme changes nothing");
-}
-
-/// A person's appearance.theme value on contrast.edges, as a stored setting-value document.
-fn theme_value(value: &str) -> (String, Value) {
-    ("value-theme.json".into(), json!({"schema":"capsuleer/setting-value@1","capsule":"contrast.edges","setting":"appearance.theme",
-        "scope":"personal","person":"owner","value":value,"revision":1,"changed_ms":1793010000000u64,"changed_by":"owner"}))
-}
-
-/// Goal 1: appearance.theme refers to a theme the world holds. A held theme is a fitting value, one the world doesn't hold
-/// is refused naming it, and a theme a change set brings can be picked in the same set.
-#[test]
-fn appearance_theme_names_a_theme_the_world_holds() {
-    let mut docs = themes_world();
-    docs.push(theme_value("light"));
-    let report = check(&docs, &[]);
-    assert!(report.accepted(), "{:?}", reasons(&report));
-    let mut docs = themes_world();
-    docs.push(theme_value("sepia"));
-    let refused = reasons(&check(&docs, &[]));
-    assert!(refused.iter().any(|r| r.starts_with("T_VALUE contrast.edges") && r.contains("appearance.theme: the world holds no theme sepia")),
-        "{refused:?}");
-    let mut session = without_light();
-    let set = json!([{"replaces_revision":null,"value":theme_value("light").1}]);
-    let mut change: Value = serde_json::from_str(&themes_change(0, json!([]))).unwrap();
-    change["set"] = set;
-    let (report, _) = session.check_change_set("spec", &change.to_string(), 0);
-    assert!(reasons(&report).iter().any(|r| r.contains("the world holds no theme light")), "light isn't held yet: {:?}", reasons(&report));
-    change["themes"] = json!([read("themes/light.json")]);
-    let (report, token) = session.check_change_set("spec", &change.to_string(), 0);
-    assert!(report.accepted() && token.is_some(), "{:?}", reasons(&report));
 }

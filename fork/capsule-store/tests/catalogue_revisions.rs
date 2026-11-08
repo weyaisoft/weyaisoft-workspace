@@ -3,9 +3,9 @@
 //! catalogue's and the ledger's rows are rewritten, a carried migration is a row of its own, the values the step's
 //! migration maps or retires move, and the world record's catalogue identity is recomputed in the same commit, so a
 //! restore from the checkpoint is accepted. A store saves only the version its build ships (Q3). Since ticket 2697 the
-//! shipped catalogue was at version 2 (since goal 1's theme reference, 3): the held-migration cases play an old store at
-//! version 1, which holds the migration from 1 to 2, and a build that ships 2; the carried-migration cases step the shipped
-//! world from 3 to 4, as the valid example does, on a build that ships 4. The compiler decides whether a set is sound (ticket 2625). Ticket 2697 also
+//! shipped catalogue is at version 2: the held-migration cases play an old store at version 1, which holds the migration
+//! from 1 to 2, and a build that ships 2; the carried-migration cases step the shipped world from 2 to 3, as the valid
+//! example does, on a build that ships 3. The compiler decides whether a set is sound (ticket 2625). Ticket 2697 also
 //! saves a change set's themes, so a store built before the light theme can take it with the step and emit again.
 use capsule_compiler::Session;
 use capsule_store::{*, native::MemoryStore};
@@ -56,7 +56,7 @@ fn shipped(file: &str) -> Value {
 fn since_2() -> Vec<Value> {
     shipped("catalogue/settings.json")["settings"].as_array().unwrap().iter().filter(|s| s["since"] != 1).cloned().collect()
 }
-/// The shipped world at version 3, which holds no migration from 3, without the corpus change set that steps from it.
+/// The shipped world at version 2, which holds no migration from 2, without the corpus change set that steps from it.
 const UNHELD: [&str; 1] = ["examples/valid/change-set-catalogue-revision.json"];
 fn example(file: &str) -> Value {
     let (_, text) = embedded::BASELINE.iter().find(|(name, _)| name.replace('\\', "/").ends_with(&format!("examples/valid/{file}"))).unwrap();
@@ -73,10 +73,10 @@ fn old_example() -> Value {
     entry.as_object_mut().unwrap().remove("migration");
     change
 }
-/// The valid example, made to save at `base`, revising opacity down to 50 and carrying a migration from 3 to 4 that maps
+/// The valid example, made to save at `base`, revising opacity down to 50 and carrying a migration from 2 to 3 that maps
 /// the stored override of 90 to 50 and weight.panel's own weight of 3 to 2, and retires every layout.width value.
 fn migrating(base: u64) -> (Value, Value) {
-    let migration = json!({"schema":"capsuleer/migration@1","layer":"setting-catalogue","from_version":3,"to_version":4,"steps":[
+    let migration = json!({"schema":"capsuleer/migration@1","layer":"setting-catalogue","from_version":2,"to_version":3,"steps":[
         {"op":"map_value","setting":"appearance.opacity","map":[{"from":90,"to":50}]},
         {"op":"map_value","setting":"layout.weight","map":[{"from":3,"to":2}]},
         {"op":"retire_values","setting":"layout.width","reason":"Widths are set by the layout now."}]});
@@ -163,7 +163,7 @@ fn the_example_saves_the_catalogue_and_ledger_and_survives_a_restart() {
 /// replacing the mapped override names its saved revision.
 #[test]
 fn a_carried_migration_moves_the_stored_values_it_names() {
-    let mut store = loaded(&UNHELD, Some(4));
+    let mut store = loaded(&UNHELD, Some(3));
     apply(&mut store, &scopes()).unwrap();
     let width: Vec<SettingValue> = store.settings.values().filter(|v| v.setting == "layout.width").cloned().collect();
     assert_eq!(width.len(), 2, "the set saved a shared and a personal width");
@@ -194,7 +194,7 @@ fn a_carried_migration_moves_the_stored_values_it_names() {
 /// set in the same set keeps the override it writes, as the trial checked them.
 #[test]
 fn the_sets_own_puts_and_sets_stay_as_written() {
-    let mut store = loaded(&UNHELD, Some(4));
+    let mut store = loaded(&UNHELD, Some(3));
     apply(&mut store, &scopes()).unwrap();
     let (mut change, _) = migrating(1);
     let mut weight: Value = serde_json::from_str(&store.capsules["weight.panel"].body).unwrap();
@@ -220,14 +220,14 @@ fn the_sets_own_puts_and_sets_stay_as_written() {
     });
 }
 
-/// Done 3: a build that ships version 3 (this one, since goal 1) refuses the example's version 4, with a clear reason
+/// Done 3: a build that ships version 2 (this one, since ticket 2697) refuses the example's version 3, with a clear reason
 /// and nothing written, for a save and a dry run alike; the version this build ships is settings.json's.
 #[test]
 fn a_version_the_build_does_not_ship_is_refused_with_nothing_written() {
     let shipped: Value = serde_json::from_str(include_str!("../../../capsuleer-schemas/catalogue/settings.json")).unwrap();
     assert_eq!(json!(shipped_catalogue_version()), shipped["version"]);
     assert_eq!(MemoryStore::default().ships_catalogue_version(), shipped_catalogue_version());
-    for ships in [None, Some(3), Some(5)] {
+    for ships in [None, Some(2), Some(4)] {
         let mut store = loaded(&[], ships);
         let before = store.clone();
         for check_only in [false, true] {
@@ -239,17 +239,17 @@ fn a_version_the_build_does_not_ship_is_refused_with_nothing_written() {
         }
     }
     // The integer spellings the checkers accept are the shipped version too, and the row keeps the integer.
-    let mut store = loaded(&[], Some(4));
+    let mut store = loaded(&[], Some(3));
     let mut change = example("change-set-catalogue-revision.json");
-    change["catalogues"][0]["version"] = json!(4.0);
+    change["catalogues"][0]["version"] = json!(3.0);
     apply(&mut store, &change).unwrap();
-    assert_eq!(tagged(&store, "capsuleer/setting-catalogue@1")[0]["version"], json!(4));
+    assert_eq!(tagged(&store, "capsuleer/setting-catalogue@1")[0]["version"], json!(3));
 }
 
 /// Done 4: a write failure at any point of the save leaves every row as it was; the call that completes saves once.
 #[test]
 fn an_interrupted_catalogue_save_leaves_no_partial_row() {
-    let mut migrated = loaded(&UNHELD, Some(4));
+    let mut migrated = loaded(&UNHELD, Some(3));
     apply(&mut migrated, &scopes()).unwrap();
     for (case, store, change) in [("example", old(Some(2)), old_example()), ("migration", migrated, migrating(1).0)] {
         let mut writes = 0;
@@ -269,7 +269,7 @@ fn an_interrupted_catalogue_save_leaves_no_partial_row() {
 /// store still saves afterwards.
 #[test]
 fn a_dry_run_or_a_refused_catalogue_set_writes_nothing() {
-    for (case, mut store, change) in [("example", old(Some(2)), old_example()), ("migration", loaded(&UNHELD, Some(4)), migrating(0).0)] {
+    for (case, mut store, change) in [("example", old(Some(2)), old_example()), ("migration", loaded(&UNHELD, Some(3)), migrating(0).0)] {
         let before = store.clone();
         let mut dry = change.clone(); dry["check_only"] = json!(true);
         apply(&mut store, &dry).unwrap_or_else(|e| panic!("{case}: {e}"));
@@ -289,7 +289,7 @@ fn a_catalogue_changed_without_a_version_step_is_refused_at_load() {
     let sources: Vec<(String, String)> = embedded::BASELINE.iter().map(|(n, t)| {
         let mut doc: Value = serde_json::from_str(t).unwrap();
         let glint = json!({"id":"appearance.glint","group":"appearance","value_type":{"kind":"bool"},"default":false,
-            "scopes":["shared","personal"],"label_key":"setting.appearance.opacity.label","since":3});
+            "scopes":["shared","personal"],"label_key":"setting.appearance.opacity.label","since":2});
         if doc["schema"] == "capsuleer/setting-catalogue@1" { doc["settings"].as_array_mut().unwrap().push(glint); }
         else if doc["schema"] == "capsuleer/setting-ledger@1" { doc["settings"].as_array_mut().unwrap().push(json!("appearance.glint")); }
         else { return (n.to_string(), t.to_string()); }
@@ -297,7 +297,7 @@ fn a_catalogue_changed_without_a_version_step_is_refused_at_load() {
     }).collect();
     let mut store = MemoryStore::default();
     let error = load_world_batch(&mut store, &json!(sources).to_string(), true).unwrap_err();
-    assert!(error.contains("E_CATALOGUE_UNSTEPPED") && error.contains("raise the version to 4"), "{error}");
+    assert!(error.contains("E_CATALOGUE_UNSTEPPED") && error.contains("raise the version to 3"), "{error}");
     assert!(store == MemoryStore::default(), "a refused load stores nothing");
 }
 
@@ -308,14 +308,13 @@ fn themes_set(base: u64, themes: Value) -> Value {
 }
 fn image(store: &MemoryStore) -> Value { serde_json::from_str(&store.image.as_ref().unwrap().image).unwrap() }
 
-/// Ticket 2697 (sign-off B1): a store whose world lacks the light theme emits only the themes it holds (since goal 1,
-/// appearance.theme refers to a held theme). The set's theme saves as a row of its own, the next emit carries both
-/// themes, and a restarted store holds light.
+/// Ticket 2697 (sign-off B1): a store whose world lacks the light theme can't emit once its catalogue offers light. The
+/// set's theme saves as a row of its own, the next emit carries both themes, and a restarted store holds light.
 #[test]
 fn a_theme_the_world_lacks_saves_as_a_row_of_its_own_and_the_next_emit_carries_it() {
     let mut store = loaded(&["themes/light.json"], None);
-    emit_app_image(&mut store).unwrap();
-    assert_eq!(image(&store)["themes"].as_object().unwrap().keys().collect::<Vec<_>>(), ["dark"]);
+    let error = emit_app_image(&mut store).unwrap_err();
+    assert!(error.contains("appearance.theme offers the theme light, which isn't shipped"), "{error}");
     let values = store.settings.clone();
     apply(&mut store, &themes_set(0, json!([shipped("themes/light.json")]))).unwrap();
     assert_eq!(store.metadata.documents, active(&store));
@@ -372,8 +371,8 @@ fn a_change_sets_theme_failing_a_frame_pair_writes_nothing() {
 }
 
 /// Ticket 2697 (sign-off B1): owner's store, at setting catalogue version 1 with only the dark theme, steps to the
-/// version 2 with light in the same set and then emits, keeping every saved value. The step without light was refused
-/// at emit on the sign-off's store copy; since goal 1 (appearance.theme refers to a held theme) it emits dark alone.
+/// shipped version 2 with light in the same set and then emits, keeping every saved value; the step without light saves
+/// a world whose emit is refused, as the sign-off's store copy was.
 #[test]
 fn an_old_store_without_light_takes_it_with_the_catalogue_step_and_emits() {
     let mut store = old_without(Some(2), &["themes/light.json"]);
@@ -382,9 +381,8 @@ fn an_old_store_without_light_takes_it_with_the_catalogue_step_and_emits() {
     step["catalogues"] = json!([{"catalogue":"setting_catalogue","replaces_version":1,"version":2,"add":since_2(),"revise":[]}]);
     let mut without = store.clone();
     apply(&mut without, &step).unwrap();
-    // Since goal 1 appearance.theme refers to a held theme, so that world emits the one theme it holds.
-    emit_app_image(&mut without).unwrap();
-    assert_eq!(image(&without)["themes"].as_object().unwrap().keys().collect::<Vec<_>>(), ["dark"]);
+    let error = emit_app_image(&mut without).unwrap_err();
+    assert!(error.contains("appearance.theme offers the theme light, which isn't shipped"), "{error}");
     step["themes"] = json!([shipped("themes/light.json")]);
     apply(&mut store, &step).unwrap();
     assert_eq!(tagged(&store, "capsuleer/setting-catalogue@1")[0]["version"], 2);

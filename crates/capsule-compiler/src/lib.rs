@@ -474,7 +474,7 @@ impl Matrix {
 /// The capability matrix of the schemas root's baseline, generated only after the complete checker accepts it.
 pub fn matrix(options: &Options) -> Result<Matrix, Report> {
     let root = &options.root;
-    let mut sources: Vec<String> = ["catalogue/settings.json", "catalogue/setting-ledger.json", "catalogue/text.en-GB.json", "catalogue/core.json", "catalogue/setting-migration-2.json", "catalogue/setting-migration-3.json"]
+    let mut sources: Vec<String> = ["catalogue/settings.json", "catalogue/setting-ledger.json", "catalogue/text.en-GB.json", "catalogue/core.json", "catalogue/setting-migration-2.json"]
         .map(String::from)
         .into();
     for folder in ["themes", "examples/valid", "schemas"] {
@@ -568,7 +568,6 @@ impl Session {
             options.root.join("catalogue/text.en-GB.json"),
             options.root.join("catalogue/core.json"),
             options.root.join("catalogue/setting-migration-2.json"),
-            options.root.join("catalogue/setting-migration-3.json"),
         ];
         paths.extend(json_files(&options.root.join("themes")));
         let valid = json_files(&options.root.join("examples/valid"));

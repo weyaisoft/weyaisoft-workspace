@@ -5613,7 +5613,7 @@ pub mod value_types {
         Auto,
     }
 
-    /// A reference to another thing by its id. Value: a DottedId (or Token for tokens, parts and themes). A theme reference names a theme the world holds.
+    /// A reference to another thing by its id. Value: a DottedId (or Token for tokens and parts).
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct RefType {
@@ -5650,8 +5650,6 @@ pub mod value_types {
         Asset,
         #[serde(rename = "person")]
         Person,
-        #[serde(rename = "theme")]
-        Theme,
     }
 
     /// An ordered list. Value: a JSON array, usable as port data as well as a setting.

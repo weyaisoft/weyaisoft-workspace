@@ -726,7 +726,7 @@ fn value_inner(
         "ref" => {
             if !v.is_string()
                 || !matches(
-                    if ["token", "part", "theme"].contains(&s(&vt["to"])) {
+                    if ["token", "part"].contains(&s(&vt["to"])) {
                         "^[a-z][a-z0-9_-]{0,63}$"
                     } else {
                         "^[a-z][a-z0-9_-]*(\\.[a-z0-9_-]+)*$"
@@ -735,9 +735,6 @@ fn value_inner(
                 )?
             {
                 bad(errors, "invalid reference id".into());
-            } else if vt["to"] == "theme" && !w.themes.contains_key(s(v)) {
-                // Goal 1: a theme reference (appearance.theme's) names a theme the world holds, shipped or saved.
-                bad(errors, format!("the world holds no theme {}", s(v)));
             }
         }
         "list" => {
@@ -2484,7 +2481,6 @@ mod tests {
             root.join("catalogue/text.en-GB.json"),
             root.join("catalogue/core.json"),
             root.join("catalogue/setting-migration-2.json"),
-            root.join("catalogue/setting-migration-3.json"),
         ];
         paths.extend(crate::json_files(&root.join("themes")));
         paths.extend(crate::json_files(&root.join("examples/valid")));

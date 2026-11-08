@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/setting-catalogue@1",
- "version": 3,
+ "version": 2,
  "settings": [
   {
    "id": "logic.wait_timeout_ms",
@@ -1515,8 +1515,11 @@
    "id": "appearance.theme",
    "group": "appearance",
    "value_type": {
-    "kind": "ref",
-    "to": "theme"
+    "kind": "choice",
+    "values": [
+     "dark",
+     "light"
+    ]
    },
    "default": "dark",
    "scopes": [
