@@ -50,7 +50,7 @@ test('&fault=layout-switch joins the store address; any other fault is refused b
   expect(storeAddress(faulty('layout-switch'))).toEqual({ ...address(), fault: 'layout-switch' })
   expect(address()).not.toHaveProperty('fault')
   for (const fault of ['', 'layout', 'Layout-switch', 'save'])
-    expect(() => storeAddress(faulty(fault)), fault).toThrow('The app knows no fault')
+    expect(() => storeAddress(faulty(fault)), fault).toThrow(`The app knows no fault ${JSON.stringify(fault)}; the one it has is layout-switch.`)
 })
 
 test('the image and stored values load through app_image and setting_values on the Fork call route', async () => {
@@ -177,6 +177,7 @@ test('saveState names the store\'s refusal; a profile that is not a Token sends 
 test.each<[string, unknown[], string]>([
   ['each refusal is led by its code', [{ code: 'R_ONE', message: 'one' }, { code: 'R_TWO', message: 'two' }], 'R_ONE: one; R_TWO: two'],
   ['a message that starts with its code keeps it once', [{ code: 'T_CONTRAST', message: 'T_CONTRAST: low contrast' }], 'T_CONTRAST: low contrast'],
+  ['a message that only begins like its code still gets it', [{ code: 'R_UNDO', message: 'R_UNDO_X happened' }], 'R_UNDO: R_UNDO_X happened'],
   ['a refusal with no code, an empty one or one that is not text is its message', [{ message: 'one' }, { code: '', message: 'two' },
     { code: 7, message: 'three' }], 'one; two; three'],
 ])('a store refusal names its code: %s', async (_, refusals, named) => {

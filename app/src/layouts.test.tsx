@@ -555,19 +555,26 @@ test('goal 10 faulted names one revision past the store\'s at the plan\'s last e
 
 test('goal 10 under the layout-switch fault the store refuses a switch part way: nothing is written, the shell keeps its ' +
   'layout and the app names the code', async () => {
-  const source: FakeStore = { image: image([morning(400)]), values: [mine(T, 300, BAR, 2), mine(OPACITY, 50)] }
+  // Morning moves the bar and reorders a tab, so its change set has two entries; the first is right, the last is not.
+  const layout = { ...morning(400), entries: [{ capsule: BAR, setting: T, value: 400 }, { capsule: TAB, setting: ORDER, value: 1 }] }
+  const source: FakeStore = { image: image([layout]), values: [mine(T, 300, BAR, 2), mine(ORDER, 3, TAB, 4), mine(OPACITY, 50)] }
   const view = await start(source, '&fault=layout-switch')
+  const revision = view.fake.world.revision
   turn(view.container); turn(view.container)
   await waitFor(() => expect(width(view.container)).toBe('400px'))
   letGo()
   await waitFor(() => expect(alerts(view.container).join()).toContain('The layout Morning was not applied, so the shell keeps the layout it had.'))
-  expect(alerts(view.container).join()).toMatch(/The store refused the change: R_REPLACES_REVISION: .*"layout.thickness".* replaces revision 3, current revision 2\./)
+  expect(alerts(view.container).join()).toMatch(
+    /The store refused the change: R_REPLACES_REVISION: .*"cas\.navigation\.home","placement\.order".* replaces revision 5, current revision 4\./)
   expect(width(view.container)).toBe('300px')
-  // One change set went, its one entry naming a revision past the stored 2, and the store kept none of it.
+  // One change set went: the thickness entry names its stored revision, the tab's last entry one past its stored 4. The
+  // store wrote neither, and its world revision is where it was.
   const sent = view.fake.changeSets() as (Fields & { set: Fields[]; reset: Fields[] })[]
-  expect(sent.map(change => [change.set.map(s => [(s.value as Fields).setting, s.replaces_revision]), change.reset]))
-    .toEqual([[[[T, 3]], []]])
-  expect(source.values?.map(v => [v.capsule, v.setting, v.value, v.revision]).sort()).toEqual([[BAR, OPACITY, 50, 1], [BAR, T, 300, 2]].sort())
+  expect(sent.map(change => [change.set.map(s => [(s.value as Fields).capsule, (s.value as Fields).setting, s.replaces_revision]), change.reset]))
+    .toEqual([[[[BAR, T, 2], [TAB, ORDER, 5]], []]])
+  expect(source.values?.map(v => [v.capsule, v.setting, v.value, v.revision]).sort())
+    .toEqual([[BAR, OPACITY, 50, 1], [BAR, T, 300, 2], [TAB, ORDER, 3, 4]].sort())
+  expect(view.fake.world.revision).toBe(revision)
 })
 
 test.each([

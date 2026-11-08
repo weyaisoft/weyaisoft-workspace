@@ -165,7 +165,7 @@ test('Undo saves the undo as a new entry at the top, and a refusal shows its rea
   const changes = fake.changeSets().length
   within(row(4)).getByRole('button', { name: 'Undo revision 4' }).click()
   await waitFor(() => expect(within(row(4)).getByRole('alert')).toHaveTextContent(
-    'Not undone. The store refused the change: cas.navigation layout.thickness changed again at revision 6; undo that first.'))
+    'Not undone. The store refused the change: R_UNDO: cas.navigation layout.thickness changed again at revision 6; undo that first.'))
   expect(within(row(5)).queryByRole('alert')).toBeNull()
   expect(fake.changeSets()).toHaveLength(changes)
   expect(fake.world.revision).toBe(6)

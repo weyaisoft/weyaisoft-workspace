@@ -35,7 +35,8 @@ export function storeAddress(query: URLSearchParams): StoreAddress | undefined {
   if (!db) throw Error('A store needs its database: add &db=<database>.')
   if (!profile) throw Error('A store needs a profile: add &profile=<local profile id>.')
   const fault = query.get('fault')
-  if (fault !== null && fault !== 'layout-switch') throw Error(`The app knows no fault ${fault}; the one it has is layout-switch.`)
+  if (fault !== null && fault !== 'layout-switch')
+    throw Error(`The app knows no fault ${JSON.stringify(fault)}; the one it has is layout-switch.`)
   return { store: url.origin + url.pathname.replace(/\/+$/, ''), db, profile, ...(fault ? { fault } : {}) }
 }
 
@@ -43,7 +44,7 @@ type Fetcher =(input: string, init: RequestInit) => Promise<Response>
 // One procedure or reducer over the Fork host's HTTP API, as fork/capsule-store/run-fork.py calls it, giving the reply
 // text. A redirect could lead off loopback, so none is followed: fetch refuses it, and a reply that says it was
 // redirected is refused too. A reducer's refusal (HTTP 530) names the compiler report's refusals, each led by its code
-// (goal 10) unless its message already starts with it.
+// (goal 10) unless its message already starts with it and a colon.
 async function post(address: StoreAddress, name: string, args: unknown[], fetcher: Fetcher): Promise<string> {
   const url = `${address.store}/v1/database/${encodeURIComponent(address.db)}/call/${name}`
   let response: Response
@@ -59,7 +60,7 @@ async function post(address: StoreAddress, name: string, args: unknown[], fetche
       if (object(report) && Array.isArray(report.refusals))
         messages = report.refusals.filter(r => object(r) && typeof r.message === 'string').map(r => {
           const { code, message } = r as { code?: unknown; message: string }
-          return typeof code === 'string' && code !== '' && !message.startsWith(code) ? `${code}: ${message}` : message
+          return typeof code === 'string' && code !== '' && !message.startsWith(`${code}:`) ? `${code}: ${message}` : message
         })
     } catch { /* Not a report: the status alone is the reason. */ }
     if (messages.length) throw Error(`The store refused the change: ${messages.join('; ')}.`)

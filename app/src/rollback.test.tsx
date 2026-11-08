@@ -353,7 +353,7 @@ test('a stale base is refused; the read that follows clears the refusal, and a c
   await saveSettings(address, 6, [{ capsule: NAV, setting: THICKNESS, value: 320, replaces_revision: 1 }], 'Elsewhere', fake.fetch)
   save()
   await waitFor(() => expect(within(panel(4)).getByRole('alert')).toHaveTextContent(
-    /^Not rolled back\. The store refused the change: expected world revision 6, current revision 7\.$/))
+    /^Not rolled back\. The store refused the change: R_WORLD_REVISION: expected world revision 6, current revision 7\.$/))
   expect(fake.world.log).toHaveLength(4)
   act(() => live.publish(BigInt(fake.world.revision), 3n))
   await waitFor(() => expect(within(panel(4)).queryByRole('alert')).toBeNull())
