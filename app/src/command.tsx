@@ -15,13 +15,16 @@
 // always runs the command, and Escape closes the list before it clears the text. Text that reads to steps the store would
 // take draws the shell with them as the person's own values, through the same withStoredValues stored values use
 // (commandPreview), and the status under the field says it is a preview; anything else draws the world as saved.
+// Hide's lifecycle refusals hold for a command too: one that would hide a protected capsule, or one whose
+// lifecycle.removable resolves false, is refused with Hide's reason and draws no preview (src/shown.ts hideRefusal).
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import type { RendererView } from './renderers'
 import { SettingEditContext } from './setting-field'
-import { commandValues, loadStore, saveCommand, withStoredValues, type CommandStep, type StoredValue } from './store'
+import { commandValues, fittedImage, loadStore, saveCommand, withStoredValues, type CommandStep, type StoredValue } from './store'
 import { loadRuntime, type CommandReply, type Runtime, type RuntimeSession, type StoredRow } from './runtime'
 import type { FoldStore } from './fold'
-import { givenImage, type AppImage } from './image'
+import { givenImage, text as imageText, type AppImage } from './image'
+import { hideRefusal } from './shown'
 
 const runtimeUrl = new URL('../../target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm', import.meta.url).href
 // The runtime module is loaded once, on first use; a failed load is tried again on the next.
@@ -69,11 +72,24 @@ export function suggestions(text: string, parse: CommandParse | undefined): Sugg
 // The image drawn while text reads to steps (goal 5): the compiled image with the stored values as saving the steps would
 // leave them, through withStoredValues as the live store draws every saved value, so the preview is what Enter saves.
 // Undefined when saving would be refused before anything is sent (store.ts commandPlan), so the world as saved is drawn.
+// Steps Hide's lifecycle refusal stops never reach it: the command line gives them no preview (useCommandLines).
 export function commandPreview(compiled: AppImage, values: readonly StoredValue[], steps: readonly CommandStep[], profile: string):
   AppImage | undefined {
   let after: StoredValue[]
   try { after = commandValues(steps, values, profile) } catch { return undefined }
   return withStoredValues(compiled, after, profile).image
+}
+// The image as the shell draws it with these stored values: withStoredValues, then fittedImage, which takes out a value
+// that hasn't its setting's type and gives a guarding setting its guarding value instead (goal 6).
+const drawn = (compiled: AppImage, values: readonly StoredValue[], profile: string) =>
+  fittedImage(withStoredValues(compiled, [...values], profile).image).image
+// Hide's lifecycle refusal for a command's steps (src/shown.ts hideRefusal), on the image as drawn before and after
+// saving them; word gives its reason's words, and before the image as drawn now when the caller already has it. Throws
+// as commandPlan does when saving would be refused before sending, before any image is made.
+export function hiddenRefusal(compiled: AppImage, values: readonly StoredValue[], steps: readonly CommandStep[], profile: string,
+  word: (key: string) => string = key => key, before?: AppImage): string | undefined {
+  const after = commandValues(steps, values, profile)
+  return hideRefusal(word, before ?? drawn(compiled, values, profile), drawn(compiled, after, profile))
 }
 
 export type CommandOutcome = { saved: true } | { refused: { reason: string; choices: string[] } }
@@ -86,6 +102,10 @@ export async function runCommand(text: string, store: FoldStore, locale: string,
   let reply: CommandReply
   try { reply = session.command(text, storedRows(current.values, store.address.profile, locale)) } finally { session.close() }
   if ('refused' in reply) return { refused: { reason: reply.refused.reason, choices: reply.refused.choices } }
+  // A command can't hide what Hide can't (src/shown.ts hideRefusal), as the image would draw before and after it.
+  const hidden = hiddenRefusal(current.image, current.values, reply.steps, store.address.profile,
+    key => imageText(current.image, locale, key))
+  if (hidden) return { refused: { reason: hidden, choices: [] } }
   await saveCommand(store.address, current.revision, text, reply.steps, current.values)
   await store.refresh?.().catch(() => undefined)
   return { saved: true }
@@ -136,8 +156,9 @@ export function useCommandLines(compiled?: AppImage, store?: FoldStore, locale =
   const parse = useMemo<CommandParse | undefined>(() => session && (text => {
     try { return session.command(text, rows) } catch { return undefined } // A session closed under it reads nothing.
   }), [session, rows])
-  // Steps saving would refuse before sending anything (store.ts commandPlan) preview nothing, as Enter would change nothing.
-  const steps = useMemo(() => {
+  // Steps saving would refuse before sending anything (store.ts commandPlan, or Hide's lifecycle refusal) preview nothing,
+  // as Enter would change nothing.
+  const read = useMemo(() => {
     if (!parse || !values || !profile) return []
     const read = [...lines.values()].flatMap(line => {
       const reply = line.text.trim() ? parse(line.text) : undefined
@@ -145,9 +166,12 @@ export function useCommandLines(compiled?: AppImage, store?: FoldStore, locale =
     })
     try { commandValues(read, values, profile); return read } catch { return [] }
   }, [lines, parse, values, profile])
-  // The same steps keep the same preview, so a keystroke that doesn't change them doesn't draw the shell anew.
-  const key = JSON.stringify(steps)
-  const preview = useMemo(() => steps.length ? steps : undefined, [key])
+  // The same steps keep the same preview, so a keystroke that doesn't change them neither checks Hide's refusal again nor
+  // draws the shell anew; the image as drawn now is made once per store read, not per keystroke.
+  const key = JSON.stringify(read)
+  const before = useMemo(() => compiled && values && profile ? drawn(compiled, values, profile) : undefined, [compiled, values, profile])
+  const preview = useMemo(() => read.length && !(compiled && before && hiddenRefusal(compiled, values!, read, profile!, undefined, before))
+    ? read : undefined, [key, before])
   return useMemo(() => ({ running, parse, preview, line: capsule => lines.get(capsule) ?? blank,
     set: (capsule, line) => setLines(previous => new Map(previous).set(capsule, { ...previous.get(capsule) ?? blank, ...line })) }),
   [lines, running, parse, preview])

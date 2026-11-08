@@ -145,6 +145,9 @@ test('text that reads to steps is previewed and said to be; incomplete text prev
     expect(lines.preview).toBeUndefined()
     expect(status()).toBeNull()
   }
+  // And so does a hide Hide would refuse: the parser reads it, but the map tree is protected, so the status never says Preview.
+  type('cas.pages.map.tree set setting placement.shown value false')
+  expect(lines.parse!('cas.pages.map.tree set setting placement.shown value false')).toHaveProperty('steps')
   expect(lines.preview).toBeUndefined()
   expect(status()).toBeNull()
   expect(fake.changeSets()).toEqual([])

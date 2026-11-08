@@ -9512,7 +9512,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: e927b0737156b8ff80a0d9cfb1e43a6cc566fd6e6f2a67470a94393ef484ab1b
+  reviewed_sha256: 375bae09c9fa1d097b920ae9c5a919aa46b5ace5eefe1fed21b62710fd9a826c
 - path: README.md
   role: support
   mode: inline
@@ -19088,7 +19088,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 9372296d21f39fb9e65f25c797654cfa434692e1ecd46ca53349d1e8064d78f4
+  reviewed_sha256: 1f99dea955b2bd514c6475186c57f7716a57162a64f31263d84f435a2910596c
 - path: app/src/command.test.ts
   role: test
   mode: inline
@@ -19187,7 +19187,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
-  reviewed_sha256: 3e0c1f614092bec5b8dfc7a8ed3057d1b05464ce9b945677b0b14ba9f12a69db
+  reviewed_sha256: a0dd89dac23476635e13aa16d201e26978b5645ad862553e88e6e032f106f2d9
 - path: app/src/command.tsx
   role: implementation
   mode: inline
@@ -19292,7 +19292,7 @@ files:
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
-  reviewed_sha256: 49206decae5328a984b003eb6d480dc7cbbdf89f3867fb261ee35cb43da492d5
+  reviewed_sha256: 2af2315e28a9c1b6671203f2d4007602bf7adfe6f9917bdf666d9d7dc4b5d38e
 - path: app/src/contain-fuzz.test.tsx
   role: test
   mode: inline
@@ -31031,7 +31031,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: 4442357bce359a1a8905e278f6bf43d2b552cccb32ffdf7a2d53b44a0fd01503
+  reviewed_sha256: e2085bed8e0c1afde8d4d56198b96dc6ebf0c6c3ac16a5520c20e51bc6683fc3
 - path: app/src/stacking.tsx
   role: implementation
   mode: inline
@@ -94679,7 +94679,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 44521b30a67f4d35c6bcfa7f092164953a45372c0ed12ab24ffeb56e5aa70663
+  reviewed_sha256: e7d3bde74c0011ebde8c36ddab6de1a44f6c30cf7005dedc94a7ca80db6672f1
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline

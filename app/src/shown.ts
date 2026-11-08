@@ -57,12 +57,30 @@ export function isTransient(image: AppImage, capsule: Capsule): boolean {
 // given by Hide only.
 export function shownReason(word: (key: string) => string, store: FoldStore | undefined, locked: boolean | undefined,
   refused: string | undefined, isProtected = false, notRemovable = false): string | undefined {
-  const said = (key: string, fallback: string) => { try { return word(key) } catch { return fallback } }
-  if (!store) return said('cas.setting.no_store', 'Read-only without a store')
-  if (locked) return said('cas.layout.locked', 'The layout is locked')
-  if (isProtected) return said('cas.setting.protected', 'Protected')
-  if (notRemovable) return said('cas.setting.not_removable', "This capsule can't be removed")
-  return refused
+  if (!store) return said(word, 'cas.setting.no_store', 'Read-only without a store')
+  if (locked) return said(word, 'cas.layout.locked', 'The layout is locked')
+  return lifecycleReason(word, isProtected, notRemovable) ?? refused
+}
+const said = (word: (key: string) => string, key: string, fallback: string) => { try { return word(key) } catch { return fallback } }
+const lifecycleReason = (word: (key: string) => string, isProtected: boolean, notRemovable: boolean) =>
+  isProtected ? said(word, 'cas.setting.protected', 'Protected')
+    : notRemovable ? said(word, 'cas.setting.not_removable', "This capsule can't be removed") : undefined
+
+// Hide's lifecycle refusals hold for anything else that would hide a capsule, such as a command (src/command.tsx): before
+// and after are the image as drawn before and after the change. A capsule the change newly hides (its placement.shown
+// resolves false after it and not before) is refused when it is protected or its lifecycle.removable resolves false,
+// both read after the change, since removable can take the person's own value and a command may change it alongside.
+// The first refusal comes back as "<capsule id>: <reason>"; none, undefined.
+export function hideRefusal(word: (key: string) => string, before: AppImage, after: AppImage): string | undefined {
+  for (const [id, capsule] of Object.entries(after.capsules)) {
+    if (resolvedSetting(after, capsule, SHOWN)?.value !== false) continue
+    const was = Object.hasOwn(before.capsules, id) ? before.capsules[id] : undefined
+    if (was && resolvedSetting(before, was, SHOWN)?.value === false) continue
+    const reason = lifecycleReason(word, resolvedSetting(after, capsule, 'lifecycle.protected')?.value === true,
+      resolvedSetting(after, capsule, REMOVABLE)?.value === false)
+    if (reason) return `${id}: ${reason}`
+  }
+  return undefined
 }
 
 // Saves shown as the person's own placement.shown for capsule id, and with dontAsk their own lifecycle.ask_before_remove
