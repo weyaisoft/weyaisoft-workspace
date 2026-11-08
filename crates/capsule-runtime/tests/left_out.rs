@@ -80,7 +80,9 @@ fn a_program_or_machine_using_a_left_out_capsule_is_left_out_with_it_and_its_mem
     assert_eq!(node.code, "R_SHAPE");
     assert!(node.message.contains("missing \"ports\"") && node.message.contains("machine casmachines.bar, which uses it, is left out too"), "{}", node.message);
     let machine = &image.left_out()[BAR];
-    assert_eq!((machine.code, machine.message.as_str()), ("R_LEFT_OUT", "machine casmachines.bar uses casmachines.bar.apply, which was left out"));
+    // The machine's report carries the cause, since it is often the only one a person sees.
+    assert_eq!((machine.code, machine.message.as_str()), ("R_LEFT_OUT",
+        "machine casmachines.bar uses casmachines.bar.apply, which was left out (R_SHAPE: $.capsules.casmachines.bar.apply missing \"ports\")"));
     let mut session = Session::new(&image, "en-GB");
     assert_eq!(session.start_machine_instance(BAR, BOTTOM, &Inputs::new().at(AT)).unwrap_err(), *machine);
     assert_eq!(session.machine_event_instance(BAR, BOTTOM, "gesture.press", &Inputs::new().at(AT)).unwrap_err(), *machine);
@@ -131,4 +133,89 @@ fn image_wide_parts_still_refuse_the_whole_image() {
         capsule.as_object_mut().unwrap().remove("ports");
     }
     assert_eq!(load(&image).err().map(|r| r.code), Some("R_SHAPE"));
+}
+
+/// The ids loading left out, with each one's code.
+fn codes(image: &Image) -> Vec<(String, &'static str)> {
+    image.left_out().iter().map(|(id, r)| (id.clone(), r.code)).collect()
+}
+
+#[test]
+fn a_machine_whose_wires_no_longer_resolve_is_left_out_on_its_own() {
+    // A node with no ports is a capsule's shape, but the machine's wires to it no longer resolve.
+    let mut broken = cas();
+    broken["capsules"]["casmachines.bar.apply"]["ports"] = json!([]);
+    let image = load(&broken).unwrap_or_else(|r| panic!("a machine's bad wiring refused the image: {r}"));
+    assert_eq!(codes(&image), [(BAR.to_string(), "R_MACHINE")]);
+    assert!(image.left_out()[BAR].message.starts_with("machine casmachines.bar: casmachines.bar.apply."), "{}", image.left_out()[BAR].message);
+    assert_eq!(Session::new(&image, "en-GB").start_machine_instance(BAR, BOTTOM, &Inputs::new().at(AT)).unwrap_err(), image.left_out()[BAR]);
+    damp_runs(&image);
+}
+
+#[test]
+fn a_machine_holding_a_node_at_another_revision_is_left_out_on_its_own() {
+    // A node at a revision the machine wasn't built against.
+    let mut broken = cas();
+    broken["capsules"]["casmachines.bar.apply"]["declaration"]["revision"] = json!(7);
+    let image = load(&broken).unwrap_or_else(|r| panic!("a changed revision refused the image: {r}"));
+    assert_eq!(codes(&image), [(BAR.to_string(), "R_MACHINE")]);
+    assert_eq!(image.left_out()[BAR].message, "machine casmachines.bar: has casmachines.bar.apply at revision 1, which the image doesn't hold");
+    damp_runs(&image);
+}
+
+#[test]
+fn a_script_whose_capsule_has_no_compiled_op_is_left_out_with_the_script_calling_it() {
+    // A script capsule with no compiled op: its script is left out, and the script that calls it with it.
+    let mut broken = cas();
+    broken["capsules"]["typeduse.leaf_script"]["execution"] = Json::Null;
+    let image = load(&broken).unwrap_or_else(|r| panic!("a script capsule with no op refused the image: {r}"));
+    assert_eq!(codes(&image), [("typeduse.caller_script".to_string(), "R_LEFT_OUT"), ("typeduse.leaf_script".to_string(), "R_SCRIPT")]);
+    assert_eq!(image.left_out()["typeduse.leaf_script"].message.split(';').next().unwrap(),
+        "script typeduse.leaf_script: its capsule has no compiled op, not script");
+    assert!(image.scripts().any(|id| id == "alerts.on_alert"));
+    bar_opens(&image);
+}
+
+#[test]
+fn a_malformed_program_script_or_machine_entry_is_left_out_on_its_own() {
+    // A malformed entry in each body table is left out under its id, with the path the schema refused; its capsule
+    // is well-formed and stays.
+    let tables: [(&str, &str, &str, Json, &str); 3] = [
+        ("programs", "monitor.damp", "order", json!("x"), "$.programs.monitor.damp.order"),
+        ("scripts", "alerts.on_alert", "steps", json!(5), "$.scripts.alerts.on_alert.steps"),
+        ("machines", BAR, "states", json!([]), "$.machines.casmachines.bar.states"),
+    ];
+    for (table, id, field, value, path) in tables {
+        let mut broken = cas();
+        broken[table][id][field] = value;
+        let image = load(&broken).unwrap_or_else(|r| panic!("{table}: one malformed entry refused the image: {r}"));
+        assert_eq!(image.left_out()[id].code, "R_SHAPE", "{table}");
+        assert!(image.left_out()[id].message.starts_with(path), "{table}: {}", image.left_out()[id].message);
+        assert!(image.left_out().iter().all(|(other, r)| other == id || r.code == "R_LEFT_OUT"), "{table}: {:?}", codes(&image));
+        assert!(image.capsules().any(|c| c == id), "{table}: the capsule itself stays");
+        if table != "machines" { bar_opens(&image) }
+        if table != "programs" { damp_runs(&image) }
+    }
+}
+
+#[test]
+fn a_program_using_a_left_out_program_is_left_out_with_it_through_a_chain() {
+    // runrules.u2 uses runrules.u1, which uses runrules.p, each through a use node's component.
+    let mut broken = cas();
+    broken["programs"]["runrules.p"]["order"][0]["revision"] = json!(99);
+    let image = load(&broken).unwrap_or_else(|r| panic!("a program's bad order refused the image: {r}"));
+    assert_eq!(codes(&image), [("runrules.p".to_string(), "R_PROGRAM"), ("runrules.u1".to_string(), "R_LEFT_OUT"),
+        ("runrules.u2".to_string(), "R_LEFT_OUT")]);
+    let u1 = &image.left_out()["runrules.u1"];
+    assert!(u1.message.starts_with("program runrules.u1 uses runrules.p, which was left out (R_PROGRAM: program runrules.p: orders runrules.p.cache at revision 99"), "{}", u1.message);
+    assert!(image.left_out()["runrules.u2"].message.starts_with("program runrules.u2 uses runrules.u1, which was left out (R_LEFT_OUT: program runrules.u1 uses runrules.p"));
+    let mut session = Session::new(&image, "en-GB");
+    for id in ["runrules.p", "runrules.u1", "runrules.u2"] {
+        assert_eq!(session.evaluate(id, &Inputs::new()).unwrap_err(), image.left_out()[id], "{id} refuses with its own report");
+    }
+    for node in ["runrules.p.cache", "runrules.u1.use", "runrules.u2.use"] {
+        assert!(image.capsules().any(|c| c == node), "{node} stays");
+    }
+    damp_runs(&image);
+    bar_opens(&image);
 }

@@ -7,7 +7,7 @@
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App, ImageView, measureCapsules } from './App'
-import { readImage, rendererContracts, resolveProps, type AppImage, type Capsule } from './image'
+import { givenImage, readImage, refusedEntriesOf, rendererContracts, resolveProps, type AppImage, type Capsule } from './image'
 import { renderers, type RendererView } from './renderers'
 import demo from '../demo-image.json'
 import synthetic from '../../capsuleer-schemas/examples/renderer-props/synthetic-contracts.json'
@@ -222,6 +222,49 @@ test('raw worlds and incompatible image versions are refused', async () => {
 
 test.each([undefined, null, '', 'not-a-digest', 'A'.repeat(64), 123])('missing or malformed schema digest %s is refused', async schema_index => {
   await expect(readImage({ ...demo, built_against: { ...demo.built_against, schema_index } })).rejects.toThrow('valid schema digest')
+})
+
+// Goal 6 (REQ-0036): a capsule entry too broken to draw is left out on its own. The rest of the image is read and
+// drawn, its error shows on the capsule its compiled home names (or once on the app root when it has no such place),
+// and the runtime still opens the image as given.
+const LIMIT = 'climate.guard.limit'
+const breaks: [string, (entry: Record<string, unknown>) => unknown][] = [
+  ['a null declaration', entry => ({ ...entry, declaration: null })],
+  ['no declaration', ({ declaration: _, ...entry }) => entry],
+  ['a declaration with another id', entry => ({ ...entry, declaration: { ...(entry.declaration as object), id: 'climate.guard.other' } })],
+]
+test.each(breaks)('an entry with %s is left out on its own, its error on its home', async (_, broken) => {
+  const given = structuredClone(demo) as unknown as { capsules: Record<string, unknown> }
+  given.capsules[LIMIT] = broken(given.capsules[LIMIT] as Record<string, unknown>)
+  const read = await readImage(given)
+  expect(Object.hasOwn(read.capsules, LIMIT)).toBe(false)
+  expect(Object.keys(read.capsules)).toHaveLength(Object.keys(demo.capsules).length - 1)
+  expect(refusedEntriesOf(read)).toEqual([{ id: LIMIT, message: `Invalid compiled capsule entry: ${LIMIT}.`, place: 'climate.guard' }])
+  expect(givenImage(read)).toBe(given)
+  const { container } = render(<ImageView image={read} />)
+  const alerts = [...container.querySelectorAll('[role="alert"]')].map(alert => alert.textContent)
+  expect(alerts).toEqual([`Invalid compiled capsule entry: ${LIMIT}.`])
+  expect(within(element(container, 'climate.guard')).getByRole('alert').textContent).toBe(`Invalid compiled capsule entry: ${LIMIT}.`)
+  expect(element(container, 'climate.guard.pick')).not.toBeNull()
+})
+
+test('an entry with no place to draw it reports once on the app root, and whole-image problems still refuse', async () => {
+  const given = structuredClone(demo) as unknown as { capsules: Record<string, unknown> }
+  given.capsules[LIMIT] = null
+  const read = await readImage(given)
+  expect(refusedEntriesOf(read)).toEqual([{ id: LIMIT, message: `Invalid compiled capsule entry: ${LIMIT}.` }])
+  const { container } = render(<ImageView image={read} />)
+  expect([...container.querySelectorAll('[role="alert"]')].map(alert => alert.textContent)).toEqual([`Invalid compiled capsule entry: ${LIMIT}.`])
+  expect(within(element(container, 'climate.app')).getAllByRole('alert')).toHaveLength(1)
+  // An image read whole has nothing left out, and opens as it is.
+  const whole = await readImage(demo)
+  expect(refusedEntriesOf(whole)).toEqual([])
+  expect(givenImage(whole)).toBe(whole)
+  // No entry left to draw, or no capsule table, is the image's own problem.
+  const none = structuredClone(demo) as unknown as { capsules: Record<string, unknown> }
+  for (const id of Object.keys(none.capsules)) none.capsules[id] = null
+  await expect(readImage(none)).rejects.toThrow('no valid capsule entry')
+  await expect(readImage({ ...demo, capsules: [] })).rejects.toThrow('no capsule or text table')
 })
 
 test('a mismatched schema digest is refused by the loader before any capsule draws', async () => {

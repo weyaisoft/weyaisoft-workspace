@@ -10060,7 +10060,7 @@ files:
   - id: TST-0011
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 8001a6e88a05db03b1381aeac382704ac1ed2816ba3ed1c438a79e32cd4f8774
+  reviewed_sha256: d30149aa365ee80d59465570f7a258cc3bbbc926c0b6bc3fbb1f87f747d3de6a
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -17119,7 +17119,7 @@ files:
   - id: TST-0014
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: d106f5005b8e753d4ebab784a81016fbe8fd3edb5f9c98abefc79ae37a3a91c4
+  reviewed_sha256: d32546d5af7883bd9d4fac7fb45a092b125f3fa039f6f933835b678e27b6e60f
 - path: app/src/App.tsx
   role: implementation
   mode: inline
@@ -17363,7 +17363,7 @@ files:
   - id: IMP-0021
     reviewed_revision: 5
     review_note: Ticket 2707 - first slice of the app map, the structure view with search; passes its rows to the renderer.
-  reviewed_sha256: a28a3f75bdbab264dbe5fc077a33f83e79f7cda70c1545d63978c9d5bf235782
+  reviewed_sha256: 0fa3d5e353ddc6af8d2850a1b574ff8eed164f93177678f45d23269dd94229dd
 - path: app/src/app-map.test.ts
   role: test
   mode: inline
@@ -18310,7 +18310,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2299 - a capsule program's status output is evaluated once per session for its status line.
-  reviewed_sha256: c6fcb927e66f5cb433455f52822f14e5b673c1915c969655b72d92c87c18899c
+  reviewed_sha256: 6911ddaea61ba7bf2e656459d0f074c298a3406741875fa1abf9bfbd41219e8a
 - path: app/src/collapse-order.test.tsx
   role: test
   mode: inline
@@ -18724,7 +18724,7 @@ files:
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
-  reviewed_sha256: 1dd12fe0b0afc86102f94827a3da6d99f3617048e1c125c137fa2a7d6551c960
+  reviewed_sha256: 49206decae5328a984b003eb6d480dc7cbbdf89f3867fb261ee35cb43da492d5
 - path: app/src/fixtures/compiled.ts
   role: test
   mode: inline
@@ -23826,7 +23826,7 @@ files:
   - id: IMP-0016
     reviewed_revision: 5
     review_note: Ticket 1877 - provenance follows the same six-layer order setting() resolves in.
-  reviewed_sha256: 67ac628ad3fb7a42364e2d19e466bd416666b6eb146c662ce868b9f942b8d188
+  reviewed_sha256: 859981ad36a209c1d47aec4a1408be3b2096a46a55bebfc94ab875bc7a4ef59c
 - path: app/src/keep-focus-edges.test.tsx
   role: test
   mode: inline
@@ -28745,7 +28745,7 @@ files:
   - id: IMP-0009
     reviewed_revision: 6
     review_note: Reviewed IMP-0009 revision 6 (ticket 2685) - only its evidence moved to tests/app_image.rs; no change needed here.
-  reviewed_sha256: 4e302bf64f710ce4d9913a9f9a0bd178633cc5b9736516bea42d73258dee91c9
+  reviewed_sha256: 2ad782e800c0ac06b75505cea85855ce29b519b31fb05bf4d92ba55ce8be35ba
 - path: app/src/setting-field-edit.test.tsx
   role: test
   mode: inline
@@ -100104,8 +100104,9 @@ files:
 - path: crates/capsule-runtime/tests/left_out.rs
   role: test
   mode: inline
-  reason: Goal 6 - Image::load leaves a malformed capsule out on its own and reports it with its path, a program
-    or machine using it goes with it, and image-wide parts still refuse the whole image.
+  reason: Goal 6 - Image::load leaves a malformed capsule, or a program, script or machine entry that is malformed
+    or doesn't hold together, out on its own and reports it; whatever uses one goes with it, through chains; and
+    image-wide parts still refuse the whole image.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -100212,7 +100213,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: beb4a1af6a8664f6239cd6b6afd9f97cd0a5a5e02ea77f25ee3440a8e8356eb3
+  reviewed_sha256: bc2e83c2e66f732933680e9a79d2c7193d78e2f7c4a8fb4b06b821b59f32aeb8
 - path: crates/capsule-runtime/tests/test_recordings.rs
   role: test
   mode: inline
@@ -100832,7 +100833,7 @@ files:
     review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
       by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
       and rollback. Ticket 1513 exposes a read-only iterator for the JSON host boundary; dispatch is unchanged.'
-  reviewed_sha256: 03834d22824fbf6c3ebc5586f2be2e7826d9e60425c99f6d4b5833b33c3a5421
+  reviewed_sha256: a4469d5fb3897cc0156ded68703f85cd65f3976fc09149ae4ca2fd52200c8f2c
 - path: crates/capsule-runtime/src/queue.rs
   role: implementation
   mode: inline
@@ -101834,7 +101835,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
-  reviewed_sha256: fcd5f3372c1869f4c9b20b1085ec95a1a72331cbec7dfec1db91735b73d43a9c
+  reviewed_sha256: b609741002c7e1adcd93ae8fb75fc25bdbf6edc925876835ff896d89780a90a7
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
@@ -103136,7 +103137,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
       preserved terminal failures and separately ordered undo errors.
-  reviewed_sha256: 660e095a674e371e788f34c10e1893ffbd09ae59a6dd89de0bdef3f23221d447
+  reviewed_sha256: 7fba1e867cd076b25ecacb9a34f1720d937d8452b21619bdb11fac8716e402d7
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -104497,7 +104498,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: f48ed0cf426b89e2d21d784d30e7aa1482ae55fb79a6c93565b9180ce8e5d500
+  reviewed_sha256: 437bd3ac78b1cd795c5cdaceddee9cb775a597b492d232823903723c88930a7c
 - path: crates/capsule-runtime/tests/list_uniqueness.rs
   role: test
   mode: inline

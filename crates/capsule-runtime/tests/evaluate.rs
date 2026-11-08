@@ -173,12 +173,14 @@ fn refuses_an_image_it_cannot_trust() {
     shape.as_object_mut().unwrap().remove("programs");
     assert_eq!(refusal(&shape), Some("R_SHAPE"));
     assert_eq!(Image::load(b"{").err().map(|r| r.code), Some("R_JSON"));
+    // A program whose entry doesn't hold together is left out on its own (goal 6), with its code.
+    let program_left_out = |image: &Json| load(image).unwrap().left_out().get("monitor.damp").map(|r| r.code);
     let mut dangling = fixture();
     dangling["programs"]["monitor.damp"]["wires"][0]["to"]["port"] = json!("c");
-    assert_eq!(refusal(&dangling), Some("R_PROGRAM"));
+    assert_eq!(program_left_out(&dangling), Some("R_PROGRAM"));
     let mut stale = fixture();
     stale["programs"]["monitor.damp"]["order"][0]["revision"] = json!(2);
-    assert_eq!(refusal(&stale), Some("R_PROGRAM"));
+    assert_eq!(program_left_out(&stale), Some("R_PROGRAM"));
 }
 
 #[test]

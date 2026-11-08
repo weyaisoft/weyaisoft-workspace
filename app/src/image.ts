@@ -42,7 +42,19 @@ export function object(value: unknown): value is Fields {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
 
-// This reader checks the image envelope. Per-capsule inputs are checked inside that capsule's boundary.
+// A capsule entry the reader left out of the image (goal 6, REQ-0036), with why, and the capsule its compiled home names
+// when that one is loaded: the place it would be drawn, which shows the error. With no such place the app root does.
+export interface RefusedEntry { id: string; message: string; place?: string }
+const refusedEntries = new WeakMap<AppImage, RefusedEntry[]>()
+const givenImages = new WeakMap<AppImage, unknown>()
+// The entries readImage left out of this image, none for an image it didn't read.
+export const refusedEntriesOf = (image: AppImage | undefined): RefusedEntry[] => (image && refusedEntries.get(image)) || []
+// The image as given to readImage, which the runtime opens: its own loader leaves out, capsule by capsule, what it
+// can't run, and the image's schema digest covers every entry.
+export const givenImage = (image: AppImage): unknown => givenImages.get(image) ?? image
+
+// This reader checks the image envelope. Per-capsule inputs are checked inside that capsule's boundary; a capsule entry
+// too broken to draw at all (not an object, no declaration, or a declaration with another id) is left out on its own.
 // capc remains the compiler and schema validator; loading a raw world here is never supported.
 export async function readImage(value: unknown): Promise<AppImage> {
   if (!object(value) || value.schema !== 'capsuleer/app-image@1' || value.format_version !== 1)
@@ -59,14 +71,25 @@ export async function readImage(value: unknown): Promise<AppImage> {
       if (readTheme(each).id !== id) throw Error(`The image theme ${id} is filed under another id. Recompile the image.`)
   }
   if (!object(value.capsules) || !object(value.text)) throw Error('The image has no capsule or text table.')
-  for (const [id, entry] of Object.entries(value.capsules)) {
-    if (!object(entry) || !object(entry.declaration) || entry.declaration.id !== id)
-      throw Error(`Invalid compiled capsule entry: ${id}.`)
-  }
-  const image = value as unknown as AppImage
+  const table = value.capsules
+  const broken = Object.keys(table).filter(id => {
+    const entry = table[id]
+    return !object(entry) || !object(entry.declaration) || entry.declaration.id !== id
+  })
+  const capsules = Object.fromEntries(Object.entries(table).filter(([id]) => !broken.includes(id)))
+  if (Object.keys(capsules).length === 0) throw Error('The image has no valid capsule entry.')
+  const given = value as unknown as AppImage
   const { schemaDigests } = await import('./schema-digest')
-  if (!(await schemaDigests(image)).has(against.schema_index))
+  if (!(await schemaDigests(given)).has(against.schema_index))
     throw Error('The image and renderer schema digests differ. Recompile the image.')
+  if (broken.length === 0) return given
+  const image = { ...given, capsules } as AppImage
+  refusedEntries.set(image, broken.map(id => {
+    const home = (table[id] as Fields | null)?.home
+    const place = object(home) && typeof home.capsule === 'string' && Object.hasOwn(capsules, home.capsule) ? home.capsule : undefined
+    return { id, message: `Invalid compiled capsule entry: ${id}.`, ...(place === undefined ? {} : { place }) }
+  }))
+  givenImages.set(image, value)
   return image
 }
 

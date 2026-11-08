@@ -58,7 +58,9 @@ function dependencies(image: Pick<AppImage, 'capsules' | 'settings'>): { kinds: 
   for (const entry of Object.values(image.settings ?? {})) walk(entry.definition.value_type, entry.definition.default)
   layers(image.settings ?? {})
   for (const entry of Object.values(image.capsules)) {
-    const declaration: Fields = entry.declaration
+    // An entry too broken to draw still counts as given (src/image.ts leaves it out after this check).
+    if (!object(entry)) continue
+    const declaration: Fields = object(entry.declaration) ? entry.declaration : {}
     if (object(declaration.values)) for (const [id, value] of Object.entries(declaration.values)) settingValue(id, value)
     if (object(declaration.state_fields)) for (const field of Object.values(declaration.state_fields))
       if (object(field)) walk(field.value_type, field.default)

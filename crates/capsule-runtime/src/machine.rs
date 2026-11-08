@@ -61,55 +61,51 @@ pub struct MachineRun {
     pub variables: BTreeMap<String, Runtime>,
 }
 
-/// The image's machines. Their capsules, node revisions, action and guard owners, states and wires are checked here,
-/// as scripts' are when the image loads.
-pub(crate) fn load(json: &Json, capsules: &BTreeMap<String, Capsule>) -> Result<BTreeMap<String, Machine>, Refusal> {
-    let mut machines = BTreeMap::new();
-    for (id, m) in entries(&json["machines"]) {
-        let bad = |message: String| Refusal::new("R_MACHINE", format!("machine {id}: {message}"));
-        if !capsules.get(id).is_some_and(|c| c.op["name"] == "state_machine") {
-            return Err(bad("has no capsule entry".into()));
-        }
-        let mut members = vec![];
-        for n in list(&m["nodes"]) {
-            let node = s(&n["capsule"]);
-            if capsules.get(node).map(|c| c.revision) != n["revision"].as_i64() {
-                return Err(bad(format!("has {node} at revision {}, which the image doesn't hold", n["revision"])));
-            }
-            members.push(node.to_string());
-        }
-        let actions = |list_of: &Json| -> Result<Vec<String>, Refusal> {
-            list(list_of).iter().map(|a| {
-                let action = s(&a["capsule"]);
-                if members.iter().any(|m| m == action) { Ok(action.to_string()) } else { Err(bad(format!("runs {action}, which isn't one of its nodes"))) }
-            }).collect()
-        };
-        let mut states = BTreeMap::new();
-        for (name, state) in entries(&m["states"]) {
-            states.insert(name.clone(), (actions(&state["entry"])?, actions(&state["exit"])?));
-        }
-        let initial = s(&m["initial"]).to_string();
-        if !states.contains_key(&initial) {
-            return Err(bad(format!("starts in {initial}, which isn't one of its states")));
-        }
-        let end = |v: &Json, member_input: bool| wire_end(capsules, id, &members, v, member_input, false).map_err(&bad);
-        let mut transitions = vec![];
-        for t in list(&m["transitions"]) {
-            let (from, to) = (s(&t["from"]).to_string(), s(&t["to"]).to_string());
-            if let Some(stray) = [&from, &to].into_iter().find(|x| !states.contains_key(*x)) {
-                return Err(bad(format!("has a transition through {stray}, which isn't one of its states")));
-            }
-            let guard = if t["guard"].is_object() { Some(end(&t["guard"], false)?) } else { None };
-            transitions.push(Transition { from, to, event: s(&t["event"]).into(), priority: t["priority"].as_i64().unwrap_or(0), guard });
-        }
-        let wires = list(&m["wires"]).iter().map(|w| Ok(Wire { from: end(&w["from"], false)?, to: end(&w["to"], true)? })).collect::<Result<Vec<_>, Refusal>>()?;
-        // Set and effect actions are the frame's steps; any other action is a rule, worked out as a script's are.
-        let steps: BTreeSet<String> = states.values().flat_map(|(entry, exit)| entry.iter().chain(exit))
-            .filter(|a| matches!(s(&capsules[*a].op["name"]), "set" | "effect")).cloned().collect();
-        let body = Script { members, steps, edges: vec![], finally: None, wires };
-        machines.insert(id.clone(), Machine { body, initial, states, transitions });
+/// One of the image's machines. Its capsule, node revisions, action and guard owners, states and wires are checked
+/// here, as scripts' are when the image loads; a machine that fails is left out on its own.
+pub(crate) fn load(capsules: &BTreeMap<String, Capsule>, id: &str, m: &Json) -> Result<Machine, Refusal> {
+    let bad = |message: String| Refusal::new("R_MACHINE", format!("machine {id}: {message}"));
+    if !capsules.get(id).is_some_and(|c| c.op["name"] == "state_machine") {
+        return Err(bad(crate::owner_op(capsules, id, "state_machine")));
     }
-    Ok(machines)
+    let mut members = vec![];
+    for n in list(&m["nodes"]) {
+        let node = s(&n["capsule"]);
+        if capsules.get(node).map(|c| c.revision) != n["revision"].as_i64() {
+            return Err(bad(format!("has {node} at revision {}, which the image doesn't hold", n["revision"])));
+        }
+        members.push(node.to_string());
+    }
+    let actions = |list_of: &Json| -> Result<Vec<String>, Refusal> {
+        list(list_of).iter().map(|a| {
+            let action = s(&a["capsule"]);
+            if members.iter().any(|m| m == action) { Ok(action.to_string()) } else { Err(bad(format!("runs {action}, which isn't one of its nodes"))) }
+        }).collect()
+    };
+    let mut states = BTreeMap::new();
+    for (name, state) in entries(&m["states"]) {
+        states.insert(name.clone(), (actions(&state["entry"])?, actions(&state["exit"])?));
+    }
+    let initial = s(&m["initial"]).to_string();
+    if !states.contains_key(&initial) {
+        return Err(bad(format!("starts in {initial}, which isn't one of its states")));
+    }
+    let end = |v: &Json, member_input: bool| wire_end(capsules, id, &members, v, member_input, false).map_err(&bad);
+    let mut transitions = vec![];
+    for t in list(&m["transitions"]) {
+        let (from, to) = (s(&t["from"]).to_string(), s(&t["to"]).to_string());
+        if let Some(stray) = [&from, &to].into_iter().find(|x| !states.contains_key(*x)) {
+            return Err(bad(format!("has a transition through {stray}, which isn't one of its states")));
+        }
+        let guard = if t["guard"].is_object() { Some(end(&t["guard"], false)?) } else { None };
+        transitions.push(Transition { from, to, event: s(&t["event"]).into(), priority: t["priority"].as_i64().unwrap_or(0), guard });
+    }
+    let wires = list(&m["wires"]).iter().map(|w| Ok(Wire { from: end(&w["from"], false)?, to: end(&w["to"], true)? })).collect::<Result<Vec<_>, Refusal>>()?;
+    // Set and effect actions are the frame's steps; any other action is a rule, worked out as a script's are.
+    let steps: BTreeSet<String> = states.values().flat_map(|(entry, exit)| entry.iter().chain(exit))
+        .filter(|a| matches!(s(&capsules[*a].op["name"]), "set" | "effect")).cloned().collect();
+    let body = Script { members, steps, edges: vec![], finally: None, wires };
+    Ok(Machine { body, initial, states, transitions })
 }
 
 impl Session<'_> {

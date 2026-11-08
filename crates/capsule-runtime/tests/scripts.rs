@@ -340,15 +340,13 @@ fn missing_or_invalid_compiled_execution_metadata_is_refused() {
             "source" => { c["execution"].as_object_mut().unwrap().remove("source"); }
             _ => c["execution"] = Json::Null,
         }
-        let loaded = Image::load(&serde_json::to_vec(&image).unwrap());
+        // The capsule is refused on its own and left out with its script (goal 6); the rest of the image loads. A null
+        // execution is a capsule's shape (one with no op), so it is the script entry naming it that is left out.
+        let loaded = Image::load(&serde_json::to_vec(&image).unwrap()).unwrap_or_else(|r| panic!("{case}: {r}"));
         if case == "null" {
-            // A null execution is a capsule's shape (one with no op), so the script table naming it as a script is
-            // the image's own inconsistency, which still refuses the image.
-            assert_eq!(loaded.err().map(|r| r.code), Some("R_SCRIPT"));
-            continue;
+            assert_eq!(loaded.left_out()[ON_ALERT], capsule_runtime::Refusal { code: "R_SCRIPT",
+                message: format!("script {ON_ALERT}: its capsule has no compiled op, not script"), value_code: None });
         }
-        // The capsule is refused on its own and left out with its script (goal 6); the rest of the image loads.
-        let loaded = loaded.unwrap_or_else(|r| panic!("{case}: {r}"));
         assert!(loaded.left_out().contains_key(ON_ALERT), "{case}");
         assert!(Session::new(&loaded, "en-GB").run(ON_ALERT, START, &alert(&["ann"])).is_err(), "{case}");
     }

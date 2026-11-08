@@ -13,7 +13,7 @@
 import { Component, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 import { floatingPriorities, keepStacking, movable, MoveContext, MoveGrip, ResizeGrip, StackSurface, stackingPriority, useFloatingGeometry,
   useFloatMoves, useMoved } from './stacking'
-import { hostsFor, object, opName, placement, readImage, rendererContracts, resolveProps, setting, text, type AppImage, type Capsule, type Contract } from './image'
+import { hostsFor, object, opName, placement, readImage, refusedEntriesOf, rendererContracts, resolveProps, setting, text, type AppImage, type Capsule, type Contract, type RefusedEntry } from './image'
 import { withTargets } from './place-in'
 import { DockMoveContext, useDockMoves } from './drag-move'
 import { capsuleTitle } from './rename'
@@ -202,8 +202,10 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
     if (count > 0) next.set(id, count); else next.delete(id)
     return next
   }), [])
-  const stored = useMemo(() => ({ errors: given, root, mark, undrawn: given.filter(error => error.capsule !== root && !drawn.has(error.capsule)) }),
-    [given, root, mark, drawn])
+  // A capsule entry the reader left out (goal 6) shows its error on the capsule it would be drawn in, or on the root.
+  const refused = useMemo(() => refusedEntriesOf(compiled ?? saved), [compiled, saved])
+  const stored = useMemo(() => ({ errors: given, root, mark, undrawn: given.filter(error => error.capsule !== root && !drawn.has(error.capsule)),
+    refused }), [given, root, mark, drawn, refused])
   const pages = useMemo(() => [...layout.children.get(root)?.values() ?? []].flat()
     .filter(id => image.capsules[id].renderer === 'page'), [image, layout, root])
   const frame = useFrameState(root, pages, pageId, barRuntime, barSizes)
@@ -251,8 +253,8 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
 
 // The stored-value errors and which capsules are drawn. A context, so errors moving to the root as capsules mount and
 // unmount redraw in place rather than rebuilding the drawing components.
-const StoredContext = createContext<{ errors: StoredValueError[]; root?: string; mark: (id: string, change: number) => void; undrawn: StoredValueError[] }>(
-  { errors: [], mark: () => {}, undrawn: [] })
+const StoredContext = createContext<{ errors: StoredValueError[]; root?: string; mark: (id: string, change: number) => void; undrawn: StoredValueError[];
+  refused: RefusedEntry[] }>({ errors: [], mark: () => {}, undrawn: [], refused: [] })
 // The live store's notes the app root draws (ticket 2645).
 const NoticeContext = createContext<ReactNode>(undefined)
 
@@ -617,7 +619,8 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
     const floatStyle = useFloatingGeometry(!!floats, capsule, frame.root, elements, useMoved(id))
     useEffect(() => { mark(id, 1); return () => mark(id, -1) }, [id, mark])
     const stored = [...context.errors.filter(error => error.capsule === id).map(error => error.message),
-      ...(id === context.root ? context.undrawn.map(error => `${error.capsule}: ${error.message}`) : [])]
+      ...(id === context.root ? context.undrawn.map(error => `${error.capsule}: ${error.message}`) : []),
+      ...context.refused.filter(entry => entry.place === id || (entry.place === undefined && id === context.root)).map(entry => entry.message)]
     const alerted = failed || !!runtimeError || stored.length > 0
     // A capsule showing its error draws in full, whatever its form, so no small form clips or hides the alert: a bar
     // closed to a rail, strip or nothing takes its full size so the alert can be read.

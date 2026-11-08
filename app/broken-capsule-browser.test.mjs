@@ -1,9 +1,9 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 ARC-0012 IMP-0012 TST-0011
 // @vitest-environment node
 // Goal 6 (REQ-0036): a capsule forced to fail leaves the rest working, at 1440 and 375 px, in the built app against the
-// store's fake (as history-browser.test.mjs). The image the fake store emits has Home's text capsule broken the way
-// src/App.test.tsx breaks one (content.props null, so its contract read refuses it). Only that capsule shows its
-// contained error; every other capsule a whole image draws on Home is drawn; and the rest still respond: capsule logic
+// store's fake (as history-browser.test.mjs). The image the fake store emits has Home's text capsule broken one of two
+// ways (BREAKS below). Only its place shows the error; every other capsule a whole image draws on Home is drawn; and
+// the rest still respond: capsule logic
 // runs (the bottom bar opens and closes through its machine), another capsule's menu opens with Shift+F10 and closes
 // with Escape, a header tab switches page, a setting saves from Settings, and Home still holds the one error, with no
 // page errors. The app is built as it ships: React's production build, so a page error here is one the shipped app
@@ -76,8 +76,17 @@ async function withStore(image, width, run) {
   } finally { await context.close() }
 }
 
-for (const width of [1440, 375]) {
-  test(`at ${width} px one broken capsule shows its error alone and the rest of the shell keeps working`, async () => {
+// Two breaks: content.props null, which the capsule's own contract read refuses inside its boundary, so it shows its
+// error itself; and a null declaration, which the image reader refuses, so the entry is left out and its error shows
+// on Home, the capsule its compiled home names (goal 6, src/image.ts).
+const BREAKS = [
+  { name: 'content.props null', apply: entry => { entry.declaration.content = { props: null } }, holder: BROKEN,
+    says: 'props must be an object', drawnItself: true },
+  { name: 'a null declaration', apply: entry => { entry.declaration = null }, holder: 'cas.pages.home',
+    says: `Invalid compiled capsule entry: ${BROKEN}.`, drawnItself: false },
+]
+for (const width of [1440, 375]) for (const { name, apply, holder: holderId, says, drawnItself } of BREAKS) {
+  test(`at ${width} px one capsule broken by ${name} shows its error alone and the rest of the shell keeps working`, async () => {
     // What a whole image draws on Home at this width.
     let whole
     await withStore(cas, width, async page => {
@@ -87,18 +96,19 @@ for (const width of [1440, 375]) {
     })
     expect(whole.find(capsule => capsule.id === BROKEN)?.sized).toBe(true)
     const image = structuredClone(cas)
-    image.capsules[BROKEN].declaration.content = { props: null }
+    apply(image.capsules[BROKEN])
     await withStore(image, width, async (page, fake) => {
-      // Only the broken capsule shows its contained error.
-      const broken = page.locator(`[data-capsule-id="${BROKEN}"]`), alerts = page.getByRole('alert')
-      await expect.poll(() => broken.getByRole('alert').count()).toBe(1)
-      expect(await broken.getByRole('alert').textContent()).toContain('props must be an object')
+      // Only the broken capsule's place shows its error: the capsule itself, or the one it would be drawn in.
+      const holder = page.locator(`[data-capsule-id="${holderId}"]`), alerts = page.getByRole('alert')
+      await expect.poll(() => holder.getByRole('alert').count()).toBe(1)
+      expect(await holder.getByRole('alert').textContent()).toContain(says)
       expect(await alerts.count()).toBe(1)
-      expect(await broken.getByRole('alert').isVisible()).toBe(true)
+      expect(await holder.getByRole('alert').isVisible()).toBe(true)
       // Every other capsule is drawn as the whole image draws it, taking the same room or none.
       const now = await drawn(page)
       expect(now.filter(capsule => capsule.id !== BROKEN)).toEqual(whole.filter(capsule => capsule.id !== BROKEN))
-      expect(now.find(capsule => capsule.id === BROKEN)?.sized).toBe(true)
+      if (drawnItself) expect(now.find(capsule => capsule.id === BROKEN)?.sized).toBe(true)
+      else expect(now.some(capsule => capsule.id === BROKEN)).toBe(false)
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
 
       // Capsule logic runs: the bottom bar opens and closes through its own machine.
@@ -135,11 +145,11 @@ for (const width of [1440, 375]) {
       await expect.poll(() => thickness.inputValue()).toBe('320')
       expect(await alerts.count()).toBe(0)
 
-      // Back on Home, by its tab, the broken capsule still holds the one error and the rest are drawn.
+      // Back on Home, by its tab, the broken capsule's place still holds the one error and the rest are drawn.
       await page.locator('[data-capsule-id="cas.header.home"]').focus()
       await page.keyboard.press('Enter')
       await expect.poll(() => shown(page)).toEqual(['cas.pages.home'])
-      await expect.poll(() => broken.getByRole('alert').count()).toBe(1)
+      await expect.poll(() => holder.getByRole('alert').count()).toBe(1)
       expect(await alerts.count()).toBe(1)
       const back = (await drawn(page)).filter(capsule => capsule.id !== BROKEN).map(capsule => capsule.id)
       expect(back).toEqual(whole.filter(capsule => capsule.id !== BROKEN).map(capsule => capsule.id))
