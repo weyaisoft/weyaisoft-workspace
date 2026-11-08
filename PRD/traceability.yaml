@@ -9510,7 +9510,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: c87b11a7c165aee106663468f8595a00b39b2b5fd28cb63c74f66ed761090107
+  reviewed_sha256: b21e55d5ade14e5ccfd1c4e1dcc0ea58b957568b9826f3e552043924030dd377
 - path: README.md
   role: support
   mode: inline
@@ -31759,7 +31759,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 7f9a3b2bd89e342192d72ab6ad2d51c63dafb81a5a536fb8a2711871cfe42df4
+  reviewed_sha256: f6016ee41ce7dde50b7e55ba3601e997ba0a1c5ca13f1fa12d25771c38f900ba
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
@@ -32922,7 +32922,7 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: ce2d9666d9bcb815876add188f85d4c56eaf7a0ba96f6a348352f4ddbf41ac4f
+  reviewed_sha256: 2d29c6db612cc5626bc9b880649451f76983dbb771b37650f8a08bd2267aef93
 - path: app/tsconfig.json
   role: support
   mode: manifest
@@ -94561,7 +94561,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 2a6da3f6c8dfb73246a413040c04f4cda5ab2db433ed4c089cef9cafafb1ba0d
+  reviewed_sha256: 84b67d9dc7353ed0f17df872dc59a3f4ff62762a0e4eedc7fb44c0825da25f17
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -111747,7 +111747,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 9c80946e33b80eb257c9a09ed9d784c7f4913f70e46b1ac03d3efa6b4cf84a4d
+  reviewed_sha256: ab7033f098fd3da62d534ff8451a0cf5bf68229e5a69caac91c8f2c9dab68114
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -119253,7 +119253,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 03420f8cbd435dba9a61c2be9773fece03f3e694671b9016ac86f162811e65cc
+  reviewed_sha256: 14f630b7f7342d23a8dffdc86fe5f2465dbe8aec6dd729c189964ea8ce4a1ba2
 - path: scripts/README.md
   role: support
   mode: inline

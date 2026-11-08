@@ -2099,3 +2099,34 @@ entries:
     evidence:
       - app/theme-browser.test.mjs
       - app/keyboard-reach-browser.test.mjs
+  - date: "2026-11-08"
+    task_id: release_goals_records_9
+    summary: Two browser tests found failing on main (bisected to PRs 447 and 449), fix branch fix/main-browser-tests named in release_goals; pattern shared_layout_needs_the_whole_browser_suite
+    status: verified
+    changes:
+      - "memory.yaml, patterns.yaml."
+    verification:
+      - "hide-restore-browser and forms-browser run at 4ce03b50, ae4592e2, a128b32f (pass), 19360c4d (hide-restore fails), 5da3ae84 and bf296556 (both fail); validate_traceability.py --base origin/main passed."
+    evidence:
+      - patterns.yaml
+  - date: "2026-11-08"
+    task_id: release_goals_records_10
+    summary: release_goals names feat/runs-hidden-transient (goal 2's last lifecycles), now in progress
+    status: verified
+    changes:
+      - "memory.yaml."
+    verification:
+      - "validate_traceability.py --base origin/main passed."
+    evidence:
+      - memory.yaml
+  - date: "2026-11-08"
+    task_id: fix_main_browser_tests
+    summary: Critical (breaks main) - two browser tests failing on main fixed - the hidden announce regions made the page 1 px taller (PR 447), and a failed top or bottom bar drew its children beside its alert, clipping it (PR 449)
+    status: verified
+    changes:
+      - "Branch fix/main-browser-tests (savvy-careful agent) - app/src/style.css pins .setting-announce at top 0, left 0, so it takes no space in the page; a failed top or bottom bar's alert takes a row of its own; app/try-theme-browser.test.mjs checks both regions sit at the page's top-left corner."
+    verification:
+      - "hide-restore-browser and forms-browser failed on main bf296556 and pass with the fix (30 passed, 1 skipped); the whole browser project in two shards - 385 passed, then 317 passed and 3 skipped; tsc -b, test-scheduling, screen-check and scripts/ci.py --event pr passed."
+    evidence:
+      - app/src/style.css
+      - app/try-theme-browser.test.mjs

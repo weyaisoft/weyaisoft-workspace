@@ -113,8 +113,9 @@ body { margin: 0; }
 .setting-refusal { flex-basis: 100%; margin: 0; color: var(--theme-loss); }
 /* Try a theme… sits on its own line under the Theme field's row (src/setting-field.tsx). */
 .try-theme { flex-basis: 100%; }
-/* Its live region is read by screen readers only. */
-.setting-announce { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Its live region is read by screen readers only. Pinned to its containing block's top left: left at its static
+   place, below the app, its 1 px box made the document 1 px taller than the viewport, so the page scrolled. */
+.setting-announce { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 699px) { [data-capsule-id] { padding: calc(var(--theme-pad) * 2 / 3); } }
 /* The frame: bars on their edges around the main area; floating bars lie over it. It fills the app's height. */
 [data-renderer="app"]:has(> .frame:not(.frame-undocked)) { display: flex; flex-direction: column; }
@@ -148,6 +149,11 @@ body { margin: 0; }
 /* A closed bar is drawn in full only to show its error (App.tsx), at once, so the whole alert can be read. */
 [data-renderer="bar"][data-state="closed"][data-form="full"] { transition: none; }
 [data-edge="top"][data-form="full"], [data-edge="bottom"][data-form="full"] { display: flex; align-items: center; gap: var(--theme-pad); padding: 4px var(--theme-pad); }
+/* A top or bottom bar showing an error gives the alert a row of its own, so the children a failed capsule draws after
+   it (App.tsx Children, goal 6) sit below it, as they do in every other capsule, rather than sharing its row and
+   pushing the bar wider than its edge. */
+:is([data-edge="top"], [data-edge="bottom"])[data-form="full"]:has(> .capsule-error) { flex-wrap: wrap; }
+:is([data-edge="top"], [data-edge="bottom"])[data-form="full"] > .capsule-error { flex-basis: 100%; }
 [data-edge="top"] > .host-body, [data-edge="bottom"] > .host-body { grid-auto-flow: column; grid-auto-columns: max-content; margin-top: 0; }
 /* Intrinsic column widths already bound these children. A percentage max-width would shrink the visible box again
    when a smaller explicit gap contributes a negative margin to the column's intrinsic width. */
