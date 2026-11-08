@@ -317,7 +317,7 @@ impl<'a> Session<'a> {
         } else {
             changed.iter().map(|variable| crate::taint_key("shared", variable)).collect()
         };
-        let crossed = self.settle(unwritten);
+        let crossed = self.settle(unwritten, &format!("{script}/"), script);
         self.bytes = None;
         Ok(ScriptRun { script: script.into(), trigger: trigger.into(), steps: walk.taken, values: frame.values, outputs: frame.outputs, effects: walk.effects, emits: walk.emits, failure, compensation_failures, traced: walk.traced, image: self.image.loaded, crossed })
     }
@@ -460,7 +460,10 @@ impl<'a> Session<'a> {
             self.mark_crossed(w);
             worked?;
         }
-        self.delayed(f, w)
+        let delayed = self.delayed(f, w);
+        // A delayed value that read a marked one ends the trace before its failure is charged to a step.
+        self.mark_crossed(w);
+        delayed
     }
 
     /// Once the run has read what a run that a secret decided left behind, the trace ends where it did (trace::taint).
@@ -974,7 +977,6 @@ impl<'a> Session<'a> {
             self.byte_values(&f.path,id,&values).map_err(|(code,reason)| Stop::Fail(code,reason))?;
             f.put(values.into_iter().map(|(port, value)| ((id.into(), port), value)));
             if kind == "throttle" {
-                self.touch("throttle", &window_key);
                 self.throttle_windows.insert(window_key, end.unwrap_or_else(|| at.saturating_add(duration)));
             }
             return Ok(());

@@ -201,7 +201,7 @@ impl Session<'_> {
             None => format!("{id}/"),
             Some(instance) => format!("@machine:{}/", serde_json::json!([id, instance])),
         };
-        let mut frame = Frame::new(image, id, path, BTreeMap::new(), &[]);
+        let mut frame = Frame::new(image, id, path.clone(), BTreeMap::new(), &[]);
         self.bytes = Some(crate::ByteBudget::new(image, id, inputs)?);
         self.writes = Some(Writes { locals: vec![before.locals.clone()], shared: BTreeMap::new() });
         let (mut state, mut transitions, mut actions) = (before.state.clone(), vec![], vec![]);
@@ -231,7 +231,7 @@ impl Session<'_> {
         } else {
             unwritten.push(crate::taint_key("machine", &key));
         }
-        let crossed = self.settle(unwritten);
+        let crossed = self.settle(unwritten, &path, id);
         let variables = self.machine_variables(id, &after, inputs);
         Ok(MachineRun { machine: id.into(), event: event.map(str::to_string), state: after.state, transitions, actions,
             effects: walk.effects, emits: walk.emits, failure, variables, crossed })

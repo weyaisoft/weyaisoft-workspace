@@ -1129,6 +1129,10 @@ pub struct Session<'a> {
     /// What script and machine runs that a secret decided left behind (REQ-0037), by taint_key: op state, earlier
     /// values, shared variables, throttle windows and machine instances. A run that reads one is decided by it too.
     tainted: BTreeSet<String>,
+    /// Paths under which a run that a secret decided may have written, by taint_key of kind and path: every op state,
+    /// earlier value and throttle window below one is tainted for the rest of the Session, since a secret can decide
+    /// what a run doesn't write as much as what it does.
+    tainted_under: BTreeSet<String>,
     /// What the run in progress has written, by taint_key.
     wrote: BTreeSet<String>,
     /// Whether the run in progress passed a step or rule a secret decides or reached, or read something tainted.
@@ -1137,16 +1141,42 @@ pub struct Session<'a> {
 impl<'a> Session<'a> {
     pub fn new(image: &'a Image, locale: &str) -> Self {
         Self { image, locale: locale.into(), state: BTreeMap::new(), previous: BTreeMap::new(), shared: BTreeMap::new(), writes: None, queue: None, bytes: None, machines: BTreeMap::new(), throttle_windows: BTreeMap::new(), test: None,
-            tainted: BTreeSet::new(), wrote: BTreeSet::new(), crossed: std::cell::Cell::new(false) }
+            tainted: BTreeSet::new(), tainted_under: BTreeSet::new(), wrote: BTreeSet::new(), crossed: std::cell::Cell::new(false) }
     }
 
     /// The run in progress reads `key` of `kind`: when a run that a secret decided left it, so is this one.
     fn peek(&self, kind: &str, key: &str) {
-        if !self.tainted.is_empty() && self.tainted.contains(&taint_key(kind, key)) {
+        if self.tainted.is_empty() && self.tainted_under.is_empty() { return; }
+        let key = taint_key(kind, key);
+        if self.tainted.contains(&key) || self.under(&key) {
             self.crossed.set(true);
         }
     }
-    /// The run in progress writes `key` of `kind`.
+    /// Whether a key lies below a path a run that a secret decided may have written under.
+    fn under(&self, key: &str) -> bool {
+        self.tainted_under.iter().any(|path| key.starts_with(path.as_str()))
+    }
+    /// The shared variables a run of `owner` could set: a set step's in it, or in a script it uses, at any depth.
+    fn could_set(&self, owner: &str) -> BTreeSet<String> {
+        let (mut found, mut seen, mut next) = (BTreeSet::new(), BTreeSet::new(), vec![owner.to_string()]);
+        while let Some(owner) = next.pop() {
+            if !seen.insert(owner.clone()) || !(self.image.scripts.contains_key(&owner) || self.image.machines.contains_key(&owner)) { continue; }
+            for id in &self.image.body(&owner).members {
+                let Some(c) = self.image.capsules.get(id) else { continue };
+                match c.op["name"].as_str() {
+                    Some("set") => {
+                        let variable = c.op["variable"].as_str().unwrap_or_default();
+                        if self.image.capsules.get(variable).is_some_and(|v| v.op["audience"] == "shared") { found.insert(variable.to_string()); }
+                    }
+                    Some("use") => next.push(c.op["component"].as_str().unwrap_or_default().to_string()),
+                    _ => {}
+                }
+            }
+        }
+        found
+    }
+    /// The run in progress writes `key` of `kind`: a shared variable or a machine instance. (Op state, earlier values
+    /// and throttle windows are marked by the run's path instead: see `settle`.)
     fn touch(&mut self, kind: &str, key: &str) {
         self.wrote.insert(taint_key(kind, key));
     }
@@ -1156,16 +1186,23 @@ impl<'a> Session<'a> {
         self.wrote.clear();
         self.crossed.set(self.chain_tainted());
     }
-    /// A script or machine run ends. One that a secret decided taints what it wrote, what it would have written had it
-    /// ended another way (`unwritten`: a shared write it didn't commit, a machine it didn't start) and the runs it
+    /// A script or machine run of `owner` ends; `root` is its frame path. One that a secret decided taints what it
+    /// wrote, what it would have written had it ended another way (`unwritten`: a shared write it didn't commit, a
+    /// machine it didn't start), everything it could have written on a way the secret didn't send it (each op state,
+    /// earlier value and throttle window below `root`, and each shared variable `owner` could set) and the runs it
     /// started. Any other run's writes rest on public values alone, so they are public again. Gives whether a secret
     /// decided the run.
-    pub(crate) fn settle(&mut self, unwritten: Vec<String>) -> bool {
+    pub(crate) fn settle(&mut self, unwritten: Vec<String>, root: &str, owner: &str) -> bool {
         let wrote = std::mem::take(&mut self.wrote);
         let crossed = self.crossed.get();
         if crossed {
             self.tainted.extend(wrote);
             self.tainted.extend(unwritten);
+            for kind in ["state", "previous", "throttle"] {
+                self.tainted_under.insert(taint_key(kind, root));
+            }
+            let shared = self.could_set(owner);
+            self.tainted.extend(shared.iter().map(|variable| taint_key("shared", variable)));
             self.taint_chain();
         } else {
             for key in &wrote {
@@ -1358,7 +1395,6 @@ impl<'a> Session<'a> {
     fn remember(&mut self, path: &str, ports: &BTreeMap<PortKey, Runtime>) {
         for ((c, port), v) in ports {
             let key = format!("{path}{c}#{port}");
-            self.touch("previous", &key);
             self.previous.insert(key, v.clone());
         }
     }
@@ -1401,11 +1437,7 @@ impl<'a> Session<'a> {
                 let key = format!("{path}{id}");
                 self.peek("state", &key);
                 let mut state = self.state.remove(&key);
-                let had = state.is_some();
                 let outs = ops::apply(&node, ins, &mut state, &cx, &mut fx);
-                if had || state.is_some() {
-                    self.touch("state", &key);
-                }
                 if let Some(state) = state {
                     self.state.insert(key, state);
                 }

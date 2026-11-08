@@ -914,9 +914,11 @@ fn taint_image(secret: &[&str]) -> Image {
     for id in secret { json["capsules"][format!("qa.taint.{id}")]["confidential"] = json!({"outcome": true}); }
     Image::load(&serde_json::to_vec(&json).unwrap()).unwrap()
 }
-fn taint_inputs() -> Inputs {
+fn taint_inputs() -> Inputs { taint_inputs_when(true) }
+/// The taint script's inputs, with the branches b and b2 going `when`'s way.
+fn taint_inputs_when(when: bool) -> Inputs {
     let mut inputs = Inputs::new().at(AT).value("qa.taint.seen","value",count("1"));
-    for id in ["b","b2"] { inputs = inputs.json(&format!("qa.taint.{id}"),"when",json!(true)); }
+    for id in ["b","b2"] { inputs = inputs.json(&format!("qa.taint.{id}"),"when",json!(when)); }
     for id in ["keep","keep2","keep3"] { inputs = inputs.json(&format!("qa.taint.{id}"),"value",json!(true)); }
     inputs.traced()
 }
@@ -928,11 +930,18 @@ fn traced_exits(image: &Image, run: &capsule_runtime::ScriptRun) -> Vec<(String,
 /// Runs the writers' triggers in a fresh session, then the reader's: whether a secret decided each writer, and the
 /// reader's trace.
 fn after(image: &Image, writers: &[&str], reader: &str) -> (Vec<bool>, Vec<(String, Json)>) {
+    let (crossed, exits, failure) = after_when(image, writers, reader, true);
+    assert_eq!(failure,None);
+    (crossed,exits)
+}
+/// `after`, with the writers' branches going `when`'s way (what a secret sent a run not to write is its secret too),
+/// and the reader's failure.
+fn after_when(image: &Image, writers: &[&str], reader: &str, when: bool) -> (Vec<bool>, Vec<(String, Json)>, Option<Runtime>) {
     let mut session = Session::new(image,"en-GB");
-    let crossed = writers.iter().map(|go| session.run("qa.taint",&format!("qa.taint.{go}"),&taint_inputs()).unwrap().reached_secret()).collect();
+    let crossed = writers.iter().map(|go| session.run("qa.taint",&format!("qa.taint.{go}"),&taint_inputs_when(when)).unwrap().reached_secret()).collect();
     let run = session.run("qa.taint",&format!("qa.taint.{reader}"),&taint_inputs()).unwrap();
-    assert_eq!(run.failure,None);
-    (crossed,traced_exits(image,&run))
+    let failure = run.failure.clone();
+    (crossed,traced_exits(image,&run),failure)
 }
 fn step_exit(id: &str, exit: Json) -> (String, Json) {
     (format!("qa.taint.{id}"),exit)
@@ -946,6 +955,9 @@ fn a_shared_variable_a_secret_decided_hides_the_step_that_reads_it_in_a_later_ru
     let hidden = vec![step_exit("go2",json!("next")),step_exit("r1",json!({"secret":true}))];
     // Whether keep set qa.mark is b's secret: r1, which reads it, goes the secret's way.
     assert_eq!(after(&labelled,&["go"],"go2"),(vec![true],hidden.clone()));
+    // When b sends the run past keep, that qa.mark kept its value is b's secret just the same.
+    assert_eq!(after_when(&labelled,&["go"],"go2",false),(vec![true],hidden.clone(),None));
+    assert_eq!(after_when(&open,&["go"],"go2",false).0,vec![false]);
     // A run that fails never writes qa.mark, but that it didn't is b2's secret too.
     assert_eq!(after(&labelled,&["go5"],"go2"),(vec![true],hidden));
     // A later run that sets qa.mark on public values alone makes it public again.
@@ -957,6 +969,9 @@ fn a_stateful_rule_a_secret_decided_to_work_out_hides_the_step_that_reads_it_in_
     let next = vec![step_exit("go3",json!("next")),step_exit("s1",json!("next")),step_exit("end",Json::Null)];
     assert_eq!(after(&taint_image(&[]),&["go"],"go3").1,next);
     assert_eq!(after(&taint_image(&["b"]),&["go"],"go3").1,vec![step_exit("go3",json!("next")),step_exit("s1",json!({"secret":true}))]);
+    // When b sends the run past count, that the cache was never worked out is b's secret too.
+    assert_eq!(after_when(&taint_image(&[]),&["go"],"go3",false).1,next);
+    assert_eq!(after_when(&taint_image(&["b"]),&["go"],"go3",false).1,vec![step_exit("go3",json!("next")),step_exit("s1",json!({"secret":true}))]);
     // With no earlier run the cache holds nothing anyone left.
     assert_eq!(after(&taint_image(&["b"]),&[],"go3").1,next);
 }
@@ -965,6 +980,12 @@ fn a_stateful_rule_a_secret_decided_to_work_out_hides_the_step_that_reads_it_in_
 fn a_plain_rules_earlier_value_a_secret_decided_hides_the_stateful_reader_in_a_later_run() {
     assert_eq!(after(&taint_image(&[]),&["go"],"go4").1,vec![step_exit("go4",json!("next")),step_exit("s2",json!("next")),step_exit("end",Json::Null)]);
     assert_eq!(after(&taint_image(&["b"]),&["go"],"go4").1,vec![step_exit("go4",json!("next")),step_exit("s2",json!({"secret":true}))]);
+    // When b sends the run past note, that plain left no earlier value is b's secret too: openly the reader fails at
+    // s2 for want of one, and with b secret that failure's step is hidden.
+    let open = after_when(&taint_image(&[]),&["go"],"go4",false);
+    assert!(matches!(&open.2, Some(Runtime::Error { code, .. }) if code == "unknown_input"),"{:?}",open.2);
+    assert_ne!(open.1[1],step_exit("s2",json!({"secret":true})));
+    assert_eq!(after_when(&taint_image(&["b"]),&["go"],"go4",false).1,vec![step_exit("go4",json!("next")),step_exit("s2",json!({"secret":true}))]);
 }
 
 #[test]

@@ -163,6 +163,26 @@ fn a_guard_a_secret_decides_marks_the_instance_and_every_later_run_on_it() {
 }
 
 #[test]
+fn a_secret_guard_marks_the_instance_even_when_the_next_run_reads_nothing_it_left() {
+    let m = "casmachines.bar";
+    let image = |secret: bool| {
+        let mut json: Json = serde_json::from_slice(&capsule_compiler::emit(&capsule_compiler::Options::default()).unwrap()).unwrap();
+        for c in json["capsules"].as_object_mut().unwrap().values_mut() { c.as_object_mut().unwrap().remove("confidential"); }
+        if secret { json["capsules"]["casmachines.bar.allowed"]["confidential"] = json!({"outcome": true}); }
+        Image::load(&serde_json::to_vec(&json).unwrap()).unwrap()
+    };
+    let crossed = |image: &Image| {
+        let mut session = Session::new(image, "en-GB");
+        vec![session.start_machine(m, &at()).unwrap().reached_secret(), session.machine_event(m, PRESS, &at()).unwrap().reached_secret(),
+            session.machine_event(m, PRESS, &guard(m, true)).unwrap().reached_secret(), session.machine_event(m, PRESS, &at()).unwrap().reached_secret()]
+    };
+    assert_eq!(crossed(&image(false)), vec![false; 4]);
+    // The bar shows on an unguarded press and hides on a guarded one. The last press reads no guard and nothing the
+    // hiding run wrote but the instance's state, so only the instance's own mark can tell that a secret decided it.
+    assert_eq!(crossed(&image(true)), vec![false, false, true, true]);
+}
+
+#[test]
 fn drag_release_applies_the_event_delta_and_a_guarded_press_resets_it() {
     let (m, value, next) = ("casmachines.drag", "casmachines.drag.value", "casmachines.drag.next");
     let mut session = Session::new(corpus(), "en-GB");
