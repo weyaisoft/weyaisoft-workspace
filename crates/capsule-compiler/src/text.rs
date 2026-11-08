@@ -237,6 +237,10 @@ impl State {
                 }
             }
         }
+        // And a theme it adds or replaces, whose label_key the save checks (triage 2026-11-08, try a theme).
+        for (i, theme) in crate::list(&doc["themes"]).iter().enumerate() {
+            self.collect(theme, &format!("{path}.themes[{i}]"), "");
+        }
         for &(i, entry) in puts {
             self.collect(&entry["capsule"], &format!("{path}.put[{i}].capsule"), "");
         }

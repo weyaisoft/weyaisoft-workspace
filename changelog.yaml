@@ -2360,3 +2360,15 @@ entries:
       - "Without the fix each of the 5 new tests in app/src/history.test.tsx failed (the override test with enabled left out of the comparison); with it app/src/history.test.tsx and app/src/rollback.test.tsx passed (37 tests), app tsc -b passed, and the 53 test files related to the changed files passed (2008 tests)."
     evidence:
       - app/src/history.test.tsx
+  - date: 2026-11-08
+    task_id: dry_run_text_check
+    summary: "A dry run of a theme now refuses a theme name with no en-GB text, as the save does, so a check-only pass promises the save"
+    status: verified
+    changes:
+      - "Branch fix/dry-run-text-check - crates/capsule-compiler/src/text.rs State::apply, which builds a change set's trial text index, takes in the set's themes as it already took in its types and setting catalogue revisions, so the trial's text check sees a new theme's label_key. Before, only the save's full recheck saw it."
+      - "fork/capsule-store/tests/catalogue_revisions.rs - a dry run and a save of a theme whose label_key has no en-GB text are both refused with TXT_MISSING_KEY at the change set's themes[0].label_key, and neither writes anything."
+      - "PRD/triage.md - the try-a-theme dry-run row closed by this branch."
+    verification:
+      - "Before the fix the new store test failed (the dry run was accepted); with it fork/capsule-store tests/catalogue_revisions.rs passed (18 tests), the capsule-compiler crate's tests passed (363 tests, 2 ignored), and the full store suite passed apart from tests/spike.rs, whose 8 failures were the known fresh-target world-generation race (triage row 88); rerun with the world generated, spike.rs passed (15 tests, 3 ignored)."
+    evidence:
+      - fork/capsule-store/tests/catalogue_revisions.rs
