@@ -70,7 +70,7 @@ const grips = page => page.evaluate(() => {
   })
 })
 
-for (const width of [360, 375, 414, 600, 699, 1440]) for (const pageId of ['cas.pages.home', 'cas.pages.settings', 'cas.pages.showcase']) {
+for (const width of [360, 375, 414, 600, 699, 1440]) for (const pageId of ['cas.pages.home', 'cas.pages.settings', 'cas.pages.showcase', 'cas.pages.map', 'cas.pages.revisions', 'cas.pages.support']) {
   test(`at ${width} px on ${pageId}, no move grip lies on its capsule's text and nothing scrolls sideways`, async () => {
     const { page, errors } = await open(width, pageId)
     try {
@@ -78,6 +78,8 @@ for (const width of [360, 375, 414, 600, 699, 1440]) for (const pageId of ['cas.
       const seen = await grips(page)
       expect(seen.map(one => one.id), 'the header tabs draw their grips').toEqual(expect.arrayContaining(['cas.header.home', 'cas.header.settings']))
       expect(seen.find(one => one.id === 'cas.header.home').texts, 'the Home tab\'s label is measured').toBeGreaterThan(0)
+      if (pageId === 'cas.pages.settings') expect(seen.find(one => one.id === 'cas.pages.settings.navigation-thickness')?.texts,
+        'a setting field\'s label and unit are measured').toBeGreaterThan(0)
       for (const one of seen) expect(one.hits, `${one.id}'s grip ${one.grip} clears its text`).toEqual([])
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
         'no sideways scrolling').toBeLessThanOrEqual(0)
