@@ -112,3 +112,17 @@ fn open_reports_left_out_capsules_and_the_rest_runs() {
     let started = ok(json!({"op":"start_machine","session":id,"machine":"machines.bar_show","instance":"cas.bar.bottom"}));
     assert_eq!((started["state"].clone(), started["failure"].clone()), (json!("hidden"), Json::Null));
 }
+
+/// Goal 6: a refusal leaves the session (and the module) working; a later evaluate of an unrelated program runs.
+#[test]
+fn a_left_out_program_refuses_and_the_next_call_still_runs() {
+    let mut broken = image();
+    broken["capsules"]["climate.max_humidity"].as_object_mut().unwrap().remove("ports");
+    let id = open(&broken);
+    let (status, refusal) = request(json!({"op":"evaluate","session":id,"program":"climate.guard"}));
+    assert_eq!((status, refusal["code"].clone()), (1, json!("R_LEFT_OUT")), "{refusal}");
+    let damp = ok(json!({"op":"evaluate","session":id,"program":"monitor.damp","inputs":{"ports":[["cells.humidity","value","75"]]}}));
+    assert_eq!(damp["verdict"], json!({"state":"known","value":true}));
+    let other = open(&image());
+    assert_eq!(ok(json!({"op":"evaluate","session":other,"program":"climate.guard","inputs":{"ports":[["cells.humidity","value","75"]]}}))["failure"], Json::Null);
+}

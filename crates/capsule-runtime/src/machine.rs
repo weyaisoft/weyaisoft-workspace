@@ -71,7 +71,7 @@ pub(crate) fn load(capsules: &BTreeMap<String, Capsule>, id: &str, m: &Json) -> 
     let mut members = vec![];
     for n in list(&m["nodes"]) {
         let node = s(&n["capsule"]);
-        if capsules.get(node).map(|c| c.revision) != n["revision"].as_i64() {
+        if !crate::holds(capsules, node, &n["revision"]) {
             return Err(bad(format!("has {node} at revision {}, which the image doesn't hold", n["revision"])));
         }
         members.push(node.to_string());

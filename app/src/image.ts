@@ -54,7 +54,9 @@ export const refusedEntriesOf = (image: AppImage | undefined): RefusedEntry[] =>
 export const givenImage = (image: AppImage): unknown => givenImages.get(image) ?? image
 
 // This reader checks the image envelope. Per-capsule inputs are checked inside that capsule's boundary; a capsule entry
-// too broken to draw at all (not an object, no declaration, or a declaration with another id) is left out on its own.
+// too broken to draw at all is left out on its own: not an object, no declaration or one with another id, or missing a
+// field the frame reads from outside the capsule's boundary while placing and labelling it (its type's id, its title key,
+// its compiled home's capsule and host). Anything else per capsule is that capsule's own error, shown in its boundary.
 // capc remains the compiler and schema validator; loading a raw world here is never supported.
 export async function readImage(value: unknown): Promise<AppImage> {
   if (!object(value) || value.schema !== 'capsuleer/app-image@1' || value.format_version !== 1)
@@ -74,7 +76,10 @@ export async function readImage(value: unknown): Promise<AppImage> {
   const table = value.capsules
   const broken = Object.keys(table).filter(id => {
     const entry = table[id]
-    return !object(entry) || !object(entry.declaration) || entry.declaration.id !== id
+    if (!object(entry) || !object(entry.declaration) || entry.declaration.id !== id) return true
+    const { declaration: { type }, text, home } = entry
+    return !object(type) || typeof type.id !== 'string' || !object(text) || typeof text.title_key !== 'string' ||
+      (home !== undefined && !(object(home) && typeof home.capsule === 'string' && typeof home.host === 'string'))
   })
   const capsules = Object.fromEntries(Object.entries(table).filter(([id]) => !broken.includes(id)))
   if (Object.keys(capsules).length === 0) throw Error('The image has no valid capsule entry.')

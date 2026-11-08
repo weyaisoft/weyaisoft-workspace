@@ -5,8 +5,8 @@
 // ways (BREAKS below). Only its place shows the error; every other capsule a whole image draws on Home is drawn; and
 // the rest still respond: capsule logic
 // runs (the bottom bar opens and closes through its machine), another capsule's menu opens with Shift+F10 and closes
-// with Escape, a header tab switches page, a setting saves from Settings, and Home still holds the one error, with no
-// page errors. The app is built as it ships: React's production build, so a page error here is one the shipped app
+// with Escape, a header tab switches page, a setting saves from Settings (where the app root reports the error once),
+// and Home still holds the error, with no page errors. The app is built as it ships: React's production build, so a page error here is one the shipped app
 // would raise. (Vitest sets NODE_ENV=test, which would otherwise make Vite bundle React's development build, whose
 // error replay reports every render error a boundary catches to the page as uncaught, twice.)
 import { afterAll, beforeAll, expect, test } from 'vitest'
@@ -76,16 +76,22 @@ async function withStore(image, width, run) {
   } finally { await context.close() }
 }
 
-// Two breaks: content.props null, which the capsule's own contract read refuses inside its boundary, so it shows its
-// error itself; and a null declaration, which the image reader refuses, so the entry is left out and its error shows
-// on Home, the capsule its compiled home names (goal 6, src/image.ts).
+// Two breaks (goal 6). content.props null: the capsule's own contract read refuses it inside its boundary, and the
+// runtime leaves it out with its schema path, so the capsule shows both. A null declaration: the image reader leaves the
+// entry out, so its error shows on Home, the capsule its compiled home names. While its place isn't drawn (on
+// Settings), the app root shows the runtime's or reader's report once, naming that place, as for a stored-value error.
+const SHAPE = 'R_SHAPE: $.capsules.cas.pages.home.text.declaration.content.props expected object, got null'
+const REFUSED = `Invalid compiled capsule entry: ${BROKEN}.`
 const BREAKS = [
   { name: 'content.props null', apply: entry => { entry.declaration.content = { props: null } }, holder: BROKEN,
-    says: 'props must be an object', drawnItself: true },
+    says: ['text: content.props must be an object.', SHAPE], away: `${BROKEN}: ${SHAPE}`, drawnItself: true },
   { name: 'a null declaration', apply: entry => { entry.declaration = null }, holder: 'cas.pages.home',
-    says: `Invalid compiled capsule entry: ${BROKEN}.`, drawnItself: false },
+    says: [REFUSED], away: `cas.pages.home: ${REFUSED}`, drawnItself: false },
 ]
-for (const width of [1440, 375]) for (const { name, apply, holder: holderId, says, drawnItself } of BREAKS) {
+// Every alert on the page, with the capsule holding it.
+const alertsOn = page => page.evaluate(() => [...document.querySelectorAll('[role="alert"]')].map(alert =>
+  [alert.closest('[data-capsule-id]')?.dataset.capsuleId, alert.textContent]))
+for (const width of [1440, 375]) for (const { name, apply, holder: holderId, says, away, drawnItself } of BREAKS) {
   test(`at ${width} px one capsule broken by ${name} shows its error alone and the rest of the shell keeps working`, async () => {
     // What a whole image draws on Home at this width.
     let whole
@@ -99,11 +105,10 @@ for (const width of [1440, 375]) for (const { name, apply, holder: holderId, say
     apply(image.capsules[BROKEN])
     await withStore(image, width, async (page, fake) => {
       // Only the broken capsule's place shows its error: the capsule itself, or the one it would be drawn in.
-      const holder = page.locator(`[data-capsule-id="${holderId}"]`), alerts = page.getByRole('alert')
-      await expect.poll(() => holder.getByRole('alert').count()).toBe(1)
-      expect(await holder.getByRole('alert').textContent()).toContain(says)
-      expect(await alerts.count()).toBe(1)
-      expect(await holder.getByRole('alert').isVisible()).toBe(true)
+      const holder = page.locator(`[data-capsule-id="${holderId}"]`)
+      const atHome = says.map(text => [holderId, text])
+      await expect.poll(() => alertsOn(page)).toEqual(atHome)
+      for (const alert of await holder.getByRole('alert').all()) expect(await alert.isVisible()).toBe(true)
       // Every other capsule is drawn as the whole image draws it, taking the same room or none.
       const now = await drawn(page)
       expect(now.filter(capsule => capsule.id !== BROKEN)).toEqual(whole.filter(capsule => capsule.id !== BROKEN))
@@ -143,14 +148,16 @@ for (const width of [1440, 375]) for (const { name, apply, holder: holderId, say
       expect(fake.changeSets()[0].set.map(s => [s.value.capsule, s.value.setting, s.value.value]))
         .toEqual([['cas.navigation', 'layout.thickness', 320]])
       await expect.poll(() => thickness.inputValue()).toBe('320')
-      expect(await alerts.count()).toBe(0)
+      // Its place isn't drawn here, so the app root shows its report once, naming that place.
+      expect(await alertsOn(page)).toEqual([['cas.app', away]])
+      expect(await page.getByRole('alert').isVisible()).toBe(true)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
 
       // Back on Home, by its tab, the broken capsule's place still holds the one error and the rest are drawn.
       await page.locator('[data-capsule-id="cas.header.home"]').focus()
       await page.keyboard.press('Enter')
       await expect.poll(() => shown(page)).toEqual(['cas.pages.home'])
-      await expect.poll(() => holder.getByRole('alert').count()).toBe(1)
-      expect(await alerts.count()).toBe(1)
+      await expect.poll(() => alertsOn(page)).toEqual(atHome)
       const back = (await drawn(page)).filter(capsule => capsule.id !== BROKEN).map(capsule => capsule.id)
       expect(back).toEqual(whole.filter(capsule => capsule.id !== BROKEN).map(capsule => capsule.id))
     })

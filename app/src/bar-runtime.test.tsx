@@ -136,3 +136,22 @@ test('a malformed capsule leaves capsule logic running for the rest, and its err
   expect(bar.isOpen(BOTTOM)).toBe(true)
   expect(window.capsuleMachines?.()[BOTTOM]?.show).toBe('visible')
 })
+
+// What the runtime leaves out of capsules the frame never draws (a malformed variable, and the program that reads it)
+// shows on the app root, naming each, as a stored-value error on an undrawn capsule does.
+test('refusals the runtime gives for capsules the frame never draws show on the root', async () => {
+  const image = structuredClone(compiled) as unknown as { capsules: Record<string, Record<string, unknown>> }
+  delete image.capsules['climate.max_humidity'].ports
+  vi.stubGlobal('fetch', fetches)
+  let bar!: BarRuntime
+  function Shell() { bar = useBarRuntime(image as unknown as AppImage, 'en-GB'); return <ImageView image={image as unknown as AppImage} barRuntime={bar} /> }
+  const { container } = render(<Shell />)
+  const root = () => container.querySelector('[data-capsule-id="cas.app"]')!
+  await waitFor(() => expect(bar.leftOut).toBeDefined())
+  expect(Object.keys(bar.leftOut!)).toEqual(['climate.guard', 'climate.max_humidity'])
+  const alerts = [...container.querySelectorAll('[role="alert"]')].map(alert => alert.textContent)
+  expect(alerts).toEqual([`climate.guard: ${bar.leftOut!['climate.guard']}`, `climate.max_humidity: ${bar.leftOut!['climate.max_humidity']}`])
+  expect(root().querySelectorAll(':scope > [role="alert"]')).toHaveLength(2)
+  expect(alerts[0]).toMatch(/^climate.guard: R_LEFT_OUT: program climate.guard uses climate.max_humidity, which was left out \(R_SHAPE: /)
+  expect(bar.error).toBeUndefined()
+})

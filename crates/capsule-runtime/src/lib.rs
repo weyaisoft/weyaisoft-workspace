@@ -246,9 +246,9 @@ fn named<'a>(v: &'a Json, found: &mut BTreeSet<&'a str>) {
 }
 
 /// Leaves out, until nothing changes, every program, script or machine whose own capsule was left out, or that uses
-/// something left out: a capsule its body names (a node, step, action, guard, flow edge or wire end), or the program or
-/// script one of those runs (a use or list node's component). One that uses something is reported under its own id
-/// with R_LEFT_OUT and the cause, and named in the cause's report.
+/// something left out: a capsule its body names (a node, step, action, guard, flow edge or wire end), the program or
+/// script one of those runs (a use or list node's component), or a variable one of them reads (a port bound to it). One
+/// that uses something is reported under its own id with R_LEFT_OUT and the cause, and named in the cause's report.
 fn leave_out_users(json: &mut Json, capsules: &BTreeMap<String, Capsule>, left_out: &mut BTreeMap<String, Refusal>) {
     loop {
         let mut out = vec![];
@@ -260,8 +260,11 @@ fn leave_out_users(json: &mut Json, capsules: &BTreeMap<String, Capsule>, left_o
                 }
                 let mut names = BTreeSet::new();
                 named(body, &mut names);
-                let components = names.iter().filter_map(|n| capsules.get(*n)?.op["component"].as_str());
-                let uses = names.iter().copied().chain(components).find(|n| *n != id && left_out.contains_key(*n));
+                // What its members run (a use or list node's component) and read (a variable a port is bound to).
+                let members = names.iter().filter_map(|n| capsules.get(*n));
+                let components = members.clone().filter_map(|c| c.op["component"].as_str());
+                let variables = members.flat_map(|c| c.bindings.values().filter(|(kind, _)| kind == "variable").map(|(_, target)| target.as_str()));
+                let uses = names.iter().copied().chain(components).chain(variables).find(|n| *n != id && left_out.contains_key(*n));
                 if let Some(used) = uses {
                     out.push((table, kind, id.clone(), Some(used.to_string())));
                 }
@@ -288,7 +291,7 @@ fn load_program(capsules: &BTreeMap<String, Capsule>, id: &str, p: &Json) -> Res
     let mut order = vec![];
     for n in list(&p["order"]) {
         let node = s(&n["capsule"]);
-        if capsules.get(node).map(|c| c.revision) != n["revision"].as_i64() {
+        if !holds(capsules, node, &n["revision"]) {
             return Err(bad(format!("orders {node} at revision {}, which the image doesn't hold", n["revision"])));
         }
         order.push(node.to_string());
@@ -307,7 +310,7 @@ fn load_script(capsules: &BTreeMap<String, Capsule>, id: &str, sc: &Json) -> Res
     let mut members = vec![];
     for st in list(&sc["steps"]) {
         let member = s(&st["capsule"]);
-        if capsules.get(member).map(|c| c.revision) != st["revision"].as_i64() {
+        if !holds(capsules, member, &st["revision"]) {
             return Err(bad(format!("has {member} at revision {}, which the image doesn't hold", st["revision"])));
         }
         members.push(member.to_string());
@@ -330,6 +333,12 @@ fn load_script(capsules: &BTreeMap<String, Capsule>, id: &str, sc: &Json) -> Res
     let end = |v: &Json, member_input: bool, interface_input: bool| wire_end(capsules, id, &members, v, member_input, interface_input).map_err(bad);
     let wires = list(&sc["wires"]).iter().map(|w| Ok(Wire { from: end(&w["from"], false, true)?, to: end(&w["to"], true, false)? })).collect::<Result<Vec<_>, Refusal>>()?;
     Ok(Script { members, steps, edges, finally, wires })
+}
+
+/// Whether the image holds `id` at the revision a body names for it: the capsule is there and the revision, a whole
+/// number it can hold, is its own. A missing capsule never matches a revision that isn't one.
+pub(crate) fn holds(capsules: &BTreeMap<String, Capsule>, id: &str, revision: &Json) -> bool {
+    matches!((capsules.get(id), revision.as_i64()), (Some(c), Some(r)) if c.revision == r)
 }
 
 /// Why a program's, script's or machine's entry has no capsule running its op: none at all, or one with another op.
@@ -428,7 +437,12 @@ impl Image {
         for (id, c) in entries(&json["capsules"]) {
             let d = &c["declaration"];
             let op = c["execution"]["op"].clone();
-            // A capsule whose compiled operation can't run is left out on its own, as a malformed one is.
+            // A declaration filed under another id is malformed, as the app's image reader finds it; one whose compiled
+            // operation can't run is left out too. Each is left out on its own.
+            if d["id"] != id.as_str() {
+                left_out.insert(id.clone(), Refusal::new("R_SHAPE", format!("$.capsules.{id}.declaration.id is {}, not its key", d["id"])));
+                continue;
+            }
             let bad_op = if d["logic"]["op"].is_object() && op != d["logic"]["op"] {
                 Some(format!("{id}'s compiled operation differs from its explicit declaration"))
             } else if op["name"] == "script" && natural(&op["max_effects"]).is_none() {
@@ -1072,7 +1086,8 @@ impl<'a> Session<'a> {
         self.bytes.as_ref().and_then(|budget| budget.slots.get(&format!("{path}{id}#{port}"))).cloned().into_iter().collect()
     }
     fn variable_owner(&self, path: &str, id: &str) -> Vec<std::rc::Rc<ValueBytes>> {
-        let scope = if self.image.capsules[id].op["audience"] == "shared" { "shared" } else { path };
+        // A variable the image doesn't hold has no write to own: its read has already given refused.
+        let scope = if self.image.capsules.get(id).is_some_and(|c| c.op["audience"] == "shared") { "shared" } else { path };
         self.byte_owner("",&format!("@write:{scope}:{id}"),"value")
     }
     fn byte_publish(&mut self, path: &str, id: &str, values: &Outs, owners: ByteOwners) -> Result<(),(String,String)> {

@@ -10060,7 +10060,7 @@ files:
   - id: TST-0011
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: d30149aa365ee80d59465570f7a258cc3bbbc926c0b6bc3fbb1f87f747d3de6a
+  reviewed_sha256: 756976cf640862719a7cd82401dc86db5c0db8ad5398b60b2e6de1d07813f43c
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -15648,7 +15648,7 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Ticket 1519 - the CAS bar machine starts, toggles and refuses bad calls through the wrapper.
-  reviewed_sha256: c60a7d67aecc7e1b890ae7b7dd2a5877b0330e33cfebf4bd41d84dea4a81cb46
+  reviewed_sha256: b307d7e059584d48dcd55a4dc9a36b1a6ff2e04a00a25dbd084d5ae05e6149d6
 - path: app/screen-check.mjs
   role: test
   mode: inline
@@ -17119,7 +17119,7 @@ files:
   - id: TST-0014
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: d32546d5af7883bd9d4fac7fb45a092b125f3fa039f6f933835b678e27b6e60f
+  reviewed_sha256: c98ddb39ed630a0df3621bf47c6d4005bfc4a0118ab655b6cb8608408883ce4f
 - path: app/src/App.tsx
   role: implementation
   mode: inline
@@ -17363,7 +17363,7 @@ files:
   - id: IMP-0021
     reviewed_revision: 5
     review_note: Ticket 2707 - first slice of the app map, the structure view with search; passes its rows to the renderer.
-  reviewed_sha256: 0fa3d5e353ddc6af8d2850a1b574ff8eed164f93177678f45d23269dd94229dd
+  reviewed_sha256: 80d1769793bafd4b5fe42b4965d6448f98aa1406597b0456e5183c8c7c6d4f9f
 - path: app/src/app-map.test.ts
   role: test
   mode: inline
@@ -17682,7 +17682,7 @@ files:
   - id: TST-0032
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 7bfc960c3df80903953a16c3c26b79d89888d945d234a0315ca031353b6c6d26
+  reviewed_sha256: 4dcc5899eda7298ce4fed7f68ac41b98be1cde62da9544bde0fb2870bd11ee64
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -17842,7 +17842,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2299 - the bar runtime exposes a program's status output to the status line.
-  reviewed_sha256: 80ab4e36ff0e648cf35c4dd9f858dcc4b2ca711e452e93db2fa32da1bbb14034
+  reviewed_sha256: 8d6ab311f32aac5cf786b4e9bde59d734b9f3d4cb980279879edcb9f0d5da7ab
 - path: app/command-browser.test.mjs
   role: test
   mode: inline
@@ -23826,7 +23826,7 @@ files:
   - id: IMP-0016
     reviewed_revision: 5
     review_note: Ticket 1877 - provenance follows the same six-layer order setting() resolves in.
-  reviewed_sha256: 859981ad36a209c1d47aec4a1408be3b2096a46a55bebfc94ab875bc7a4ef59c
+  reviewed_sha256: 878816d143a4c667a5cabe3cd24a88dcc3e7c9c86017f1b71eb889ade1a6a12d
 - path: app/src/keep-focus-edges.test.tsx
   role: test
   mode: inline
@@ -28628,7 +28628,7 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
       and the differential to capc's corpus and nearest-name tests; no change needed here.
-  reviewed_sha256: 95b269b5ee7eb9079e7efba1ac35b45c42855bcbd3f1ffd85a6ce22a9bda305b
+  reviewed_sha256: 73c93c0244ec680a7d9daa109c322b7c4a4ea709f83ea4f1ba963d8d9db35e8d
 - path: app/src/schema-digest.ts
   role: implementation
   mode: inline
@@ -28745,7 +28745,7 @@ files:
   - id: IMP-0009
     reviewed_revision: 6
     review_note: Reviewed IMP-0009 revision 6 (ticket 2685) - only its evidence moved to tests/app_image.rs; no change needed here.
-  reviewed_sha256: 2ad782e800c0ac06b75505cea85855ce29b519b31fb05bf4d92ba55ce8be35ba
+  reviewed_sha256: ffd5ad758d7a5d0486c6b162b6320be83231463f251b01cc4bb50eb56fb59e25
 - path: app/src/setting-field-edit.test.tsx
   role: test
   mode: inline
@@ -100213,7 +100213,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: bc2e83c2e66f732933680e9a79d2c7193d78e2f7c4a8fb4b06b821b59f32aeb8
+  reviewed_sha256: 45262c9d0c75d6ec75b3e4ed2be2d9c2b5223aa43017a326fb82766c4ecca72d
 - path: crates/capsule-runtime/tests/test_recordings.rs
   role: test
   mode: inline
@@ -100833,7 +100833,7 @@ files:
     review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
       by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
       and rollback. Ticket 1513 exposes a read-only iterator for the JSON host boundary; dispatch is unchanged.'
-  reviewed_sha256: a4469d5fb3897cc0156ded68703f85cd65f3976fc09149ae4ca2fd52200c8f2c
+  reviewed_sha256: 085e94a5f74946a545f9aaa3ab8a04f9f1cd02b8847283fefd983ce01bc6d4cd
 - path: crates/capsule-runtime/src/queue.rs
   role: implementation
   mode: inline
@@ -103137,7 +103137,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
       preserved terminal failures and separately ordered undo errors.
-  reviewed_sha256: 7fba1e867cd076b25ecacb9a34f1720d937d8452b21619bdb11fac8716e402d7
+  reviewed_sha256: 9d261c36ac84810e8897ca90f60d686dc8463f5013d83a328bb2c35748901b80
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -103416,7 +103416,7 @@ files:
     review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
       every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
       dispatch.
-  reviewed_sha256: 3aa017bbeae6fedbbc46a0b7c315cd355af3bb576bfb8464d53b43df2400e1f8
+  reviewed_sha256: 9385017b9f8998c5fc82b83d59d5e328a409a9a04f099bb568fb4644e8175e8d
 - path: crates/capsule-runtime/src/time.rs
   role: implementation
   mode: inline
@@ -128915,7 +128915,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
       cleanup.
-  reviewed_sha256: 310e7bd4a507f96580676974381c1fdb7177b3126a405f88987a0c23a5977496
+  reviewed_sha256: b7e1767b09fc89ba18348b1f358789cd379b14ce751c335820b77da484d5b58e
 - path: crates/capsule-runtime-wasm/tests/instances.rs
   role: test
   mode: inline

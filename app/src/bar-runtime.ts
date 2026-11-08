@@ -19,6 +19,9 @@ export interface BarRuntime {
   isOpen(id: string): boolean
   setOpen(id: string, open: boolean): void
   error?: string
+  // What the runtime left out of its session, by capsule id, as "CODE: reason" (goal 6); the frame shows each on its
+  // capsule, or on the root while that capsule isn't drawn (src/App.tsx).
+  leftOut?: Record<string, string>
   errorFor(id: string, kind?: MachineKind): string | undefined
   popOut(id: string): string | undefined
   floating(id: string): boolean
@@ -81,9 +84,8 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
     isOpen: id => isShown(machines?.state(id, 'show')),
     setOpen(id, open) { run(current => { current.draw(id); if (isShown(current.state(id, 'show')) !== open) current.press(id, 'show') }) },
     error,
-    // A capsule the runtime left out shows why on itself, beside any machine error of its own (goal 6).
-    errorFor: (id, kind) => kind ? machines?.errors[id]?.[kind]
-      : [machines?.leftOut[id], ...Object.values(machines?.errors[id] ?? {})].filter(Boolean).join(' ') || undefined,
+    leftOut: machines?.leftOut,
+    errorFor: (id, kind) => kind ? machines?.errors[id]?.[kind] : Object.values(machines?.errors[id] ?? {}).join(' ') || undefined,
     popOut: id => machines?.state(id, 'pop_out'),
     floating: id => isFloating(machines?.state(id, 'pop_out')),
     hasPopOut: id => !!machines && Object.hasOwn(bindings.popOut, id),

@@ -219,3 +219,64 @@ fn a_program_using_a_left_out_program_is_left_out_with_it_through_a_chain() {
     damp_runs(&image);
     bar_opens(&image);
 }
+
+#[test]
+fn a_program_or_script_reading_a_left_out_variable_is_left_out_with_it() {
+    // climate.guard's node climate.guard.limit reads climate.max_humidity, and alerts.on_alert's step
+    // alerts.on_alert.add reads alerts.count, through a port bound to the variable; neither variable is a member.
+    for (variable, owner, kind) in [("climate.max_humidity", "climate.guard", "program"), ("alerts.count", "alerts.on_alert", "script")] {
+        let mut broken = cas();
+        broken["capsules"][variable].as_object_mut().unwrap().remove("ports");
+        let image = load(&broken).unwrap_or_else(|r| panic!("{variable}: {r}"));
+        assert_eq!(image.left_out()[variable].code, "R_SHAPE", "{variable}");
+        let refusal = &image.left_out()[owner];
+        assert_eq!(refusal.code, "R_LEFT_OUT", "{owner}");
+        assert!(refusal.message.starts_with(&format!("{kind} {owner} uses {variable}, which was left out (R_SHAPE: $.capsules.{variable} missing \"ports\")")),
+            "{}", refusal.message);
+        let mut session = Session::new(&image, "en-GB");
+        let called = if kind == "program" { session.evaluate(owner, &Inputs::new()).map(|_| ()) }
+            else { session.run(owner, "alerts.on_alert.start", &Inputs::new()).map(|_| ()) };
+        assert_eq!(called.unwrap_err(), *refusal, "{owner} refuses with its own report");
+        // The session still runs everything else afterwards.
+        damp_runs(&image);
+        bar_opens(&image);
+    }
+}
+
+#[test]
+fn a_member_missing_at_a_revision_beyond_i64_is_left_out_not_a_panic() {
+    const HUGE: &str = "9223372036854775808";
+    let huge: Json = serde_json::from_str(HUGE).unwrap();
+    // A program's node, a script's step and a machine's node (and the actions naming it) replaced by a capsule the
+    // image doesn't hold, at a revision no i64 holds.
+    let mut program = cas();
+    program["programs"]["monitor.damp"]["order"][0]["capsule"] = json!("no.such");
+    program["programs"]["monitor.damp"]["order"][0]["revision"] = huge.clone();
+    let mut script = cas();
+    script["scripts"]["alerts.on_alert"]["steps"][0]["capsule"] = json!("no.such");
+    script["scripts"]["alerts.on_alert"]["steps"][0]["revision"] = huge.clone();
+    let mut machine = cas();
+    let text = serde_json::to_string(&machine["machines"][BAR]).unwrap().replace("\"casmachines.bar.apply\",\"revision\":1", &format!("\"no.such\",\"revision\":{HUGE}"));
+    machine["machines"][BAR] = serde_json::from_str(&text).unwrap();
+    for (image, id, code, has) in [(program, "monitor.damp", "R_PROGRAM", "orders"), (script, "alerts.on_alert", "R_SCRIPT", "has"), (machine, BAR, "R_MACHINE", "has")] {
+        let image = load(&image).unwrap_or_else(|r| panic!("{id}: {r}"));
+        let refusal = &image.left_out()[id];
+        assert_eq!((refusal.code, refusal.message.as_str()), (code, format!("{} {id}: {has} no.such at revision {HUGE}, which the image doesn't hold",
+            code[2..].to_lowercase()).as_str()));
+        let mut session = Session::new(&image, "en-GB");
+        assert_eq!(session.evaluate("climate.guard", &Inputs::new().json("cells.humidity", "value", json!("75"))).map(|e| e.failure.is_none()), Ok(true));
+    }
+}
+
+#[test]
+fn a_declaration_filed_under_another_id_is_left_out_on_its_own() {
+    let mut broken = cas();
+    broken["capsules"][TEXT]["declaration"]["id"] = json!("cas.pages.home.other");
+    let image = load(&broken).unwrap();
+    assert_eq!(image.left_out()[TEXT], Refusal { code: "R_SHAPE",
+        message: "$.capsules.cas.pages.home.text.declaration.id is \"cas.pages.home.other\", not its key".into(), value_code: None });
+    assert_eq!(codes(&image), [(TEXT.to_string(), "R_SHAPE")]);
+    assert!(!image.capsules().any(|id| id == TEXT || id == "cas.pages.home.other"));
+    bar_opens(&image);
+    damp_runs(&image);
+}
