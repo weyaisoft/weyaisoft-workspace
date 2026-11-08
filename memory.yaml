@@ -50,7 +50,7 @@ active_tasks:
   - id: use_each_batch_approval
     outcome: A use with each of a script that can move money needs one approval for the whole batch, as a money-moving loop does (decision money_loop_batch_approval, found by the 2026-11-08 IMP-0022 re-audit).
     status: in_progress
-    acceptance_check: capc refuses a use each of a money-moving script with neither its own batch_approval nor a batched loop around it, accepts it with either, with valid and refused examples pinned in the corpus and the runtime asking one approval for the batch; the local gates pass.
+    acceptance_check: capc refuses a use each of a money-moving script with neither its own batch_approval nor a batched loop around it, accepts it with either, with valid and refused examples pinned in the corpus; the local gates pass. (As for loops, asking the approval is the host's; the runtime doesn't read batch_approval.)
     evidence:
       - "In progress - fix/use-each-batch."
     blockers: []
