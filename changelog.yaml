@@ -1947,3 +1947,13 @@ entries:
     evidence:
       - fork/capsule-store/tests/core_adoption.rs
       - crates/capsule-compiler/tests/themes.rs
+  - date: "2026-11-07"
+    task_id: release_goals_records_3
+    summary: release_goals names feat/try-theme (goal 1.2, trying a theme from a file in Settings), now in progress
+    status: verified
+    changes:
+      - "memory.yaml."
+    verification:
+      - "validate_traceability.py --base origin/main passed."
+    evidence:
+      - memory.yaml
