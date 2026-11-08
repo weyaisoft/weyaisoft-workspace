@@ -9512,7 +9512,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 3e28c9f63a1f6638ee5ad22e5ad3ece795ac2fb62aa39611794c03345b3ba1ba
+  reviewed_sha256: 8e1af944eb9fc9a2e194cb524c644d5fb44c2232ded5910ec16c3bd201df8d0b
 - path: README.md
   role: support
   mode: inline
@@ -18251,7 +18251,7 @@ files:
   - id: TST-0032
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 02b01c22bc29c6f78d03334e9ccaeca09f041e0e3604ec469aea33160ab3b152
+  reviewed_sha256: 3faf71e1f519343554d6a346d97148ad4148730f9d4c546aaf9561898f9fd9cc
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -18410,7 +18410,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2299 - the bar runtime exposes a program's status output to the status line.
-  reviewed_sha256: b8fa900842be2d7a96e1d76e2c47ab6f96be060beb5f013b567be7c02557da8c
+  reviewed_sha256: 7db7d5ddbab2a2a04ce6d00ccf3f007c105ea1443e1af601f3805ae487d94697
 - path: app/command-browser.test.mjs
   role: test
   mode: inline
@@ -94679,7 +94679,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: b90fbdf6a4fa00caaa84284ee5c344ba1f0655cddba7552be1a8190cb4e2c8aa
+  reviewed_sha256: a2a6197bccf678dce5d95345a9eb2b0e4a490935bc04c2ca03729ab80ef10bd8
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline

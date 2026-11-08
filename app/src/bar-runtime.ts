@@ -89,7 +89,8 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
   return useMemo(() => ({
     ready: !!machines || error !== undefined,
     hasBindings: Object.keys(bound.show).length + Object.keys(bound.popOut).length > 0,
-    has: id => Object.hasOwn(bound.show, id),
+    // A bar the new image no longer binds draws as that image says (always shown) rather than through a machine on its way out.
+    has: id => Object.hasOwn(bound.show, id) && Object.hasOwn(bindings.show, id),
     draw,
     status: program => machines?.status(program),
     count: program => machines?.count(program),
@@ -104,7 +105,7 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
     floating: id => isFloating(machines?.state(id, 'pop_out')),
     hasPopOut: id => !!machines && Object.hasOwn(bound.popOut, id),
     menuEntry: (id, entry) => run(current => current.menuEntry(id, entry)),
-  }), [bound, machines, error, draw, watch, version])
+  }), [bindings, bound, machines, error, draw, watch, version])
 }
 
 declare global { interface Window { capsuleMachines?: () => CapsuleStates } }

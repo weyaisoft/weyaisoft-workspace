@@ -110,6 +110,20 @@ test('a save that binds a pop-out machine offers Pop out once a session can run 
   hook.unmount()
 })
 
+// And a save that makes a bar always shown draws it shown at once, not through the machine on its way out, so a runtime
+// that then fails to load can't leave it closed with no toggle (review of the pop-out binding gap).
+test('a save that unbinds a bar\'s show machine stops answering for it at once', async () => {
+  const hook = await opened()
+  act(() => hook.result.current.setOpen(BOTTOM, false))
+  expect(hook.result.current.has(BOTTOM)).toBe(true)
+  fetches.mockImplementationOnce(async () => new Response('', { status: 503 }))
+  hook.rerender({ image: refreshed([stored(BOTTOM, 'behaviour.show', 'personal', 'always')]), from: compiled })
+  expect(hook.result.current.has(BOTTOM)).toBe(false)
+  await waitFor(() => expect(hook.result.current.error).toBe('Cannot run capsule logic: Cannot load runtime: HTTP 503.'))
+  expect(hook.result.current.has(BOTTOM)).toBe(false)
+  hook.unmount()
+})
+
 test('a bar a stored value binds to another machine stays open through that machine', async () => {
   const hook = await opened()
   hook.rerender({ image: refreshed([stored(BOTTOM, 'behaviour.show_machine', 'shared', 'customshow.machine')]), from: compiled })
