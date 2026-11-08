@@ -94,6 +94,7 @@ for (const width of [1440, 375]) test(`a theme tried from a file by keyboard is 
     await expect.poll(() => field.locator('option').allTextContents()).toEqual(['Dark', 'Light', 'Mint'])
     expect(fake.changeSets().map(change => change.check_only)).toEqual([true, true, false])
     expect(await refusal.count(), 'an accepted theme leaves no refusal').toBe(0)
+    expect(await field.getByRole('status').textContent(), 'announced to a screen reader').toBe('Mint added to Theme.')
     // Pick Mint by keyboard: the closed select takes its first letter.
     await field.locator('select').focus()
     await page.keyboard.press('m')

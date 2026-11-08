@@ -89,6 +89,7 @@ test('the low-contrast theme is refused with its failing pair shown, and no chan
   expect(view.fake.changeSets()[0]).toMatchObject({ check_only: true, made_by: { kind: 'person', id: PROFILE },
     themes: [lowContrast], text: { 'en-GB': { 'theme.low-contrast': 'Low-contrast' } } })
   expect(view.fake.world.revision, 'nothing was saved').toBe(revision)
+  expect(within(view.field()).getByRole('status')).toHaveTextContent(/^$/)
   expect(view.options()).toEqual([['dark', 'Dark'], ['light', 'Light']])
 })
 
@@ -97,6 +98,9 @@ test('the passing theme is checked, saved with its name, offered by the Theme fi
   await view.pick('mint.json', JSON.stringify(mint))
   await waitFor(() => expect(view.options()).toEqual([['dark', 'Dark'], ['light', 'Light'], ['mint', 'Mint']]))
   expect(view.refusal()).toBe('')
+  // A screen reader hears that it was added: the field's polite live region says so.
+  expect(within(view.field()).getByRole('status')).toHaveAttribute('aria-live', 'polite')
+  expect(within(view.field()).getByRole('status')).toHaveTextContent(/^Mint added to Theme\.$/)
   const [check, save] = view.fake.changeSets()
   expect(check).toMatchObject({ check_only: true, themes: [mint], text: { 'en-GB': { 'theme.mint': 'Mint' } } })
   expect(save).toMatchObject({ check_only: false, made_by: { kind: 'person', id: PROFILE }, themes: [mint],

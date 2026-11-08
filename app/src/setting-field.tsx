@@ -108,6 +108,8 @@ export interface SettingEdits {
   store?: FoldStore
   pending: ReadonlyMap<string, unknown>
   errors: ReadonlyMap<string, string>
+  // What each field last announced to a screen reader (a tried theme accepted), by field.
+  notices: ReadonlyMap<string, string>
   // A number or text typed and not yet committed, so a live update that redraws its field doesn't drop it.
   drafts: ReadonlyMap<string, string>
   type: (field: BoundSetting, text: string) => void
@@ -119,15 +121,16 @@ export interface SettingEdits {
   resetAll: (field: BoundSetting) => void
   // Make default (ticket 2373): the person's value becomes the shared value and theirs is removed, in one change set.
   makeDefault: (field: BoundSetting) => void
-  // Goal 1: a theme tried from a file, checked by the store first and then saved; failure prefixes a refusal's reason.
-  tryTheme: (field: BoundSetting, theme: Theme, failure: string) => void
+  // Goal 1: a theme tried from a file, checked by the store first and then saved; failure prefixes a refusal's reason,
+  // and added is announced once it is saved.
+  tryTheme: (field: BoundSetting, theme: Theme, failure: string, added: string) => void
   refuse: (field: BoundSetting, message: string) => void
   // The address of each field's value being saved now (by field, as pending).
   saving: ReadonlyMap<string, { capsule: string; setting: string }>
   // The field whose Reset all has the keyboard, so the redrawn button takes it back after a live update.
   holding: { current?: string }
 }
-export const SettingEditContext = createContext<SettingEdits>({ pending: new Map(), errors: new Map(), drafts: new Map(), saving: new Map(),
+export const SettingEditContext = createContext<SettingEdits>({ pending: new Map(), errors: new Map(), notices: new Map(), drafts: new Map(), saving: new Map(),
   holding: {}, type() {}, take: () => undefined, save() {}, reset() {}, resetAll() {}, makeDefault() {}, tryTheme() {}, refuse() {} })
 
 // The person's own stored values on a capsule: personal scope, their profile. Shared, locale and override values and
@@ -154,6 +157,7 @@ const without = <T,>(map: ReadonlyMap<string, T>, key: string) => {
 export function useSettingEdits(store?: FoldStore): SettingEdits {
   const [pending, setPending] = useState<ReadonlyMap<string, unknown>>(new Map())
   const [errors, setErrors] = useState<ReadonlyMap<string, string>>(new Map())
+  const [notices, setNotices] = useState<ReadonlyMap<string, string>>(new Map())
   const [drafts, setDrafts] = useState<ReadonlyMap<string, string>>(new Map())
   const [saving, setSaving] = useState<SettingEdits['saving']>(new Map())
   const holding = useRef<string>()
@@ -205,7 +209,7 @@ export function useSettingEdits(store?: FoldStore): SettingEdits {
     })
   }
   return {
-    store, pending, errors, drafts, saving, holding,
+    store, pending, errors, notices, drafts, saving, holding,
     type: (field, text) => { typing.current.set(field.field, text); setDrafts(previous => new Map(previous).set(field.field, text)) },
     take: field => {
       const text = typing.current.get(field.field)
@@ -240,11 +244,19 @@ export function useSettingEdits(store?: FoldStore): SettingEdits {
         replaces_revision: common?.revision ?? null, revision }, `Make default ${field.capsule}/${field.setting}`)
     }),
     // A check-only run first, so a refused theme writes nothing; then the same set saved for real at the same revision.
-    tryTheme: (field, theme, failure) => write(field, undefined, failure, async snapshot => {
-      await tryTheme(snapshot.address, snapshot.revision, theme, true)
-      await tryTheme(snapshot.address, snapshot.revision, theme, false)
-    }),
-    refuse: (field, message) => { act(field.field); setErrors(previous => new Map(previous).set(field.field, message)) },
+    tryTheme: (field, theme, failure, added) => {
+      setNotices(previous => without(previous, field.field))
+      write(field, undefined, failure, async snapshot => {
+        await tryTheme(snapshot.address, snapshot.revision, theme, true)
+        await tryTheme(snapshot.address, snapshot.revision, theme, false)
+        setNotices(previous => new Map(previous).set(field.field, added))
+      })
+    },
+    refuse: (field, message) => {
+      act(field.field)
+      setNotices(previous => without(previous, field.field))
+      setErrors(previous => new Map(previous).set(field.field, message))
+    },
   }
 }
 
@@ -375,12 +387,13 @@ const readText = (file: File) => new Promise<string>((resolve, reject) => {
 // picker for a .json theme file (the input itself is hidden and out of the tab order; the button is the keyboard stop).
 // The file is read here and refused at once, on the field, if it isn't JSON, isn't a theme document, or its label_key
 // already has other text (its name would replace it); otherwise the store checks it and then saves it, and a refusal
-// shows the store's reason on the field. Without a store the button is disabled and the field's reason says why.
+// shows the store's reason on the field, and an accepted one is announced in a polite live region. Without a store the
+// button is disabled and the field's reason says why.
 function TryTheme({ v, field, why }: { v: RendererView; field: BoundSetting; why?: string }) {
   const edits = useContext(SettingEditContext), picker = useRef<HTMLInputElement>(null)
   const words = { label: v.word('cas.setting.try_theme'), notJson: v.word('cas.setting.try_theme_not_json'),
     notTheme: v.word('cas.setting.try_theme_not_theme'), unreadable: v.word('cas.setting.try_theme_unreadable'), taken: v.word('cas.setting.try_theme_name_taken'),
-    refused: v.word('cas.setting.try_theme_refused') }
+    refused: v.word('cas.setting.try_theme_refused'), added: v.word('cas.setting.try_theme_added') }
   const picked = async (input: HTMLInputElement) => {
     const file = input.files?.[0]
     input.value = '' // the same file can be tried again
@@ -397,7 +410,7 @@ function TryTheme({ v, field, why }: { v: RendererView; field: BoundSetting; why
       edits.refuse(field, words.taken.replaceAll('{key}', theme.label_key))
       return
     }
-    edits.tryTheme(field, theme, words.refused)
+    edits.tryTheme(field, theme, words.refused, words.added.replaceAll('{name}', themeName(theme.id)).replaceAll('{field}', field.label))
   }
   const enabled = !!edits.store
   return <span className="try-theme">
@@ -405,5 +418,8 @@ function TryTheme({ v, field, why }: { v: RendererView; field: BoundSetting; why
       {...(enabled ? { 'data-focus-stop': '' } : why ? { 'aria-describedby': why } : {})}>{words.label}</button>
     <input ref={picker} type="file" accept=".json,application/json" hidden tabIndex={-1}
       onChange={event => void picked(event.currentTarget)} />
+    {/* Always drawn, so a screen reader is already listening when an accepted theme is announced; shown to no one else,
+        since the new choice itself shows it. */}
+    <span role="status" aria-live="polite" className="setting-announce">{edits.notices.get(field.field) ?? ''}</span>
   </span>
 }

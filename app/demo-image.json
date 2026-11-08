@@ -2,7 +2,7 @@
  "built_against": {
   "core": 6,
   "schema_index": "e9a7908235110337c25b338948bc91cf5277bd25f3102803eeae14d03de1b267",
-  "setting_catalogue": 3
+  "setting_catalogue": 4
  },
  "capsules": {
   "acme.heatmap.main": {
@@ -6099,7 +6099,7 @@
    "setting.appearance.show_status_line.label": {"source":{"path":"/entries/setting.appearance.show_status_line.label","text":"en-GB"},"text":"Show status line"},
    "setting.appearance.show_title.help": {"source":{"path":"/entries/setting.appearance.show_title.help","text":"en-GB"},"text":"Show title (appearance): on or off. It can be set for everyone or just for you."},
    "setting.appearance.show_title.label": {"source":{"path":"/entries/setting.appearance.show_title.label","text":"en-GB"},"text":"Show title"},
-   "setting.appearance.theme.help": {"source":{"path":"/entries/setting.appearance.theme.help","text":"en-GB"},"text":"Theme (appearance): one of dark, light. It restyles the whole app at once. It can be set for everyone or just for you."},
+   "setting.appearance.theme.help": {"source":{"path":"/entries/setting.appearance.theme.help","text":"en-GB"},"text":"Theme (appearance): any theme the app holds, shipped or tried from a file. It restyles the whole app at once. It can be set for everyone or just for you."},
    "setting.appearance.theme.label": {"source":{"path":"/entries/setting.appearance.theme.label","text":"en-GB"},"text":"Theme"},
    "setting.attention.attachable.help": {"source":{"path":"/entries/setting.attention.attachable.help","text":"en-GB"},"text":"Attachable (attention): on or off. It can be set for everyone or just for you."},
    "setting.attention.attachable.label": {"source":{"path":"/entries/setting.attention.attachable.label","text":"en-GB"},"text":"Attachable"},

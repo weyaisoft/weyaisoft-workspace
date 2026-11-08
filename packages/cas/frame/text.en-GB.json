@@ -236,6 +236,7 @@
     "cas.setting.try_theme_not_theme": "Not tried: {file} is not a theme document.",
     "cas.setting.try_theme_name_taken": "Not tried: the theme's label_key {key} already names other text.",
     "cas.setting.try_theme_refused": "Not tried; nothing was saved.",
+    "cas.setting.try_theme_added": "{name} added to {field}.",
     "cas.help.label": "Help",
     "cas.help.intent_label": "Intent",
     "cas.help.title": "Help",
