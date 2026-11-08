@@ -56,6 +56,11 @@ body { margin: 0; }
 [data-capsule-id]:has(> [data-docked-grip]) { position: relative; }
 [data-capsule-id]:not([data-form="inline"], [data-form="toolbar"]):has(> [data-docked-grip]) > .capsule-heading { padding-right: max(0px, calc(36px - var(--theme-pad))); }
 :is([data-form="plain"], [data-form="toolbar"]):has(> [data-docked-grip]) { padding-right: 36px; }
+/* The grip is 24 px tall and the heading's line shorter, so where content follows the heading with no gap of its own
+   (a setting's value row, a status line) the heading is at least the grip's height and that content starts below the
+   grip (goal 6: at 375 px a setting's unit ran under the grip's lower edge), as a heading holding the fold control is.
+   A host's 8 px top margin already clears the grip, so a page or panel doesn't shift when its grip comes or goes. */
+[data-capsule-id]:not([data-form="inline"], [data-form="toolbar"]):has(> [data-docked-grip]) > .capsule-heading:has(+ :not([data-docked-grip], .capsule-host)) { min-height: 24px; }
 /* A renderer that draws no heading (the command line, whose label is in its body) keeps its content clear of the grip
    wherever the grip sits: 24 px from the padding box's right edge at most, with a gap. */
 [data-capsule-id]:not([data-form="icon"], [data-form="inline"]):not(:has(> .capsule-heading)):has(> [data-docked-grip]) { padding-right: 40px; }
@@ -174,10 +179,12 @@ body { margin: 0; }
   [data-edge="top"] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id],
   [data-edge="bottom"] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id] { padding: 2px 4px; }
 }
-/* On a phone a bar's tabs use the compact 18 px grip and keep only 12 px beside the label for it, so four tabs fit
-   beside the name at 375 px with Linux's wider fonts too (they overflowed by 7.5 px with the desktop grip's space). */
+/* On a phone a bar's tabs use the compact 18 px grip, which spans 2 to 20 px in from the tab's right edge. The tab's
+   4 px side padding and the heading's 20 px end the label 24 px in, 4 px clear of the grip; 12 px left the label 4 px
+   under it (goal 6, every screen at 375 px). The bar's body wraps its tabs onto more rows rather than scrolling
+   sideways. */
 @media (max-width: 699px) {
-  [data-edge] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id]:has(> [data-docked-grip]) > .capsule-heading { padding-right: 12px; }
+  [data-edge] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id]:has(> [data-docked-grip]) > .capsule-heading { padding-right: 20px; }
   [data-edge] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id] > [data-docked-grip] { width: 18px; height: 18px; }
   [data-edge] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id]:not(:has(> .capsule-heading)):has(> [data-docked-grip]) { padding-right: 24px; }
 }
@@ -262,6 +269,23 @@ body { margin: 0; }
 .history-undo { min-height: 24px; font: inherit; color: var(--theme-text); background: var(--theme-surface); border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); padding: 0 8px; max-width: 100%; }
 .history-undo:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 1px; }
 .history-refusal { flex-basis: 100%; margin: 0; color: var(--theme-loss); }
+/* Goal 7: a row's Roll back to here… link, and the rollback panel under its row (src/rollback.tsx): its title, one row per
+   capsule (checkbox, title and id, what changes, and why it can't go back when it can't), a refusal and its two buttons.
+   Everything wraps on a narrow screen rather than overflowing it. */
+.history-rollback { min-height: 24px; }
+.history-rollback:focus-visible, .rollback-panel:focus-visible, .rollback-row input:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 1px; }
+.rollback-panel { flex-basis: 100%; min-width: 0; margin-block: 4px; padding: 8px; border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); }
+.rollback-title { margin: 0 0 6px; font-size: 1em; }
+.rollback-note, .rollback-refusal { margin: 0 0 6px; }
+.rollback-refusal { color: var(--theme-loss); }
+.rollback-rows { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; }
+.rollback-row { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; align-items: baseline; }
+.rollback-row input { margin: 0; width: 18px; height: 18px; }
+.rollback-row label, .rollback-line, .rollback-why { grid-column: 2; min-width: 0; }
+.rollback-id, .rollback-line { color: var(--theme-text_2); font-size: 0.85em; }
+.rollback-why, .rollback-new { margin: 0; font-size: 0.85em; grid-column: 2; }
+.history-before { display: flex; flex-wrap: wrap; padding-block: 4px; overflow-wrap: anywhere; }
+.rollback-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 /* The command line (src/command.tsx, ticket 2785): its label and field on one line, the field taking the room left, and
    what Enter said (Saved, or the refusal with its choices) on its own line under them, wrapping on a narrow screen. */
 /* A top or bottom bar's body sizes each column to its content, so the command line has a width of its own that fits the

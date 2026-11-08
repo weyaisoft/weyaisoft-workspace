@@ -37,6 +37,7 @@ import { fittedImage, type StoredValueError } from './store'
 import { useKeepFocus, useLiveStore } from './live-store'
 import { boundSetting, SettingAnnouncer, SettingEditContext, useSettingEdits } from './setting-field'
 import { CommandLineContext, commandPreview, useCommandLines } from './command'
+import { HistoryContext, useHistoryMemory } from './history'
 import './style.css'
 
 type Point = { x: number; y: number }
@@ -251,6 +252,8 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
   const elements = useRef(new Map<string, HTMLElement>())
   // A command line's text and what it said outlive a store refresh's redraw, as the fields' drafts do (src/command.tsx).
   const commands = useCommandLines(compiled, store, locale)
+  // So does the History page's read, its rollback panel and where its focus was (src/history.tsx).
+  const history = useHistoryMemory()
   // While a command line's text reads to steps, the shell draws what saving them would give (goal 5); otherwise, and once
   // the text is cleared, the world as saved. Either way a setting value that hasn't its setting's type is taken out
   // before anything reads it, with an error on its capsule (goal 6, src/store.ts fittedImage).
@@ -360,7 +363,7 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
   return <FrameContext.Provider value={frame}><FoldContext.Provider value={folds}><MoveContext.Provider value={moved.moves}>
     <StoredContext.Provider value={stored}><SettingEditContext.Provider value={edits}><DockMoveContext.Provider value={dock}>
     <LayoutContext.Provider value={layouts}><NoticeContext.Provider value={notices}><CommandLineContext.Provider value={commands}>
-    <Draw id={root} ancestors={[]} style={theme.style} /></CommandLineContext.Provider></NoticeContext.Provider>
+    <HistoryContext.Provider value={history}><Draw id={root} ancestors={[]} style={theme.style} /></HistoryContext.Provider></CommandLineContext.Provider></NoticeContext.Provider>
     {/* Beside the capsules, so a redraw of them (a new image) never re-inserts what's already been spoken. */}
     <SettingAnnouncer />
     {menu.open && <MenuLayer key={menu.open.serial} image={placed} locale={locale} open={menu.open} style={theme.style}
@@ -735,6 +738,7 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
         readSetting={name => setting(capsule, name)} word={key => text(image, locale, key)}
         op={opName(capsule)} ports={capsule.ports} binding={capsule.family?.binding} setting={bound}
         status={status} count={count} map={renderer === 'app_map' ? map() : undefined}
+        world={renderer === 'history' ? { image, locale } : undefined}
         part={name => ({ 'data-part': name, 'data-part-of': id })}
         folded={folds.folded(id)} fold={foldable(capsule) ? () => folds.toggle(id) : undefined} /></>
   }

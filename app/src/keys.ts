@@ -352,7 +352,9 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
     const id = updateHover(event.target)
     cancelPress(); suppressClick = false
     if (!id || event.button !== 0) return
-    elements.get(id)!.focus()
+    // The pointer is on the capsule already, so taking focus never scrolls: a scroll here would move the control under the
+    // pointer between press and release, and the click would miss it (goal 7's rollback rows in a long History list).
+    elements.get(id)!.focus({ preventScroll: true })
     const uses = active().filter(use => use.binding.trigger.kind === 'long_press')
     if (uses.length > 1) { clash(uses); return }
     const use = uses[0]

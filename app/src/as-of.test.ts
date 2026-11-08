@@ -23,9 +23,12 @@ test('settingValuesAsOf gives exactly the values held then, across sets and a re
   await resetSetting(address, 2, [{ ...width, revision: 2 }], 'Reset width', fake.fetch)
   then.push(await loadStoredValues(address, fake.fetch))
   for (const [n, values] of then.entries())
-    expect(await settingValuesAsOf(address, n + 1, fake.fetch)).toEqual({ revision: n + 1, values, unknown: [] })
+    expect(await settingValuesAsOf(address, n + 1, fake.fetch)).toEqual({ revision: n + 1, values, unknown: [], forward: values.map(value => ({ value })) })
   expect(then[0].map(v => v.value)).toEqual([70, 1111])
   expect(fake.calls.at(-1)!.body).toEqual([3, { none: [] }, { some: PROFILE }])
+  // Just before the log's oldest entry, every entry is undone: only what was stored before it.
+  const before = await loadStoredValues(address, fakeStore({ values: [shared] }).fetch)
+  expect(await settingValuesAsOf(address, 0, fake.fetch)).toEqual({ revision: 0, values: before, unknown: [], forward: before.map(value => ({ value })) })
 })
 
 test('a value from before the log is named, not guessed, and a revision outside the log is refused with the range', async () => {
@@ -38,8 +41,12 @@ test('a value from before the log is named, not guessed, and a revision outside 
   expect(await settingValuesAsOf(address, 1, fake.fetch)).toEqual({ revision: 1,
     values: [{ ...stored('header', 'appearance.opacity', 'personal', 40), changed_ms: expect.any(Number) }],
     unknown: [{ capsule: 'rooms.main', setting: 'layout.width', scope: 'personal', person: PROFILE,
-      reason: 'It was written before the log began; revision 2 replaced it' }] })
+      reason: 'It was written before the log began; revision 2 replaced it' }],
+    forward: [{ value: { ...stored('header', 'appearance.opacity', 'personal', 40), changed_ms: expect.any(Number) } }] })
   await expect(settingValuesAsOf(address, 3, fake.fetch)).rejects.toThrow('Revision 3 is after now; the log covers revisions 1 to 2')
+  const later = fakeStore({ values: [], revision: 4, history: [{ revision: 4, name: 'n', made_by: { kind: 'person', id: PROFILE }, saved_ms: 0,
+    intent: '', counts: { put: 0, delete: 0, set: 0, reset: 0, text: 0, state: 0, themes: 0, catalogues: 0, types: 0 } }] })
+  await expect(settingValuesAsOf(address, 2, later.fetch)).rejects.toThrow('Revision 2 is before the log began; the log covers revisions 4 to 4')
   const calls = fake.calls.length
   for (const revision of [-1, 1.5, Number.NaN]) await expect(settingValuesAsOf(address, revision, fake.fetch)).rejects.toThrow(/whole number/)
   expect(fake.calls.length, 'a bad revision sends nothing').toBe(calls)
@@ -47,12 +54,19 @@ test('a value from before the log is named, not guessed, and a revision outside 
 
 test('a reply for another revision, another person, or malformed is refused', async () => {
   const theirs = stored('rooms.main', 'layout.width', 'personal', 1, { person: 'someone.else' })
+  const mine = stored('rooms.main', 'layout.width', 'personal', 1)
   const replies: [unknown, RegExp][] = [
-    [[0, [2, [], []]], /not the values as of revision 1/],
-    [[0, [1, [row(theirs)], []]], /belongs to another person/],
-    [[0, [1, [], [['', 'rooms.main', 'layout.width', 'personal', [0, 'someone.else'], [1, []], 'why']]]], /belongs to another person/],
-    [[0, [1, [], [['', 'rooms.main', 'layout.width']]]], /unknown value .* is malformed/],
-    [[0, [1, []]], /not the values as of revision 1/],
+    [[0, [2, [], [], []]], /not the values as of revision 1/],
+    [[0, [1, [row(theirs)], [], [[row(theirs)[0], [0, row(theirs)[8]], [1, []]]]]], /belongs to another person/],
+    [[0, [1, [], [['', 'rooms.main', 'layout.width', 'personal', [0, 'someone.else'], [1, []], 'why']], []]], /belongs to another person/],
+    [[0, [1, [], [['', 'rooms.main', 'layout.width']], []]], /unknown value .* is malformed/],
+    [[0, [1, [], []]], /not the values as of revision 1/],
+    // Each value's current form: one per value, for that value, with a body or a reason but not both.
+    [[0, [1, [row(mine)], [], []]], /not the values as of revision 1/],
+    [[0, [1, [row(mine)], [], [['value-9', [0, row(mine)[8]], [1, []]]]]], /current form .* is malformed/],
+    [[0, [1, [row(mine)], [], [[row(mine)[0], [0, row(mine)[8]], [0, 'why']]]]], /current form .* is malformed/],
+    [[0, [1, [row(mine)], [], [[row(mine)[0], [0, JSON.stringify(stored('header', 'appearance.opacity', 'personal', 1))], [1, []]]]]],
+      /current form of rooms.main\/layout.width .* is for another value/],
   ]
   const entry: HistoryEntry = { revision: 1, name: 'n', made_by: { kind: 'person', id: PROFILE }, saved_ms: 0, intent: '',
     counts: { put: 0, delete: 0, set: 1, reset: 0, text: 0, state: 0, themes: 0, catalogues: 0, types: 0 } }
@@ -60,4 +74,18 @@ test('a reply for another revision, another person, or malformed is refused', as
     const fake = fakeStore({ history: [entry], revision: 1, reply: { setting_values_as_of: { body: JSON.stringify(reply) } } })
     await expect(settingValuesAsOf(address, 1, fake.fetch)).rejects.toThrow(error)
   }
+})
+
+test("a value's current form is its carried document, retired, or the store's reason it can't be worked out", async () => {
+  const then = stored('header', 'appearance.opacity', 'personal', 90), gone = stored('rooms.main', 'layout.width', 'personal', 900)
+  const odd = stored('cas.app', 'appearance.theme', 'personal', 'x')
+  const reason = 'The setting catalogue step at revision 2 has no migration the store holds, so its form now can\'t be worked out'
+  const reply = [0, [1, [row(then, 0), row(gone, 1), row(odd, 2)], [], [['value-0', [0, JSON.stringify({ ...then, value: 50 })], [1, []]],
+    ['value-1', [1, []], [1, []]], ['value-2', [1, []], [0, reason]]]]]
+  const entry: HistoryEntry = { revision: 1, name: 'n', made_by: { kind: 'person', id: PROFILE }, saved_ms: 0, intent: '',
+    counts: { put: 0, delete: 0, set: 1, reset: 0, text: 0, state: 0, themes: 0, catalogues: 0, types: 0 } }
+  const fake = fakeStore({ history: [entry], revision: 2, reply: { setting_values_as_of: { body: JSON.stringify(reply) } } })
+  const read = await settingValuesAsOf(address, 1, fake.fetch)
+  expect(read.values.map(v => v.value)).toEqual([90, 900, 'x'])
+  expect(read.forward).toEqual([{ value: { ...then, value: 50 } }, { retired: true }, { reason }])
 })

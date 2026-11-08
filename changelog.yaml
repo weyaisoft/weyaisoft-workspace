@@ -2142,3 +2142,48 @@ entries:
     evidence:
       - app/src/frame.test.tsx
       - app/keyboard-reach-browser.test.mjs
+  - date: "2026-11-08"
+    task_id: goal6_phone_grips
+    summary: Move grips no longer cover their capsule's text at phone widths (goal 6, every screen works at 375 px) - header tab labels and setting-field units clear their grips from 360 to 699 px
+    status: verified
+    changes:
+      - "Branch fix/phone-grips (savvy-medium agent, then the builder) - app/src/style.css reserves 20 px beside a heading with a grip at phone width and makes such a heading at least 24 px tall when content follows it; app/grip-overlap-browser.test.mjs measures each text node's box against its capsule's grip on Home, Settings, Gallery, Map, History and Support at 360, 375, 414, 600, 699 and 1440 px."
+    verification:
+      - "The test failed on main at 360 px (CAS label) and, with only the tab rule, at 375 px (Settings px unit); grip-overlap 36 cases passed; after merging main the whole browser project passed (385, then 335 and 3 skipped); screen-check passed; screenshots at 375 px checked by the builder and the reviewer."
+      - "Review (Opus, review-high) - pass; the page list widened and a setting-field check added by the builder; the rest on PRD/triage.md."
+    evidence:
+      - app/grip-overlap-browser.test.mjs
+  - date: "2026-11-08"
+    task_id: goal7_rollback
+    summary: Roll back chosen capsules to an earlier revision from History (goal 7, REQ-0045 and REQ-0046) - each entry's "Roll back to here..." lists the capsules changed since, with what changes; Roll back saves one change set for the ticked ones only, in the current catalogue's form, and History shows it with its maker
+    status: verified
+    changes:
+      - "Branch feat/rollback (savvy-careful agent, return round 1) - app/src/rollback.tsx panel and change set; app/src/history.tsx Roll back to here... on each entry and Roll back to before revision N... after the last, HistoryContext keeping the panel and focus across store rebuilds; app/src/store.ts saveRollback; fork/capsule-store/src/lib.rs as-of gives each value carried forward through later catalogue steps (forward), and accepts the revision before the oldest entry; app/src/keys.ts focuses a pressed capsule with preventScroll."
+    verification:
+      - "fork/capsule-store as_of 8 and undo 11; app rollback 16, history 14, as-of 4, test-scheduling 59; rollback and history browser tests at 1440 and 375 px; the whole browser project after merging main (381, then 325 and 3 skipped); grip, rollback and history tests again after merging the phone-grip fix (135); tsc -b, screen-check and scripts/ci.py --event pr passed."
+      - "Live runs on fresh copies of owner's store (agent) - owner's check: three changes, Roll back with only Floating note ticked restored only it (revision 10 by owner, with Undo); a rollback to before the catalogue steps listed only the two capsules owner changed; screenshots checked by the builder."
+      - "Reviews (Opus, review-high) - first fail (a rollback across a catalogue step wrote old-form values; a merge conflict), fixed in return round 1; re-review pass; its notes on PRD/triage.md."
+    evidence:
+      - app/src/rollback.test.tsx
+      - app/rollback-browser.test.mjs
+      - fork/capsule-store/tests/as_of.rs
+  - date: "2026-11-08"
+    task_id: release_goals_records_11
+    summary: release_goals names feat/keyboard-pass (goal 8's keyboard-only pass of goals 1 to 7), now in progress
+    status: verified
+    changes:
+      - "memory.yaml."
+    verification:
+      - "validate_traceability.py --base origin/main passed."
+    evidence:
+      - memory.yaml
+  - date: "2026-11-08"
+    task_id: goal8_keyboard_pass
+    summary: Goal 8's check proven - owner's check for goals 1 to 7 done in a browser with the keyboard alone, at 1440 and 375 px, with no pointer events and focus returning after every menu and dialog
+    status: verified
+    changes:
+      - "Branch feat/keyboard-pass (savvy-careful agent) - app/keyboard-pass-browser.test.mjs: themes (Light restyles every capsule; the low-contrast file refused naming its pair), Hide asks first and Protected, the Map (search, zoom, Restore), a two-step command and a refusal, suggestions and preview, one failing capsule leaving every other tab stop, and History rollback of one of three changes."
+    verification:
+      - "keyboard-pass-browser 14 passed at 1440 and 375 px after merging main; keyboard-reach 14 passed; tsc -b, test-scheduling, screen-check and scripts/ci.py --event pr passed. No keyboard gap found."
+    evidence:
+      - app/keyboard-pass-browser.test.mjs
