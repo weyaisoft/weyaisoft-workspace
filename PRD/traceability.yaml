@@ -85107,7 +85107,7 @@ files:
   - id: TST-0024
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: a81403625417d534ef354573fbe8fca03d0cc2bb0554c47a25582da065b06c59
+  reviewed_sha256: 38c59d3d4ec2f14a97d8cbebf33c245b65383359177a1615100cb460608343a6
 - path: capsuleer-schemas/examples/invalid/value-types-different.json
   role: test
   mode: manifest
@@ -94928,7 +94928,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 092807057013a08fba43c2b1b15e927d3f5490ce19a1300bc63bdbd7da872a24
+  reviewed_sha256: 338ff6946218f6d41f198337d4cdad169d4e386191f0d4d21d6bdb0d8720186c
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -95797,7 +95797,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 477 - an origin of the capability matrix the section documents.
-  reviewed_sha256: 79673d14eeffe94c69dd97069bcf54929b6efa3952565da8c307d63e4242674b
+  reviewed_sha256: 7fafef024643981e566b79acdf1e39fa2fcc377224ab3077dc4b2e2ab25e5500
 - path: crates/capsule-compiler/src/acceptance.rs
   role: implementation
   mode: inline
@@ -112400,7 +112400,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 2a2d286fb88ef03e643bed0853001571ae5ef2e88d5738b1e7569ba7f27d3231
+  reviewed_sha256: da558beeeb90ebcda014ad6936da2f6cbd0fb580c4329ff90a90fdc755bec102
 - path: packages/cas/.gitattributes
   role: support
   mode: inline

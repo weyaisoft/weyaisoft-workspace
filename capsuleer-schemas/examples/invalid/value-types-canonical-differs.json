@@ -3,98 +3,38 @@
   "name": "differs",
   "version": "1.0.0",
   "publisher": "capsuleer",
-  "requires": {
-    "schema_versions": {},
-    "renderers": []
-  },
-  "capsules": [
-    {
-      "schema": "capsuleer/capsule@1",
-      "id": "differs.keep",
-      "type": {
-        "id": "rule",
-        "version": 1
-      },
-      "revision": 1,
-      "owner": {
-        "kind": "package",
-        "id": "differs"
-      },
-      "origin": {
-        "made_by": {
-          "kind": "package",
-          "id": "differs"
-        },
-        "created_ms": 1793059200000
-      },
-      "text": {
-        "title_key": "capsule.differs.keep.title",
-        "intent": "Keeps a short list of labelled flags, but its output promises a longer label than its input.",
-        "description": "Its input and output list the same fields in different key orders, and one field really differs: the label may be 40 bytes in and 41 out, so the cache does not pass on one value type."
-      },
-      "logic": {
-        "op": {
-          "name": "cache",
-          "max_age_ms": 1000
-        }
-      },
-      "bindings": [
-        {
-          "port": "value",
-          "source": {
-            "kind": "context",
-            "ref": "flags.current"
-          }
-        }
-      ],
-      "ports": [
-        {
-          "name": "value",
-          "direction": "in",
-          "value_type": {
-            "kind": "list",
-            "max_items": 2,
-            "item": {
-              "kind": "object",
-              "fields": {
-                "flag": {
-                  "kind": "bool"
-                },
-                "label": {
-                  "kind": "text",
-                  "max_bytes": 40,
-                  "format": "plain"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "out",
-          "direction": "out",
-          "value_type": {
-            "unique": false,
-            "item": {
-              "fields": {
-                "label": {
-                  "format": "plain",
-                  "max_bytes": 41,
-                  "kind": "text"
-                },
-                "flag": {
-                  "kind": "bool"
-                }
-              },
-              "kind": "object"
-            },
-            "max_items": 2,
-            "kind": "list"
-          }
-        }
-      ]
-    }
-  ],
-  "text": {
-    "capsule.differs.keep.title": "Cached flags"
-  }
+  "requires": { "schema_versions": {}, "renderers": [] },
+  "capsules": [{
+    "schema": "capsuleer/capsule@1",
+    "id": "differs.keep",
+    "type": { "id": "rule", "version": 1 },
+    "revision": 1,
+    "owner": { "kind": "package", "id": "differs" },
+    "origin": { "made_by": { "kind": "package", "id": "differs" }, "created_ms": 1793059200000 },
+    "text": {
+      "title_key": "capsule.differs.keep.title",
+      "intent": "Keeps a short list of labelled flags, but its output promises a longer label than its input.",
+      "description": "Its input and output list the same fields in different key orders, and one field really differs: the label may be 40 bytes in and 41 out, so the cache does not pass on one value type."
+    },
+    "logic": { "op": { "name": "cache", "max_age_ms": 1000 } },
+    "bindings": [{ "port": "value", "source": { "kind": "context", "ref": "flags.current" } }],
+    "ports": [
+      { "name": "value", "direction": "in", "value_type": {
+        "kind": "list", "max_items": 2,
+        "item": { "kind": "object", "fields": {
+          "flag": { "kind": "bool" },
+          "label": { "kind": "text", "max_bytes": 40, "format": "plain" }
+        } }
+      } },
+      { "name": "out", "direction": "out", "value_type": {
+        "unique": false,
+        "item": { "fields": {
+          "label": { "format": "plain", "max_bytes": 41, "kind": "text" },
+          "flag": { "kind": "bool" }
+        }, "kind": "object" },
+        "max_items": 2, "kind": "list"
+      } }
+    ]
+  }],
+  "text": { "capsule.differs.keep.title": "Cached flags" }
 }

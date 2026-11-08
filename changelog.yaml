@@ -2526,3 +2526,23 @@ entries:
       - crates/capsule-runtime/tests/scripts.rs
       - app/src/store.test.ts
       - app/src/layouts.test.tsx
+  - date: "2026-11-08"
+    task_id: value_examples
+    summary: "Goal 11 (REQ-0039) - an op the capsule schema doesn't list is refused as 'unknown op NAME' with its nearest names, math on two different units is refused, a value type that differs from the canonical example only by key order is accepted while one that really differs is refused, and records and maps written in any key order are equal at run time."
+    status: verified
+    changes:
+      - "Branch feat/value-examples - crates/capsule-compiler/src/schema.rs suggest_ops: an S_ALTERNATIVE or S_ENUM refusal at an op site whose name the schema doesn't list now reads 'unknown op NAME' (it said only that the value matched none of the schema's choices); a listed op keeps its own reasons. Unit tests cover both."
+      - "capsuleer-schemas/examples/invalid - ops-math-units.json (math add of a percent and a millisecond port) and value-types-canonical-differs.json (the canonical example's key orders kept, the output label 41 bytes against 40 in), both refused with T_SHARED_TYPE; ops-unknown.json's pin now reads 'unknown op sort_custom'. interval_math's mixed units were already refused by ops-interval-output-unit.json."
+      - "crates/capsule-runtime/tests/list_uniqueness.rs - records_and_maps_written_in_any_key_order_are_equal."
+      - "crates/capsule-compiler/README.md, decisions.yaml unknown_op_wording (decided by the builder, owner can overturn it), PRD/traceability.yaml for the new files."
+      - "PRD/triage.md - nine identical T_SHARED_TYPE refusals for one mismatch; the example coverage guard checks names only. Its known gaps hold no REQ-0039 type or op."
+    verification:
+      - "Gap analysis on main 0e0b43fc - types, ops, branch, return, loop index, use-each, format through text keys, and zone rules (pinned by crates/capsule-compiler/tests/emit.rs:151) were already built with valid and refused examples; the four items above were missing."
+      - "Mutation checks, each alone: the rename removed, an order-sensitive same(), the rename applied to listed ops - each made its test fail."
+      - "capc corpus - 78 valid documents together, 445 refused examples each with its pin; capsule-compiler tests 388 passed in 35 files; example-coverage test 4 of 4; scripts/ci.py --event pr 13 steps passed; the traceability validator passed."
+      - "Review (roadshow-progress:review-high) - pass, nothing blocking. Its should-fix notes (interval_math credited as new; coverage gaps) are corrected in this entry; the refused example now matches the valid file's layout and the README line is rewrapped. No corpus example pins the S_ENUM wording; the unit test covers it."
+    evidence:
+      - crates/capsule-compiler/src/schema.rs
+      - capsuleer-schemas/examples/invalid/ops-math-units.json
+      - capsuleer-schemas/examples/invalid/value-types-canonical-differs.json
+      - crates/capsule-runtime/tests/list_uniqueness.rs
