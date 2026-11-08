@@ -400,6 +400,13 @@ fn contribute<'a>(w: &'a World, ports: &'a types::Ports, receivers: &Receivers<'
             g.connect(decision(id), pc(undo));
         }
     }
+    // A timer_start or timer_cancel step drives its timer, and an error the timer reports is the step's: the step's
+    // way is as hidden as the timer's.
+    if name == "timer_start" || name == "timer_cancel" {
+        if let Some(timer) = o["timer"].as_str() {
+            g.connect(decision(timer), decision(id));
+        }
+    }
     if name == "state_set" {
         g.connect(pc(id), ("fired_state", s(&o["capsule"]), s(&o["field"])));
     }
@@ -1023,6 +1030,28 @@ mod tests {
         w.tables.get_mut("capsule").unwrap().get_mut("b").unwrap().value["secret"] = json!(true);
         let hidden = labels(&w, &ports);
         assert!(hidden.reached("e") && hidden.reached("u"));
+    }
+    #[test]
+    fn a_timer_step_is_decided_by_its_timer() {
+        let mut w = World::default();
+        for kind in ["capsule", "type", "op", "setting", "event"] {
+            w.tables.insert(kind, BTreeMap::new());
+        }
+        put(&mut w, "type", json!({"id":"plain"}));
+        for name in ["script", "timer", "timer_start", "timer_cancel"] {
+            put(&mut w, "op", json!({"name":name}));
+        }
+        put(&mut w, "capsule", json!({"id":"s","type":{"id":"plain"},"logic":{"op":{"name":"script"}},"flow":[{"from":"go","exit":"next","to":"halt"}]}));
+        put(&mut w, "capsule", json!({"id":"t","type":{"id":"plain"},"home":{"capsule":"s"},"logic":{"op":{"name":"timer"}}}));
+        put(&mut w, "capsule", json!({"id":"go","type":{"id":"plain"},"home":{"capsule":"s"},"logic":{"op":{"name":"timer_start","timer":"t"}}}));
+        put(&mut w, "capsule", json!({"id":"halt","type":{"id":"plain"},"home":{"capsule":"s"},"logic":{"op":{"name":"timer_cancel","timer":"t"}}}));
+        let ports = types::Ports::new();
+        let open = labels(&w, &ports);
+        assert!(!open.outcome("go") && !open.outcome("halt"));
+        // The timer's way is secret (a secret feeds its reset, say): whether starting or stopping it failed says so.
+        w.tables.get_mut("capsule").unwrap().get_mut("t").unwrap().value["secret"] = json!(true);
+        let hidden = labels(&w, &ports);
+        assert!(hidden.outcome("t") && hidden.outcome("go") && hidden.outcome("halt"));
     }
     #[test]
     fn mirrored_reference_constants() {
