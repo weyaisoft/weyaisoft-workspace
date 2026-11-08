@@ -2018,7 +2018,7 @@ mod compensation {
     }
 
     #[test]
-    fn a_compensated_run_is_traced_through_its_undo_steps_and_passes_capc() {
+    fn a_compensated_run_is_traced_up_to_its_first_secret_step_and_passes_capc() {
         let docs = declarations(false,false,true,"refused");
         let image = compiled(&docs);
         let run = Session::new(&image,"en-GB").run(SCRIPT,GO,&inputs().traced()).unwrap();
@@ -2028,13 +2028,34 @@ mod compensation {
         let json: Json = serde_json::from_slice(&compiler_support::emit(&docs).unwrap()).unwrap();
         let labels = |id: &str| json["capsules"][id]["confidential"].clone();
         let recorded: Vec<&str> = trace["steps"].as_array().unwrap().iter().map(|s| s["capsule"].as_str().unwrap()).collect();
-        let expected: Vec<&str> = run.steps.iter().map(String::as_str).filter(|id| labels(id)["reached"] != true).collect();
+        // The flat script opens no loop or call, so the trace is every step up to the first a secret decides or
+        // reaches, that step included unless a secret reached it.
+        let secret = |id: &str| labels(id)["outcome"] == true || labels(id)["reached"] == true;
+        let cut = run.steps.iter().position(|id| secret(id)).map_or(run.steps.len(), |i| i + 1);
+        let expected: Vec<&str> = run.steps[..cut].iter().map(String::as_str).filter(|id| labels(id)["reached"] != true).collect();
         assert_eq!(recorded,expected);
         // An undo is never more open than the effect it undoes: hidden when that effect's way is.
         for (undo,effect) in [(UNDO_A,A),(UNDO_B,B)] {
             assert!(labels(effect)["outcome"] != true || labels(undo)["reached"] == true,"{undo}: {}",labels(undo));
         }
         assert!(expected.contains(&GO));
+    }
+
+    #[test]
+    fn a_trace_ends_at_a_secret_failure_before_finally_and_compensation() {
+        // The effects made public and the failing step decided by a secret: whether finally and the undos ran, and in
+        // what order, would show which way it went.
+        let docs = declarations(false,false,true,"refused");
+        let mut json: Json = serde_json::from_slice(&compiler_support::emit(&docs).unwrap()).unwrap();
+        for id in [GO,A,B,CLEANUP,UNDO_A,UNDO_B] { json["capsules"][id].as_object_mut().unwrap().remove("confidential"); }
+        json["capsules"][FINISH]["confidential"] = json!({"outcome": true});
+        let image = Image::load(&serde_json::to_vec(&json).unwrap()).unwrap();
+        let run = Session::new(&image,"en-GB").run(SCRIPT,GO,&inputs().traced()).unwrap();
+        assert_eq!(run.steps,steps(&[GO,A,B,FINISH,CLEANUP,UNDO_B,UNDO_A]));
+        let trace = run.trace(&image,"qa.trace.undone").unwrap();
+        let recorded: Vec<&str> = trace["steps"].as_array().unwrap().iter().map(|s| s["capsule"].as_str().unwrap()).collect();
+        assert_eq!(recorded,[GO,A,B,FINISH]);
+        assert_eq!(trace["steps"][3]["error_code"],json!({"secret": true}));
     }
 
     #[test]
@@ -3719,6 +3740,25 @@ mod trace_acceptance {
         assert_eq!(post["inputs"]["token"], json!({"secret": true, "handle": {"capsule": "vault.report.token", "revision": 1}, "source": {"kind": "port", "capsule": "vault.report.post", "port": "token"}}));
         // How the post ended is the token's business: its exit and error code are redacted together.
         assert_eq!((&post["exit"], &post["error_code"]), (&json!({"secret": true}), &json!({"secret": true})));
+    }
+
+    #[test]
+    fn a_trace_ends_at_a_secret_decision_inside_a_public_loop() {
+        // The loop's own way made public, its body's step decided by a secret: each pass after the first, and the
+        // loop's exit and index, would show where that decision stopped it.
+        let (go, each, tell) = ("loopboth.script.go", "loopboth.script.each", "loopboth.script.tell");
+        let image = changed(|json| {
+            json["capsules"][each].as_object_mut().unwrap().remove("confidential");
+            json["capsules"][tell]["confidential"] = json!({"outcome": true});
+        });
+        let run = Session::new(&image, "en-GB").run("loopboth.script", go, &loopboth(false).traced()).unwrap();
+        assert_eq!(run.steps, steps(&[go, each, tell, tell, tell, tell]));
+        let trace = run.trace(&image, "qa.trace.loop").unwrap();
+        let recorded: Vec<&str> = trace["steps"].as_array().unwrap().iter().map(|s| s["capsule"].as_str().unwrap()).collect();
+        // The loop was still open when its body's secret step began, so it is left out with every later step.
+        assert_eq!(recorded, [go, tell]);
+        let last = &trace["steps"][1];
+        assert_eq!((&last["exit"], &last["error_code"], &last["outputs"]), (&json!({"secret": true}), &json!({"secret": true}), &json!({})));
     }
 
     #[test]

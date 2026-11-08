@@ -2,13 +2,19 @@
 //! A script run's trace (REQ-0037, REQ-0041): each step it took, with its op, the values wired into it and out of it,
 //! and how it ended, written as a capsuleer/trace@1 document capc accepts. What a trace must hide comes from the image,
 //! where emit wrote the checker's own confidentiality labels (REQ-0051): a value whose port, origin or source is
-//! confidential is recorded redacted, with its handle where only one secret can arrive; a step whose way was decided by
-//! a secret has its outcome redacted and is recorded once; a step reached through such an outcome is left out. A value
-//! that carries a secret is redacted whatever the labels say, so no secret leaves the runtime through a trace.
+//! confidential is recorded redacted, with its handle where only one secret can arrive. A value that carries a secret
+//! is redacted whatever the labels say, so no secret leaves the runtime through a trace.
+//!
+//! The trace ends at the first step whose way a secret decides (its outcome label) or that a secret reached. That step
+//! is recorded with its exit, error code and outputs hidden, unless a secret reached it; every step still open when it
+//! began (a loop or call around it) and every step after it are left out. What happens after a secret decision, which
+//! steps run, how often, whether the run fails and what it undoes, would show which way it went, and the labels don't
+//! follow a decision into a loop's later passes or a run's compensation, so the runtime stops there. Every step before
+//! it ran on public decisions alone, and capc accepts a trace that leaves steps out.
 use crate::script::Frame;
 use crate::{list, s, Image, PortKey, Refusal, Runtime, Value};
 use serde_json::{json, Map, Value as Json};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 /// One step as the run took it, before redaction: its outcome and the values it read and gave.
 #[derive(Clone, Debug, PartialEq)]
@@ -16,6 +22,12 @@ pub(crate) struct Traced {
     capsule: String,
     exit: Option<String>,
     code: Option<String>,
+    /// Ended, or still open (a loop or call around later steps).
+    done: bool,
+    /// Still open when the trace ended at a secret decision inside it: its end depends on that decision.
+    open_at_end: bool,
+    /// The step the trace ends at.
+    last: bool,
     /// Input port, the one wire's source that fed it, and the value.
     inputs: Vec<(String, PortKey, Runtime)>,
     outputs: Vec<(String, Runtime)>,
@@ -24,7 +36,7 @@ pub(crate) struct Traced {
 impl Traced {
     /// A step as it begins. One stopped before it was taken (over a budget) keeps no inputs or outputs.
     pub(crate) fn new(id: &str) -> Self {
-        Self { capsule: id.into(), exit: None, code: None, inputs: vec![], outputs: vec![] }
+        Self { capsule: id.into(), exit: None, code: None, done: false, open_at_end: false, last: false, inputs: vec![], outputs: vec![] }
     }
     /// The inputs the step read on this visit. An input is recorded only where one wire it reads feeds it and gave
     /// one value, so its source is fixed; a trace's ports need not be complete.
@@ -40,7 +52,7 @@ impl Traced {
     /// How the step ended, and the outputs it gave on this visit: those set since `mark`, so a value left from an
     /// earlier visit or pass is never recorded as this one's.
     pub(crate) fn finish(&mut self, image: &Image, f: &Frame, mark: u64, exit: Option<&str>, code: Option<&str>) {
-        (self.exit, self.code) = (exit.map(Into::into), code.map(Into::into));
+        (self.exit, self.code, self.done) = (exit.map(Into::into), code.map(Into::into), true);
         let id = self.capsule.clone();
         for port in image.capsules[&id].ports.iter().filter(|p| !p.input) {
             if let Some(v) = f.set_since(&(id.clone(), port.name.clone()), mark) {
@@ -48,6 +60,24 @@ impl Traced {
             }
         }
     }
+}
+
+/// Starts a step's record and gives its place, or None once the trace has ended at a secret decision. The first step
+/// whose way a secret decides, or that a secret reached, ends it: steps still open then are marked so.
+pub(crate) fn begin(traced: &mut Vec<Traced>, image: &Image, id: &str) -> Option<usize> {
+    if traced.last().is_some_and(|t| t.last) {
+        return None;
+    }
+    let mut record = Traced::new(id);
+    let labels = &image.json["capsules"][id]["confidential"];
+    if labels["outcome"] == true || labels["reached"] == true {
+        for open in traced.iter_mut().filter(|t| !t.done) {
+            open.open_at_end = true;
+        }
+        record.last = true;
+    }
+    traced.push(record);
+    Some(traced.len() - 1)
 }
 
 fn has_secret(v: &Value) -> bool {
@@ -74,18 +104,20 @@ pub(crate) fn document(image: &Image, script: &str, steps: &[Traced], run_id: &s
     let hidden_port = |id: &str, port: &str| list(&confidential(id)["ports"]).iter().any(|p| p == port);
     let hidden_setting = |id: &str| list(&image.json["confidential_settings"]).iter().any(|p| p == id);
     let port_source = |capsule: &str, port: &str| json!({"kind": "port", "capsule": capsule, "port": port});
-    // One port's record: redacted when the labels say so or its value carries a secret, else its value. A secret
-    // port's record names its own port as source, and the one secret that can reach it as its handle.
+    // One port's record: redacted when the labels say so or its value carries a secret, else its value. A redacted
+    // record is written whether its value is known or not, so its presence shows nothing; a public port without a
+    // known value is left out. A secret port's record names its own port as source, and the one secret that can reach
+    // it as its handle.
     let record = |node: &str, port: &str, source: Json, value: &Runtime| -> Option<Json> {
-        let Runtime::Known(v) = value else { return None };
         let kind = image.capsules[node].ports.iter().find(|p| p.name == port).map_or("", |p| s(&p.value_type["kind"]));
         let origin = s(&source["capsule"]);
         let redact = kind == "secret"
-            || has_secret(v)
+            || matches!(value, Runtime::Known(v) if has_secret(v))
             || capsules[origin]["declaration"]["secret"] == true
             || hidden_port(node, port)
             || if source["kind"] == "setting" { hidden_setting(s(&source["setting"])) } else { hidden_port(origin, s(&source["port"])) };
         if !redact {
+            let Runtime::Known(v) = value else { return None };
             return Some(json!({"secret": false, "source": source, "value": v.to_json()}));
         }
         if kind != "secret" {
@@ -98,17 +130,17 @@ pub(crate) fn document(image: &Image, script: &str, steps: &[Traced], run_id: &s
         }
         Some(out)
     };
-    let mut decided = BTreeSet::new();
     let mut out = vec![];
     for step in steps {
         let id = step.capsule.as_str();
         let labels = confidential(id);
-        if labels["reached"] == true || (labels["outcome"] == true && !decided.insert(id)) {
+        if step.open_at_end || labels["reached"] == true {
             continue;
         }
+        let hidden = labels["outcome"] == true;
         let op = &image.capsules[id].op;
         let mut entry = json!({"capsule": id, "op": op["name"], "inputs": {}, "outputs": {}});
-        if labels["outcome"] == true {
+        if hidden {
             entry["exit"] = json!({"secret": true});
             entry["error_code"] = json!({"secret": true});
         } else {
@@ -124,8 +156,9 @@ pub(crate) fn document(image: &Image, script: &str, steps: &[Traced], run_id: &s
                 inputs.insert(port.clone(), r);
             }
         }
+        // A hidden outcome's outputs would show it (an effect gives them only when it completes): none are recorded.
         let mut outputs = Map::new();
-        for (port, value) in &step.outputs {
+        for (port, value) in step.outputs.iter().filter(|_| !hidden) {
             if let Some(r) = record(id, port, port_source(id, port), value) {
                 outputs.insert(port.clone(), r);
             }
@@ -160,6 +193,7 @@ mod tests {
     fn a_step_records_only_the_outputs_it_gave_on_this_visit() {
         let image = corpus();
         let mut f = Frame::new(&image, "alerts.on_alert", "alerts.on_alert".into(), BTreeMap::new(), &[]);
+        f.stamp();
         let over = ("alerts.on_alert.over".to_string(), "out".to_string());
         f.put([(over.clone(), known(false))]);
         // A later visit that failed before giving anything: the earlier pass's value is not this one's.
@@ -174,9 +208,25 @@ mod tests {
     }
 
     #[test]
+    fn a_hidden_outcome_gives_no_outputs_and_a_redacted_port_is_recorded_known_or_not() {
+        // vault.report.post's way is the token's business. Had it completed, its outputs would say so.
+        let image = corpus();
+        assert_eq!(image.json["capsules"]["vault.report.post"]["confidential"]["outcome"], true);
+        let mut post = Traced::new("vault.report.post");
+        post.inputs = vec![("token".into(), ("vault.report.token".into(), "out".into()), Runtime::unknown("not given"))];
+        post.outputs = vec![("error_code".into(), Runtime::Known(Value::Text("refused".into())))];
+        (post.exit, post.done, post.last) = (Some("next".into()), true, true);
+        let trace = document(&image, "vault.report", &[post], "qa.trace.hidden").unwrap();
+        let step = &trace["steps"][0];
+        assert_eq!(step["outputs"], json!({}));
+        assert_eq!(step["inputs"]["token"]["secret"], true, "{step}");
+    }
+
+    #[test]
     fn a_step_records_the_value_it_read_not_what_its_source_holds_now() {
         let image = corpus();
         let mut f = Frame::new(&image, "alerts.on_alert", "alerts.on_alert".into(), BTreeMap::new(), &[]);
+        f.stamp();
         // The source has moved on since (a stateful read takes an earlier run's value), so only the read counts.
         f.put([(("alerts.on_alert.over".to_string(), "out".to_string()), known(true))]);
         let mut big = Traced::new("alerts.on_alert.big");

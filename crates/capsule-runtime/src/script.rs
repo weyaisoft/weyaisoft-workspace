@@ -122,8 +122,9 @@ pub(crate) struct Frame {
     /// it reads: no step reads them, so the frame works each out once, when those steps have been taken.
     entered: BTreeSet<String>,
     outputless: Vec<(String, BTreeSet<String>)>,
-    /// When each value was last set, counted in sets, so a step's trace records what it gave on this visit only.
-    stamps: BTreeMap<PortKey, u64>,
+    /// When each value was last set, counted in sets, so a step's trace records what it gave on this visit only. Kept
+    /// only in a traced run, from the frame's first step.
+    stamps: Option<BTreeMap<PortKey, u64>>,
     pub(crate) sets: u64,
 }
 pub(crate) struct EffectBudget { script: String, limit: u64, taken: Cell<u64> }
@@ -139,19 +140,25 @@ impl Frame {
             .filter(|m| !sc.steps.contains(*m) && !image.capsules[*m].op.is_null() && image.capsules[*m].ports.iter().all(|p| p.input))
             .map(|m| (m.clone(), read_steps(image, script, m)))
             .collect();
-        Self { script: script.into(), path, interface, interface_bytes: BTreeMap::new(), values: BTreeMap::new(), unread: BTreeMap::new(), worked: BTreeMap::new(), working: BTreeSet::new(), delayed: BTreeSet::new(), budgets, outputs: BTreeMap::new(), output_bytes: BTreeMap::new(), entered: BTreeSet::new(), outputless, stamps: BTreeMap::new(), sets: 0 }
+        Self { script: script.into(), path, interface, interface_bytes: BTreeMap::new(), values: BTreeMap::new(), unread: BTreeMap::new(), worked: BTreeMap::new(), working: BTreeSet::new(), delayed: BTreeSet::new(), budgets, outputs: BTreeMap::new(), output_bytes: BTreeMap::new(), entered: BTreeSet::new(), outputless, stamps: None, sets: 0 }
     }
     /// Sets values, stamping each with the set count.
     pub(crate) fn put(&mut self, values: impl IntoIterator<Item = (PortKey, Runtime)>) {
         for (key, value) in values {
             self.sets += 1;
-            self.stamps.insert(key.clone(), self.sets);
+            if let Some(stamps) = &mut self.stamps {
+                stamps.insert(key.clone(), self.sets);
+            }
             self.values.insert(key, value);
         }
     }
-    /// A value set since the set count was `mark`.
+    /// Starts stamping values, for a traced run.
+    pub(crate) fn stamp(&mut self) {
+        self.stamps.get_or_insert_with(BTreeMap::new);
+    }
+    /// A value set since the set count was `mark`, while stamping.
     pub(crate) fn set_since(&self, key: &PortKey, mark: u64) -> Option<&Runtime> {
-        self.stamps.get(key).filter(|at| **at > mark).and_then(|_| self.values.get(key))
+        self.stamps.as_ref()?.get(key).filter(|at| **at > mark).and_then(|_| self.values.get(key))
     }
     fn effect(&self) -> Result<(), Stop> {
         for budget in &self.budgets {
@@ -467,9 +474,10 @@ impl<'a> Session<'a> {
     /// Takes one step, within the run's budgets, and gives the exit it leaves through.
     pub(crate) fn step(&mut self, f: &mut Frame, id: &str, w: &mut Walk) -> Result<&'a str, Stop> {
         // The step's trace record keeps its place before any step a loop or call takes inside it.
-        let (slot, mark) = (w.traced.as_ref().map_or(0, Vec::len), f.sets);
-        if let Some(traced) = &mut w.traced { traced.push(crate::trace::Traced::new(id)); }
-        let result = self.step_inner(f,id,w);
+        let slot = w.traced.as_mut().and_then(|traced| crate::trace::begin(traced, self.image, id));
+        if slot.is_some() { f.stamp(); }
+        let mark = f.sets;
+        let result = self.step_inner(f,id,slot,w);
         let (exit,code) = match &result {
             Ok(exit) => (Some(*exit),None),
             Err(Stop::Return) => (None,None),
@@ -477,17 +485,16 @@ impl<'a> Session<'a> {
             Err(Stop::Expired(_)) => (None,Some("timeout")),
         };
         self.test_outcome(id,exit,code);
-        if let Some(traced) = &mut w.traced { traced[slot].finish(self.image, f, mark, exit, code); }
+        if let (Some(traced), Some(slot)) = (&mut w.traced, slot) { traced[slot].finish(self.image, f, mark, exit, code); }
         result
     }
 
-    fn step_inner(&mut self, f: &mut Frame, id: &str, w: &mut Walk) -> Result<&'a str, Stop> {
+    fn step_inner(&mut self, f: &mut Frame, id: &str, slot: Option<usize>, w: &mut Walk) -> Result<&'a str, Stop> {
         let image = self.image;
         self.take(f, id, w)?;
         let op = &image.capsules[id].op;
         let read = self.ins(f, id, w)?;
-        // No step begins between this one's start and its read, so its record is the last.
-        if let Some(record) = w.traced.as_mut().and_then(|t| t.last_mut()) { record.read(image, f, id, &read.values); }
+        if let (Some(traced), Some(slot)) = (&mut w.traced, slot) { traced[slot].read(image, f, id, &read.values); }
         let ins = &read.values;
         self.delayed(f, w)?;
         match s(&op["name"]) {
