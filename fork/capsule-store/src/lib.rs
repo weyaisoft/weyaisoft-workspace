@@ -1278,7 +1278,9 @@ pub fn adopt_shipped_core(store: &mut impl Backend) -> Result<String,String> {
     let mut delete_documents = if core_due { vec![held.ordinal] } else { vec![] };
     delete_documents.extend(trials.iter().map(|t| t.ordinal));
     delete_documents.extend(themes.iter().map(|t| t.ordinal));
-    let replaced_themes: Vec<Value> = themes.iter().map(|t| template(t).map(|v| v["id"].clone())).collect::<Result<_,_>>()?;
+    let mut replaced_themes: Vec<Value> = themes.iter().map(|t| template(t).map(|v| v["id"].clone())).collect::<Result<_,_>>()?;
+    // Two rows of one id (a file-loaded world) are both replaced; the id is named once.
+    { let mut seen = std::collections::BTreeSet::new(); replaced_themes.retain(|id| seen.insert(id.to_string())); }
     let mut documents = core.documents;
     documents.extend(trials);
     documents.extend(themes);

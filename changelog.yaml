@@ -2227,3 +2227,16 @@ entries:
     evidence:
       - fork/capsule-store/tests/catalogue_revisions.rs
       - fork/capsule-store/tests/core_adoption.rs
+  - date: "2026-11-08"
+    task_id: shipped_theme_repair
+    summary: A held theme with a shipped id but other content - saved under an id before a release shipped it, or replacing dark or light before store_trust - is brought back to the shipped theme by core adoption, whatever its version, and the refresh calls adoption when one is held
+    status: verified
+    changes:
+      - "Branch fix/shipped-theme-repair (complex-coding agent, then the builder) - fork/capsule-store/src/lib.rs adopt_shipped_core replaces any active theme with a shipped id whose parsed content differs, also when the core is current, in its own row with a system history entry, and writes nothing when nothing differs; its outcome names the themes it brought back; scripts/dev_store.py theme_repair decides when adoption is due and theme_step sends only themes a change set can raise, so a held version of any spelling (3.0, 1e3) goes to adoption instead of stopping the refresh; capsuleer-schemas/README.md describes the repair."
+    verification:
+      - "fork/capsule-store core_adoption 11 and catalogue_revisions 17 passed (the four new adoption tests failed before the fix); test_dev_store and test_dev_store_refresh 123 OK (the new refresh tests failed on the old dev_store.py, the float-version test at 3.0); cargo check for wasm32; validator and scripts/ci.py --event pr passed."
+      - "Live runs on a fresh copy of owner's store by the builder - the refresh adopted core 1 to 6 and stepped the catalogue 1 to 4; a second refresh changed nothing and adopted nothing."
+      - "Reviews (Opus, review-high) - first fail (the refresh refused a held theme at a whole-number float version, skipping the repair), fixed by the builder; re-review pass, its notes (repeated theme ids, comments) fixed by the builder."
+    evidence:
+      - fork/capsule-store/tests/core_adoption.rs
+      - scripts/tests/test_dev_store_refresh.py

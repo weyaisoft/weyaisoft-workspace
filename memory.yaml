@@ -47,13 +47,6 @@ open_questions: []
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
-  - id: shipped_theme_repair
-    outcome: A held theme with a shipped id that isn't the shipped theme (a squatted future id, or one replaced before store_trust) is replaced by the shipped theme on refresh and core adoption, whatever its version.
-    status: in_progress
-    acceptance_check: Store and refresh tests show a person's theme under a shipped id at a higher version replaced by the shipped theme, an exact shipped theme left alone, and tried themes with new ids kept; the local gates pass.
-    evidence:
-      - "In progress - fix/shipped-theme-repair."
-    blockers: []
   - id: cas_schema_revision
     outcome: The schema set carries the experiment fixes and the scripting model (IMP-0022, ARC-0018) - op, event, effect, error and gesture catalogues, change sets, run rules, errors, new data types and ops, variable lifetimes, state machines, and trace, log and test capsules - each enforced by validate.mjs with a valid and a refused example.
     status: open

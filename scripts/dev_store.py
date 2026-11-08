@@ -28,7 +28,8 @@ holds at an older version comes in the first set's `themes`, or in a set of its 
 after the republish. First of all, when the checkout ships a newer core catalogue than the store's world holds, the
 republished module adopts it (adopt_shipped_core: the core changes only with a release, never by change set). Adoption
 also brings back each shipped theme the world holds with other content, whatever its version, and the refresh calls it
-for that alone when such a theme is held at the shipped version or newer, which no change set can replace. The
+for that alone when such a theme is held at the shipped version or newer, or at a version that isn't a plain whole
+number, which no change set can replace. The
 module is also republished, without clearing, whenever the one this checkout builds differs from the one last published
 to that database (ticket 2759): each publish records the module's sha256 in <data-dir>/dev-store.json, and a database
 with no record is republished once. A refused republish stops the refresh with the host's reason and writes nothing.
@@ -518,8 +519,8 @@ def exact(a, b):
 
 def theme_step(rows):
     """The shipped themes the store's world lacks or holds at an older version, whole, as change-set themes, with a
-    summary (ticket 2697). A held theme at the shipped version or newer can't be replaced by a change set: theme_repair
-    finds one with other content, which core adoption replaces. The store checks each as a shipped theme and decides
+    summary (ticket 2697). A held theme at the shipped version or newer, or at a version that isn't a plain int, can't be
+    replaced by a change set: theme_repair finds one with other content, which core adoption replaces. The store checks each as a shipped theme and decides
     whether it fits."""
     themes, added = [], 0
     for theme, old in shipped_and_held_themes(rows):
@@ -531,7 +532,7 @@ def theme_step(rows):
 
 def theme_repair(rows):
     """(due, replaced, summary): whether the store's world holds a theme with a shipped theme's id but other content at
-    the shipped version or newer (shipped_theme_repair: saved under that id before a release shipped it, or before
+    the shipped version or newer, or at a version that isn't a plain int (shipped_theme_repair: saved under that id before a release shipped it, or before
     store_trust), which no change set can replace, since a change set only raises a held theme's version; and how many
     themes core adoption replaces, with its summary: every held theme with a shipped id but other content, whatever its
     version, by the shipped one."""

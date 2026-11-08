@@ -9510,7 +9510,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 18af0476d91cd5eae0a7e300e91257873120cb766ae00089b91e6179046d8f69
+  reviewed_sha256: de07d879af1216d33da367af44807fe53aa0c2300b822650d8c5e87eaa1983ab
 - path: README.md
   role: support
   mode: inline
@@ -95004,7 +95004,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 6ddb4361f296ced71e5af67d2186deb6426832d1140c24e18a4f134e500a12f6
+  reviewed_sha256: 66ca3d434ceb263b95bea0d1792b70c7089f36352c0bedb075d4fe75acdb7ac5
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -110205,7 +110205,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 943747544e80c0ec4a5f82c51c531bf458c060761d367ae8ae92bec38eac080b
+  reviewed_sha256: ac8e26fdbfb8ad4edaa021e6130d9be26a5d850512f649bc2bda596154ffeec5
 - path: app/test-fonts/DejaVuSans.ttf
   role: support
   mode: manifest
@@ -111118,7 +111118,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 0c5f9e71bee8e142edce8a144f2c8840fb3d0d440c7842ac8348c551b60711c4
+  reviewed_sha256: 98fb29a15d0f5c1fc39da59423c421e85fc7f2d7a848fd13871b5fa4a88f9f36
 - path: fork/capsule-store/tests/history.rs
   role: test
   mode: inline
@@ -112190,7 +112190,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 714ddf04c536550ec01248fd325240f76554cb0abc1e81716c9a997dc8467f9b
+  reviewed_sha256: fdcc4642f89fe6c01bcac15927162ea610a3f6f59a1717b92b5a898e084b5551
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -120716,7 +120716,7 @@ files:
   - id: BRN-0034
     reviewed_revision: 1
     review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
-  reviewed_sha256: c14cf0388157076d71a7ce816ca119147f5c61ce449e42f6b644a61d0ec555fa
+  reviewed_sha256: 9dfd8d10e7fbb6e296b8cbef505036840df6af4a9179c78961d7dd72733063b3
 - path: scripts/docs_dashboard.py
   role: implementation
   mode: inline
@@ -121952,7 +121952,7 @@ files:
   - id: BRN-0034
     reviewed_revision: 1
     review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
-  reviewed_sha256: 60b3a6ac5e5742971fcceed51f66f4337e34d49fa189e4c9fd83ce137669daab
+  reviewed_sha256: 23ffc5d5a4aa8db54e2f086060e74b3a699560fe4da0fe9a0c995caa9b3e648a
 - path: scripts/tests/test_docs_dashboard.py
   role: test
   mode: inline
