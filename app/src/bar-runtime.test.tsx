@@ -71,6 +71,13 @@ test('a new image keeps the machines on screen until its own have started', asyn
   await act(async () => {})
   expect(hook.result.current.ready).toBe(true)
   expect(hook.result.current.isOpen(BOTTOM)).toBe(true)
+  // Triage 2026-11-04 (ticket 2653): the capsule menu still offers the docked bar's Pop out and the floating capsule's
+  // Dock meanwhile, so End right after a save reaches them (src/menu.tsx).
+  for (const [id, floats] of [[BOTTOM, false], [NOTES, true]] as const) {
+    expect(hook.result.current.hasPopOut(id)).toBe(true)
+    expect(hook.result.current.floating(id)).toBe(floats)
+    expect(hook.result.current.errorFor(id, 'pop_out')).toBeUndefined()
+  }
   // A bar closed meanwhile starts closed in the new session.
   act(() => hook.result.current.setOpen(BOTTOM, false))
   await act(async () => { release(); await held })

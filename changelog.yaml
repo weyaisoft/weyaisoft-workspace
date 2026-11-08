@@ -2399,3 +2399,17 @@ entries:
       - "Reviewed by an internal review agent: nothing blocking; its suggestion that the save-side assertion prove the trial check refuses it was taken."
     evidence:
       - fork/capsule-store/tests/catalogue_revisions.rs
+  - date: 2026-11-08
+    task_id: pop_out_after_save
+    summary: "Proved and closed the triage bug where Pop out went missing from the capsule menu after a save, so End right after a save landed on Layouts; 5af12ca4 had already removed the cause"
+    status: verified
+    changes:
+      - "Branch fix/pop-out-after-save - app/src/bar-runtime.test.tsx: while a new image's runtime fetch is held, the pop-out machines of the docked bottom bar and the floating notes dock still answer (hasPopOut, floating, no pop_out error), so the menu still offers Pop out and Dock, as useBarRuntime keeps the machines on screen until the new image's own have started (5af12ca4, 2026-11-07)."
+      - "app/rename-browser.test.mjs - ticket 2653's wait for Pop out before End is gone, so the test presses End right after the save."
+      - "PRD/triage.md - row 2026-11-04, 2653 closed by this branch; a new open row from the review: during that gap a save that newly binds a pop-out machine offers a Pop out that does nothing."
+    verification:
+      - "app/src/bar-runtime.test.tsx passed (9 tests); with useBarRuntime made to drop its machines on a new image (the old behaviour) the held-image test failed. app/rename-browser.test.mjs passed (4 tests) on 6 runs. A one-off copy of it that delays every runtime module refetch after the first by 1.5 s passed its D5 tests at 1440px and 375px, and with the old behaviour failed at 1440px (a poll timed out; the run stops at the first failure)."
+      - "Reviewed by an internal review agent: nothing blocking; its should-fix, that the unit test check the docked bar's Pop out as well as the floating Dock, was taken, and its own 5 runs of the rename browser test passed."
+    evidence:
+      - app/src/bar-runtime.test.tsx
+      - app/rename-browser.test.mjs

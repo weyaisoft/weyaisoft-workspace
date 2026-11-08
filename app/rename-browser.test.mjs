@@ -101,9 +101,8 @@ for (const width of [1440, 375]) test(`D5 at ${width}px: keyboard Rename updates
     // Rename the header tab, then inspect its title as a Swap with partner from the navigation tab.
     // Ticket 2529: the docked tab's menu ends with Pop out, just after Move and (ticket 2580) the Layouts that follows it.
     await page.locator(`[data-capsule-id="${OTHER_TAB}"]`).focus(); await page.keyboard.press('Shift+F10'); await opened(1)
-    // Ticket 2653: the save's live image starts the capsule machines anew (bar-runtime.ts), and Pop out is offered only
-    // once the tab's pop-out machine runs again, which can trail the new tab label; End before that reached Layouts.
-    await expect.poll(() => page.getByRole('menu').getByRole('menuitem', { name: /^Pop out$/ }).count()).toBe(1)
+    // Ticket 2653: the save's live image keeps the machines on screen until its own have started (src/bar-runtime.ts), so
+    // Pop out is offered at once and End right after the save reaches it.
     await page.keyboard.press('End')
     await expect.poll(() => isFocused(page.getByRole('menuitem', { name: /^Pop out$/ }))).toBe(true)
     await page.keyboard.press('ArrowUp')
