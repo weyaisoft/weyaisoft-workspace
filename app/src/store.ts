@@ -282,6 +282,21 @@ export async function saveLayout(address: StoreAddress, base: number, capsule: F
   await post(address, 'apply_change_set', [id, JSON.stringify(change)], fetcher)
 }
 
+// Trying a theme (goal 1): one change set at the given world revision carrying the whole theme document and, in the base
+// locale, its name under its label_key: the theme's id with its first letter capitalised ("mint" is "Mint"). With
+// checkOnly the store checks it as it would save it and writes nothing. It resolves when the store accepted it; a
+// refusal (a pair failing contrast, say, which the store names with the theme) or an unreachable store rejects with the
+// reason, and nothing is saved.
+export async function tryTheme(address: StoreAddress, base: number, theme: { id: string; label_key: string }, checkOnly: boolean,
+  fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<void> {
+  const id = `themes.${crypto.randomUUID()}`
+  const change = { schema: 'capsuleer/change-set@1', id, made_by: { kind: 'person', id: address.profile }, intent: `Try the theme ${theme.id}`,
+    base_world_revision: base, check_only: checkOnly, put: [], delete: [], themes: [theme],
+    text: { 'en-GB': { [theme.label_key]: themeName(theme.id) } }, state: [] }
+  await post(address, 'apply_change_set', [id, JSON.stringify(change)], fetcher)
+}
+export const themeName = (id: string) => id.charAt(0).toUpperCase() + id.slice(1)
+
 // Applying a named layout (ticket 2580): one change set at the given world revision whose set entries make each of the
 // layout's values the profile's own (naming the stored revision each replaces, as saveSettings does) and whose reset
 // entries remove the profile's other values of the settings a layout records. It resolves when the store accepted all of
@@ -542,11 +557,13 @@ function checkValue(image: AppImage, vt: Fields, v: unknown, path: string, errs:
     case 'duration': if (t !== 'integer' || n < (vt.min_ms as number) || n > (vt.max_ms as number)) bad(`expected ${String(vt.min_ms)}..${String(vt.max_ms)} ms, got ${JSON.stringify(v)}`); break
     case 'timestamp': if (t !== 'integer' || n < 0) bad(`expected milliseconds since 1970, got ${JSON.stringify(v)}`); break
     case 'ref':
-      if (t !== 'string' || !(vt.to === 'token' || vt.to === 'part' ? TOKEN : DOTTED).test(s)) { bad(`expected a ${String(vt.to)} id, got ${JSON.stringify(v)}`); break }
+      if (t !== 'string' || !(vt.to === 'token' || vt.to === 'part' || vt.to === 'theme' ? TOKEN : DOTTED).test(s)) { bad(`expected a ${String(vt.to)} id, got ${JSON.stringify(v)}`); break }
       if (vt.to === 'setting' && !definition(image, s)) bad(`setting "${s}" does not exist`)
       // The image carries the types its capsules use, not the whole world's.
       if (vt.to === 'type' && !Object.values(image.capsules).some(c => c.declaration.type.id === s)) bad(`type "${s}" is not in the image`)
       if (vt.to === 'capsule' && !Object.hasOwn(image.capsules, s)) bad(`capsule "${s}" does not exist`)
+      // Goal 1: the image carries every theme the world holds, so a theme it lacks is one the store would refuse.
+      if (vt.to === 'theme' && !Object.hasOwn({ ...image.themes, [image.theme.id]: image.theme }, s)) bad(`theme "${s}" is not in the image`)
       break
     case 'list': {
       if (t !== 'array') { bad('expected a list'); break }

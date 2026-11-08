@@ -111,6 +111,8 @@ body { margin: 0; }
 /* Reset isn't available yet (it comes with saving), so it doesn't look like a link it can't follow. */
 .reset-link:disabled { text-decoration: none; opacity: 0.6; }
 .setting-refusal { flex-basis: 100%; margin: 0; color: var(--theme-loss); }
+/* Try a theme… sits on its own line under the Theme field's row (src/setting-field.tsx). */
+.try-theme { flex-basis: 100%; }
 @media (max-width: 699px) { [data-capsule-id] { padding: calc(var(--theme-pad) * 2 / 3); } }
 /* The frame: bars on their edges around the main area; floating bars lie over it. It fills the app's height. */
 [data-renderer="app"]:has(> .frame:not(.frame-undocked)) { display: flex; flex-direction: column; }

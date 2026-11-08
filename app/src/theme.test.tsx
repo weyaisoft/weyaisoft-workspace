@@ -7,6 +7,7 @@ import { catalogueRenderers, readImage, settingEntry, type AppImage } from './im
 import { outerParts } from './renderers'
 import { activeTheme, contrast, designSheet, readTheme, themeStyle, type Theme } from './theme'
 import { frameImage } from './fixtures/frame'
+import { settingMisfit } from './store'
 import cas from '../cas-image.json'
 import core from '../../capsuleer-schemas/catalogue/core.json'
 
@@ -212,14 +213,18 @@ test('the Theme field offers each theme by its name and keeps its id as the valu
   expect(within(field).getByRole('combobox')).toHaveProperty('value', 'dark')
 })
 
-test('a Theme field choice the image carries no theme for is an error on the field, not a raw id', async () => {
+// Goal 1: appearance.theme refers to a theme the world holds, so the field offers every theme the image carries, a saved
+// one included, and a value naming a theme the image lacks doesn't fit, naming it.
+test('the Theme field offers every theme the image carries, and a theme it lacks does not fit', async () => {
   const image = await readImage(structuredClone(cas))
-  delete image.themes!.light
-  quietErrors()
+  image.themes!.mint = { ...image.themes!.light, id: 'mint', label_key: 'theme.mint' }
+  image.text['en-GB']['theme.mint'] = { text: 'Mint' }
   const { container } = render(<ImageView image={image} pageId="cas.pages.settings" />)
   const field = container.querySelector<HTMLElement>('[data-capsule-id="cas.pages.settings.theme"]')!
-  expect(field.textContent).toContain('The image has no theme light. Recompile the image.')
-  expect(within(field).queryByRole('option')).toBeNull()
+  const options = within(field).getAllByRole('option') as HTMLOptionElement[]
+  expect(options.map(option => [option.value, option.textContent])).toEqual([['dark', 'Dark'], ['light', 'Light'], ['mint', 'Mint']])
+  expect(settingMisfit(image, 'appearance.theme', { kind: 'ref', to: 'theme' }, 'mint')).toBeUndefined()
+  expect(settingMisfit(image, 'appearance.theme', { kind: 'ref', to: 'theme' }, 'sepia')).toBe('value: theme "sepia" is not in the image')
 })
 
 test('the reader refuses a theme list without the default theme or with a theme filed under another id', async () => {

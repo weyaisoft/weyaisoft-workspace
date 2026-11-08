@@ -19,12 +19,14 @@
 // theirs, in one change set through makeDefault. It's enabled only with a store, when the field shows the person's own
 // value, the setting's shared layer is open, its type doesn't lock it and no save of the field is pending; otherwise it's
 // disabled and its description says why.
+// Goal 1: a setting that refers to a theme (appearance.theme) offers every theme the image carries, by name, and Try a
+// theme… beneath it, which checks a theme file with the store and saves it, so it joins the choices.
 import { createContext, useContext, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { resolvedSetting, settingEntry, text, type AppImage, type Capsule, type Fields, type Layer } from './image'
-import { makeDefault, resetSetting, saveSettings, settingDefinition, settingMisfit, type StoredValueError } from './store'
+import { makeDefault, resetSetting, saveSettings, settingDefinition, settingMisfit, themeName, tryTheme, type StoredValueError } from './store'
+import { readTheme, type Theme } from './theme'
 import type { FoldStore } from './fold'
 import type { RendererView } from './renderers'
-import { imageTheme, THEME_SETTING } from './theme'
 
 // Whether the person can keep their own value for the setting: 'personal' when they can, otherwise why not.
 type Personal = 'personal' | 'not_personal' | 'locked' | 'overridden'
@@ -37,6 +39,9 @@ export interface BoundSetting {
   misfit: (value: unknown) => string | undefined
   // A choice's values with the words each is shown by; undefined for other value types.
   choices?: { value: unknown; label: string }[]
+  // Goal 1: a setting that refers to a theme can take a theme tried from a file. Whether a tried theme's name would
+  // replace other text: its label_key already has different base-locale text.
+  themes?: { taken: (key: string, name: string) => boolean }
 }
 
 // The provenance tag's words for each layer: their text keys, and the English an image without them shows instead
@@ -80,12 +85,18 @@ export function boundSetting(image: AppImage, capsule: Capsule, locale: string, 
     : entry.layers?.global_override && Object.hasOwn(entry.layers.global_override, 'value') ? 'overridden' : 'personal'
   const common = entry.layers?.shared as Fields | undefined
   const shared = Array.isArray(definition.scopes) && definition.scopes.includes('shared') && !!common && !Object.hasOwn(common, 'closed')
-  // Triage 2679: a choice of theme shows each theme by its name, the text of its label_key, and keeps the id as the value.
-  // Other choices show their values. A theme the image lacks, or a name without text, is the field's error.
-  const values = definition.value_type.kind === 'choice' && Array.isArray(definition.value_type.values) ? definition.value_type.values : undefined
-  const choices = values?.map(value => ({ value, label: id === THEME_SETTING
-    ? text(image, locale, imageTheme(image, value).label_key) : String(value) }))
-  return { label: text(image, locale, definition.label_key), type: definition.value_type, ...resolved, choices,
+  // Triage 2679, goal 1: a reference to a theme offers every theme the image carries (the world's), each by its name, the
+  // text of its label_key, keeping the id as the value; a choice offers its values. A name without text is the field's error.
+  const vt = definition.value_type
+  const choices = vt.kind === 'ref' && vt.to === 'theme'
+    ? Object.values({ ...image.themes, [image.theme.id]: image.theme }).sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+      .map(theme => ({ value: theme.id as unknown, label: text(image, locale, theme.label_key) }))
+    : vt.kind === 'choice' && Array.isArray(vt.values) ? vt.values.map(value => ({ value, label: String(value) })) : undefined
+  const themes = vt.kind === 'ref' && vt.to === 'theme' ? { taken: (key: string, name: string) => {
+    const held = image.text['en-GB']?.[key]
+    return held !== undefined && held.text !== name
+  } } : undefined
+  return { label: text(image, locale, definition.label_key), type: definition.value_type, ...resolved, choices, themes,
     refusals: errors.filter(error => error.capsule === target && error.setting === id).map(error => error.message),
     field: capsule.declaration.id, capsule: target, setting: id, personal, shared,
     misfit: value => settingMisfit(image, id, definition.value_type, value) }
@@ -108,6 +119,8 @@ export interface SettingEdits {
   resetAll: (field: BoundSetting) => void
   // Make default (ticket 2373): the person's value becomes the shared value and theirs is removed, in one change set.
   makeDefault: (field: BoundSetting) => void
+  // Goal 1: a theme tried from a file, checked by the store first and then saved; failure prefixes a refusal's reason.
+  tryTheme: (field: BoundSetting, theme: Theme, failure: string) => void
   refuse: (field: BoundSetting, message: string) => void
   // The address of each field's value being saved now (by field, as pending).
   saving: ReadonlyMap<string, { capsule: string; setting: string }>
@@ -115,7 +128,7 @@ export interface SettingEdits {
   holding: { current?: string }
 }
 export const SettingEditContext = createContext<SettingEdits>({ pending: new Map(), errors: new Map(), drafts: new Map(), saving: new Map(),
-  holding: {}, type() {}, take: () => undefined, save() {}, reset() {}, resetAll() {}, makeDefault() {}, refuse() {} })
+  holding: {}, type() {}, take: () => undefined, save() {}, reset() {}, resetAll() {}, makeDefault() {}, tryTheme() {}, refuse() {} })
 
 // The person's own stored values on a capsule: personal scope, their profile. Shared, locale and override values and
 // other people's never count.
@@ -225,6 +238,11 @@ export function useSettingEdits(store?: FoldStore): SettingEdits {
       const common = snapshot.values?.find(v => v.capsule === field.capsule && v.setting === field.setting && v.scope === 'shared')
       return makeDefault(snapshot.address, snapshot.revision, { capsule: field.capsule, setting: field.setting, value: mine.value,
         replaces_revision: common?.revision ?? null, revision }, `Make default ${field.capsule}/${field.setting}`)
+    }),
+    // A check-only run first, so a refused theme writes nothing; then the same set saved for real at the same revision.
+    tryTheme: (field, theme, failure) => write(field, undefined, failure, async snapshot => {
+      await tryTheme(snapshot.address, snapshot.revision, theme, true)
+      await tryTheme(snapshot.address, snapshot.revision, theme, false)
     }),
     refuse: (field, message) => { act(field.field); setErrors(previous => new Map(previous).set(field.field, message)) },
   }
@@ -340,6 +358,52 @@ export function SettingField(v: RendererView) {
     <button type="button" className="reset-link make-default" disabled={!!notDefault} onClick={() => edits.makeDefault(field)}
       {...(notDefault ? { 'aria-describedby': whyNot } : { 'data-focus-stop': '' })}>{words.makeDefault}</button>
     {notDefault && <span id={whyNot} hidden>{reason(v, notDefault)}</span>}
+    {field.themes && <TryTheme v={v} field={field} why={blocked === 'no_store' ? why : undefined} />}
     {refusals.length > 0 && <p id={refusal} className="setting-refusal" {...v.part('refusal')}>{refusals.join(' ')}</p>}
   </div>
+}
+
+const THEME_ID = /^[a-z][a-z0-9_-]{0,63}$/
+// A picked file's text, through FileReader, which every browser (and jsdom) has.
+const readText = (file: File) => new Promise<string>((resolve, reject) => {
+  const reader = new FileReader()
+  reader.onload = () => resolve(String(reader.result))
+  reader.onerror = () => reject(reader.error ?? Error('The file could not be read.'))
+  reader.readAsText(file)
+})
+// Goal 1: Try a theme…, under a field whose setting refers to a theme: a link-style button that opens the browser's file
+// picker for a .json theme file (the input itself is hidden and out of the tab order; the button is the keyboard stop).
+// The file is read here and refused at once, on the field, if it isn't JSON, isn't a theme document, or its label_key
+// already has other text (its name would replace it); otherwise the store checks it and then saves it, and a refusal
+// shows the store's reason on the field. Without a store the button is disabled and the field's reason says why.
+function TryTheme({ v, field, why }: { v: RendererView; field: BoundSetting; why?: string }) {
+  const edits = useContext(SettingEditContext), picker = useRef<HTMLInputElement>(null)
+  const words = { label: v.word('cas.setting.try_theme'), notJson: v.word('cas.setting.try_theme_not_json'),
+    notTheme: v.word('cas.setting.try_theme_not_theme'), unreadable: v.word('cas.setting.try_theme_unreadable'), taken: v.word('cas.setting.try_theme_name_taken'),
+    refused: v.word('cas.setting.try_theme_refused') }
+  const picked = async (input: HTMLInputElement) => {
+    const file = input.files?.[0]
+    input.value = '' // the same file can be tried again
+    if (!file) return
+    let text: string, doc: unknown
+    try { text = await readText(file) } catch { edits.refuse(field, words.unreadable.replaceAll('{file}', file.name)); return }
+    try { doc = JSON.parse(text) } catch { edits.refuse(field, words.notJson.replaceAll('{file}', file.name)); return }
+    let theme: Theme
+    try {
+      theme = readTheme(doc)
+      if (!THEME_ID.test(theme.id)) throw Error('not a theme id')
+    } catch { edits.refuse(field, words.notTheme.replaceAll('{file}', file.name)); return }
+    if (field.themes!.taken(theme.label_key, themeName(theme.id))) {
+      edits.refuse(field, words.taken.replaceAll('{key}', theme.label_key))
+      return
+    }
+    edits.tryTheme(field, theme, words.refused)
+  }
+  const enabled = !!edits.store
+  return <span className="try-theme">
+    <button type="button" className="reset-link" disabled={!enabled} onClick={() => picker.current?.click()}
+      {...(enabled ? { 'data-focus-stop': '' } : why ? { 'aria-describedby': why } : {})}>{words.label}</button>
+    <input ref={picker} type="file" accept=".json,application/json" hidden tabIndex={-1}
+      onChange={event => void picked(event.currentTarget)} />
+  </span>
 }
