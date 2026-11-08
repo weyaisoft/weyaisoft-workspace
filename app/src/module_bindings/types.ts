@@ -69,6 +69,13 @@ export const Document = __t.object("Document", {
 });
 export type Document = __Infer<typeof Document>;
 
+export const ForwardValue = __t.object("ForwardValue", {
+  id: __t.string(),
+  body: __t.option(__t.string()),
+  reason: __t.option(__t.string()),
+});
+export type ForwardValue = __Infer<typeof ForwardValue>;
+
 export const HistoryEntry = __t.object("HistoryEntry", {
   revision: __t.u64(),
   name: __t.string(),
@@ -125,6 +132,9 @@ export const SettingValuesAsOf = __t.object("SettingValuesAsOf", {
   },
   get unknown() {
     return __t.array(UnknownValue);
+  },
+  get forward() {
+    return __t.array(ForwardValue);
   },
 });
 export type SettingValuesAsOf = __Infer<typeof SettingValuesAsOf>;

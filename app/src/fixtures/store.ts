@@ -24,7 +24,8 @@
 // with the set's text.
 // Goal 7 adds setting_values_as_of(revision, capsule, person), as the store's: the values right after revision, worked
 // out from the change sets it accepted, with what it can't give named, or a refusal naming the range its log covers. The
-// revision just before the log's oldest entry gives the state before it, every logged entry undone.
+// revision just before the log's oldest entry gives the state before it, every logged entry undone. It holds no setting
+// catalogue steps, so each value's current form (forward) is the value itself.
 import { vi } from 'vitest'
 import { HISTORY_COUNTS, type HistoryEntry } from '../store'
 import { contrast, type Theme } from '../theme'
@@ -217,7 +218,9 @@ export function fakeStore(store: FakeStore) {
         : gap !== undefined ? [1, `The log has no entry for revision ${gap}, so it can't look back past it`]
         : [0, [revision, held.filter(shown).map((doc, index) => row(doc, index)), unknown.filter(([, doc]) => shown(doc))
           .map(([reason, doc]) => [address(doc), doc.capsule, doc.setting, doc.scope, option(doc.scope === 'personal' ? doc.person : undefined),
-            option(doc.scope === 'locale' ? doc.locale : undefined), reason])]]
+            option(doc.scope === 'locale' ? doc.locale : undefined), reason]),
+          // With no catalogue step, each value's current form is the value itself.
+          held.filter(shown).map((doc, index) => [row(doc, index)[0], option(JSON.stringify(doc)), option(undefined)])]]
     } else if (name === 'person_state') {
       // person_state(profile, capsule) returns only that profile's rows, optionally for one capsule; with no profile,
       // nothing (ticket 1643, REQ-0022).

@@ -10734,7 +10734,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: a40428962f2bf13c2e8b3e98bbb1e29f6f2d475f1757c112d593c3f8b5a36663
+  reviewed_sha256: 01453759d3948aaeb7ba8aac74cac59e89de64c1ecb905c277374e9a6f04bcda
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -17961,7 +17961,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: eeb2fccb9c77005813aae0cd52e5358ed9efd4be4ad23a9a8e39117f9f0cbd91
+  reviewed_sha256: ae1b1edaf721a3f152cde905b1872fde1ce073a1cdab9ba921857eb22ce38d58
 - path: app/src/bar-runtime.test.tsx
   role: test
   mode: inline
@@ -20106,7 +20106,7 @@ files:
   - id: TST-0030
     reviewed_revision: 3
     review_note: Ticket 2759 - the first content-history slice of TST-0030.
-  reviewed_sha256: 68e2d64f3357a69e4468adc4fa2f5a936b454d775c1d8054b6c9efa3d78a0fc9
+  reviewed_sha256: 0fd21ff9408c04139875953d89edcd9df737a6ff842b8719243f308f43fe953e
 - path: app/src/fixtures/swap.ts
   role: test
   mode: inline
@@ -23680,7 +23680,7 @@ files:
   - id: TST-0030
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: dfbc13cb35416db19d7d7f51b52daea0cbc42e7f2aabbd6b7df818af722ed963
+  reviewed_sha256: 67143f95087a3f534decf8dcb030c4b8ea41046b21f6c934fc66baf9606688d4
 - path: app/src/rollback.tsx
   role: implementation
   mode: inline
@@ -23770,7 +23770,7 @@ files:
   - id: IMP-0025
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 8d3b9ddf158ea6f42ee938c6849222804edfe605e6a9905d1bbc720c38a77074
+  reviewed_sha256: d58b42bce791eb14963bd86d2f6adc899366fa1f24587e6a895297f218969e21
 - path: app/src/text-keys.test.tsx
   role: test
   mode: inline
@@ -24398,7 +24398,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: dc60da0b0bd1b64bfe048f9b764cd5a08565356926c2c941f6af22110e186ac7
+  reviewed_sha256: 71b33edd717efafc2584fb84e4fce43b5dfdef1b66ccc31813488ad4193aefac
 - path: app/src/image.ts
   role: implementation
   mode: inline
@@ -27422,7 +27422,7 @@ files:
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 1df2cca660e3c2ae5f6ac8a7161e269252fc25a0c7ba259fffb2616f336168b8
+  reviewed_sha256: 64829f9939f887316d6588722d9b896b7c7021d071f2010b895a1ca9049992ea
 - path: app/src/module_bindings/types/procedures.ts
   role: implementation
   mode: generated
@@ -31409,7 +31409,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 2b16c320a5b011131acad81592268313ed4f5697f2a6d9d8ef3c58556b9aa2e7
+  reviewed_sha256: 93d6076aa5fffafffc3621b05d8b5bfaade56ccfe7fc7921319e0e31031bc8f9
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline
@@ -31928,7 +31928,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 0f4085a677afd95728eb36a6424ce6fb06ff089f17f4ac8b268d415f4125e80a
+  reviewed_sha256: df15780d3779c3c6403f17f2970e2e51c0342a0e35e46d2f2838142dd70670c5
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
@@ -109931,7 +109931,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: c59f6c6b253aaa74c42407c0fcbefe2350c609af2209e6c4051186e22510015a
+  reviewed_sha256: 247fa6e0d1ecd8dbae1ea52612d6a61dd7a60368efbdf03ec5af7dd9d8305c11
 - path: app/test-fonts/DejaVuSans.ttf
   role: support
   mode: manifest
@@ -110645,7 +110645,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 9c0e0d4719c9ac7921c7abe86cd188fdad01a5126fa3cbcfb7b62251035de579
+  reviewed_sha256: 0ab12bbf83ffc7c142c077b780f1e155790ac5a9e507ebc56091e2bb531133e7
 - path: fork/capsule-store/tests/catalogue_revisions.rs
   role: test
   mode: inline
@@ -119252,7 +119252,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: 85be8d4152a774765dfc438d4184f21645c8fd21de38c8a52f0313fae4745c59
+  reviewed_sha256: ad40a726311b331dd15752b43d1a0db86f4514e60cddc8be312fb0e3b30605cd
 - path: packages/cas/manual.md
   role: support
   mode: generated

@@ -35,6 +35,11 @@ fn save(store: &mut MemoryStore, person: &str, set: Value, reset: Value) {
         "put":[],"delete":[],"text":{},"state":[],"set":set,"reset":reset});
     apply_change_set(store, "settings", &change.to_string(), &mut NoMeter).unwrap();
 }
+/// The answer when no catalogue step came after `revision`: each value's current form is the value itself.
+fn whole(revision: u64, values: Vec<SettingValue>) -> SettingValuesAsOf {
+    let forward = values.iter().map(|v| ForwardValue { id:v.id.clone(), body:Some(v.body.clone()), reason:None }).collect();
+    SettingValuesAsOf { revision, values, unknown:vec![], forward }
+}
 fn as_of(store: &MemoryStore, revision: u64, person: Option<&str>) -> SettingValuesAsOf {
     setting_values_as_of(store, revision, None, person).unwrap_or_else(|e| panic!("as of {revision}: {e}"))
 }
@@ -64,7 +69,7 @@ fn as_of_each_earlier_revision_after_three_saves_is_exactly_the_state_then() {
     for (revision, views) in (1..=3).zip(&then) {
         for ((capsule, person), held) in VIEWS.iter().zip(views) {
             let read = setting_values_as_of(&store, revision, *capsule, *person).unwrap();
-            assert_eq!(read, SettingValuesAsOf { revision, values:held.clone(), unknown:vec![] }, "as of {revision} for {capsule:?} {person:?}");
+            assert_eq!(read, whole(revision, held.clone()), "as of {revision} for {capsule:?} {person:?}");
         }
     }
     assert!(store == before, "an as-of read writes nothing");
@@ -105,7 +110,7 @@ fn a_value_from_before_the_log_is_kept_or_named_as_unknown() {
         reason:"It was written before the log began; revision 2 replaced it".into() }]);
     assert_eq!(state(&read.values), state(&first).into_iter().filter(|(id, _)| *id != owner.id).collect::<Vec<_>>());
     // owner's own value is his: another reader sees neither it nor that it is unknown.
-    assert_eq!(as_of(&store, 1, Some("mia")), SettingValuesAsOf { revision:1, values:mia_then, unknown:vec![] });
+    assert_eq!(as_of(&store, 1, Some("mia")), whole(1, mia_then));
     // A reset of a value from before the log is named the same way.
     save(&mut store, "owner", json!([]), json!([{"capsule":"rooms.main","setting":"layout.width","scope":"personal","person":"owner","revision":2}]));
     assert_eq!(as_of(&store, 2, Some("owner")).values.iter().find(|v| v.id == owner.id).map(|v| v.revision), Some(2), "revision 2's value is in the log");
@@ -146,7 +151,7 @@ fn as_of_just_before_the_oldest_entry_undoes_every_entry() {
     // The state before revision 1, the log's oldest entry: both saves undone, for every reader.
     for ((capsule, person), held) in VIEWS.iter().zip(&start) {
         let read = setting_values_as_of(&store, 0, *capsule, *person).unwrap();
-        assert_eq!(read, SettingValuesAsOf { revision:0, values:held.clone(), unknown:vec![] }, "as of 0 for {capsule:?} {person:?}");
+        assert_eq!(read, whole(0, held.clone()), "as of 0 for {capsule:?} {person:?}");
     }
     assert!(store == before, "an as-of read writes nothing");
     // A value from before the log that a logged change replaced is named, not guessed, as at any other revision.
@@ -211,6 +216,44 @@ fn as_of_across_a_catalogue_step_gives_each_value_in_its_form_then() {
     assert_eq!(read.values.iter().find(|v| v.id == override_then.id), Some(&override_then), "the override kept its source document");
     assert_eq!(read.unknown, vec![retired_widths(2)], "widths from before the log that the step retired can't be listed");
     assert_eq!(as_of(&store, 2, Some("ann")).values, setting_values(&store, None, Some("ann")));
+    // In the current catalogue's form (REQ-0046), carried through the step: the override is 50, as the store holds it
+    // now; both widths were retired, so they have no current form; the rest are as they were.
+    assert_eq!(read.forward.len(), read.values.len());
+    for (value, now) in read.values.iter().zip(&read.forward) {
+        assert_eq!((now.id.as_str(), &now.reason), (value.id.as_str(), &None));
+        let then: Value = serde_json::from_str(&value.body).unwrap();
+        match value.setting.as_str() {
+            "layout.width" => assert_eq!(now.body, None, "{} was retired", value.id),
+            "appearance.opacity" => {
+                let carried: Value = serde_json::from_str(now.body.as_ref().unwrap()).unwrap();
+                let mut expected = then.clone(); expected["value"] = json!(50);
+                assert_eq!(carried, expected);
+                assert_eq!(carried, serde_json::from_str::<Value>(&opacity(&store).body).unwrap(), "the form the store holds now");
+            }
+            _ => assert_eq!(serde_json::from_str::<Value>(now.body.as_ref().unwrap()).unwrap(), then, "{} untouched by the step", value.id),
+        }
+    }
+    // As of the step itself nothing comes after it: every value is in its current form already.
+    let after = as_of(&store, 2, Some("ann"));
+    assert!(after.forward.iter().zip(&after.values).all(|(f, v)| f.body.as_deref() == Some(v.body.as_str())));
+}
+
+#[test]
+fn a_step_whose_migration_the_store_does_not_hold_gives_no_current_form_and_names_the_step() {
+    let mut store = catalogue_store();
+    save(&mut store, "mia", json!([{"value":width(Some("mia"), 1111, 1),"replaces_revision":null}]), json!([]));
+    apply(&mut store, &migrating(1));
+    // The step's logged text loses its carried migration and names a version the world holds no migration from.
+    let mut logged: Value = serde_json::from_str(&store.log[&2].change_set).unwrap();
+    logged["catalogues"][0].as_object_mut().unwrap().remove("migration");
+    logged["catalogues"][0]["replaces_version"] = json!(99);
+    store.log.get_mut(&2).unwrap().change_set = logged.to_string();
+    let read = as_of(&store, 1, Some("mia"));
+    assert!(!read.forward.is_empty());
+    for now in &read.forward {
+        assert_eq!((&now.body, now.reason.as_deref()), (&None,
+            Some("The setting catalogue step at revision 2 has no migration the store holds, so its form now can't be worked out")));
+    }
 }
 
 #[test]

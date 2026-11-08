@@ -13,7 +13,7 @@ import type { AppImage } from './image'
 import { schemaDigests } from './schema-digest'
 import { loadStoredValues, saveSettings } from './store'
 import { live } from './fixtures/live-connection'
-import { fakeStore, stored, STORE, DB, PROFILE, storeQuery, type FakeStore } from './fixtures/store'
+import { fakeStore, row as valueRow, stored, STORE, DB, PROFILE, storeQuery, type FakeStore, type ValueDocument } from './fixtures/store'
 import cas from '../cas-image.json'
 
 vi.mock('./module_bindings', async original => {
@@ -30,7 +30,7 @@ beforeEach(() => { live.reset(); vi.spyOn(window, 'innerWidth', 'get').mockRetur
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); window.history.replaceState(null, '', '/') })
 
 const PAGE = 'cas.pages.revisions', LIST = 'cas.pages.revisions.list'
-const NAV = 'cas.navigation', NOTE = 'cas.floating', APP = 'cas.app'
+const NAV = 'cas.navigation', NOTE = 'cas.floating', APP = 'cas.app', BAR = 'cas.bar.bottom'
 const THICKNESS = 'layout.thickness', OPACITY = 'appearance.opacity', STATUS = 'appearance.show_status_line'
 const address = { store: STORE, db: DB, profile: PROFILE }
 const words = (cas as unknown as AppImage).text['en-GB']
@@ -45,8 +45,10 @@ const mine = async (fake: ReturnType<typeof fakeStore>) => (await loadStoredValu
   .filter(v => v.scope === 'personal').map(v => [v.capsule, v.setting, v.value]).sort()
 
 // The page against the fake store, after `before` (saves made through the fake) has run.
-async function withStore(overrides: Partial<FakeStore> = {}, before?: (fake: ReturnType<typeof fakeStore>) => Promise<void>) {
+async function withStore(overrides: Partial<FakeStore> = {}, before?: (fake: ReturnType<typeof fakeStore>) => Promise<void>,
+  edit?: (image: AppImage) => void) {
   const image = structuredClone(cas) as unknown as AppImage
+  edit?.(image)
   image.built_against = { ...image.built_against, schema_index: [...await schemaDigests(image)][0] }
   const fake = fakeStore({ image, values: [], ...overrides })
   await before?.(fake)
@@ -239,6 +241,140 @@ test('a store update from elsewhere draws the page anew and keeps the open panel
   await waitFor(() => expect(within(panel(4)).getAllByRole('checkbox').map(r => r.closest('li')!.dataset.capsule)).toEqual([APP, NOTE, NAV]))
   expect(box(4, APP)).not.toBeChecked()
   expect(box(4, NOTE)).toBeChecked()
-  expect(box(4, NAV)).toHaveAccessibleDescription('Thickness 320 → 300')
+  // The thickness is new to the panel since it opened, so it starts unchecked and says so.
+  expect(box(4, NAV)).not.toBeChecked()
+  expect(box(4, NAV)).toHaveAccessibleDescription('Thickness 320 → 300 New since you opened this')
   expect(document.activeElement).toBe(box(4, NOTE))
+})
+
+// A logged entry given without its text, as a store's older history is.
+const logged = (revision: number, intent = `Save ${revision}`) => ({ revision, name: `settings.${revision}`, made_by: { kind: 'person', id: PROFILE },
+  saved_ms: Date.UTC(2026, 10, 6, 9, revision), intent, counts: { put: 0, delete: 0, set: 1, reset: 0, text: 0, state: 0, themes: 0, catalogues: 0, types: 0 } })
+// The store's as-of reply for revision: the values then, what it can't give, and each value's current form (forward:
+// a document, null when a step retired it, or a reason), as fork/capsule-store/src/lib.rs encodes them.
+const asOfReply = (revision: number, then: ValueDocument[], forward: (ValueDocument | null | string)[], unknown: unknown[] = []) =>
+  ({ body: JSON.stringify([0, [revision, then.map((doc, n) => valueRow(doc, n)), unknown,
+    forward.map((now, n) => [`value-${n}`, now && typeof now === 'object' ? [0, JSON.stringify(now)] : [1, []], typeof now === 'string' ? [0, now] : [1, []]])]]) })
+const save = () => act(() => within(panel(4)).getByRole('button', { name: word('cas.history.rollback.save') }).click())
+
+test("values are compared and saved in their current form: a capsule only a catalogue step changed isn't listed", async () => {
+  // As of revision 4 the person held opacity 90 and thickness 300, a status line of false and a bottom bar of 200. A step at
+  // 5 mapped 90 to 50 and 300 to 310, and retired the bottom bar's value; the person set the thickness to 320 since. The
+  // step's effect on the status line can't be worked out.
+  const reason = "The setting catalogue step at revision 5 has no migration the store holds, so its form now can't be worked out"
+  const then = [stored(NOTE, OPACITY, 'personal', 90), stored(NAV, THICKNESS, 'personal', 300), stored(APP, STATUS, 'personal', false),
+    stored('cas.bar.bottom', THICKNESS, 'personal', 200)]
+  const fake = await withStore({ revision: 6, history: [logged(4), logged(5, 'Step the setting catalogue'), logged(6)],
+    values: [stored(NOTE, OPACITY, 'personal', 50), stored(NAV, THICKNESS, 'personal', 320, { revision: 2 }), stored(APP, STATUS, 'personal', false)],
+    reply: { setting_values_as_of: asOfReply(4, then, [{ ...then[0], value: 50 }, { ...then[1], value: 310 }, reason, null]) } })
+  await open(4)
+  expect(within(panel(4)).getAllByRole('checkbox').map(r => r.closest('li')!.dataset.capsule)).toEqual([APP, NAV])
+  // The thickness goes back to 300 in its current form, 310, over the person's 320.
+  expect(box(4, NAV)).toHaveAccessibleDescription('Thickness 320 → 310')
+  expect(box(4, APP)).toBeDisabled()
+  expect(box(4, APP)).toHaveAccessibleDescription(expect.stringContaining(`Can't roll back Show status line. ${reason}.`))
+  save()
+  await waitFor(() => expect(fake.world.revision).toBe(7))
+  expect(fake.changeSets().at(-1)).toMatchObject({ intent: `Roll back ${title(NAV)} to revision 4`, reset: [],
+    set: [{ replaces_revision: 2, value: { capsule: NAV, setting: THICKNESS, scope: 'personal', person: PROFILE, value: 310, revision: 3 } }] })
+  expect(await mine(fake)).toEqual([[APP, STATUS, false], [NOTE, OPACITY, 50], [NAV, THICKNESS, 310]])
+})
+
+test("a step's marker that it retired values from before the log goes only on changes of that setting", async () => {
+  const marker = ['', '', THICKNESS, '', [1, []], [1, []],
+    "The setting catalogue step at revision 5 retired every layout.thickness value; any held from before the log began can't be listed"]
+  await withStore({ revision: 6, history: [logged(4), logged(5), logged(6)],
+    values: [stored(NAV, THICKNESS, 'personal', 300), stored(BAR, OPACITY, 'personal', 55)],
+    reply: { setting_values_as_of: asOfReply(4, [], [], [marker]) } })
+  await open(4)
+  expect(box(4, NAV)).toBeDisabled()
+  expect(box(4, NAV)).toHaveAccessibleDescription(expect.stringContaining("Can't roll back Thickness. The setting catalogue step at revision 5 retired"))
+  // The bottom bar's opacity isn't a thickness, though the bar holds one too: the marker isn't on it.
+  expect(box(4, BAR)).not.toBeDisabled()
+  expect(box(4, BAR)).toBeChecked()
+  expect(box(4, BAR)).toHaveAccessibleDescription('Opacity 55 → 100')
+})
+
+test('after the last entry, Roll back to before revision <oldest>… opens the panel as of the revision before it', async () => {
+  const fake = await withStore({}, threeSaves)
+  const before = within(list()).getByRole('button', { name: 'Roll back to before revision 4…' })
+  expect(before).toHaveAttribute('data-focus-stop')
+  expect(before.compareDocumentPosition(row(4)) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy()
+  act(() => before.click())
+  await waitFor(() => expect(within(panel(3)).getAllByRole('checkbox')).toHaveLength(3))
+  expect(before).toHaveAttribute('aria-expanded', 'true')
+  expect(within(panel(3)).getAllByRole('checkbox').map(r => r.closest('li')!.dataset.capsule)).toEqual([APP, NOTE, NAV])
+  act(() => within(panel(3)).getByRole('button', { name: word('cas.history.rollback.save') }).click())
+  await waitFor(() => expect(fake.world.revision).toBe(7))
+  expect(fake.changeSets().at(-1)).toMatchObject({ intent: 'Roll back 3 capsules to revision 3', set: [] })
+  expect(await mine(fake)).toEqual([])
+  await waitFor(() => expect(document.activeElement).toBe(within(list()).getByRole('button', { name: 'Roll back to before revision 4…' })))
+})
+
+test('a stale base is refused; the read that follows clears the refusal, and a capsule new since then starts unchecked', async () => {
+  const fake = await withStore({}, threeSaves)
+  await open(4)
+  // Someone else saves the thickness before the person presses Roll back; the page hasn't heard yet.
+  await saveSettings(address, 6, [{ capsule: NAV, setting: THICKNESS, value: 320, replaces_revision: 1 }], 'Elsewhere', fake.fetch)
+  save()
+  await waitFor(() => expect(within(panel(4)).getByRole('alert')).toHaveTextContent(
+    /^Not rolled back\. The store refused the change: expected world revision 6, current revision 7\.$/))
+  expect(fake.world.log).toHaveLength(4)
+  act(() => live.publish(BigInt(fake.world.revision), 3n))
+  await waitFor(() => expect(within(panel(4)).queryByRole('alert')).toBeNull())
+  expect(box(4, NAV)).not.toBeChecked()
+  expect(box(4, NAV)).toHaveAccessibleDescription('Thickness 320 → 300 New since you opened this')
+  expect([box(4, APP), box(4, NOTE)].every(b => (b as HTMLInputElement).checked)).toBe(true)
+  save()
+  await waitFor(() => expect(fake.world.revision).toBe(8))
+  expect(fake.changeSets().at(-1)).toMatchObject({ base_world_revision: 7, intent: 'Roll back 2 capsules to revision 4' })
+  expect(await mine(fake)).toEqual([[NAV, THICKNESS, 320]])
+})
+
+test("focus the person moved away isn't pulled back by a later redraw", async () => {
+  const fake = await withStore({}, threeSaves)
+  await open(4)
+  act(() => box(4, NOTE).focus())
+  act(() => box(4, NOTE).blur())
+  expect(document.activeElement).toBe(document.body)
+  await act(async () => { await Promise.resolve() })
+  const section = list().closest('[data-capsule-id]')
+  await saveSettings(address, 6, [{ capsule: NAV, setting: THICKNESS, value: 320, replaces_revision: 1 }], 'Elsewhere', fake.fetch)
+  act(() => live.publish(BigInt(fake.world.revision), 3n))
+  await waitFor(() => expect(list().closest('[data-capsule-id]')).not.toBe(section))
+  await waitFor(() => expect(within(panel(4)).getAllByRole('checkbox')).toHaveLength(3))
+  expect(document.activeElement).not.toBe(box(4, NOTE))
+  expect(panel(4).contains(document.activeElement)).toBe(false)
+})
+
+test('shared values: one the person may set is listed and saved; locked, closed and off ones are neither', async () => {
+  const shared = async (fake: ReturnType<typeof fakeStore>, base: number, capsule: string, setting: string, value: unknown) => {
+    const change = { schema: 'capsuleer/change-set@1', id: `settings.shared-${base}`, made_by: { kind: 'person', id: PROFILE }, intent: `Share ${capsule}`,
+      base_world_revision: base, check_only: false, put: [], delete: [], text: {}, state: [], reset: [],
+      set: [{ replaces_revision: null, value: stored(capsule, setting, 'shared', value) }] }
+    const response = await fake.fetch(`${STORE}/v1/database/${DB}/call/apply_change_set`, { method: 'POST',
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify([change.id, JSON.stringify(change)]) })
+    expect(response.status).toBe(200)
+  }
+  const fake = await withStore({}, async fake => {
+    await shared(fake, 3, NAV, THICKNESS, 260)
+    await shared(fake, 4, NOTE, OPACITY, 30)
+    await shared(fake, 5, APP, STATUS, false)
+    await shared(fake, 6, 'cas.bar.bottom', THICKNESS, 100)
+  }, image => {
+    // The note's opacity is locked by its type, the status line off, and the bottom bar's shared layer closed.
+    image.capsules[NOTE].settings![OPACITY].policy = 'locked'
+    image.capsules[APP].settings![STATUS].policy = 'off'
+    ;(image.capsules['cas.bar.bottom'].settings![THICKNESS].layers as Record<string, unknown>).shared = { closed: 'scope' }
+  })
+  act(() => within(list()).getByRole('button', { name: 'Roll back to before revision 4…' }).click())
+  await waitFor(() => expect(within(panel(3)).getAllByRole('checkbox')).toHaveLength(1))
+  expect(within(panel(3)).getAllByRole('checkbox').map(r => r.closest('li')!.dataset.capsule)).toEqual([NAV])
+  expect(box(3, NAV)).toHaveAccessibleDescription('Thickness 260 → 224')
+  act(() => within(panel(3)).getByRole('button', { name: word('cas.history.rollback.save') }).click())
+  await waitFor(() => expect(fake.world.revision).toBe(8))
+  expect(fake.changeSets().at(-1)).toMatchObject({ set: [], reset: [{ capsule: NAV, setting: THICKNESS, scope: 'shared', revision: 1 }] })
+  expect((fake.changeSets().at(-1)!.reset as Record<string, unknown>[])[0]).not.toHaveProperty('person')
+  const kept = (await loadStoredValues(address, fake.fetch)).filter(v => v.scope === 'shared').map(v => [v.capsule, v.setting, v.value]).sort()
+  expect(kept).toEqual([[APP, STATUS, false], ['cas.bar.bottom', THICKNESS, 100], [NOTE, OPACITY, 30]])
 })

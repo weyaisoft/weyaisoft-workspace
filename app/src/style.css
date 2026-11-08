@@ -270,7 +270,8 @@ body { margin: 0; }
 .rollback-row input { margin: 0; width: 18px; height: 18px; }
 .rollback-row label, .rollback-line, .rollback-why { grid-column: 2; min-width: 0; }
 .rollback-id, .rollback-line { color: var(--theme-text_2); font-size: 0.85em; }
-.rollback-why { margin: 0; font-size: 0.85em; }
+.rollback-why, .rollback-new { margin: 0; font-size: 0.85em; grid-column: 2; }
+.history-before { display: flex; flex-wrap: wrap; padding-block: 4px; overflow-wrap: anywhere; }
 .rollback-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 /* The command line (src/command.tsx, ticket 2785): its label and field on one line, the field taking the room left, and
    what Enter said (Saved, or the refusal with its choices) on its own line under them, wrapping on a narrow screen. */

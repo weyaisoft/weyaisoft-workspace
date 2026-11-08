@@ -144,6 +144,8 @@
     "cas.history.rollback.refused": "Not rolled back. {reason}",
     "cas.history.rollback.intent.one": "Roll back {title} to revision {revision}",
     "cas.history.rollback.intent.many": "Roll back {count} capsules to revision {revision}",
+    "cas.history.rollback.new": "New since you opened this",
+    "cas.history.rollback.before": "Roll back to before revision {revision}…",
     "cas.command.running": "Running the command…",
     "cas.command.saved": "Saved",
     "cas.command.refused": "Not saved. {reason}",

@@ -420,10 +420,15 @@ pub fn undo_change_set(store: &mut impl Backend, revision: u64, profile: &str, m
 /// listed.
 #[derive(spacetimedb::SpacetimeType, Clone, Debug, PartialEq)]
 pub struct UnknownValue { pub id: String, pub capsule: String, pub setting: String, pub scope: String, pub person: Option<String>, pub locale: Option<String>, pub reason: String }
-/// The as-of read's answer: the stored values that held right after `revision` was saved, as setting_values gives them,
-/// and what it can't give.
+/// One as-of value in the current setting catalogue's form (REQ-0046): its document carried through every catalogue
+/// step after the as-of revision (`body`); nothing when a step since retired it, so it has no current form; or, when a
+/// step's migration isn't held and its effect can't be worked out, why (`reason`, naming the step), never a guess.
 #[derive(spacetimedb::SpacetimeType, Clone, Debug, PartialEq)]
-pub struct SettingValuesAsOf { pub revision: u64, pub values: Vec<SettingValue>, pub unknown: Vec<UnknownValue> }
+pub struct ForwardValue { pub id: String, pub body: Option<String>, pub reason: Option<String> }
+/// The as-of read's answer: the stored values that held right after `revision` was saved, as setting_values gives them,
+/// what it can't give, and each value's current form (`forward`, one per value, in the same order).
+#[derive(spacetimedb::SpacetimeType, Clone, Debug, PartialEq)]
+pub struct SettingValuesAsOf { pub revision: u64, pub values: Vec<SettingValue>, pub unknown: Vec<UnknownValue>, pub forward: Vec<ForwardValue> }
 /// One address's value during the walk back: held, or not knowable from the log.
 enum Held { Value(SettingValue), Unknown(UnknownValue) }
 fn unknown_value(v: &Value, reason: String) -> Held {
@@ -446,6 +451,23 @@ fn carried(steps: &[Step], address: &str, mut value: Value, from: u64, before: u
         }
     }
     Some(value)
+}
+/// A value held right after revision `after`, carried forward through each catalogue step logged since, as each step's
+/// migration moved held values: its current form, None when a step retired it, or the revision of a step whose migration
+/// isn't held, so what it did can't be worked out. A step's own set and reset entries don't shield a value from its
+/// migration here, since the value carried is the one held before the step.
+fn forward(steps: &[Step], value: &Value, after: u64) -> Result<Option<Value>, u64> {
+    let setting = value["setting"].as_str().unwrap_or("");
+    let mut now = value.clone();
+    for step in steps.iter().filter(|s| s.revision > after) {
+        if !step.migration.is_object() { return Err(step.revision); }
+        match capsule_compiler::migrated_value(&step.migration, setting, &now["value"]) {
+            Some(Some(to)) => now["value"] = to,
+            Some(None) => return Ok(None),
+            None => {}
+        }
+    }
+    Ok(Some(now))
 }
 /// The newest logged write of `address` before `before`: a set's value, or None for a reset.
 fn last_write(log: &[ChangeSetLog], address: &str, before: u64) -> Option<(u64, Option<Value>)> {
@@ -473,7 +495,8 @@ fn moved_from(migration: &Value, setting: &str, now: &Value) -> Option<Value> {
 /// mapped or retired. A value the log carries is given in the form it had then, carried through any step between its
 /// write and then. What the log can't say is in `unknown`, named, never guessed: a value from before the log began that a
 /// later change replaced or reset, or that a later step may have rewritten. Values whose source document has gone since
-/// carry document 0. Only what setting_values shows the same reader is returned (REQ-0022), narrowed the same way. The
+/// carry document 0. `forward` gives each value carried on through every step after `revision`, in the current catalogue's
+/// form, which a rollback compares and saves (REQ-0046). Only what setting_values shows the same reader is returned (REQ-0022), narrowed the same way. The
 /// revision just before the log's oldest entry gives the state before it, with every logged entry undone; one further
 /// back, or after now, is refused, naming the range the log covers, and so is a walk past a revision the log lacks.
 /// Reading writes nothing. Capsule documents and their own values are not walked back.
@@ -581,7 +604,15 @@ pub fn setting_values_as_of(store: &impl Backend, revision: u64, capsule: Option
     }
     values.sort_by(|a,b| a.id.cmp(&b.id));
     unknown.sort_by(|a,b| (&a.id, &a.setting, &a.reason).cmp(&(&b.id, &b.setting, &b.reason)));
-    Ok(SettingValuesAsOf { revision, values, unknown })
+    let forward = values.iter().map(|row| {
+        let body: Value = serde_json::from_str(&row.body).map_err(|e| format!("a stored value of {} on {} is not JSON: {e}", row.setting, row.capsule))?;
+        Ok(match self::forward(&steps, &body, revision) {
+            Ok(now) => ForwardValue { id:row.id.clone(), body:now.map(|v| v.to_string()), reason:None },
+            Err(r) => ForwardValue { id:row.id.clone(), body:None, reason:Some(format!(
+                "The setting catalogue step at revision {r} has no migration the store holds, so its form now can't be worked out")) },
+        })
+    }).collect::<Result<Vec<_>,String>>()?;
+    Ok(SettingValuesAsOf { revision, values, unknown, forward })
 }
 
 pub fn app_image(store: &impl Backend) -> Option<AppImage> { store.image() }
