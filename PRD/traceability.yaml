@@ -33610,7 +33610,7 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Ticket 2679 - picks Light from Settings at 1440 and 375 px; frame, page, bar and floating note restyle at once, a reload keeps it, Reset brings dark back.
-  reviewed_sha256: 6d978b47cb60872ddd105b2b1297359b1cad97a890582f6a54c29dc7d2b027b9
+  reviewed_sha256: 0aa30fe6c8cf7d3752511920610afe528469bf2d9b0073bed0d04e31820fbac9
 - path: app/test-scheduling.test.mjs
   role: test
   mode: inline
@@ -94561,7 +94561,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 937b7a754d9f8f673404ac59a359bd685a4270903f43fcd879671d6f473d0376
+  reviewed_sha256: 2a6da3f6c8dfb73246a413040c04f4cda5ab2db433ed4c089cef9cafafb1ba0d
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -111747,7 +111747,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 82d6f8e2bf6f88c3732093aae1fb147e3a3a276e8b2cbee39fb2e57fa137445b
+  reviewed_sha256: 9c80946e33b80eb257c9a09ed9d784c7f4913f70e46b1ac03d3efa6b4cf84a4d
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -131371,7 +131371,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2287 spec - the browser acceptance test for every opening route, keyboard reach, Escape layering and a cancelled move.
-  reviewed_sha256: 8c276807672df835bd114adc7c23be5412b60b49c1bd0e3f09cb54f520fa4139
+  reviewed_sha256: cfd27692b84306f0a5c5de2d335f8bcb3fe5c7066a0da6addc596082269ebc7a
 - path: app/status-line-browser.test.mjs
   role: test
   mode: inline

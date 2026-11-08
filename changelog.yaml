@@ -2087,3 +2087,15 @@ entries:
       - "validate_traceability.py --base origin/main passed."
     evidence:
       - memory.yaml
+  - date: "2026-11-08"
+    task_id: goal1_goal8_proofs
+    summary: Two proofs - every drawn capsule on every CAS page restyles when the theme switches, with no reload (goal 1); every control on Gallery, Map, History and the command line is reachable by Tab, and every capsule's menu opens by Shift+F10 with focus back on Escape (goal 8)
+    status: verified
+    changes:
+      - "Branch feat/goal-proofs-2 (savvy-medium agent) - app/theme-browser.test.mjs goal 1 test (each colour checked against the two theme files, no allow-list); app/keyboard-reach-browser.test.mjs goal 8 test (every tab stop on the page reached by a round of Tab, menus by Shift+F10, no pointer events)."
+    verification:
+      - "Both files 21 passed at 1440 and 375 px (Home 20, Settings 24, Help 19, Gallery 42, Map 19, History 19 capsules restyled; 57, 36 and 33 tab stops at 1440 px); each test shown to fail when a page colour is pinned or a focus marker removed; tsc -b, test-scheduling, screen-check and scripts/ci.py --event pr passed."
+      - "Found: at 1440 px Shift+Tab can't reach the right-hand bar's six controls (the bar closes as focus leaves backwards); Tab reaches them. Fixed next on fix/right-bar-shift-tab."
+    evidence:
+      - app/theme-browser.test.mjs
+      - app/keyboard-reach-browser.test.mjs
