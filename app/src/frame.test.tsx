@@ -386,6 +386,22 @@ test('Shift+Tab onto a zone opens its bar at its last stop and walks back throug
   expect(document.activeElement).toBe(at('cas.bar.left'))
 })
 
+// The backward flag lasts only while the Shift+Tab is down: after its key-up, or a lost window focus, a zone focused
+// some other way (a screen reader, the window coming back) opens at the bar itself; Ctrl+Shift+Tab is not a step back.
+test.each([
+  ['after the key comes up', () => fireEvent.keyUp(window, { key: 'Tab', shiftKey: true })],
+  ['after the window loses focus', () => fireEvent.blur(window)],
+  ['for Ctrl+Shift+Tab', () => {}],
+])('a zone focused %s opens at the bar itself', (_, between) => {
+  const { at, container } = draw({ 'cas.bar.left': { 'behaviour.show': 'slide', 'behaviour.closed': 'hidden' } })
+  const zone = container.querySelector<HTMLElement>('[data-zone-for="cas.bar.left"]')!
+  fireEvent.keyDown(window, { key: 'Tab', shiftKey: true, ctrlKey: _ === 'for Ctrl+Shift+Tab' })
+  between()
+  act(() => zone.focus())
+  expect(at('cas.bar.left')!.dataset.state).toBe('open')
+  expect(document.activeElement).toBe(at('cas.bar.left'))
+})
+
 test('Shift+Tab onto a strip bar that opens on focus opens it at its last stop; one opened by hand keeps focus', () => {
   const selection = draw({ 'cas.bar.left': { 'behaviour.show': 'slide', 'behaviour.opens': 'selection', 'behaviour.closed': 'strip' } }).at
   act(() => selection('cas.navigation')!.focus())

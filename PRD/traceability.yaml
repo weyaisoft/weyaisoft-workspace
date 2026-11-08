@@ -22250,7 +22250,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
       bottom, and target rails and strips.
-  reviewed_sha256: 751672dd9a4bcfb88e4e85c74aeb854294a6c7bc86584f7f9ebcd1dc3ffdb458
+  reviewed_sha256: 6f3659f092be55bf745a65c9d8861a02dc7bcf02fcbed4f660d6c0e43473c877
 - path: app/src/frame.tsx
   role: implementation
   mode: inline
@@ -22432,7 +22432,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 44c004dc74507a3e7ef194e4d1568d85585288c1570886510703628e6704c679
+  reviewed_sha256: da953e719978e5bd130aa9f1677817806529a481e0b9a9a393321472d37e2255
 - path: app/src/frameless.test.tsx
   role: test
   mode: inline

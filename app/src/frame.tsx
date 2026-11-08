@@ -273,13 +273,15 @@ export function BarSlot({ image, id, form, label, children, showError }: { image
     })
     const away = unconsumed(() => { if (!covered()) shut() })
     const view = element.ownerDocument.defaultView ?? window
-    const press = (event: KeyboardEvent) => { backward.current = event.key === 'Tab' && event.shiftKey }
+    const press = (event: KeyboardEvent) => {
+      backward.current = event.key === 'Tab' && event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey
+    }
     const lift = () => { backward.current = false }
-    // Shift+Tab onto a closed bar that opens on focus (a strip; a bar drawn as a rail has its own stops in it already)
-    // opens it, and focus then goes to its last stop.
+    // Shift+Tab arriving in a closed bar that opens on focus (on the bar, or on a rail's small child, whose opened bar
+    // draws more stops after it) opens it, and focus then goes to its last stop.
     const arrive = (event: FocusEvent) => {
       const bar = section()
-      if (backward.current && opens !== 'manual' && event.target === bar && bar.getAttribute('data-state') !== 'open' &&
+      if (bar && backward.current && opens !== 'manual' && bar.getAttribute('data-state') !== 'open' &&
         !element.contains(event.relatedTarget as Node | null)) refocus.current = 'last'
     }
     // Focus moving out of the slot before the bar opened (a focus the opener's quiet mark held shut) drops that wish.
@@ -289,7 +291,7 @@ export function BarSlot({ image, id, form, label, children, showError }: { image
         refocus.current = undefined
     }
     view.addEventListener('keydown', press, true); view.addEventListener('keyup', lift, true)
-    view.addEventListener('pointerdown', lift, true)
+    view.addEventListener('pointerdown', lift, true); view.addEventListener('blur', lift)
     element.addEventListener('focusin', arrive); element.addEventListener('focusout', left)
     if (show === 'hover') element.addEventListener('pointerenter', enter)
     element.addEventListener('pointerleave', leave)
@@ -303,7 +305,7 @@ export function BarSlot({ image, id, form, label, children, showError }: { image
       element.removeEventListener('keydown', key); element.removeEventListener('capsule-dispatch', dispatched)
       element.removeEventListener('focusout', out); window.removeEventListener('blur', away)
       view.removeEventListener('keydown', press, true); view.removeEventListener('keyup', lift, true)
-      view.removeEventListener('pointerdown', lift, true)
+      view.removeEventListener('pointerdown', lift, true); view.removeEventListener('blur', lift)
       element.removeEventListener('focusin', arrive); element.removeEventListener('focusout', left)
     }
   }, [id, show, closed, opens, setOpen, frame.close])
