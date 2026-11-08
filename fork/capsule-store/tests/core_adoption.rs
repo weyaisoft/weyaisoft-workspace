@@ -119,23 +119,26 @@ fn a_world_still_loading_is_refused() {
 /// Goal 1: a store built before the core listed the frame's colour pairs, holding the dark theme as it then shipped
 /// (`dark`): core version 5 without frame_pairs, the old app_map-less core as `old` plays it otherwise.
 fn before_frame_pairs(dark: impl Fn(&mut Value)) -> MemoryStore {
+    world(true, |path, doc| if path.ends_with("themes/dark.json") { dark(doc) })
+}
+/// The embedded world, each source passed through `edit` by its path; with `old_core`, its core and words as
+/// before_frame_pairs plays them.
+fn world(old_core: bool, edit: impl Fn(&str, &mut Value)) -> MemoryStore {
     let sources: Vec<(String, String)> = embedded::BASELINE.iter().map(|(n, t)| {
         let path = n.replace('\\', "/");
         let mut doc: Value = serde_json::from_str(t).unwrap();
-        if path.ends_with("catalogue/core.json") {
+        let before = doc.clone();
+        if old_core && path.ends_with("catalogue/core.json") {
             doc["version"] = json!(5);
             doc.as_object_mut().unwrap().remove("frame_pairs");
             for list in ["renderers", "types"] {
                 doc[list].as_array_mut().unwrap().retain(|entry| entry["id"] != "app_map");
             }
-        } else if path.ends_with("themes/dark.json") {
-            dark(&mut doc);
-        } else if path.ends_with("catalogue/text.en-GB.json") {
+        } else if old_core && path.ends_with("catalogue/text.en-GB.json") {
             for key in app_map_keys() { doc["entries"].as_object_mut().unwrap().remove(&key); }
-        } else {
-            return (n.to_string(), t.to_string());
         }
-        (n.to_string(), doc.to_string())
+        edit(&path, &mut doc);
+        if doc == before { (n.to_string(), t.to_string()) } else { (n.to_string(), doc.to_string()) }
     }).collect();
     let mut store = MemoryStore::default();
     load_world_batch(&mut store, &json!(sources).to_string(), true).unwrap();
@@ -176,16 +179,19 @@ fn a_store_holding_the_first_dark_theme_adopts_the_core_with_the_shipped_theme()
     { let change = map_capsule(&store); apply_change_set(&mut store, "rows", &change, &mut NoMeter) }.unwrap();
 }
 
-/// Goal 1 (return round 1): a held theme the build doesn't ship newer stays as it is, so one failing the new core's
-/// frame pairs is still refused, naming the pair, and nothing is written.
+/// Goal 1 (return round 1): a held theme the build doesn't ship stays as it is, so one failing the new core's frame
+/// pairs is still refused, naming the pair, and nothing is written. Since shipped_theme_repair every held theme at a
+/// shipped id becomes the shipped one, so the failing theme here is a tried theme with an id of its own.
 #[test]
 fn a_held_theme_failing_the_new_frame_pairs_with_no_newer_shipped_one_is_refused() {
-    let shipped_version = before_frame_pairs(|_| {});
-    let shipped = held_theme(&shipped_version, "dark")["version"].as_u64().unwrap();
-    let mut store = before_frame_pairs(|dark| { first_dark(dark); dark["version"] = json!(shipped); });
+    let mut store = before_frame_pairs(|_| {});
+    let mut sea = shipped_theme("dark");
+    first_dark(&mut sea);
+    sea["id"] = json!("sea"); sea["label_key"] = json!("theme.sea");
+    save_theme(&mut store, &sea).unwrap_or_else(|e| panic!("the tried theme: {e}"));
     let before = store.clone();
     let error = adopt_shipped_core(&mut store).unwrap_err();
-    assert!(error.contains("T_CONTRAST") && error.contains("theme dark frame pair loss on surface_2: token(loss) against token(surface_2) is 4.33:1; requires 4.5:1"), "{error}");
+    assert!(error.contains("T_CONTRAST") && error.contains("theme sea frame pair loss on surface_2: token(loss) against token(surface_2) is 4.33:1; requires 4.5:1"), "{error}");
     assert!(store == before, "a refused adoption writes nothing");
 }
 
@@ -211,4 +217,143 @@ fn adoption_brings_the_shipped_theme_and_no_change_set_replaces_it() {
     assert!(error.contains("R_THEME_SHIPPED"), "{error}");
     assert!(store == before, "a refused theme writes nothing");
     assert_eq!(held_theme(&store, "dark"), shipped_dark);
+}
+
+fn shipped_theme(id: &str) -> Value {
+    serde_json::from_str(embedded::BASELINE.iter().find(|(n, _)| n.replace('\\', "/").ends_with(&format!("themes/{id}.json"))).unwrap().1).unwrap()
+}
+/// Saves a person's theme as the app's tryTheme sends it, with the words its label names, at the world's current revision.
+fn save_theme(store: &mut MemoryStore, theme: &Value) -> Result<String, String> {
+    let id = theme["id"].as_str().unwrap();
+    let change = json!({"schema":"capsuleer/change-set@1","id":format!("themes.{id}"),"made_by":{"kind":"person","id":"owner"},
+        "intent":format!("Try the theme {id}"),"base_world_revision":store.metadata.revision,"check_only":false,"put":[],"delete":[],
+        "themes":[theme],"text":{"en-GB":{theme["label_key"].as_str().unwrap():id}},"state":[]});
+    apply_change_set(store, "spec", &change.to_string(), &mut NoMeter)
+}
+/// owner picks `theme` in appearance.theme, his own value, replacing his stored revision `replaces`.
+fn pick(store: &mut MemoryStore, theme: &str, replaces: Option<u64>) -> Result<String, String> {
+    let change = json!({"schema":"capsuleer/change-set@1","id":"pick.theme","made_by":{"kind":"person","id":"owner"},
+        "intent":"Pick a theme.","base_world_revision":store.metadata.revision,"check_only":false,"put":[],"delete":[],"text":{},
+        "set":[{"replaces_revision":replaces,"value":{"schema":"capsuleer/setting-value@1","capsule":"climate.app",
+        "setting":"appearance.theme","scope":"personal","person":"owner","value":theme,"revision":replaces.unwrap_or(0) + 1,
+        "changed_ms":1793010000000u64,"changed_by":"owner"}}]});
+    apply_change_set(store, "pick", &change.to_string(), &mut NoMeter)
+}
+fn picked(store: &MemoryStore) -> Option<Value> {
+    setting_values(store, Some("climate.app"), Some("owner")).into_iter().find(|v| v.setting == "appearance.theme")
+        .map(|v| serde_json::from_str::<Value>(&v.body).unwrap()["value"].clone())
+}
+fn theme_rows(store: &MemoryStore, id: &str) -> Vec<Document> {
+    store.documents.values().filter(|d| d.active && serde_json::from_str::<Value>(&d.template).unwrap()["id"] == id).cloned().collect()
+}
+/// A person's light at version 999: saved before a release shipped light, or under its id before store_trust.
+fn persons_light() -> Value {
+    let mut light = shipped_theme("light");
+    light["version"] = json!(999);
+    light
+}
+/// A person's dark at a version above the shipped one, as a change set saved it before store_trust.
+fn persons_dark() -> Value {
+    let mut dark = shipped_theme("dark");
+    dark["version"] = json!(dark["version"].as_u64().unwrap() + 1);
+    dark["tokens"]["accent"]["value"] = json!("#5b9bff");
+    dark
+}
+/// The embedded world with the shipped theme `id` replaced by `theme`; with `old_core`, as before_frame_pairs plays it.
+fn taken(id: &str, theme: &Value, old_core: bool) -> MemoryStore {
+    let file = format!("themes/{id}.json");
+    world(old_core, |path, doc| if path.ends_with(&file) { *doc = theme.clone(); })
+}
+
+/// shipped_theme_repair (triage 2026-11-08, store trust): a person's light at version 999, which no change set can lower,
+/// gives way to the shipped light when the store adopts what this build ships, at the core it already holds: one
+/// revision, by the system, and nothing else written. owner's pick of light still holds, since it names the id; the
+/// image carries the shipped light, a restart from the rows alone holds it, and the person still can't put theirs back.
+/// Expected red before the fix: the person's light stayed as everyone's light.
+#[test]
+fn a_persons_light_at_version_999_gives_way_to_the_shipped_light_and_their_pick_holds() {
+    let mut store = taken("light", &persons_light(), false);
+    pick(&mut store, "light", None).unwrap_or_else(|e| panic!("owner picks light: {e}"));
+    let (settings, states, revision) = (store.settings.clone(), store.states.clone(), store.metadata.revision);
+    let outcome = adopt_shipped_core(&mut store).unwrap_or_else(|e| panic!("{e}"));
+    let version = shipped_core()["version"].clone();
+    assert_eq!(serde_json::from_str::<Value>(&outcome).unwrap(), json!({"adopted":false,"core":version,"themes":["light"]}));
+    assert_eq!(store.metadata.revision, revision + 1, "one revision");
+    assert_eq!(held_core(&store)["version"], version);
+    assert_eq!(held_theme(&store, "light"), shipped_theme("light"), "the shipped light replaced the person's");
+    assert_eq!(theme_rows(&store, "light").len(), 1);
+    assert_eq!((store.settings.clone(), store.states.clone()), (settings, states), "saved values and person state are kept");
+    assert_eq!(picked(&store), Some(json!("light")), "the pick names a theme the world still holds");
+    let log = history(&store, 1).unwrap();
+    assert_eq!((log[0].name.as_str(), log[0].made_by.kind.as_str()), ("core adoption", "system"));
+    assert!(store.metadata.image_pending, "the next emit carries the shipped light");
+    emit_app_image(&mut store).unwrap();
+    let image: Value = serde_json::from_str(&store.image.as_ref().unwrap().image).unwrap();
+    assert_eq!(image["themes"]["light"], shipped_theme("light"));
+    // A restart from the rows alone holds the shipped light and takes owner's next pick.
+    store.cache = Default::default();
+    store.checked = None;
+    pick(&mut store, "dark", Some(1)).unwrap_or_else(|e| panic!("a pick after a restart: {e}"));
+    // The person can't put theirs back: a change set saves no theme at a shipped id but the shipped one.
+    let mut again = persons_light();
+    again["version"] = json!(1000);
+    let before = store.clone();
+    let error = save_theme(&mut store, &again).unwrap_err();
+    assert!(error.contains("R_THEME_SHIPPED"), "{error}");
+    assert!(store == before, "a refused theme writes nothing");
+}
+
+/// shipped_theme_repair: a store whose dark a person replaced before store_trust, at a version above the shipped one, is
+/// repaired the same way.
+/// Expected red before the fix: the person's dark stayed.
+#[test]
+fn a_dark_replaced_before_store_trust_is_repaired() {
+    let mut store = taken("dark", &persons_dark(), false);
+    assert_eq!(held_theme(&store, "dark")["tokens"]["accent"]["value"], "#5b9bff");
+    let revision = store.metadata.revision;
+    let outcome = adopt_shipped_core(&mut store).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(serde_json::from_str::<Value>(&outcome).unwrap()["themes"], json!(["dark"]));
+    assert_eq!(store.metadata.revision, revision + 1);
+    assert_eq!(held_theme(&store, "dark"), shipped_theme("dark"));
+    assert_eq!(theme_rows(&store, "dark").len(), 1);
+}
+
+/// shipped_theme_repair: adopting a newer core brings back a taken shipped theme too, whatever its version, in the same
+/// one revision as the core.
+/// Expected red before the fix: the light at 999 was kept, since only an older held theme was replaced.
+#[test]
+fn adopting_a_newer_core_also_brings_back_a_taken_shipped_theme() {
+    let mut store = taken("light", &persons_light(), true);
+    let revision = store.metadata.revision;
+    let outcome = adopt_shipped_core(&mut store).unwrap_or_else(|e| panic!("{e}"));
+    let version = shipped_core()["version"].clone();
+    assert_eq!(serde_json::from_str::<Value>(&outcome).unwrap(), json!({"adopted":true,"core":version,"replaced":5}));
+    assert_eq!(store.metadata.revision, revision + 1, "one revision");
+    assert_eq!(held_core(&store)["version"], version);
+    assert_eq!(held_theme(&store, "light"), shipped_theme("light"));
+}
+
+/// shipped_theme_repair: an exact shipped theme isn't rewritten and a tried theme with an id of its own is kept, row for
+/// row; a store holding nothing to repair is left alone, with no revision.
+/// Expected red before the fix: the taken light stayed.
+#[test]
+fn exact_shipped_themes_and_tried_themes_are_left_alone() {
+    let mut untouched = world(false, |_, _| {});
+    let before = untouched.clone();
+    assert_eq!(serde_json::from_str::<Value>(&adopt_shipped_core(&mut untouched).unwrap()).unwrap()["adopted"], json!(false));
+    assert!(untouched == before, "a world holding the shipped themes is left alone");
+
+    let mut store = taken("light", &persons_light(), false);
+    let mut sea = shipped_theme("light");
+    sea["id"] = json!("sea"); sea["label_key"] = json!("theme.sea");
+    save_theme(&mut store, &sea).unwrap_or_else(|e| panic!("the tried theme: {e}"));
+    let (dark, tried) = (theme_rows(&store, "dark"), theme_rows(&store, "sea"));
+    adopt_shipped_core(&mut store).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(held_theme(&store, "light"), shipped_theme("light"));
+    assert_eq!(theme_rows(&store, "dark"), dark, "the exact shipped dark keeps its row as it was");
+    assert_eq!(theme_rows(&store, "sea"), tried, "the tried theme keeps its row as it was");
+    // Once is enough: a second call changes nothing.
+    let after = store.clone();
+    assert_eq!(serde_json::from_str::<Value>(&adopt_shipped_core(&mut store).unwrap()).unwrap(), json!({"adopted":false,"core":shipped_core()["version"]}));
+    assert!(store == after, "a repaired world is left alone");
 }

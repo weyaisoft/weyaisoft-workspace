@@ -813,7 +813,12 @@ the theme, capsule, part, state and pair). Themes apply before `catalogues`, so 
 same set brings, and the checked session checks a set with `themes` in full. The store saves a new theme as a document
 of its own and a newer version in place of the held document, so the next emit carries it. The store refuses a theme
 with the id of a theme CAS ships unless it is exactly the shipped theme (`R_THEME_SHIPPED`): every person shares those,
-and a new version comes only with a CAS release. capc's
+and a new version comes only with a CAS release. A store can still hold a theme at a shipped id with other content,
+saved before a release shipped that id or before the store refused it; no change set can replace it once its version is
+the shipped one or higher. The store's core adoption (`adopt_shipped_core`, which takes nothing from its caller) puts
+the shipped theme back in that row, whatever its version, and leaves an exact shipped theme and a theme with an id of
+its own as they are; `scripts/dev_store.py`'s refresh calls it when such a theme is held. A value naming the theme still
+refers to it, since the id stays. capc's
 [themes.rs](../crates/capsule-compiler/tests/themes.rs) and the store's catalogue revision tests check them.
 
 A set can also move the world to the next version of a schema. A `schemas` entry is `{adopt, replaces}`, each a
