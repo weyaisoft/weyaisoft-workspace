@@ -47,13 +47,6 @@ open_questions: []
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
-  - id: rebuilt_session_reset
-    outcome: "A store session rebuilt from rows (after a restart) takes a reset, plain reset or undo without panicking (PRD/triage.md, 2026-11-07 row 2782)."
-    status: in_progress
-    acceptance_check: "A store test restarts a store from its rows and then runs a reset, a plain reset and an undo, each giving the same result as a store that never restarted; it failed before the fix if the panic reproduces; the local gates pass."
-    evidence:
-      - "In progress - fix/rebuilt-session-reset."
-    blockers: []
   - id: parked_proposals_2026_10_28
     outcome: Ideas owner raised on 2026-10-28 and the lead's proposals for them, parked so the team stays on the path to CAS (owner - "make a note of all this but lets stay on track for now"). Each needs owner's OK before planning items or work.
     status: open

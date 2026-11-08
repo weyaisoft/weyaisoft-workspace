@@ -2297,3 +2297,16 @@ entries:
     evidence:
       - scripts/tests/test_git_hooks.py
       - scripts/tests/test_setting_catalogue_versions.py
+  - date: "2026-11-08"
+    task_id: rebuilt_session_reset
+    summary: "A store session rebuilt from rows after a restart no longer panics on its next setting reset - the check summary kept stored values by list position, and a set or reset moved them; it now re-runs every value's entry when an accepted change alters the stored values"
+    status: verified
+    changes:
+      - "Branch fix/rebuilt-session-reset (complex-coding agent) - crates/capsule-compiler/src/resolve.rs CheckCache::advance tells Summary::advance when the stored values changed (not for a load, which only appends); crates/capsule-compiler/src/incremental.rs then drops and re-runs every value entry at its current position; fork/capsule-store/tests/rebuilt_session.rs."
+    verification:
+      - "rebuilt_session panicked before the fix (index out of bounds, the len is 5 but the index is 5, at incremental.rs:152) and passes after, for a restart with no checkpoint and with a stale one, across a reset, a reset with a set, a person-state reset and an Undo, each matching a store that never restarted; undo 11, world_revision 8, history 8; capsule-compiler incremental 22 and the whole crate; the whole store suite (spike.rs after its known first-run race); cargo check for wasm32; validator and scripts/ci.py --event pr (13 steps)."
+      - "saved_and_moved_setting_values_decide_later_puts_as_a_rebuilt_world (capsule-compiler incremental, 23 passed) - on main's code a warm session wrongly accepted a put that a just-saved or moved stored value refuses (A_VALUE_POLICY); now its report equals a rebuilt session's."
+      - "Review (Opus, review-high) - pass; its missing warm-session test added by the builder."
+    evidence:
+      - fork/capsule-store/tests/rebuilt_session.rs
+      - crates/capsule-compiler/tests/incremental.rs
