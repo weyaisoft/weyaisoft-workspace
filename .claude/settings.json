@@ -18,6 +18,11 @@
             "type": "command",
             "command": "common=$(git -C \"$CLAUDE_PROJECT_DIR\" rev-parse --path-format=absolute --git-common-dir 2>/dev/null); py=\"${common%/.git}/temp/traceability-venv/Scripts/python.exe\"; [ -x \"$py\" ] || py=python; \"$py\" -B \"$CLAUDE_PROJECT_DIR/scripts/records_drift.py\"",
             "statusMessage": "Checking the records are up to date"
+          },
+          {
+            "type": "command",
+            "command": "python -B \"$CLAUDE_PROJECT_DIR/scripts/stale_tasks.py\"",
+            "statusMessage": "Checking for finished background tasks still shown"
           }
         ]
       }

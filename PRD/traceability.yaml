@@ -1933,7 +1933,7 @@ files:
   - id: IMP-0004
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 5a24c39fa1da32c16eac5f8f84b865397fa9604087c435de0531c6915b98f33c
+  reviewed_sha256: b8e0f4f7901e8c6d9c4b02106734b370397fdddf2e7c26aabeeee420a9bbbd7c
 - path: .claude/skills/capsuleer-build/SKILL.md
   role: implementation
   mode: inline
@@ -5816,7 +5816,7 @@ files:
     reviewed_revision: 3
     review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
-  reviewed_sha256: 6ac05d3721ceda1551198a66d7f82d2fb093c491cee9bce7b5bb0fea8700f86f
+  reviewed_sha256: 2657668de08f9fc4f56fdbe71630207a08cfdce69cddf9d330cb282737f5d75a
 - path: Cargo.lock
   role: support
   mode: generated
@@ -94706,7 +94706,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: bcf9b7380bec3a41d5ea0a94cae36665c324ab0b485fd023199b0cda1b9c46fb
+  reviewed_sha256: 7d723f1d4493b39cb25fe52e0f24e976c8a7320ebf102907f62cc31bba6797c9
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -121003,6 +121003,24 @@ files:
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
   reviewed_sha256: 8b68930c0c202d3e93f6f627e2dcf2e28ea37bd8757b8b8cf5d7065ad28afb91
+- path: scripts/stale_tasks.py
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0004 REQ-0004 ARC-0004 IMP-0004).
+  references:
+  - id: BRN-0004
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0004
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0004
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: IMP-0004
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: 103d0ebd6fde8fc2425950561f434c0f063664dbcbee60c6a6fd9b521cfdbae6
 - path: scripts/tests/fixtures/release_coroutine_fixture.py
   role: test
   mode: inline
@@ -122589,6 +122607,27 @@ files:
     reviewed_revision: 4
     review_note: Ticket 2697 - the shipped-files version-step check beside capc's E_CATALOGUE_UNSTEPPED.
   reviewed_sha256: bff202842f8f63760832453849ce48b9aa61f2b5fba0ae3ce22bfc07aac86f81
+- path: scripts/tests/test_stale_tasks.py
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0004 REQ-0004 ARC-0004 IMP-0004 TST-0004).
+  references:
+  - id: BRN-0004
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0004
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0004
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: IMP-0004
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: TST-0004
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  reviewed_sha256: 0f11c038809f63496efa5d7b70d7959e46f2c00a040e625d3bfa8e14c9073399
 - path: scripts/tests/test_tzdata_table.py
   role: test
   mode: inline

@@ -2455,3 +2455,16 @@ entries:
       - crates/capsule-runtime/tests/scripts.rs
       - crates/capsule-runtime/tests/machines.rs
       - crates/capsule-runtime/src/lib.rs
+  - date: 2026-11-08
+    task_id: stale_task_hook
+    summary: "A Stop hook now keeps a turn going while the agents panel may still show a finished background task, and names the ids to close through the roadshow-progress mod"
+    status: verified
+    changes:
+      - "Branch tools/stale-task-hook - scripts/stale_tasks.py: reads the session's transcript and its sub-agents' transcripts for background shell and Monitor starts and for stops through mcp__roadshow-progress__background; a task whose output file ends with the engine's end line (or is gone) and that no such stop has closed is listed, and the hook blocks with the ids to stop. Running tasks are left alone; it never blocks twice in a row or when it fails."
+      - ".claude/settings.json - the hook runs on Stop after records_drift.py. CLAUDE.md names it."
+    verification:
+      - "scripts/tests/test_stale_tasks.py passed (9 tests). Each of four rules failed its test when taken out: the end-line check, a sub-agent's stop of all covering only its own tasks, a stop of all covering only earlier tasks, and letting the turn end once it was kept going."
+      - "Run against this session's 529 MB transcript and its sub-agents' transcripts it took about 4 seconds and found nothing stale, after the six finished rows the panel still showed as running (from the round 5 review agent; each output file ended with [exited with code 0]) were closed through the mod."
+    evidence:
+      - scripts/tests/test_stale_tasks.py
+      - scripts/stale_tasks.py
