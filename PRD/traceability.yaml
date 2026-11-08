@@ -9510,7 +9510,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 18af0476d91cd5eae0a7e300e91257873120cb766ae00089b91e6179046d8f69
+  reviewed_sha256: de07d879af1216d33da367af44807fe53aa0c2300b822650d8c5e87eaa1983ab
 - path: README.md
   role: support
   mode: inline
@@ -34735,7 +34735,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: a4c4113f9c07fe8e7730ebab07ffe2e6b229b8c4fd26225ac67a3b199527fb19
+  reviewed_sha256: 210b3b6ddbab994548960aa49f07559d3faf2a5c6038a4f401eb47093998e83a
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -95004,7 +95004,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 6ddb4361f296ced71e5af67d2186deb6426832d1140c24e18a4f134e500a12f6
+  reviewed_sha256: 66ca3d434ceb263b95bea0d1792b70c7089f36352c0bedb075d4fe75acdb7ac5
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -110205,7 +110205,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 32ba341da64e987aeb4ca4438df2ff761deeeef5b7227b49ab645790e65ab9d2
+  reviewed_sha256: ac8e26fdbfb8ad4edaa021e6130d9be26a5d850512f649bc2bda596154ffeec5
 - path: app/test-fonts/DejaVuSans.ttf
   role: support
   mode: manifest
@@ -110503,7 +110503,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 37ab7862c18933aff366428c1e1d296e32bedeb9607a7fab639326bd1a6add93
+  reviewed_sha256: 0b9a53f0d320f7fb215be123ed44e60d2920aeed6b0f5f3d2afb9e0811162dbb
 - path: fork/capsule-store/src/native.rs
   role: implementation
   mode: inline
@@ -111118,7 +111118,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 15ed5e08d555ad9bb6d8795dee9bc62bbca30e3d20205db7961941ede53882e9
+  reviewed_sha256: 98fb29a15d0f5c1fc39da59423c421e85fc7f2d7a848fd13871b5fa4a88f9f36
 - path: fork/capsule-store/tests/history.rs
   role: test
   mode: inline
@@ -120716,7 +120716,7 @@ files:
   - id: BRN-0034
     reviewed_revision: 1
     review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
-  reviewed_sha256: 7526ff04aa68d5c49500c238ebe8d3ded80636a3f1d97e0c89d797063a29df81
+  reviewed_sha256: 9dfd8d10e7fbb6e296b8cbef505036840df6af4a9179c78961d7dd72733063b3
 - path: scripts/docs_dashboard.py
   role: implementation
   mode: inline
@@ -121952,7 +121952,7 @@ files:
   - id: BRN-0034
     reviewed_revision: 1
     review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
-  reviewed_sha256: 586ad925b276b31054de64c2b89ab3cbe675e3f285e577d0f15bb60ae26720dc
+  reviewed_sha256: 23ffc5d5a4aa8db54e2f086060e74b3a699560fe4da0fe9a0c995caa9b3e648a
 - path: scripts/tests/test_docs_dashboard.py
   role: test
   mode: inline

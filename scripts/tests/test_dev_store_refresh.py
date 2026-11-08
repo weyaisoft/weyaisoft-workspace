@@ -312,15 +312,25 @@ class RefreshHost(support.FakeHost):
         return json.loads((self.package / "capsuleer-schemas/catalogue/core.json").read_text(encoding="utf-8"))
 
     def adopt_core(self):
-        """As the store adopts the core its module ships: one revision, or nothing when the world holds it."""
+        """As the store adopts the core and themes its module ships: one revision, or nothing when the world holds the
+        shipped core and every held theme with a shipped id is the shipped one. A held theme with a shipped id but other
+        content is replaced in its row, whatever its version (shipped_theme_repair)."""
         if self.module_old:
             return 530, "no such reducer: adopt_shipped_core", {}
         if self.core_refusal:
             return 530, self.core_refusal, {}
         row, core = self.held("capsuleer/core@1")
         shipped = self.shipped_core()
-        if core["version"] != shipped["version"]:
+        changed = core["version"] != shipped["version"]
+        if changed:
             row["template"] = json.dumps(shipped)
+        for path in sorted((self.package / "capsuleer-schemas/themes").glob("*.json")):
+            theme = json.loads(path.read_text(encoding="utf-8"))
+            held_row, held = self.themes().get(theme["id"], (None, None))
+            if held is not None and json.dumps(held, sort_keys=True) != json.dumps(theme, sort_keys=True):
+                held_row["template"] = json.dumps(theme)
+                changed = True
+        if changed:
             self.revision += 1
         return 200, "", {}
 
@@ -1194,19 +1204,107 @@ class CatalogueStepTests(unittest.TestCase):
         self.assertEqual((self.host.changes, self.publishes()), ([], []))
         self.assertEqual(self.state(), before)
 
-    def test_2697_an_older_held_theme_is_replaced_in_place_and_a_newer_one_is_kept(self):
+    def test_2697_an_older_held_theme_is_replaced_in_place(self):
+        # shipped_theme_repair: this test also kept a held light at version 5; a held theme at a shipped id but other
+        # content is now brought back whatever its version, which the tests below check.
         self.loaded()
         dark = dict(self.shipped_theme("dark"), version=self.shipped_theme("dark")["version"] + 1)
         self.write("capsuleer-schemas/themes/dark.json", dark)
-        row, light = self.host.themes()["light"]
-        row["template"] = json.dumps(dict(light, version=5))
         ordinal = self.host.themes()["dark"][0]["ordinal"]
         output = self.run_refresh()
         (step,) = self.host.changes
-        self.assertEqual(step["themes"], [dark], "light is held at a newer version than the shipped one, so it stays")
+        self.assertEqual(step["themes"], [dark], "the exact shipped light isn't sent")
         self.assertEqual(self.host.themes()["dark"], (self.host.documents[ordinal], dark), "the held row is replaced in place")
-        self.assertEqual(self.host.themes()["light"][1]["version"], 5)
-        self.assertIn("themes: added 0, replaced 1", output)
+        self.assertNotIn("adopt_shipped_core", self.host.events, "a change set raises an older theme's version")
+        self.assertIn("CAS refresh brought in the shipped themes; themes: added 0, replaced 1", output)
+
+    def take_theme(self, key, **changes):
+        """A person's theme saved under the shipped id `key`, before a release shipped it or before store_trust."""
+        row, theme = self.host.themes()[key]
+        row["template"] = json.dumps(dict(theme, **changes))
+        return row["ordinal"]
+
+    def test_shipped_theme_repair_a_persons_light_at_999_is_brought_back_by_adoption(self):
+        # Expected red before the fix: the person's light stayed, since the refresh only replaced an older held theme.
+        self.loaded()
+        ordinal = self.take_theme("light", version=999)
+        self.seed_saved_rows()
+        saved = copy.deepcopy((self.host.settings, self.host.states))
+        output = self.run_refresh()
+        self.assertEqual(len(self.publishes()), 1, "adoption needs the module this checkout builds")
+        self.assertEqual([e for e in self.host.events if e in ("adopt_shipped_core", "apply_change_set")],
+                         ["adopt_shipped_core"], "no change set can lower the version, so adoption brings it back")
+        self.assertEqual(self.host.changes, [])
+        self.assertEqual(self.host.themes()["light"], (self.host.documents[ordinal], self.shipped_theme("light")),
+                         "the shipped light is back in the held row")
+        self.assertEqual((self.host.settings, self.host.states), saved, "saved values and person state are kept")
+        self.assertIn("CAS refresh brought back the shipped themes; themes: added 0, replaced 1.", output)
+        # A second refresh: every held theme is the shipped one, so nothing is published or written.
+        self.fresh()
+        self.host.events.clear()
+        before = self.state()
+        self.run_refresh()
+        self.assertEqual((self.host.changes, self.publishes(), self.host.events.count("adopt_shipped_core")), ([], [], 0))
+        self.assertEqual(self.state(), before)
+
+    def test_shipped_theme_repair_a_theme_saved_at_a_whole_number_float_version_is_brought_back(self):
+        # The compiler takes 3.0 and 1e3 as whole numbers, so a person could save the light under a spelling like that.
+        # Expected red before the fix: the refresh refused to read the held themes and stopped, writing nothing.
+        for version in (3.0, 1e3, "3", None):
+            with self.subTest(version=version):
+                self.fresh()
+                self.loaded()
+                self.take_theme("light", version=version)
+                output = self.run_refresh()
+                self.assertEqual([e for e in self.host.events if e in ("adopt_shipped_core", "apply_change_set")],
+                                 ["adopt_shipped_core"], "adoption, not a change set, brings back a theme of any version")
+                self.assertEqual(self.host.themes()["light"][1], self.shipped_theme("light"))
+                self.assertIn("CAS refresh brought back the shipped themes; themes: added 0, replaced 1.", output)
+
+    def test_shipped_theme_repair_a_dark_replaced_before_store_trust_is_repaired(self):
+        # Expected red before the fix: the person's dark stayed.
+        self.loaded()
+        dark = self.shipped_theme("dark")
+        self.take_theme("dark", version=dark["version"] + 1, tokens=dict(dark["tokens"], accent=dict(kind="colour", value="#5b9bff")))
+        output = self.run_refresh()
+        self.assertEqual(self.host.events.count("adopt_shipped_core"), 1)
+        self.assertEqual(self.host.themes()["dark"][1], dark)
+        self.assertIn("CAS refresh brought back the shipped themes; themes: added 0, replaced 1.", output)
+
+    def test_shipped_theme_repair_a_newer_core_brings_back_a_taken_theme_in_the_same_adoption(self):
+        # Expected red before the fix: the light at 999 stayed after the core adoption.
+        self.loaded()
+        self.old_core()
+        self.take_theme("light", version=999)
+        output = self.run_refresh()
+        self.assertEqual(self.host.events.count("adopt_shipped_core"), 1)
+        self.assertEqual(self.host.themes()["light"][1], self.shipped_theme("light"))
+        self.assertIn("CAS refresh adopted the shipped core catalogue; version 1 to "
+                      f"{self.host.shipped_core()['version']}; themes: added 0, replaced 1.", output)
+
+    def test_shipped_theme_repair_keeps_exact_shipped_and_tried_themes(self):
+        # Expected red before the fix: the taken light stayed.
+        self.loaded()
+        sea = dict(self.shipped_theme("light"), id="sea", label_key="theme.sea")
+        self.host.documents.append(dict(ordinal=len(self.host.documents), template=json.dumps(sea), active=True,
+                                        name="themes.sea@17.themes[0].theme"))
+        self.take_theme("light", version=999)
+        dark, tried = copy.deepcopy(self.host.themes()["dark"]), copy.deepcopy(self.host.themes()["sea"])
+        self.run_refresh()
+        self.assertEqual(self.host.themes()["light"][1], self.shipped_theme("light"))
+        self.assertEqual((self.host.themes()["dark"], self.host.themes()["sea"]), (dark, tried),
+                         "the exact shipped dark and the tried theme keep their rows as they were")
+
+    def test_shipped_theme_repair_refused_adoption_writes_nothing_and_reports_the_store_reason(self):
+        self.loaded()
+        self.take_theme("light", version=999)
+        self.host.core_refusal = "T_CONTRAST: theme sea frame pair loss on surface_2: 4.33:1"
+        before = self.state()
+        output = self.run_refresh()
+        self.assertEqual(self.host.changes, [])
+        self.assertEqual(self.state(), before)
+        self.assertIn("CAS refresh couldn't bring back the shipped themes (themes: added 0, replaced 1) (HTTP 530); "
+                      f"store reason: {self.host.core_refusal}", output)
 
     def refused_theme(self, kind):
         self.edit_navigation()

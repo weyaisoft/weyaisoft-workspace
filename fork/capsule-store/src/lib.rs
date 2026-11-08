@@ -1176,8 +1176,13 @@ fn shipped_core() -> &'static str {
 /// older build keeps that build's core, which the newer runtime refuses (R_CATALOGUE) or lacks types and renderers for.
 /// This adopts the core this build ships: the world's core document and its capsules are replaced, the whole world is
 /// checked against them, and the result is one new revision with its checkpoint and a pending image, or a refusal with
-/// the checker's reasons and nothing written. A world at the shipped version is left alone; a newer one is refused, and
-/// so is a core capsule saved since at a revision above the shipped one, which adopting would overwrite.
+/// the checker's reasons and nothing written. A newer core is refused, and so is a core capsule saved since at a
+/// revision above the shipped one, which adopting would overwrite. The shipped themes come with it (shipped_theme_repair):
+/// a held theme with the id of one this build ships but other content, whatever its version, is replaced by the shipped
+/// one, also in a world already at the shipped core, since a theme saved under an id before a release shipped it, or
+/// before store_trust, would otherwise stay as everyone's copy, and no change set can lower its version. The reducer
+/// takes nothing from its caller, so it writes only what this build ships. A world holding the shipped core and no
+/// such theme is left alone.
 pub fn adopt_shipped_core(store: &mut impl Backend) -> Result<String,String> {
     let mut world = store.world();
     if !world.ready { return Err("world loading is not complete".into()); }
@@ -1194,58 +1199,63 @@ pub fn adopt_shipped_core(store: &mut impl Backend) -> Result<String,String> {
     let shipped: Value = serde_json::from_str(shipped_core()).map_err(|e| e.to_string())?;
     let version = |v: &Value| v["version"].as_u64().filter(|n| *n >= 1).ok_or("a core catalogue has no version");
     let (held_version, version) = (version(&template(&held)?)?, version(&shipped)?);
-    if held_version == version { return Ok(json!({"adopted":false,"core":version}).to_string()); }
     if held_version > version {
         return Err(format!("the world holds core version {held_version}, newer than the {version} this build ships"));
     }
-    let shipped_revision: BTreeMap<&str, u64> = list(&shipped["capsules"]).iter()
-        .filter_map(|c| Some((c["id"].as_str()?, c["revision"].as_u64()?))).collect();
-    for row in rows.capsules.iter().filter(|c| c.document == held.ordinal) {
-        let revision = serde_json::from_str::<Value>(&row.body).map_err(|e| e.to_string())?["revision"].as_u64().unwrap_or(0);
-        if shipped_revision.get(row.id.as_str()).is_some_and(|shipped| revision > *shipped) {
-            return Err(format!("core capsule {} is saved at revision {revision}, above the shipped core's; adopting core version {version} would overwrite it", row.id));
-        }
-    }
-    let mut core = Rows::default();
-    split(held.ordinal, held.name.clone(), shipped_core().to_string(), &mut core)?;
-    let kept: Vec<String> = core.capsules.iter().map(|c| c.id.clone()).collect();
-    let dropped: Vec<String> = rows.capsules.iter().filter(|c| c.document == held.ordinal && !kept.contains(&c.id)).map(|c| c.id.clone()).collect();
-    // As prepare does, baseline trial documents are kept as inactive evidence, so the check doesn't replay old change sets
-    // at the new revision.
-    let trials: Vec<Document> = std::mem::take(&mut world.trials).into_iter().filter_map(|o| store.document(o))
-        .map(|d| Document { active:false, ..d }).collect();
-    // The words a new core names ship with it, in the catalogue's text documents: each entry the world's copy lacks joins
-    // it. An entry the world holds is kept as it is, so no saved wording is overwritten.
-    let mut text = Vec::new();
-    for (name, shipped_text) in embedded::BASELINE.iter().filter(|(n, _)| n.replace('\\', "/").contains("capsuleer-schemas/catalogue/text.")) {
-        let suffix = name.replace('\\', "/");
-        let suffix = &suffix[suffix.find("capsuleer-schemas/catalogue/").unwrap()..];
-        let document = rows.documents.iter().find(|d| d.active && d.name.replace('\\', "/").ends_with(suffix))
-            .ok_or_else(|| format!("the world holds no {suffix}, which carries the shipped core's words"))?;
-        let mut entries = Rows::default();
-        split(document.ordinal, document.name.clone(), shipped_text.to_string(), &mut entries)?;
-        text.extend(entries.text.into_iter().filter(|t| !rows.text.iter().any(|held| held.id == t.id)));
-    }
-    // A new core can check themes differently (its frame_pairs), so the shipped themes come with it: each held theme
-    // this build ships at a newer version is replaced in its row, and the world is checked with those, as the refresh
-    // leaves it. A held theme at the shipped version or newer is checked as it is, and refused if it fails.
+    let core_due = held_version < version;
+    // A new core can check themes differently (its frame_pairs), and a theme at a shipped id belongs to every person, so
+    // the shipped themes come with each adoption: each held theme with a shipped id but other content is replaced in its
+    // row by the shipped one, whatever its version, and the world is checked with those, as the refresh leaves it. An
+    // exact shipped theme keeps its row; a theme with an id of its own is checked as it is, and refused if it fails. A
+    // shipped theme the world lacks comes by the refresh's change set.
     let mut themes = Vec::new();
     for (_, shipped_text) in embedded::BASELINE.iter().filter(|(n, _)| n.replace('\\', "/").contains("capsuleer-schemas/themes/")) {
         let shipped: Value = serde_json::from_str(shipped_text).map_err(|e| e.to_string())?;
         if shipped["schema"] != "capsuleer/theme@1" { continue; }
         for document in rows.documents.iter().filter(|d| d.active) {
             let declared = template(document)?;
-            if declared["schema"] == "capsuleer/theme@1" && declared["id"] == shipped["id"]
-                && declared["version"].as_u64() < shipped["version"].as_u64() {
+            if declared["schema"] == "capsuleer/theme@1" && declared["id"] == shipped["id"] && declared != shipped {
                 themes.push(Document { template: shipped_text.to_string(), ..document.clone() });
             }
         }
     }
+    if !core_due && themes.is_empty() { return Ok(json!({"adopted":false,"core":version}).to_string()); }
+    let mut core = Rows::default();
+    let mut dropped = Vec::new();
+    let mut text = Vec::new();
+    if core_due {
+        let shipped_revision: BTreeMap<&str, u64> = list(&shipped["capsules"]).iter()
+            .filter_map(|c| Some((c["id"].as_str()?, c["revision"].as_u64()?))).collect();
+        for row in rows.capsules.iter().filter(|c| c.document == held.ordinal) {
+            let revision = serde_json::from_str::<Value>(&row.body).map_err(|e| e.to_string())?["revision"].as_u64().unwrap_or(0);
+            if shipped_revision.get(row.id.as_str()).is_some_and(|shipped| revision > *shipped) {
+                return Err(format!("core capsule {} is saved at revision {revision}, above the shipped core's; adopting core version {version} would overwrite it", row.id));
+            }
+        }
+        split(held.ordinal, held.name.clone(), shipped_core().to_string(), &mut core)?;
+        let kept: Vec<String> = core.capsules.iter().map(|c| c.id.clone()).collect();
+        dropped = rows.capsules.iter().filter(|c| c.document == held.ordinal && !kept.contains(&c.id)).map(|c| c.id.clone()).collect();
+        // The words a new core names ship with it, in the catalogue's text documents: each entry the world's copy lacks
+        // joins it. An entry the world holds is kept as it is, so no saved wording is overwritten.
+        for (name, shipped_text) in embedded::BASELINE.iter().filter(|(n, _)| n.replace('\\', "/").contains("capsuleer-schemas/catalogue/text.")) {
+            let suffix = name.replace('\\', "/");
+            let suffix = &suffix[suffix.find("capsuleer-schemas/catalogue/").unwrap()..];
+            let document = rows.documents.iter().find(|d| d.active && d.name.replace('\\', "/").ends_with(suffix))
+                .ok_or_else(|| format!("the world holds no {suffix}, which carries the shipped core's words"))?;
+            let mut entries = Rows::default();
+            split(document.ordinal, document.name.clone(), shipped_text.to_string(), &mut entries)?;
+            text.extend(entries.text.into_iter().filter(|t| !rows.text.iter().any(|held| held.id == t.id)));
+        }
+    }
+    // As prepare does, baseline trial documents are kept as inactive evidence, so the check doesn't replay old change sets
+    // at the new revision.
+    let trials: Vec<Document> = std::mem::take(&mut world.trials).into_iter().filter_map(|o| store.document(o))
+        .map(|d| Document { active:false, ..d }).collect();
     let mut adopted = rows;
     adopted.documents.retain(|d| !themes.iter().any(|t| t.ordinal == d.ordinal));
     adopted.documents.extend(themes.iter().cloned());
-    adopted.documents.retain(|d| d.ordinal != held.ordinal && !trials.iter().any(|t| t.ordinal == d.ordinal));
-    adopted.capsules.retain(|c| c.document != held.ordinal);
+    adopted.documents.retain(|d| (!core_due || d.ordinal != held.ordinal) && !trials.iter().any(|t| t.ordinal == d.ordinal));
+    if core_due { adopted.capsules.retain(|c| c.document != held.ordinal); }
     adopted.documents.extend(core.documents.iter().cloned());
     adopted.capsules.extend(core.capsules.iter().cloned());
     adopted.text.extend(text.iter().cloned());
@@ -1265,17 +1275,29 @@ pub fn adopt_shipped_core(store: &mut impl Backend) -> Result<String,String> {
         None => store.image().map(|image| image.revision),
     };
     world.documents -= trials.len() as u64;
-    let mut delete_documents = vec![held.ordinal];
+    let mut delete_documents = if core_due { vec![held.ordinal] } else { vec![] };
     delete_documents.extend(trials.iter().map(|t| t.ordinal));
     delete_documents.extend(themes.iter().map(|t| t.ordinal));
-    let replaced_themes: Vec<Value> = themes.iter().map(|t| template(t).map(|v| v["id"].clone())).collect::<Result<_,_>>()?;
+    let mut replaced_themes: Vec<Value> = themes.iter().map(|t| template(t).map(|v| v["id"].clone())).collect::<Result<_,_>>()?;
+    // Two rows of one id (a file-loaded world) are both replaced; the id is named once.
+    { let mut seen = std::collections::BTreeSet::new(); replaced_themes.retain(|id| seen.insert(id.to_string())); }
     let mut documents = core.documents;
     documents.extend(trials);
     documents.extend(themes);
     // Ticket 2759: the adoption isn't a change set, but it makes a revision, so the log keeps a small entry naming the
-    // core versions, made by the system.
-    let body = json!({"intent":format!("Adopt the core catalogue version {version} this build ships, replacing version {held_version}"),
-        "core":version,"replaced":held_version,"themes":replaced_themes});
+    // core versions and the themes it replaced, made by the system.
+    let body = if core_due {
+        json!({"intent":format!("Adopt the core catalogue version {version} this build ships, replacing version {held_version}"),
+            "core":version,"replaced":held_version,"themes":replaced_themes})
+    } else {
+        let ids: Vec<&str> = replaced_themes.iter().filter_map(Value::as_str).collect();
+        json!({"intent":format!("Bring back the shipped {} {}, which a held theme of the same id had replaced", if ids.len() == 1 { "theme" } else { "themes" }, ids.join(", ")),
+            "core":version,"themes":replaced_themes})
+    };
+    // The outcome says what changed: the core it adopted, and any shipped themes it brought back (repaired).
+    let mut outcome = if core_due { json!({"adopted":true,"core":version,"replaced":held_version}) }
+        else { json!({"adopted":false,"repaired":true,"core":version}) };
+    if !replaced_themes.is_empty() { outcome["themes"] = json!(replaced_themes); }
     let patch = Patch {
         rows: Rows { documents, capsules: core.capsules, text, ..Rows::default() },
         delete_documents,
@@ -1292,5 +1314,5 @@ pub fn adopt_shipped_core(store: &mut impl Backend) -> Result<String,String> {
     let mut cache = store.take_cache();
     cache.0 = Some((revision, session));
     store.put_cache(cache);
-    Ok(json!({"adopted":true,"core":version,"replaced":held_version}).to_string())
+    Ok(outcome.to_string())
 }

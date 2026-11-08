@@ -26,7 +26,10 @@ set per released version, in order, each with `catalogues` holding that version'
 refused step stops there; the store keeps the version it reached. Every shipped theme the store's world lacks or
 holds at an older version comes in the first set's `themes`, or in a set of its own when the catalogue needs no step, also
 after the republish. First of all, when the checkout ships a newer core catalogue than the store's world holds, the
-republished module adopts it (adopt_shipped_core: the core changes only with a release, never by change set). The
+republished module adopts it (adopt_shipped_core: the core changes only with a release, never by change set). Adoption
+also brings back each shipped theme the world holds with other content, whatever its version, and the refresh calls it
+for that alone when such a theme is held at the shipped version or newer, or at a version that isn't a plain whole
+number, which no change set can replace. The
 module is also republished, without clearing, whenever the one this checkout builds differs from the one last published
 to that database (ticket 2759): each publish records the module's sha256 in <data-dir>/dev-store.json, and a database
 with no record is republished once. A refused republish stops the refresh with the host's reason and writes nothing.
@@ -168,7 +171,8 @@ def owner_rows(result):
 
 def refresh_cas(args, data, server):
     """Step the setting catalogue through each released version when the checkout ships a newer one, and bring in the shipped themes the store lacks or
-    holds older, then diff actual owner tables against CAS's package; apply_change_set decides each set atomically.
+    holds older or with other content, then diff actual owner tables against CAS's package; apply_change_set decides each
+    set atomically.
     Never write saved rows."""
     config = data / f"cli-{args.port}.toml"
     try:
@@ -184,18 +188,26 @@ def refresh_cas(args, data, server):
     revision, change, summary, notes = package_change(rows)
     step = catalogue_step(rows, revision)
     themes, brought = theme_step(rows)
+    taken, replaced, restored = theme_repair(rows)
     stepped = None
     # A core, catalogue or theme step needs the module this checkout builds; without one, it replaces the published module
     # only when they differ (ticket 2759), so a store at the shipped versions still gains what a new module adds.
-    published = republish(args, data, server, due=bool(core or step or themes))
-    if core:
+    published = republish(args, data, server, due=bool(core or step or themes or taken))
+    if core or taken:
         # The core changes only with a release: the republished module adopts the core it ships, checked against the
-        # whole world, before any set that may use what the new core adds. Then every plan is made again.
+        # whole world, before any set that may use what the new core adds. Adoption also brings back each shipped theme
+        # the world holds with other content, whatever its version (shipped_theme_repair), which no change set can; it
+        # takes no content from the caller, so it writes only what the module ships. Then every plan is made again.
         status, body, _ = request(server, route + "/call/adopt_shipped_core", [], token=token)
         if status != 200:
-            raise Refused(f"CAS refresh couldn't adopt the shipped core version {core[1]} over the store's {core[0]} "
-                          f"(HTTP {status}); store reason: {body}")
-        print(f"CAS refresh adopted the shipped core catalogue; version {core[0]} to {core[1]}.")
+            what = (f"adopt the shipped core version {core[1]} over the store's {core[0]}" if core
+                    else f"bring back the shipped themes ({restored})")
+            raise Refused(f"CAS refresh couldn't {what} (HTTP {status}); store reason: {body}")
+        if core:
+            print(f"CAS refresh adopted the shipped core catalogue; version {core[0]} to {core[1]}"
+                  f"{f'; {restored}' if replaced else ''}.")
+        else:
+            print(f"CAS refresh brought back the shipped themes; {restored}.")
         rows = owner_tables(server, route, token)
         revision, change, summary, notes = package_change(rows)
         step = catalogue_step(rows, revision)
@@ -471,10 +483,8 @@ def catalogue_release(version, shipped):
     return release
 
 
-def theme_step(rows):
-    """The shipped themes the store's world lacks or holds at an older version, whole, as change-set themes, with a
-    summary (ticket 2697). A held theme at the shipped version or newer stays as it is. The store checks each as a
-    shipped theme and decides whether it fits."""
+def shipped_and_held_themes(rows):
+    """[(shipped theme, the store's world's theme of its id or None)] for each theme the checkout ships."""
     try:
         held = {}
         # Later documents replace earlier ones, as the store's world reads them.
@@ -483,20 +493,52 @@ def theme_step(rows):
                 doc = json.loads(row["template"])
                 if isinstance(doc, dict) and doc.get("schema") == "capsuleer/theme@1":
                     held[doc["id"]] = doc
-        themes, added = [], 0
+        pairs = []
         for path in sorted((ROOT / THEMES).glob("*.json")):
             theme = json.loads(path.read_text(encoding="utf-8"))
             if theme.get("schema") != "capsuleer/theme@1" or type(theme.get("version")) is not int:
                 raise ValueError("invalid shipped theme")
-            old = held.get(theme["id"])
-            if old is not None and type(old.get("version")) is not int:
-                raise ValueError("invalid held theme")
-            if old is None or old["version"] < theme["version"]:
-                themes.append(theme)
-                added += old is None
+            pairs.append((theme, held.get(theme["id"])))
     except (ValueError, KeyError, TypeError, AttributeError, OSError):
         raise Refused("CAS refresh could not read the shipped themes or the owner tables; no store writes attempted") from None
+    return pairs
+
+
+def plain_version(theme):
+    """A held theme's version when it is a plain whole number a change set can raise, else None. The compiler also takes
+    a whole-number spelling such as 3.0 or 1e3, so a person could save one under an id a later release ships; the refresh
+    leaves such a theme to core adoption rather than refusing to run (shipped_theme_repair)."""
+    version = theme.get("version")
+    return version if type(version) is int else None
+
+
+def exact(a, b):
+    # As the store compares parsed JSON: true is not 1, and 1.0 is not 1.
+    return json.dumps(a, sort_keys=True) == json.dumps(b, sort_keys=True)
+
+
+def theme_step(rows):
+    """The shipped themes the store's world lacks or holds at an older version, whole, as change-set themes, with a
+    summary (ticket 2697). A held theme at the shipped version or newer, or at a version that isn't a plain int, can't be
+    replaced by a change set: theme_repair finds one with other content, which core adoption replaces. The store checks each as a shipped theme and decides
+    whether it fits."""
+    themes, added = [], 0
+    for theme, old in shipped_and_held_themes(rows):
+        if old is None or (not exact(old, theme) and plain_version(old) is not None and plain_version(old) < theme["version"]):
+            themes.append(theme)
+            added += old is None
     return themes, f"themes: added {added}, replaced {len(themes) - added}"
+
+
+def theme_repair(rows):
+    """(due, replaced, summary): whether the store's world holds a theme with a shipped theme's id but other content at
+    the shipped version or newer, or at a version that isn't a plain int (shipped_theme_repair: saved under that id before a release shipped it, or before
+    store_trust), which no change set can replace, since a change set only raises a held theme's version; and how many
+    themes core adoption replaces, with its summary: every held theme with a shipped id but other content, whatever its
+    version, by the shipped one."""
+    taken = [(theme, old) for theme, old in shipped_and_held_themes(rows) if old is not None and not exact(old, theme)]
+    due = any(plain_version(old) is None or plain_version(old) >= theme["version"] for theme, old in taken)
+    return due, len(taken), f"themes: added 0, replaced {len(taken)}"
 
 
 def capsule_content(capsule):
