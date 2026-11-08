@@ -39,11 +39,18 @@ afterAll(async () => {
 
 const rgb = hex => `rgb(${[1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16)).join(', ')})`
 const background = (p, id) => p.locator(`[data-capsule-id="${id}"]`).evaluate(element => getComputedStyle(element).backgroundColor)
-// Nothing wider than the viewport: the page doesn't scroll sideways and the Theme field stays inside it.
+// Nothing wider than the viewport: the page doesn't scroll sideways and the Theme field stays inside it. The live
+// regions, drawn beside the capsules, sit in the page's top left corner: left below the app, they once made a page that
+// fits 1 px taller than the viewport, so it scrolled.
 async function noOverflow(p, width) {
   const sizes = await p.evaluate(field => ({ page: document.documentElement.scrollWidth, view: document.documentElement.clientWidth,
-    right: document.querySelector(`[data-capsule-id="${field}"]`).getBoundingClientRect().right }), FIELD)
+    right: document.querySelector(`[data-capsule-id="${field}"]`).getBoundingClientRect().right,
+    regions: [...document.querySelectorAll('[data-setting-announce]')].map(element => element.getBoundingClientRect())
+      .map(box => [box.right + scrollX, box.bottom + scrollY]) }), FIELD)
   expect(sizes.page, `no sideways scroll at ${width}px`).toBeLessThanOrEqual(sizes.view)
+  expect(sizes.regions, 'both live regions are drawn').toHaveLength(2)
+  for (const [right, bottom] of sizes.regions)
+    expect([right, bottom], `a live region sits in the page's top left corner at ${width}px`).toEqual([1, 1])
   expect(sizes.right, `the Theme field fits at ${width}px`).toBeLessThanOrEqual(sizes.view)
 }
 

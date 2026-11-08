@@ -9510,7 +9510,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: c87b11a7c165aee106663468f8595a00b39b2b5fd28cb63c74f66ed761090107
+  reviewed_sha256: f46f20aad49a58d68a020344484af5eb6c6f6d4e08896d33bf8f39b59bcd9957
 - path: README.md
   role: support
   mode: inline
@@ -22250,7 +22250,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
       bottom, and target rails and strips.
-  reviewed_sha256: 0d32164cbba946ecee25d62b0996ef14396dbae2b56ca05afc6045514bddd037
+  reviewed_sha256: 6f3659f092be55bf745a65c9d8861a02dc7bcf02fcbed4f660d6c0e43473c877
 - path: app/src/frame.tsx
   role: implementation
   mode: inline
@@ -22432,7 +22432,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: d5678df112bbb3fee588c6351b8b5ab9084c876ea0c7c92cd7e4abc5875bf84c
+  reviewed_sha256: da953e719978e5bd130aa9f1677817806529a481e0b9a9a393321472d37e2255
 - path: app/src/frameless.test.tsx
   role: test
   mode: inline
@@ -25000,7 +25000,7 @@ files:
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Ticket 1693 - preserve DOM and keyboard ancestry for floating placement.
-  reviewed_sha256: 33482b0fd4b2ff39e4d2c80b3f015ebbb02145264572e206f3cf3fbc37a2b4ff
+  reviewed_sha256: 1f5df942e42fe1af88454ac5cc22315f0c6b7002dea8d65a97a1490fb42fa980
 - path: app/src/main.tsx
   role: implementation
   mode: inline
@@ -31759,7 +31759,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 7f9a3b2bd89e342192d72ab6ad2d51c63dafb81a5a536fb8a2711871cfe42df4
+  reviewed_sha256: f6016ee41ce7dde50b7e55ba3601e997ba0a1c5ca13f1fa12d25771c38f900ba
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
@@ -32922,7 +32922,7 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: ce2d9666d9bcb815876add188f85d4c56eaf7a0ba96f6a348352f4ddbf41ac4f
+  reviewed_sha256: 2d29c6db612cc5626bc9b880649451f76983dbb771b37650f8a08bd2267aef93
 - path: app/tsconfig.json
   role: support
   mode: manifest
@@ -94561,7 +94561,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 9f69c3ba85a6f5ef602d6ed93b0afb3700c2d4cd878b0f80513aeca4bbe86af7
+  reviewed_sha256: 0371daff8a23e1ae6bf068801fa80d13d043559e359a908dfe08587d4542895f
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -111747,7 +111747,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 2aff204cf559391c03fc826661d9453a311f33156eb68e4f760445f96a94bffa
+  reviewed_sha256: 7e713b33bd90c46c94dd48f79ab1589483303da6c3279c7e0d8f1b4139b61e84
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -131965,7 +131965,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2287 spec - the browser acceptance test for every opening route, keyboard reach, Escape layering and a cancelled move.
-  reviewed_sha256: cfd27692b84306f0a5c5de2d335f8bcb3fe5c7066a0da6addc596082269ebc7a
+  reviewed_sha256: 08008c080288cba0f083f6a29bc7afd313b25d9daaff141678275dfc0f1aecad
 - path: app/status-line-browser.test.mjs
   role: test
   mode: inline
