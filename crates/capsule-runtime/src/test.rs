@@ -182,7 +182,7 @@ impl Session<'_> {
                 let mut supplied = inputs.clone();
                 if let Some(c) = image.capsules.get(trigger) {
                     let ports: Vec<_> = c.ports.iter().filter(|p| !p.input).collect();
-                    let payload = triggers[index]["payload"].as_object().expect("loaded trigger payload is an object");
+                    let Some(payload) = triggers[index]["payload"].as_object() else { return refused(trigger,"trigger payload is not an object"); };
                     if ports.len() != payload.len() { return refused(trigger,"trigger payload fields do not match its declared ports"); }
                     for p in ports {
                         let Some(value) = payload.get(&p.name) else { return refused(trigger,format!("trigger payload has no {}",p.name)); };

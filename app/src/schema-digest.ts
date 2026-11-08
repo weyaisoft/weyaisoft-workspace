@@ -45,25 +45,29 @@ function dependencies(image: Pick<AppImage, 'capsules' | 'settings'>): { kinds: 
       case 'interval': if (object(value)) for (const key of ['lo', 'hi', 'best']) walk(type.of, value[key]); break
       case 'keymap': if (object(value) && Array.isArray(value.bindings)) for (const binding of value.bindings) {
         if (object(binding) && object(binding.target) && binding.target.kind === 'setting' && Object.hasOwn(binding.target, 'value')) {
-          if (typeof binding.target.setting !== 'string') throw Error('Invalid setting target in compiled keymap.')
-          settingValue(binding.target.setting, binding.target.value)
+          // A target that names no setting has no type here, as the runtime's digest reads it (digest.rs).
+          settingValue(typeof binding.target.setting === 'string' ? binding.target.setting : '', binding.target.value)
         }
       }
     }
   }
-  const layers = (table: Record<string, { layers?: object }>): void => {
-    for (const [id, entry] of Object.entries(table)) for (const layer of Object.values(entry.layers ?? {}))
-      if (object(layer) && Object.hasOwn(layer, 'value')) settingValue(id, layer.value)
+  // A capsule's settings table is read before readImage leaves a broken capsule out, so any entry may be malformed.
+  const layers = (table: unknown): void => {
+    if (!object(table)) return
+    for (const [id, entry] of Object.entries(table)) if (object(entry) && object(entry.layers))
+      for (const layer of Object.values(entry.layers)) if (object(layer) && Object.hasOwn(layer, 'value')) settingValue(id, layer.value)
   }
   for (const entry of Object.values(image.settings ?? {})) walk(entry.definition.value_type, entry.definition.default)
   layers(image.settings ?? {})
   for (const entry of Object.values(image.capsules)) {
-    const declaration: Fields = entry.declaration
+    // An entry too broken to draw still counts as given (src/image.ts leaves it out after this check).
+    if (!object(entry)) continue
+    const declaration: Fields = object(entry.declaration) ? entry.declaration : {}
     if (object(declaration.values)) for (const [id, value] of Object.entries(declaration.values)) settingValue(id, value)
     if (object(declaration.state_fields)) for (const field of Object.values(declaration.state_fields))
       if (object(field)) walk(field.value_type, field.default)
     if (object(declaration.logic) && object(declaration.logic.op)) walk(declaration.logic.op.value_type, declaration.logic.op.value)
-    layers(entry.settings ?? {})
+    layers(entry.settings)
   }
   return { kinds, unknownSettingValues }
 }

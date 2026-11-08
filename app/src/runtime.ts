@@ -28,6 +28,9 @@ export interface RuntimeSession {
   states(instance?: string): Record<string, string>
   snapshot(): RuntimeSnapshot
   close(): void
+  // Goal 6 (REQ-0036): what loading left out, by capsule id, as "CODE: reason": each malformed capsule, and each
+  // program, script or machine that uses one. The rest of the image runs.
+  leftOut?: Record<string, string>
 }
 export interface Runtime { open(image: unknown, locale?: string): RuntimeSession }
 
@@ -76,7 +79,8 @@ export async function loadRuntime(source: BufferSource | Response): Promise<Runt
   const recorded = (inputs: RuntimeInputs = {}) => ({ ports: Object.entries(inputs).flatMap(([capsule, ports]) =>
     Object.entries(ports).map(([port, value]) => [capsule, port, value])) })
   return { open(image, locale = 'en-GB') {
-    const { session } = call<{ session: number }>({ op: 'open', image, locale })
+    const { session, left_out: leftOut = {} } = call<{ session: number; left_out?: Record<string, { code: string; reason: string }> }>(
+      { op: 'open', image, locale })
     let closed = false
     const request = <T>(op: string, fields = {}) => call<T>({ op, session, ...fields })
     const snapshot = () => request<{ machines: RuntimeSnapshot }>('inspect').machines
@@ -90,6 +94,7 @@ export async function loadRuntime(source: BufferSource | Response): Promise<Runt
       evaluate: (program, inputs) => request<Evaluation>('evaluate', { program, inputs: recorded(inputs) }),
       command: (text, stored = []) => request<CommandReply>('command', { text, stored }),
       snapshot, states, state: (machine, instance) => states(instance)[machine],
+      leftOut: Object.fromEntries(Object.entries(leftOut).map(([id, refusal]) => [id, new RuntimeRefusal(refusal.code, refusal.reason).message])),
       close() { if (!closed) { request('close'); closed = true } },
     }
   } }

@@ -321,7 +321,10 @@ fn compiler_emitted_explicit_script_budget_overrides_its_type() {
     assert_eq!(Session::new(&image, "en-GB").run(ON_ALERT, START, &alert(&["ann"]).json("alerts.count", "value", json!("10"))).unwrap().failure, None);
     let mut mismatched = json;
     mismatched["capsules"][ON_ALERT]["execution"]["op"]["max_effects"] = json!(32);
-    assert_eq!(Image::load(&serde_json::to_vec(&mismatched).unwrap()).err().unwrap().code, "R_OP");
+    // The capsule is left out on its own (goal 6), and its script with it.
+    let left = Image::load(&serde_json::to_vec(&mismatched).unwrap()).unwrap();
+    assert_eq!(left.left_out()[ON_ALERT].code, "R_OP");
+    assert_eq!(Session::new(&left, "en-GB").run(ON_ALERT, START, &alert(&["ann"])).unwrap_err().code, "R_OP");
 }
 
 #[test]
@@ -337,7 +340,15 @@ fn missing_or_invalid_compiled_execution_metadata_is_refused() {
             "source" => { c["execution"].as_object_mut().unwrap().remove("source"); }
             _ => c["execution"] = Json::Null,
         }
-        assert!(Image::load(&serde_json::to_vec(&image).unwrap()).is_err(), "{case}");
+        // The capsule is refused on its own and left out with its script (goal 6); the rest of the image loads. A null
+        // execution is a capsule's shape (one with no op), so it is the script entry naming it that is left out.
+        let loaded = Image::load(&serde_json::to_vec(&image).unwrap()).unwrap_or_else(|r| panic!("{case}: {r}"));
+        if case == "null" {
+            assert_eq!(loaded.left_out()[ON_ALERT], capsule_runtime::Refusal { code: "R_SCRIPT",
+                message: format!("script {ON_ALERT}: its capsule has no compiled op, not script"), value_code: None });
+        }
+        assert!(loaded.left_out().contains_key(ON_ALERT), "{case}");
+        assert!(Session::new(&loaded, "en-GB").run(ON_ALERT, START, &alert(&["ann"])).is_err(), "{case}");
     }
 }
 
@@ -860,7 +871,9 @@ fn whole_number_limits_written_3_0_read_as_3_and_3_5_is_refused() {
         let mut bad = json.clone();
         bad["capsules"][capsule]["declaration"]["logic"]["op"][limit] = json!(3.5);
         bad["capsules"][capsule]["execution"]["op"][limit] = json!(3.5);
-        assert!(Image::load(&serde_json::to_vec(&bad).unwrap()).is_err(),"{limit}");
+        // Refused on its own, and the script that uses it with it (goal 6).
+        let loaded = Image::load(&serde_json::to_vec(&bad).unwrap()).unwrap();
+        assert!(loaded.left_out().contains_key(capsule) && loaded.left_out().contains_key("loopboth.script"),"{limit}");
     }
     json["capsules"]["loopboth.script"]["execution"]["op"]["max_effects"] = json!(4.0);
     json["capsules"]["loopboth.script"]["declaration"]["logic"]["op"]["max_effects"] = json!(4.0);

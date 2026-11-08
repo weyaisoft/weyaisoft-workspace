@@ -1,0 +1,204 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0034 BRN-0038 BRN-0039 REQ-0022 REQ-0045 REQ-0046 TST-0030
+// trace: BRN-0017 BRN-0026 BRN-0032 BRN-0035 BRN-0036
+//! Goal 7's as-of read: the store answers "as of revision N" with the setting values that held right after N was saved,
+//! worked out from the current values by walking the change set log back from now, undoing each later set and reset
+//! as undo does, and each later catalogue step's migration. What the log can't say is named, never guessed; a revision
+//! outside the log is refused with the range it covers; and it shows only what setting_values would show (REQ-0022).
+use capsule_store::{*, native::MemoryStore};
+use serde_json::{json, Value};
+
+const SAVED_MS: u64 = 1793950000000;
+
+fn sources(without: &[&str]) -> Vec<(String, String)> {
+    embedded::BASELINE.iter().filter(|(name, _)| !without.iter().any(|w| name.replace('\\', "/").ends_with(w)))
+        .map(|(name, text)| (name.to_string(), text.to_string())).collect()
+}
+fn load(without: &[&str], ships: Option<u64>) -> MemoryStore {
+    let mut store = MemoryStore { ships_catalogue: ships, ..MemoryStore::default() };
+    load_world_batch(&mut store, &json!(sources(without)).to_string(), true).unwrap();
+    store.clock_ms = SAVED_MS;
+    store
+}
+fn loaded() -> MemoryStore { load(&[], None) }
+/// A layout width on rooms.main: `person`'s own, or the shared one with no person. The baseline stores owner's own
+/// (stored revision 1, from before the log), so most tests save mia's.
+fn width(person: Option<&str>, value: u64, revision: u64) -> Value {
+    let mut doc = json!({"schema":"capsuleer/setting-value@1","capsule":"rooms.main","setting":"layout.width","scope":"shared",
+        "value":value,"revision":revision,"changed_ms":SAVED_MS,"changed_by":person.unwrap_or("mia")});
+    if let Some(person) = person { doc["scope"] = json!("personal"); doc["person"] = json!(person); }
+    doc
+}
+fn address(person: Option<&str>) -> String { setting_id(&width(person, 0, 1)) }
+fn save(store: &mut MemoryStore, person: &str, set: Value, reset: Value) {
+    let change = json!({"schema":"capsuleer/change-set@1","id":format!("settings.{person}"),"made_by":{"kind":"person","id":person},
+        "intent":format!("Save {person}'s width"),"base_world_revision":store.metadata.revision,"check_only":false,
+        "put":[],"delete":[],"text":{},"state":[],"set":set,"reset":reset});
+    apply_change_set(store, "settings", &change.to_string(), &mut NoMeter).unwrap();
+}
+fn as_of(store: &MemoryStore, revision: u64, person: Option<&str>) -> SettingValuesAsOf {
+    setting_values_as_of(store, revision, None, person).unwrap_or_else(|e| panic!("as of {revision}: {e}"))
+}
+/// Each value's address and whole document: the state, without the source document a removed value no longer has.
+fn state(values: &[SettingValue]) -> Vec<(String, Value)> {
+    values.iter().map(|v| (v.id.clone(), serde_json::from_str(&v.body).unwrap())).collect()
+}
+/// The readers whose views are compared: mia, ann, nobody, and mia narrowed to rooms.main.
+const VIEWS: [(Option<&str>, Option<&str>); 4] = [(None, Some("mia")), (None, Some("ann")), (None, None), (Some("rooms.main"), Some("mia"))];
+fn views(store: &MemoryStore) -> Vec<Vec<SettingValue>> {
+    VIEWS.iter().map(|(capsule, person)| setting_values(store, *capsule, *person)).collect()
+}
+
+#[test]
+fn as_of_each_earlier_revision_after_three_saves_is_exactly_the_state_then() {
+    let mut store = loaded();
+    let mut then = vec![];
+    save(&mut store, "mia", json!([{"value":width(Some("mia"), 1111, 1),"replaces_revision":null}]), json!([]));
+    then.push(views(&store));
+    save(&mut store, "mia", json!([{"value":width(Some("mia"), 1222, 2),"replaces_revision":1},
+        {"value":width(None, 1000, 1),"replaces_revision":null}]), json!([]));
+    then.push(views(&store));
+    save(&mut store, "ann", json!([{"value":width(Some("ann"), 1500, 1),"replaces_revision":null},
+        {"value":width(None, 1300, 2),"replaces_revision":1}]), json!([]));
+    then.push(views(&store));
+    let before = store.clone();
+    for (revision, views) in (1..=3).zip(&then) {
+        for ((capsule, person), held) in VIEWS.iter().zip(views) {
+            let read = setting_values_as_of(&store, revision, *capsule, *person).unwrap();
+            assert_eq!(read, SettingValuesAsOf { revision, values:held.clone(), unknown:vec![] }, "as of {revision} for {capsule:?} {person:?}");
+        }
+    }
+    assert!(store == before, "an as-of read writes nothing");
+    // mia's width then is hidden from ann and from a reader with no person, as setting_values hides it.
+    assert!(!as_of(&store, 1, Some("ann")).values.iter().any(|v| v.id == address(Some("mia"))));
+}
+
+#[test]
+fn a_reset_in_between_is_undone() {
+    let mut store = loaded();
+    save(&mut store, "mia", json!([{"value":width(Some("mia"), 1111, 1),"replaces_revision":null}]), json!([]));
+    let first = setting_values(&store, None, Some("mia"));
+    save(&mut store, "mia", json!([]), json!([{"capsule":"rooms.main","setting":"layout.width","scope":"personal","person":"mia","revision":1}]));
+    let second = setting_values(&store, None, Some("mia"));
+    save(&mut store, "mia", json!([{"value":width(Some("mia"), 1222, 1),"replaces_revision":null}]), json!([]));
+    assert_eq!(state(&as_of(&store, 1, Some("mia")).values), state(&first), "the reset value is back as revision 1 saved it");
+    assert_eq!(as_of(&store, 2, Some("mia")).values, second, "after the reset there is no width of mia's");
+    assert_eq!(as_of(&store, 3, Some("mia")).values, setting_values(&store, None, Some("mia")), "as of now is now");
+    // Its source document was removed with the reset; the value saved since has a new one, so the read names none.
+    let back = as_of(&store, 1, Some("mia")).values.into_iter().find(|v| v.id == address(Some("mia"))).unwrap();
+    assert_eq!((back.document, back.revision), (0, 1));
+}
+
+#[test]
+fn a_value_from_before_the_log_is_kept_or_named_as_unknown() {
+    let mut store = loaded();
+    let owner = store.settings[&address(Some("owner"))].clone();
+    assert_eq!(serde_json::from_str::<Value>(&owner.body).unwrap()["value"], 900, "the baseline's own width, from before the log");
+    save(&mut store, "mia", json!([{"value":width(Some("mia"), 1111, 1),"replaces_revision":null}]), json!([]));
+    let (first, mia_then) = (setting_values(&store, None, Some("owner")), setting_values(&store, None, Some("mia")));
+    // Untouched since, it is returned as it is.
+    assert_eq!(as_of(&store, 1, Some("owner")).values, first);
+    save(&mut store, "owner", json!([{"value":width(Some("owner"), 950, 2),"replaces_revision":1}]), json!([]));
+    // Replaced since, its value then is from before the log: named, not guessed, and left out of the values.
+    let read = as_of(&store, 1, Some("owner"));
+    assert_eq!(read.unknown, vec![UnknownValue { id:owner.id.clone(), capsule:"rooms.main".into(), setting:"layout.width".into(),
+        scope:"personal".into(), person:Some("owner".into()), locale:None,
+        reason:"It was written before the log began; revision 2 replaced it".into() }]);
+    assert_eq!(state(&read.values), state(&first).into_iter().filter(|(id, _)| *id != owner.id).collect::<Vec<_>>());
+    // owner's own value is his: another reader sees neither it nor that it is unknown.
+    assert_eq!(as_of(&store, 1, Some("mia")), SettingValuesAsOf { revision:1, values:mia_then, unknown:vec![] });
+    // A reset of a value from before the log is named the same way.
+    save(&mut store, "owner", json!([]), json!([{"capsule":"rooms.main","setting":"layout.width","scope":"personal","person":"owner","revision":2}]));
+    assert_eq!(as_of(&store, 2, Some("owner")).values.iter().find(|v| v.id == owner.id).map(|v| v.revision), Some(2), "revision 2's value is in the log");
+    assert_eq!(as_of(&store, 1, Some("owner")).unknown[0].reason, "It was written before the log began; revision 2 replaced it");
+}
+
+#[test]
+fn a_revision_outside_the_log_is_refused_with_the_range_it_covers() {
+    let mut store = loaded();
+    assert_eq!(setting_values_as_of(&store, 0, None, None).unwrap_err(), "History holds no saved changes yet, so it can't look back to revision 0");
+    save(&mut store, "mia", json!([{"value":width(Some("mia"), 1111, 1),"replaces_revision":null}]), json!([]));
+    save(&mut store, "mia", json!([{"value":width(Some("mia"), 1222, 2),"replaces_revision":1}]), json!([]));
+    assert_eq!(setting_values_as_of(&store, 0, None, None).unwrap_err(), "Revision 0 is before the log began; the log covers revisions 1 to 2");
+    assert_eq!(setting_values_as_of(&store, 3, None, None).unwrap_err(), "Revision 3 is after now; the log covers revisions 1 to 2");
+    // A store whose log began after its first revision covers only what the log holds.
+    let mut later = store.clone();
+    later.log.remove(&1);
+    assert_eq!(setting_values_as_of(&later, 1, None, None).unwrap_err(), "Revision 1 is before the log began; the log covers revisions 2 to 2");
+    // A revision the walk back must undo but the log lacks is refused, not skipped.
+    save(&mut store, "mia", json!([{"value":width(Some("mia"), 1333, 3),"replaces_revision":2}]), json!([]));
+    let mut gap = store.clone();
+    gap.log.remove(&2);
+    assert_eq!(setting_values_as_of(&gap, 1, None, None).unwrap_err(), "The log has no entry for revision 2, so it can't look back past it");
+}
+
+/// The shipped world at setting catalogue version 3 without the corpus change set that steps from it, on a build that
+/// ships 4, as catalogue_revisions.rs plays a carried migration.
+fn catalogue_store() -> MemoryStore { load(&["examples/valid/change-set-catalogue-revision.json"], Some(4)) }
+fn example(file: &str) -> Value {
+    let (_, text) = embedded::BASELINE.iter().find(|(name, _)| name.replace('\\', "/").ends_with(&format!("examples/valid/{file}"))).unwrap();
+    let mut change: Value = serde_json::from_str(text).unwrap();
+    change["check_only"] = json!(false);
+    change
+}
+/// The valid example's step from 3 to 4 at `base`, carrying a migration that maps the stored opacity override of 90 to
+/// 50 and retires every layout.width value.
+fn migrating(base: u64) -> Value {
+    let mut change = example("change-set-catalogue-revision.json");
+    change["base_world_revision"] = json!(base);
+    change["catalogues"][0]["revise"] = json!([{"id":"appearance.opacity","group":"appearance",
+        "value_type":{"kind":"int","min":0,"max":50,"unit":"percent"},"default":50,"scopes":["shared","personal"],
+        "label_key":"setting.appearance.opacity.label","since":1,"help_key":"setting.appearance.opacity.help"}]);
+    change["catalogues"][0]["migration"] = json!({"schema":"capsuleer/migration@1","layer":"setting-catalogue","from_version":3,"to_version":4,"steps":[
+        {"op":"map_value","setting":"appearance.opacity","map":[{"from":90,"to":50}]},
+        {"op":"retire_values","setting":"layout.width","reason":"Widths are set by the layout now."}]});
+    change
+}
+fn apply(store: &mut MemoryStore, change: &Value) { apply_change_set(store, "spec", &change.to_string(), &mut NoMeter).unwrap(); }
+fn opacity(store: &MemoryStore) -> SettingValue { store.settings.values().find(|v| v.capsule == "header" && v.setting == "appearance.opacity").unwrap().clone() }
+fn retired_widths(revision: u64) -> UnknownValue {
+    UnknownValue { id:String::new(), capsule:String::new(), setting:"layout.width".into(), scope:String::new(), person:None, locale:None,
+        reason:format!("The setting catalogue step at revision {revision} retired every layout.width value; any held from before the log began can't be listed") }
+}
+
+#[test]
+fn as_of_across_a_catalogue_step_gives_each_value_in_its_form_then() {
+    let mut store = catalogue_store();
+    // Revision 1 saves an opacity override of 90, a shared and ann's width, and resets owner's width.
+    let mut scopes = example("change-set-setting-scopes.json");
+    scopes["state"] = json!([]); scopes["state_reset"] = json!([]);
+    apply(&mut store, &scopes);
+    let first = setting_values(&store, None, Some("ann"));
+    let override_then = opacity(&store);
+    assert_eq!(serde_json::from_str::<Value>(&override_then.body).unwrap()["value"], 90);
+    // Revision 2's step maps the override to 50 in place and retires both widths.
+    apply(&mut store, &migrating(1));
+    assert_eq!(serde_json::from_str::<Value>(&opacity(&store).body).unwrap()["value"], 50);
+    assert!(!store.settings.values().any(|v| v.setting == "layout.width"));
+    let read = as_of(&store, 1, Some("ann"));
+    assert_eq!(state(&read.values), state(&first), "the override is 90 again and both widths are back, as revision 1 saved them");
+    assert_eq!(read.values.iter().find(|v| v.id == override_then.id), Some(&override_then), "the override kept its source document");
+    assert_eq!(read.unknown, vec![retired_widths(2)], "widths from before the log that the step retired can't be listed");
+    assert_eq!(as_of(&store, 2, Some("ann")).values, setting_values(&store, None, Some("ann")));
+}
+
+#[test]
+fn a_value_a_catalogue_step_rewrote_from_before_the_log_is_named_with_the_step() {
+    let mut store = catalogue_store();
+    // The baseline's override of 90 is from before the log; revision 1 saves only mia's width.
+    let held = opacity(&store);
+    assert_eq!(serde_json::from_str::<Value>(&held.body).unwrap()["value"], 90);
+    save(&mut store, "mia", json!([{"value":width(Some("mia"), 1111, 1),"replaces_revision":null}]), json!([]));
+    let mia = store.settings[&address(Some("mia"))].clone();
+    apply(&mut store, &migrating(1));
+    let read = as_of(&store, 1, Some("mia"));
+    // 50 could be the step's rewrite of 90 or a 50 held all along: the log can't say, so the read names the step.
+    assert!(!read.values.iter().any(|v| v.id == held.id), "no guessed form of the override");
+    assert_eq!(read.unknown, vec![retired_widths(2), UnknownValue { id:held.id.clone(), capsule:"header".into(), setting:"appearance.opacity".into(),
+        scope:"override".into(), person:None, locale:None,
+        reason:"The setting catalogue step at revision 2 may have rewritten it, and its form before that is from before the log began".into() }]);
+    // mia's width, which the log holds, is back whole.
+    assert_eq!(state(&read.values).into_iter().find(|(id, _)| *id == mia.id), Some((mia.id.clone(), serde_json::from_str(&mia.body).unwrap())));
+    // A value the step couldn't have produced is untouched by it, and kept.
+    let limit = store.settings.values().find(|v| v.setting == "logic.max_nodes").unwrap().clone();
+    assert!(read.values.contains(&limit));
+}

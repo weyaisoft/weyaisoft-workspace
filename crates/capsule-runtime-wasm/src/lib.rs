@@ -3,6 +3,7 @@
 // trace: BRN-0017 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036
 // trace: REQ-0048 REQ-0050
 //! A JSON host boundary for the runtime, using the compiler WASM crate's allocation and result framing.
+//! open replies {"session":N,"left_out":{capsule:{code,reason}}}: the capsules loading left out, and why (goal 6).
 //! command (ticket 2785) reads command text against the session's image and the stored values given, as
 //! {"op":"command","session":N,"text":"...","stored":[[store,capsule,setting,JSON]]}. Its reply is a result either
 //! way: {"steps":[{capsule,action,setting,value?}]}, or {"refused":{at,reason,choices}} for text the grammar or the
@@ -177,13 +178,16 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
         let locale = text(&v,"locale")?;
         let raw = v.get("image").filter(|i| i.is_object()).ok_or_else(|| bad("image must be an object"))?;
         let image = Image::load(&serde_json::to_vec(raw).expect("JSON serialises")).map_err(refused)?;
+        // What loading left out, each under its capsule id with the refusal's code and reason (goal 6).
+        let left_out: serde_json::Map<String,Json> = image.left_out().iter()
+            .map(|(id,r)| (id.clone(),json!({"code":r.code,"reason":r.message}))).collect();
         return SESSIONS.with(|sessions| {
             let mut sessions = sessions.borrow_mut();
             let next = sessions.next + 1;
             if next > SAFE_INTEGER { return Err((REFUSED,json!({"code":"R_SESSION","reason":"session handles exhausted"}))); }
             sessions.entries.insert(next,Hosted::new(image,locale));
             sessions.next = next;
-            Ok(json!({"session":next}))
+            Ok(json!({"session":next,"left_out":left_out}))
         });
     }
     let id = v["session"].as_u64().filter(|id| (1..=SAFE_INTEGER).contains(id))
