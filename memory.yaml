@@ -47,13 +47,6 @@ open_questions: []
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
-  - id: use_each_batch_approval
-    outcome: A use with each of a script that can move money needs one approval for the whole batch, as a money-moving loop does (decision money_loop_batch_approval, found by the 2026-11-08 IMP-0022 re-audit).
-    status: in_progress
-    acceptance_check: capc refuses a use each of a money-moving script with neither its own batch_approval nor a batched loop around it, accepts it with either, with valid and refused examples pinned in the corpus; the local gates pass. (As for loops, asking the approval is the host's; the runtime doesn't read batch_approval.)
-    evidence:
-      - "In progress - fix/use-each-batch."
-    blockers: []
   - id: store_checks_only_what_changes
     outcome: The capsule store follows the Fork's database guide (decision stack_on_the_fork, Fork wiki/web/low-latency-apps.md rules 4 and 5). Clients check a draft change set locally with the wasm compiler. The store's reducer checks only what the change set can affect, using summary tables kept in the same transaction. Emitting the image and a periodic full check run in a scheduled reducer after the commit. ARC-0014's draft text ("runs the compiler on the world plus the change set") is revised to match, and an incremental change-set checking ticket follows ticket 446.
     status: open

@@ -2263,3 +2263,15 @@ entries:
       - "git log origin/main shows 092d011f (ticket 1266) and 7b2eff92 (ticket 2717); crates/capsule-compiler/README.md records the differential's deletion."
     evidence:
       - decisions.yaml
+  - date: "2026-11-08"
+    task_id: use_each_batch_approval
+    summary: A use with each of a script that can move money needs one approval for the whole batch, as a money-moving loop does (decision use_each_batch_approval) - capc refuses it with L_LOOP_MONEY unless the use sets batch_approval or every path to it runs in a batched loop's body
+    status: verified
+    changes:
+      - "Branch fix/use-each-batch (complex-coding agent over two rounds) - crates/capsule-compiler/src/logic.rs refuses an unapproved money-moving use each (L_LOOP_MONEY) and batch_approval on a use without each (L_USE_EACH); capsule.schema.json and catalogue/core.json give use its batch_approval; README; examples use-each-batch-approval, use-each-batch-loop, use-each-money-unbatched, use-batch-approval-without-each pinned in expect-capc.json; crates/capsule-compiler/tests/use_each_money.rs; tests/incremental.rs world grown to 600 capsules (on PRD/triage.md); regenerated types, matrix and images."
+    verification:
+      - "use_each_money 10 passed (5 fail on main's logic.rs); capc corpus 78 valid and 443 refused, each pinned; cargo test -p capsule-compiler 382 passed; example-coverage 4; generate.mjs --check; validator and scripts/ci.py --event pr (13 steps) passed."
+      - "Review (Opus, review-high) - pass; it probed nested use each, compensation-only money, two triggers and nested loops, none slipping through; its schema wording and three missing tests fixed by the builder; a use of a script inside a program (an older capc gap the runtime refuses) on PRD/triage.md."
+    evidence:
+      - crates/capsule-compiler/tests/use_each_money.rs
+      - capsuleer-schemas/examples/expect-capc.json
