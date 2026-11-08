@@ -52,10 +52,18 @@ pub struct ScriptRun {
     pub(crate) traced: Option<Vec<crate::trace::Traced>>,
     /// The image the run used ([`crate::Image`]'s load).
     pub(crate) image: u64,
+    /// A secret decided the run: see reached_secret.
+    pub(crate) crossed: bool,
 }
 impl ScriptRun {
     pub fn value(&self, capsule: &str, port: &str) -> Option<&Runtime> {
         self.values.get(&(capsule.to_string(), port.to_string()))
+    }
+    /// Whether a secret decided the run: it took a step or worked out a rule with no output whose way a secret decides
+    /// or that a secret reached, read what such a run left behind, or such a run started it. What it did after that,
+    /// its effects and emits included, can show the secret.
+    pub fn reached_secret(&self) -> bool {
+        self.crossed
     }
     /// The run as a capsuleer/trace@1 document named `run_id` (a dotted id), redacted as the image's confidentiality
     /// labels say, which capc accepts against the world the image was built from. Refused for a run the host didn't
@@ -285,6 +293,7 @@ impl<'a> Session<'a> {
             };
         }
         let mut walk = self.walk(script, inputs)?;
+        self.start_taint();
         let mut frame = Frame::new(image, script, format!("{script}/"), interface(image, script, inputs), &[]);
         frame.unread = payload;
         self.bytes = Some(crate::ByteBudget::new(image,script,inputs)?);
@@ -293,16 +302,24 @@ impl<'a> Session<'a> {
         // Like program evaluation, completed values remain available even when a later step fails.
         self.remember(&frame.path, &frame.values);
         let (failure, compensation_failures) = self.conclude(stopped, &mut frame, &mut walk);
+        self.mark_crossed(&mut walk);
         let writes = self.writes.take().unwrap_or_default();
+        let changed: Vec<String> = writes.shared.keys().cloned().collect();
         // Shared variables change only when the run ends without an error.
-        if failure.is_none() {
-            let changed: Vec<String> = writes.shared.keys().cloned().collect();
+        let unwritten = if failure.is_none() {
+            for variable in &changed {
+                self.touch("shared", variable);
+            }
             self.shared.extend(writes.shared);
             self.queue_clock(walk.now);
             self.queue_writes(inputs, &changed);
-        }
+            vec![]
+        } else {
+            changed.iter().map(|variable| crate::taint_key("shared", variable)).collect()
+        };
+        let crossed = self.settle(unwritten);
         self.bytes = None;
-        Ok(ScriptRun { script: script.into(), trigger: trigger.into(), steps: walk.taken, values: frame.values, outputs: frame.outputs, effects: walk.effects, emits: walk.emits, failure, compensation_failures, traced: walk.traced, image: self.image.loaded })
+        Ok(ScriptRun { script: script.into(), trigger: trigger.into(), steps: walk.taken, values: frame.values, outputs: frame.outputs, effects: walk.effects, emits: walk.emits, failure, compensation_failures, traced: walk.traced, image: self.image.loaded, crossed })
     }
 
     /// The coded failure a stopped run ends with, and its compensation after every finally path. Only the whole run's
@@ -435,10 +452,22 @@ impl<'a> Session<'a> {
         let due: Vec<String> = f.outputless.iter().filter(|(_, reads)| end || reads.is_subset(&f.entered)).map(|(id, _)| id.clone()).collect();
         f.outputless.retain(|(id, _)| !due.contains(id));
         for id in due {
+            self.mark_crossed(w);
             if let Some(traced) = &mut w.traced { crate::trace::cut(traced, self.image, &id); }
-            self.work(f, &id, w)?;
+            if crate::trace::secret(self.image, &id) { self.crossed.set(true); }
+            let worked = self.work(f, &id, w);
+            // A rule that read what a run a secret decided left behind ends the trace before its failure is charged.
+            self.mark_crossed(w);
+            worked?;
         }
         self.delayed(f, w)
+    }
+
+    /// Once the run has read what a run that a secret decided left behind, the trace ends where it did (trace::taint).
+    pub(crate) fn mark_crossed(&self, w: &mut Walk) {
+        if self.crossed.get() {
+            if let Some(traced) = &mut w.traced { crate::trace::taint(traced); }
+        }
     }
 
     /// Takes steps from one along the flow, each by the exit it leaves through, until a step has no edge for it.
@@ -486,11 +515,16 @@ impl<'a> Session<'a> {
 
     /// Takes one step, within the run's budgets, and gives the exit it leaves through.
     pub(crate) fn step(&mut self, f: &mut Frame, id: &str, w: &mut Walk) -> Result<&'a str, Stop> {
+        // A value worked out since the last step may have read what a run that a secret decided left behind.
+        self.mark_crossed(w);
         // The step's trace record keeps its place before any step a loop or call takes inside it.
         let slot = w.traced.as_mut().and_then(|traced| crate::trace::begin(traced, self.image, id));
+        if crate::trace::secret(self.image, id) { self.crossed.set(true); }
         if slot.is_some() { f.stamp(); }
         let mark = f.sets;
         let result = self.step_inner(f,id,slot,w);
+        // So may this step, or the values it read: then its way is hidden and the trace ends with it.
+        self.mark_crossed(w);
         let (exit,code) = match &result {
             Ok(exit) => (Some(*exit),None),
             Err(Stop::Return) => (None,None),
@@ -655,7 +689,9 @@ impl<'a> Session<'a> {
                     if !image.body(&f.script).steps.contains(&wire.from.0) {
                         f.delayed.insert(wire.from.0.clone());
                     }
-                    let value = self.previous.get(&format!("{}{}#{}", f.path, wire.from.0, wire.from.1)).cloned()
+                    let key = format!("{}{}#{}", f.path, wire.from.0, wire.from.1);
+                    self.peek("previous", &key);
+                    let value = self.previous.get(&key).cloned()
                         .unwrap_or_else(|| Runtime::unknown(format!("{}.{} has no earlier value", wire.from.0, wire.from.1)));
                     let held = self.byte_read(&value,vec![]).map_err(|(code,reason)| Stop::Fail(code,reason))?;
                     read.owners.entry(port.name.clone()).or_default().extend(held);
@@ -912,6 +948,7 @@ impl<'a> Session<'a> {
         let leading = kind == "throttle" && c.op["edge"] == "leading";
         // As timer state, a window belongs to this use instance (including a lifted item's index).
         let window_key = format!("{}{id}", f.path);
+        if kind == "throttle" { self.peek("throttle", &window_key); }
         let mut selected = None;
         let mut end = None;
         for (i, (event, at, _)) in w.inputs.events.iter().enumerate() {
@@ -936,7 +973,10 @@ impl<'a> Session<'a> {
             w.expired()?;
             self.byte_values(&f.path,id,&values).map_err(|(code,reason)| Stop::Fail(code,reason))?;
             f.put(values.into_iter().map(|(port, value)| ((id.into(), port), value)));
-            if kind == "throttle" { self.throttle_windows.insert(window_key, end.unwrap_or_else(|| at.saturating_add(duration))); }
+            if kind == "throttle" {
+                self.touch("throttle", &window_key);
+                self.throttle_windows.insert(window_key, end.unwrap_or_else(|| at.saturating_add(duration)));
+            }
             return Ok(());
         }
         w.advance(Some(horizon.min(deadline + 1)));

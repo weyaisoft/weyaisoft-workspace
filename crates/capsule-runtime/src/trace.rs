@@ -11,6 +11,11 @@
 //! steps run, how often, whether the run fails and what it undoes, would show which way it went, and the labels don't
 //! follow a decision into a loop's later passes or a run's compensation, so the runtime stops there. Every step before
 //! it ran on public decisions alone, and capc accepts a trace that leaves steps out.
+//!
+//! A run that a secret decided leaves that in the Session: which stateful rules it worked out and how often, the values
+//! it remembered, the shared variables it set or failed to set, its throttle windows, the runs it started. The Session
+//! marks all of it, and a later run that reads any of it is decided by the secret too: its trace ends at the step that
+//! read it, recorded with its way hidden, and a run such a run started has no steps in its trace at all.
 use crate::script::Frame;
 use crate::{list, s, Image, PortKey, Refusal, Runtime, Value};
 use serde_json::{json, Map, Value as Json};
@@ -28,6 +33,8 @@ pub(crate) struct Traced {
     open_at_end: bool,
     /// The step the trace ends at.
     last: bool,
+    /// Its way is hidden: it read what a run that a secret decided left behind.
+    hidden: bool,
     /// Input port, the one wire's source that fed it, and the value.
     inputs: Vec<(String, PortKey, Runtime)>,
     outputs: Vec<(String, Runtime)>,
@@ -36,7 +43,7 @@ pub(crate) struct Traced {
 impl Traced {
     /// A step as it begins. One stopped before it was taken (over a budget) keeps no inputs or outputs.
     pub(crate) fn new(id: &str) -> Self {
-        Self { capsule: id.into(), exit: None, code: None, done: false, open_at_end: false, last: false, inputs: vec![], outputs: vec![] }
+        Self { capsule: id.into(), exit: None, code: None, done: false, open_at_end: false, last: false, hidden: false, inputs: vec![], outputs: vec![] }
     }
     /// The inputs the step read on this visit. An input is recorded only where one wire it reads feeds it and gave
     /// one value, so its source is fixed; a trace's ports need not be complete.
@@ -63,7 +70,7 @@ impl Traced {
 }
 
 /// A step or rule whose way a secret decides, or that a secret reached.
-fn secret(image: &Image, id: &str) -> bool {
+pub(crate) fn secret(image: &Image, id: &str) -> bool {
     let labels = &image.json["capsules"][id]["confidential"];
     labels["outcome"] == true || labels["reached"] == true
 }
@@ -106,6 +113,35 @@ pub(crate) fn cut(traced: &mut Vec<Traced>, image: &Image, id: &str) {
     let mut record = Traced::new(id);
     (record.done, record.open_at_end) = (true, true);
     end(traced, record);
+}
+
+/// The run has read what a run that a secret decided left behind. The innermost step still open read it, directly or
+/// through the values it read: its way is hidden, the steps around it are left out, and the trace ends there. With no
+/// step open (a value worked out between steps, or a run such a run started), it ends before the next step.
+pub(crate) fn taint(traced: &mut Vec<Traced>) {
+    if ended(traced) {
+        return;
+    }
+    let reader = traced.iter().rposition(|t| !t.done);
+    for (i, open) in traced.iter_mut().enumerate().filter(|(_, t)| !t.done) {
+        if Some(i) == reader {
+            open.hidden = true;
+        } else {
+            open.open_at_end = true;
+        }
+    }
+    let mut record = Traced::new("");
+    (record.done, record.open_at_end, record.last) = (true, true, true);
+    traced.push(record);
+}
+
+/// Whether a value read from `from` carries a secret, or comes from a capsule or port the labels hide.
+pub(crate) fn secret_source(image: &Image, from: &PortKey, value: &Runtime) -> bool {
+    let capsule = &image.json["capsules"][from.0.as_str()];
+    secret(image, &from.0)
+        || capsule["declaration"]["secret"] == true
+        || list(&capsule["confidential"]["ports"]).iter().any(|p| p == from.1.as_str())
+        || matches!(value, Runtime::Known(v) if has_secret(v))
 }
 
 /// A public rule with no output failed after `step` ended, and the failure is charged to it: its record, at `slot`,
@@ -178,7 +214,7 @@ pub(crate) fn document(image: &Image, script: &str, steps: &[Traced], run_id: &s
         if step.open_at_end || labels["reached"] == true {
             continue;
         }
-        let hidden = labels["outcome"] == true;
+        let hidden = labels["outcome"] == true || step.hidden;
         let op = &image.capsules[id].op;
         let mut entry = json!({"capsule": id, "op": op["name"], "inputs": {}, "outputs": {}});
         if hidden {

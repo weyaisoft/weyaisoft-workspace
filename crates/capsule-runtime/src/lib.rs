@@ -1106,6 +1106,11 @@ mod byte_budget_tests {
     }
 }
 
+/// A Session's key for what a run wrote: its kind (state, previous, shared, throttle, machine) and its own key.
+pub(crate) fn taint_key(kind: &str, key: &str) -> String {
+    format!("{kind}:{key}")
+}
+
 /// Evaluates programs and runs scripts of one image; stateful ops and stateful destinations keep their values between
 /// evaluations, and shared variables the values script runs set.
 pub struct Session<'a> {
@@ -1121,10 +1126,60 @@ pub struct Session<'a> {
     machines: BTreeMap<(String, Option<String>), machine::Current>,
     throttle_windows: BTreeMap<String, i64>,
     test: Option<Box<test::Test>>,
+    /// What script and machine runs that a secret decided left behind (REQ-0037), by taint_key: op state, earlier
+    /// values, shared variables, throttle windows and machine instances. A run that reads one is decided by it too.
+    tainted: BTreeSet<String>,
+    /// What the run in progress has written, by taint_key.
+    wrote: BTreeSet<String>,
+    /// Whether the run in progress passed a step or rule a secret decides or reached, or read something tainted.
+    crossed: std::cell::Cell<bool>,
 }
 impl<'a> Session<'a> {
     pub fn new(image: &'a Image, locale: &str) -> Self {
-        Self { image, locale: locale.into(), state: BTreeMap::new(), previous: BTreeMap::new(), shared: BTreeMap::new(), writes: None, queue: None, bytes: None, machines: BTreeMap::new(), throttle_windows: BTreeMap::new(), test: None }
+        Self { image, locale: locale.into(), state: BTreeMap::new(), previous: BTreeMap::new(), shared: BTreeMap::new(), writes: None, queue: None, bytes: None, machines: BTreeMap::new(), throttle_windows: BTreeMap::new(), test: None,
+            tainted: BTreeSet::new(), wrote: BTreeSet::new(), crossed: std::cell::Cell::new(false) }
+    }
+
+    /// The run in progress reads `key` of `kind`: when a run that a secret decided left it, so is this one.
+    fn peek(&self, kind: &str, key: &str) {
+        if !self.tainted.is_empty() && self.tainted.contains(&taint_key(kind, key)) {
+            self.crossed.set(true);
+        }
+    }
+    /// The run in progress writes `key` of `kind`.
+    fn touch(&mut self, kind: &str, key: &str) {
+        self.wrote.insert(taint_key(kind, key));
+    }
+    /// A script or machine run starts with nothing written. It is decided by a secret from the start when a run that a
+    /// secret decided started it, directly or through others (its causal chain).
+    pub(crate) fn start_taint(&mut self) {
+        self.wrote.clear();
+        self.crossed.set(self.chain_tainted());
+    }
+    /// A script or machine run ends. One that a secret decided taints what it wrote, what it would have written had it
+    /// ended another way (`unwritten`: a shared write it didn't commit, a machine it didn't start) and the runs it
+    /// started. Any other run's writes rest on public values alone, so they are public again. Gives whether a secret
+    /// decided the run.
+    pub(crate) fn settle(&mut self, unwritten: Vec<String>) -> bool {
+        let wrote = std::mem::take(&mut self.wrote);
+        let crossed = self.crossed.get();
+        if crossed {
+            self.tainted.extend(wrote);
+            self.tainted.extend(unwritten);
+            self.taint_chain();
+        } else {
+            for key in &wrote {
+                self.tainted.remove(key);
+            }
+        }
+        crossed
+    }
+    /// A program node reads a source's earlier value when the node is a stateful destination or the source has no
+    /// value in this evaluation.
+    fn peek_previous(&self, path: &str, program: &str, run: &Run, from: &PortKey, delayed: bool) {
+        if from.0 != program && (delayed || !run.ports.contains_key(from)) {
+            self.peek("previous", &format!("{path}{}#{}", from.0, from.1));
+        }
     }
 
     fn byte_values(&mut self, path: &str, id: &str, outs: &Outs) -> Result<(), (String,String)> {
@@ -1234,6 +1289,7 @@ impl<'a> Session<'a> {
                 for w in p.wires.iter().filter(|w| w.to.0 == *id && w.to.1 == port.name) {
                     stats.wires += 1;
                     let value = read(&run, &self.previous, &w.from, c.stateful);
+                    self.peek_previous(path, program, &run, &w.from, c.stateful);
                     let held = if w.from.0 == program {
                         self.read_interface(interface,interface_bytes,&w.from.1).map(|(_,held)| held)
                     } else {
@@ -1279,7 +1335,10 @@ impl<'a> Session<'a> {
             stats.wires += 1;
             let mut r = match &run.failure {
                 Some((code, reason)) => Runtime::error(code, reason.clone()),
-                None => read(&run, &self.previous, &w.from, false),
+                None => {
+                    self.peek_previous(path, program, &run, &w.from, false);
+                    read(&run, &self.previous, &w.from, false)
+                }
             };
             if run.failure.is_none() {
                 let held = if w.from.0 == program {
@@ -1298,7 +1357,9 @@ impl<'a> Session<'a> {
 
     fn remember(&mut self, path: &str, ports: &BTreeMap<PortKey, Runtime>) {
         for ((c, port), v) in ports {
-            self.previous.insert(format!("{path}{c}#{port}"), v.clone());
+            let key = format!("{path}{c}#{port}");
+            self.touch("previous", &key);
+            self.previous.insert(key, v.clone());
         }
     }
 
@@ -1337,10 +1398,16 @@ impl<'a> Session<'a> {
             "program" | "script" | "state_machine" => c.ports.iter().filter(|p| !p.input).map(|port| (port.name.clone(), Runtime::unknown(format!("a {name} runs only through a use")))).collect(),
             _ => {
                 let cx = Ctx { image, locale: &self.locale, at: inputs.at };
-                let mut state = self.state.remove(&format!("{path}{id}"));
+                let key = format!("{path}{id}");
+                self.peek("state", &key);
+                let mut state = self.state.remove(&key);
+                let had = state.is_some();
                 let outs = ops::apply(&node, ins, &mut state, &cx, &mut fx);
+                if had || state.is_some() {
+                    self.touch("state", &key);
+                }
                 if let Some(state) = state {
-                    self.state.insert(format!("{path}{id}"), state);
+                    self.state.insert(key, state);
                 }
                 outs
             }
@@ -1426,6 +1493,9 @@ impl<'a> Session<'a> {
         let shared = c.op["audience"] == "shared";
         if let Some(writes) = self.writes.as_ref().filter(|_| !shared) {
             return writes.locals.last().and_then(|l| l.get(id)).cloned().unwrap_or_else(starting);
+        }
+        if shared {
+            self.peek("shared", id);
         }
         if let Some(v) = self.shared.get(id).filter(|_| shared) {
             return v.clone();

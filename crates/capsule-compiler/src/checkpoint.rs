@@ -9,7 +9,7 @@ use std::{collections::{BTreeMap, BTreeSet, HashMap}, hash::Hash, sync::Arc};
 
 /// Format 3 includes profile-addressed person state; format 4 the catalogue's action table (ticket 2748). Older states
 /// are refused, never misread; rebuild the cache.
-const FORMAT: &[u8; 9] = b"CAPSTATE\x05";
+const FORMAT: &[u8; 9] = b"CAPSTATE\x04";
 /// Staged encoder output and inflated input, in bytes.
 const CHUNK: usize = 1 << 16;
 /// serde_json's own nesting limit, which every saved JSON value was parsed within.
@@ -150,7 +150,7 @@ impl Codec for &'static str {
             "event" => "event", "effect" => "effect", "error" => "error", "action" => "action", "capsule" => "capsule", "renderer" => "renderer",
             "log level" => "log level", "port" => "port", "pc" => "pc", "decision" => "decision", "term" => "term", "state" => "state",
             "fired_event" => "fired_event", "fired_state" => "fired_state", "fired_variable" => "fired_variable",
-            "machine" => "machine", "worked" => "worked",
+            "machine" => "machine",
             _ => return Err(format!("unknown checked-state tag {tag:?}")),
         })
     }
@@ -837,7 +837,7 @@ mod tests {
         assert_eq!(session.checks_cache.held_ids("action"), actions);
         let binding = session.state_binding(0);
         let bytes = session.save_state(0).unwrap();
-        assert_eq!(&bytes[..9], b"CAPSTATE\x05");
+        assert_eq!(&bytes[..9], b"CAPSTATE\x04");
         let restored = Session::restore_state(&bytes, &binding).unwrap();
         assert_eq!(restored.checks_cache.held_ids("action"), actions);
         let mut old = bytes[..bytes.len() - 64].to_vec();

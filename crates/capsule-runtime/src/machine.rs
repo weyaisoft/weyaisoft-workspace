@@ -59,6 +59,16 @@ pub struct MachineRun {
     pub failure: Option<Runtime>,
     /// The machine's local variables after the run; their values before it when the run failed.
     pub variables: BTreeMap<String, Runtime>,
+    /// A secret decided the run: see reached_secret.
+    crossed: bool,
+}
+impl MachineRun {
+    /// Whether a secret decided the run: a guard, step or action a secret decides or reached, or something an earlier
+    /// such run left behind (this instance's state, a shared variable). What it did, its effects and emits included,
+    /// can show the secret.
+    pub fn reached_secret(&self) -> bool {
+        self.crossed
+    }
 }
 
 /// One of the image's machines. Its capsule, node revisions, action and guard owners, states and wires are checked
@@ -181,6 +191,10 @@ impl Session<'_> {
     fn machine_run(&mut self, id: &str, instance: Option<&str>, event: Option<&str>, before: Current, inputs: &Inputs) -> Result<MachineRun, Refusal> {
         let image = self.image;
         let mut walk = self.walk(id, inputs)?;
+        self.start_taint();
+        // Which state the instance is in, and whether it has started, is what earlier runs left.
+        let key = serde_json::json!([id, instance]).to_string();
+        self.peek("machine", &key);
         // Stateful rules and delayed wires use the frame path too. Encode the pair
         // without delimiter collisions, retaining the original default path.
         let path = match instance {
@@ -198,19 +212,29 @@ impl Session<'_> {
         self.remember(&frame.path, &frame.values);
         let (failure, _) = self.conclude(result.err(), &mut frame, &mut walk);
         let writes = self.writes.take().unwrap_or_default();
+        let shared: Vec<String> = writes.shared.keys().cloned().collect();
+        let mut unwritten = vec![];
         let after = if failure.is_none() {
+            for variable in &shared {
+                self.touch("shared", variable);
+            }
             self.shared.extend(writes.shared);
             Current { state, locals: writes.locals.into_iter().next().unwrap_or_default() }
         } else {
+            unwritten.extend(shared.iter().map(|variable| crate::taint_key("shared", variable)));
             before
         };
         self.bytes = None;
-        let variables = self.machine_variables(id, &after, inputs);
         if failure.is_none() || event.is_some() {
+            self.touch("machine", &key);
             self.machines.insert((id.into(), instance.map(str::to_string)), after.clone());
+        } else {
+            unwritten.push(crate::taint_key("machine", &key));
         }
+        let crossed = self.settle(unwritten);
+        let variables = self.machine_variables(id, &after, inputs);
         Ok(MachineRun { machine: id.into(), event: event.map(str::to_string), state: after.state, transitions, actions,
-            effects: walk.effects, emits: walk.emits, failure, variables })
+            effects: walk.effects, emits: walk.emits, failure, variables, crossed })
     }
 
     fn enter_state(&mut self, id: &str, state: &str, f: &mut Frame, w: &mut Walk, actions: &mut Vec<String>) -> Result<(), Stop> {
@@ -231,7 +255,12 @@ impl Session<'_> {
         for t in candidates {
             let eligible = match &t.guard {
                 None => true,
-                Some(port) => self.source(f, port, w)?.0.is_true(),
+                Some(port) => {
+                    let value = self.source(f, port, w)?.0;
+                    // A guard a secret decides decides which way the machine goes.
+                    if crate::trace::secret_source(image, port, &value) { self.crossed.set(true); }
+                    value.is_true()
+                }
             };
             if !eligible { continue; }
             for action in &m.states[&t.from].1 {
@@ -252,6 +281,7 @@ impl Session<'_> {
             return self.step(f, action, w).map(|_| ());
         }
         self.take(f, action, w)?;
+        if crate::trace::secret(self.image, action) { self.crossed.set(true); }
         f.worked.remove(action);
         self.work(f, action, w)
     }

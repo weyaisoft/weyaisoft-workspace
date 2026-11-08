@@ -129,6 +129,26 @@ fn a_chain_under_both_limits_succeeds_and_equality_is_allowed() {
 }
 
 #[test]
+fn a_run_a_secret_decided_hides_the_runs_it_started() {
+    let labelled = |secret: bool| {
+        let mut json: Json = serde_json::from_slice(&compiler_support::emit(&declarations(None)).unwrap()).unwrap();
+        for c in json["capsules"].as_object_mut().unwrap().values_mut() { c.as_object_mut().unwrap().remove("confidential"); }
+        if secret { json["capsules"][RAISE]["confidential"] = json!({"outcome": true}); }
+        Image::load(&serde_json::to_vec(&json).unwrap()).unwrap()
+    };
+    let runs = |image: &Image| batch(image,&input(Some(2),Some(10),false).traced()).0.iter().map(|(_,run)| {
+        let trace = run.trace(image,"qa.trace.chain").unwrap();
+        (run.reached_secret(),trace["steps"].as_array().unwrap().iter().map(|s| s["capsule"].as_str().unwrap().to_string()).collect::<Vec<_>>())
+    }).collect::<Vec<_>>();
+    let open = runs(&labelled(false));
+    assert_eq!(open.len(),2);
+    assert!(open.iter().all(|(crossed,steps)| !crossed && steps.iter().any(|s| s == END)),"{open:?}");
+    // Whether the child raised the event that started the second run is the secret: the second run shows no step.
+    let hidden = runs(&labelled(true));
+    assert_eq!(hidden,vec![(true,vec![GO.to_string(),CHILD_GO.to_string()]),(true,vec![])]);
+}
+
+#[test]
 fn chain_length_counts_the_root_but_not_synchronous_callee_frames_as_extra_runs() {
     let image = compiled(&declarations(None));
     let input = input(Some(1),Some(1000),false);

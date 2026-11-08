@@ -141,6 +141,28 @@ fn popout_starts_docked_pops_out_on_the_menu_entry_and_docks_on_a_guarded_dock()
 }
 
 #[test]
+fn a_guard_a_secret_decides_marks_the_instance_and_every_later_run_on_it() {
+    let (m, open) = ("casmachines.popout", "casmachines.popout.open");
+    // The corpus with no labels but, when asked, a secret popout guard.
+    let image = |secret: bool| {
+        let mut json: Json = serde_json::from_slice(&capsule_compiler::emit(&capsule_compiler::Options::default()).unwrap()).unwrap();
+        for c in json["capsules"].as_object_mut().unwrap().values_mut() { c.as_object_mut().unwrap().remove("confidential"); }
+        if secret { json["capsules"]["casmachines.popout.allowed"]["confidential"] = json!({"outcome": true}); }
+        Image::load(&serde_json::to_vec(&json).unwrap()).unwrap()
+    };
+    let pop = || at().json(open, "capsule", json!(m));
+    let crossed = |image: &Image| {
+        let mut session = Session::new(image, "en-GB");
+        vec![session.start_machine(m, &at()).unwrap().reached_secret(), session.machine_event(m, POP_OUT, &pop()).unwrap().reached_secret(),
+            session.machine_event(m, DOCK, &guard(m, true)).unwrap().reached_secret(), session.machine_event(m, POP_OUT, &pop()).unwrap().reached_secret()]
+    };
+    assert_eq!(crossed(&image(false)), vec![false; 4]);
+    // Popping out reads no guard. Docking does, so whether the popout docked is the secret, and so is every later run
+    // on the instance, which starts from the state the dock left.
+    assert_eq!(crossed(&image(true)), vec![false, false, true, true]);
+}
+
+#[test]
 fn drag_release_applies_the_event_delta_and_a_guarded_press_resets_it() {
     let (m, value, next) = ("casmachines.drag", "casmachines.drag.value", "casmachines.drag.next");
     let mut session = Session::new(corpus(), "en-GB");

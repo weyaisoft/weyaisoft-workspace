@@ -114,10 +114,6 @@ fn capsule(id: &str) -> Node<'_> {
 fn state<'a>(id: &'a str, field: &'a str) -> Node<'a> {
     ("state", id, field)
 }
-/// Whether a capsule is worked out in a run: a step when it is reached, a rule when a step or rule that reads it is.
-fn worked(id: &str) -> Node<'_> {
-    ("worked", id, "")
-}
 /// Where a capsule's label contributions go: one world's graph, or the numbered nodes a session's summary keeps.
 trait Sink<'a> {
     fn connect(&mut self, from: Node<'a>, to: Node<'a>);
@@ -298,12 +294,6 @@ fn contribute<'a>(w: &'a World, ports: &'a types::Ports, receivers: &Receivers<'
         g.mark(capsule(id));
     }
     g.connect(pc(id), capsule(id));
-    g.connect(pc(id), worked(id));
-    // A stateful op keeps what working it out did for the runs after: its value is as hidden as whether it was worked
-    // out, which a rule is only when something that reads it is (the wires below).
-    if w.get("op", name).is_some_and(|d| d["stateful"] == true) {
-        g.connect(worked(id), capsule(id));
-    }
     g.across(&[capsule(id)], &all);
     g.across(&[capsule(id), term(id)], &[decision(id)]);
     g.across(&inputs, &[decision(id)]);
@@ -362,13 +352,10 @@ fn contribute<'a>(w: &'a World, ports: &'a types::Ports, receivers: &Receivers<'
         }
     }
     for wire in list(&c["wires"]) {
-        let (from, to) = (s(&wire["from"]["capsule"]), s(&wire["to"]["capsule"]));
-        g.connect(port(from, s(&wire["from"]["port"])), port(to, s(&wire["to"]["port"])));
-        // A rule is worked out when what reads it is: a step that took it, or a rule that was worked out.
-        w.note(from);
-        if w.get("capsule", from).is_some_and(|x| x["type"]["id"] != "step") {
-            g.connect(worked(to), worked(from));
-        }
+        g.connect(
+            port(s(&wire["from"]["capsule"]), s(&wire["from"]["port"])),
+            port(s(&wire["to"]["capsule"]), s(&wire["to"]["port"])),
+        );
     }
     if name.is_empty() {
         return;
@@ -414,11 +401,10 @@ fn contribute<'a>(w: &'a World, ports: &'a types::Ports, receivers: &Receivers<'
         }
     }
     // A timer_start or timer_cancel step drives its timer, and an error the timer reports is the step's: the step's
-    // way is as hidden as the timer's, and the timer, which keeps running into later runs, as the step's reach.
+    // way is as hidden as the timer's.
     if name == "timer_start" || name == "timer_cancel" {
         if let Some(timer) = o["timer"].as_str() {
             g.connect(decision(timer), decision(id));
-            g.connect(pc(id), capsule(timer));
         }
     }
     if name == "state_set" {
@@ -1066,40 +1052,6 @@ mod tests {
         w.tables.get_mut("capsule").unwrap().get_mut("t").unwrap().value["secret"] = json!(true);
         let hidden = labels(&w, &ports);
         assert!(hidden.outcome("t") && hidden.outcome("go") && hidden.outcome("halt"));
-    }
-    #[test]
-    fn a_stateful_rule_is_as_hidden_as_the_steps_that_reach_it() {
-        let mut w = World::default();
-        for kind in ["capsule", "type", "op", "setting", "event"] {
-            w.tables.insert(kind, BTreeMap::new());
-        }
-        for ty in ["plain", "step", "rule"] {
-            put(&mut w, "type", json!({"id":ty}));
-        }
-        for name in ["script", "branch", "map", "trigger", "timer_start"] {
-            put(&mut w, "op", json!({"name":name}));
-        }
-        for name in ["count_in_window", "timer"] {
-            put(&mut w, "op", json!({"name":name,"stateful":true}));
-        }
-        let wire = |from: &str, to: &str| json!({"from":{"capsule":from,"port":"out"},"to":{"capsule":to,"port":"in"}});
-        // b decides between r, which reads the counter k through the plain rule m, and go, which starts the timer t.
-        put(&mut w, "capsule", json!({"id":"s","type":{"id":"plain"},"logic":{"op":{"name":"script"}},
-            "flow":[{"from":"b","exit":"then","to":"r"},{"from":"b","exit":"else","to":"go"}],
-            "wires":[wire("k","m"), wire("m","r"), wire("b","r")]}));
-        for (id, ty, op) in [("b", "step", json!({"name":"branch"})), ("r", "step", json!({"name":"trigger"})),
-            ("go", "step", json!({"name":"timer_start","timer":"t"})), ("m", "rule", json!({"name":"map"})),
-            ("k", "rule", json!({"name":"count_in_window"})), ("t", "rule", json!({"name":"timer"}))] {
-            put(&mut w, "capsule", json!({"id":id,"type":{"id":ty},"home":{"capsule":"s"},"logic":{"op":op}}));
-        }
-        let ports = types::Ports::new();
-        let open = labels(&w, &ports);
-        assert!(!open.outcome("k") && !open.outcome("m") && !open.outcome("t"));
-        // The branch decides on a secret. The counter keeps whether r read it into the next run, and the timer runs on
-        // from whether go started it: both are hidden. The plain rule in between keeps nothing, so it stays public.
-        w.tables.get_mut("capsule").unwrap().get_mut("b").unwrap().value["secret"] = json!(true);
-        let hidden = labels(&w, &ports);
-        assert!(hidden.outcome("k") && hidden.outcome("t") && !hidden.outcome("m"));
     }
     #[test]
     fn mirrored_reference_constants() {
