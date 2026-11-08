@@ -12,6 +12,10 @@
 // Hide goes at once; the Gallery's quiet capsule hides with no question.
 // Removable and restorable: the Gallery's Can't be removed capsule offers Hide disabled with its reason; the Can't be
 // brought back capsule asks with the final line, hides, and the Map marks it Hidden with the reason and no Restore.
+// Runs hidden and transient (goal 2, TST-0013), by keyboard: the Gallery's Keeps running while hidden capsule's count
+// badge counts up once a second; hidden from its menu, it goes on counting, and restored from the Map it shows the count reached. The
+// Goes for good when closed capsule asks with the final line and hides; the Map has no row for it, a reload doesn't
+// bring it back, and resetting the person's Shown value from the command line does.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -311,6 +315,111 @@ for (const width of [1440, 375]) test(`at ${width} px by keyboard the Can't be r
     expect(await row.locator('.app-map-hidden').innerText()).toBe(word('cas.map.hidden'))
     expect(await row.locator('.app-map-reason').innerText()).toBe(word('cas.map.final'))
     expect(await row.getByRole('button', { name: word('action.restore.label') }).count()).toBe(0)
+    expect(await fits()).toBe(true)
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+})
+
+for (const width of [1440, 375]) test(`at ${width} px by keyboard the running capsule counts on while hidden; the transient capsule goes for good until its value is reset`, async () => {
+  const { page, fake, errors } = await open(width)
+  const RUNNING = 'cas.pages.showcase.running', GONE = 'cas.pages.showcase.transient', LINE = 'cas.bar.bottom.command'
+  const capsule = id => page.locator(`[data-capsule-id="${id}"]`)
+  const dialog = page.locator('dialog[data-hide-confirm]')
+  const shown = () => page.evaluate(() => [...document.querySelectorAll('[data-renderer="page"]')].map(element => element.dataset.capsuleId))
+  const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)
+  const sets = () => fake.changeSets().map(change => change.set.map(entry => [entry.value.capsule, entry.value.setting, entry.value.value]))
+  // The running capsule's count, read from its count badge.
+  const count = async () => Number(await capsule(RUNNING).locator('[data-part="count_badge"]').innerText())
+  const tab = async id => { await capsule(id).focus(); await page.keyboard.press('Enter') }
+  const hideByKeys = async id => {
+    await capsule(id).focus()
+    await page.keyboard.press('Shift+F10')
+    const hide = page.getByRole('menuitem', { name: new RegExp(`^${word('action.hide.label')}`) })
+    await hide.waitFor()
+    await hide.focus()
+    await page.keyboard.press('Enter')
+  }
+  const toGallery = async () => { await tab('cas.header.gallery'); await expect.poll(shown).toEqual(['cas.pages.showcase']) }
+  const toMap = async () => { await tab('cas.header.map'); await expect.poll(shown).toEqual([MAP]) }
+  // Types text into the Map's search; with a row to reach, Tab enters the rows it keeps and the arrows move to that row.
+  const row = () => page.evaluate(() => document.activeElement?.dataset.mapRow)
+  const search = async (text, target) => {
+    await capsule(TREE).focus()
+    await page.keyboard.press('Tab')
+    await page.keyboard.type(text)
+    if (!target) return
+    await page.keyboard.press('Tab')
+    for (let n = 0; n < 20 && await row() !== target; n++) await page.keyboard.press('ArrowDown')
+  }
+  try {
+    await page.goto(`${origin}/?store=${encodeURIComponent(origin)}&db=capsules&profile=${PROFILE}`)
+    await capsule(NOTE).waitFor()
+    await toGallery()
+
+    // It counts on screen, a second at a time.
+    await capsule(RUNNING).waitFor()
+    expect(await capsule(RUNNING).getAttribute('data-form')).toBe('compact')
+    await expect.poll(count).toBeGreaterThanOrEqual(1)
+    // Hidden from its menu, it asks, then goes.
+    await hideByKeys(RUNNING)
+    await dialog.waitFor()
+    const before = await count()
+    await page.keyboard.press('Enter')
+    await expect.poll(() => capsule(RUNNING).count()).toBe(0)
+    expect(sets()).toEqual([[[RUNNING, SHOWN, false]]])
+    // Three seconds hidden, then restored from the Map by keyboard: the count has gone on by at least three.
+    await page.waitForTimeout(3000)
+    await toMap()
+    await search(RUNNING, RUNNING)
+    expect(await row()).toBe(RUNNING)
+    await page.keyboard.press('Tab')
+    await page.keyboard.press('Enter')
+    await expect.poll(() => fake.changeSets().length).toBe(2)
+    await toGallery()
+    await capsule(RUNNING).waitFor()
+    expect(await count()).toBeGreaterThanOrEqual(before + 3)
+
+    // The transient capsule asks with the final line, then goes.
+    await capsule(GONE).waitFor()
+    await hideByKeys(GONE)
+    await dialog.waitFor()
+    expect(await dialog.evaluate(element => document.getElementById(element.getAttribute('aria-describedby'))?.textContent))
+      .toBe(word('cas.hide.final'))
+    expect(await fits()).toBe(true)
+    await page.keyboard.press('Enter')
+    await expect.poll(() => capsule(GONE).count()).toBe(0)
+    expect(sets()[2]).toEqual([[GONE, SHOWN, false]])
+    // The Map has no row for it, or its content: searching its id finds nothing.
+    await toMap()
+    await search(GONE)
+    expect(await page.locator(`[data-map-row^="${GONE}"]`).count()).toBe(0)
+    expect(await page.getByText(word('cas.map.none')).count()).toBe(1)
+    expect(await fits()).toBe(true)
+
+    // A reload keeps it gone.
+    await page.reload()
+    await capsule(NOTE).waitFor()
+    await toGallery()
+    await capsule(RUNNING).waitFor()
+    expect(await capsule(GONE).count()).toBe(0)
+
+    // Resetting the person's Shown value from the command line brings it back.
+    // Tab to the command line's field, as a person would: Enter on the closed bottom bar opens it on the way.
+    const focus = () => page.evaluate(() => `${document.activeElement?.closest('[data-capsule-id]')?.dataset.capsuleId}:${document.activeElement?.tagName}`)
+    for (let n = 0; n < 300 && await focus() !== `${LINE}:INPUT`; n++) {
+      await page.keyboard.press('Tab')
+      const bar = capsule('cas.bar.bottom')
+      if (await focus() === 'cas.bar.bottom:SECTION' && await bar.getAttribute('data-state') === 'closed') {
+        await page.keyboard.press('Enter')
+        await expect.poll(() => bar.getAttribute('data-state')).toBe('open')
+      }
+    }
+    expect(await focus()).toBe(`${LINE}:INPUT`)
+    await page.keyboard.type(`${GONE} reset setting ${SHOWN}`)
+    await page.keyboard.press('Enter')
+    await expect.poll(() => fake.changeSets().length).toBe(4)
+    expect(fake.changeSets()[3].reset.map(entry => [entry.capsule, entry.setting])).toEqual([[GONE, SHOWN]])
+    await capsule(GONE).waitFor()
     expect(await fits()).toBe(true)
     expect(errors).toEqual([])
   } finally { await page.close() }

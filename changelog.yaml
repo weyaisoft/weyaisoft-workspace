@@ -2187,3 +2187,30 @@ entries:
       - "keyboard-pass-browser 14 passed at 1440 and 375 px after merging main; keyboard-reach 14 passed; tsc -b, test-scheduling, screen-check and scripts/ci.py --event pr passed. No keyboard gap found."
     evidence:
       - app/keyboard-pass-browser.test.mjs
+  - date: "2026-11-08"
+    task_id: goal2_runs_hidden_transient
+    summary: Goal 2's last lifecycles (REQ-0029, TST-0013) - lifecycle.runs_hidden, with a Gallery capsule whose count badge counts up once a second and keeps counting while hidden, and lifecycle.transient, a Gallery capsule removed for the person once hidden; every form and lifecycle now has a Gallery capsule
+    status: verified
+    changes:
+      - "Branch feat/runs-hidden-transient (savvy agent, return round 1, then the builder) - app/src/capsule-machines.ts gives each program with a timed rule a host clock kept across sessions, evaluates it only at its own steps while a capsule draws its status or count, and pauses it while hidden unless runs_hidden resolves true; app/src/bar-runtime.ts drops the app-wide interval; app/src/App.tsx subscribes only capsules that draw a timed status or count; app/src/shown.ts reads transient (never for a protected or unremovable capsule); app/src/app-map.tsx leaves a hidden transient subtree out of the Map and its zoom; Gallery capsules pages.showcase.running (cycle and convert rules) and pages.showcase.transient."
+      - "The builder, after the re-review - the step chain reschedules only while watched and not already waiting; four stepping tests (two watchers share one chain, close leaves no step, a late step catches up on a boundary, a watcher leaving or arriving inside notify); wording (command line; a saved layout as a way back)."
+    verification:
+      - "capsule-machines 21 passed (the notify-guard test failed on the code before the guard); tsc -b and test-scheduling passed; after merging main the whole browser project passed (391, then 367 and 3 skipped) and the unit project passed (1914)."
+      - "Live runs on fresh copies of owner's store by the builder - the Gallery counter read 0 to 7 over 6.7 s sampled every half second; Home showed no DOM change in 3 s; no page errors."
+      - "Reviews (Opus, review-high) - first pass with notes, fixed in return round 1; re-review pass; its remaining notes fixed by the builder or on PRD/triage.md."
+    evidence:
+      - app/capsule-machines.test.mjs
+      - app/hide-restore-browser.test.mjs
+      - app/gallery-browser.test.mjs
+  - date: "2026-11-08"
+    task_id: release_goals
+    summary: Every done line in PRD/goals.md (goals 1 to 8) holds, each built, reviewed and checked live on a copy of owner's store; owner's own checks are his to run
+    status: verified
+    changes:
+      - "Goals landed in order from the 2026-11-07 audit of main d704a6fd; the last was goal 2 (feat/runs-hidden-transient). Audit item 5.4 (the store's check-only verdict in the command preview) was folded into goal 5 by the builder: its done line is proven by the command tests, and goal 5's re-review found no command the runtime accepts that the save refuses across all 521 capsules."
+    verification:
+      - "Each goal's changelog entry names its tests, live run and review; scripts/ci.py --event pr and the validator passed on the last goal's branch."
+    remaining_work:
+      - "owner's own check for each goal in PRD/goals.md; the open tasks in memory.yaml; PRD/triage.md."
+    evidence:
+      - PRD/goals.md

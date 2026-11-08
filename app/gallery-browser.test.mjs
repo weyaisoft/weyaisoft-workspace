@@ -126,9 +126,18 @@ for (const width of [1440, 375]) {
         expect({ form, frame, title, icon, content }, id).toEqual(expected(id))
       }
       const by = form => ids.find(id => resolved(id, 'placement.display') === form && ![...floating, ...popOut, ...frameless].includes(id))
-      // compact: only its heading, with its count badge, and its status line from its own outputs.
+      // compact: only its heading, with its count badge, and its status line from its own outputs. The capsule that keeps
+      // running while hidden is compact too, with no status line: its count badge, which isn't announced, is the count its
+      // program moves on once a second.
       expect([drawn[by('compact')].status, drawn[by('compact')].badge]).toEqual(['Two notes are waiting', '2'])
-      expect(ids.filter(id => id !== by('compact') && (drawn[id].status !== null || drawn[id].badge !== null))).toEqual([])
+      const running = ids.find(id => resolved(id, 'lifecycle.runs_hidden') === true)
+      expect([resolved(running, 'placement.display'), drawn[running].status]).toEqual(['compact', null])
+      expect(drawn[running].badge).toMatch(/^\d+$/)
+      const first = Number(drawn[running].badge)
+      await expect.poll(async () => Number((await measure(page, [running]))[running].badge)).toBeGreaterThan(first)
+      expect(await page.locator(`[data-capsule-id="${running}"] [aria-live]`).count()).toBe(0)
+      expect(ids.filter(id => ![by('compact'), running].includes(id) && (drawn[id].status !== null || drawn[id].badge !== null)))
+        .toEqual([])
       // toolbar is a row; line is one line; inline flows in its host's text; control is a single control.
       expect(drawn[by('toolbar')].row).toBe(true)
       expect(drawn[by('line')].lines).toBe(1)

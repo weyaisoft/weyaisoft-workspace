@@ -7,7 +7,8 @@
 // back to the capsule. Focus stays inside it, and a live image only redraws it: the menu keeps it open until the capsule
 // leaves the image. A Hide refused after it opened (the layout locked meanwhile, say) is disabled with the reason, and a
 // capsule whose own ask_before_remove can't take a personal value offers "Don't ask again" disabled with that reason.
-// For a capsule whose lifecycle.restorable resolves false the line says it can't come back (cas.hide.final) instead.
+// For a capsule whose lifecycle.restorable resolves false, or a transient one, the line says it can't come back
+// (cas.hide.final) instead.
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 import { text, type AppImage } from './image'
 import { moveReason } from './place-in'

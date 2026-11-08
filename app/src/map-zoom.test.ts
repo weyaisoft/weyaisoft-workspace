@@ -10,6 +10,7 @@ import { expect, test } from 'vitest'
 import casImage from '../cas-image.json'
 import { mapZoom } from './app-map'
 import type { AppImage } from './image'
+import { setFixed } from './fixtures/compiled'
 
 const cas = () => structuredClone(casImage) as unknown as AppImage
 const wire = (from: string, fromPort: string, to: string, toPort: string) =>
@@ -149,4 +150,29 @@ test('a malformed wire, a wire to a capsule the image lacks, missing ports and a
   expect(zoom.self).toEqual([{ from: 'out', to: 'in' }])
   expect(mapZoom(image, 'b')).toEqual({ id: 'b', path: ['c', 'b'], nodes: [{ id: 'c', ports: { in: [], out: [] }, stubs: [], self: [] }],
     wires: [], self: [] })
+})
+
+// lifecycle.transient (goal 2): a hidden transient capsule is gone for the person (src/shown.ts), so a zoom leaves it and
+// everything in it out, with every wire or stub to or from any of them, as the tree leaves out their rows.
+test('a hidden transient capsule and everything in it leave the zoom, with every wire to or from them', () => {
+  const LIMIT = 'climate.guard.limit', GUARD = 'climate.guard'
+  const touches = (zoom: ReturnType<typeof mapZoom>, prefix: string) => [...zoom.wires, ...zoom.nodes.flatMap(node =>
+    node.stubs.map(stub => ({ from: stub.inside, to: stub.outside })))].filter(w => [w.from.capsule, w.to.capsule]
+    .some(capsule => capsule === prefix || capsule.startsWith(`${prefix}.`)))
+  const gone = (id: string, shown = false) => {
+    const image = cas()
+    setFixed(image.capsules[id], 'lifecycle.transient', true)
+    setFixed(image.capsules[id], 'placement.shown', shown)
+    return image
+  }
+  expect(touches(mapZoom(cas(), GUARD), LIMIT)).not.toEqual([])
+  const without = mapZoom(gone(LIMIT), GUARD)
+  expect(without.nodes.map(node => node.id)).not.toContain(LIMIT)
+  expect(touches(without, LIMIT)).toEqual([])
+  // Shown, a transient capsule is in its zoom as any capsule is.
+  expect(mapZoom(gone(LIMIT, true), GUARD)).toEqual(mapZoom(cas(), GUARD))
+  // Gone with all it holds: its parent's zoom has no node for it and no wire or stub into anything inside it.
+  const app = mapZoom(gone(GUARD), 'climate.app')
+  expect(app.nodes.map(node => node.id)).not.toContain(GUARD)
+  expect(touches(app, GUARD)).toEqual([])
 })

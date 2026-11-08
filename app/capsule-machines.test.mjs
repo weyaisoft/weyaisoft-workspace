@@ -13,9 +13,9 @@
 // supplies named instances; the app must pass each capsule's id and read its state through that instance.
 import { existsSync } from 'node:fs'
 import { readdir, readFile } from 'node:fs/promises'
-import { beforeAll, expect, test } from 'vitest'
+import { afterEach, beforeAll, expect, test, vi } from 'vitest'
 import { loadRuntime, RuntimeRefusal } from './src/runtime'
-import { machineBindings, startCapsuleMachines } from './src/capsule-machines'
+import { machineBindings, startCapsuleMachines, timedPrograms } from './src/capsule-machines'
 import { setFixed } from './src/fixtures/compiled'
 
 const modulePath = '../target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm'
@@ -155,4 +155,248 @@ test('state names and machine ids are read through one contracts module, and 151
   for (const words of ['behaviour.show_machine', 'behaviour.pop_out_machine', 'gesture.long_press']) expect(readme).toContain(words)
   // There is no pop-out window yet: the README says the floating state shows on the capsule.
   expect(readme).toMatch(/no pop-out window/i)
+})
+
+// lifecycle.runs_hidden (goal 2, TST-0013): a program the app reads (an output named status or count) with a timed rule
+// (a cycle or timer) runs on a host clock each session reads. While the frame draws it (watch), it is evaluated at each
+// of its own steps, its clock's origin plus whole periods, and only its watchers hear of a change; nothing evaluates a
+// program nobody draws. While its capsule, or a capsule it lives in, is hidden, its clock runs on when its
+// lifecycle.runs_hidden resolves true, and stops when it resolves false, so it resumes where it paused. A new session (a
+// store refresh's) goes on from the clock, so the count carries over exactly for a cycle. The Gallery's running capsule
+// counts up once a second from a cycle, in its count badge.
+const RUNNING = 'cas.pages.showcase.running', T0 = Date.parse('2026-11-08T09:00:00Z')
+// A host clock the test moves by hand, and the program clocks every session in a run shares.
+function host() {
+  let at = T0
+  return { now: () => at, move: ms => { at += ms }, clocks: new Map() }
+}
+// The fake timers' clock, for the stepping tests, with the program clocks every session in a run shares.
+function fakeHost() {
+  vi.useFakeTimers({ now: T0, toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+  return { now: () => Date.now(), clocks: new Map() }
+}
+afterEach(() => { vi.useRealTimers() })
+// Opens the session for each image in turn, closing the last, as a store refresh replaces it.
+function sessions(time) {
+  let current
+  return {
+    open(image) { current?.close(); current = startCapsuleMachines(runtime, image, 'en-GB', cas, {}, time); return current },
+    close() { current?.close() },
+  }
+}
+// The runtime, with every program evaluation it is asked for, by program and recorded time.
+function counted() {
+  const asked = []
+  return { asked, runtime: { open(image, locale) {
+    const session = runtime.open(image, locale), evaluate = session.evaluate
+    session.evaluate = (program, inputs, at) => { asked.push([program, at]); return evaluate(program, inputs, at) }
+    return session
+  } } }
+}
+const withShown = (image, id, shown) => { const copy = structuredClone(image); own(copy, id, 'placement.shown', shown); return copy }
+const runsHidden = value => { const copy = structuredClone(cas); own(copy, RUNNING, 'lifecycle.runs_hidden', value); return copy }
+
+test('a timed program is evaluated at its clock\'s time when read; a program without a timed rule keeps its one value', () => {
+  const time = host(), machines = startCapsuleMachines(runtime, cas, 'en-GB', cas, {}, time)
+  try {
+    expect(timedPrograms(cas)).toEqual(new Map([[RUNNING, 1000]]))
+    time.move(2500)
+    expect(machines.count(RUNNING)).toBe(2)
+    expect(machines.status('cas.pages.showcase.compact')).toBe('Two notes are waiting')
+    expect(machines.watch('cas.pages.showcase.compact', () => {})).toBeTypeOf('function')
+  } finally { machines.close() }
+})
+
+test('a timed program nobody draws is never evaluated or stepped, however long it runs', () => {
+  const time = fakeHost(), { asked, runtime: spied } = counted()
+  const machines = startCapsuleMachines(spied, cas, 'en-GB', cas, {}, time)
+  try {
+    vi.advanceTimersByTime(10_000)
+    expect(asked).toEqual([])
+    expect(vi.getTimerCount()).toBe(0)
+  } finally { machines.close() }
+})
+
+test('a drawn timed program steps at its own step boundaries, once a step, and stops when nothing draws it', () => {
+  const time = fakeHost(), machines = startCapsuleMachines(runtime, cas, 'en-GB', cas, {}, time)
+  try {
+    expect(machines.count(RUNNING)).toBe(0)
+    vi.advanceTimersByTime(250)
+    let heard = 0
+    const stop = machines.watch(RUNNING, () => { heard++ })
+    // The first step is the next boundary, 750 ms on, not a whole period after the watch began.
+    vi.advanceTimersByTime(749)
+    expect([heard, machines.count(RUNNING)]).toEqual([0, 0])
+    vi.advanceTimersByTime(1)
+    expect([heard, machines.count(RUNNING), machines.stamp(RUNNING)]).toEqual([1, 1, 1])
+    vi.advanceTimersByTime(3000)
+    expect([heard, machines.count(RUNNING)]).toEqual([4, 4])
+    expect(vi.getTimerCount()).toBe(1)
+    stop()
+    expect(vi.getTimerCount()).toBe(0)
+    vi.advanceTimersByTime(5000)
+    expect(heard).toBe(4)
+  } finally { machines.close() }
+})
+
+test('two watchers share one step chain: one leaving keeps it, both leaving clears it', () => {
+  const time = fakeHost(), machines = startCapsuleMachines(runtime, cas, 'en-GB', cas, {}, time)
+  try {
+    let heard = 0
+    const one = machines.watch(RUNNING, () => { heard++ }), two = machines.watch(RUNNING, () => { heard++ })
+    expect(vi.getTimerCount()).toBe(1)
+    vi.advanceTimersByTime(1000)
+    expect(heard).toBe(2)
+    one()
+    expect(vi.getTimerCount()).toBe(1)
+    vi.advanceTimersByTime(1000)
+    expect([heard, machines.count(RUNNING)]).toEqual([3, 2])
+    two()
+    expect(vi.getTimerCount()).toBe(0)
+  } finally { machines.close() }
+})
+
+test('closing a session with a live watcher leaves no step waiting', () => {
+  const time = fakeHost(), machines = startCapsuleMachines(runtime, cas, 'en-GB', cas, {}, time)
+  let heard = 0
+  machines.watch(RUNNING, () => { heard++ })
+  expect(vi.getTimerCount()).toBe(1)
+  machines.close()
+  expect(vi.getTimerCount()).toBe(0)
+  vi.advanceTimersByTime(5000)
+  expect(heard).toBe(0)
+})
+
+test('a late step, as a throttled background tab gives, shows the caught-up count and the next step is back on a boundary', () => {
+  const time = fakeHost(), machines = startCapsuleMachines(runtime, cas, 'en-GB', cas, {}, time)
+  try {
+    let heard = 0
+    machines.watch(RUNNING, () => { heard++ })
+    // The clock moves 4.3 s on before the first step's timer fires.
+    vi.setSystemTime(T0 + 4300)
+    vi.advanceTimersByTime(1000)
+    expect([heard, machines.count(RUNNING)]).toEqual([1, 5])
+    // Now at 5.3 s, the next step is at 6 s, not 6.3 s.
+    vi.advanceTimersByTime(699)
+    expect(heard).toBe(1)
+    vi.advanceTimersByTime(1)
+    expect([heard, machines.count(RUNNING)]).toEqual([2, 6])
+  } finally { machines.close() }
+})
+
+test('a watcher leaving inside its own notify stops the chain; a first watcher arriving there starts only one', () => {
+  const time = fakeHost(), machines = startCapsuleMachines(runtime, cas, 'en-GB', cas, {}, time)
+  try {
+    let stop
+    stop = machines.watch(RUNNING, () => { stop() })
+    vi.advanceTimersByTime(1000)
+    expect(vi.getTimerCount()).toBe(0)
+    let again
+    const first = machines.watch(RUNNING, () => { first(); again ??= machines.watch(RUNNING, () => {}) })
+    vi.advanceTimersByTime(1000)
+    expect(vi.getTimerCount()).toBe(1)
+    again()
+    expect(vi.getTimerCount()).toBe(0)
+  } finally { machines.close() }
+})
+
+test('a watch brings a stale value up to date at once, and a new session keeps the steps on the clock\'s boundaries', () => {
+  const time = fakeHost(), run = sessions(time)
+  try {
+    const first = run.open(cas)
+    expect(first.count(RUNNING)).toBe(0)
+    vi.advanceTimersByTime(2500)
+    // Read before, the value is a step behind; watching it brings it up to date and marks the change.
+    expect(first.count(RUNNING)).toBe(0)
+    first.watch(RUNNING, () => {})
+    expect([first.count(RUNNING), first.stamp(RUNNING)]).toEqual([2, 1])
+    // A store refresh's session at 2.5 s: it reads 2, then 3 at 3 s, neither late nor skipping one.
+    const next = run.open(cas)
+    let heard = 0
+    next.watch(RUNNING, () => { heard++ })
+    expect(next.count(RUNNING)).toBe(2)
+    vi.advanceTimersByTime(499)
+    expect(heard).toBe(0)
+    vi.advanceTimersByTime(1)
+    expect([heard, next.count(RUNNING)]).toEqual([1, 3])
+  } finally { run.close() }
+})
+
+test('the Gallery\'s running capsule resolves runs_hidden true from its own value; a capsule\'s default is false', () => {
+  expect(cas.capsules[RUNNING].settings['lifecycle.runs_hidden'].layers.own.value).toBe(true)
+  const copy = structuredClone(cas)
+  delete copy.capsules[RUNNING].settings['lifecycle.runs_hidden']
+  const time = host(), run = sessions(time)
+  try {
+    run.open(copy)
+    time.move(2000)
+    run.open(withShown(copy, RUNNING, false))
+    time.move(3000)
+    expect(run.open(copy).count(RUNNING)).toBe(2)
+  } finally { run.close() }
+})
+
+test('runs_hidden true: a hidden program keeps running, and restored it shows the count its clock reached', () => {
+  const time = host(), run = sessions(time)
+  try {
+    expect(run.open(cas).count(RUNNING)).toBe(0)
+    time.move(2000)
+    run.open(withShown(cas, RUNNING, false))
+    time.move(3000)
+    expect(run.open(cas).count(RUNNING)).toBe(5)
+  } finally { run.close() }
+})
+
+test('runs_hidden false: a hidden program is paused and never stepped, and restored it resumes on step boundaries moved by the pause', () => {
+  const image = runsHidden(false), time = fakeHost(), run = sessions(time)
+  try {
+    run.open(image)
+    vi.advanceTimersByTime(2000)
+    expect(run.open(image).count(RUNNING)).toBe(2)
+    const hidden = run.open(withShown(image, RUNNING, false))
+    let heard = 0
+    hidden.watch(RUNNING, () => { heard++ })
+    expect(vi.getTimerCount()).toBe(0)
+    vi.advanceTimersByTime(1300)
+    const restored = run.open(image)
+    restored.watch(RUNNING, () => { heard++ })
+    expect(restored.count(RUNNING)).toBe(2)
+    // Paused 1.3 s, its next step is 1 s after the restore, at origin plus the pause plus 3 s.
+    vi.advanceTimersByTime(999)
+    expect([heard, restored.count(RUNNING)]).toEqual([0, 2])
+    vi.advanceTimersByTime(1)
+    expect([heard, restored.count(RUNNING)]).toEqual([1, 3])
+  } finally { run.close() }
+})
+
+test('a program inside a hidden capsule is hidden too: runs_hidden false pauses it while its page is hidden', () => {
+  const image = runsHidden(false), time = host(), run = sessions(time)
+  try {
+    run.open(image)
+    time.move(1000)
+    run.open(withShown(image, 'cas.pages.showcase', false))
+    time.move(4000)
+    expect(run.open(image).count(RUNNING)).toBe(1)
+  } finally { run.close() }
+})
+
+// A timer is timed at its own duration_ms and steps on it while drawn. Its state is the session's own, and the app gives
+// a program no start signal, so it only moves once its wiring starts it, and a new session starts it again: unlike a
+// cycle, its phase doesn't carry over a store refresh. Here its program's output never gets a value.
+test('a timer: timed at its own period, stepped on it while drawn, with no value until something starts it', () => {
+  const image = structuredClone(cas), node = `${RUNNING}.count`
+  image.capsules[node].declaration.logic = { op: { name: 'timer', duration_ms: 400, repeat: true } }
+  expect(timedPrograms(image).get(RUNNING)).toBe(400)
+  const time = fakeHost(), { asked, runtime: spied } = counted()
+  const machines = startCapsuleMachines(spied, image, 'en-GB', image, {}, time)
+  try {
+    const stop = machines.watch(RUNNING, () => {})
+    // The watch evaluates it at once; then each 400 ms step evaluates it once more, at that step's time.
+    const watched = asked.length
+    expect(watched).toBeGreaterThan(0)
+    vi.advanceTimersByTime(1200)
+    expect(asked.slice(watched)).toEqual([[RUNNING, T0 + 400], [RUNNING, T0 + 800], [RUNNING, T0 + 1200]])
+    expect(machines.count(RUNNING)).toBeUndefined()
+    stop()
+  } finally { machines.close() }
 })

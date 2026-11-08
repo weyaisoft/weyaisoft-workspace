@@ -10,7 +10,7 @@
 // trace: TST-0014
 // trace: REQ-0032 IMP-0018
 // trace: REQ-0035 ARC-0016 IMP-0021
-import { Component, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
+import { Component, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 import { floatingPriorities, keepStacking, movable, MoveContext, MoveGrip, ResizeGrip, StackSurface, stackingPriority, useFloatingGeometry,
   useFloatMoves, useMoved } from './stacking'
 import { givenImage, hostsFor, numberSetting, object, opName, placement, readImage, refusedEntriesOf, rendererContracts, resolveProps, setting, text, type AppImage, type Capsule, type Contract, type Placement } from './image'
@@ -32,7 +32,7 @@ import { LayoutContext, useLayouts } from './layouts'
 import { useBarRuntime, type BarRuntime } from './bar-runtime'
 import { floatingLabel } from './capsule-machines'
 import { useBarSizes } from './bar-size'
-import { countBadge, statusLine } from './status-line'
+import { countBadge, drawsOutputs, statusLine } from './status-line'
 import { fittedImage, type StoredValueError } from './store'
 import { useKeepFocus, useLiveStore } from './live-store'
 import { boundSetting, SettingAnnouncer, SettingEditContext, useSettingEdits } from './setting-field'
@@ -598,6 +598,11 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
   function Content({ id, ancestors, form, problem }: { id: string; ancestors: string[]; form: Form; problem?: string }) {
     const frame = useFrame(), folds = useContext(FoldContext), stored = useContext(StoredContext)
     const capsule = image.capsules[id]
+    // lifecycle.runs_hidden: while this capsule draws its program's status or count, a timed program's steps redraw this
+    // capsule alone (src/capsule-machines.ts); nothing watches a program no capsule draws.
+    const watch = frame.machines?.watch, watched = !!watch && drawsOutputs(image, capsule, form)
+    useSyncExternalStore(useCallback((notify: () => void) => watched && watch ? watch(id, notify) : () => {}, [watch, watched, id]),
+      () => watched ? frame.machines?.stamp?.(id) ?? 0 : 0)
     if (ancestors.includes(id)) throw Error('Placement contains a cycle.')
     // The root isn't placed anywhere, so a placement error of its own (it shows on it as a stored-value error does) never
     // stands in for what it draws.

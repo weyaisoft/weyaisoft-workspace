@@ -19,6 +19,18 @@ export function statusLine(image: AppImage, capsule: Capsule, status: (program: 
   return typeof text === 'string' && text !== '' ? text : undefined
 }
 
+// Whether the capsule, drawn in form, shows its status line or its count badge, read without the runtime: the status line
+// in full, compact and line, the badge wherever its heading is drawn, or beside its icon. The frame watches a timed
+// program only while this holds (lifecycle.runs_hidden, src/capsule-machines.ts). A malformed capsule shows neither.
+export function drawsOutputs(image: AppImage, capsule: Capsule | undefined, form: string): boolean {
+  try {
+    if (!capsule) return false
+    const status = ['full', 'compact', 'line'].includes(form) && statusLine(image, capsule, () => 'drawn') !== undefined
+    const heading = form === 'icon' || (form !== 'plain' && setting(capsule, 'appearance.show_title') !== false)
+    return status || (heading && countBadge(image, capsule, () => 0) !== undefined)
+  } catch { return false }
+}
+
 // A capsule's count badge (REQ-0029, ticket 2682): the value of its own interface output named count, an int, read
 // through the runtime as the status line is. Only a type whose catalogue entry has a count_badge part draws one; a
 // package type's parts aren't in the image, so it draws none. No port, no program, or a value that isn't a whole
