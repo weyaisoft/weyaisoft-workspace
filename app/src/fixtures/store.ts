@@ -20,11 +20,15 @@
 // Ticket 2782 adds undo_change_set(revision, profile), as the store's (fork/capsule-store/src/lib.rs undo_change_set):
 // it works out the inverse of the profile's own logged set and reset entries from the change sets it accepted, and
 // applies it through apply_change_set as undo.<revision> (so changeSets() lists it), or refuses with the reason.
+// Goal 1 adds apply_change_set's themes: each is checked as the store checks one and, saved, joins the image's themes
+// with the set's text.
 // Goal 7 adds setting_values_as_of(revision, capsule, person), as the store's: the values right after revision, worked
 // out from the change sets it accepted, with what it can't give named, or a refusal naming the range its log covers. The
 // revision just before the log's oldest entry gives the state before it, every logged entry undone.
 import { vi } from 'vitest'
 import { HISTORY_COUNTS, type HistoryEntry } from '../store'
+import { contrast, type Theme } from '../theme'
+import core from '../../../capsuleer-schemas/catalogue/core.json'
 
 export const STORE = 'http://127.0.0.1:3000'
 export const DB = 'capsules'
@@ -289,7 +293,29 @@ export function fakeStore(store: FakeStore) {
         if (entry.replaces_revision !== null || capsule.revision !== 1 || Object.hasOwn(image?.capsules ?? {}, String(capsule.id)))
           return refused('R_REPLACES_REVISION', `${path}.replaces_revision`, `${String(capsule.id)} already exists`)
       }
+      // Goal 1: themes, checked as the store checks a theme (fork/capsule-store via capc): a held theme only at a newer
+      // version, the default theme's token names and kinds, and every colour pair the CAS frame draws (core's frame_pairs),
+      // refused with capc's T_CONTRAST wording, which names the theme and the pair. The image then carries the theme.
+      const themes = (Array.isArray(change.themes) ? change.themes : []) as Theme[]
+      const held = (store.image as { theme: Theme; themes?: Record<string, Theme> } | undefined)
+      for (const [i, theme] of themes.entries()) {
+        const path = `${body[0]}.themes[${i}]`, old = held?.themes?.[theme.id]
+        if (old && theme.version <= old.version) return refused('R_THEME_VERSION', `${path}.version`,
+          `theme ${theme.id} has version ${theme.version}, but the world holds version ${old.version}`)
+        const kinds = (t: Theme) => JSON.stringify(Object.entries(t.tokens).map(([name, token]) => [name, token.kind]).sort())
+        if (held && kinds(theme) !== kinds(held.theme)) return refused('T_TOKEN', `${path}.tokens`,
+          `T_TOKEN: theme ${theme.id} must declare the same tokens, of the same kinds, as the theme ${held.theme.id}`)
+        for (const pair of core.frame_pairs) {
+          const need = pair.use === 'text' ? 4.5 : 3
+          const ratio = contrast(String(theme.tokens[pair.foreground].value), String(theme.tokens[pair.background].value))
+          if (ratio < need) return refused('T_CONTRAST', path, `T_CONTRAST: theme ${theme.id} frame pair ${pair.foreground} on ` +
+            `${pair.background}: token(${pair.foreground}) against token(${pair.background}) is ${ratio.toFixed(2)}:1; requires ${need}:1`)
+        }
+      }
       if (change.check_only) return new Response('', { status: 200 })
+      for (const theme of themes) held!.themes = { ...held!.themes, [theme.id]: theme }
+      if (themes.length) for (const [locale, entries] of Object.entries(change.text as Record<string, Record<string, string>>))
+        for (const [key, text] of Object.entries(entries)) (image!.text[locale] ??= {})[key] = { text, source: { text: locale, path: `/entries/${key}` } }
       for (const doc of resetWrites) values.splice(values.findIndex(v => address(v) === address(doc)), 1)
       for (const { capsule } of puts) {
         const id = String(capsule.id), titleKey = (capsule.text as { title_key: string }).title_key

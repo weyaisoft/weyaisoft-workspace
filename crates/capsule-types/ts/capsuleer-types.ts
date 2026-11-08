@@ -3576,7 +3576,7 @@ export namespace value_types {
   export type LengthTypeUnitsItem = "px" | "percent" | "auto";
 
   /**
-   * A reference to another thing by its id. Value: a DottedId (or Token for tokens and parts).
+   * A reference to another thing by its id. Value: a DottedId (or Token for tokens, parts and themes). A theme reference names a theme the world holds.
    */
   export interface RefType {
     kind: RefTypeKind;
@@ -3588,7 +3588,7 @@ export namespace value_types {
   /**
    * What a reference points at.
    */
-  export type RefTarget = "capsule" | "setting" | "text" | "type" | "part" | "token" | "host" | "renderer" | "asset" | "person";
+  export type RefTarget = "capsule" | "setting" | "text" | "type" | "part" | "token" | "host" | "renderer" | "asset" | "person" | "theme";
 
   /**
    * An ordered list. Value: a JSON array, usable as port data as well as a setting.

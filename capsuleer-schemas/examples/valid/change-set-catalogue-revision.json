@@ -1,6 +1,6 @@
 {
   "schema": "capsuleer/change-set@1",
-  "id": "catalogue.v4-badge",
+  "id": "catalogue.v5-badge",
   "made_by": {
     "kind": "system",
     "id": "release"
@@ -11,8 +11,8 @@
   "catalogues": [
     {
       "catalogue": "setting_catalogue",
-      "replaces_version": 3,
-      "version": 4,
+      "replaces_version": 4,
+      "version": 5,
       "add": [
         {
           "id": "appearance.badge",
@@ -26,7 +26,7 @@
             "personal"
           ],
           "label_key": "setting.appearance.badge.label",
-          "since": 4,
+          "since": 5,
           "help_key": "setting.appearance.badge.help"
         }
       ],
@@ -34,8 +34,8 @@
       "migration": {
         "schema": "capsuleer/migration@1",
         "layer": "setting-catalogue",
-        "from_version": 3,
-        "to_version": 4,
+        "from_version": 4,
+        "to_version": 5,
         "steps": [
           {
             "op": "map_value",
