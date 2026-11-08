@@ -222,7 +222,7 @@ impl<'a> Session<'a> {
     /// type is refused; a call trigger reads the script's interface inputs, as a program's are read.
     pub fn run(&mut self, script: &str, trigger: &str, inputs: &Inputs) -> Result<ScriptRun, Refusal> {
         let image = self.image;
-        let sc = image.scripts.get(script).ok_or_else(|| Refusal::new("R_SCRIPT", format!("no script {script} in the image")))?;
+        let sc = image.scripts.get(script).ok_or_else(|| image.absent(script, "R_SCRIPT", "script"))?;
         self.check_recordings(inputs)?;
         if !sc.members.iter().any(|m| m == trigger) || image.capsules[trigger].op["name"] != "trigger" {
             return Err(Refusal::new("R_TRIGGER", format!("script {script} declares no trigger {trigger}")));

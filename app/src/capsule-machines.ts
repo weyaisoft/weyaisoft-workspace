@@ -26,6 +26,8 @@ export function machineBindings(image: AppImage) {
 export interface CapsuleMachines {
   bindings: ReturnType<typeof machineBindings>
   errors: CapsuleStates
+  // What the runtime left out of this session, by capsule id, each shown on its own capsule (goal 6).
+  leftOut: Record<string, string>
   draw(id: string): boolean
   status(program: string): string | undefined
   count(program: string): number | undefined
@@ -133,7 +135,7 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
       } catch { /* A refused or failed event leaves the machine where it started. */ }
     }
   }
-  return { bindings, errors, draw, status, count, state,
+  return { bindings, errors, leftOut: session.leftOut ?? {}, draw, status, count, state,
     states: () => Object.fromEntries([...active].map(([id, kinds]) => [id,
       Object.fromEntries(Object.keys(kinds).map(kind => [kind, state(id, kind as MachineKind)]))])),
     press: (id, kind) => event(id, kind, 'gesture.press'),

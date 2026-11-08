@@ -1,0 +1,148 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 ARC-0012 IMP-0012 TST-0011
+// @vitest-environment node
+// Goal 6 (REQ-0036): a capsule forced to fail leaves the rest working, at 1440 and 375 px, in the built app against the
+// store's fake (as history-browser.test.mjs). The image the fake store emits has Home's text capsule broken the way
+// src/App.test.tsx breaks one (content.props null, so its contract read refuses it). Only that capsule shows its
+// contained error; every other capsule a whole image draws on Home is drawn; and the rest still respond: capsule logic
+// runs (the bottom bar opens and closes through its machine), another capsule's menu opens with Shift+F10 and closes
+// with Escape, a header tab switches page, a setting saves from Settings, and Home still holds the one error, with no
+// page errors. The app is built as it ships: React's production build, so a page error here is one the shipped app
+// would raise. (Vitest sets NODE_ENV=test, which would otherwise make Vite bundle React's development build, whose
+// error replay reports every render error a boundary catches to the page as uncaught, twice.)
+import { afterAll, beforeAll, expect, test } from 'vitest'
+import { readFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { chromium } from 'playwright-core'
+import { build, preview } from 'vite'
+import { fakeStore } from './src/fixtures/store'
+
+const PERSON = 'ann', BROKEN = 'cas.pages.home.text', BOTTOM = 'cas.bar.bottom', THICKNESS = 'cas.navigation/layout.thickness'
+const outDir = join(tmpdir(), `capsuleer-broken-capsule-browser-${process.pid}`)
+let browser, server, origin, cas
+beforeAll(async () => {
+  cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
+  const nodeEnv = process.env.NODE_ENV
+  process.env.NODE_ENV = 'production'
+  try { await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } }) }
+  finally { process.env.NODE_ENV = nodeEnv }
+  server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir },
+    preview: { host: '127.0.0.1', port: 0 } })
+  origin = `http://127.0.0.1:${server.httpServer.address().port}`
+  browser = await chromium.launch({ headless: true,
+    ...(process.platform === 'win32' || process.env.CAPSULEER_CHROME === '1' ? { channel: 'chrome' } : {}) })
+}, 120000)
+afterAll(async () => {
+  await browser?.close()
+  if (server) await new Promise((resolve, reject) => server.httpServer.close(error => error ? reject(error) : resolve()))
+})
+
+// The bottom bar's drawn state and its own machine instance's state, together.
+const bottom = page => async () => [await page.locator(`[data-capsule-id="${BOTTOM}"]`).getAttribute('data-state'),
+  await page.evaluate(id => window.capsuleMachines?.()[id]?.show, BOTTOM)]
+// Enter on the bottom bar once it and the app's key scope hold focus (as capsule-machines-browser.test.mjs presses it).
+async function pressBottom(page) {
+  const bar = page.locator(`[data-capsule-id="${BOTTOM}"]`)
+  await bar.focus()
+  await expect.poll(() => bar.evaluate(element => [document.activeElement === element, window.capsuleInput?.().focused]))
+    .toEqual([true, BOTTOM])
+  await page.keyboard.press('Enter')
+}
+const shown = page => page.evaluate(() => [...document.querySelectorAll('[data-renderer="page"]')].map(element => element.dataset.capsuleId))
+// Every capsule drawn on the page: its id, its renderer, and whether it takes up any room.
+const drawn = page => page.evaluate(() => [...document.querySelectorAll('[data-capsule-id]')].map(element => {
+  const box = element.getBoundingClientRect()
+  return { id: element.dataset.capsuleId, renderer: element.dataset.renderer, sized: box.width > 0 && box.height > 0 }
+}).sort((a, b) => a.id.localeCompare(b.id)))
+
+// The app on Home at width, against a fake store emitting image; run(page, fake), then no page errors.
+async function withStore(image, width, run) {
+  const context = await browser.newContext({ viewport: { width, height: width < 700 ? 812 : 900 } })
+  const fake = fakeStore({ image, values: [], at: origin }), errors = []
+  await context.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
+  await context.route(`${origin}/v1/database/**`, async route => {
+    const request = route.request(), response = await fake.fetch(request.url(), { method: request.method(),
+      headers: request.headers(), body: request.postData() })
+    await route.fulfill({ status: response.status, body: await response.text(), contentType: 'application/json' })
+  })
+  const page = await context.newPage()
+  page.on('pageerror', error => errors.push(error.message))
+  try {
+    await page.goto(`${origin}/?store=${encodeURIComponent(origin)}&db=capsules&profile=${PERSON}`)
+    await page.locator('[data-capsule-id="cas.floating"]').waitFor()
+    await expect.poll(() => shown(page)).toEqual(['cas.pages.home'])
+    await run(page, fake)
+    expect(errors).toEqual([])
+  } finally { await context.close() }
+}
+
+for (const width of [1440, 375]) {
+  test(`at ${width} px one broken capsule shows its error alone and the rest of the shell keeps working`, async () => {
+    // What a whole image draws on Home at this width.
+    let whole
+    await withStore(cas, width, async page => {
+      await expect.poll(() => page.locator(`[data-capsule-id="${BROKEN}"]`).textContent()).not.toBe('')
+      whole = await drawn(page)
+      expect(await page.getByRole('alert').count()).toBe(0)
+    })
+    expect(whole.find(capsule => capsule.id === BROKEN)?.sized).toBe(true)
+    const image = structuredClone(cas)
+    image.capsules[BROKEN].declaration.content = { props: null }
+    await withStore(image, width, async (page, fake) => {
+      // Only the broken capsule shows its contained error.
+      const broken = page.locator(`[data-capsule-id="${BROKEN}"]`), alerts = page.getByRole('alert')
+      await expect.poll(() => broken.getByRole('alert').count()).toBe(1)
+      expect(await broken.getByRole('alert').textContent()).toContain('props must be an object')
+      expect(await alerts.count()).toBe(1)
+      expect(await broken.getByRole('alert').isVisible()).toBe(true)
+      // Every other capsule is drawn as the whole image draws it, taking the same room or none.
+      const now = await drawn(page)
+      expect(now.filter(capsule => capsule.id !== BROKEN)).toEqual(whole.filter(capsule => capsule.id !== BROKEN))
+      expect(now.find(capsule => capsule.id === BROKEN)?.sized).toBe(true)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+
+      // Capsule logic runs: the bottom bar opens and closes through its own machine.
+      await expect.poll(bottom(page)).toEqual(['closed', 'hidden'])
+      await pressBottom(page)
+      await expect.poll(bottom(page)).toEqual(['open', 'visible'])
+      await pressBottom(page)
+      await expect.poll(bottom(page)).toEqual(['closed', 'hidden'])
+
+      // Another capsule's menu opens with Shift+F10 and closes with Escape, focus back on it.
+      const note = page.locator('[data-capsule-id="cas.floating"]')
+      await note.focus()
+      await page.keyboard.press('Shift+F10')
+      await expect.poll(() => page.getByRole('menu').count()).toBe(1)
+      expect(await page.getByRole('menuitem').count()).toBeGreaterThan(0)
+      await page.keyboard.press('Escape')
+      await expect.poll(() => page.getByRole('menu').count()).toBe(0)
+      expect(await note.evaluate(element => element === document.activeElement)).toBe(true)
+
+      // A header tab switches page.
+      await page.locator('[data-capsule-id="cas.header.settings"]').focus()
+      await page.keyboard.press('Enter')
+      await expect.poll(() => shown(page)).toEqual(['cas.pages.settings'])
+
+      // A setting saves from Settings.
+      const field = Object.values(cas.capsules).find(c => c.renderer === 'setting_field' && c.family?.binding?.key === THICKNESS)
+      const thickness = page.locator(`[data-capsule-id="${field.declaration.id}"]`).getByRole('spinbutton')
+      await thickness.waitFor()
+      await thickness.focus()
+      await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.type('320'); await page.keyboard.press('Enter')
+      await expect.poll(() => fake.changeSets().length).toBe(1)
+      expect(fake.changeSets()[0].set.map(s => [s.value.capsule, s.value.setting, s.value.value]))
+        .toEqual([['cas.navigation', 'layout.thickness', 320]])
+      await expect.poll(() => thickness.inputValue()).toBe('320')
+      expect(await alerts.count()).toBe(0)
+
+      // Back on Home, by its tab, the broken capsule still holds the one error and the rest are drawn.
+      await page.locator('[data-capsule-id="cas.header.home"]').focus()
+      await page.keyboard.press('Enter')
+      await expect.poll(() => shown(page)).toEqual(['cas.pages.home'])
+      await expect.poll(() => broken.getByRole('alert').count()).toBe(1)
+      expect(await alerts.count()).toBe(1)
+      const back = (await drawn(page)).filter(capsule => capsule.id !== BROKEN).map(capsule => capsule.id)
+      expect(back).toEqual(whole.filter(capsule => capsule.id !== BROKEN).map(capsule => capsule.id))
+    })
+  })
+}

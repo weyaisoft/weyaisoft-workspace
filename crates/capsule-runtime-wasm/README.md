@@ -50,7 +50,9 @@ Each request has an `op`. `open` takes the image as a JSON object, such as the c
 ```
 
 Replace `{}` with the complete app image; an empty image is refused. Success returns
-`{session: id}`, a positive JavaScript-safe integer. Later calls carry that `session`:
+`{session: id, left_out: {capsule: {code, reason}}}`: `session` is a positive JavaScript-safe integer, and `left_out`
+names each capsule loading left out (a malformed capsule, or a program, script or machine that uses one) with why;
+the rest of the image runs. Later calls carry that `session`:
 
 | op | Other fields | Result |
 | --- | --- | --- |

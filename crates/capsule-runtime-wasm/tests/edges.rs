@@ -92,3 +92,23 @@ fn close_invalidates_only_its_handle_and_handles_are_not_reused() {
     ok(json!({"op":"close","session":next}));
     ok(json!({"op":"close","session":other}));
 }
+
+/// Goal 6 (REQ-0036): open reports what loading left out, each under its capsule id, and the rest of the image runs.
+#[test]
+fn open_reports_left_out_capsules_and_the_rest_runs() {
+    assert_eq!(ok(json!({"op":"open","image":image(),"locale":"en-GB"}))["left_out"], json!({}));
+    let mut broken = image();
+    broken["capsules"]["cas.pages.home.text"]["declaration"]["content"] = json!({"props":null});
+    broken["capsules"]["casmachines.bar.apply"].as_object_mut().unwrap().remove("ports");
+    let opened = ok(json!({"op":"open","image":broken,"locale":"en-GB"}));
+    let left_out = opened["left_out"].as_object().unwrap();
+    assert_eq!(left_out.keys().collect::<Vec<_>>(), ["cas.pages.home.text", "casmachines.bar", "casmachines.bar.apply"]);
+    assert_eq!(left_out["cas.pages.home.text"], json!({"code":"R_SHAPE",
+        "reason":"$.capsules.cas.pages.home.text.declaration.content.props expected object, got null"}));
+    assert_eq!(left_out["casmachines.bar"]["code"], "R_LEFT_OUT");
+    let id = opened["session"].as_u64().unwrap();
+    let (status, refusal) = request(json!({"op":"start_machine","session":id,"machine":"casmachines.bar","instance":"cas.bar.bottom"}));
+    assert_eq!((status, refusal), (1, left_out["casmachines.bar"].clone()), "a left-out machine refuses with its own report");
+    let started = ok(json!({"op":"start_machine","session":id,"machine":"machines.bar_show","instance":"cas.bar.bottom"}));
+    assert_eq!((started["state"].clone(), started["failure"].clone()), (json!("hidden"), Json::Null));
+}

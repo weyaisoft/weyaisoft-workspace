@@ -138,7 +138,7 @@ impl Session<'_> {
 
     /// Starts one instance; only a repeated (machine, instance) pair is refused.
     pub fn start_machine_instance(&mut self, machine: &str, instance: Option<&str>, inputs: &Inputs) -> Result<MachineRun, Refusal> {
-        let m = self.image.machines.get(machine).ok_or_else(|| Refusal::new("R_MACHINE", format!("no machine {machine} in the image")))?;
+        let m = self.image.machines.get(machine).ok_or_else(|| self.image.absent(machine, "R_MACHINE", "machine"))?;
         if self.machines.contains_key(&(machine.into(), instance.map(str::to_string))) {
             return Err(Refusal::new("R_MACHINE", format!("machine {machine} has already started")));
         }
@@ -157,7 +157,7 @@ impl Session<'_> {
     /// Dispatches an event to one started instance, using the same per-run budgets and session resources.
     pub fn machine_event_instance(&mut self, machine: &str, instance: Option<&str>, event: &str, inputs: &Inputs) -> Result<MachineRun, Refusal> {
         if !self.image.machines.contains_key(machine) {
-            return Err(Refusal::new("R_MACHINE", format!("no machine {machine} in the image")));
+            return Err(self.image.absent(machine, "R_MACHINE", "machine"));
         }
         let current = self.machines.get(&(machine.into(), instance.map(str::to_string))).cloned()
             .ok_or_else(|| Refusal::new("R_MACHINE", format!("machine {machine} has not started")))?;

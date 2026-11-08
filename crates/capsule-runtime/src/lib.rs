@@ -6,6 +6,8 @@
 //!
 //! [`Image::load`] refuses an image that isn't the app-image shape, was built against another core or setting
 //! catalogue, or whose schema-index digest differs from the one this runtime works out from the schemas it ships.
+//! A malformed capsule doesn't refuse the image (goal 6): it is left out on its own, with any program, script or
+//! machine that uses it, and [`Image::left_out`] reports each under its id; every other capsule runs.
 //! [`Session::evaluate`] runs one program's nodes in the image's evaluation order, wire by wire. Every value is
 //! known, unknown or an error ([`Runtime`]); host data reaches a program through [`Inputs`] - bound ports, the
 //! program's interface inputs, stored setting layers, state fields and the run's recorded time - and is checked
@@ -182,6 +184,54 @@ pub struct Image {
     pub(crate) zones: BTreeMap<String, time::ZoneRules>,
     /// Shipped setting definitions by id.
     settings: std::sync::Arc<BTreeMap<String, Json>>,
+    /// What loading left out, by capsule id, and why ([`Image::left_out`]).
+    left_out: BTreeMap<String, Refusal>,
+}
+
+/// The image against the app-image schema. A capsule entry that isn't a capsule's shape, or under an id that isn't a
+/// capsule id, is taken out of the image and reported under its id in `left_out`; anything else the schema refuses
+/// (the image's schema, format version, built_against, theme, tables) refuses the whole image, as it always has. When
+/// it takes any capsule out, it returns the image as given, which the schema-index digest is worked out from, as the
+/// compiler worked it out.
+fn shape(json: &mut Json, left_out: &mut BTreeMap<String, Refusal>) -> Result<Option<Json>, Refusal> {
+    let check = |pointer: &str, v: &Json| digest::check_image(pointer, v).map_err(|e| Refusal::new("R_SHAPE", e));
+    let refuse = |e: &capsule_compiler::Diagnostic| Refusal::new("R_SHAPE", format!("not an app image: {} {}", e.path, e.message));
+    let whole = check("", json)?;
+    let Some(first) = whole.first() else { return Ok(None) };
+    for (id, c) in entries(&json["capsules"]) {
+        let found = match check("/$defs/CapsuleId", &Json::String(id.clone()))?.first() {
+            Some(e) => Some(format!("$.capsules has {id:?}, which isn't a capsule id: {}", e.message)),
+            None => check("/$defs/Capsule", c)?.first().map(|e| format!("$.capsules.{id}{} {}", e.path.strip_prefix('$').unwrap_or(&e.path), e.message)),
+        };
+        if let Some(why) = found {
+            left_out.insert(id.clone(), Refusal::new("R_SHAPE", why));
+        }
+    }
+    if left_out.is_empty() {
+        return Err(refuse(first));
+    }
+    let given = json.clone();
+    let table = json["capsules"].as_object_mut().expect("the schema found capsule entries in an object");
+    left_out.keys().for_each(|id| { table.remove(id); });
+    match check("", json)?.first() {
+        Some(e) => Err(refuse(e)),
+        None => Ok(Some(given)),
+    }
+}
+
+/// Every capsule a program's, script's or machine's body names: its nodes, steps, actions, guards, flow edges and wire
+/// ends all name theirs in a field called capsule.
+fn named<'a>(v: &'a Json, found: &mut BTreeSet<&'a str>) {
+    match v {
+        Json::Object(o) => {
+            if let Some(Json::String(c)) = o.get("capsule") {
+                found.insert(c);
+            }
+            o.values().for_each(|x| named(x, found))
+        }
+        Json::Array(a) => a.iter().for_each(|x| named(x, found)),
+        _ => {}
+    }
 }
 
 fn s(v: &Json) -> &str {
@@ -221,12 +271,12 @@ fn wire_end(capsules: &BTreeMap<String, Capsule>, owner: &str, members: &[String
 
 impl Image {
     pub fn load(bytes: &[u8]) -> Result<Self, Refusal> {
-        let json: Json = serde_json::from_slice(bytes).map_err(|e| Refusal::new("R_JSON", e.to_string()))?;
+        let mut json: Json = serde_json::from_slice(bytes).map_err(|e| Refusal::new("R_JSON", e.to_string()))?;
         // The image is host data too: the whole of it is checked against the app-image schema by the shared checker,
-        // so every constraint that schema and those it references state applies before anything reads it.
-        if let Some(e) = digest::check_image(&json).map_err(|e| Refusal::new("R_SHAPE", e))?.first() {
-            return Err(Refusal::new("R_SHAPE", format!("not an app image: {} {}", e.path, e.message)));
-        }
+        // so every constraint that schema and those it references state applies before anything reads it. One
+        // malformed capsule is left out on its own (goal 6, REQ-0036): the rest of the image still runs.
+        let mut left_out = BTreeMap::new();
+        let given = shape(&mut json, &mut left_out)?;
         static CATALOGUES: std::sync::OnceLock<(Json, Json)> = std::sync::OnceLock::new();
         let (core, catalogue) = CATALOGUES.get_or_init(|| (
             serde_json::from_str(CORE).expect("the shipped core catalogue is JSON"),
@@ -245,7 +295,7 @@ impl Image {
             let types = settings.iter().map(|(id, d)| (id.clone(), d["value_type"].clone())).collect();
             (std::sync::Arc::new(settings), types)
         });
-        let ours = digest::expected(&json, types).map_err(|e| Refusal::new("R_DIGEST", e))?;
+        let ours = digest::expected(given.as_ref().unwrap_or(&json), types).map_err(|e| Refusal::new("R_DIGEST", e))?;
         if !ours.iter().any(|d| d == s(&built["schema_index"])) {
             return Err(Refusal::new("R_DIGEST", format!("schema index {} differs from this runtime's {}", s(&built["schema_index"]), ours.join(" or "))));
         }
@@ -271,14 +321,19 @@ impl Image {
         for (id, c) in entries(&json["capsules"]) {
             let d = &c["declaration"];
             let op = c["execution"]["op"].clone();
-            if d["logic"]["op"].is_object() && op != d["logic"]["op"] {
-                return Err(Refusal::new("R_OP", format!("{id}'s compiled operation differs from its explicit declaration")));
-            }
-            if op["name"] == "script" && natural(&op["max_effects"]).is_none() {
-                return Err(Refusal::new("R_OP", format!("{id}'s compiled script has no representable max_effects")));
-            }
-            if !op.is_null() && !op_names.contains(&s(&op["name"])) {
-                return Err(Refusal::new("R_OP", format!("{id} runs op {}, which the shipped core catalogue doesn't list", op["name"])));
+            // A capsule whose compiled operation can't run is left out on its own, as a malformed one is.
+            let bad_op = if d["logic"]["op"].is_object() && op != d["logic"]["op"] {
+                Some(format!("{id}'s compiled operation differs from its explicit declaration"))
+            } else if op["name"] == "script" && natural(&op["max_effects"]).is_none() {
+                Some(format!("{id}'s compiled script has no representable max_effects"))
+            } else if !op.is_null() && !op_names.contains(&s(&op["name"])) {
+                Some(format!("{id} runs op {}, which the shipped core catalogue doesn't list", op["name"]))
+            } else {
+                None
+            };
+            if let Some(why) = bad_op {
+                left_out.insert(id.clone(), Refusal::new("R_OP", why));
+                continue;
             }
             let ports = list(&c["ports"])
                 .iter()
@@ -287,6 +342,33 @@ impl Image {
             let bindings = list(&d["bindings"]).iter().map(|b| (s(&b["port"]).to_string(), (s(&b["source"]["kind"]).to_string(), s(&b["source"]["ref"]).to_string()))).collect();
             let stateful = stateful_ops.contains(&s(&op["name"]));
             capsules.insert(id.clone(), Capsule { revision: d["revision"].as_i64().unwrap_or(0), op, ports, bindings, stateful });
+        }
+        // The capsules left out so far are out of the image for every reader, settings and state fields included.
+        let malformed: BTreeSet<String> = left_out.keys().cloned().collect();
+        if let Some(table) = json["capsules"].as_object_mut() {
+            malformed.iter().for_each(|id| { table.remove(id); });
+        }
+        // A left-out capsule's own program, script or machine goes with it. One that names a left-out capsule anywhere
+        // in its body (a node, step, action, guard, flow edge or wire end) is left out too, reported under its own id
+        // and named in the left-out capsule's report: run without that capsule it would compute or do something other
+        // than it says. The left-out capsule's own members are capsules in their own right and still run.
+        for (table, kind) in [("programs", "program"), ("scripts", "script"), ("machines", "machine")] {
+            let mut out = vec![];
+            for (id, body) in entries(&json[table]) {
+                let mut names = BTreeSet::new();
+                named(body, &mut names);
+                if malformed.contains(id) {
+                    out.push((id.clone(), None));
+                } else if let Some(missing) = names.into_iter().find(|name| malformed.contains(*name)) {
+                    out.push((id.clone(), Some(missing.to_string())));
+                }
+            }
+            for (id, missing) in out {
+                json[table].as_object_mut().expect("a table with entries is an object").remove(&id);
+                let Some(missing) = missing else { continue };
+                left_out.get_mut(&missing).expect("a malformed capsule is reported").message.push_str(&format!("; {kind} {id}, which uses it, is left out too"));
+                left_out.insert(id.clone(), Refusal::new("R_LEFT_OUT", format!("{kind} {id} uses {missing}, which was left out")));
+            }
         }
         let mut programs = BTreeMap::new();
         for (id, p) in entries(&json["programs"]) {
@@ -342,7 +424,18 @@ impl Image {
         }
         let machines = machine::load(&json, &capsules)?;
         let actions = list(&core["effects"]).iter().map(|a| (s(&a["id"]).to_string(), (s(&a["handler"]).to_string(), a["needs_approval"] == true))).collect();
-        Ok(Self { json, capsules, programs, scripts, machines, actions, units, zones, settings: settings.clone() })
+        Ok(Self { json, capsules, programs, scripts, machines, actions, units, zones, settings: settings.clone(), left_out })
+    }
+
+    /// What loading left out, by capsule id, and why: each malformed capsule (R_SHAPE with the path the schema refused,
+    /// or R_OP), and each program, script or machine that uses one (R_LEFT_OUT). The rest of the image runs.
+    pub fn left_out(&self) -> &BTreeMap<String, Refusal> {
+        &self.left_out
+    }
+
+    /// Why the image runs no `what` called `id`: the refusal that left it out, or that the image has none.
+    pub(crate) fn absent(&self, id: &str, code: &'static str, what: &str) -> Refusal {
+        self.left_out.get(id).cloned().unwrap_or_else(|| Refusal::new(code, format!("no {what} {id} in the image")))
     }
 
     /// The members, steps and wires a frame runs: a script's, or a machine's nodes and wires with its actions as steps.
@@ -956,7 +1049,7 @@ impl<'a> Session<'a> {
 
     pub fn evaluate(&mut self, program: &str, inputs: &Inputs) -> Result<Evaluation, Refusal> {
         let image = self.image;
-        let p = image.programs.get(program).ok_or_else(|| Refusal::new("R_PROGRAM", format!("no program {program} in the image")))?;
+        let p = image.programs.get(program).ok_or_else(|| image.absent(program, "R_PROGRAM", "program"))?;
         recorded_time(inputs)?;
         self.bytes = Some(ByteBudget::new(image,program,inputs)?);
         let interface = interface(image, program, inputs);

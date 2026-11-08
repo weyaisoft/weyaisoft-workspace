@@ -4,10 +4,11 @@
 // A refresh's new image keeps the machines on screen until its own have started, and those start from the states the
 // machines on screen had: an open bar stays open and a floating capsule stays afloat, through each one's own machine.
 // A refresh whose runtime fails to load keeps the machines on screen, with its error beside them.
-import { act, renderHook, waitFor } from '@testing-library/react'
+import { act, cleanup, render, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, beforeAll, expect, test, vi } from 'vitest'
 import cas from '../cas-image.json'
-import { useBarRuntime } from './bar-runtime'
+import { ImageView } from './App'
+import { useBarRuntime, type BarRuntime } from './bar-runtime'
 import { readImage, type AppImage } from './image'
 import { withStoredValues, type StoredValue } from './store'
 import { PROFILE, stored } from './fixtures/store'
@@ -21,7 +22,7 @@ beforeAll(async () => {
   module = await readFile(modulePath)
   compiled = await readImage(structuredClone(cas))
 })
-afterEach(() => { vi.unstubAllGlobals(); fetches.mockClear() })
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); fetches.mockClear() })
 
 // The image a store refresh draws: the same compiled image with these stored values in its layers.
 const refreshed = (values: Partial<StoredValue>[]) => {
@@ -107,4 +108,29 @@ test('a refresh whose runtime fails to load keeps the machines on screen, and th
   expect(hook.result.current.isOpen(BOTTOM)).toBe(true)
   expect(hook.result.current.floating(NOTES)).toBe(false)
   hook.unmount()
+})
+
+// Goal 6 (REQ-0036): a malformed capsule (here a source path the app-image schema refuses, which the renderer never
+// reads) is left out of the runtime session on its own. Capsule logic keeps running for every other capsule, so the
+// bottom bar still opens through its machine, and the runtime's refusal shows on that capsule alone, never on the app.
+test('a malformed capsule leaves capsule logic running for the rest, and its error shows on it alone', async () => {
+  const TEXT = 'cas.pages.home.text'
+  const image = structuredClone(compiled)
+  image.capsules[TEXT].source = { ...image.capsules[TEXT].source, path: 'no-slash' }
+  vi.stubGlobal('fetch', fetches)
+  let bar!: BarRuntime
+  function Shell() { bar = useBarRuntime(image, 'en-GB'); return <ImageView image={image} barRuntime={bar} /> }
+  const { container } = render(<Shell />)
+  const alerts = (within: Element) => [...within.querySelectorAll('[role="alert"]')].map(alert => alert.textContent)
+  const text = () => container.querySelector(`[data-capsule-id="${TEXT}"]`)!
+  await waitFor(() => expect(alerts(text())).toHaveLength(1))
+  expect(alerts(text())).toEqual(['R_SHAPE: $.capsules.cas.pages.home.text.source matches 0 of oneOf'])
+  expect(alerts(container), 'no other capsule, the app included, shows an error').toEqual(alerts(text()))
+  expect(bar.error).toBeUndefined()
+  expect(bar.errorFor('cas.app')).toBeUndefined()
+  // Capsule logic runs for the rest: the bottom bar's own machine opens it.
+  expect(window.capsuleMachines?.()[BOTTOM]).toEqual({ show: 'hidden', pop_out: 'docked' })
+  act(() => bar.setOpen(BOTTOM, true))
+  expect(bar.isOpen(BOTTOM)).toBe(true)
+  expect(window.capsuleMachines?.()[BOTTOM]?.show).toBe('visible')
 })

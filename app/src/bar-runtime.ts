@@ -81,7 +81,9 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
     isOpen: id => isShown(machines?.state(id, 'show')),
     setOpen(id, open) { run(current => { current.draw(id); if (isShown(current.state(id, 'show')) !== open) current.press(id, 'show') }) },
     error,
-    errorFor: (id, kind) => kind ? machines?.errors[id]?.[kind] : Object.values(machines?.errors[id] ?? {}).join(' ') || undefined,
+    // A capsule the runtime left out shows why on itself, beside any machine error of its own (goal 6).
+    errorFor: (id, kind) => kind ? machines?.errors[id]?.[kind]
+      : [machines?.leftOut[id], ...Object.values(machines?.errors[id] ?? {})].filter(Boolean).join(' ') || undefined,
     popOut: id => machines?.state(id, 'pop_out'),
     floating: id => isFloating(machines?.state(id, 'pop_out')),
     hasPopOut: id => !!machines && Object.hasOwn(bindings.popOut, id),

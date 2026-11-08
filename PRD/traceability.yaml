@@ -9973,6 +9973,94 @@ files:
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: dcb44de0a352e9271065a7be22d622b8cf42410ee8dd2cee26c6de19d816c03e
+- path: app/broken-capsule-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Goal 6 - a capsule forced to fail (content.props null) in the built app against the store's fake at 1440
+    and 375 px - only it shows its error, the rest are drawn and respond, and no page errors.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: TST-0011
+    reviewed_revision: 5
+    review_note: Mapped when the file was added; reviewed against revision 5.
+  reviewed_sha256: 8001a6e88a05db03b1381aeac382704ac1ed2816ba3ed1c438a79e32cd4f8774
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -17594,7 +17682,7 @@ files:
   - id: TST-0032
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 7fb322c7aca260dbfc33e35ac70d22c3d5d4e160eebbc3a0eea6fc8544d4f97e
+  reviewed_sha256: b524bdd965d489866ac20a9231fd0392c644e43a80e2652af7ddd9655e034b3f
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -17754,7 +17842,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2299 - the bar runtime exposes a program's status output to the status line.
-  reviewed_sha256: 218a0448752726039ade59952e181ddf7fad41ea5a59d6da73174bd1617294dc
+  reviewed_sha256: 80ab4e36ff0e648cf35c4dd9f858dcc4b2ca711e452e93db2fa32da1bbb14034
 - path: app/command-browser.test.mjs
   role: test
   mode: inline
@@ -18222,7 +18310,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2299 - a capsule program's status output is evaluated once per session for its status line.
-  reviewed_sha256: 2e471c881bfb231c2bfca8fe5dcba3a891ac9deefde268a6b0221a212de90e6c
+  reviewed_sha256: c6fcb927e66f5cb433455f52822f14e5b673c1915c969655b72d92c87c18899c
 - path: app/src/collapse-order.test.tsx
   role: test
   mode: inline
@@ -28402,7 +28490,7 @@ files:
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
-  reviewed_sha256: d03f0c5c61749a13e36a32a1bf24c2dcb0bb1c5dfbad7dc771294d1ae35eaa1c
+  reviewed_sha256: beb051e4a4ca6513df949ac1598e6888af3a9c61942cf74fd2cf8ccb697faec6
 - path: app/src/schema-digest.test.ts
   role: test
   mode: inline
@@ -100013,6 +100101,118 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
   reviewed_sha256: 25cd2608791d10a450b336f567aaf5a00a36e81407d1f98177e0cc2172e01232
+- path: crates/capsule-runtime/tests/left_out.rs
+  role: test
+  mode: inline
+  reason: Goal 6 - Image::load leaves a malformed capsule out on its own and reports it with its path, a program
+    or machine using it goes with it, and image-wide parts still refuse the whole image.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  reviewed_sha256: beb4a1af6a8664f6239cd6b6afd9f97cd0a5a5e02ea77f25ee3440a8e8356eb3
 - path: crates/capsule-runtime/tests/test_recordings.rs
   role: test
   mode: inline
@@ -100632,7 +100832,7 @@ files:
     review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
       by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
       and rollback. Ticket 1513 exposes a read-only iterator for the JSON host boundary; dispatch is unchanged.'
-  reviewed_sha256: 6b34e1297b953609e2f26894232976f6a708dd00731ede95c590957b03c5bdb6
+  reviewed_sha256: 03834d22824fbf6c3ebc5586f2be2e7826d9e60425c99f6d4b5833b33c3a5421
 - path: crates/capsule-runtime/src/queue.rs
   role: implementation
   mode: inline
@@ -100778,7 +100978,7 @@ files:
       at the script run's effective clock. Ticket 1222 covers write notifications after waits and effect
       completions, including pre-start inherited records and the same request-admission boundary for emitted
       notifications.
-  reviewed_sha256: db1221ba2a867af52b7dc8408645a2867d7633de03933ca2cd5392f3d6f4b689
+  reviewed_sha256: fdce000d49e674e3e2fbc27f2c3aa349d2130969846f2466be03a27a7df7f505
 - path: crates/capsule-runtime/src/script.rs
   role: implementation
   mode: inline
@@ -101022,7 +101222,7 @@ files:
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
       marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
       and undos.
-  reviewed_sha256: 975680a8db18a028eb96ab5fe40788fc32a83b8b73bf8919ee687caa000a06c4
+  reviewed_sha256: 5aeab5d795b3ec1804c0b6267301c5b4e39853ab07b9ab2b39a8f48da5817d61
 - path: crates/capsule-runtime/tests/chains.rs
   role: test
   mode: inline
@@ -101634,7 +101834,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
-  reviewed_sha256: 9058408642902e19025db688982e9a20eb03ee86ea4e9bd6a740a6088e52207d
+  reviewed_sha256: fcd5f3372c1869f4c9b20b1085ec95a1a72331cbec7dfec1db91735b73d43a9c
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
@@ -102734,7 +102934,7 @@ files:
   - id: IMP-0009
     reviewed_revision: 6
     review_note: Reviewed IMP-0009 revision 6 (ticket 2685) - only its evidence moved to tests/app_image.rs; no change needed here.
-  reviewed_sha256: c71755c391a3a1b5bf30ac441196760bc6c642bf3e3033c24002ba4bfe6cb31c
+  reviewed_sha256: 7805da30a27f022f3fe38920e5024dd6f97620c220c51b1d02786e6ee6d2be77
 - path: crates/capsule-runtime/src/lib.rs
   role: implementation
   mode: inline
@@ -102936,7 +103136,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
       preserved terminal failures and separately ordered undo errors.
-  reviewed_sha256: 30c50198429b4c826c8d5c3a1270ecef4ba4ab7bcae104a65e137820579f70b8
+  reviewed_sha256: 660e095a674e371e788f34c10e1893ffbd09ae59a6dd89de0bdef3f23221d447
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -104297,7 +104497,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 8a76ab32c45db3747dcc43d713fcbd718e2232d33a6ae8244aa6c475464ed4a5
+  reviewed_sha256: f48ed0cf426b89e2d21d784d30e7aa1482ae55fb79a6c93565b9180ce8e5d500
 - path: crates/capsule-runtime/tests/list_uniqueness.rs
   role: test
   mode: inline
@@ -104488,7 +104688,7 @@ files:
     reviewed_revision: 4
     review_note: Allocation regression measures live bytes after each image replacement and compares complete
       runtime refusals after eviction.
-  reviewed_sha256: 1e238d3f0a9c6c3eb0d766e9c9e1977320f7615b635ede1d96ae7838d54db704
+  reviewed_sha256: 8b7868ffccd1e8f4838a5d92a221d6e33c56b8ae3e63f5df5e839163d3f8ec9a
 - path: crates/capsule-types/Cargo.toml
   role: implementation
   mode: inline
@@ -127790,7 +127990,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
       commands.
-  reviewed_sha256: 06b8551df0a56dc7df625315f1bdc9d1df46da7d6d20b059cbff1b13b34c0994
+  reviewed_sha256: 4d3996d0ce5545abbacc932923bca7ec667d7bec866ff39faa8f19df62ef6c76
 - path: crates/capsule-runtime-wasm/harness.mjs
   role: test
   mode: inline
@@ -128103,7 +128303,7 @@ files:
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
-  reviewed_sha256: d802bf3b7bcd075fdc51b402094ea7e04579809b145fddc5c9efb5c698f82fbc
+  reviewed_sha256: 066c2c80794f20af8faae325d2a9be2ae9834fbaa0ce750e60dc5fbe6cc861bb
 - path: crates/capsule-runtime-wasm/tests/abi.rs
   role: test
   mode: inline
@@ -128714,7 +128914,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
       cleanup.
-  reviewed_sha256: 9ca50486787266124f0df83d4c1a8c1eba55643927f9e442369742ee56cf7adb
+  reviewed_sha256: 310e7bd4a507f96580676974381c1fdb7177b3126a405f88987a0c23a5977496
 - path: crates/capsule-runtime-wasm/tests/instances.rs
   role: test
   mode: inline
