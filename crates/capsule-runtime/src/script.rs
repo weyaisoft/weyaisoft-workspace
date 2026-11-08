@@ -48,10 +48,18 @@ pub struct ScriptRun {
     /// Failed compensation attempts, in attempt order, identified by compensating step. The terminal failure after
     /// finally stays in failure unchanged; remaining undos are attempted even when an earlier undo fails.
     pub compensation_failures: Vec<(String, Runtime)>,
+    /// Each step as it ended, for the run's trace.
+    pub(crate) traced: Vec<crate::trace::Traced>,
 }
 impl ScriptRun {
     pub fn value(&self, capsule: &str, port: &str) -> Option<&Runtime> {
         self.values.get(&(capsule.to_string(), port.to_string()))
+    }
+    /// The run as a capsuleer/trace@1 document named `run_id` (a dotted id), redacted as the image's confidentiality
+    /// labels say, which capc accepts against the world the image was built from. Refused for a malformed run id, or
+    /// an image emitted without its scripts' access sets.
+    pub fn trace(&self, image: &crate::Image, run_id: &str) -> Result<serde_json::Value, crate::Refusal> {
+        crate::trace::document(image, &self.script, &self.traced, run_id)
     }
     pub fn compensation_failures(&self) -> &[(String, Runtime)] { &self.compensation_failures }
 }
@@ -82,10 +90,10 @@ fn first(ins: &Ins, port: &str) -> Runtime {
 /// One running script: the one the trigger started, or one a use step called.
 #[derive(Clone)]
 pub(crate) struct Frame {
-    script: String,
+    pub(crate) script: String,
     /// Where its stateful values keep their state, as a program's nodes do under their path.
     pub(crate) path: String,
-    interface: BTreeMap<String, Runtime>,
+    pub(crate) interface: BTreeMap<String, Runtime>,
     /// Input ownership follows the frame (and undo snapshots); wired arguments share their producer's charge.
     interface_bytes: BTreeMap<String, Vec<Rc<crate::ValueBytes>>>,
     pub(crate) values: BTreeMap<PortKey, Runtime>,
@@ -164,6 +172,8 @@ fn read_steps(image: &Image, script: &str, id: &str) -> BTreeSet<String> {
 pub(crate) struct Walk<'i> {
     inputs: &'i Inputs,
     pub(crate) taken: Vec<String>,
+    /// Each step as it ended, in the order the steps began.
+    pub(crate) traced: Vec<crate::trace::Traced>,
     step_budget: i64,
     time_budget: i64,
     pub(crate) effects: Vec<crate::Effect>,
@@ -255,7 +265,7 @@ impl<'a> Session<'a> {
             self.queue_writes(inputs, &changed);
         }
         self.bytes = None;
-        Ok(ScriptRun { script: script.into(), trigger: trigger.into(), steps: walk.taken, values: frame.values, outputs: frame.outputs, effects: walk.effects, emits: walk.emits, failure, compensation_failures })
+        Ok(ScriptRun { script: script.into(), trigger: trigger.into(), steps: walk.taken, values: frame.values, outputs: frame.outputs, effects: walk.effects, emits: walk.emits, failure, compensation_failures, traced: walk.traced })
     }
 
     /// The coded failure a stopped run ends with, and its compensation after every finally path. Only the whole run's
@@ -281,7 +291,7 @@ impl<'a> Session<'a> {
             };
             crate::value::integer(&value).ok_or_else(|| Refusal::new("R_SETTING", format!("{owner} {id} is not a whole number")))
         };
-        Ok(Walk { inputs, taken: vec![], step_budget: limit("logic.step_budget")?, time_budget: limit("logic.time_budget_ms")?, effects: vec![], emits: vec![], stack: vec![owner.into()], stats: Stats::default(), now: inputs.at, deadlines: vec![], events_used: BTreeSet::new(), completions_used: BTreeSet::new(), undos: vec![], compensating: None })
+        Ok(Walk { inputs, taken: vec![], traced: vec![], step_budget: limit("logic.step_budget")?, time_budget: limit("logic.time_budget_ms")?, effects: vec![], emits: vec![], stack: vec![owner.into()], stats: Stats::default(), now: inputs.at, deadlines: vec![], events_used: BTreeSet::new(), completions_used: BTreeSet::new(), undos: vec![], compensating: None })
     }
 
     /// Validates the recorded clock and every recording before a run can change session state, even an unused or
@@ -432,6 +442,9 @@ impl<'a> Session<'a> {
 
     /// Takes one step, within the run's budgets, and gives the exit it leaves through.
     pub(crate) fn step(&mut self, f: &mut Frame, id: &str, w: &mut Walk) -> Result<&'a str, Stop> {
+        // The step's trace record keeps its place before any step a call takes inside it.
+        let (slot, before) = (w.traced.len(), w.taken.len());
+        w.traced.push(crate::trace::Traced::of(self.image, f, id, false, None, None));
         let result = self.step_inner(f,id,w);
         let (exit,code) = match &result {
             Ok(exit) => (Some(*exit),None),
@@ -440,6 +453,7 @@ impl<'a> Session<'a> {
             Err(Stop::Expired(_)) => (None,Some("timeout")),
         };
         self.test_outcome(id,exit,code);
+        w.traced[slot] = crate::trace::Traced::of(self.image, f, id, w.taken.len() > before, exit, code);
         result
     }
 

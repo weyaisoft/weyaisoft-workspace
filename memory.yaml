@@ -47,6 +47,11 @@ open_questions: []
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
+  - id: run_trace
+    outcome: Goal 9 (REQ-0037) next slice - the runtime writes a capsuleer/trace@1 trace of each script run that capc accepts, redacted by the compiler's confidentiality labels, which emit now writes into the image (secret ports, outcomes, reached steps, handles, each script's access set).
+    status: in_progress
+    acceptance_check: A runtime-written trace of corpus script runs passes capc unchanged; a run touching a secret records it redacted with its handle; a step reached through a secret outcome is left out; the CAS and demo images rebuild from emit.
+    evidence: []
   - id: parked_proposals_2026_10_28
     outcome: Ideas owner raised on 2026-10-28 and the lead's proposals for them, parked so the team stays on the path to CAS (owner - "make a note of all this but lets stay on track for now"). Each needs owner's OK before planning items or work.
     status: open

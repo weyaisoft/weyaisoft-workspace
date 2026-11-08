@@ -3624,3 +3624,80 @@ mod branch_arms {
         assert_eq!(run("typeops.ranges",None),"typeops.ranges.default");
     }
 }
+
+/// REQ-0037 and REQ-0041: a run's trace is a capsuleer/trace@1 document capc accepts against the world its image was
+/// built from, redacted by the labels emit wrote into the image.
+mod trace_acceptance {
+    use super::*;
+
+    /// capc's verdict on these traces added to the valid corpus, the world the corpus image was built from.
+    fn refusals(traces: &[(String, Json)]) -> Vec<String> {
+        compiler_support::reasons(&compiler_support::check(&compiler_support::corpus(), traces))
+    }
+    fn traced(script: &str, trigger: &str, inputs: &Inputs, run_id: &str) -> (capsule_runtime::ScriptRun, Json) {
+        let run = Session::new(image(), "en-GB").run(script, trigger, inputs).unwrap();
+        let trace = run.trace(image(), run_id).unwrap();
+        (run, trace)
+    }
+
+    #[test]
+    fn traces_of_corpus_runs_pass_capc_as_written() {
+        let runs = [
+            traced(ON_ALERT, START, &alert(&["ann", "bo"]), "qa.trace.alert"),
+            traced("loopboth.script", "loopboth.script.go", &loopboth(false), "qa.trace.loop"),
+            traced("loopboth.script", "loopboth.script.go", &loopboth(true), "qa.trace.done"),
+            // Over its step budget: the run ends with the code at the step it couldn't take.
+            traced(ON_ALERT, START, &alert(&["ann", "bo"]).stored("override", ON_ALERT, "logic.step_budget", json!(3)), "qa.trace.budget"),
+        ];
+        let docs: Vec<(String, Json)> = runs.iter().map(|(_, t)| (format!("{}.json", t["run_id"].as_str().unwrap()), t.clone())).collect();
+        assert_eq!(refusals(&docs), Vec::<String>::new());
+        let json: Json = serde_json::from_slice(emitted()).unwrap();
+        let labels = |id: &str| json["capsules"][id]["confidential"].clone();
+        for (run, trace) in &runs {
+            let recorded: Vec<&str> = trace["steps"].as_array().unwrap().iter().map(|s| s["capsule"].as_str().unwrap()).collect();
+            // Every step taken is recorded, in order, but those the labels leave out: one reached through a
+            // confidential outcome, and a confidential decision's later visits. A budget's refused step is recorded.
+            let mut decided = std::collections::BTreeSet::new();
+            let expected: Vec<&str> = run.steps.iter().map(String::as_str)
+                .filter(|id| labels(id)["reached"] != true && (labels(id)["outcome"] != true || decided.insert(*id)))
+                .collect();
+            assert!(recorded.len() >= expected.len() && recorded[..expected.len()] == expected[..], "{} {recorded:?} {:?}", trace["run_id"], run.steps);
+            assert!(recorded.len() <= expected.len() + 1);
+        }
+        // The loop decides on an unresolved context input, which is confidential: its way is redacted and the steps
+        // it reaches are left out.
+        assert_eq!(labels("loopboth.script.each")["outcome"], true, "{}", labels("loopboth.script.each"));
+        let each = runs[1].1["steps"].as_array().unwrap().iter().find(|s| s["capsule"] == "loopboth.script.each").unwrap();
+        assert_eq!(each["exit"], json!({"secret": true}));
+        let (budget, trace) = &runs[3];
+        let code = budget.failure.as_ref().and_then(|f| match f { Runtime::Error { code, .. } => Some(code.clone()), _ => None });
+        assert_eq!(code.as_deref(), Some("step_budget"));
+        assert_eq!(trace["steps"].as_array().unwrap().last().unwrap()["error_code"], "step_budget");
+        // A step's wired inputs and outputs carry their values and sources.
+        let alert = runs[0].1["steps"].as_array().unwrap();
+        let at = |id: &str| alert.iter().find(|s| s["capsule"] == id).unwrap();
+        assert_eq!(at("alerts.on_alert.big")["inputs"]["when"], json!({"secret": false, "source": {"kind": "port", "capsule": "alerts.on_alert.over", "port": "out"}, "value": false}));
+        assert_eq!(at("alerts.on_alert.start")["outputs"]["who"]["value"], json!(["ann", "bo"]));
+    }
+
+    #[test]
+    fn a_secret_is_traced_as_its_handle_and_the_way_it_decided_is_hidden() {
+        // A package's action doesn't run in this runtime yet, so the post is refused once it has read its token.
+        let (run, trace) = traced("vault.report", "vault.report.start", &Inputs::new().at(AT), "qa.trace.vault");
+        assert_eq!(run.steps, ["vault.report.start", "vault.report.post"]);
+        assert_eq!(refusals(&[("vault.json".into(), trace.clone())]), Vec::<String>::new());
+        let text = serde_json::to_string(&trace).unwrap();
+        assert!(!text.contains("vault.status_token"), "the secret's key-store handle never appears: {text}");
+        let steps = trace["steps"].as_array().unwrap();
+        let post = steps.iter().find(|s| s["capsule"] == "vault.report.post").expect("the effect step is recorded");
+        assert_eq!(post["inputs"]["token"], json!({"secret": true, "handle": {"capsule": "vault.report.token", "revision": 1}, "source": {"kind": "port", "capsule": "vault.report.post", "port": "token"}}));
+        // How the post ended is the token's business: its exit and error code are redacted together.
+        assert_eq!((&post["exit"], &post["error_code"]), (&json!({"secret": true}), &json!({"secret": true})));
+    }
+
+    #[test]
+    fn a_malformed_run_id_is_refused() {
+        let run = Session::new(image(), "en-GB").run(ON_ALERT, START, &alert(&["ann"])).unwrap();
+        assert_eq!(run.trace(image(), "Not An Id").unwrap_err().code, "R_TRACE");
+    }
+}

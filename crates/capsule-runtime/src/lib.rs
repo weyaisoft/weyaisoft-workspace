@@ -95,6 +95,7 @@ mod queue;
 mod script;
 mod test;
 mod time;
+mod trace;
 pub mod value;
 
 use ops::{Ctx, Effects, Ins, Node, Outs, State};
