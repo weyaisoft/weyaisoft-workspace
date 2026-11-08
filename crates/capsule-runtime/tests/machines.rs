@@ -441,6 +441,39 @@ fn shared_writes_commit_only_when_the_run_succeeds() {
     assert_eq!(session.shared(value).map(Runtime::to_json), known(json!("floating")));
 }
 
+#[test]
+fn a_machine_run_reads_shared_variables_from_its_start_snapshot() {
+    // copy sets the local seen from the shared value, so seen shows what each run read (REQ-0037): the floating
+    // entry reads after apply's set and still sees docked; the next event's exit sees the committed floating.
+    let (m, value, seen, copy) = ("casmachines.popout", "casmachines.popout.value", "casmachines.popout.seen", "casmachines.popout.copy");
+    let image = machines(|docs| {
+        compiler_support::capsule_mut(docs, value)["logic"]["op"]["audience"] = json!("shared");
+        let mut local = compiler_support::capsule_mut(docs, value).clone();
+        local["id"] = json!(seen);
+        local["logic"]["op"]["audience"] = json!("local");
+        let mut step = compiler_support::capsule_mut(docs, "casmachines.popout.apply").clone();
+        step["id"] = json!(copy);
+        step["logic"]["op"]["variable"] = json!(seen);
+        docs.extend([local, step].into_iter().map(|c| (c["id"].as_str().unwrap().to_string(), c)));
+        let mut machine_json = machine(docs, m);
+        machine_json["states"][1]["entry"] = json!(["casmachines.popout.apply", copy, "casmachines.popout.open"]);
+        machine_json["states"][1]["exit"] = json!([copy, "casmachines.popout.reset"]);
+        set_machine(docs, m, machine_json);
+        compiler_support::capsule_mut(docs, m)["wires"].as_array_mut().unwrap()
+            .push(json!({"from":{"capsule":value,"port":"value"},"to":{"capsule":copy,"port":"value"}}));
+    });
+    let mut session = Session::new(&image, "en-GB");
+    session.start_machine(m, &at()).unwrap();
+    let opened = session.machine_event(m, POP_OUT, &at().json("casmachines.popout.open", "capsule", json!(m))).unwrap();
+    assert_eq!(opened.failure, None);
+    assert_eq!(var!(opened, seen), known(json!("docked")), "the run reads its start snapshot, not apply's set");
+    assert_eq!(session.shared(value).map(Runtime::to_json), known(json!("floating")), "the set applies when the run ends");
+    let back = session.machine_event(m, DOCK, &guard(m, true)).unwrap();
+    assert_eq!(back.failure, None);
+    assert_eq!(var!(back, seen), known(json!("floating")), "the next run reads the committed write");
+    assert_eq!(session.shared(value).map(Runtime::to_json), known(json!("docked")));
+}
+
 
 // Ticket 1571: one place decides which steps name a package event. A machine_event on a package event that only a
 // debounce or throttle step names is accepted, as a recording of it already is; an event nothing names is still

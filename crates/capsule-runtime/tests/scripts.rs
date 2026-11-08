@@ -371,16 +371,17 @@ fn a_shared_variable_keeps_its_value_in_the_session_between_runs() {
     session.run(ON_ALERT, START, &alert(&["ann"])).unwrap();
     assert_eq!(session.shared("alerts.count"), Some(&count("1")));
     let second = session.run(ON_ALERT, START, &alert(&["ann"])).unwrap();
-    // The branch reads add again after set: the new count plus one.
-    assert_eq!(second.value("alerts.on_alert.add", "out"), Some(&count("3")));
+    // The run reads the count it started with (REQ-0037): the branch after set still sees the first run's 1, plus one.
+    assert_eq!(second.value("alerts.on_alert.add", "out"), Some(&count("2")));
     assert_eq!(session.shared("alerts.count"), Some(&count("2")));
     // A new Session starts from the starting value again.
     let fresh = Session::new(image(), "en-GB").run(ON_ALERT, START, &alert(&["ann"])).unwrap();
-    assert_eq!(fresh.value("alerts.on_alert.add", "out"), Some(&count("2")));
+    assert_eq!(fresh.value("alerts.on_alert.add", "out"), Some(&count("1")));
 }
 
 /// Put the corpus's increment and branch inside a three-pass loop. The branch reads count + 1 > 2,
-/// so its first pass calls log and its next two passes notify bob and cy.
+/// so with a local count its first pass calls log and its next two passes notify bob and cy; a shared count reads
+/// the run's start value on every pass, so all three call log.
 fn increment_loop(json: &mut Json, audience: &str, wired: bool) {
     json["capsules"]["alerts.count"]["declaration"]["logic"]["op"]["audience"] = json!(audience);
     json["capsules"]["alerts.count"]["declaration"]["logic"]["op"]["lifetime"] = json!(if audience == "local" { "run" } else { "session" });
@@ -412,29 +413,35 @@ fn increment_loop(json: &mut Json, audience: &str, wired: bool) {
 }
 
 #[test]
-fn set_refreshes_variable_bindings_and_a_loop_branch_changes_exit() {
+fn a_shared_variable_reads_the_runs_start_snapshot_on_every_loop_pass() {
+    // REQ-0037: each pass's set waits for the run's end, so every pass reads the count the run started with (0), the
+    // branch never goes over 2, and the run commits its last write once.
     let image = changed(|json| increment_loop(json, "shared", false));
     let mut session = Session::new(&image, "en-GB");
     let run = session.run(ON_ALERT, START, &alert(&["ann", "bob", "cy", "dan"])).unwrap();
     assert_eq!(run.failure, None);
-    assert_eq!(session.shared("alerts.count"), Some(&count("3")));
-    assert_eq!(run.value("alerts.on_alert.add", "out"), Some(&count("4")));
+    assert_eq!(session.shared("alerts.count"), Some(&count("1")));
+    assert_eq!(run.value("alerts.on_alert.add", "out"), Some(&count("1")));
     assert_eq!(run.steps.iter().filter(|id| *id == "alerts.on_alert.bump").count(), 3);
-    assert_eq!(run.steps.iter().filter(|id| *id == "alerts.on_alert.log").count(), 1);
-    assert_eq!(run.effects.iter().map(|e| e.ports["to"].clone()).collect::<Vec<_>>(), vec![text("bob"), text("cy")]);
+    assert_eq!(run.steps.iter().filter(|id| *id == "alerts.on_alert.log").count(), 3);
+    assert!(run.effects.is_empty());
+    // The next run starts from the committed 1.
+    let next = session.run(ON_ALERT, START, &alert(&["ann", "bob", "cy", "dan"])).unwrap();
+    assert_eq!(next.value("alerts.on_alert.add", "out"), Some(&count("2")));
+    assert_eq!(session.shared("alerts.count"), Some(&count("2")));
 }
 
 #[test]
-fn set_refreshes_a_variable_and_rules_two_wires_away() {
+fn a_wired_shared_variable_and_rules_two_wires_away_read_the_start_snapshot() {
     let image = changed(|json| increment_loop(json, "shared", true));
     let mut session = Session::new(&image, "en-GB");
     let run = session.run(ON_ALERT, START, &alert(&["ann", "bob", "cy"])).unwrap();
     assert_eq!(run.failure, None);
-    assert_eq!(session.shared("alerts.count"), Some(&count("3")));
-    assert_eq!(run.value("alerts.count", "value"), Some(&count("3")));
-    assert_eq!(run.value("alerts.on_alert.add", "out"), Some(&count("4")));
-    assert_eq!(run.value("alerts.on_alert.over", "out"), Some(&Runtime::Known(Value::Bool(true))));
-    assert_eq!(run.effects.iter().map(|e| e.ports["to"].clone()).collect::<Vec<_>>(), vec![text("bob"), text("cy")]);
+    assert_eq!(session.shared("alerts.count"), Some(&count("1")));
+    assert_eq!(run.value("alerts.count", "value"), Some(&count("0")));
+    assert_eq!(run.value("alerts.on_alert.add", "out"), Some(&count("1")));
+    assert_eq!(run.value("alerts.on_alert.over", "out"), Some(&Runtime::Known(Value::Bool(false))));
+    assert!(run.effects.is_empty());
 }
 
 #[test]
@@ -452,13 +459,17 @@ fn set_refreshes_local_variable_readers_and_each_run_starts_over() {
 }
 
 #[test]
-fn a_called_script_set_refreshes_the_callers_variable_readers() {
+fn a_called_scripts_set_waits_for_the_runs_end_as_the_callers_own_does() {
+    // caller_writes: after the call the caller reads add again for its own bump, which still sees the count the run
+    // started with (REQ-0037), and its write is the one the run commits. Without it the called script's write is the
+    // run's only one, and it commits when the run ends.
+    for caller_writes in [true, false] {
     let image = changed(|json| {
-        // Read add in the branch, call a script that writes count, then read add again for bump.
+        // Read add in the branch, then call a script that writes count.
         for edge in json["scripts"][ON_ALERT]["edges"].as_array_mut().unwrap() {
             match edge["from"]["capsule"].as_str().unwrap() {
                 START => edge["to"]["capsule"] = json!("alerts.on_alert.big"),
-                "alerts.on_alert.log" => edge["to"]["capsule"] = json!("alerts.on_alert.bump"),
+                "alerts.on_alert.log" => edge["to"]["capsule"] = json!(if caller_writes { "alerts.on_alert.bump" } else { "alerts.on_alert.end" }),
                 "alerts.on_alert.bump" => edge["to"]["capsule"] = json!("alerts.on_alert.end"),
                 _ => (),
             }
@@ -481,9 +492,10 @@ fn a_called_script_set_refreshes_the_callers_variable_readers() {
     let mut session = Session::new(&image, "en-GB");
     let run = session.run(ON_ALERT, START, &inputs).unwrap();
     assert_eq!(run.failure, None);
-    assert_eq!(session.shared("alerts.count"), Some(&count("11")));
-    assert_eq!(run.value("alerts.on_alert.add", "out"), Some(&count("11")));
+    assert_eq!(run.value("alerts.on_alert.add", "out"), Some(&count("1")));
+    assert_eq!(session.shared("alerts.count"), Some(&count(if caller_writes { "1" } else { "10" })), "caller writes {caller_writes}");
     assert_eq!(run.value("alerts.on_alert.log", "logged"), Some(&Runtime::Known(Value::Bool(true))));
+    }
 }
 
 #[test]
@@ -2693,11 +2705,12 @@ mod byte_budget_acceptance {
         let again = "qa.bytes.again";
         let ty = json!({"kind":"text","max_bytes":4096,"format":"plain"});
         let variable = probe(&docs, "variable", source,
-            json!({"name":"variable","value_type":ty,"value":"x".repeat(128),"audience":"shared","lifetime":"session"}), None);
+            // Local, so the run reads its own set (a shared one reads the run's start snapshot, REQ-0037); a local
+            // variable lives in its script and is wired there.
+            json!({"name":"variable","value_type":ty,"value":"x".repeat(128),"audience":"local","lifetime":"run"}), Some(SCRIPT));
         let mut input = probe(&docs, "rule", producer, json!({"name":"fallback"}), Some(SCRIPT));
         input["ports"] = json!([port("value","in",ty.clone()),port("otherwise","in",ty.clone()),port("out","out",ty)]);
-        input["bindings"] = json!([{"port":"value","source":{"kind":"variable","ref":source}},
-            {"port":"otherwise","source":{"kind":"variable","ref":source}}]);
+        input["bindings"] = json!([]);
         *compiler_support::capsule_mut(&mut docs, producer) = input;
         let mut set = probe(&docs, "step", recovered, json!({"name":"set","variable":source}), Some(SCRIPT));
         set["bindings"] = json!([binding("value")]);
@@ -2710,13 +2723,56 @@ mod byte_budget_acceptance {
             {"from":again,"exit":"then","to":END}, {"from":again,"exit":"else","to":END}]);
         script["wires"].as_array_mut().unwrap().pop();
         script["wires"].as_array_mut().unwrap().push(wire("qa.bytes.compare0","out",again,"when"));
+        script["wires"].as_array_mut().unwrap().extend([wire(source,"value",producer,"value"), wire(source,"value",producer,"otherwise")]);
         let image = compiled(&docs);
         let mut session = Session::new(&image, "en-GB");
         let result = session.run(SCRIPT, GO, &limit("logic.value_bytes",64).json(recovered,"value",json!("ok"))).unwrap();
         assert_eq!(result.failure, None);
         assert_eq!(result.steps, steps(&[GO,CALL,recovered,again,END]));
         assert_eq!(result.value(producer,"out"), Some(&text("ok")));
-        assert_eq!(session.shared(source), Some(&text("ok")));
+        assert_eq!(session.shared(source), None);
+    }
+
+    #[test]
+    fn a_shared_read_after_the_runs_own_set_takes_the_start_values_charge() {
+        // The read gives the start value (REQ-0037), so it pays that value's bytes, never the pending write's.
+        let producer = "qa.bytes.value0";
+        let source = "qa.bytes.source";
+        let set = "qa.bytes.set";
+        let ty = json!({"kind":"text","max_bytes":4096,"format":"plain"});
+        for wired in [false, true] {
+            for set_first in [false, true] {
+                let mut docs = world(&[json!("x".repeat(128))]);
+                let variable = probe(&docs, "variable", source,
+                    json!({"name":"variable","value_type":ty,"value":"x".repeat(128),"audience":"shared","lifetime":"session"}),
+                    // A wire reaches only a capsule inside its script, so a wired variable lives there.
+                    wired.then_some(SCRIPT));
+                let mut input = probe(&docs, "rule", producer, json!({"name":"fallback"}), Some(SCRIPT));
+                input["ports"] = json!([port("value","in",ty.clone()),port("otherwise","in",ty.clone()),port("out","out",ty.clone())]);
+                input["bindings"] = if wired { json!([]) } else {
+                    json!([{"port":"value","source":{"kind":"variable","ref":source}},
+                        {"port":"otherwise","source":{"kind":"variable","ref":source}}])
+                };
+                *compiler_support::capsule_mut(&mut docs, producer) = input;
+                let mut step = probe(&docs, "step", set, json!({"name":"set","variable":source}), Some(SCRIPT));
+                step["bindings"] = json!([binding("value")]);
+                docs.push((source.into(), variable));
+                let mut flow = vec![edge(GO, CALL), json!({"from":CALL,"exit":"then","to":END}), json!({"from":CALL,"exit":"else","to":END})];
+                if set_first {
+                    docs.push((set.into(), step));
+                    flow.splice(0..1, [edge(GO, set), edge(set, CALL)]);
+                }
+                let script = compiler_support::capsule_mut(&mut docs, SCRIPT);
+                script["flow"] = json!(flow);
+                if wired {
+                    script["wires"].as_array_mut().unwrap().extend([wire(source,"value",producer,"value"), wire(source,"value",producer,"otherwise")]);
+                }
+                let image = compiled(&docs);
+                // Two reads of the 130-byte start value come to 260 bytes, over the 200 allowed, with or without the set.
+                let result = run(&image, &limit("logic.memory_bytes", 200).json(set, "value", json!("ok")));
+                assert_eq!(error_code(&result), "memory_budget", "wired {wired}, set first {set_first}");
+            }
+        }
     }
 
     #[test]

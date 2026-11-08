@@ -9539,7 +9539,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 8e1af944eb9fc9a2e194cb524c644d5fb44c2232ded5910ec16c3bd201df8d0b
+  reviewed_sha256: 06c428c9d11e2ae830b847b85fc2d65d25daa687a89d3856fe752246822da381
 - path: README.md
   role: support
   mode: inline
@@ -94706,7 +94706,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 7fe9e047af60af114a8481fe682f2d5b69315195bb8eb992c5246bbd8e4d19c0
+  reviewed_sha256: bcf9b7380bec3a41d5ea0a94cae36665c324ab0b485fd023199b0cda1b9c46fb
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -103168,7 +103168,7 @@ files:
       1 applies the lead''s correction (one transition per event): bar and layout toggle one step with
       the guard true, and the exact-limit case becomes an at-most-one-transition case; adds rule-action
       and shared-write regressions.'
-  reviewed_sha256: dc729b45d2434320bec9120c806660423f5dff7adab4f076803af5ce9b4228a4
+  reviewed_sha256: dd1b617821960a8ba01c0a41a7c86c0d37639f80aff3163745187beb67bf34ba
 - path: crates/capsule-runtime/tests/scripts.rs
   role: test
   mode: inline
@@ -103456,7 +103456,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
-  reviewed_sha256: b609741002c7e1adcd93ae8fb75fc25bdbf6edc925876835ff896d89780a90a7
+  reviewed_sha256: 2d83683890bca7fb0efb3d8620149a6c20f4b3674933714d72e6f9cab97b879c
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
@@ -104756,7 +104756,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
       preserved terminal failures and separately ordered undo errors.
-  reviewed_sha256: d62102d4e76fb008a445f3d52c11c83c4cc88cba2271aebe98224ebd3f143cb7
+  reviewed_sha256: 228c691129570b1d1e6152bccf1eb3831fee7a208f264668505ac55d0c0617ec
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -107171,7 +107171,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 6f4e5506cf5dfe704dccd9323b7525569cab7ee958817844a7b1bf093eed6f70
+  reviewed_sha256: 69748f00607b8a0bffa1443d7a556bc28ccba4fde4edb85807993d53853d0dae
 - path: docs/dashboard/README.md
   role: support
   mode: inline
