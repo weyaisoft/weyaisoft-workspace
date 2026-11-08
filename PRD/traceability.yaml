@@ -9539,7 +9539,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: a889d29d4a7418b17cd2b361405aa1d04d11d5c313b989aa6465b18b38783b7c
+  reviewed_sha256: 8c4c280ae2ef0d01e7cd5bad88bb18df54d4654cb8f3be2469d0bd13b569e0cb
 - path: README.md
   role: support
   mode: inline
@@ -94706,7 +94706,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 0489946242abc413a8ec2ea77e9224637e4ca0ef4cc2e5c804bc2f0912b757f6
+  reviewed_sha256: 863242616e5481f726c9a9ac79cf8d85c048c0c10e3171221604502aea867db8
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -102955,7 +102955,7 @@ files:
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
       marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
       and undos.
-  reviewed_sha256: null
+  reviewed_sha256: 66c033df44345ebf082275ba23a828f7c65cee300b1941d45322eb1cf1f1a608
 - path: crates/capsule-runtime/tests/chains.rs
   role: test
   mode: inline
@@ -103095,7 +103095,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
       inputs and independent-trigger boundaries through the merged queue interface.
-  reviewed_sha256: ed7a6979d93fc7c3e6a59a0eb81278595103b450422f6f588831ac05aded6c47
+  reviewed_sha256: be42c6c562361b7806bc8529d62555b831e1b0370f923460569908bae2c4087f
 - path: crates/capsule-runtime/tests/machines.rs
   role: test
   mode: inline
@@ -103566,7 +103566,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
-  reviewed_sha256: 5cf8b9ca63329910c5b8a1f3195e0d02b4608cb50e6ec9c203ce158329776874
+  reviewed_sha256: 6df2a9351d2e8538055cbb0b29a9906ec9b461d719ba0f387a051cc33c3877eb
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
@@ -104866,7 +104866,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
       preserved terminal failures and separately ordered undo errors.
-  reviewed_sha256: d2d70a6407ccd18d19ae147a924d8cd5f5286bc5b38d8df9422a7fbda607b1b1
+  reviewed_sha256: d35459078f9eb7369b9d928f8701a104eefb5898fecf94ca915fbcb56143956a
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -107281,7 +107281,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: null
+  reviewed_sha256: 3bb51323c8f6efd29e11d6aba20b39646c9ade3b2de2affe6d5870a7a9f5e42c
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -112178,7 +112178,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: null
+  reviewed_sha256: da558beeeb90ebcda014ad6936da2f6cbd0fb580c4329ff90a90fdc755bec102
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -120179,7 +120179,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: c62e500e0048b099bf879669107866e0d726ec99329ffc5ca724fd7f13313d06
+  reviewed_sha256: 7aad571711afd3a593cf76189d300c9b3e570be9cd32e1bfef8e809d065fd092
 - path: scripts/README.md
   role: support
   mode: inline
