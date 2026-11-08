@@ -1981,3 +1981,23 @@ entries:
     evidence:
       - app/src/no-id-keys.test.ts
       - scripts/tests/test_dev_store_refresh.py
+  - date: "2026-11-08"
+    task_id: fix_test_scheduling
+    summary: Critical (breaks main) - app/test-scheduling.test.mjs failed on main; command-line.test.tsx and shown.test.tsx wait on real time and now run in the timers project, and command-browser uses the shared poll timeout
+    status: verified
+    changes:
+      - "Branch fix/test-scheduling - app/vite.config.ts timers list; app/command-browser.test.mjs line 120; skill capsuleer-build lists test-scheduling.test.mjs; pattern ci_py_skips_app_checks; a triage row on the gate."
+    verification:
+      - "test-scheduling.test.mjs 59 passed (failed on main 4ce03b50, then on a second rule once the first was fixed); command-line, shown and command-browser tests passed; quick_validate passed capsuleer-build."
+    evidence:
+      - app/vite.config.ts
+  - date: "2026-11-08"
+    task_id: release_goals_records_5
+    summary: release_goals names feat/as-of (goal 7.1, the store's as-of query), and pattern open_for_write_truncates_first
+    status: verified
+    changes:
+      - "memory.yaml, patterns.yaml."
+    verification:
+      - "validate_traceability.py --base origin/main passed."
+    evidence:
+      - patterns.yaml
