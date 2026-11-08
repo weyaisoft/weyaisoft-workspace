@@ -2017,3 +2017,15 @@ entries:
       - crates/capsule-runtime/tests/left_out.rs
       - app/broken-capsule-browser.test.mjs
       - app/command-browser.test.mjs
+  - date: "2026-11-08"
+    task_id: goal7_as_of
+    summary: The capsule store answers "as of revision N" (goal 7, REQ-0045, first slice) - setting_values_as_of returns the setting values that held right after that revision, walking back from now, with an honest unknown list where the log can't say
+    status: verified
+    changes:
+      - "Branch feat/as-of (savvy-careful agent, then the builder) - fork/capsule-store/src/lib.rs and module.rs setting_values_as_of(revision, capsule, person) -> { revision, values, unknown }, undoing each later change set newest first; resets restored from the log; catalogue steps undone value by value, a pre-log value restored only when exactly one earlier value fits, otherwise listed in unknown naming the step; revisions outside the log refused with the range; app/src/store.ts settingValuesAsOf; module bindings regenerated (they also gained the missing history, undo and core-adoption bindings)."
+    verification:
+      - "fork/capsule-store as_of 6, history 8, undo 11, catalogue_revisions 12; app tsc -b, as-of, history and test-scheduling tests 76; vitest related 1765; ci.py --event pr passed. The as-of tests didn't compile before the code."
+      - "Review (Opus, review-high) - pass; a refusal that named a person's address fixed by the builder; the rest on PRD/triage.md."
+    evidence:
+      - fork/capsule-store/tests/as_of.rs
+      - app/src/as-of.test.ts

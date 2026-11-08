@@ -1,0 +1,63 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0034 BRN-0038 BRN-0039 REQ-0022 REQ-0045 TST-0030
+// trace: REQ-0046 BRN-0017 BRN-0026 BRN-0032 BRN-0035 BRN-0036
+// Goal 7: the app's as-of read (src/store.ts settingValuesAsOf) against the store's fake. It asks the store's
+// setting_values_as_of for the profile's values right after a revision, gets exactly the values setting_values gave then
+// and what the store can't give, and refuses a revision outside the log with the store's reason, a bad revision before
+// any request, and a reply for another revision or another person.
+import { expect, test } from 'vitest'
+import { loadStoredValues, resetSetting, saveSettings, settingValuesAsOf, type HistoryEntry, type StoreAddress } from './store'
+import { fakeStore, stored, row, STORE, DB, PROFILE } from './fixtures/store'
+
+const address: StoreAddress = { store: STORE, db: DB, profile: PROFILE }
+const width = { capsule: 'rooms.main', setting: 'layout.width' }
+
+test('settingValuesAsOf gives exactly the values held then, across sets and a reset', async () => {
+  const shared = stored('header', 'appearance.opacity', 'shared', 70)
+  const other = stored('rooms.main', 'layout.width', 'personal', 1500, { person: 'someone.else' })
+  const fake = fakeStore({ values: [shared, other], revision: 0 })
+  const then: Awaited<ReturnType<typeof loadStoredValues>>[] = []
+  await saveSettings(address, 0, [{ ...width, value: 1111, replaces_revision: null }], 'Width', fake.fetch)
+  then.push(await loadStoredValues(address, fake.fetch))
+  await saveSettings(address, 1, [{ ...width, value: 1222, replaces_revision: 1 }], 'Width again', fake.fetch)
+  then.push(await loadStoredValues(address, fake.fetch))
+  await resetSetting(address, 2, [{ ...width, revision: 2 }], 'Reset width', fake.fetch)
+  then.push(await loadStoredValues(address, fake.fetch))
+  for (const [n, values] of then.entries())
+    expect(await settingValuesAsOf(address, n + 1, fake.fetch)).toEqual({ revision: n + 1, values, unknown: [] })
+  expect(then[0].map(v => v.value)).toEqual([70, 1111])
+  expect(fake.calls.at(-1)!.body).toEqual([3, { none: [] }, { some: PROFILE }])
+})
+
+test('a value from before the log is named, not guessed, and a revision outside the log is refused with the range', async () => {
+  const mine = stored('rooms.main', 'layout.width', 'personal', 900)
+  const fake = fakeStore({ values: [mine], revision: 0 })
+  await expect(settingValuesAsOf(address, 0, fake.fetch)).rejects.toThrow(
+    "The store can't give the values as of revision 0: History holds no saved changes yet, so it can't look back to revision 0")
+  await saveSettings(address, 0, [{ capsule: 'header', setting: 'appearance.opacity', value: 40, replaces_revision: null }], 'Opacity', fake.fetch)
+  await saveSettings(address, 1, [{ ...width, value: 950, replaces_revision: 1 }], 'Width', fake.fetch)
+  expect(await settingValuesAsOf(address, 1, fake.fetch)).toEqual({ revision: 1,
+    values: [{ ...stored('header', 'appearance.opacity', 'personal', 40), changed_ms: expect.any(Number) }],
+    unknown: [{ capsule: 'rooms.main', setting: 'layout.width', scope: 'personal', person: PROFILE,
+      reason: 'It was written before the log began; revision 2 replaced it' }] })
+  await expect(settingValuesAsOf(address, 3, fake.fetch)).rejects.toThrow('Revision 3 is after now; the log covers revisions 1 to 2')
+  const calls = fake.calls.length
+  for (const revision of [-1, 1.5, Number.NaN]) await expect(settingValuesAsOf(address, revision, fake.fetch)).rejects.toThrow(/whole number/)
+  expect(fake.calls.length, 'a bad revision sends nothing').toBe(calls)
+})
+
+test('a reply for another revision, another person, or malformed is refused', async () => {
+  const theirs = stored('rooms.main', 'layout.width', 'personal', 1, { person: 'someone.else' })
+  const replies: [unknown, RegExp][] = [
+    [[0, [2, [], []]], /not the values as of revision 1/],
+    [[0, [1, [row(theirs)], []]], /belongs to another person/],
+    [[0, [1, [], [['', 'rooms.main', 'layout.width', 'personal', [0, 'someone.else'], [1, []], 'why']]]], /belongs to another person/],
+    [[0, [1, [], [['', 'rooms.main', 'layout.width']]]], /unknown value .* is malformed/],
+    [[0, [1, []]], /not the values as of revision 1/],
+  ]
+  const entry: HistoryEntry = { revision: 1, name: 'n', made_by: { kind: 'person', id: PROFILE }, saved_ms: 0, intent: '',
+    counts: { put: 0, delete: 0, set: 1, reset: 0, text: 0, state: 0, themes: 0, catalogues: 0, types: 0 } }
+  for (const [reply, error] of replies) {
+    const fake = fakeStore({ history: [entry], revision: 1, reply: { setting_values_as_of: { body: JSON.stringify(reply) } } })
+    await expect(settingValuesAsOf(address, 1, fake.fetch)).rejects.toThrow(error)
+  }
+})

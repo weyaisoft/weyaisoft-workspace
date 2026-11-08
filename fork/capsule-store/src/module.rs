@@ -160,6 +160,14 @@ pub fn person_state(ctx: &mut ProcedureContext, profile: Option<String>, capsule
 pub fn history(ctx: &mut ProcedureContext, limit: u32) -> Result<Vec<HistoryEntry>,String> {
     ctx.with_tx(|tx| super::history(&Tables(tx), limit))
 }
+/// Clients read the stored values as they held right after a saved revision through this procedure (goal 7): what
+/// setting_values gave the same reader then, worked out from now by walking the change set log back, with what the log
+/// can't say named in `unknown`. A revision outside the log is refused with the range it covers. It never returns a
+/// change set's text or another person's personal values (REQ-0022).
+#[procedure]
+pub fn setting_values_as_of(ctx: &mut ProcedureContext, revision: u64, capsule: Option<String>, person: Option<String>) -> Result<SettingValuesAsOf,String> {
+    ctx.with_tx(|tx| super::setting_values_as_of(&Tables(tx), revision, capsule.as_deref(), person.as_deref()))
+}
 #[procedure]
 pub fn app_image(ctx: &mut ProcedureContext) -> Option<AppImage> {
     ctx.with_tx(|tx| super::app_image(&Tables(tx)))
