@@ -2142,3 +2142,14 @@ entries:
     evidence:
       - app/src/frame.test.tsx
       - app/keyboard-reach-browser.test.mjs
+  - date: "2026-11-08"
+    task_id: goal6_phone_grips
+    summary: Move grips no longer cover their capsule's text at phone widths (goal 6, every screen works at 375 px) - header tab labels and setting-field units clear their grips from 360 to 699 px
+    status: verified
+    changes:
+      - "Branch fix/phone-grips (savvy-medium agent, then the builder) - app/src/style.css reserves 20 px beside a heading with a grip at phone width and makes such a heading at least 24 px tall when content follows it; app/grip-overlap-browser.test.mjs measures each text node's box against its capsule's grip on Home, Settings, Gallery, Map, History and Support at 360, 375, 414, 600, 699 and 1440 px."
+    verification:
+      - "The test failed on main at 360 px (CAS label) and, with only the tab rule, at 375 px (Settings px unit); grip-overlap 36 cases passed; after merging main the whole browser project passed (385, then 335 and 3 skipped); screen-check passed; screenshots at 375 px checked by the builder and the reviewer."
+      - "Review (Opus, review-high) - pass; the page list widened and a setting-field check added by the builder; the rest on PRD/triage.md."
+    evidence:
+      - app/grip-overlap-browser.test.mjs

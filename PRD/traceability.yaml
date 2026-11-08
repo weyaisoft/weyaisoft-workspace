@@ -9510,7 +9510,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: f46f20aad49a58d68a020344484af5eb6c6f6d4e08896d33bf8f39b59bcd9957
+  reviewed_sha256: 1939c826e0021ba1f90ba94259a0d31ba2f8bdf8a56d1c59bf4acc5c001ccd2a
 - path: README.md
   role: support
   mode: inline
@@ -12927,6 +12927,87 @@ files:
     reviewed_revision: 6
     review_note: Mapped when the file was added; reviewed against revision 6.
   reviewed_sha256: 06164569ca8777086fcc42e19c23ad8a56d63497bb4a41b9bbe8aca609046486
+- path: app/grip-overlap-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Goal 6 (every screen works at 375 px) - in the built app with CAS's image and a fake store, at 360, 375,
+    414, 600, 699 and 1440 px on the Home, Settings and Gallery pages, no drawn docked move grip meets a box of its
+    own capsule's text (a Range around each text node), and nothing scrolls sideways. Expected red on the base
+    commit - at 375 px each header tab's grip lies on its label, and a setting's unit runs under its grip.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: TST-0020
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  reviewed_sha256: 9e3de8c0f75c6412e90da1987197a62b95a170395ab98ec05bd589b4bf2ab40a
 - path: app/map-browser.test.mjs
   role: test
   mode: inline
@@ -31759,7 +31840,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: f6016ee41ce7dde50b7e55ba3601e997ba0a1c5ca13f1fa12d25771c38f900ba
+  reviewed_sha256: ab3b7dc97e4cd3c82eb0bd536a2036c8f0990395d69caaef32b3b76450a790cb
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
@@ -94561,7 +94642,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 0371daff8a23e1ae6bf068801fa80d13d043559e359a908dfe08587d4542895f
+  reviewed_sha256: c28b1992db042faf86274a0241b2d9a724e744c15643fcb451f84d1db80c9236
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -111747,7 +111828,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 7e713b33bd90c46c94dd48f79ab1589483303da6c3279c7e0d8f1b4139b61e84
+  reviewed_sha256: 562b5d5ea04b43f818f3557dce12c4c7fffc2d91bc4276120e1737f37bea6407
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
