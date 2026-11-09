@@ -1,0 +1,35 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.machines.bar_count.count_device",
+  "type": {
+    "id": "step",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.machines.bar_count.count_device.title",
+    "intent": "Set the count to the next one.",
+    "description": "Sets the shared count when the bar opens."
+  },
+  "home": {
+    "capsule": "cas.machines.bar_count",
+    "host": "nodes"
+  },
+  "logic": {
+    "op": {
+      "name": "set",
+      "variable": "cas.machines.bar_count.opened_device"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794614400000
+  }
+}

@@ -1,0 +1,191 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.machines.bar_count",
+  "type": {
+    "id": "state_machine",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.machines.bar_count.title",
+    "intent": "Show and hide a bar as the default machine does, and count each opening.",
+    "description": "The default bar visibility machine's states and transitions, whose visible state's entry adds one to a shared count of each lasting lifetime."
+  },
+  "logic": {
+    "op": {
+      "name": "state_machine"
+    }
+  },
+  "machine": {
+    "states": [
+      {
+        "name": "hidden",
+        "entry": [],
+        "exit": []
+      },
+      {
+        "name": "visible",
+        "entry": [
+          "cas.machines.bar_count.count_session",
+          "cas.machines.bar_count.count_device",
+          "cas.machines.bar_count.count_person",
+          "cas.machines.bar_count.count_world"
+        ],
+        "exit": []
+      }
+    ],
+    "initial": "hidden",
+    "transitions": [
+      {
+        "from": "hidden",
+        "to": "visible",
+        "event": "gesture.press",
+        "priority": 10
+      },
+      {
+        "from": "visible",
+        "to": "hidden",
+        "event": "gesture.press",
+        "priority": 20,
+        "guard": {
+          "capsule": "cas.machines.bar_count.allowed",
+          "port": "out"
+        }
+      }
+    ],
+    "max_steps_per_event": 2
+  },
+  "wires": [
+    {
+      "from": {
+        "capsule": "cas.machines.bar_count.opened_session",
+        "port": "value"
+      },
+      "to": {
+        "capsule": "cas.machines.bar_count.add_session",
+        "port": "a"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.machines.bar_count.one",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.machines.bar_count.add_session",
+        "port": "b"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.machines.bar_count.add_session",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.machines.bar_count.count_session",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.machines.bar_count.opened_device",
+        "port": "value"
+      },
+      "to": {
+        "capsule": "cas.machines.bar_count.add_device",
+        "port": "a"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.machines.bar_count.one",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.machines.bar_count.add_device",
+        "port": "b"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.machines.bar_count.add_device",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.machines.bar_count.count_device",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.machines.bar_count.opened_person",
+        "port": "value"
+      },
+      "to": {
+        "capsule": "cas.machines.bar_count.add_person",
+        "port": "a"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.machines.bar_count.one",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.machines.bar_count.add_person",
+        "port": "b"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.machines.bar_count.add_person",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.machines.bar_count.count_person",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.machines.bar_count.opened_world",
+        "port": "value"
+      },
+      "to": {
+        "capsule": "cas.machines.bar_count.add_world",
+        "port": "a"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.machines.bar_count.one",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.machines.bar_count.add_world",
+        "port": "b"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.machines.bar_count.add_world",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.machines.bar_count.count_world",
+        "port": "value"
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794614400000
+  }
+}
