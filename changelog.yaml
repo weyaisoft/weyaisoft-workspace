@@ -2950,6 +2950,7 @@ entries:
       - "app/src/rollback.tsx - rollbackRows writes a change of a secret setting as '{setting} (a secret; its values stay hidden)'. A setting is secret when the image lists it in confidential_settings or any value of it stored now or then is secret, as capc's global_marks labels it, so a side worked out from another scope's secret can't show it. Rolling back passes the stored document through, so the value goes back still secret."
       - "app/src/store.ts and app/src/image.ts - StoredValue carries secret and AppImage carries confidential_settings; packages/cas/frame/text.en-GB.json has cas.history.rollback.secret and app/cas-image.json is rebuilt."
       - "memory.yaml - task goal13g_stored_secret_in_runs: a test of the whole path for a stored secret into a run's trace, the last part of goal 13."
+      - "HANDOVER.md - where goal 13 stands after PR 520 and this change; the g13e worktree is gone."
     verification:
       - "app/src/rollback.test.tsx - four new tests: a secret stored value (and the change set keeps secret true), a confidential setting, a side worked out from a secret stored at another scope, and a secret stored then and removed since. The first two failed on main's rollback.tsx ('Opacity 55 → 100' for the second); the third failed on the first version of the fix ('Opacity 60 → 57'); the fourth failed with the secret check narrowed to the values stored now ('Opacity 60 → 100, Opacity 60 → 57')."
       - "rollback.test.tsx and test-scheduling.test.mjs 79 passed; npx tsc -b clean; screen-check clean."
