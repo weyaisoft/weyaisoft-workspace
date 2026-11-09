@@ -40,7 +40,8 @@ export interface BarRuntime {
   // Goal 14: raises a catalogued event (layout.box) into the scripts that start on it, with the payload naming its capsule.
   // False when no session is open to take it. One raise per session: a caller that sees a new raise knows the session is
   // new and hasn't been told anything yet.
-  raise?(event: string, payload: { capsule: string } & Record<string, unknown>): boolean
+  // fresh: an independent input (a window resize) came since the last raise, so no run before it caused this one.
+  raise?(event: string, payload: { capsule: string } & Record<string, unknown>, fresh?: boolean): boolean
   // The trace of a capsule's failed machine run, which its alert offers to show (goal 13).
   traceFor?(id: string): Trace | undefined
   popOut(id: string): string | undefined
@@ -130,9 +131,9 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
   // sees a new raise knows the session is new and tells it everything (src/spatial.ts). Machines on their way out may take
   // one more, which their replacement doesn't inherit. Any script that ran may have set what capsules show, or what the
   // capsule's alert says, so the frame draws again; an event no script starts on draws nothing.
-  const raise = useCallback((event: string, payload: { capsule: string } & Record<string, unknown>) => {
+  const raise = useCallback((event: string, payload: { capsule: string } & Record<string, unknown>, fresh?: boolean) => {
     if (!machines) return false
-    if (machines.raise(event, payload) > 0) redraw(previous => previous + 1)
+    if (machines.raise(event, payload, fresh) > 0) redraw(previous => previous + 1)
     return true
   }, [machines])
   // Events go to the newest machines. A replacement takes its states from the machines on screen as it starts, so an

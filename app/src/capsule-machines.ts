@@ -1,6 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0029 REQ-0036 REQ-0040 ARC-0012 ARC-0013 IMP-0012 IMP-0015
 import { givenImage, object, setting, type AppImage, type Fields } from './image'
-import { type Effect, type Kept, type Lasting, type MachineRun, type Runtime, type ScriptRun, type RuntimeInputs, type RuntimeSnapshot, type Trace } from './runtime'
+import { type Effect, type Kept, type Lasting, type MachineRun, type Runtime, type RunChain, type ScriptRun, type RuntimeInputs, type RuntimeSnapshot, type Trace } from './runtime'
 
 // Each engine mechanic a machine decides (decisions capsules_name_their_machines, drag_and_layout_machines): the setting
 // that names its machine and the exact states the app reads. capc checks the same table (resolve.rs MACHINE_SETTINGS).
@@ -148,8 +148,10 @@ export interface CapsuleMachines {
   // Goal 14 (ARC-0020): runs each script that starts on the catalogued event, from its trigger step, with the payload,
   // in the step after the host raised it. Its effects reach the app as a machine run's do, under the capsule the payload
   // names; a run that fails or is refused keeps why there, by script, until that script's next run for it finishes.
-  // Returns how many scripts it ran, so the host draws again only when something may have changed.
-  raise(event: string, payload: { capsule: string } & Record<string, unknown>): number
+  // Returns how many scripts it ran, so the host draws again only when something may have changed. Each script's run
+  // for the capsule continues the causal chain its last one gave back (decision host_raised_chains), unless fresh says
+  // an independent input came first; a person's event to any machine ends every chain.
+  raise(event: string, payload: { capsule: string } & Record<string, unknown>, fresh?: boolean): number
   scriptFailures: Record<string, Record<string, string>>
   close(): void
 }
@@ -252,6 +254,8 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     if (machine === undefined) throw Error(`No ${kind} machine is bound to ${id}.`)
     // Refusals and failed runs preserve runtime state and leave the working capsule on screen.
     snapshot = undefined
+    // A person's event is an input no raised run caused, so the layout runs after it start fresh chains.
+    chains.clear()
     checked(session.event(machine, event, inputsFor(machine, id, allowed), id, traced()), id, kind)
   }
   // A program's own interface outputs, evaluated once for this session, or a timed program's once a tick. The app draws
@@ -314,6 +318,8 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
   }
   // Each script that starts on an event, with its trigger step, found once for the session.
   const listeners = new Map<string, [string, string][]>()
+  // The chain each script's last raised run for a capsule gave back, by capsule and script.
+  const chains = new Map<string, Map<string, RunChain>>()
   const scripts = (image as unknown as { scripts?: Record<string, { steps?: { capsule?: unknown }[] }> }).scripts ?? {}
   for (const [script, body] of Object.entries(scripts)) for (const step of body?.steps ?? []) {
     const trigger = typeof step?.capsule === 'string' ? step.capsule : undefined
@@ -324,12 +330,15 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     }
   }
   const scriptFailures: Record<string, Record<string, string>> = {}
-  function raise(event: string, payload: { capsule: string } & Record<string, unknown>) {
+  function raise(event: string, payload: { capsule: string } & Record<string, unknown>, fresh = false) {
     const id = payload.capsule, scripts = listeners.get(event) ?? []
+    if (fresh) chains.delete(id)
     for (const [script, trigger] of scripts) {
       let said: string | undefined, run: ScriptRun | undefined
-      try { run = session.run(script, trigger, { [trigger]: payload }) }
+      try { run = session.run(script, trigger, { [trigger]: payload }, chains.get(id)?.get(script)) }
       catch (cause) { said = `The script ${script} could not run on ${event}: ${(cause as Error).message}` }
+      if (run?.chain && typeof run.chain === 'object') (chains.get(id) ?? chains.set(id, new Map()).get(id)!).set(script, run.chain)
+      else chains.get(id)?.delete(script)
       if (run?.failure != null) {
         const failure = (object(run.failure) ? run.failure : {}) as { code?: unknown; reason?: unknown }
         said = `The script ${script} failed on ${event}: ${typeof failure.reason === 'string' ? failure.reason : JSON.stringify(run.failure)}` +

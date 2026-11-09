@@ -945,6 +945,30 @@ decisions:
       - "A pop-out's open_capsule now reaches the app; focus already landed on the popped-out capsule through the menu (ticket 2529), so on today's CAS screens it changes nothing a person sees."
       - "A navigate or notice given no usable value shows a notice saying so; a navigate to a capsule that isn't drawn does nothing yet (triage)."
       - "No effect runs twice when the app reloads and replays machines to their saved states."
+  - id: host_raised_chains
+    date: "2026-11-09"
+    title: A host-raised layout.box run continues the causal chain of the run that moved the capsule
+    status: accepted
+    context: >-
+      Goal 14 (REQ-0043) asks that a capsule which moves itself on every layout event stops at its chain budget. The
+      runtime's chain budget (logic.chain_length runs, logic.chain_steps steps; decisions under goal 9) lives in a
+      scheduled run's queue, so each run the host starts through the ABI's run op begins a fresh chain: a script that
+      moves its capsule on layout.box would run once per layout pass for ever. Only the host sees that a layout pass
+      followed a run. A replay already takes its chain from the caller (Session::replay, Queue::replaying).
+    decision: >-
+      Decided by the lead (owner can overturn). The run op takes an optional chain, the one a run's reply gave back,
+      and the run continues it: it counts one more run and shares the step budget, and a chain already at its run
+      limit ends the run with chain_budget before its first step. Without one the run starts a fresh chain from its
+      script's settings. The reply gives back the chain as spent, or none when the run changed nothing (no shared or
+      kept write committed, no effect, no emit), since a run that changed nothing can't have moved anything. The app
+      keeps each capsule's chain by script and hands it to that script's next layout.box run for the capsule. An
+      independent input ends every chain: a window resize, a person's event through the capsule machines, a new
+      session. A chain the host hands back is checked (whole numbers within the language ceilings, counts within
+      their limits) and refused otherwise.
+    consequences:
+      - "A capsule whose layout.box script moves it runs at most logic.chain_length times in a row, then says chain_budget on its alert; the next resize or person's event lets it run again."
+      - "A layout.box script that only reads never builds a chain, so layout changes from elsewhere never exhaust one."
+      - "Other host-started runs are unchanged: they give no chain and start fresh chains, as before."
   - id: package_effects_in_image
     date: "2026-11-09"
     title: A package's effect actions travel in the app image's effects table, as its units do

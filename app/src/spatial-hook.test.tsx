@@ -1,8 +1,9 @@
 // trace: BRN-0033 REQ-0043 ARC-0020 IMP-0024 TST-0028
 // Goal 14 (REQ-0043, ARC-0020): when the renderer raises layout.box (src/spatial.ts useLayoutBoxes). Once after a layout
 // pass and again after a resize that changes a payload, never for an unchanged one (a redraw of the bar runtime
-// included), nothing while no capsule is spatial, and afresh for a new session. Then the app itself: ImageView with the
-// bar runtime and the built runtime module raises it for a drawn spatial capsule.
+// included), nothing while no capsule is spatial, and afresh for a new session; a window resize's pass starts fresh
+// causal chains and a change in the document's size doesn't (decision host_raised_chains). Then the app itself:
+// ImageView with the bar runtime and the built runtime module raises it for a drawn spatial capsule.
 import { act, cleanup, render, renderHook, waitFor } from '@testing-library/react'
 import { useMemo } from 'react'
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest'
@@ -29,7 +30,7 @@ beforeEach(() => {
   vi.stubGlobal('cancelAnimationFrame', (id: number) => { frames.delete(id) })
 })
 // A raise of one session, which takes what it is given (false: none open yet).
-const taking = (open: boolean) => vi.fn((_event: string, _payload: { capsule: string }) => open)
+const taking = (open: boolean) => vi.fn((_event: string, _payload: { capsule: string }, _fresh?: boolean) => open)
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.unstubAllEnvs() })
 
 const TEXT = 'cas.pages.home.text'
@@ -54,7 +55,7 @@ test('a layout pass raises layout.box once for a spatial capsule; an identical p
   const hook = hooked(image, raise)
   flush()
   expect(raise).toHaveBeenCalledTimes(1)
-  expect(raise.mock.calls[0]).toMatchObject(['layout.box', { capsule: TEXT, box: { width: '300', height: '50' } }])
+  expect(raise.mock.calls[0]).toMatchObject(['layout.box', { capsule: TEXT, box: { width: '300', height: '50' } }, false])
   hook.rerender({ image, raise, width: 300 })
   flush()
   expect(raise).toHaveBeenCalledTimes(1)
@@ -77,6 +78,30 @@ test('a resize that changes the fractions raises again; one that changes nothing
   flush()
   expect(raise).toHaveBeenCalledTimes(2)
   expect(raise.mock.calls[1][1]).toMatchObject({ fraction: { width: '0.8' }, screen: { width: '375' } })
+})
+
+test("a window resize starts the pass's chains fresh; a change in the document's size or a commit does not", () => {
+  let observed: ResizeObserverCallback | undefined
+  vi.stubGlobal('ResizeObserver', class { constructor(callback: ResizeObserverCallback) { observed = callback } observe() {} disconnect() {} })
+  let width = 300
+  const raise = taking(true), image = spatial()
+  const hook = renderHook(() => useLayoutBoxes(image, () => [box(width)], raise))
+  flush()
+  width = 310
+  act(() => observed!([], {} as ResizeObserver))
+  flush()
+  width = 320
+  resize(1000)
+  flush()
+  // The next pass, after the document's size changed again, is not fresh: the flag went with the resize's pass.
+  width = 330
+  act(() => observed!([], {} as ResizeObserver))
+  flush()
+  width = 340
+  hook.rerender()
+  flush()
+  expect(raise.mock.calls.map(call => [(call[1] as unknown as { box: { width: string } }).box.width, call[2]])).toEqual(
+    [['300', false], ['310', false], ['320', true], ['330', false], ['340', false]])
 })
 
 test('with no capsule spatial nothing is raised, after a pass or a resize', () => {

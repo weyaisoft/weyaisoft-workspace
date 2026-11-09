@@ -13,9 +13,10 @@ import { setFixed } from './src/fixtures/compiled'
 
 const modulePath = '../target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm'
 const SCRIPT = 'spatialbox.s'
-let runtime, demo
+let runtime, demo, cas
 beforeAll(async () => {
   demo = JSON.parse(await readFile('demo-image.json', 'utf8'))
+  cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
   if (!existsSync(modulePath)) throw Error(`The runtime module isn't built: ${modulePath} is missing.`)
   runtime = await loadRuntime(await readFile(modulePath))
 })
@@ -60,6 +61,73 @@ test('an event no script starts on runs nothing and says nothing', () => withSes
   expect(machines.scriptFailures).toEqual({})
   expect(handed).toEqual([])
 }))
+
+// Causal chains across raised runs (decision host_raised_chains), on the CAS image, whose spatialbox.s starts on
+// layout.box and whose dock has drag machines. The host below runs each script in the built runtime and records the
+// chain raise handed it; its reply gives back the chain `back` says, as a run that moved something would.
+function chaining(back) {
+  const handed = []
+  return { handed, open(...args) {
+    const session = runtime.open(...args), run = session.run
+    session.run = (script, trigger, inputs, chain) => {
+      handed.push(chain)
+      const reply = run(script, trigger, inputs, chain)
+      return { ...reply, chain: reply.failure ? reply.chain : back(handed.length) }
+    }
+    return session
+  } }
+}
+test("each raised run continues the chain its script last gave back for the capsule; a window resize or a person's event starts afresh", () => {
+  const host = chaining(n => n === 5 ? null : { max_runs: 64, max_steps: 100000, runs: n, steps: 1, exhausted: false, tainted: false })
+  const machines = startCapsuleMachines(host, cas)
+  try {
+    const built = payload(), other = { ...built, capsule: 'cas.dock.activity' }
+    machines.raise('layout.box', built)
+    machines.raise('layout.box', built)
+    machines.raise('layout.box', other)
+    machines.raise('layout.box', built, true)
+    machines.raise('layout.box', built)
+    machines.raise('layout.box', built)
+    machines.raise('layout.box', built)
+    machines.send('cas.dock.notes', 'drag', 'gesture.grab', true)
+    machines.raise('layout.box', built)
+    expect(machines.scriptFailures).toEqual({})
+    expect(host.handed.map(chain => chain?.runs)).toEqual([
+      undefined, // a first run starts its own chain
+      1, // the next continues the one the first gave back
+      undefined, // chains are kept by capsule
+      undefined, // a window resize came first
+      4,
+      undefined, // the run before it gave back no chain: it changed nothing
+      6,
+      undefined, // a person's event to a machine came first
+    ])
+  } finally { machines.close() }
+})
+test('a chain at its run limit stops the next raised run in the runtime before its first step, and an independent input starts it again', () => {
+  const host = chaining(() => ({ max_runs: 2, max_steps: 100000, runs: 2, steps: 3, exhausted: false, tainted: false }))
+  const machines = startCapsuleMachines(host, cas)
+  try {
+    const built = payload()
+    machines.raise('layout.box', built)
+    expect(machines.scriptFailures).toEqual({})
+    machines.raise('layout.box', built)
+    expect(machines.scriptFailures[built.capsule][SCRIPT]).toMatch(/chain_budget/)
+    machines.raise('layout.box', built)
+    expect(host.handed[2], 'a refused run gives back no chain, so the loop has ended').toBeUndefined()
+    expect(machines.scriptFailures).toEqual({})
+  } finally { machines.close() }
+})
+test('a malformed chain is refused by the runtime and said on the capsule', () => {
+  const host = chaining(() => ({ max_runs: 2, max_steps: 100000, runs: 3, steps: 3, exhausted: false, tainted: false }))
+  const machines = startCapsuleMachines(host, cas)
+  try {
+    const built = payload()
+    machines.raise('layout.box', built)
+    machines.raise('layout.box', built)
+    expect(machines.scriptFailures[built.capsule][SCRIPT]).toMatch(/R_CHAIN/)
+  } finally { machines.close() }
+})
 
 // What raise does with a run's reply, from a stand-in runtime whose session replies as the test says: a run that
 // succeeds leaves its lasting values with the page, and an app effect handler that throws is said apart from the script.

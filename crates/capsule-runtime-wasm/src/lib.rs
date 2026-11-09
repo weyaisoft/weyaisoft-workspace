@@ -9,7 +9,10 @@
 //! {"op":"command","session":N,"text":"...","stored":[[store,capsule,setting,JSON]]}. Its reply is a result either
 //! way: {"steps":[{capsule,action,setting,value?}]}, or {"refused":{at,reason,choices}} for text the grammar or the
 //! image refuses. It saves nothing.
-use capsule_runtime::{Effect, Emit, Image, Inputs, MachineRun, Refusal, Runtime, ScriptRun, Session, Value};
+//! run may name the chain an earlier run's reply gave back, {"op":"run",...,"chain":{...}}, to continue that run's
+//! causal chain (decision host_raised_chains); its reply's "chain" is the chain as spent, or null when the run changed
+//! nothing. A malformed chain is refused (R_CHAIN) before the session is touched.
+use capsule_runtime::{Chain, Effect, Emit, Image, Inputs, MachineRun, Refusal, Runtime, ScriptRun, Session, Value};
 use serde_json::{json, Value as Json};
 use std::{cell::RefCell, collections::BTreeMap, mem::ManuallyDrop};
 
@@ -191,7 +194,7 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
         "open" => &["op","image","locale","kept"],
         "start_machine" => &["op","session","machine","instance","inputs","trace"],
         "machine_event" => &["op","session","machine","instance","event","inputs","trace"],
-        "run" => &["op","session","script","trigger","inputs"],
+        "run" => &["op","session","script","trigger","inputs","chain"],
         "evaluate" => &["op","session","program","inputs"],
         "command" => &["op","session","text","stored"],
         "keep" => &["op","session","kept"],
@@ -237,6 +240,8 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
     let instance = v.get("instance").map(|_| text(&v,"instance")).transpose()?;
     // A machine run the host asks to trace (goal 13) replies with its trace document under this run id.
     let trace = v.get("trace").map(|_| text(&v,"trace")).transpose()?;
+    // The causal chain a run continues: the one an earlier run's reply gave back (decision host_raised_chains).
+    let chain = match v.get("chain") { None | Some(Json::Null) => None, Some(given) => Some(Chain::from_json(given).map_err(refused)?) };
     SESSIONS.with(|sessions| {
         let mut sessions = sessions.borrow_mut();
         if op == "close" {
@@ -270,8 +275,8 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
                 if asked { r["secret"] = json!(secret); }
                 Ok(r)
             }
-            "run" => session.run(name,argument,&inputs).map(script).map_err(refused)
-                .map(|mut r| { r["lasting"] = lasting(session); r }),
+            "run" => session.run_in_chain(name,argument,&inputs,chain).map_err(refused)
+                .map(|(run,chain)| { let mut r = script(run); r["lasting"] = lasting(session); r["chain"] = chain.map_or(Json::Null,|c| c.to_json()); r }),
             "evaluate" => session.evaluate(name,&inputs).map(|e| e.to_json()).map_err(refused),
             "command" => Ok(capsule_runtime::command::reply(&session.command(name,&inputs))),
             // Values given after runs replace what those runs left, and a value the host doesn't give goes back to its

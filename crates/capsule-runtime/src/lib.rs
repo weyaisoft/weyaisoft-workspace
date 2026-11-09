@@ -105,7 +105,7 @@ use std::collections::{BTreeMap, BTreeSet};
 pub use command::{CommandRefusal, Step};
 pub use machine::MachineRun;
 pub use script::{Effect, Recording, ScriptRun};
-pub use queue::QueueBatch;
+pub use queue::{Chain, QueueBatch};
 pub use value::{Date, Decimal, Interval, Rounding, Runtime, Value};
 
 /// The catalogues this runtime ships; an image must be built against the same versions.

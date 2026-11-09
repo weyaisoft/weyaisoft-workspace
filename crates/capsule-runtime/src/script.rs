@@ -58,6 +58,8 @@ pub struct ScriptRun {
     pub(crate) recording: Option<Box<Recording>>,
     /// A secret decided the run: see reached_secret.
     pub(crate) crossed: bool,
+    /// The run committed a shared variable or a local that outlasts it.
+    pub(crate) committed: bool,
 }
 
 /// What a traced run started from - its script, trigger and host inputs (the recorded clock, events and effect
@@ -344,6 +346,7 @@ impl<'a> Session<'a> {
         // A run-lifetime variable's write ends with its run (REQ-0040).
         writes.shared.retain(|variable, _| crate::outlasts_run(image, variable));
         let changed: Vec<String> = writes.shared.keys().cloned().collect();
+        let mut committed = false;
         // Shared variables, and locals that outlast a run, change only when the run ends without an error. One a failed
         // run didn't commit is among those the script could set, which settle marks when a secret decided the run.
         if failure.is_none() {
@@ -356,6 +359,7 @@ impl<'a> Session<'a> {
             for variable in kept.keys() {
                 self.touch("kept", variable);
             }
+            committed = !changed.is_empty() || !kept.is_empty();
             self.kept.extend(kept);
             self.queue_clock(walk.now);
             self.queue_writes(inputs, &changed);
@@ -365,7 +369,7 @@ impl<'a> Session<'a> {
         // A run a secret decided keeps no recording: run again, it would show what its trace hides. Its trace ends
         // where the secret decided it (mark_crossed), so an ended trace covers every such run.
         let recording = started.filter(|_| !walk.traced.as_deref().is_some_and(crate::trace::ended)).map(Box::new);
-        Ok(ScriptRun { script: script.into(), trigger: trigger.into(), steps: walk.taken, values: frame.values, outputs: frame.outputs, effects: walk.effects, emits: walk.emits, failure, compensation_failures, traced: walk.traced, image: self.image.loaded, recording, crossed })
+        Ok(ScriptRun { script: script.into(), trigger: trigger.into(), steps: walk.taken, values: frame.values, outputs: frame.outputs, effects: walk.effects, emits: walk.emits, failure, compensation_failures, traced: walk.traced, image: self.image.loaded, recording, crossed, committed })
     }
 
     /// The session state a run of `script` starting now could read, but none a run that a secret decided left behind,
