@@ -1737,7 +1737,7 @@ impl<'a> Logic<'a> {
             };
             match s(&op["name"]) {
                 "script" => scripts.push((id.as_str(), e.path.as_str())),
-                "trigger" | "emit" | "set" | "state_set" | "use" => {}
+                "trigger" | "emit" | "set" | "state_set" | "use" | "map" | "filter" | "reduce" | "group" => {}
                 _ if op["compensate"].is_string() => {}
                 _ => continue,
             }
@@ -1749,7 +1749,8 @@ impl<'a> Logic<'a> {
         let null = Value::Null;
         let op = |id: &str| ops.get(id).map(|o| o.as_ref()).unwrap_or(&null);
         let calls = |o: &Value| o["name"] == "use" && op(s(&o["component"]))["name"] == "script";
-        // The writes a run of `id` makes: those homed under it, and those of the scripts it calls, followed through.
+        // The writes a run of `id` makes: those homed under it, and those of the scripts and programs it calls with `use`
+        // or a list op (map, filter, reduce, group), followed through, since a call runs in the caller's run.
         let writes = |id: &str| {
             let (mut found, mut seen, mut pending) = (vec![], BTreeSet::from([id]), vec![id]);
             while let Some(at) = pending.pop() {
@@ -1762,7 +1763,7 @@ impl<'a> Logic<'a> {
                         found.push(o);
                     }
                     pending.push(child);
-                    if calls(o) {
+                    if o["name"] == "use" || LIST_CALLS.contains(&s(&o["name"])) {
                         pending.push(s(&o["component"]));
                     }
                 }
@@ -1802,6 +1803,7 @@ impl<'a> Logic<'a> {
             waiting.entry(waits_for(op(trigger))).or_default().push((script.as_str(), trigger, op(trigger)));
         }
         let mut graph = Graph::new();
+        let mut direct = BTreeSet::new();
         for &(from, path) in &scripts {
             let own = writes(from);
             let mut fired = BTreeSet::new();
@@ -1814,13 +1816,15 @@ impl<'a> Logic<'a> {
             }
             for (to, trigger) in fired {
                 if to == from {
+                    direct.insert(from);
                     retrigger(errors, from, path, format!("script directly re-triggers itself through {trigger}"));
                 } else if !graph.get(from).is_some_and(|next| next.iter().any(|n| n == to)) {
                     edge(&mut graph, from, to);
                 }
             }
         }
-        for &(id, path) in &scripts {
+        // One refusal per script: a script that fires itself directly is not refused again for a longer loop.
+        for &(id, path) in scripts.iter().filter(|(id, _)| !direct.contains(id)) {
             if let Some(way) = loop_back(&graph, id) {
                 let rest: Vec<String> = way[2..].iter().map(|id| format!(", which fires {id}")).collect();
                 let message = format!("script re-triggers itself through other scripts: {} fires {}{}", way[0], way[1], rest.concat());

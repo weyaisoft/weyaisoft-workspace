@@ -133,3 +133,25 @@ fn a_script_that_fires_itself_through_a_script_it_calls_is_refused() {
         "{want}: {:?}", reasons(&report));
     assert_eq!(report.refusals.len(), 1, "only on_alert is refused; alerts.log waits for a call: {:?}", reasons(&report));
 }
+
+/// observability with observe-review-regressions, `script`'s start step waiting for observability.changed, which a program the
+/// script runs emits.
+fn waiting_for_its_program(script: &str) -> Vec<(String, Value)> {
+    let mut docs = world(&["observability", "observe-review-regressions"]);
+    capsule_mut(&mut docs, &format!("{script}.start"))["logic"]["op"] =
+        serde_json::json!({"name": "trigger", "on": "event", "ref": "observability.changed"});
+    docs
+}
+
+#[test]
+fn a_script_that_fires_itself_through_a_program_it_uses_or_maps_over_is_refused() {
+    // reviewchecks.script uses reviewchecks.emitter; reviewchecks.map_script maps over reviewchecks.mapper. Each
+    // program emits observability.changed.
+    for script in ["reviewchecks.script", "reviewchecks.map_script"] {
+        let report = check(&waiting_for_its_program(script), &[]);
+        let want = format!("script directly re-triggers itself through {script}.start");
+        assert!(report.refusals.iter().any(|d| d.code == "L_RETRIGGER" && d.capsule == script && d.message == want),
+            "{want}: {:?}", reasons(&report));
+        assert_eq!(report.refusals.len(), 1, "{script}: {:?}", reasons(&report));
+    }
+}
