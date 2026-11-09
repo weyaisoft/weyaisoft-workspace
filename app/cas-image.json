@@ -6520,16 +6520,19 @@
  "effects": {
   "relayuse.post_a": {
    "handler": "request",
+   "moves_money": false,
    "needs_approval": true,
    "source": {"package":"relayuse","path":"/effects/relayuse.post_a"}
   },
   "relayuse.post_b": {
    "handler": "request",
+   "moves_money": false,
    "needs_approval": true,
    "source": {"package":"relayuse","path":"/effects/relayuse.post_b"}
   },
   "vault.post_status": {
    "handler": "request",
+   "moves_money": false,
    "needs_approval": true,
    "source": {"package":"vault","path":"/effects/vault.post_status"}
   }

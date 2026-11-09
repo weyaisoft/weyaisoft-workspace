@@ -19,6 +19,8 @@ pub struct Effect {
     pub handler: String,
     /// The step's inputs: the action's parameters.
     pub ports: BTreeMap<String, Runtime>,
+    /// Whether the effect moves money, so only the app's owner may approve it.
+    pub moves_money: bool,
     pub needs_approval: bool,
     /// The completed effect step being undone, or None for a forward request. Repeated invocations remain in
     /// completion/compensation order in ScriptRun::effects, with their own action parameters.
@@ -1076,7 +1078,7 @@ impl<'a> Session<'a> {
         let c = &image.capsules[id];
         let limit = self.timeout_limit(f, id, "logic.effect_timeout_ms", w.inputs)?;
         let action = s(&c.op["action"]);
-        let Some((handler, approval)) = image.actions.get(action) else {
+        let Some((handler, money, approval)) = image.actions.get(action) else {
             let reason = format!("{id} takes {action}, which neither the core catalogue nor the image declares");
             self.test_refuse(id,&reason);
             return Err(fail(REFUSED,reason));
@@ -1102,6 +1104,8 @@ impl<'a> Session<'a> {
         }
         // The request handler always needs approval; a step can raise its action's need but not lower it.
         let needs_approval = c.op["needs_approval"] == true || *approval || handler == "request";
+        // Likewise a step can mark an action as moving money but can't unmark it; the host asks the owner for it.
+        let moves_money = c.op["moves_money"] == true || *money;
         if self.test.is_some() {
             let result = match self.test_response(id) {
                 Ok(reply) => {
@@ -1130,7 +1134,7 @@ impl<'a> Session<'a> {
             }
             return result;
         }
-        w.effects.push(crate::Effect { step: id.into(), action: action.into(), handler: handler.clone(), ports, needs_approval,
+        w.effects.push(crate::Effect { step: id.into(), action: action.into(), handler: handler.clone(), ports, moves_money, needs_approval,
             compensation_of: w.compensating.clone() });
         if let Some(start) = w.now {
             let deadline = start + limit;

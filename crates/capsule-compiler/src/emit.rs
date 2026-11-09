@@ -560,7 +560,7 @@ fn build_inner(
                 let id = s(&e["id"]);
                 package_effects.insert(
                     id.to_string(),
-                    json!({"handler":e["handler"],"needs_approval":e["needs_approval"],"source":source("package",s(&doc["name"]),&format!("/effects/{}",esc(id)))}),
+                    json!({"handler":e["handler"],"moves_money":e["moves_money"],"needs_approval":e["needs_approval"],"source":source("package",s(&doc["name"]),&format!("/effects/{}",esc(id)))}),
                 );
             }
         }
@@ -1329,7 +1329,7 @@ mod tests {
         let image = build(&world(&docs), &docs, &schemas()).unwrap();
         assert_eq!(
             image["effects"],
-            json!({"vault.post_status":{"handler":"request","needs_approval":true,"source":{"package":"vault","path":"/effects/vault.post_status"}}})
+            json!({"vault.post_status":{"handler":"request","moves_money":false,"needs_approval":true,"source":{"package":"vault","path":"/effects/vault.post_status"}}})
         );
         // An action the package declares but no step takes isn't listed.
         let vault = docs.iter_mut().find(|(_, d)| d["name"] == "vault").map(|(_, d)| d).unwrap();

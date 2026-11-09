@@ -148,7 +148,7 @@ fn values(map: &BTreeMap<String, Runtime>) -> Json {
 }
 fn effects(effects: &[Effect]) -> Vec<Json> {
     effects.iter().map(|e| json!({"step":e.step,"action":e.action,"handler":e.handler,
-        "ports":values(&e.ports),"needs_approval":e.needs_approval,"compensation_of":e.compensation_of})).collect()
+        "ports":values(&e.ports),"moves_money":e.moves_money,"needs_approval":e.needs_approval,"compensation_of":e.compensation_of})).collect()
 }
 fn emits(emits: &[Emit]) -> Vec<Json> {
     emits.iter().map(|e| json!({"capsule":e.capsule,"event":e.event,"payload":values(&e.payload)})).collect()

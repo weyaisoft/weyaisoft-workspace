@@ -10790,7 +10790,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 475be094fada701380b3b14ee120879eb396a834ff92ea407ad89782e6d44c50
+  reviewed_sha256: df1ee367e460b53a6f3b988956132d2a415b88c06e1cbe04926fcc211a3ffc69
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -11171,7 +11171,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: 7b79baf9e55df5d23c6bbc78fe6651b767976be1818f0e0fdef208bd03ca7392
+  reviewed_sha256: e757a681fcca7fe19996b19801d589b62f86785323617537d300c07baf87ad93
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -35130,7 +35130,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 7bbd1f17ee27edbee5dcc4a27f83a6af649071c53d4865a9129163f53e752278
+  reviewed_sha256: 128fb0a55fca8f5e59d574bfcf742826acaedb6627670e9cef70c48b35a15eb9
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -99103,7 +99103,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 6210b61563d69e46473ae1b74fb8a4b2fde08f2756afec0fa1175772ca762d66
+  reviewed_sha256: 7023b7a6850a0d62e884b46da3fdb3fe271af681b86529e50e2e9b2552677405
 - path: crates/capsule-compiler/src/evolution.rs
   role: implementation
   mode: inline
@@ -106077,7 +106077,7 @@ files:
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
       marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
       and undos.
-  reviewed_sha256: 56ba12ea86a8061afb1bfe5d081d0920310262be49a596c00da1d5c214beb47b
+  reviewed_sha256: 2552fecbd7da2ca5281e50598b46a8fb95a4994e0001eb91a8eb5e2a0ddf9a03
 - path: crates/capsule-runtime/tests/chains.rs
   role: test
   mode: inline
@@ -106817,7 +106817,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
-  reviewed_sha256: b1524212aacea99678884399e1ad3b1913a4e0d1b69baacd9c39a1cf8b4020c8
+  reviewed_sha256: aecfb4cd5e48b3c60fffdaccf9239f51ed465f3dc6c29211e5f2f8522eefe187
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
@@ -108117,7 +108117,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
       preserved terminal failures and separately ordered undo errors.
-  reviewed_sha256: eec51bf0f394ff833b04aeb2bd528c8b66aeb4c0d7304e6c7bb62a5f6298c96b
+  reviewed_sha256: 2cc458d7e58ca7bfe04b5659c206669dfe795e8317905ccabee64b5695095da0
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -110129,7 +110129,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: c5cfbac1e3e1521651ef8b03f2b59584f1bc8ae100da32ff5e83697e947bc710
+  reviewed_sha256: 830472b831e36b24eee274a95539a2eb1164b7180dd0e7a473766d5041ffc048
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -110514,7 +110514,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: a8eadeee1dc26e3d349c77d0fc13917a824529401d25e6b15316ea9a03b05a93
+  reviewed_sha256: 758b72ebfed5705f6951be2d8c4a6f2f27f922169bd5038bf98a3cfd2f71dc66
 - path: decisions.yaml
   role: support
   mode: inline
@@ -115583,7 +115583,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: a90b91c6b4b1976c089ee33168ed30388211a9ff98a945573335430d5d9f5e21
+  reviewed_sha256: e61285756cde5ab85cbf34342929becfca069be44c0cc553be56db9e28da65a9
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -131661,7 +131661,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 9ab85a8f715c4c88dfecb090a417b8c648413809826714f1574f781d5173442d
+  reviewed_sha256: dadc9d95a1519b66beebb7f4dec6a27d989b711fa7a12348e112ebc1f6bd699f
 - path: tools/worldgen/README.md
   role: support
   mode: inline
@@ -136125,7 +136125,7 @@ files:
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
-  reviewed_sha256: b10136dd7b553eaf38b9b5552e1acb4537ea9075fba404d617bd50e3550be296
+  reviewed_sha256: ac9d527d169967b1747f509a352287e4834d1f846164b9108c358907e4ccb07a
 - path: crates/capsule-runtime-wasm/tests/abi.rs
   role: test
   mode: inline
@@ -136296,7 +136296,7 @@ files:
     reviewed_revision: 5
     review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
       recorded inputs, rollback, inspection and buffer ownership.'
-  reviewed_sha256: 469bffed5689eb56f8c3336d12659a6ada733fa4df1b9d6b07b0cc6f4f0afc36
+  reviewed_sha256: 6e526dd6c8062bc00578f1e9c6654a626153f62b903301fa68df1344f0739bc1
 - path: crates/capsule-runtime-wasm/tests/acceptance.mjs
   role: test
   mode: inline
@@ -136870,7 +136870,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1599 spec - two instances of one machine toggle independently; repeats and unstarted
       instances refuse.
-  reviewed_sha256: 643c67040431b1de18447baf36830e11108053d91866736c3ff26d1c2f293990
+  reviewed_sha256: 5daa410e246d1c553fc6339c3a9d6495af72e0d803e09b101c111e71cd7ee7d8
 - path: app/src/frameless-edges.test.tsx
   role: test
   mode: inline

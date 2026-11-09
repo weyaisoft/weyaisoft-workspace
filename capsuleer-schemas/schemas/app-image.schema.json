@@ -402,10 +402,11 @@
       }
     },
     "PackageEffect": {
-      "description": "A package effect action's fixed handler and whether it needs approval, exactly as its package declares them, and the action it came from (/effects/<id>). The runtime hands an effect step taking it to the host with that handler; a request handler action always needs approval.",
-      "type": "object", "additionalProperties": false, "required": ["handler", "needs_approval", "source"],
+      "description": "A package effect action's fixed handler, whether it moves money and whether it needs approval, exactly as its package declares them, and the action it came from (/effects/<id>). The runtime hands an effect step taking it to the host with that handler and both flags, each raised by the step's own; a request handler action always needs approval, and one that moves money needs the owner's.",
+      "type": "object", "additionalProperties": false, "required": ["handler", "moves_money", "needs_approval", "source"],
       "properties": {
         "handler": { "$ref": "urn:capsuleer:core:1#/$defs/EffectAction/properties/handler" },
+        "moves_money": { "type": "boolean" },
         "needs_approval": { "type": "boolean" },
         "source": { "$ref": "#/$defs/Source", "required": ["package"] }
       }
