@@ -2849,3 +2849,24 @@ entries:
       - app/src/capsule-machines.ts
       - app/src/bar-runtime.ts
       - app/capsule-machines.test.mjs
+  - date: "2026-11-09"
+    task_id: fix_redraw_in_place
+    summary: "CAS redraws in place when its image changes, so a store read after a save or a live update no longer rebuilds the whole app, dropping a key press and the state inside capsules; this was failing main's keyboard-reach and rollback browser tests"
+    status: verified
+    changes:
+      - "Branch fix/redraw-in-place - app/src/App.tsx: the drawing components are made once per registry and contracts and read the image, layout, locale, float ranks and map from DrawnContext, so a new image redraws the tree instead of replacing it."
+      - "app/src/app-map.tsx: the module-level carry-over of the Map's search and focus across a rebuild is gone; after a Restore, focus goes back to the restored row once the new image shows it, unless the person has moved focus out of the Map, and a refusal goes once its row is no longer hidden (or isn't recorded when it comes back after a restore made elsewhere); focus moved to the search box stays there."
+      - "app/src/App.tsx error boundaries: the update that hands a boundary a new capsule can now be the one that fails, and the boundary used to clear that error in the same commit, so a capsule broken by a live update showed no alert (bar-icon-browser's error fallback tests). They now clear an error before the render that brings a new capsule, through getDerivedStateFromProps, and keep one that render throws."
+      - "Unit tests that asserted the drawn element was replaced (rollback, float-move, setting-field-edit, shown, try-theme, keep-focus's reorder case) now wait for the read to finish and assert the same element, keeping every behaviour check. Comments that said a store update draws everything anew were reworded."
+    verification:
+      - "Before: main's push runs for PRs 510 and 511 failed keyboard-reach and the run for PR 512 failed rollback-browser.test.mjs (a Space after a save saved nothing), all from the rebuild on every store read."
+      - "keyboard-reach-browser.test.mjs now checks the bottom bar's save and its read leave the app's root element in place; that check failed on main's old App.tsx and passes with the fix. keyboard-reach 14 of 14 and rollback-browser 4 of 4 passed."
+      - "Four new shown.test.tsx tests (a refusal goes once the capsule is restored elsewhere; a late refusal isn't shown; focus moved out of the Map, or to its search box, stays there) each fail without the app-map change and pass with it."
+      - "bar-icon-browser.test.mjs's error fallback test failed with the in-place redraw and main's boundaries, passed with main's App.tsx, and passes (20 of 20) with the boundary change."
+      - "Affected unit and Map browser files (262 tests) and test-scheduling passed; tsc clean. Review (internal Opus sub-agents): round 1 fail (the stale Map carry-over), round 2 fail on three should-fix items (refocus stealing focus, a refusal outliving a restore, tests that could check before the redraw), round 3 fail on two should-fix items (focus taken from the search box, a refusal arriving after a restore elsewhere), round 4 pass on the boundary change (its should-fix, a reorder that moves the focused capsule, was added; its two notes are on PRD/triage.md); all fixed."
+      - "Whole app suite: 128 files, 3090 passed, 3 skipped; then keep-focus, bar-icon-browser, reorder-browser, swap-browser and test-scheduling after the round 4 edits."
+    evidence:
+      - app/src/App.tsx
+      - app/src/app-map.tsx
+      - app/keyboard-reach-browser.test.mjs
+      - app/src/shown.test.tsx
