@@ -2820,3 +2820,32 @@ entries:
       - "After, on a fresh worktree with no world built: cargo test -p capsule-store --test spike passed (15 passed, 3 ignored), both worlds were generated and no scratch folder was left."
     evidence:
       - fork/capsule-store/tests/spike.rs
+  - date: "2026-11-09"
+    task_id: fix_keyboard_reach_remount
+    summary: "Main's keyboard-reach browser test no longer races the bottom bar's own save, which had failed main's runs for PRs 510 and 511"
+    status: verified
+    changes:
+      - "Branch fix/keyboard-reach-remount - app/keyboard-reach-browser.test.mjs: opening the bottom bar saves its opening count (goal 12d), and the store's live update of that save redraws the app as a new tree. The Gallery/Map/History test now waits for that save and its redraw before its Tab laps, and fails plainly if anything redraws the app during a lap."
+    verification:
+      - "Before: main's push runs for PRs 510 (375 px) and 511 (1440 px) failed the test on cas.pages.showcase, a header control replaced mid-lap by an untagged copy; the PR runs and local runs passed."
+      - "Diagnosis, local probe: the whole app was redrawn once, about 2 s in, when the page re-read the store after the bar's save (saved, compiled and store all changed, and the runtime loaded again); nothing else redrew it."
+      - "The redraw lands inside the Gallery's laps even locally (laps 1.8-3.2 s, redraw at about 2.05 s); the test had passed only because it re-tags the new controls each step. With the waits taken out, the new check failed at 1440 and 375 px (cas.pages.showcase: nothing redrew the app during the laps); with them, the test passed at both widths."
+      - "All 14 keyboard-reach tests, test-scheduling and the local gate passed. Review (internal Opus sub-agent): pass; its should-fix (name the triage row the redraw wait depends on) and its note on the triage row's cause were fixed."
+    evidence:
+      - app/keyboard-reach-browser.test.mjs
+  - date: "2026-11-09"
+    task_id: goal13d_effect_handlers
+    summary: "Goal 13 slice d: CAS carries out the effects a state machine run hands it - navigate shows a page or focuses a capsule, notify shows its text, and a request says it awaits an approval CAS can't give yet"
+    status: verified
+    changes:
+      - "Branch feat/effect-handlers - the machine host hands each live run's effects to the app with the capsule whose machine ran, never a replayed run's (app/src/capsule-machines.ts, app/src/bar-runtime.ts onEffect). app/src/effect-handlers.tsx carries them out through the action's fixed handler (decision effect_handlers_in_cas): navigate shows the page it names or focuses the capsule; notice shows its message's CAS text in the app's notice area with a Dismiss; request and any handler the app doesn't know show a notice and run nothing; a navigate or notice given no usable value, such as a secret, says so. Four CAS text keys (cas.effect.*)."
+    verification:
+      - "New tests in app/capsule-machines.test.mjs and app/src/effect-handlers.test.tsx, each failing with its fix taken out; capsule-machines 28 passed, effect-handlers 7 passed, tsc clean, test-scheduling 59 passed, screen-check clean."
+      - "Review round 1 (internal Opus sub-agent): pass with four should-fix items, all fixed; one gap is on PRD/triage.md (a navigate to a capsule that isn't drawn does nothing)."
+      - "Local gate (13 impacted steps) and the validator passed; after merging main, keyboard-reach-browser.test.mjs was rerun against the merged code."
+    evidence:
+      - app/src/effect-handlers.tsx
+      - app/src/effect-handlers.test.tsx
+      - app/src/capsule-machines.ts
+      - app/src/bar-runtime.ts
+      - app/capsule-machines.test.mjs

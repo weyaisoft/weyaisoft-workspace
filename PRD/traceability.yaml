@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 5c34f1d7d17813f1ee38c1bd2cfa955cebb2d9c149713f9e46ce2ac412d1b313
+  reviewed_sha256: b8cc3068e30feeb34f7216149da9eb7e87111aa33fb6d851ee0e435c476ee79c
 - path: README.md
   role: support
   mode: inline
@@ -97548,7 +97548,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: db83f690260e1924ef3f18c7cc06286e1a8682e397970053771073f61589fd97
+  reviewed_sha256: fa6d0e0b42d9b8f96cb9ae3b31d37b03af0f959993656336eeb9748fce1d8ed2
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -115898,7 +115898,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: d02d66b0d5359424301f855ff01712c4136643cdedddd410b3974a2deed3addf
+  reviewed_sha256: 6aebc8c97758aafbdb49ee68d987408e7edb3262959846354811075c3a26c750
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -138036,7 +138036,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2287 spec - the browser acceptance test for every opening route, keyboard reach, Escape layering and a cancelled move.
-  reviewed_sha256: 578f3af9be897826a55ca07d2b210adf01c439eda4bed5a053ab8465f3e3cd56
+  reviewed_sha256: b8d1b0427222152de9bd6fab127ff3d014277c71d8d9ba80a1aff5f2038c581b
 - path: app/status-line-browser.test.mjs
   role: test
   mode: inline
