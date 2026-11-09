@@ -10790,7 +10790,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 0a7af354757b7ec9bb27d69e7a9ecab43b4934234d20a0c395280f1052189f8f
+  reviewed_sha256: f7fd531721494c210a70134d9aaa78da663eb946a5b92e88780a589a5088c63b
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -11171,7 +11171,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: e757a681fcca7fe19996b19801d589b62f86785323617537d300c07baf87ad93
+  reviewed_sha256: 4ae44e461b5c38a885de639954125a12c01773daaa7540a574a5b9164dc446a1
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -35647,7 +35647,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: 716eae4fb7a18c3806bfd3cf47dadc4c6bcc94f7c5d53115243ee6d192ca1b0d
+  reviewed_sha256: d68ab315d806264c7c0e72d77061ccf6caafc27f936a1460afc8f4a350936665
 - path: capsuleer-schemas/catalogue/releases/settings-2.json
   role: support
   mode: manifest
@@ -36434,7 +36434,7 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
       and the differential to capc's corpus and nearest-name tests; no change needed here.
-  reviewed_sha256: a470d4e954c9a1b07d76739d3e355cfdedd529ccc916dda5d68bf79a2cef5d5a
+  reviewed_sha256: 7af5113a01e06dce95791ea14bc1214df28e8274cb75e493ed6183f0ddd10d25
 - path: capsuleer-schemas/examples/invalid/app-with-home.json
   role: support
   mode: manifest
@@ -78028,7 +78028,7 @@ files:
   - id: TST-0028
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: null
+  reviewed_sha256: c28f6fa770aebd07f77f9b7cb2d4a1d235ed03c385d76d529d00069b84d8f529
 - path: capsuleer-schemas/examples/invalid/state-all-writes-self-trigger.json
   role: test
   mode: manifest
@@ -92308,7 +92308,7 @@ files:
   - id: TST-0028
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: null
+  reviewed_sha256: 136944d9acdf95c91c147861e2fe442ce0bcc4d8e8bc221286e1b3cd2e5d1d27
 - path: capsuleer-schemas/examples/valid/state-and-time.json
   role: test
   mode: manifest
@@ -94925,7 +94925,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 59267cdb74250f52ad176683345dfc3c7a801e612b16adfc14f548003dba1b28
+  reviewed_sha256: df3f99c1a683afdcf91c59edd8892c01ca68de45caa1a105240fc4a2777e6019
 - path: capsuleer-schemas/matrix/report.json
   role: support
   mode: generated
@@ -95173,7 +95173,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: e6612e08da107b43b70b977eb70e1de17496182c59c26f4b01092d57c4d53d0a
+  reviewed_sha256: f2c7dbd4717a112c6e92bf203488913c70f06ec82a2abda28f21585448cb313d
 - path: capsuleer-schemas/matrix/types.json
   role: support
   mode: generated
@@ -95408,7 +95408,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: 4207ab0b2139230aad971a87cf22df95651861052fa5ba45b184f80dcf470b03
+  reviewed_sha256: c8d4de6326fc410e1568cba1337e65c9256f827d882685d06dc225abdc2992e2
 - path: capsuleer-schemas/schemas/capsule-type.schema.json
   role: support
   mode: manifest
@@ -110896,7 +110896,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: b3ee6f46441545706ca139bf6d202cb3250d2782fcd545463d1313b5f18e2ea6
+  reviewed_sha256: f85551ae50ba56ba514e71f3f6457e5c7caeb73123e71cf2d9d85d4719eab5dd
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -115947,7 +115947,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 11d8089d81b45cf24a58afc964f32bca6f733ccf575b3296fe981e9aa38a3de0
+  reviewed_sha256: c340100d3e0b73c15cb54cb1ab037eaf074f702cc26c37f04ce8cacd2554b379
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -128531,7 +128531,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Ticket 2697 - the shipped-files version-step check beside capc's E_CATALOGUE_UNSTEPPED.
-  reviewed_sha256: 8e02a932d330f2b0eca897abaf5c0d87214a6faa3614055e2de6360e91c99e3e
+  reviewed_sha256: 0e360d35652dfb2196158b2ace56299ffa91795e01c3ef190cda213ff8ef7a59
 - path: scripts/tests/test_stale_tasks.py
   role: test
   mode: inline
