@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 623bf213a335532db91dc6108ddc046fb19bb59b9e4be33e51b87bd93ce82734
+  reviewed_sha256: 28b0760bbc92d65e942f96cd2aeb4c8acd011bf9cc53fbfd76198ceabcdf3cd5
 - path: README.md
   role: support
   mode: inline
@@ -97233,7 +97233,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 226071ce6e45330e5637afd043e3819998bdb40b3308cf4e02e50ea538e7671c
+  reviewed_sha256: f54b3554ba3d801d41df89934f3d81cfc445564fbc8478ee4f4c42acd33fa84f
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -115583,7 +115583,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 6d69b445aa68c2d3079fa7b153370dc3ef031ed7836fc174811e5a81683b9656
+  reviewed_sha256: 189bf4ef1a2a864ed57714e2de0230cc094c8c94911b15f7b8a9141350e78b89
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -115976,7 +115976,7 @@ files:
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 4. Revision 5 records status
       and evidence; the mapped coverage is unchanged.
-  reviewed_sha256: d33f492156a0859e91d37d0a55c846485493ca779589003a302e93ce05801a50
+  reviewed_sha256: a911b7c79a145917cad00211c180bc9ed8aeb983415d854e5e15af019d716e03
 - path: packages/cas/frame/app.json
   role: implementation
   mode: manifest

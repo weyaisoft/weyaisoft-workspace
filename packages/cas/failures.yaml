@@ -162,4 +162,6 @@ failures:
     kind: compiler_fault
     what_failed: 'capc labelled every CAS state machine as decided by a secret, so a traced machine run ended before its first step: it linked event-bound inputs (event.capsule, event.target_matches) only to trigger and wait capsules, never to the machine whose transitions receive the events, and target_matches was declared on no event.'
     concerns: {schema: capsuleer-schemas/schemas/core.schema.json}
-    status: open
+    status: closed
+    fix: PR 508
+    test: {file: crates/capsule-runtime/tests/machines.rs, name: a_machines_event_inputs_are_public_only_when_every_event_it_receives_declares_them}
