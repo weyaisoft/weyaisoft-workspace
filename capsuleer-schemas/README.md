@@ -718,7 +718,8 @@ point is refused, since speed is not length (`examples/valid/spatial-records.jso
 `examples/invalid/spatial-speed-as-position.json`).
 
 The core `layout.box` event carries these records. The renderer raises it for a capsule whose `behaviour.spatial`
-setting is on, after a layout pass or a resize, and logic reads it in its next step. Its payload:
+setting is on, after a layout pass or a resize, and logic reads it in its next step
+(`examples/valid/spatial-layout-box.json` starts a script on it). Its payload:
 
 | Field | Meaning |
 |---|---|
@@ -731,7 +732,7 @@ setting is on, after a layout pass or a resize, and logic reads it in its next s
 Each relation names the other capsule and gives its box, measured the same way. `left_of` is true when that box
 ends at or before this one's left edge, and `above` when it ends at or before this one's top edge. `inside` is true
 when that box lies wholly within this one, `overlapping` when the two share any area, and `distance` is the
-shortest gap between their edges in px, 0 when they touch or overlap. The list holds up to 1024 entries, the most
+straight-line distance between their nearest points in px, 0 when they touch or overlap. The list holds up to 1024 entries, the most
 any list value may declare (`max_items` in `value-types.schema.json`), so it sets no tighter limit of its own.
 
 A package declares more in its `units`, each id starting with its name and a hyphen (`acme-lux`). The validator

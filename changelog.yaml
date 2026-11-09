@@ -2974,3 +2974,21 @@ entries:
     evidence:
       - scripts/keep_moving.py
       - scripts/tests/test_keep_moving.py
+  - date: "2026-11-09"
+    task_id: goal14a_spatial_core
+    summary: The core schema set gains what spatial awareness is written in - px_per_ms, point, vector and box records, and the layout.box event (goal 14 slice a, REQ-0043; branch feat/spatial-core)
+    status: verified
+    changes:
+      - "capsuleer-schemas/catalogue/core.json - version 10: the unit px_per_ms (speed, scale 1) and the renderer's event layout.box, carrying the measured capsule, its box, centre and corners in px, its box as fractions of the viewport, the viewport's size, and up to 1024 relations (the most any list may declare) to the capsules it is connected to or names, each with that capsule's box, left_of, above, inside, overlapping and distance."
+      - "capsuleer-schemas/README.md - seven units, the point, vector and box record shapes, and what each layout.box field and relation means (edge to edge for left_of and above, nearest-point distance, 0 on touch or overlap)."
+      - "Examples - valid/spatial-records.json (point, vector and box records through typed wires), valid/spatial-layout-box.json (a script starting on layout.box with every payload field), invalid/spatial-speed-as-position.json (a vector wired into a point's cache, refused with L_WIRE_TYPE); all mapped in PRD/traceability.yaml."
+      - "decisions.yaml neutral_core lists px_per_ms; scripts/tests/test_setting_catalogue_versions.py pins core 10; the matrix, both images and the five app-image examples are rebuilt against core 10."
+      - "memory.yaml - task goal14b_spatial_events follows: the behaviour.spatial setting, the renderer raising layout.box and the runtime delivering it."
+    verification:
+      - "capc corpus PASS (the new valid examples together, every refused example with its pinned refusal); capc matrix --check PASS; test_setting_catalogue_versions 9 passed."
+      - "Review round 1 (internal Opus sub-agent, review-high): fail - the images weren't rebuilt after the examples and the README still listed six units; non-blocking - loose relation meanings, an unproven cap of 64, a misnamed package, no example starting on layout.box. All fixed. Round 2: pass; it rebuilt both images into scratch and matched them byte for byte, and checked a layout.box script is accepted and a wrong-unit box port refused (T_PORT_TYPE). Its non-blocking notes - the example (added), the distance wording (made nearest-point), and the README naming behaviour.spatial before slice b adds it (slice b lands next)."
+    evidence:
+      - capsuleer-schemas/catalogue/core.json
+      - capsuleer-schemas/examples/valid/spatial-records.json
+      - capsuleer-schemas/examples/valid/spatial-layout-box.json
+      - capsuleer-schemas/examples/invalid/spatial-speed-as-position.json
