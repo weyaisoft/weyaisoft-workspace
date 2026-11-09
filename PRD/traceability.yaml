@@ -106218,6 +106218,135 @@ files:
     review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
       inputs and independent-trigger boundaries through the merged queue interface.
   reviewed_sha256: cabda7efb4be19b65c24b5c3e3952788ae68668bb31a84b7d6a083525e668c8f
+- path: crates/capsule-runtime/tests/fixtures/machine-secret-payload.json
+  role: test
+  mode: manifest
+  reason: JSON can't hold a trace comment; the package machines.rs reads to check a machine's copy of an emitted secret payload stays secret.
+  references:
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  reviewed_sha256: bc0ba50fe1be403b9b46ba9385caa437a2cf3345e521e1d24aa29d6143bf5c1b
 - path: crates/capsule-runtime/tests/machines.rs
   role: test
   mode: inline
