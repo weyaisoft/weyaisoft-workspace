@@ -10790,7 +10790,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 9587af9c97393b5fb6d062f3bd64ac544eff2b1b66e8933c67463936f5f701fc
+  reviewed_sha256: 0a7af354757b7ec9bb27d69e7a9ecab43b4934234d20a0c395280f1052189f8f
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -20757,7 +20757,7 @@ files:
   - id: TST-0030
     reviewed_revision: 3
     review_note: Ticket 2759 - the first content-history slice of TST-0030.
-  reviewed_sha256: ed2c5a718d39b6660f338f4885e8e1ef7ae28f735ccee9af50907587c06835d3
+  reviewed_sha256: 6ca504a387115b2697fddccdcb6550e8ad97264afe170784521853ae979140d2
 - path: app/src/fixtures/swap.ts
   role: test
   mode: inline
@@ -24586,7 +24586,7 @@ files:
 - path: app/src/rollback.test.tsx
   role: test
   mode: inline
-  reason: Goal 7 - the rollback panel's rows, its change set, unknown and refused cases, Undo, keyboard and redraws.
+  reason: Goal 7 - the rollback panel's rows, its change set, unknown and refused cases, Undo, keyboard and redraws. Goal 13 - a changed secret is listed without its values.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -24657,6 +24657,9 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Mapped for goal 13's secret history (2026-11-09); reviewed against revision 3.
   - id: REQ-0045
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
@@ -24666,11 +24669,11 @@ files:
   - id: TST-0030
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 0fb3bd73bbc5cc067b43340b0114175e338f22101f5626c45bbaab3c60420899
+  reviewed_sha256: 0f2335abb91fc80511efae1254e223943a5c83963854d7d33d5134297f1b4a0f
 - path: app/src/rollback.tsx
   role: implementation
   mode: inline
-  reason: Goal 7 - the History page's rollback panel, listing what differs since a revision and saving the one change set that rolls it back.
+  reason: Goal 7 - the History page's rollback panel, listing what differs since a revision and saving the one change set that rolls it back. Goal 13 - a changed secret is named without its values.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -24741,6 +24744,9 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Mapped for goal 13's secret history (2026-11-09); reviewed against revision 3.
   - id: REQ-0044
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
@@ -24756,7 +24762,7 @@ files:
   - id: IMP-0025
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 8f308eafda4cd6d97b780c0050a95a8b524866d63c423f5c2c23a7d9f9731868
+  reviewed_sha256: 84af232558ac449097aec523198ad94c86d9b444099163050bfc9becbacdb279
 - path: app/src/text-keys.test.tsx
   role: test
   mode: inline
@@ -25572,7 +25578,7 @@ files:
   - id: IMP-0016
     reviewed_revision: 5
     review_note: Ticket 1877 - provenance follows the same six-layer order setting() resolves in.
-  reviewed_sha256: e97a18f69d663e56c0590d7db7dd33fc2975276af9c7b30879e7b1dde768f334
+  reviewed_sha256: 8d4a1deac6de6df26cd502ae5f680e8253a0887dbe44f60e385785bccefd023f
 - path: app/src/keep-focus-edges.test.tsx
   role: test
   mode: inline
@@ -32401,7 +32407,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 19966d8be98f4641b6c265585e35c8a2abf4220672c57eb839e63e94fadbaa6c
+  reviewed_sha256: fac8dfc719556f3e6592141aeaa94fa006e3976bf63526cea8b77d74f94cff17
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline
@@ -97548,7 +97554,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 02c4affa14e5794955a5b3bbd4e594bfbc0734cc8de94349d31159a8fbf2d541
+  reviewed_sha256: 7014b9731ffdfd027549d1fdfe48920e6c9d5738714a1f2f1d941a6aedf1c9ba
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -115898,7 +115904,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 33ba88de85dbe2fc8e6e20f86ce4ab03974db2deb019d917c2e375c863539086
+  reviewed_sha256: null
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -125565,7 +125571,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: 87d864721e9c8d8f15ae8ed59e880bb4d20b23ed353ee4765cfbb2910bc601a6
+  reviewed_sha256: 52ad438a2b8a0a90ee432c44ce93d76b5e2dfc7111134a8bfd3170d642adba9e
 - path: packages/cas/manual.md
   role: support
   mode: generated
@@ -139137,7 +139143,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 39990ec1dac0ea4633daeee1db5b53a8d18239b12ce1737b392eee15b75a9e91
+  reviewed_sha256: 35beeaa2b9ace60de7894c1966db19321928ab0671a41cfca66f698fd2d619ac
 - path: crates/capsule-runtime/tests/cas_script_tests.rs
   role: test
   mode: inline

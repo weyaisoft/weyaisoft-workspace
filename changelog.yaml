@@ -2942,3 +2942,35 @@ entries:
     evidence:
       - crates/capsule-runtime/tests/cas_script_tests.rs
       - packages/cas/frame/tests.showcase.running.json
+  - date: "2026-11-09"
+    task_id: goal13f_secret_history
+    summary: History's rollback panel names a changed secret without its values (goal 13, REQ-0041; branch feat/secret-history)
+    status: verified
+    changes:
+      - "app/src/rollback.tsx - rollbackRows writes a change of a secret setting as '{setting} (a secret; its values stay hidden)'. A setting is secret when the image lists it in confidential_settings or any value of it stored now or then is secret, as capc's global_marks labels it, so a side worked out from another scope's secret can't show it. Rolling back passes the stored document through, so the value goes back still secret."
+      - "app/src/store.ts and app/src/image.ts - StoredValue carries secret and AppImage carries confidential_settings; packages/cas/frame/text.en-GB.json has cas.history.rollback.secret and app/cas-image.json is rebuilt."
+      - "memory.yaml - task goal13g_stored_secret_in_runs: a test of the whole path for a stored secret into a run's trace, the last part of goal 13."
+      - "HANDOVER.md - where goal 13 stands after PR 520 and this change; the g13e worktree is gone."
+    verification:
+      - "app/src/rollback.test.tsx - four new tests: a secret stored value (and the change set keeps secret true), a confidential setting, a side worked out from a secret stored at another scope, and a secret stored then and removed since. The first two failed on main's rollback.tsx ('Opacity 55 → 100' for the second); the third failed on the first version of the fix ('Opacity 60 → 57'); the fourth failed with the secret check narrowed to the values stored now ('Opacity 60 → 100, Opacity 60 → 57')."
+      - "rollback.test.tsx and test-scheduling.test.mjs 79 passed; npx tsc -b clean; screen-check clean."
+      - "Review round 1 (internal Opus sub-agent, review-high): fail, one blocking finding (the other-scope leak, fixed with the third test) and one non-blocking (the rollback files didn't trace REQ-0041; added). Round 2: the code fix closes the leak and no other path in the panel or the History page shows a value; blocking only for the unrefreshed trace hashes (refreshed); non-blocking - the task text and a test for a secret stored then (both done)."
+      - "scripts/validate_traceability.py --base origin/main passed; scripts/ci.py --event pr passed."
+    evidence:
+      - app/src/rollback.tsx
+      - app/src/rollback.test.tsx
+  - date: "2026-11-09"
+    task_id: goal13g_stored_secret_in_runs
+    summary: A runtime test proves a setting value stored as secret is traced as secret, and so is what a script decides from it (goal 13, REQ-0041; branch feat/stored-secret-trace)
+    status: verified
+    changes:
+      - "crates/capsule-runtime/tests/scripts.rs - trace_acceptance gains a_setting_value_stored_as_secret_is_traced_as_secret_and_so_is_the_way_it_decided: an image with script qa.stored_secret (go, read branching on behaviour.foldable, end) and a shared setting-value document for it, run with the stored value false. Open, the read takes else and the run reaches end; stored as secret, the read's exit and error_code are {secret: true}, it records no inputs or outputs, the trace ends there and holds neither else nor then."
+      - "No runtime change was needed. What hides the read is the reading step's outcome label: capc links the secret setting to that step's decision (confidentiality.rs global_marks counts stored values) and the runtime hides that step and ends the trace at it."
+      - "PRD/triage.md - trace.rs's own confidential_settings check for a setting read (hidden_setting) is never reached."
+      - "memory.yaml - goal 13 done in remaining_goals; next is goal 14. HANDOVER.md - goal 13 done, next goal 14."
+    verification:
+      - "The test fails with the stored input taken out (the open run takes then) and with global_marks' stored-value loop taken out (the secret run traces else and runs on to end)."
+      - "Review round 1 (internal Opus sub-agent, review-high): fail - the run was given no stored value and true is the default, so the stored value was never read; the test was in mod run_replay. Fixed: value false, read from the shared store, moved to trace_acceptance (7 passed). Round 2: pass, two notes fixed (the hidden step's empty inputs and outputs are checked; the task text no longer credits trace.rs)."
+      - "scripts/validate_traceability.py --base origin/main passed; scripts/ci.py --event pr passed."
+    evidence:
+      - crates/capsule-runtime/tests/scripts.rs

@@ -41,7 +41,7 @@ export interface ValueDocument {
   schema: 'capsuleer/setting-value@1'; capsule: string; setting: string
   scope: 'system' | 'shared' | 'personal' | 'locale' | 'override'
   value: unknown; revision: number; changed_ms: number; changed_by: string
-  person?: string; locale?: string; enabled?: boolean
+  person?: string; locale?: string; enabled?: boolean; secret?: boolean
 }
 export function stored(capsule: string, setting: string, scope: ValueDocument['scope'], value: unknown,
   extra: Partial<ValueDocument> = {}): ValueDocument {

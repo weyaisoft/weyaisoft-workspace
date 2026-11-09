@@ -14,21 +14,12 @@ Replace this file at the next handover; Git keeps the old ones.
 
 - The order is decision `goal_build_order`: goals 12 to 17, then 20 to 27. Goal 27 is CAS release acceptance.
   Goals 18, 19 and 12 are done. memory.yaml task `remaining_goals` tracks the whole run.
-- Goal 13 (REQ-0041) is in progress. Slices a to d are merged (PRs 508, 510, 511 and 514): run traces, the trace in
-  CAS, package effects and the fixed effect handlers.
-- Two parts of goal 13's done line are left:
-  1. **Every CAS script has a passing test capsule.** Task `goal13e_cas_script_tests`. Branch
-     `feat/cas-script-tests` is pushed at `7bed4b92`, with a worktree at `D:/Projects/Capsuleer-g13e`. It has test
-     capsules for the CAS package's three programs (`packages/cas/frame/tests.showcase.*.json`), a rebuilt CAS image
-     and the guard `crates/capsule-runtime/tests/cas_script_tests.rs`. The compact and kept tests pass. The running
-     test fails: it expects count 2 at 2.5 s and gets 0, because the recording's clock readings don't advance the
-     cycle rule in `cas.pages.showcase.running.count`. Next: find out how a cycle rule gets its time in a program
-     run (`crates/capsule-runtime/src/test.rs` passes the clock readings to the run's inputs at lines 145 to 149),
-     then fix the test capsule, or the runtime if a cycle can't be tested at all. Then show the guard failing with a
-     test capsule removed and with an expectation changed, get it reviewed, run the gate and merge it. After this
-     records change merges, merge `origin/main` into the branch and keep main's `memory.yaml` text for the task.
-  2. **A secret never appears in a trace or log.** Not started.
-- Then goals 14 to 17, then 20 to 27.
+- Goal 13 (REQ-0041) is done: run traces, the trace in CAS, package effects, the fixed effect handlers (PRs 508,
+  510, 511 and 514), a passing test capsule for every CAS script (PR 520), History naming a changed secret without
+  its values (PR 521) and a runtime test that a stored secret, and what a script decides from it, stays hidden in
+  the trace (branch `feat/stored-secret-trace`; the reading step's outcome label hides it).
+- Next is goal 14 (REQ-0043): a capsule knows its own box and where its connected capsules are.
+- Then goals 15 to 17, then 20 to 27.
 
 ## Working outside Claude Code
 
@@ -61,7 +52,7 @@ come from the checkout the session opens in, so keep `D:/Projects/Capsuleer` on 
 
 ## Other worktrees
 
-Besides `Capsuleer-g13e`, these existed when this was written. Nobody has checked whether they're still needed:
+These existed when this was written. Nobody has checked whether they're still needed:
 `Capsuleer-merge` (main, holds owner's store), `Capsuleer-check`, `Capsuleer-probe2` (spike/hide-confirm),
 `Capsuleer-shots`, `Capsuleer-tools` (tools/image-lines), `temp/wt2003` (records/2026-11-02-night) and the old
 experiment worktrees under `temp/dsfix/`.

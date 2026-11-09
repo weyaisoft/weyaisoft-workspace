@@ -1,4 +1,4 @@
-// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0034 BRN-0038 BRN-0039 REQ-0045 REQ-0046 TST-0030
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0034 BRN-0038 BRN-0039 REQ-0041 REQ-0045 REQ-0046 TST-0030
 // Goal 7 (REQ-0046): rolling back a chosen set of capsules from the History page (src/history.tsx, src/rollback.tsx),
 // on the real CAS image against the store's fake. Each entry's "Roll back to here…" opens a panel under it listing every
 // capsule whose values the person may change that differ between then and now, each checked, with what changes; a capsule
@@ -415,4 +415,53 @@ test('shared values: one the person may set is listed and saved; locked, closed 
   expect((fake.changeSets().at(-1)!.reset as Record<string, unknown>[])[0]).not.toHaveProperty('person')
   const kept = (await loadStoredValues(address, fake.fetch)).filter(v => v.scope === 'shared').map(v => [v.capsule, v.setting, v.value]).sort()
   expect(kept).toEqual([[APP, STATUS, false], ['cas.bar.bottom', THICKNESS, 100], [NOTE, OPACITY, 30]])
+})
+
+// Goal 13 (REQ-0041): a history records that a secret was used, never its value. A value stored as secret, or a setting the
+// image's labels make confidential, is listed by its setting alone; rolling it back puts the value then back still secret.
+const SECRET = word('cas.history.rollback.secret')
+test('a secret stored value is listed without its values, and goes back still marked secret', async () => {
+  const then = [stored(NOTE, OPACITY, 'personal', 91, { secret: true }), stored(NAV, THICKNESS, 'personal', 300)]
+  const fake = await withStore({ revision: 6, history: [logged(4), logged(5), logged(6)],
+    values: [stored(NOTE, OPACITY, 'personal', 57, { secret: true, revision: 2 }), stored(NAV, THICKNESS, 'personal', 320, { revision: 2 })],
+    reply: { setting_values_as_of: asOfReply(4, then, then) } })
+  await open(4)
+  expect(box(4, NOTE)).toHaveAccessibleDescription(SECRET.replace('{setting}', 'Opacity'))
+  expect(box(4, NAV)).toHaveAccessibleDescription('Thickness 320 → 300')
+  expect(panel(4).textContent).not.toMatch(/91|57/)
+  save()
+  await waitFor(() => expect(fake.world.revision).toBe(7))
+  expect(fake.changeSets().at(-1)).toMatchObject({ set: expect.arrayContaining([
+    { replaces_revision: 2, value: expect.objectContaining({ capsule: NOTE, setting: OPACITY, value: 91, secret: true }) }]) })
+})
+
+test('a setting the labels make confidential is listed without its values', async () => {
+  await withStore({}, threeSaves, image => { image.confidential_settings = [OPACITY] })
+  await open(4)
+  expect(box(4, NOTE)).toHaveAccessibleDescription(SECRET.replace('{setting}', 'Opacity'))
+  expect(box(4, APP)).toHaveAccessibleDescription('Show status line false → true')
+  expect(panel(4).textContent).not.toMatch(/55|100/)
+})
+
+test('a side worked out from a secret stored at another scope stays hidden', async () => {
+  // The shared opacity is a secret 57, then and now; the person's own 60 is new since, so the side then is worked out
+  // from the shared layer.
+  const shared = stored(NOTE, OPACITY, 'shared', 57, { secret: true })
+  await withStore({ revision: 6, history: [logged(4), logged(5), logged(6)],
+    values: [shared, stored(NOTE, OPACITY, 'personal', 60)],
+    reply: { setting_values_as_of: asOfReply(4, [shared], [shared]) } })
+  await open(4)
+  expect(box(4, NOTE)).toHaveAccessibleDescription(SECRET.replace('{setting}', 'Opacity'))
+  expect(panel(4).textContent).not.toMatch(/57|60/)
+})
+
+test('a secret stored then and removed since still hides the setting', async () => {
+  // As of revision 4 the shared opacity was a secret 57; it has been removed since and the person stored 60.
+  const shared = stored(NOTE, OPACITY, 'shared', 57, { secret: true })
+  await withStore({ revision: 6, history: [logged(4), logged(5), logged(6)],
+    values: [stored(NOTE, OPACITY, 'personal', 60)],
+    reply: { setting_values_as_of: asOfReply(4, [shared], [shared]) } })
+  await open(4)
+  expect(box(4, NOTE)).toHaveAccessibleDescription(expect.stringContaining(SECRET.replace('{setting}', 'Opacity')))
+  expect(panel(4).textContent).not.toMatch(/57|60/)
 })
