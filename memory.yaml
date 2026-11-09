@@ -120,6 +120,14 @@ active_tasks:
       - "Next, in order - goal 18 (failure log), goal 19 (examples), then goals 12 to 17, then 20 to 27."
       - "Goal 12 done (PR 501, 2026-11-09). Next is goal 13 (REQ-0041); goal 9's run-trace work is already on main (PRs 480 and 481), so goal 13 builds on it - task goal13a_machine_trace."
     blockers: []
+  - id: fix_redraw_in_place
+    outcome: "Critical (main red) - CAS redraws in place when its image changes, so a store read after a save or a live update no longer remounts the whole app, losing a key press and the state inside capsules."
+    status: in_progress
+    acceptance_check: "keyboard-reach-browser.test.mjs checks the bottom bar's save and its read leave the app's root element in place (fails on main's old App.tsx); keyboard-reach and rollback browser tests pass; the whole app suite, the local gate and the validator pass."
+    evidence:
+      - "Main's push run for PR 512 failed rollback-browser.test.mjs at 1440 px (a Space after a save saved nothing), after 510 and 511 failed keyboard-reach; both from the remount on every store read (PR 513's triage row)."
+      - "Branch fix/redraw-in-place - drawing() keeps its components across images; they read image, scene and locale from DrawnContext. keyboard-reach 14 and rollback 4 passed; the new check failed on main's old App.tsx. Whole app suite and internal review running."
+    blockers: []
   - id: goal13d_effect_handlers
     outcome: "Goal 13 slice d (REQ-0041, 'declared effects run through their fixed handlers') - CAS runs the effects a state machine run hands it: a navigate effect (open_capsule) shows the page or focuses the capsule it names, and a notice effect (notify) shows its text in the app's notice area. A request effect, which needs an approval CAS has no screen for yet, shows a notice saying it is waiting instead of being dropped."
     status: done
