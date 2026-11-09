@@ -2870,3 +2870,16 @@ entries:
       - app/src/app-map.tsx
       - app/keyboard-reach-browser.test.mjs
       - app/src/shown.test.tsx
+  - date: "2026-11-09"
+    task_id: remaining_goals
+    summary: Hand the work over for the move to T3 Code
+    status: verified
+    changes:
+      - "HANDOVER.md - where the work stands (main at cffcb49a, goal 13 slice e paused on feat/cas-script-tests with its failing running test and next step, then the rest of goal 13 and goals 14 to 17 and 20 to 27), what to check first, what to leave alone, and how the Claude Code hooks, skills and reviewers map outside Claude Code."
+      - "memory.yaml - context entry handover links HANDOVER.md; task goal13e_cas_script_tests recorded with its branch, commit, finding and next step; remaining_goals notes the pause. AGENTS.md points a new session at HANDOVER.md."
+      - "patterns.yaml - heredoc_stdin_not_dev_null and placeholder_hash_must_be_a_string."
+    verification:
+      - "scripts/validate_traceability.py --base origin/main passed."
+    evidence:
+      - HANDOVER.md
+      - memory.yaml

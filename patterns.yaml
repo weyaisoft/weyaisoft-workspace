@@ -617,3 +617,15 @@ patterns:
     approach: "When a change edits records structure (memory.yaml, decisions.yaml, patterns.yaml or changelog.yaml fields, not just prose) or the workflow, ci.py or ci_paths.py, run python -B -m unittest discover -s scripts/tests -f before landing. The records shape itself is now a pull-request step (Check the records read cleanly)."
     examples:
       - "2026-11-09 - main red at f9db56d3 (blockers) and ee6e6d49 (test_ci_paths); fixed by PR 487 and fix/ci-paths-step-test."
+  - id: heredoc_stdin_not_dev_null
+    name: "Give python - its script on the heredoc alone; a < /dev/null after it replaces the script"
+    context: "2026-11-09 - python - <<'EOF' ... EOF < /dev/null ran Python's interactive prompt instead of the script, because the later redirect replaced the heredoc as standard input; with no console the prompt raised WinError 123 in a loop until the task was stopped."
+    approach: "Use < /dev/null only with python -c. With python -, the heredoc is the input; never add another redirect. For longer edits, write the script to temp/ and run the file."
+    examples:
+      - "2026-11-09 - goal 13e's memory.yaml edit hung as a background task this way and was stopped; the file was untouched."
+  - id: placeholder_hash_must_be_a_string
+    name: "A placeholder reviewed_sha256 needs a letter in it; 64 zeros reads as the number 0"
+    context: "2026-11-09 - new PRD/traceability.yaml entries given reviewed_sha256 '0' or 64 zeros failed schema validation (YAML reads an all-digit value as a number), and update_trace_hashes.py only refreshes entries that pass."
+    approach: "Give a new entry a 64-letter placeholder such as 64 a's, then run scripts/update_trace_hashes.py. A test file's references must include every origin_ids entry of each item it cites (the validator's 'missing origin annotation'), and the file's trace comment the same ids."
+    examples:
+      - "2026-11-09 - feat/cas-script-tests mapped crates/capsule-runtime/tests/cas_script_tests.rs with REQ-0041, TST-0026 and their 28 brainstorm origins."
