@@ -50,8 +50,9 @@ Most lost time comes from a gap found late: a caller nobody grepped, a test that
 
 Follow what changed to the tests that cover it, and run those. `python -B scripts/impacted_tests.py` does the
 scripts, Rust and `vitest related` part for you (`--list` shows what it picked); `scripts/ci.py --event pr` runs it
-too, after the quick gates, and remembers a pass for the same tree and base. The rest of this list is what it
-doesn't cover:
+too, after the quick gates, and remembers a pass on a clean tree for the same tree and base. It sees uncommitted
+and untracked files as well as commits. It doesn't type-check the app, run browser tests, check the test rules or
+screen-check the images; the list below has those, and each command for running a single test by hand:
 
 - app: `npx vitest related --run --configLoader runner --bail 1 <changed files>` (this vitest has no `--findRelatedTests`), plus the browser tests for the
   screens you touched; build the runtime first, since app and screen tests load it:

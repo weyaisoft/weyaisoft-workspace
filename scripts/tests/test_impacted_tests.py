@@ -14,6 +14,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 import impacted_tests  # noqa: E402
+from git_test_support import isolate_git_environment  # noqa: E402
 
 MAIN, FORK = impacted_tests.WORKSPACES
 PACKAGES = [
@@ -30,31 +31,38 @@ PACKAGES = [
 
 class RustSelection(unittest.TestCase):
     def chosen(self, *changed):
-        commands, crates = impacted_tests.rust_tests(list(changed), PACKAGES)
-        return [command["run"] for command in commands], crates
+        return impacted_tests.rust_tests(list(changed), PACKAGES)
 
     def test_a_crate_change_reaches_it_and_what_depends_on_it_by_path(self):
-        runs, crates = self.chosen("crates/capsule-runtime/src/lib.rs")
+        commands, crates = self.chosen("crates/capsule-runtime/src/lib.rs")
         self.assertEqual(crates, {"capsule-runtime", "capsule-runtime-wasm"})
-        self.assertEqual(runs, [["cargo", "test", "--offline", "--manifest-path", MAIN,
-                                 "-p", "capsule-runtime", "-p", "capsule-runtime-wasm"]])
+        self.assertEqual([command["run"] for command in commands],
+                         [["cargo", "test", "--offline", "--manifest-path", "Cargo.toml",
+                           "-p", "capsule-runtime", "-p", "capsule-runtime-wasm"]])
 
-    def test_schema_package_and_image_files_reach_the_compiler_and_every_crate_built_on_it(self):
-        for path in ("capsuleer-schemas/catalogue/core.json", "packages/cas/frame/help.json", "app/cas-image.json"):
+    def test_each_workspace_runs_from_its_own_folder_so_cargo_reads_its_settings(self):
+        commands, crates = self.chosen("capsuleer-schemas/catalogue/core.json")
+        self.assertEqual([command["cwd"] for command in commands], [ROOT, ROOT / "fork/capsule-store"])
+
+    def test_schema_package_image_and_worldgen_files_reach_the_compiler_and_every_crate_built_on_it(self):
+        for path in ("capsuleer-schemas/catalogue/core.json", "packages/cas/frame/help.json", "app/cas-image.json",
+                     "app/demo-image.json", "tools/worldgen/generate.mjs"):
             with self.subTest(path=path):
-                runs, crates = self.chosen(path)
-                self.assertEqual(crates, {"capsule-compiler", "capsule-runtime", "capsule-runtime-wasm",
-                                          "capsule-store"})
-                self.assertEqual([run[4] for run in runs], [MAIN, FORK])
+                self.assertEqual(self.chosen(path)[1], {"capsule-compiler", "capsule-runtime",
+                                                        "capsule-runtime-wasm", "capsule-store"})
 
-    def test_a_workspace_lock_or_manifest_reaches_that_workspace_and_what_depends_on_it(self):
-        # The store builds the compiler from its path, and the compiler's manifest may inherit from the root one.
-        self.assertEqual(self.chosen("Cargo.lock")[1], {p["name"] for p in PACKAGES})
-        self.assertEqual(self.chosen("fork/capsule-store/Cargo.lock")[1], {"capsule-store"})
-        self.assertEqual(self.chosen("fork/capsule-store/vendor/x/lib.rs")[1], {"capsule-store"})
+    def test_a_workspace_lock_settings_or_vendored_crates_reach_that_workspace_and_what_depends_on_it(self):
+        # The store builds the compiler from its path, and cargo reads the root's settings from the fork's folder.
+        everything = {p["name"] for p in PACKAGES}
+        for path in ("Cargo.lock", "Cargo.toml", ".cargo/config.toml", "vendor/crates/anyhow/src/lib.rs"):
+            with self.subTest(path=path):
+                self.assertEqual(self.chosen(path)[1], everything)
+        for path in ("fork/capsule-store/Cargo.lock", "fork/.cargo/config.toml", "fork/vendor/anyhow/src/lib.rs"):
+            with self.subTest(path=path):
+                self.assertEqual(self.chosen(path)[1], {"capsule-store"})
 
     def test_files_outside_the_crates_and_their_data_reach_no_crate(self):
-        self.assertEqual(self.chosen("docs/delivery/README.md", "app/src/main.tsx", "memory.yaml"), ([], set()))
+        self.assertEqual(self.chosen("docs/delivery/README.md", "app/src/main.tsx", "vendor/npm/x.tgz"), ([], set()))
 
 
 class Reached(unittest.TestCase):
@@ -71,44 +79,56 @@ class ScriptsSelection(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        self.store = Path(folder.name) / "scripts-reads.json"
-        patcher = mock.patch.object(impacted_tests, "reads_map_path", return_value=self.store)
+        self.store = Path(folder.name) / "reads"
+        patcher = mock.patch.object(impacted_tests, "reads_dir", return_value=self.store)
         patcher.start()
         self.addCleanup(patcher.stop)
         self.names = sorted(path.name for path in (ROOT / "scripts/tests").glob("test_*.py"))
 
+    def record(self, name, reads):
+        self.store.mkdir(exist_ok=True)
+        (self.store / f"{name}.json").write_text(json.dumps(reads), encoding="utf-8")
+
     def selected(self, changed):
         return [step["traced"] for step in impacted_tests.scripts_tests(changed)]
 
+    def saved(self, reads):
+        path = self.store.parent / "reads.json"
+        path.write_text(json.dumps(reads), encoding="utf-8")
+        return path
+
     def test_runs_files_whose_reads_a_change_reaches_and_files_with_no_record(self):
-        known = {name: ["docs/unrelated.md"] for name in self.names}
-        known["test_cas_help.py"] = ["packages/cas/frame/", "scripts/cas_help.py"]
-        del known["test_ci.py"]
-        self.store.write_text(json.dumps(known), encoding="utf-8")
+        for name in self.names:
+            if name != "test_ci.py":
+                self.record(name, ["docs/unrelated.md"])
+        self.record("test_cas_help.py", ["packages/cas/frame/", "scripts/cas_help.py"])
         self.assertEqual(self.selected(["packages/cas/frame/help.json"]), ["test_cas_help.py", "test_ci.py"])
         self.assertEqual(self.selected(["memory.yaml"]), ["test_ci.py"])
 
-    def test_without_a_map_every_file_runs(self):
+    def test_without_records_every_file_runs(self):
         self.assertEqual(self.selected(["memory.yaml"]), self.names)
 
-    def test_a_pass_records_the_reads_beside_the_others(self):
-        reads = self.store.parent / "reads.json"
-        reads.write_text(json.dumps(["scripts/cas.py"]), encoding="utf-8")
-        impacted_tests.save_reads("test_a.py", reads)
-        reads.write_text(json.dumps(["docs/x.md"]), encoding="utf-8")
-        impacted_tests.save_reads("test_b.py", reads)
-        self.assertEqual(json.loads(self.store.read_text(encoding="utf-8")),
-                         {"test_a.py": ["scripts/cas.py"], "test_b.py": ["docs/x.md"]})
+    def test_an_unreadable_record_counts_as_none(self):
+        for name in self.names:
+            self.record(name, ["docs/unrelated.md"])
+        (self.store / "test_ci.py.json").write_text("{half", encoding="utf-8")
+        self.assertEqual(self.selected(["memory.yaml"]), ["test_ci.py"])
+
+    def test_a_record_only_grows_and_forgetting_removes_it(self):
+        impacted_tests.save_reads("test_a.py", self.saved(["scripts/cas.py"]))
+        impacted_tests.save_reads("test_a.py", self.saved(["docs/x.md"]))
+        self.assertEqual(impacted_tests.recorded("test_a.py"), {"scripts/cas.py", "docs/x.md"})
+        self.assertEqual([path.name for path in self.store.iterdir()], ["test_a.py.json"])
         impacted_tests.save_reads("test_a.py", None)
-        self.assertEqual(json.loads(self.store.read_text(encoding="utf-8")), {"test_b.py": ["docs/x.md"]})
+        self.assertIsNone(impacted_tests.recorded("test_a.py"))
 
     def test_a_failed_traced_file_loses_its_record_so_it_runs_next_time(self):
-        self.store.write_text(json.dumps({"test_x.py": ["docs/x.md"]}), encoding="utf-8")
+        self.record("test_x.py", ["docs/x.md"])
         step = {"name": "scripts test test_x.py", "traced": "test_x.py", "cwd": ROOT,
                 "run": [sys.executable, "-c", "import json, sys; json.dump([], open(sys.argv[1], 'w')); sys.exit(1)"]}
         with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(impacted_tests.run([step]), 1)
-        self.assertEqual(json.loads(self.store.read_text(encoding="utf-8")), {})
+        self.assertIsNone(impacted_tests.recorded("test_x.py"))
 
 
 class AppSelection(unittest.TestCase):
@@ -119,6 +139,12 @@ class AppSelection(unittest.TestCase):
         self.assertEqual(steps[1]["run"][-1], str(ROOT / "app/src/bar-runtime.ts"))
         self.assertIn("--bail", steps[1]["run"])
 
+    def test_a_deleted_app_file_is_stood_in_for_by_the_files_that_still_name_it(self):
+        with mock.patch.object(impacted_tests, "app_code_naming", return_value=["app/src/uses-gone.ts"]) as naming:
+            steps = impacted_tests.app_tests(["app/src/gone-for-good.ts"], set())
+        naming.assert_called_once_with(["/gone-for-good"])
+        self.assertEqual(steps[1]["run"][-1], str(ROOT / "app/src/uses-gone.ts"))
+
     def test_no_app_input_means_no_app_step(self):
         self.assertEqual(impacted_tests.app_tests(["memory.yaml", "scripts/cas.py"], set()), [])
 
@@ -126,6 +152,46 @@ class AppSelection(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder, mock.patch.object(impacted_tests, "APP", Path(folder)):
             with self.assertRaisesRegex(impacted_tests.Refused, "npm ci --offline"):
                 impacted_tests.app_tests(["app/src/main.tsx"], set())
+
+
+class WorkingTree(unittest.TestCase):
+    """changed_paths and stamp_key on a real repository."""
+
+    def setUp(self):
+        isolate_git_environment(self)
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        patcher = mock.patch.object(impacted_tests, "ROOT", self.root)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        for command in (["init", "-q", "-b", "main"], ["config", "user.name", "Test"],
+                        ["config", "user.email", "test@example.invalid"], ["config", "core.autocrlf", "false"]):
+            self.git(*command)
+        (self.root / "kept.txt").write_text("a", encoding="utf-8")
+        (self.root / "edited.txt").write_text("a", encoding="utf-8")
+        self.git("add", ".")
+        self.git("commit", "-q", "-m", "base")
+
+    def git(self, *args):
+        subprocess.run(["git", *args], cwd=self.root, check=True, capture_output=True,
+                       creationflags=impacted_tests.HIDDEN)
+
+    def test_committed_uncommitted_and_untracked_changes_all_count(self):
+        self.git("switch", "-q", "-c", "topic")
+        (self.root / "committed.txt").write_text("b", encoding="utf-8")
+        self.git("add", ".")
+        self.git("commit", "-q", "-m", "topic")
+        self.assertEqual(impacted_tests.changed_paths("main"), ["committed.txt"])
+        self.assertIsNotNone(impacted_tests.stamp_key("main"))
+        (self.root / "edited.txt").write_text("changed", encoding="utf-8")
+        (self.root / "new file.txt").write_text("c", encoding="utf-8")
+        self.assertEqual(impacted_tests.changed_paths("main"), ["committed.txt", "edited.txt", "new file.txt"])
+        self.assertIsNone(impacted_tests.stamp_key("main"))
+
+    def test_an_untracked_file_alone_stops_the_pass_being_remembered(self):
+        (self.root / "new.txt").write_text("c", encoding="utf-8")
+        self.assertIsNone(impacted_tests.stamp_key("main"))
 
 
 class TracedReads(unittest.TestCase):
@@ -182,6 +248,16 @@ class TracedReads(unittest.TestCase):
         self.assertIn("scripts/child.py", reads)
         self.assertIn("scripts/only_child.py", reads)
         self.assertIn("data/child.txt", reads)
+
+    def test_a_folder_the_test_module_lists_as_it_loads_is_noted(self):
+        code, reads, err = self.run_traced(
+            "import os, unittest\n"
+            "FRAMES = os.listdir('data/frames')\n"
+            "class T(unittest.TestCase):\n"
+            "    def test_it(self):\n"
+            "        self.assertEqual(FRAMES, ['a.json'])\n")
+        self.assertEqual(code, 0, err)
+        self.assertIn("data/frames/", reads)
 
     def test_listing_the_test_folder_itself_and_failing_are_reported(self):
         code, reads, err = self.run_traced(

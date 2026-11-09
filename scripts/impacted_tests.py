@@ -4,35 +4,43 @@
 
 Usage: python -B scripts/impacted_tests.py [--base REF] [--list]
 
-`scripts/ci.py --event pr` runs it after the workflow's quick gates. It compares HEAD with the base the way
-ci_paths does and runs, in this order:
+`scripts/ci.py --event pr` runs it after the workflow's quick gates. It compares the working tree, untracked files
+included, with the base, and runs in this order:
 - the scripts tests the change reaches (scripts_tests);
-- `cargo test` for each changed Rust package and every package that depends on it by path, in that package's own
-  workspace. The crates' tests read capsuleer-schemas/, packages/ and the app images, so a change there counts as a
-  change to capsule-compiler, which every crate depends on;
-- `vitest related` for the changed app, package and schema files, plus the app files that load the runtime module
-  when a crate it is built from changed. The runtime module is rebuilt first.
-The whole suites still run after merge. A pass is remembered for HEAD's tree and the base in temp/, so landing
-doesn't rerun what already passed on the same code (decision delivery_audit_each_goal; owner stopped merges on
-2026-10-30 when a pull request waited on checks already run). Every child starts hidden.
+- `cargo test` for each changed Rust package and every package that depends on it by path, from its own workspace's
+  folder so cargo reads that workspace's settings. The crates' tests read capsuleer-schemas/, packages/, the app
+  images and tools/worldgen/, so a change there counts as a change to capsule-compiler, which every crate depends on;
+- `vitest related` for the changed app, package and schema files, the app files that still name a deleted one, and
+  the app files that load the runtime module when a crate it is built from changed. The runtime module is rebuilt
+  first.
+The whole suites still run after merge. A pass on a clean tree is remembered for HEAD's tree and the base in
+temp/, so landing doesn't rerun what already passed on the same code (decision delivery_audit_each_goal; owner
+stopped merges on 2026-10-30 when a pull request waited on checks already run). Every child starts hidden.
 """
 import argparse
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import time
 
-import ci_paths
-
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "app"
 STAMP = ROOT / "temp" / "impacted-tests.json"
 HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 WORKSPACES = ("Cargo.toml", "fork/capsule-store/Cargo.toml")
-# Folders the crates' tests read through CARGO_MANIFEST_DIR or include_str!, so a change there reaches them.
-CRATE_DATA = ("capsuleer-schemas/", "packages/", "app/cas-image.json", "app/demo-image.json")
+# Files every package in a workspace builds with: its manifest and lock file, the Cargo settings cargo reads from
+# the folder it runs in and every parent, and the vendored crates those settings point at.
+WORKSPACE_WIDE = {
+    "Cargo.toml": ("Cargo.toml", "Cargo.lock", ".cargo/", "vendor/crates/"),
+    "fork/capsule-store/Cargo.toml": ("fork/capsule-store/Cargo.toml", "fork/capsule-store/Cargo.lock",
+                                      "fork/capsule-store/.cargo/", "fork/.cargo/", ".cargo/", "fork/vendor/"),
+}
+# Folders the crates' tests read through CARGO_MANIFEST_DIR or include_str!, or run (worldgen), so a change there
+# reaches them.
+CRATE_DATA = ("capsuleer-schemas/", "packages/", "app/cas-image.json", "app/demo-image.json", "tools/worldgen/")
 DATA_OWNER = "capsule-compiler"
 RUNTIME_PACKAGE = "capsule-runtime-wasm"
 RUNTIME_MARK = "capsule_runtime_wasm"
@@ -53,13 +61,18 @@ def rel(path):
     return Path(path).resolve().relative_to(ROOT).as_posix()
 
 
+def home(manifest):
+    """The folder cargo runs in for a workspace, so it reads that workspace's own Cargo settings."""
+    return (ROOT / manifest).parent
+
+
 def packages():
     """Every Rust package in the repository's workspaces: name, folder, path dependencies and its workspace."""
     found = []
     for manifest in WORKSPACES:
         result = subprocess.run(["cargo", "metadata", "--offline", "--no-deps", "--format-version", "1",
-                                 "--manifest-path", str(ROOT / manifest)],
-                                cwd=ROOT, capture_output=True, text=True, creationflags=HIDDEN)
+                                 "--manifest-path", "Cargo.toml"],
+                                cwd=home(manifest), capture_output=True, text=True, creationflags=HIDDEN)
         if result.returncode:
             raise Refused(f"cargo metadata failed for {manifest}: {result.stderr.strip()[-400:]}")
         for package in json.loads(result.stdout)["packages"]:
@@ -77,11 +90,7 @@ def rust_tests(changed, listed):
             seeds |= {p["dir"] for p in listed if p["name"] == DATA_OWNER}
             continue
         for manifest in WORKSPACES:
-            home = Path(manifest).parent.as_posix()
-            top = "" if home == "." else home + "/"
-            rest = path[len(top):] if path.startswith(top) else None
-            # The workspace's manifest, lock file, Cargo settings or vendored crates reach all its packages.
-            if rest is not None and (rest in ("Cargo.toml", "Cargo.lock") or rest.startswith((".cargo/", "vendor/"))):
+            if path.startswith(WORKSPACE_WIDE[manifest]):
                 seeds |= {p["dir"] for p in listed if p["workspace"] == manifest}
         seeds |= {p["dir"] for p in listed if path.startswith(p["dir"])}
     reached = set(seeds)
@@ -95,8 +104,8 @@ def rust_tests(changed, listed):
     for manifest in WORKSPACES:
         names = sorted(p["name"] for p in chosen if p["workspace"] == manifest)
         if names:
-            commands.append({"name": f"cargo test ({', '.join(names)})", "cwd": ROOT,
-                             "run": ["cargo", "test", "--offline", "--manifest-path", manifest,
+            commands.append({"name": f"cargo test ({', '.join(names)})", "cwd": home(manifest),
+                             "run": ["cargo", "test", "--offline", "--manifest-path", "Cargo.toml",
                                      *[arg for name in names for arg in ("-p", name)]]})
     return commands, {p["name"] for p in chosen}
 
@@ -104,19 +113,15 @@ def rust_tests(changed, listed):
 # The read hook: an audit hook that notes every repository file a Python process opens (imports included), every
 # folder it lists and every repository path a child is started on, and writes them out when the process ends.
 HOOK = r'''
-import atexit, json, os, shlex, sys
+import atexit, json, os, shlex, sys, threading
 def _capsuleer_trace(root, out):
-    root, seen, busy = os.path.realpath(root), set(), [False]
+    root, seen, local = os.path.realpath(root), set(), threading.local()
     def by_importer():
         # Python's import system lists every folder on sys.path, and discover lists scripts/tests to find the
-        # test file; those listings aren't the test's reads.
-        frame = sys._getframe(2)
-        while frame is not None:
-            name = frame.f_code.co_filename.replace(os.sep, "/")
-            if "importlib" in name or name.endswith("unittest/loader.py"):
-                return True
-            frame = frame.f_back
-        return False
+        # test file; those listings aren't the test's reads. Only the direct caller counts, so a listing a module
+        # makes while it loads is still noted.
+        name = sys._getframe(2).f_code.co_filename.replace(os.sep, "/")
+        return "importlib" in name or name.endswith("unittest/loader.py")
     def note(value, folder=False):
         path = os.path.realpath(os.fsdecode(value))
         if path.startswith(root + os.sep):
@@ -127,9 +132,9 @@ def _capsuleer_trace(root, out):
         elif path == root and folder:
             seen.add("/")   # listing the repository's top level: every change reaches it
     def hook(event, args):
-        if busy[0]:
+        if getattr(local, "busy", False):
             return
-        busy[0] = True
+        local.busy = True
         try:
             if event == "open" and args and not isinstance(args[0], int):
                 note(args[0])
@@ -152,7 +157,7 @@ def _capsuleer_trace(root, out):
         except Exception:
             pass   # a device name such as nul, a descriptor, a path on another drive: not a repository file
         finally:
-            busy[0] = False
+            local.busy = False
     def dump():
         with open(out, "w", encoding="utf-8") as handle:
             json.dump(sorted(seen), handle)
@@ -172,7 +177,7 @@ children = os.path.join(os.path.dirname(os.path.abspath(out)), "children")
 os.makedirs(children, exist_ok=True)
 with open(os.path.join(children, "sitecustomize.py"), "w", encoding="utf-8") as handle:
     handle.write(HOOK + "\n_capsuleer_trace(os.environ['CAPSULEER_TRACE_ROOT'], os.path.join("
-                 "os.environ['CAPSULEER_TRACE_DIR'], 'reads-%d.json' % os.getpid()))\n")
+                 "os.environ['CAPSULEER_TRACE_DIR'], 'reads-%d-%s.json' % (os.getpid(), os.urandom(6).hex())))\n")
 os.environ.update(CAPSULEER_TRACE_ROOT=root, CAPSULEER_TRACE_DIR=children,
                   PYTHONPATH=os.pathsep.join(filter(None, [children, os.environ.get("PYTHONPATH")])))
 seen = _capsuleer_trace(root, os.path.join(children, "reads-runner.json"))
@@ -191,10 +196,19 @@ sys.exit(0 if result.wasSuccessful() else 1)
 '''
 
 
-def reads_map_path():
-    """Shared by every worktree: the main checkout's temp/, found from Git's common folder."""
+def reads_dir():
+    """One record per test file, shared by every worktree: the main checkout's temp/, found from Git's common
+    folder."""
     common = Path(git("rev-parse", "--path-format=absolute", "--git-common-dir"))
-    return common.resolve().parent / "temp" / "impacted-tests" / "scripts-reads.json"
+    return common.resolve().parent / "temp" / "impacted-tests" / "reads"
+
+
+def recorded(name):
+    """A test file's recorded reads, or None when it has none (or it can't be read)."""
+    try:
+        return set(json.loads((reads_dir() / f"{name}.json").read_text(encoding="utf-8")))
+    except (OSError, ValueError):
+        return None
 
 
 def reached(reads, changed):
@@ -207,14 +221,11 @@ def reached(reads, changed):
 
 def scripts_tests(changed):
     """One step per scripts test file whose recorded reads include a changed path, or that has no record yet."""
-    try:
-        known = json.loads(reads_map_path().read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        known = {}
     steps = []
     for test in sorted((ROOT / "scripts/tests").glob("test_*.py")):
         name = test.name
-        if name in known and not reached(set(known[name]), changed):
+        reads = recorded(name)
+        if reads is not None and not reached(reads, changed):
             continue
         steps.append({"name": f"scripts test {name}", "cwd": ROOT, "traced": name,
                       "run": [sys.executable, "-B", "-c", TRACED, str(ROOT), name]})
@@ -222,37 +233,52 @@ def scripts_tests(changed):
 
 
 def save_reads(name, path):
-    """Record what a traced test file read, beside the other files' records; with no path, forget its record."""
-    store = reads_map_path()
-    try:
-        known = json.loads(store.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        known = {}
+    """Add what a traced test file read to its record; with no path, forget the record.
+
+    A record only grows: another worktree's branch, or a run that skipped tests on this machine, may read less,
+    and a missing read would let a change through untested. Each write replaces the file whole, so a run in
+    another worktree never sees half of it."""
+    store = reads_dir() / f"{name}.json"
     if path is None:
-        known.pop(name, None)
-    else:
-        known[name] = json.loads(Path(path).read_text(encoding="utf-8"))
+        store.unlink(missing_ok=True)
+        return
+    reads = (recorded(name) or set()) | set(json.loads(Path(path).read_text(encoding="utf-8")))
     store.parent.mkdir(parents=True, exist_ok=True)
-    store.write_text(json.dumps(known, indent=1, sort_keys=True), encoding="utf-8")
+    partial = store.with_name(f"{store.name}.{os.getpid()}.part")
+    partial.write_text(json.dumps(sorted(reads), indent=1), encoding="utf-8")
+    os.replace(partial, store)
 
 
-def runtime_loaders():
-    """App files that load the runtime module, found by its module name."""
+def app_code_naming(marks):
+    """The app's code files whose text contains any of the marks."""
     found = []
     for path in git("ls-files", "app").splitlines():
         if path.startswith("app/node_modules/") or not path.endswith((".ts", ".tsx", ".mjs", ".js")):
             continue
         try:
-            if RUNTIME_MARK in (ROOT / path).read_text(encoding="utf-8"):
-                found.append(path)
+            text = (ROOT / path).read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError):
             continue
+        if any(mark in text for mark in marks):
+            found.append(path)
     return found
 
 
+def runtime_loaders():
+    """App files that load the runtime module, found by its module name."""
+    return app_code_naming([RUNTIME_MARK])
+
+
+def importers(deleted):
+    """App files that still name a deleted file in a path (`./x`, `../src/x`). vitest related can't follow imports
+    of a file that is gone, so its importers stand in for it."""
+    return app_code_naming(["/" + Path(path).stem for path in deleted]) if deleted else []
+
+
 def app_tests(changed, crates):
-    files = [p for p in changed if p.startswith(APP_INPUTS) and not p.startswith("app/node_modules/")
-             and (ROOT / p).is_file()]
+    inputs = [p for p in changed if p.startswith(APP_INPUTS) and not p.startswith("app/node_modules/")]
+    files = [p for p in inputs if (ROOT / p).is_file()]
+    files += [p for p in importers([p for p in inputs if not (ROOT / p).exists()]) if p not in files]
     if RUNTIME_PACKAGE in crates:
         files += [p for p in runtime_loaders() if p not in files]
     if not files:
@@ -267,15 +293,27 @@ def app_tests(changed, crates):
                      "--bail", "1", "--passWithNoTests", *[str(ROOT / p) for p in files]]}]
 
 
+def changed_paths(base):
+    """What the tests will see differ from the base: committed and uncommitted changes, and new untracked files.
+    Renames count as a deletion and an addition, as in ci_paths."""
+    tracked = subprocess.run(["git", "diff", "--no-ext-diff", "--no-renames", "--name-only", "-z", base, "--"],
+                             cwd=ROOT, capture_output=True, check=True, creationflags=HIDDEN).stdout
+    untracked = subprocess.run(["git", "ls-files", "--others", "--exclude-standard", "-z"],
+                               cwd=ROOT, capture_output=True, check=True, creationflags=HIDDEN).stdout
+    names = (tracked + b"\0" + untracked).split(b"\0")
+    return sorted({name.decode("utf-8", errors="surrogateescape") for name in names if name})
+
+
 def plan(base):
-    changed = ci_paths.changed_paths(base, "HEAD", ROOT)
+    changed = changed_paths(base)
     rust, crates = rust_tests(changed, packages())
     return scripts_tests(changed) + rust + app_tests(changed, crates)
 
 
 def stamp_key(base):
-    """HEAD's tree and the base commit, or None while the working tree has changes the tests would also see."""
-    if git("status", "--porcelain", "--untracked-files=no"):
+    """HEAD's tree and the base commit, or None while the working tree has changes or new files the tests would
+    also see."""
+    if git("status", "--porcelain"):
         return None
     return {"tree": git("rev-parse", "HEAD^{tree}"), "base": git("rev-parse", base)}
 
@@ -337,7 +375,7 @@ def main(argv=None):
             STAMP.parent.mkdir(exist_ok=True)
             STAMP.write_text(json.dumps(key), encoding="utf-8")
         return code
-    except (OSError, subprocess.CalledProcessError) as error:
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
         print(f"impacted tests: {error}", file=sys.stderr)
         return 1
     except Refused as error:

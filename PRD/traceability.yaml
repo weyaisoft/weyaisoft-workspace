@@ -1951,7 +1951,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 3
     review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
-  reviewed_sha256: dd13f2e1f1096125078ca4ef83eabdd5b1c95d8f0c620868828e27255bab810f
+  reviewed_sha256: 925ea9c358462028be0e539d2ff93279bc51b4cc298935b3cbd32145ec595f16
 - path: .claude/skills/capsuleer-records/SKILL.md
   role: implementation
   mode: inline
@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 7549675026452471496aa6fd2b4954c5d32f6fdd2260252ba49441fa14a44c03
+  reviewed_sha256: b00125595f7cfbb7d2a65b3921ba5823e3d6fa32aac7fa5bc80a22310d2f1814
 - path: README.md
   role: support
   mode: inline
@@ -97233,7 +97233,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 0f52cc7d19eea619f1fb3d353dafc1dfb25c9f606acff628b0379bc611fa5655
+  reviewed_sha256: 8eb55f05ae84e9e81a5c4db948376defaecd205268b96e29efb6a3ab5554cbfb
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -125310,7 +125310,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: a8d06efe6c402dcdd6fe78e8ef72e505895ef5c7e03507e25508fddb32832d87
+  reviewed_sha256: 034fc376c6a7249b50a62184d0206c3cef9bde5e281e8c6d7a49f8912ae6bea2
 - path: scripts/build_wasm.py
   role: implementation
   mode: inline
@@ -126208,7 +126208,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 3484f0c44a4f4e6bee7a826bbe50e18f2ab0a5d445b280d8782da0628888a455
+  reviewed_sha256: 9652b56394cff49bfc3fe0c2953f2897c68239b909b39fb0ce9b1515dad5b79a
 - path: scripts/map_new_files.py
   role: implementation
   mode: inline
@@ -127689,7 +127689,7 @@ files:
   - id: TST-0001
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 42796ced426daf368a3af35eb893c5bae75bb45f0c4215ba93d94b23439a98b2
+  reviewed_sha256: 3c46a9bf27ddadc505c72df87b339291c4e15729703af7c0916e7f9aed275898
 - path: scripts/tests/test_machine_schema_description.py
   role: test
   mode: inline
