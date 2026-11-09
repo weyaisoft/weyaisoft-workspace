@@ -69,6 +69,14 @@ fix. Run a whole suite once, at the end, only when the change reaches shared gro
 module, capc's emit, the generated images' shape, or test and CI tooling. Note what the impact check found, what
 ran and why the rest didn't.
 
+When a failure, a review or a triage row turns out to be a schema gap (a schema can't say what CAS needs) or a
+compiler fault (capc accepts what it should refuse, refuses what it should accept, crashes, or reports the wrong
+thing, in place or wording), add an open entry to `packages/cas/failures.yaml` the moment you know, as `PRD/README.md`
+says. Close it in the pull request that fixes it, with `fix: PR <number>` and the test that proves the fix, once
+`gh pr create` has given the number. A fault found and fixed inside the same pull request, a review finding
+included, still gets an entry, already closed. This log is REQ-0027's record of what the platform couldn't do, and it stays true only if each
+entry goes in when the fault is found. A wrong capsule, or an app, store, runtime or tooling bug or a flaky test, doesn't go in it.
+
 ## 5. Run it live
 
 For anything owner will see or that touches the store:

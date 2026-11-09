@@ -49,6 +49,15 @@ open_questions: []
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
+  - id: goal18_failure_log
+    outcome: "Goal 18 (REQ-0027) - packages/cas/failures.yaml holds every schema gap and compiler fault met while building CAS goals 1 to 11, each closed with its fixing pull request and the test that proves it, and the build method logs each new one as it's found."
+    status: done
+    acceptance_check: "feat/failure-log merged with - one entry per real schema gap or compiler fault met in goals 1 to 11 (built from 2026-11-04), each checked by scripts/failure_log.py (its named test exists); the capsuleer-build skill telling the builder to log a schema gap or compiler fault when it's found; goal 11's unknown-op wording among the entries; reviewed."
+    evidence:
+      - "Root cause - no skill or AGENTS.md line mentions packages/cas/failures.yaml (searched .claude/skills/*/SKILL.md and AGENTS.md on f9db56d3), so nothing prompted logging after the seat pipeline ended; the file is unchanged since 46bf9083 (2026-10-28)."
+      - "packages/cas/failures.yaml holds 20 entries (13 closed, 7 open); scripts/failure_log.py passes; the 13 named tests pass (7 capc, 4 capsule-store, 2 app). Internal review (roadshow-progress:review-high) found 6 missed faults and wording fixes, all taken."
+      - "The capsuleer-build skill's section 4 says to log a schema gap or compiler fault when found, and close it in the fixing pull request."
+    blockers: []
   - id: remaining_goals
     outcome: "owner asked (2026-11-08) for one task that gets through every remaining goal in PRD/goals.md - goals 12 to 27, the last being CAS release acceptance - after a gap analysis turned each uncovered brainstorm and PRD criterion into a goal."
     status: in_progress

@@ -1951,7 +1951,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 3
     review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
-  reviewed_sha256: 7de392b7becc50b9a55e4ab0e832cf2f321dd44c4a8aa28dd6f7adde646e2ff8
+  reviewed_sha256: 5d9a22f7478d929cb07cff91a05b9d6cbf7a9bc9e7d668463c5d4afc22029c74
 - path: .claude/skills/capsuleer-records/SKILL.md
   role: implementation
   mode: inline
@@ -7115,7 +7115,7 @@ files:
   - id: REQ-0027
     reviewed_revision: 2
     review_note: Added for goal 18 on 2026-11-08; reviewed against revision 2.
-  reviewed_sha256: 4a00c9c79da6bd612e85c16759a8651607604e84a14cdd1b669102aab1df5468
+  reviewed_sha256: 42b4bff0287ace1fe1483f43642be3f7ca78025b1c8e9505f20e85d93ce6376e
 - path: PRD/implementation.yaml
   role: planning
   mode: inline
@@ -94955,7 +94955,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: b914d2c5f7cfef4abd78bb8d30ed85fbaddc002ad0e87a2c6cb877854fbe4113
+  reviewed_sha256: 0e21c9da688b7372d10a15f43f0c095e857ba590ed3f346a84251ffe9752351c
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -112427,7 +112427,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: d39fe02012576476380b53e2b20b31ce9c708ebb86048eed29627db7df3f6529
+  reviewed_sha256: 97d5f1a596714aae6868bd0a064a16b8c99cbd84209812ec88a59601d8c3216d
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -112820,7 +112820,7 @@ files:
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 4. Revision 5 records status
       and evidence; the mapped coverage is unchanged.
-  reviewed_sha256: 5ecd20d5e286194894b8141fdc824ecde7c124a67f4ba8f6df25fcc0f73f1114
+  reviewed_sha256: 5f6cc41cdd99417fec613d2bef5724a0684dcf88240d05d0eab04dc492570541
 - path: packages/cas/frame/app.json
   role: implementation
   mode: manifest
