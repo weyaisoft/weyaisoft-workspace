@@ -36,7 +36,7 @@ struct Transition {
 #[derive(Clone)]
 pub(crate) struct Current {
     state: String,
-    locals: BTreeMap<String, Runtime>,
+    pub(crate) locals: BTreeMap<String, Runtime>,
 }
 
 /// The result of starting a machine or of one event.
@@ -149,7 +149,10 @@ impl Session<'_> {
             return Err(Refusal::new("R_MACHINE", format!("machine {machine} has already started")));
         }
         self.check_recordings(inputs)?;
-        self.machine_run(machine, instance, None, Current { state: m.initial.clone(), locals: BTreeMap::new() }, inputs)
+        // An instance starts from the host's values for its device, person and world locals.
+        let locals = self.seeded.iter().filter(|((_, i), _)| i.as_deref() == instance)
+            .filter(|((v, _), _)| m.body.members.contains(v)).map(|((v, _), value)| (v.clone(), value.clone())).collect();
+        self.machine_run(machine, instance, None, Current { state: m.initial.clone(), locals }, inputs)
     }
 
     /// Dispatches one event to the default instance: the highest-priority transition from its current state for that
@@ -203,7 +206,7 @@ impl Session<'_> {
         };
         let mut frame = Frame::new(image, id, path.clone(), BTreeMap::new(), &[]);
         self.bytes = Some(crate::ByteBudget::new(image, id, inputs)?);
-        self.writes = Some(Writes { locals: vec![before.locals.clone()], shared: BTreeMap::new() });
+        self.writes = Some(Writes { locals: vec![before.locals.clone()], ..Writes::default() });
         let (mut state, mut transitions, mut actions) = (before.state.clone(), vec![], vec![]);
         let result = match event {
             None => self.enter_state(id, &state, &mut frame, &mut walk, &mut actions),
@@ -211,7 +214,12 @@ impl Session<'_> {
         };
         self.remember(&frame.path, &frame.values);
         let (failure, _) = self.conclude(result.err(), &mut frame, &mut walk);
-        let writes = self.writes.take().unwrap_or_default();
+        let mut writes = self.writes.take().unwrap_or_default();
+        // A run-lifetime variable's write ends with its run (REQ-0040); an instance keeps the rest of its locals.
+        writes.shared.retain(|variable, _| crate::outlasts_run(image, variable));
+        if let Some(locals) = writes.locals.first_mut() {
+            locals.retain(|variable, _| crate::outlasts_run(image, variable));
+        }
         let shared: Vec<String> = writes.shared.keys().cloned().collect();
         let mut unwritten = vec![];
         // A shared write a failed run didn't commit is among those the machine could set, which settle marks when a
@@ -290,7 +298,7 @@ impl Session<'_> {
     /// A machine's local variables: what its runs have set, else their starting values.
     fn machine_variables(&mut self, id: &str, current: &Current, inputs: &Inputs) -> BTreeMap<String, Runtime> {
         let image = self.image;
-        self.writes = Some(Writes { locals: vec![current.locals.clone()], shared: BTreeMap::new() });
+        self.writes = Some(Writes { locals: vec![current.locals.clone()], ..Writes::default() });
         let variables = image.machines[id].body.members.iter()
             .filter(|n| image.capsules[*n].op["name"] == "variable" && image.capsules[*n].op["audience"] != "shared")
             .map(|n| (n.clone(), self.variable(n, inputs))).collect();

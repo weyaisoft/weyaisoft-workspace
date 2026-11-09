@@ -80,6 +80,6 @@ for (const bytes of [Buffer.alloc(0), Buffer.from('{'), Buffer.from('[]'), Buffe
 assert.deepEqual(ok({ op: 'inspect', session }), before, 'refusals and malformed requests preserve the session')
 const other = ok({ op: 'open', image, locale: 'en-GB' }).session
 assert.notEqual(other, session)
-assert.deepEqual(ok({ op: 'inspect', session: other }), { shared: {}, machines: {} })
+assert.deepEqual(ok({ op: 'inspect', session: other }), { shared: {}, machines: {}, lasting: [] })
 assert.deepEqual(ok({ op: 'inspect', session }), before, 'opening another session preserves this one')
 console.log('PASS wasm evaluation, refused calls, malformed UTF-8/JSON, and independent sessions')

@@ -59,7 +59,7 @@ pub struct ScriptRun {
 }
 
 /// What a traced run started from - its script, trigger and host inputs (the recorded clock, events and effect
-/// completions among them), and the session state it could read: shared variables, and the op states, values kept
+/// completions among them), and the session state it could read: shared variables, locals that outlast a run, and the op states, values kept
 /// from earlier runs and throttle windows under its script's path (a run reads no other), and for a queued run its
 /// causal chain's budget so far. State that a run a secret decided left behind is left out: a run that read it would
 /// have its trace end at a secret and keep no recording. [`Session::replay`] runs it
@@ -73,6 +73,7 @@ pub struct Recording {
     state: BTreeMap<String, crate::ops::State>,
     previous: BTreeMap<String, Runtime>,
     shared: BTreeMap<String, Runtime>,
+    kept: BTreeMap<String, Runtime>,
     throttle_windows: BTreeMap<String, i64>,
     chain: Option<crate::queue::Chain>,
     image: u64,
@@ -225,6 +226,7 @@ struct Undo {
     frame: Frame,
     locals: BTreeMap<String, Runtime>,
     shared: BTreeMap<String, Runtime>,
+    kept: BTreeMap<String, Runtime>,
     stack: Vec<String>,
     _byte_values: Vec<Rc<crate::ValueBytes>>,
 }
@@ -330,21 +332,29 @@ impl<'a> Session<'a> {
         let mut frame = Frame::new(image, script, format!("{script}/"), interface(image, script, inputs), &[]);
         frame.unread = payload;
         self.bytes = Some(crate::ByteBudget::new(image,script,inputs)?);
-        self.writes = Some(Writes { locals: vec![BTreeMap::new()], shared: BTreeMap::new() });
+        self.writes = Some(Writes { locals: vec![BTreeMap::new()], ..Writes::default() });
         let stopped = self.frame(&mut frame, trigger, &mut walk).err();
         // Like program evaluation, completed values remain available even when a later step fails.
         self.remember(&frame.path, &frame.values);
         let (failure, compensation_failures) = self.conclude(stopped, &mut frame, &mut walk);
         self.mark_crossed(&mut walk);
-        let writes = self.writes.take().unwrap_or_default();
+        let mut writes = self.writes.take().unwrap_or_default();
+        // A run-lifetime variable's write ends with its run (REQ-0040).
+        writes.shared.retain(|variable, _| crate::outlasts_run(image, variable));
         let changed: Vec<String> = writes.shared.keys().cloned().collect();
-        // Shared variables change only when the run ends without an error. One a failed run didn't commit is among
-        // those the script could set, which settle marks when a secret decided the run.
+        // Shared variables, and locals that outlast a run, change only when the run ends without an error. One a failed
+        // run didn't commit is among those the script could set, which settle marks when a secret decided the run.
         if failure.is_none() {
             for variable in &changed {
                 self.touch("shared", variable);
             }
             self.shared.extend(writes.shared);
+            let mut kept = writes.kept;
+            kept.extend(writes.locals.into_iter().next().unwrap_or_default().into_iter().filter(|(v, _)| crate::outlasts_run(image, v)));
+            for variable in kept.keys() {
+                self.touch("kept", variable);
+            }
+            self.kept.extend(kept);
             self.queue_clock(walk.now);
             self.queue_writes(inputs, &changed);
         }
@@ -369,6 +379,7 @@ impl<'a> Session<'a> {
             state: public(&self.state, own("state")),
             previous: public(&self.previous, own("previous")),
             shared: public(&self.shared, |key| !self.marked("shared", key)),
+            kept: public(&self.kept, |key| !self.marked("kept", key)),
             throttle_windows: public(&self.throttle_windows, own("throttle")),
             chain: self.chain_so_far(), image: self.image.loaded }
     }
@@ -384,6 +395,7 @@ impl<'a> Session<'a> {
         session.state = recording.state.clone();
         session.previous = recording.previous.clone();
         session.shared = recording.shared.clone();
+        session.kept = recording.kept.clone();
         session.throttle_windows = recording.throttle_windows.clone();
         session.queue = recording.chain.clone().map(|chain| crate::queue::Queue::replaying(&recording.script, chain, recording.inputs.at));
         session.run(&recording.script, &recording.trigger, &recording.inputs)
@@ -449,7 +461,7 @@ impl<'a> Session<'a> {
         for mut undo in std::mem::take(&mut w.undos).into_iter().rev() {
             w.compensating = Some(undo.original);
             let stack = std::mem::replace(&mut w.stack, undo.stack);
-            let writes = self.writes.replace(Writes { locals: vec![undo.locals], shared: undo.shared });
+            let writes = self.writes.replace(Writes { locals: vec![undo.locals], shared: undo.shared, kept: undo.kept });
             let valid = self.image.body(&undo.frame.script).members.contains(&undo.target)
                 && self.image.capsules[&undo.target].op["name"] == "effect";
             let result = if valid { self.step(&mut undo.frame, &undo.target, w) }
@@ -483,7 +495,7 @@ impl<'a> Session<'a> {
                 .filter(|(key,_)| held.contains(key) || key.starts_with("@write:"))
                 .map(|(_,charge)| charge.clone()).collect()).unwrap_or_default();
             w.undos.push(Undo { original: id.into(), target: target.into(), frame: f.clone(),
-                locals: writes.locals.last().cloned().unwrap_or_default(), shared: writes.shared.clone(), stack: w.stack.clone(), _byte_values: pinned });
+                locals: writes.locals.last().cloned().unwrap_or_default(), shared: writes.shared.clone(), kept: writes.kept.clone(), stack: w.stack.clone(), _byte_values: pinned });
         }
     }
 
@@ -1227,7 +1239,10 @@ impl<'a> Session<'a> {
         self.writes.as_mut().expect("a script run keeps its writes").locals.push(BTreeMap::new());
         let stopped = self.frame(&mut callee, start, w);
         self.remember(&callee.path, &callee.values);
-        self.writes.as_mut().expect("a script run keeps its writes").locals.pop();
+        // A returning call's locals that outlast a run are what its next call, in this run or a later one, starts from.
+        let writes = self.writes.as_mut().expect("a script run keeps its writes");
+        let locals = writes.locals.pop().unwrap_or_default();
+        writes.kept.extend(locals.into_iter().filter(|(v, _)| crate::outlasts_run(image, v)));
         if let Some(budget) = &mut self.bytes {
             let scope = format!("@write:{}:",callee.path);
             budget.slots.retain(|key,_| !key.starts_with(&scope));

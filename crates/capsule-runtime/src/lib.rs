@@ -966,12 +966,32 @@ fn checked_outputs(c: &Capsule, id: &str, outs: &Outs) -> Outs {
     }).collect()
 }
 
-/// The variables a script run has set: each running script's locals (the innermost call last) and the shared ones,
-/// which reach the Session only when the run ends without an error.
+/// The variables a script run has set: each running script's locals (the innermost call last), the shared ones, and
+/// the locals that outlast a run which calls that already returned set. Shared and outlasting values reach the Session
+/// only when the run ends without an error.
 #[derive(Default)]
 struct Writes {
     locals: Vec<BTreeMap<String, Runtime>>,
     shared: BTreeMap<String, Runtime>,
+    kept: BTreeMap<String, Runtime>,
+}
+
+/// The lifetimes the host keeps across an app restart (decision variable_lifetimes).
+pub const LASTING: [&str; 3] = ["device", "person", "world"];
+
+/// Whether `id` is a variable whose value outlasts the run that set it: any lifetime but run (REQ-0040).
+pub(crate) fn outlasts_run(image: &Image, id: &str) -> bool {
+    image.capsules.get(id).is_some_and(|c| c.op["name"] == "variable" && c.op["lifetime"] != "run")
+}
+
+/// A value the Session holds for a device, person or world variable, for the host to store where its lifetime says.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Lasting<'s> {
+    pub variable: &'s str,
+    /// The machine instance a machine's local belongs to; None for a default instance and for every other variable.
+    pub instance: Option<&'s str>,
+    pub lifetime: &'s str,
+    pub value: &'s Value,
 }
 
 /// Logical value ownership, independent of Rust clones and allocator layouts. Undo snapshots share these charges.
@@ -1119,6 +1139,12 @@ pub struct Session<'a> {
     state: BTreeMap<String, State>,
     previous: BTreeMap<String, Runtime>,
     shared: BTreeMap<String, Runtime>,
+    /// Script and program locals that outlast a run (machines' instances keep their own): what the last run that set
+    /// each one left, else the host's value for a device, person or world one.
+    kept: BTreeMap<String, Runtime>,
+    /// The host's values for machines' device, person and world locals, by variable and instance: an instance starts
+    /// from them.
+    seeded: BTreeMap<(String, Option<String>), Runtime>,
     writes: Option<Writes>,
     queue: Option<queue::Queue>,
     bytes: Option<ByteBudget>,
@@ -1141,7 +1167,7 @@ pub struct Session<'a> {
 }
 impl<'a> Session<'a> {
     pub fn new(image: &'a Image, locale: &str) -> Self {
-        Self { image, locale: locale.into(), state: BTreeMap::new(), previous: BTreeMap::new(), shared: BTreeMap::new(), writes: None, queue: None, bytes: None, machines: BTreeMap::new(), throttle_windows: BTreeMap::new(), test: None,
+        Self { image, locale: locale.into(), state: BTreeMap::new(), previous: BTreeMap::new(), shared: BTreeMap::new(), kept: BTreeMap::new(), seeded: BTreeMap::new(), writes: None, queue: None, bytes: None, machines: BTreeMap::new(), throttle_windows: BTreeMap::new(), test: None,
             tainted: BTreeSet::new(), tainted_under: BTreeSet::new(), wrote: BTreeSet::new(), crossed: std::cell::Cell::new(false) }
     }
 
@@ -1161,7 +1187,8 @@ impl<'a> Session<'a> {
     fn under(&self, key: &str) -> bool {
         self.tainted_under.iter().any(|path| key.starts_with(path.as_str()))
     }
-    /// The shared variables a run of `owner` could set: a set step's in it, or in a script it uses, at any depth.
+    /// What a run of `owner` could set that a later run reads, by taint_key: the shared variables, and the locals that
+    /// outlast a run, of a set step in it or in a script it uses, at any depth.
     fn could_set(&self, owner: &str) -> BTreeSet<String> {
         let (mut found, mut seen, mut next) = (BTreeSet::new(), BTreeSet::new(), vec![owner.to_string()]);
         while let Some(owner) = next.pop() {
@@ -1171,7 +1198,8 @@ impl<'a> Session<'a> {
                 match c.op["name"].as_str() {
                     Some("set") => {
                         let variable = c.op["variable"].as_str().unwrap_or_default();
-                        if self.image.capsules.get(variable).is_some_and(|v| v.op["audience"] == "shared") { found.insert(variable.to_string()); }
+                        if self.image.capsules.get(variable).is_some_and(|v| v.op["audience"] == "shared") { found.insert(taint_key("shared", variable)); }
+                        else if outlasts_run(self.image, variable) { found.insert(taint_key("kept", variable)); }
                     }
                     Some("use") => next.push(c.op["component"].as_str().unwrap_or_default().to_string()),
                     _ => {}
@@ -1206,8 +1234,8 @@ impl<'a> Session<'a> {
             for kind in ["state", "previous", "throttle"] {
                 self.tainted_under.insert(taint_key(kind, root));
             }
-            let shared = self.could_set(owner);
-            self.tainted.extend(shared.iter().map(|variable| taint_key("shared", variable)));
+            let could = self.could_set(owner);
+            self.tainted.extend(could);
             self.taint_chain();
         } else {
             for key in &wrote {
@@ -1266,6 +1294,59 @@ impl<'a> Session<'a> {
         Ok(Some((value,held)))
     }
     fn clear_byte_failure(&mut self) { if let Some(budget) = &mut self.bytes { budget.failure = None; } }
+
+    /// A variable's declared lifetime (run, session, device, person or world); None for a capsule that isn't one.
+    pub fn lifetime(&self, variable: &str) -> Option<&str> {
+        self.image.capsules.get(variable).filter(|c| c.op["name"] == "variable").and_then(|c| c.op["lifetime"].as_str())
+    }
+
+    /// Gives a device, person or world variable the value the host kept for it, before the runs that read it
+    /// (decision variable_lifetimes). A machine's local takes its instance (None, the default one); no other variable
+    /// takes one. A capsule that isn't such a variable, an instance where none belongs, or a value its type refuses is
+    /// refused.
+    pub fn keep(&mut self, variable: &str, instance: Option<&str>, value: &Json) -> Result<(), Refusal> {
+        let refuse = |reason: String| Refusal::new("R_KEPT", format!("kept value for {variable}: {reason}"));
+        let c = self.image.capsules.get(variable).filter(|c| c.op["name"] == "variable")
+            .ok_or_else(|| refuse("not a variable in the image".into()))?;
+        let lifetime = c.op["lifetime"].as_str().unwrap_or_default();
+        if !LASTING.contains(&lifetime) {
+            return Err(refuse(format!("its lifetime is {lifetime}, and the host keeps only device, person and world values")));
+        }
+        let value = Runtime::Known(Value::parse(&c.op["value_type"], value).map_err(refuse)?);
+        let shared = c.op["audience"] == "shared";
+        let machine = if shared { None } else {
+            self.image.machines.iter().find(|(_, m)| m.body.members.iter().any(|n| n == variable)).map(|(id, _)| id.clone())
+        };
+        match machine {
+            Some(machine) => {
+                let instance = instance.map(str::to_string);
+                if let Some(current) = self.machines.get_mut(&(machine, instance.clone())) {
+                    current.locals.insert(variable.into(), value.clone());
+                }
+                self.seeded.insert((variable.into(), instance), value);
+            }
+            None if instance.is_some() => return Err(refuse("only a machine's local belongs to an instance".into())),
+            None if shared => { self.shared.insert(variable.into(), value); }
+            None => { self.kept.insert(variable.into(), value); }
+        }
+        Ok(())
+    }
+
+    /// Every known value this Session holds for a device, person or world variable, for the host to store where its
+    /// lifetime says: what runs committed, else what the host kept. Sorted by variable, then instance.
+    pub fn lasting(&self) -> Vec<Lasting<'_>> {
+        let mut found: BTreeMap<(&str, Option<&str>), Lasting> = BTreeMap::new();
+        let held = self.seeded.iter().map(|((v, i), value)| (v.as_str(), i.as_deref(), value))
+            .chain(self.shared.iter().chain(&self.kept).map(|(v, value)| (v.as_str(), None, value)))
+            .chain(self.machines.iter().flat_map(|((_, i), current)| current.locals.iter().map(move |(v, value)| (v.as_str(), i.as_deref(), value))));
+        for (variable, instance, value) in held {
+            let Runtime::Known(value) = value else { continue };
+            if let Some(lifetime) = self.lifetime(variable).filter(|l| LASTING.contains(l)) {
+                found.insert((variable, instance), Lasting { variable, instance, lifetime, value });
+            }
+        }
+        found.into_values().collect()
+    }
 
     /// The value a script run of this Session last set on a shared variable.
     pub fn shared(&self, variable: &str) -> Option<&Runtime> {
@@ -1520,16 +1601,25 @@ impl<'a> Session<'a> {
 
     /// A variable's current value. In a script run a local variable holds what the run has set, else its starting value.
     /// A shared one reads the snapshot taken when the run started, never the run's own writes, which apply when it ends
-    /// (REQ-0037): what an earlier run of this Session set, else the host's value, else its starting value. Outside a
-    /// script run a local one is the host's, else its starting value.
+    /// (REQ-0037): what an earlier run of this Session set, else the host's value, else its starting value. A local one
+    /// that outlasts a run reads what this run set, else what an earlier run (or the host, for a device, person or world
+    /// one) left, else its starting value (REQ-0040). Outside a script run a run-lifetime local one is the host's, else
+    /// its starting value.
     fn variable(&self, id: &str, inputs: &Inputs) -> Runtime {
         let Some(c) = self.image.capsules.get(id).filter(|c| c.op["name"] == "variable") else {
             return Runtime::error(value::REFUSED, format!("{id} is not a variable in the image"));
         };
         let starting = || Value::parse(&c.op["value_type"], &c.op["value"]).map_or_else(|e| Runtime::error(value::PARSE_FAILED, e), Runtime::Known);
         let shared = c.op["audience"] == "shared";
+        let outlasts = !shared && outlasts_run(self.image, id);
+        let kept = || { self.peek("kept", id); self.kept.get(id).cloned() };
         if let Some(writes) = self.writes.as_ref().filter(|_| !shared) {
-            return writes.locals.last().and_then(|l| l.get(id)).cloned().unwrap_or_else(starting);
+            return writes.locals.last().and_then(|l| l.get(id)).cloned()
+                .or_else(|| if outlasts { writes.kept.get(id).cloned().or_else(kept) } else { None })
+                .unwrap_or_else(starting);
+        }
+        if let Some(v) = if outlasts { kept() } else { None } {
+            return v;
         }
         if shared {
             self.peek("shared", id);

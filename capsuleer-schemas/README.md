@@ -467,18 +467,27 @@ local/shared meaning: local variables live inside a program, script or state mac
 variables may be read by permitted components through a variable binding. All set steps for one
 variable belong to one writing script or state machine. CAS machine variables declare session lifetimes.
 
-| Lifetime | Value lasts |
-|---|---|
-| `run` | Until the run ends; a new run starts from the declared value/default |
-| `session` | Until the app closes or restarts |
-| `device` | On this device until cleared |
-| `person` | With the person's local profile |
-| `world` | In the store |
+| Lifetime | Value lasts | Kept by |
+|---|---|---|
+| `run` | Until the run ends; a new run starts from the declared value/default | The run |
+| `session` | Until the app closes or restarts | The runtime Session |
+| `device` | On this device until cleared, one value for every profile on it | The host's device storage |
+| `person` | With the person's local profile | The store, per profile |
+| `world` | For everyone | The store |
+
+The runtime applies one rule to local and shared variables, in scripts, programs and state machines alike
+(decision `variable_lifetimes`): a run reads the last committed value of a variable that outlasts a run, else
+its declared value; its writes commit only when it ends without an error; a run variable never keeps a write past
+its run; and a machine's locals belong to each instance. A called script keeps its lasting locals from one call to
+the next, in the same run or a later one. A Session holds device, person and world values only through the host:
+the host gives the values it kept when it opens the Session (`Session::keep`; the wasm ABI's `open` takes them as
+`kept`), and reads back what the Session then holds after each machine or script run (`Session::lasting`; each run's
+reply and `inspect` carry them as `lasting`). A new Session, as after an app restart, starts every other variable
+from its declared value, and a different device or profile starts from what its own storage holds.
 
 Person state belongs to the active local profile (REQ-0022, decision `plan_audit_choices`); no sign-in
 or global person id is required. Audience controls which components can see a value. It does not let
-one profile read another profile's personal state. The runtime supplies the run, session, device and
-profile identity; these schemas declare the contract and do not implement storage or retention.
+one profile read another profile's personal state.
 
 Every capsule instance can declare typed state with defaults, for example:
 

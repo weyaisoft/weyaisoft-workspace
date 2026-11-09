@@ -10,7 +10,7 @@
 //! subsequent requests carry that session and op start_machine(machine), machine_event(machine,event),
 //! run(script,trigger), evaluate(program), or inspect(). Runs accept optional inputs, default {}.
 //! Run results have their Rust result's field names, Runtime::to_json values and "capsule#port" value keys;
-//! evaluate returns Evaluation::to_json. inspect returns {shared:{id:Runtime},machines:{id:{state,variables}}}.
+//! evaluate returns Evaluation::to_json. inspect returns {shared:{id:Runtime},machines:{id:{state,variables}},lasting:[...]}.
 //! inputs mirrors Inputs: at, clock; events [{event,at,payload}]; completions [{step,at,outputs}];
 //! ports [[capsule,port,JSON]] -> Inputs::json; values [[capsule,port,Runtime JSON]] -> Inputs::value;
 //! state [[capsule,field,JSON]]; stored [[store,capsule,setting,JSON]]. JSON data isn't auto-unwrapped.
@@ -80,14 +80,14 @@ fn emits(emits: &[Emit]) -> Json {
 fn machine(run: &MachineRun) -> Json {
     json!({"machine":run.machine,"event":run.event,"state":run.state,"transitions":run.transitions,
         "actions":run.actions,"effects":effects(&run.effects),"emits":emits(&run.emits),
-        "failure":run.failure.as_ref().map(Runtime::to_json),"variables":outs(&run.variables)})
+        "failure":run.failure.as_ref().map(Runtime::to_json),"variables":outs(&run.variables),"lasting":[]})
 }
 fn script(run: &ScriptRun) -> Json {
     let values: serde_json::Map<String, Json> = run.values.iter().map(|((c,p),v)| (format!("{c}#{p}"),v.to_json())).collect();
     json!({"script":run.script,"trigger":run.trigger,"steps":run.steps,"values":values,
         "outputs":outs(&run.outputs),"effects":effects(&run.effects),"emits":emits(&run.emits),
         "failure":run.failure.as_ref().map(Runtime::to_json),
-        "compensation_failures":run.compensation_failures.iter().map(|(id,v)| json!([id,v.to_json()])).collect::<Vec<_>>()})
+        "compensation_failures":run.compensation_failures.iter().map(|(id,v)| json!([id,v.to_json()])).collect::<Vec<_>>(),"lasting":[]})
 }
 fn snapshot(id: u64) -> Json { ok(json!({"op":"inspect","session":id})) }
 fn alert() -> (Json, Inputs) {
@@ -176,7 +176,7 @@ fn refusals_are_data_and_do_not_destroy_existing_sessions() {
     for request in [json!({"op":"open","image":{},"locale":"en-GB"}),
         json!({"op":"machine_event","session":id,"machine":BAR,"event":"gesture.press"}),
         json!({"op":"inspect","session":9_007_199_254_740_991u64})] { error(1,&call(request)); }
-    assert_eq!(snapshot(id),json!({"shared":{},"machines":{}}));
+    assert_eq!(snapshot(id),json!({"shared":{},"machines":{},"lasting":[]}));
     assert!(ok(json!({"op":"run","session":id,"script":"alerts.log","trigger":"alerts.log.start"}))["failure"].is_null());
 }
 
@@ -187,7 +187,7 @@ fn sessions_are_isolated() {
     ok(json!({"op":"start_machine","session":first,"machine":BAR}));
     ok(json!({"op":"machine_event","session":first,"machine":BAR,"event":"gesture.press"}));
     assert_eq!(snapshot(first)["machines"][BAR]["state"],"visible");
-    assert_eq!(snapshot(second),json!({"shared":{},"machines":{}}));
+    assert_eq!(snapshot(second),json!({"shared":{},"machines":{},"lasting":[]}));
     let (inputs, _) = alert(); ok(json!({"op":"run","session":first,"script":"alerts.on_alert","trigger":"alerts.on_alert.start","inputs":inputs}));
     assert!(snapshot(first)["shared"].get("alerts.count").is_some());
     assert_eq!(snapshot(second)["shared"],json!({}));
@@ -218,5 +218,5 @@ fn buffers_follow_capc_ownership_and_freeing_does_not_reset_the_session() {
         assert_eq!(read(first),saved); let bad = read(second); error(2,&bad);
         capr_free_result(first); assert_eq!(read(second),bad); capr_free_result(second);
     }
-    assert_eq!(snapshot(id),json!({"shared":{},"machines":{}}));
+    assert_eq!(snapshot(id),json!({"shared":{},"machines":{},"lasting":[]}));
 }
