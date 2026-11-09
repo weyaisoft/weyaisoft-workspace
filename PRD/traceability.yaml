@@ -94955,7 +94955,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 0e21c9da688b7372d10a15f43f0c095e857ba590ed3f346a84251ffe9752351c
+  reviewed_sha256: 78ffc8c9a97bfbba4b57889db8e5236d10cf9205032e0d99a00c9b532f992e07
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -120428,7 +120428,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 7aad571711afd3a593cf76189d300c9b3e570be9cd32e1bfef8e809d065fd092
+  reviewed_sha256: 12fcfef38a40492af6e1fa8af1da9ec32ea66846c6a25e059adb17addd4ec525
 - path: scripts/README.md
   role: support
   mode: inline
@@ -122011,7 +122011,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1144 - the CAS image the renderer draws is checked current in CI, as the demo
       image is.
-  reviewed_sha256: 79650048c0a6a760169839df9d486b2a8743378aa24a39eece8ca35471783161
+  reviewed_sha256: acbd14c5842d5079d9666369312737da48459c553442ff05f5ea1aebcec81db8
 - path: scripts/tests/test_dev_store.py
   role: test
   mode: inline

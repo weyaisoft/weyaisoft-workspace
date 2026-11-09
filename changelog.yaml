@@ -2592,3 +2592,13 @@ entries:
       - "scripts/ci.py --event pr and scripts/validate_traceability.py --base origin/main passed."
     evidence:
       - packages/cas/failures.yaml
+  - date: "2026-11-09"
+    task_id: ci_paths_records_step
+    summary: "Fixed main's red push run at ee6e6d49 - PR 487's new records step used unittest discover, which test_ci_paths required to be push-only; the test now lets that one quick check run on every pull request while the rest of the suite waits for main."
+    status: verified
+    changes:
+      - "Branch fix/ci-paths-step-test - scripts/tests/test_ci_paths.py names the records check (RECORDS_CHECK), requires it to run unconditionally and to be present; patterns.yaml gains pr_gate_skips_the_python_suite and an example on the worktree npm pattern."
+    verification:
+      - "Main's push run for ee6e6d49 failed in Run regression tests with test_workflow_keeps_required_job_and_unconditional_python_gates (None != the push condition). On the branch test_ci_paths passed and the whole scripts suite passed (472 tests, 5 skipped)."
+    evidence:
+      - scripts/tests/test_ci_paths.py
