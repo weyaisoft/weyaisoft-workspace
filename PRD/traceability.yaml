@@ -17483,7 +17483,7 @@ files:
   - id: TST-0028
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 8bdcf5e60a2a94483fe2aa08991d943209237ea4c891d04ec56eb8769759045a
+  reviewed_sha256: 61e72727008ca4deed4e47921fd08b5072960b60893eb3e82430d97057736d76
 - path: app/src/App.test.tsx
   role: test
   mode: inline
@@ -18485,7 +18485,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2299 - the bar runtime exposes a program's status output to the status line.
-  reviewed_sha256: eab071e71958e730131193add5d0b086d474ef2465ca3e35422edf6bbcd6e3e3
+  reviewed_sha256: 396635114696cc9c2265532d7a10b47f1e5ac7690166cf6e5b21739c04241c72
 - path: app/command-browser.test.mjs
   role: test
   mode: inline
@@ -18953,7 +18953,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2299 - a capsule program's status output is evaluated once per session for its status line.
-  reviewed_sha256: b3ef24bddd5da9e176827bfc994d34bc5198d4fc053a8d754a6ae54e33513f3e
+  reviewed_sha256: 3531d95526c4e1982f4d2f5f26245ec6c7f6eadf6203a5099935ab498bc63205
 - path: app/src/collapse-order.test.tsx
   role: test
   mode: inline
@@ -24804,7 +24804,7 @@ files:
   - id: TST-0028
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 481a7994a7fec22c740a7c9db63ebb538317f624ed97b93e87175956d34db2c8
+  reviewed_sha256: a4b49d56ab3f65573391b2ba00dd2ee32cf1fe4e803008c800ad86ea7be795c3
 - path: app/src/spatial.test.ts
   role: test
   mode: inline
@@ -24846,7 +24846,7 @@ files:
   - id: TST-0028
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: c3b967703ba6d0d2be58868ae1e313c49fdf6818463cfe5fa6ca1449127594fe
+  reviewed_sha256: 0572c8c14fe068d02a108e6560bcf37bcaf1ac4a381937c1ac7aab66aa61d61c
 - path: app/src/text-keys.test.tsx
   role: test
   mode: inline
@@ -30813,7 +30813,7 @@ files:
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
-  reviewed_sha256: 1018f5d8ef2a42f7b74edb9844474790466026dae2618cc97421683a7a3b8558
+  reviewed_sha256: e10fd1916f38276687c09eb90aff87ca9daca0229ca6d48f0ff820212eb2ea78
 - path: app/src/schema-digest.test.ts
   role: test
   mode: inline
@@ -105556,7 +105556,7 @@ files:
   - id: REQ-0037
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: null
+  reviewed_sha256: fcb6481872b22ee51b82ec49a9ff5e75967b21914364bb1f1a469ba9418fd8e8
 - path: crates/capsule-runtime/tests/left_out.rs
   role: test
   mode: inline
@@ -106543,7 +106543,7 @@ files:
       at the script run's effective clock. Ticket 1222 covers write notifications after waits and effect
       completions, including pre-start inherited records and the same request-admission boundary for emitted
       notifications.
-  reviewed_sha256: 87384f2d287a543201a455097388090c2227423ff506ec6e7526eb4ff323e406
+  reviewed_sha256: 45c9611e14a2ceb9052208707008dfcad54db33ea26ba25bb1044a8123937e9b
 - path: crates/capsule-runtime/src/script.rs
   role: implementation
   mode: inline
@@ -106787,7 +106787,7 @@ files:
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
       marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
       and undos.
-  reviewed_sha256: 2552fecbd7da2ca5281e50598b46a8fb95a4994e0001eb91a8eb5e2a0ddf9a03
+  reviewed_sha256: eb69b03bd6131475fbae87538356f245d3c0419b7734401b688102b5a5076e76
 - path: crates/capsule-runtime/tests/chains.rs
   role: test
   mode: inline
@@ -108827,7 +108827,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
       preserved terminal failures and separately ordered undo errors.
-  reviewed_sha256: 2cc458d7e58ca7bfe04b5659c206669dfe795e8317905ccabee64b5695095da0
+  reviewed_sha256: 6ce97d3435f03c1a273479f52c2027ee54d96bbec9663f8ee045eeb089791c6d
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -111242,7 +111242,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: f85551ae50ba56ba514e71f3f6457e5c7caeb73123e71cf2d9d85d4719eab5dd
+  reviewed_sha256: 81e35edcedaf163d5e427c6195fda67c763035991a8986ad58caa9df27c9c39e
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -136874,7 +136874,7 @@ files:
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
-  reviewed_sha256: 0b07946949ee988e2e3624b4a869f3e8ec69226af6106a3ad7441ffabfe4e0bc
+  reviewed_sha256: e903cb1dbaf2c7516cff047bcc2e4aec06049ada965fc9959553f27451498026
 - path: crates/capsule-runtime-wasm/tests/abi.rs
   role: test
   mode: inline
@@ -137045,7 +137045,7 @@ files:
     reviewed_revision: 5
     review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
       recorded inputs, rollback, inspection and buffer ownership.'
-  reviewed_sha256: e0748357a3a92fd34c2259b3d904504231773a778a301eea7f786f37c676146c
+  reviewed_sha256: dbe0fec7c02a5f0cee01370bc6aa9179800ab7b3f9abe73a4da5e8aabbd8218b
 - path: crates/capsule-runtime-wasm/tests/acceptance.mjs
   role: test
   mode: inline
