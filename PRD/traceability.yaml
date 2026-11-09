@@ -1951,7 +1951,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 3
     review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
-  reviewed_sha256: 7de392b7becc50b9a55e4ab0e832cf2f321dd44c4a8aa28dd6f7adde646e2ff8
+  reviewed_sha256: fc06a20337e3b27cd4e9bba03f20a99ffa452c51df56688eb3525b8dd1945c44
 - path: .claude/skills/capsuleer-records/SKILL.md
   role: implementation
   mode: inline
@@ -7115,7 +7115,7 @@ files:
   - id: REQ-0027
     reviewed_revision: 2
     review_note: Added for goal 18 on 2026-11-08; reviewed against revision 2.
-  reviewed_sha256: 4a00c9c79da6bd612e85c16759a8651607604e84a14cdd1b669102aab1df5468
+  reviewed_sha256: 42b4bff0287ace1fe1483f43642be3f7ca78025b1c8e9505f20e85d93ce6376e
 - path: PRD/implementation.yaml
   role: planning
   mode: inline
@@ -112820,7 +112820,7 @@ files:
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 4. Revision 5 records status
       and evidence; the mapped coverage is unchanged.
-  reviewed_sha256: 5ecd20d5e286194894b8141fdc824ecde7c124a67f4ba8f6df25fcc0f73f1114
+  reviewed_sha256: 6bf00b0b63bf8608730512d1a1a68c43efe8aeaa22fdee2eda99545c48e5bdaa
 - path: packages/cas/frame/app.json
   role: implementation
   mode: manifest
