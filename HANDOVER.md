@@ -37,7 +37,9 @@ Replace this file at the next handover; Git keeps the old ones.
 
 ## Working outside Claude Code
 
-These notes come from the Claude Code setup. None of them has been tried in T3 Code yet.
+These notes come from the Claude Code setup. Checked in T3 Code on 2026-11-09: a Claude session there runs on
+Claude Code, so the project skills load and the SessionStart and Stop hooks run as they did. The skills and hooks
+come from the checkout the session opens in, so keep `D:/Projects/Capsuleer` on current main.
 
 - `AGENTS.md` holds the rules. `CLAUDE.md` adds Claude Code notes on top of it.
 - The skills are plain files, `.claude/skills/<name>/SKILL.md`: capsuleer-build (how a change goes from goal to
