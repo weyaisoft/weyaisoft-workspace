@@ -2898,3 +2898,16 @@ entries:
     evidence:
       - HANDOVER.md
       - PRD/triage.md
+  - date: "2026-11-09"
+    task_id: t3_handover_notes
+    summary: Clean the main checkout and correct the npm cache note (branch records/cleanup-main-checkout)
+    status: verified
+    changes:
+      - "Main checkout D:/Projects/Capsuleer - owner asked to clean what isn't needed. Discarded the .env.example edit (one empty DEEPINFRA_API_KEY line; nothing in Capsuleer reads it, and the DeepInfra agents were retired, decision of 2026-11-02), dropped stash@{0} (an older copy of the same empty placeholders, commit 4246f064) and deleted the untracked root vendor/npm (npm logs only). .env, which holds the real keys, is untouched."
+      - "PRD/triage.md - removed the row saying the offline npm cache is empty. The cache is app/vendor/npm (353 tracked files); the failed offline install had pointed at the root folder by mistake. This corrects the previous entry."
+      - "HANDOVER.md - the 'leave alone' list drops the three cleaned items and names .env."
+    verification:
+      - "Value lengths of .env.example in the working copy and in the stash were all 0; git grep on origin/main found DEEPINFRA_API_KEY only in .env.example; git ls-files app/vendor/npm listed 353 files."
+    evidence:
+      - HANDOVER.md
+      - PRD/triage.md
