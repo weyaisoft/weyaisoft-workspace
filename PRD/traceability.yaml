@@ -5718,7 +5718,7 @@ files:
   - id: TST-0024
     reviewed_revision: 5
     review_note: The workflow runs capsuleer-schemas/example-coverage.test.mjs, which keeps a valid and a refused example for every value type and op.
-  reviewed_sha256: b1577a71553d8ce5869b792f7d39383e24537fc39546efeaca71c77f1e2794bf
+  reviewed_sha256: 80a7529bdb5dc0039bfa40d376c1ceac00bb55d2ec4aff4d89d5d23dcbaba9e0
 - path: .gitignore
   role: support
   mode: inline
@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 67a4e3be8a836c133a4131e3197f2f681f8f69eb4b4b45361c1a00a497b77dd7
+  reviewed_sha256: 1678fd8c23c20396f10ca7e5ab32dee3756d913fae3a391c9fa5ce62fe61c4bc
 - path: README.md
   role: support
   mode: inline
@@ -97548,7 +97548,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 253a43e442163562d92dcf26c9be397dbd2f9fed20ae9718f312134d67d86712
+  reviewed_sha256: 8fbb78908d63030848b52ea5621dcd9de4ac14389f2b7042bdc48912b4378a5d
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -110847,7 +110847,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 6d2c5dc5d1acc09b973cd1d1ce109e98e98d136f292f81db7be7371b6e0c0dfc
+  reviewed_sha256: b3ee6f46441545706ca139bf6d202cb3250d2782fcd545463d1313b5f18e2ea6
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -127464,7 +127464,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1144 - the CAS image the renderer draws is checked current in CI, as the demo
       image is.
-  reviewed_sha256: acbd14c5842d5079d9666369312737da48459c553442ff05f5ea1aebcec81db8
+  reviewed_sha256: 095be2ccd961e29fa15529df0ffcac49d876b0d4e2f14175977d7286a1081494
 - path: scripts/tests/test_delivery.py
   role: test
   mode: inline
@@ -139137,4 +139137,4 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 2cb2f10c172910c1f247ca10f2a78199e371fadbee74f8a85ede6b7dbb11d890
+  reviewed_sha256: 39990ec1dac0ea4633daeee1db5b53a8d18239b12ce1737b392eee15b75a9e91

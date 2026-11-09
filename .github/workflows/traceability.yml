@@ -1,9 +1,9 @@
 # trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001
 name: Traceability
+# GitHub runs only the pull-request gates. The push steps below stay for scripts/ci.py --event push, which runs them
+# locally when asked; GitHub no longer runs the whole suite after every merge (owner, 2026-11-09).
 on:
   pull_request:
-  push:
-    branches: [main]
 permissions:
   contents: read
 jobs:

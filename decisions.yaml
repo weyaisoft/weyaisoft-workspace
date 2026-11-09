@@ -963,3 +963,19 @@ decisions:
     consequences:
       - "A run that takes a package's effect hands it to the host like a core one; what the host does with it is the next goal 13 slice."
       - "An action neither the core catalogue nor the image declares still ends the run refused; capc refuses it first (R_UNKNOWN_NAME)."
+  - id: no_github_push_run
+    date: "2026-11-09"
+    title: GitHub runs only the pull-request gates; the whole-suite run after each merge is off
+    status: accepted
+    context: >-
+      GitHub's push run ran the whole suite after every merge (83 min for PR 513, 131 min for PR 514) though its
+      result is information only (github_gate_retired), and delivery_audit_open_calls had left it on. owner,
+      2026-11-09 - "We did a CI audit earlier and long running unnecessary none scoped testing and ci was supposed to
+      have been disabled".
+    decision: >-
+      owner's decision. The workflow's push trigger is removed; GitHub runs only the pull-request gates. The push
+      steps stay so scripts/ci.py --event push can run them locally. Supersedes the "GitHub's push run is left as it
+      is" part of delivery_audit_open_calls.
+    consequences:
+      - "No whole-suite run starts on its own after a merge; merges gate on scripts/ci.py --event pr and the traceability validator."
+      - "A failed or slow whole-suite run is not a red main and is not chased ahead of goal work."
