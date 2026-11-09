@@ -62,8 +62,7 @@ come from the checkout the session opens in, so keep `D:/Projects/Capsuleer` on 
 ## Leave alone
 
 - owner's store at `D:/Projects/Capsuleer-merge/temp/cas`. Live checks use a copy.
-- In the main checkout `D:/Projects/Capsuleer`: the edited `.env.example`, the untracked `vendor/npm/` and
-  `stash@{0}`.
+- `.env` in the main checkout (ignored by Git) holds owner's real keys.
 
 ## Other worktrees
 
