@@ -14,14 +14,15 @@ const ports = (records: Record<string, TraceValue>) => Object.entries(records).m
 
 // A failed machine run's trace under its capsule's alert (goal 13): a small toggle lists the steps in the order they ran,
 // each with its capsule, operation, how it ended and the values it read and gave. The step that failed says so in words,
-// not colour. What a secret decided stays hidden, as the trace leaves it.
-export function MachineTrace({ trace }: { trace: Trace }) {
+// not colour. What a secret decided stays hidden, as the trace leaves it. The toggle's words come from the image's text.
+export function MachineTrace({ trace, show = 'Show trace', hide = 'Hide trace' }: { trace: Trace; show?: string; hide?: string }) {
   const [open, setOpen] = useState(false)
   const list = useId()
-  // The click is the toggle's own: the capsule it sits in (a bar opens on a click) leaves it alone.
+  // The click is the toggle's own: the capsule it sits in (a bar opens on a click) leaves it alone. A Tab stop of its own
+  // (data-focus-stop, which keys.ts honours), so Enter and Space work the toggle, not the capsule.
   return <div className="machine-trace">
-    <button type="button" className="reset-link machine-trace-toggle" aria-expanded={open} aria-controls={list}
-      onClick={event => { event.preventDefault(); setOpen(!open) }}>{open ? 'Hide trace' : 'Show trace'}</button>
+    <button type="button" className="reset-link machine-trace-toggle" data-focus-stop="" aria-expanded={open} aria-controls={list}
+      onClick={event => { event.preventDefault(); setOpen(!open) }}>{open ? hide : show}</button>
     {open && <ol id={list} className="machine-trace-steps" aria-label={`Trace of ${trace.target.capsule}`}>
       {trace.steps.map((step, index) => {
         const inputs = ports(step.inputs), outputs = ports(step.outputs)

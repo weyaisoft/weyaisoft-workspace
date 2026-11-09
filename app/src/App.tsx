@@ -831,7 +831,8 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
         after={<Children id={id} ancestors={ancestors} form={shape} />}>
         <Content id={id} ancestors={ancestors} form={shape} problem={problem} />
         {runtimeError && <p role="alert" className="capsule-error">{runtimeError}</p>}
-        {runtimeTrace && <MachineTrace trace={runtimeTrace} />}
+        {runtimeTrace && <MachineTrace trace={runtimeTrace} show={image.text[locale]?.['cas.trace.show']?.text}
+          hide={image.text[locale]?.['cas.trace.hide']?.text} />}
         {floating && <span data-pop-out-marker="" className="pop-out-marker" aria-hidden="true">↗ {floatingLabel}</span>}
         {capsule.renderer === 'bar' && <BarGrip id={id} capsule={capsule} />}
       </CapsuleBoundary>
