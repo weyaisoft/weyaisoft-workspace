@@ -1,0 +1,37 @@
+// trace: REQ-0041 ARC-0013 IMP-0011
+import { useId, useState } from 'react'
+import type { Hidden, Trace, TraceStep, TraceValue } from './runtime'
+
+const hidden = (value: unknown): value is Hidden => typeof value === 'object' && value !== null && (value as Hidden).secret === true
+// How a step ended, in words: failed with its error code, the exit it took, or hidden where a secret decided it.
+function ended(step: TraceStep) {
+  if (hidden(step.exit) || hidden(step.error_code)) return 'hidden (a secret decided it)'
+  if (typeof step.error_code === 'string') return `failed: ${step.error_code}`
+  return typeof step.exit === 'string' ? step.exit : 'done'
+}
+const shown = (record: TraceValue) => record.secret ? 'hidden' : JSON.stringify(record.value)
+const ports = (records: Record<string, TraceValue>) => Object.entries(records).map(([port, record]) => `${port} = ${shown(record)}`).join(', ')
+
+// A failed machine run's trace under its capsule's alert (goal 13): a small toggle lists the steps in the order they ran,
+// each with its capsule, operation, how it ended and the values it read and gave. The step that failed says so in words,
+// not colour. What a secret decided stays hidden, as the trace leaves it.
+export function MachineTrace({ trace }: { trace: Trace }) {
+  const [open, setOpen] = useState(false)
+  const list = useId()
+  // The click is the toggle's own: the capsule it sits in (a bar opens on a click) leaves it alone.
+  return <div className="machine-trace">
+    <button type="button" className="reset-link machine-trace-toggle" aria-expanded={open} aria-controls={list}
+      onClick={event => { event.preventDefault(); setOpen(!open) }}>{open ? 'Hide trace' : 'Show trace'}</button>
+    {open && <ol id={list} className="machine-trace-steps" aria-label={`Trace of ${trace.target.capsule}`}>
+      {trace.steps.map((step, index) => {
+        const inputs = ports(step.inputs), outputs = ports(step.outputs)
+        return <li key={index} data-failed={typeof step.error_code === 'string' ? 'true' : undefined}>
+          <span>{step.capsule} · {step.op} · {ended(step)}</span>
+          {inputs && <span className="machine-trace-ports">read {inputs}</span>}
+          {outputs && <span className="machine-trace-ports">gave {outputs}</span>}
+        </li>
+      })}
+      {trace.steps.length === 0 && <li>No steps can be shown: a secret decided the run from its start.</li>}
+    </ol>}
+  </div>
+}
