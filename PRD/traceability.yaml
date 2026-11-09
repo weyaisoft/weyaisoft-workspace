@@ -17483,7 +17483,7 @@ files:
   - id: TST-0028
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 95b727fd4132162fee47d3bfc87ac951b7248e84d88e30272e534028c62a26b2
+  reviewed_sha256: 8bdcf5e60a2a94483fe2aa08991d943209237ea4c891d04ec56eb8769759045a
 - path: app/src/App.test.tsx
   role: test
   mode: inline
@@ -18485,7 +18485,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2299 - the bar runtime exposes a program's status output to the status line.
-  reviewed_sha256: 1ad3e9ede973b382f77250d1eeb1d4f3cc90bc1b3333c7524aad4c8fa3a4d76d
+  reviewed_sha256: 35dfc0f849117df390f0dd96f8ebb8890e1216f16d4b02e0c5e04cf76496691a
 - path: app/command-browser.test.mjs
   role: test
   mode: inline
@@ -24804,7 +24804,7 @@ files:
   - id: TST-0028
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 25f172409b55c4be7535533f5e7d404018967c915de37de425491fe973903e8c
+  reviewed_sha256: aae98fb9450eb8c63b4465c5beae408429bd1dc95ff459b15bc46ca136eaea53
 - path: app/src/spatial.test.ts
   role: test
   mode: inline
@@ -24825,7 +24825,7 @@ files:
   - id: TST-0028
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 700c017381425c0bf3fccff38cf06e79b2c669032ccb6e7fb7f6b3ef742da918
+  reviewed_sha256: eba668ab3d784e23be42fe937aca2b467001599eff5023a233bb6d269ec7d9d8
 - path: app/src/spatial.ts
   role: implementation
   mode: inline
@@ -24846,7 +24846,7 @@ files:
   - id: TST-0028
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 9b496b113aabb83a336336619596f3d9add66c04ae7c7201b842ee7384543035
+  reviewed_sha256: f9270a640c298f1043680c84fd25b1ffda9f4f3715c72eb7a5c5ac6e1c5a1cf4
 - path: app/src/text-keys.test.tsx
   role: test
   mode: inline
