@@ -12,6 +12,7 @@
   },
   "text": {
     "title_key": "cas.tests.showcase.kept.title",
+    "help_key": "cas.tests.showcase.kept.help",
     "intent": "Check the kept program puts each lifetime's count in its status line.",
     "description": "Fixed counts for the bottom bar's session, device, person and world variables (1, 2, 3 and 4) give a status line naming each in its place."
   },

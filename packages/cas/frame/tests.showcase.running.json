@@ -12,6 +12,7 @@
   },
   "text": {
     "title_key": "cas.tests.showcase.running.title",
+    "help_key": "cas.tests.showcase.running.help",
     "intent": "Check the running program draws its count from the cycle, starting at 0.",
     "description": "One test run is one evaluation, so the cycle shows its first level: the count badge turns the cycle's 0 into the program's whole-number count. The cycle's stepping over time is the runtime's own test (cycles_step_their_levels_on_the_recorded_clock)."
   },

@@ -12,6 +12,7 @@
   },
   "text": {
     "title_key": "cas.tests.showcase.compact.title",
+    "help_key": "cas.tests.showcase.compact.help",
     "intent": "Check the compact program's status line and count badge.",
     "description": "The program's two outputs are its rules' constants: the status line reads Two notes are waiting and the badge 2."
   },
