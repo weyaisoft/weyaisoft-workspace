@@ -2723,3 +2723,20 @@ entries:
     evidence:
       - scripts/tests/test_delivery.py
       - scripts/tests/test_git_hooks.py
+  - date: "2026-11-09"
+    task_id: pr_gate_impacted_tests
+    summary: "The local PR gate now runs the tests a change reaches before it merges: the scripts tests whose recorded reads it touches, cargo test for changed crates and their path dependents, and vitest related. A pass is remembered for the same tree and base, and the whole suites still run after merge."
+    status: verified
+    changes:
+      - "Branch tools/pr-gate-impacted-tests - scripts/impacted_tests.py: an audit hook records what each scripts test file (and its Python children) opens and lists, one record per file in the main checkout's temp/impacted-tests/reads/; a record only grows, a failure marks it reached by any change until the file passes again, and a file with no record always runs; saving waits while another process has the record open. A change is the working tree against the base, uncommitted and untracked files included. Each Rust workspace's cargo test runs from its own folder; schema, package, image and tools/worldgen files count as a change to capsule-compiler, and a workspace's lock, manifest, .cargo settings or vendored crates reach all of it. A deleted app file is stood in for by the app files that still name it, or its folder for an index or data file. Fail-fast, every child hidden."
+      - "scripts/ci.py --event pr runs it after the quick gates, and --list shows its plan; test_ci.py and test_impacted_tests.py cover it; scripts/README.md, PRD/README.md and the capsuleer-build skill (impact tests and records in the slice's own pull request) describe it."
+    verification:
+      - "test_impacted_tests.py (29 tests), test_ci.py and test_ci_edges.py pass; the child-reads test failed with the hook not passed on to children, and the 14 tests added for the review's findings failed on the code before the fixes."
+      - "One internal review (roadshow-progress:review-high) - one blocker (the fork's cargo test ran from the root and missed fork/.cargo) and gaps in fork paths, worldgen, child read files, a shared record file, import-time listings, deleted app files and uncommitted changes; all fixed. A second review found a record save failing while another process read it, deleted index and data files not followed, and a failed run shrinking a record; fixed, with five tests that failed before. A third review found a pass removing a real top-level read along with the failure mark; failures now carry their own mark. Four notes went on PRD/triage.md."
+      - "Replaying PR 501 (8faadcca against its first parent) failed on test_cas_help.py after 2 s; main's push run had caught it."
+      - "Recording all 26 scripts test files passed in 442 s."
+    evidence:
+      - scripts/impacted_tests.py
+      - scripts/tests/test_impacted_tests.py
+      - scripts/ci.py
+      - scripts/tests/test_ci.py

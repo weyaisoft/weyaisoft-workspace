@@ -1951,7 +1951,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 3
     review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
-  reviewed_sha256: 5d9a22f7478d929cb07cff91a05b9d6cbf7a9bc9e7d668463c5d4afc22029c74
+  reviewed_sha256: 925ea9c358462028be0e539d2ff93279bc51b4cc298935b3cbd32145ec595f16
 - path: .claude/skills/capsuleer-records/SKILL.md
   role: implementation
   mode: inline
@@ -6146,7 +6146,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes. Revision
       5 records status and evidence; the mapped coverage is unchanged.
-  reviewed_sha256: b734da523d9df5b2d576a3899e946e07988ab337915152e735527163fc331a53
+  reviewed_sha256: f7ce1419d1cfba4448606708a9ca927bd09add276f9326bd6189f80a5e86d299
 - path: PRD/architecture.yaml
   role: planning
   mode: inline
@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 7549675026452471496aa6fd2b4954c5d32f6fdd2260252ba49441fa14a44c03
+  reviewed_sha256: ca3cf16a550bca8d11e8be723ae33a45267eb26b814b36e175039d0e4bad5c33
 - path: README.md
   role: support
   mode: inline
@@ -97233,7 +97233,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 1700377f9e51917bec45fa96bbc9207852d70128f4d4ec43fea7f0281249f993
+  reviewed_sha256: cf81fe694ff943fe5d090d59603a92beff887a8a8fa962b8e85d693d365ac538
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -115454,7 +115454,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 7ba5c57ee45a40fc3381f845d332c3513787ae9aa9a4ae3072f707ca38993a4b
+  reviewed_sha256: 8fb9de679e5b67fcd53db710c1804441649b3cd77a28455687edf4535f7f9562
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -125310,7 +125310,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 3469563604c0c5b77a22eb291c9663b98a00044f9b41cf6042da86c0d406847e
+  reviewed_sha256: 4a18747df88fabee1bf16f826870277851a53f7e3f227d06301c549784836b47
 - path: scripts/build_wasm.py
   role: implementation
   mode: inline
@@ -125563,7 +125563,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Ticket 1957 - standard-library runner over ci_paths.selection and the workflow's steps.
-  reviewed_sha256: 4f954011cfed31c2682dceb7e26306347e12e8a5f3307d46dba02e6610135af3
+  reviewed_sha256: 20ebe96bc92eb084d92a513b781fba942f13cbdaa3ed7f7f790b12e6cf5b571e
 - path: scripts/ci_paths.py
   role: implementation
   mode: inline
@@ -126189,6 +126189,26 @@ files:
       or following links when deleting a failed copy or a successfully copied source.
       Round 3 routes file and folder copies through copy_path, including files copied inside a tree.
   reviewed_sha256: 5e6d83c5f74798d3c56d536df484bbc8f1dac55d16830475352d3cd8c65a0b9a
+- path: scripts/impacted_tests.py
+  role: implementation
+  mode: inline
+  reason: The PR gate's second stage - runs the scripts tests whose recorded reads a change reaches, cargo
+    test for changed crates and their path dependents, and vitest related, fail-fast and hidden, and remembers
+    a pass for the tree and base (decision delivery_audit_each_goal).
+  references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 56507ffa8dcaba156943bed67a87313f052dced80502b299d5c39af4c0a3cd65
 - path: scripts/map_new_files.py
   role: implementation
   mode: inline
@@ -126811,7 +126831,7 @@ files:
   - id: TST-0001
     reviewed_revision: 1
     review_note: Ticket 1957 - acceptance tests for the local runner.
-  reviewed_sha256: d581ecf32d25b5aa01e8fe076c58057e3fd695a5235611f615f0b9081f132c67
+  reviewed_sha256: 9b99204a9bff0f028af2f7aa89fa80984533dda5d64b97cea4f08735a12ff88c
 - path: scripts/tests/test_ci_edges.py
   role: test
   mode: inline
@@ -127648,6 +127668,28 @@ files:
     review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
       stay unchanged.
   reviewed_sha256: 3e21f7ebb26bf57924c26bdc3a861420ada0add3de3741fc0bb013ac4db0b6d5
+- path: scripts/tests/test_impacted_tests.py
+  role: test
+  mode: inline
+  reason: impacted_tests.py - crate closure, read matching, scripts selection, the traced-reads hook run
+    for real, the pass stamp and fail-fast hidden runs.
+  references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0001
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: cffda39c623cec477a30e44bcda72dacd831e9769d47f28e38de166509db7248
 - path: scripts/tests/test_machine_schema_description.py
   role: test
   mode: inline

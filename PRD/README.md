@@ -286,4 +286,6 @@ GitHub Actions no longer runs for this account, so run the same checks locally w
 `python -B scripts/ci.py --event pr` runs a pull request's quick gates against `origin/main` (`--base REF` for
 another base), and `--event push` runs every step, as on main. It reads the steps from the workflow and the
 selection from `ci_paths.py`, starts each one hidden, and stops at the first failure with its last 40 lines.
-`--list` prints the steps it would run without running them.
+`--list` prints the steps it would run without running them. After the quick gates, `--event pr` also runs
+`scripts/impacted_tests.py`, the scripts, Rust and app tests the change reaches (see `scripts/README.md`), and
+remembers a pass for the same tree and base.

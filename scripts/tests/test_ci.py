@@ -121,10 +121,13 @@ class CiAcceptanceTests(unittest.TestCase):
                 stack.enter_context(mock.patch.object(self.ci, alias, replacement))
         return replacement
 
-    def invoke(self, *args, paths=(), runner=None, hidden=None, diff_error=None):
+    def invoke(self, *args, paths=(), runner=None, hidden=None, diff_error=None, impacted=0):
         runner = runner if runner is not None else FakeRunner()
         out, err = io.StringIO(), io.StringIO()
         with contextlib.ExitStack() as stack:
+            # The impacted-tests stage has its own tests (test_impacted_tests.py); here it only has to be called.
+            self.impacted = stack.enter_context(mock.patch.object(self.ci.impacted_tests, "main",
+                                                                  return_value=impacted))
             stack.enter_context(mock.patch.object(self.ci, "ROOT", self.root))
             stack.enter_context(mock.patch.object(self.ci, "WORKFLOW", self.workflow))
             stack.enter_context(mock.patch.object(self.ci, "APP", self.app, create=True))
@@ -313,6 +316,30 @@ class CiAcceptanceTests(unittest.TestCase):
         self.assertIn(step["name"], out)
         self.assertEqual(runner.calls, [])
         self.assert_run_matches_yaml("pr", ())
+
+    def test_pr_runs_the_impacted_tests_after_the_quick_gates_and_returns_their_result(self):
+        for result in (0, 1):
+            with self.subTest(result=result):
+                code, out, err, runner = self.invoke("--event", "pr", "--base", "topic-base",
+                                                     paths=["memory.yaml"], impacted=result)
+                self.assertEqual(code, result, out + err)
+                self.impacted.assert_called_once_with(["--base", "topic-base"])
+
+    def test_push_and_failed_quick_gates_skip_the_impacted_tests(self):
+        code, out, err, runner = self.invoke("--event", "push", "--base", "topic-base")
+        self.assertEqual(code, 0, out + err)
+        self.impacted.assert_not_called()
+        code, out, err, runner = self.invoke("--event", "pr", "--base", "topic-base", paths=["memory.yaml"],
+                                             runner=FakeRunner(failure_at=0))
+        self.assertNotEqual(code, 0)
+        self.impacted.assert_not_called()
+
+    def test_pr_list_also_lists_the_impacted_tests(self):
+        code, out, err, runner = self.invoke("--event", "pr", "--base", "topic-base", "--list",
+                                             paths=["memory.yaml"])
+        self.assertEqual(code, 0, out + err)
+        self.assertIn("then the tests the change reaches:", out)
+        self.impacted.assert_called_once_with(["--base", "topic-base", "--list"])
 
     def test_invalid_event_is_rejected_before_running_anything(self):
         code, out, err, runner = self.invoke("--event", "typo")
