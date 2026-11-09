@@ -135,12 +135,12 @@ active_tasks:
       - "Branch fix/redraw-in-place - drawing() keeps its components across images; they read image, scene and locale from DrawnContext. keyboard-reach 14 and rollback 4 passed; the new check failed on main's old App.tsx."
       - "The whole app suite then found the error boundaries cleared an error in the commit that caught it (bar-icon-browser's error fallback); fixed with getDerivedStateFromProps. Whole app suite: 128 files, 3090 passed, 3 skipped. Internal review: four rounds, the last a pass; all must-fix and should-fix items fixed, notes on PRD/triage.md."
     blockers: []
-  - id: goal14b_spatial_events
-    outcome: "Goal 14 slice b (REQ-0043, IMP-0024) - a capsule can choose to know where it is: the behaviour.spatial setting (settings catalogue 6, off by default) makes the renderer raise layout.box from the box map after each layout and resize, and the runtime delivers it to the capsule's logic in its next step."
-    status: in_progress
-    acceptance_check: "Settings catalogue 6 declares behaviour.spatial with its released step and migration; a capsule with it on receives layout.box with its box, centre, corners, fraction and screen after a layout pass and a resize, and one with it off receives nothing; a valid example triggers on layout.box; the store, refresh and compiler tests follow the new version; the local gate and the validator pass."
+  - id: goal14c_spatial_checks
+    outcome: "Goal 14 slice c (REQ-0043, IMP-0024) - what is left of goal 14: a capsule that moves itself on every layout event stops at its chain budget (the runtime's chain carried across host-raised runs), its box matches the box map at 1440 and 375 px and after a resize in the running app, and the app map and agents read the same coordinates."
+    status: open
+    acceptance_check: "A capsule whose layout.box script moves it stops with chain_budget, said on its alert, and an independent input (a resize, a person's event, a new session) starts a fresh chain; a live check on a copy of owner's store at 1440, 375 and 320 px shows the reported box following the box map and a resize; the app map and agents read the coordinates layout.box reports; the local gate and the validator pass."
     evidence:
-      - "Branch feat/spatial-events stacked on feat/spatial-core; worktree D:/Projects/Capsuleer-g14b. Done so far - the setting, release snapshot settings-5.json, migration 6 (identity map, as migration 5), ledger, text, shifted examples and compiler, store and refresh tests (refresh 62 passed). Next - the renderer raising layout.box (app/src/App.tsx measureCapsules) and the runtime delivery."
+      - "Read in slice b - the runtime's chain budget lives in a scheduled run's queue (crates/capsule-runtime/src/queue.rs Chain), so each host run op starts a fresh chain; a replay already takes its chain from the caller (script.rs replay, Queue::replaying)."
     blockers: []
   - id: goal13d_effect_handlers
     outcome: "Goal 13 slice d (REQ-0041, 'declared effects run through their fixed handlers') - CAS runs the effects a state machine run hands it: a navigate effect (open_capsule) shows the page or focuses the capsule it names, and a notice effect (notify) shows its text in the app's notice area. A request effect, which needs an approval CAS has no screen for yet, shows a notice saying it is waiting instead of being dropped."

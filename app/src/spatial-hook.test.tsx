@@ -28,8 +28,8 @@ beforeEach(() => {
   vi.stubGlobal('requestAnimationFrame', (frame: FrameRequestCallback) => { frames.set(++next, frame); return next })
   vi.stubGlobal('cancelAnimationFrame', (id: number) => { frames.delete(id) })
 })
-// A raise whose session is the one given (undefined: none open yet).
-const taking = (session: object | undefined) => vi.fn((_event: string, _payload: { capsule: string }) => session)
+// A raise of one session, which takes what it is given (false: none open yet).
+const taking = (open: boolean) => vi.fn((_event: string, _payload: { capsule: string }) => open)
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.unstubAllEnvs() })
 
 const TEXT = 'cas.pages.home.text'
@@ -40,7 +40,7 @@ const spatial = (on = true) => {
 }
 const box = (width: number): CapsuleBox => ({ id: TEXT, box: { x: 0, y: 0, width, height: 50 }, centre: { x: 0, y: 0 },
   corners: { topLeft: { x: 0, y: 0 }, topRight: { x: 0, y: 0 }, bottomRight: { x: 0, y: 0 }, bottomLeft: { x: 0, y: 0 } } })
-function hooked(image: AppImage, raise: (event: string, payload: { capsule: string }) => object | undefined) {
+function hooked(image: AppImage, raise: (event: string, payload: { capsule: string }) => boolean) {
   return renderHook(({ image, raise, width }) => useLayoutBoxes(image, () => [box(width)], raise),
     { initialProps: { image, raise, width: 300 } })
 }
@@ -50,7 +50,7 @@ const resize = (width: number) => act(() => {
 })
 
 test('a layout pass raises layout.box once for a spatial capsule; an identical pass raises nothing', () => {
-  const raise = taking({}), image = spatial()
+  const raise = taking(true), image = spatial()
   const hook = hooked(image, raise)
   flush()
   expect(raise).toHaveBeenCalledTimes(1)
@@ -66,7 +66,7 @@ test('a layout pass raises layout.box once for a spatial capsule; an identical p
 })
 
 test('a resize that changes the fractions raises again; one that changes nothing does not', () => {
-  const raise = taking({})
+  const raise = taking(true)
   resize(1440)
   hooked(spatial(), raise)
   flush()
@@ -80,7 +80,7 @@ test('a resize that changes the fractions raises again; one that changes nothing
 })
 
 test('with no capsule spatial nothing is raised, after a pass or a resize', () => {
-  const raise = taking({})
+  const raise = taking(true)
   hooked(spatial(false), raise)
   flush()
   resize(800)
@@ -90,23 +90,30 @@ test('with no capsule spatial nothing is raised, after a pass or a resize', () =
 })
 
 test('a new session is told again; a payload no session took is raised on the next pass', () => {
-  const image = spatial(), first = taking(undefined)
+  const image = spatial(), first = taking(false)
   const hook = hooked(image, first)
   flush()
   expect(first).toHaveBeenCalledTimes(1)
   hook.rerender({ image, raise: first, width: 300 })
   flush()
   expect(first, 'nothing took it, so it is raised again').toHaveBeenCalledTimes(2)
-  const second = taking({})
+  const second = taking(true)
   hook.rerender({ image, raise: second, width: 300 })
   flush()
   hook.rerender({ image, raise: second, width: 300 })
   flush()
   expect(second).toHaveBeenCalledTimes(1)
-  const third = taking({})
+  const third = taking(true)
   hook.rerender({ image, raise: third, width: 300 })
   flush()
   expect(third, 'a new session has not been told').toHaveBeenCalledTimes(1)
+  // A new session whose first pass finds the capsule moved is told once, the new box.
+  const fourth = taking(true)
+  hook.rerender({ image, raise: fourth, width: 320 })
+  flush()
+  flush()
+  expect(fourth).toHaveBeenCalledTimes(1)
+  expect(fourth.mock.calls[0][1]).toMatchObject({ box: { width: '320' } })
 })
 
 test('the app raises layout.box for a drawn spatial capsule, and a bar runtime redraw raises nothing more', async () => {

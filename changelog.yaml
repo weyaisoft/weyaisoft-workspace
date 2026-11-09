@@ -3009,3 +3009,27 @@ entries:
       - capsuleer-schemas/examples/valid/spatial-records.json
       - capsuleer-schemas/examples/valid/spatial-layout-box.json
       - capsuleer-schemas/examples/invalid/spatial-speed-as-position.json
+  - date: "2026-11-09"
+    task_id: goal14b_spatial_events
+    summary: A capsule can choose to know where it is - the behaviour.spatial setting makes the renderer raise layout.box, and the runtime runs the scripts that start on it (goal 14 slice b, REQ-0043; branch feat/spatial-events)
+    status: verified
+    changes:
+      - "capsuleer-schemas/catalogue - settings catalogue 6 adds behaviour.spatial (bool, off by default, since 6) with its text; releases/settings-5.json keeps version 5 as released and setting-migration-6.json steps 5 to 6 keeping stored values, as migrations 4 and 5 do; the ledger records version 6."
+      - "app/src/spatial.ts - after each commit of the view, a window resize or a change in the document's size, at most once a frame, the renderer measures the box map and builds layout.box's payload for each drawn capsule whose behaviour.spatial is on (box, centre and corners in px from the document's top left, fractions of the viewport, the viewport's size, and relations to the drawn capsules it is connected to or names), as exact decimal strings; a payload is raised only when it changed since the session last took it, and a new session is told afresh."
+      - "app/src/capsule-machines.ts and app/src/runtime.ts - raise runs every script that starts on the event through the runtime's run op; a refused or failed run is said on the capsule's alert by script until its next run succeeds, a successful run's lasting values are kept as a machine run's are, and an app effect handler that throws is said apart from the script."
+      - "app/src/bar-runtime.ts - raise goes to the machines on screen and keeps its identity while they do, and the frame draws again after any script ran; app/src/App.tsx wires useLayoutBoxes into ImageView."
+      - "Tests - app/src/spatial.test.ts (decimals, selection, neighbours, relations, the payload at 1440 by 900, resize and delivery records), app/src/spatial-hook.test.tsx (a layout pass, an identical pass, a resize, spatial off, a new session, and ImageView with the bar runtime and the built runtime raising for a drawn spatial capsule), app/spatial-runtime.test.mjs (the payload runs the example's layout.box script; a refused payload is said and cleared; lasting values and a throwing effect handler); the store, refresh and compiler tests step to settings 6."
+      - "PRD/triage.md - a capsule moved by its own component's re-render without the document changing size raises nothing until the next commit, resize or document size change (review round 1, non-blocking)."
+    verification:
+      - "From app/: vitest unit src/spatial.test.ts 7, src/spatial-hook.test.tsx 5, spatial-runtime.test.mjs 6, src/bar-runtime.test.tsx 13 - all passed; npx tsc -b clean. Without the round-1 fix (bar-runtime.ts from 4a019a3d) the ImageView hook test fails: the unchanged payload was raised twice."
+      - "cargo test (fork/capsule-store, every test target): all passed, the spike's 3 ignored as before; compiler catalogue_changes 3, incremental 23, matrix_views 8 passed; scripts.tests.test_dev_store_refresh 62 passed."
+      - "Review round 1 (internal Opus sub-agent, review-high): fail - raise changed identity on every redraw, clearing the sent record so unchanged payloads re-ran scripts, and no test drove the hook or its wiring; non-blocking - lasting values not kept after a raised run, a capsule's own re-render not counted as a layout pass (triage), an effect handler's throw said as the script's. All fixed but the triage row."
+      - "Review round 2: fail - the new hook test didn't typecheck; non-blocking - a new session told only through ResizeObserver's first callback, a duplicate delivery in the session-swap window, no tests for the lasting and effect-handler fixes. All fixed (raise now follows the drawn machines; the pass a cleanup cancels is asked for again; stand-in runtime tests)."
+      - "Review round 3: pass; non-blocking - two overlapping ways of telling a new session (deliver's session restart and a reset effect) could, rarely, tell it a payload twice. Taken: the frame's pass starts a fresh record when raise is new, and both mechanisms are gone."
+    evidence:
+      - app/src/spatial.ts
+      - app/src/spatial.test.ts
+      - app/src/spatial-hook.test.tsx
+      - app/spatial-runtime.test.mjs
+      - capsuleer-schemas/catalogue/releases/settings-5.json
+      - capsuleer-schemas/catalogue/setting-migration-6.json

@@ -38,9 +38,9 @@ export interface BarRuntime {
   // where and why its last failed run failed (goal 13), and why a script it raised an event for failed (goal 14).
   errorFor(id: string, kind?: MachineKind): string | undefined
   // Goal 14: raises a catalogued event (layout.box) into the scripts that start on it, with the payload naming its capsule.
-  // Returns the session that took it, or undefined when none is open, so a caller can tell a new session, which hasn't
-  // been told anything yet, from the one it told before.
-  raise?(event: string, payload: { capsule: string } & Record<string, unknown>): object | undefined
+  // False when no session is open to take it. One raise per session: a caller that sees a new raise knows the session is
+  // new and hasn't been told anything yet.
+  raise?(event: string, payload: { capsule: string } & Record<string, unknown>): boolean
   // The trace of a capsule's failed machine run, which its alert offers to show (goal 13).
   traceFor?(id: string): Trace | undefined
   popOut(id: string): string | undefined
@@ -131,9 +131,9 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
   // one more, which their replacement doesn't inherit. Any script that ran may have set what capsules show, or what the
   // capsule's alert says, so the frame draws again; an event no script starts on draws nothing.
   const raise = useCallback((event: string, payload: { capsule: string } & Record<string, unknown>) => {
-    if (!machines) return undefined
+    if (!machines) return false
     if (machines.raise(event, payload) > 0) redraw(previous => previous + 1)
-    return machines
+    return true
   }, [machines])
   // Events go to the newest machines. A replacement takes its states from the machines on screen as it starts, so an
   // event that reached those after that, before the screen draws the replacement, would be lost (a store refresh while
