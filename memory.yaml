@@ -67,6 +67,13 @@ active_tasks:
       - "Merged through PR 492 (2026-11-09 03:56 GMT). capc machine_settings 10 pass, each new test failing without its fix; app related unit tests (97 files), tsc, test-scheduling, screen-check and the browser project (60 files) pass; live at 1440 and 320 px on a store copy - drag dragging then resting on Escape, the held switch choosing then settled, no console errors or overflow."
       - "Two internal reviews (roadshow-progress:review-high) - the first found capc's drag and layout settings untested (fixed), the second passed; the grip shown before the runtime starts and grab/hold always sending allowed true are PRD/triage.md rows."
     blockers: []
+  - id: goal12_variable_lifetimes
+    outcome: "Goal 12 (REQ-0040), third slice (12c) - the runtime keeps every variable for exactly its declared lifetime (decision variable_lifetimes) and hands device, person and world values to the host, which seeds them on open."
+    status: in_progress
+    acceptance_check: "feat/goal12-lifetimes merged with - runtime tests showing a run variable back at its declared value after each run, a session variable kept across runs but gone in a new Session (an app restart), device, person and world variables kept across a new Session only when the host seeds them, so a different device or profile starts from what its own storage holds; script locals, shared variables and machine locals alike; the wasm ABI's open taking lasting values and each run reporting what it committed to them; README and IMP-0011 text say so."
+    evidence:
+      - "On origin/main 0c934a1d no file in crates/capsule-runtime or crates/capsule-runtime-wasm reads a variable's lifetime; script locals reset every run (script.rs Writes.locals), shared variables and machine locals last the Session (lib.rs Session.shared, machine.rs Current.locals); the CAS image declares run, session, device, person and world variables (the lifetimes.run script's locals among them)."
+    blockers: []
   - id: goal12_retrigger_loops
     outcome: "Goal 12 (REQ-0040), second slice - capc refuses a script that re-triggers itself through other scripts (its writes fire another script's trigger, and so on back to it), as it already refuses one that fires its own trigger."
     status: done
