@@ -1,0 +1,46 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "release.refuse_type_forms_without_renderer",
+  "made_by": {
+    "kind": "system",
+    "id": "release"
+  },
+  "intent": "Refuse a type with no renderer that lists forms.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [],
+  "delete": [],
+  "text": {
+    "en-GB": {
+      "type.acme.probe": "Probe"
+    }
+  },
+  "types": [
+    {
+      "replaces_version": null,
+      "type": {
+        "schema": "capsuleer/capsule-type@1",
+        "id": "acme.probe",
+        "version": 1,
+        "label_key": "type.acme.probe",
+        "purpose": "A probe type for a refused example.",
+        "forms": [
+          "full"
+        ],
+        "policy": {
+          "*": "on"
+        },
+        "parts": [
+          {
+            "name": "frame",
+            "label_key": "part.frame"
+          }
+        ],
+        "hosts": [],
+        "logic": {
+          "op": "program"
+        }
+      }
+    }
+  ]
+}

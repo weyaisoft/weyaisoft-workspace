@@ -1,0 +1,45 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "builder.refuse_setting_twice",
+  "made_by": {
+    "kind": "agent",
+    "id": "builder"
+  },
+  "intent": "Refuse setting the same stored value twice in one change set.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [],
+  "delete": [],
+  "text": {},
+  "set": [
+    {
+      "value": {
+        "schema": "capsuleer/setting-value@1",
+        "capsule": "rooms.main",
+        "setting": "layout.width",
+        "scope": "personal",
+        "person": "ann",
+        "value": 900,
+        "revision": 1,
+        "changed_ms": 1793010000000,
+        "changed_by": "builder"
+      },
+      "replaces_revision": null
+    },
+    {
+      "value": {
+        "schema": "capsuleer/setting-value@1",
+        "capsule": "rooms.main",
+        "setting": "layout.width",
+        "scope": "personal",
+        "person": "ann",
+        "value": 800,
+        "revision": 1,
+        "changed_ms": 1793010000000,
+        "changed_by": "builder"
+      },
+      "replaces_revision": null
+    }
+  ],
+  "reset": []
+}

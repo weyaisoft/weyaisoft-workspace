@@ -2250,6 +2250,14 @@ mod tests {
         let bare = json!({"id": "probe.counter", "type": {"id": "variable"}});
         ports(&w, &schemas, &bare, "$", &mut errors);
         assert!(errors.iter().any(|e| e.code == "T_EFFECTIVE_OP"), "{errors:?}");
+        // An op port typed by a variable the op never declares. Ops come from the catalogue and packages, which the
+        // corpus can't change, so this adds one to the world.
+        errors.clear();
+        w.insert("op", &json!({"name": "probe_pass", "ports": [{"name": "in", "direction": "in", "type": "T"}]}),
+            "probe-op.json".into(), &mut errors);
+        typed(&w, &schemas, &mut errors);
+        let undeclared = errors.iter().find(|e| e.code == "T_TYPE_VARIABLE").expect("an undeclared type variable is named");
+        assert_eq!((undeclared.message.as_str(), undeclared.path.as_str()), ("undeclared type variable T", "probe-op.json"));
     }
     #[test]
     fn cached_format_compile_errors_are_preserved() {

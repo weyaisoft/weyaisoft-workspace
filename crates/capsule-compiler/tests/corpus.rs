@@ -85,3 +85,16 @@ fn an_older_trace_naming_a_secret_revision_it_never_had_is_refused() {
     assert_eq!(first["code"], "C_SECRET_RECORD", "{stdout}");
     assert_eq!(first["message"], "trace names a revision of secret vault.report.token it isn't at");
 }
+
+/// The same trace checked in a later world is an older trace: its record near a secret whose provenance no longer
+/// resolves can't be trusted at all, so it is refused as unresolved rather than as a wrong record.
+#[test]
+fn an_older_trace_whose_secret_provenance_no_longer_resolves_is_refused() {
+    let schemas = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../capsuleer-schemas");
+    let file = schemas.join("examples/invalid/trace-old-unresolved-secret.json");
+    let run = capc(&["check", "--schemas", schemas.to_str().unwrap(), "--world-revision", "1", file.to_str().unwrap()]);
+    let stdout = String::from_utf8_lossy(&run.stdout);
+    let first: serde_json::Value = serde_json::from_str(stdout.lines().next().unwrap_or("{}")).unwrap();
+    assert_eq!(first["code"], "T_SECRET_UNRESOLVED", "{stdout}");
+    assert!(first["path"].as_str().unwrap().ends_with(".steps[1].inputs.token"), "{stdout}");
+}
