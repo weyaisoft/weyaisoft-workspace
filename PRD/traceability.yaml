@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: d79a69a1657bc1c8a05e358035c75e55eafe82b29d778d243f043bf047f8cb5b
+  reviewed_sha256: 26fec0c27646edda845664887037c2516762d3d6246167573b171e21607b3951
 - path: README.md
   role: support
   mode: inline
@@ -97233,7 +97233,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: cc2a95631db402aab66a4ac80014d50eae7f5f71590b699cc55201eac53f9cc4
+  reviewed_sha256: fe11b21824cf27254ba60006c977790720f932fa6dafeb3da3f99dade05766a6
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -115078,7 +115078,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 compiler report equivalence, atomic writes, dry runs and isolated native
       measurements.
-  reviewed_sha256: c42187831e834426c803aa207c4c6794ba38c1e05effa4338d4c1b2e99e30243
+  reviewed_sha256: 3cc9d7418dca2269d0fdd4b49a07f10dad333ef9d92d93fd8e99121e1452524e
 - path: fork/capsule-store/tests/type_revisions.rs
   role: test
   mode: inline
