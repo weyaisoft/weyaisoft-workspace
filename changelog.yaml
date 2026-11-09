@@ -2959,3 +2959,17 @@ entries:
     evidence:
       - app/src/rollback.tsx
       - app/src/rollback.test.tsx
+  - date: "2026-11-09"
+    task_id: keep_moving_hook
+    summary: A Stop hook keeps the session building while goals remain and nothing runs in the background (branch chore/keep-moving-hook)
+    status: verified
+    changes:
+      - "scripts/keep_moving.py - a third Stop hook in .claude/settings.json. It blocks a stop when memory.yaml's remaining_goals task is open or in progress and the hook input lists no background work, telling the session to land what passed its gates and start the next slice. It lets the turn end the second time (stop_hook_active), while work is in flight, when goals are done, and on any failure of its own."
+      - "CLAUDE.md and HANDOVER.md - the hook's note. Why: after 13f's gate passed, the session ended its turn instead of merging, and no hook caught it (owner, 2026-11-09)."
+    verification:
+      - "scripts/tests/test_keep_moving.py - 7 passed. With the live statuses emptied two tests fail; with the in-flight check taken out one fails."
+      - "Run by hand on this checkout's memory.yaml with no background tasks: it blocks."
+      - "scripts/validate_traceability.py --base origin/main passed; scripts/ci.py --event pr passed."
+    evidence:
+      - scripts/keep_moving.py
+      - scripts/tests/test_keep_moving.py

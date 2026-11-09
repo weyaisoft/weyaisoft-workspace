@@ -1919,7 +1919,7 @@ files:
   role: implementation
   mode: manifest
   reason: 'Claude Code project settings: the SessionStart hook that runs scripts/session_brief.py and the
-    Stop hooks that run scripts/records_drift.py and scripts/stale_tasks.py. JSON can''t hold a trace comment.'
+    Stop hooks that run scripts/records_drift.py, scripts/stale_tasks.py and scripts/keep_moving.py. JSON can''t hold a trace comment.'
   references:
   - id: BRN-0004
     reviewed_revision: 1
@@ -126659,6 +126659,24 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   reviewed_sha256: adf026f19e46c2b2d10b3fa2c630d913fb30b503601a44c168d84ff9585034ef
+- path: scripts/keep_moving.py
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0004 REQ-0004 ARC-0004 IMP-0004).
+  references:
+  - id: BRN-0004
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0004
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0004
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: IMP-0004
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: null
 - path: scripts/map_new_files.py
   role: implementation
   mode: inline
@@ -128158,6 +128176,27 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   reviewed_sha256: 5056378dbdbc320f5fbb84fbf60bb6ed58c6b335059fa5847c68a6b1d63e9d6f
+- path: scripts/tests/test_keep_moving.py
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0004 REQ-0004 ARC-0004 IMP-0004 TST-0004).
+  references:
+  - id: BRN-0004
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0004
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0004
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: IMP-0004
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: TST-0004
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  reviewed_sha256: null
 - path: scripts/tests/test_machine_schema_description.py
   role: test
   mode: inline
