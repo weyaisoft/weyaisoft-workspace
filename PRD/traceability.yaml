@@ -10790,7 +10790,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 33f71ea232c9dfe601f5af8c15537d448805a7d52ed79d4f631498348e4cbfb7
+  reviewed_sha256: 9587af9c97393b5fb6d062f3bd64ac544eff2b1b66e8933c67463936f5f701fc
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -97548,7 +97548,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: eb61985f507feaa510d964aaad7c9ece5d1c9bc75bcea40a99de14045fe42988
+  reviewed_sha256: 02c4affa14e5794955a5b3bbd4e594bfbc0734cc8de94349d31159a8fbf2d541
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -125565,7 +125565,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: a7dc82d05cb282122304e83c0454a5426ffcec67b8bdfd1732ff884b94e7ffd1
+  reviewed_sha256: 87d864721e9c8d8f15ae8ed59e880bb4d20b23ed353ee4765cfbb2910bc601a6
 - path: packages/cas/manual.md
   role: support
   mode: generated
@@ -139329,7 +139329,7 @@ files:
   - id: TST-0026
     reviewed_revision: 5
     review_note: Goal 13 slice e - every CAS script has a passing test capsule; reviewed against revision 5.
-  reviewed_sha256: 193a2e38f271a6865d7c52f099097c5f2477b6e7fa8a27ebfbd11081ed33e36a
+  reviewed_sha256: ee337f3f6d5b748004121f0f1bc11d104ee609a4fbfa32ec3f6229876304919c
 - path: packages/cas/frame/tests.showcase.kept.json
   role: test
   mode: manifest
@@ -139425,7 +139425,7 @@ files:
   - id: TST-0026
     reviewed_revision: 5
     review_note: Goal 13 slice e - every CAS script has a passing test capsule; reviewed against revision 5.
-  reviewed_sha256: 64daca8d4c3ca0b0472655b8e2bf32de1c1e6bd29fb57cdd81406ffd1708706f
+  reviewed_sha256: 7559bd68cb2440a80525b4668eaa1d14a5ffb2c0ba1b54a7c7780af9122fdb9d
 - path: packages/cas/frame/tests.showcase.running.json
   role: test
   mode: manifest
@@ -139521,4 +139521,4 @@ files:
   - id: TST-0026
     reviewed_revision: 5
     review_note: Goal 13 slice e - every CAS script has a passing test capsule; reviewed against revision 5.
-  reviewed_sha256: 95a1638e27a921cba9657f1da8c7b8b1c9eb07b37d9a5b46fcbe981222193281
+  reviewed_sha256: aac949f1eadbee5bbf06636f0103413d3ef02e7728b5513af288c11f04955e5a
