@@ -7115,7 +7115,7 @@ files:
   - id: REQ-0027
     reviewed_revision: 2
     review_note: Added for goal 18 on 2026-11-08; reviewed against revision 2.
-  reviewed_sha256: ef19ee56d885966eb2b566ca6f702c969dd2a29e4897a60a117aa97044e37a2e
+  reviewed_sha256: 4a00c9c79da6bd612e85c16759a8651607604e84a14cdd1b669102aab1df5468
 - path: PRD/implementation.yaml
   role: planning
   mode: inline
@@ -94955,7 +94955,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: d124506132dc95247e36f8dc2df4254395487d1d45b4981c3ef3d300668ab284
+  reviewed_sha256: f699418d0ab3fd3adcd00b83dfa626e4690b17aa8be93b66458a8aab8b853a03
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -107530,7 +107530,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 702443ab13a98acfadfb143493c811ea69337f1e788e6f6f378c2dfd3a8ca069
+  reviewed_sha256: 0c65e4729959b85faef9cd3d01433c58dda58b3f64d71f71c55cdf9c8a2b9962
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -112427,7 +112427,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: d8ea8922e88c9a5d492dd797f6e2fc326187296c379ebe4a956acde4c056c023
+  reviewed_sha256: ee815010fa56eeec1f0cae38c8431a660e85f755a6710913361fcfa37fc65100
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
