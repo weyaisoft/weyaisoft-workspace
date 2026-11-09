@@ -1,0 +1,91 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0013 IMP-0011
+// Goal 13 (REQ-0041, decision effect_handlers_in_cas): the app carries out what a live machine run hands it through the
+// action's fixed handler (src/effect-handlers.tsx). navigate shows a page or focuses a capsule, notice shows its text
+// key's words, and request, which needs an approval the app can't give yet, says so and runs nothing.
+import '@testing-library/jest-dom/vitest'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { ImageView } from './App'
+import type { BarRuntime, HandedEffect } from './bar-runtime'
+import { useEffectHandlers } from './effect-handlers'
+import { readImage, type AppImage } from './image'
+import { machineStub } from './fixtures/machines'
+import cas from '../cas-image.json'
+
+afterEach(cleanup)
+beforeEach(async () => vi.stubGlobal('crypto', (await vi.importActual<{ webcrypto: Crypto }>('node:crypto')).webcrypto))
+const words: Record<string, string> = {
+  'app.saved': 'Your report was saved',
+  'cas.effect.awaits_approval': "This needs an approval the app can't give yet, so it hasn't run:",
+  'cas.effect.cannot_run': "The app can't run this action:",
+  'cas.effect.dismiss': 'Dismiss',
+}
+const image = { text: { 'en-GB': Object.fromEntries(Object.entries(words).map(([key, text]) => [key, { text }])) } } as unknown as AppImage
+const known = (value: string) => ({ state: 'known', value })
+const effect = (handler: string, action: string, ports: HandedEffect['ports']): HandedEffect =>
+  ({ step: `${action}.step`, action, handler, ports, moves_money: false, needs_approval: handler === 'request', compensation_of: null, capsule: 'app.thing' })
+
+function setUp() {
+  const takers = new Set<(effect: HandedEffect) => void>()
+  const runtime = { onEffect(take: (effect: HandedEffect) => void) { takers.add(take); return () => { takers.delete(take) } } } as unknown as BarRuntime
+  const choosePage = vi.fn(), elements = new Map<string, HTMLElement>()
+  function Host() {
+    const notices = useEffectHandlers(runtime, image, 'en-GB', ['app.page'], choosePage, elements)
+    return <div><button type="button" ref={element => { if (element) elements.set('app.thing', element) }}>Thing</button>{notices}</div>
+  }
+  const view = render(<Host />)
+  const hand = (given: HandedEffect) => act(() => { for (const take of [...takers]) take(given) })
+  return { view, hand, choosePage, takers }
+}
+
+test('a notice shows its text key\'s words until it is dismissed', () => {
+  const { hand } = setUp()
+  hand(effect('notice', 'notify', { to: known('me'), message: known('app.saved') }))
+  expect(screen.getByRole('status')).toHaveTextContent('Your report was saved')
+  fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }))
+  expect(screen.queryByRole('status')).toBeNull()
+})
+
+test('navigate shows the page a capsule is, and focuses any other capsule', () => {
+  const { hand, choosePage } = setUp()
+  hand(effect('navigate', 'open_capsule', { capsule: known('app.page') }))
+  expect(choosePage).toHaveBeenCalledWith('app.page')
+  expect(screen.getByRole('button', { name: 'Thing' })).not.toHaveFocus()
+  hand(effect('navigate', 'open_capsule', { capsule: known('app.thing') }))
+  expect(screen.getByRole('button', { name: 'Thing' })).toHaveFocus()
+  expect(screen.queryByRole('status')).toBeNull()
+})
+
+test('a request says it awaits an approval and runs nothing, and a handler the app doesn\'t know says it can\'t run', () => {
+  const { hand, choosePage } = setUp()
+  hand(effect('request', 'vault.post_status', { body: known('hello') }))
+  hand(effect('teleport', 'app.beam', {}))
+  expect(screen.getAllByRole('status').map(notice => notice.firstChild?.textContent)).toEqual([
+    "This needs an approval the app can't give yet, so it hasn't run: vault.post_status",
+    "The app can't run this action: app.beam",
+  ])
+  expect(choosePage).not.toHaveBeenCalled()
+})
+
+test('the app stops taking effects once it is gone', () => {
+  const { view, takers } = setUp()
+  expect(takers.size).toBe(1)
+  view.unmount()
+  expect(takers.size).toBe(0)
+})
+
+test('in the app, a navigate effect shows the page it names and a notice shows on the app root', async () => {
+  const takers = new Set<(effect: HandedEffect) => void>()
+  const runtime: BarRuntime = { ready: true, hasBindings: false, has: () => false, draw() {}, isOpen: () => false, setOpen() {},
+    errorFor: () => undefined, popOut: () => undefined, floating: () => false, hasPopOut: () => false, menuEntry() {}, ...machineStub(),
+    onEffect(take) { takers.add(take); return () => { takers.delete(take) } } }
+  const { container } = render(<ImageView image={await readImage(structuredClone(cas))} barRuntime={runtime} />)
+  const shown = () => [...container.querySelectorAll<HTMLElement>('[data-renderer="page"]')].map(page => page.dataset.capsuleId)
+  expect(shown()).toEqual(['cas.pages.home'])
+  const hand = (given: HandedEffect) => act(() => { for (const take of [...takers]) take(given) })
+  hand(effect('navigate', 'open_capsule', { capsule: known('cas.pages.settings') }))
+  await waitFor(() => expect(shown()).toEqual(['cas.pages.settings']))
+  hand(effect('notice', 'notify', { to: known('me'), message: known('cas.trace.show') }))
+  const root = container.querySelector('[data-capsule-id="cas.app"]')!
+  expect(root.querySelector('.effect-notice')).toHaveTextContent('Show trace')
+})

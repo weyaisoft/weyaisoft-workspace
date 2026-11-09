@@ -120,6 +120,14 @@ active_tasks:
       - "Next, in order - goal 18 (failure log), goal 19 (examples), then goals 12 to 17, then 20 to 27."
       - "Goal 12 done (PR 501, 2026-11-09). Next is goal 13 (REQ-0041); goal 9's run-trace work is already on main (PRs 480 and 481), so goal 13 builds on it - task goal13a_machine_trace."
     blockers: []
+  - id: goal13d_effect_handlers
+    outcome: "Goal 13 slice d (REQ-0041, 'declared effects run through their fixed handlers') - CAS runs the effects a state machine run hands it: a navigate effect (open_capsule) shows the page or focuses the capsule it names, and a notice effect (notify) shows its text in the app's notice area. A request effect, which needs an approval CAS has no screen for yet, shows a notice saying it is waiting instead of being dropped."
+    status: in_progress
+    acceptance_check: "In CAS, popping a capsule out runs the pop-out machine's open_capsule effect and focus lands on the popped-out capsule; a machine run's notify effect shows its message's CAS text in the notice area; a request effect shows that it awaits approval; effects from a run being replayed on load are not run again."
+    evidence:
+      - "Scout of origin/main 6c7d403c (2026-11-09) - capsule-machines.ts checked() reads a run's failure, state and lasting values and ignores run.effects; the CAS image's machines take open_capsule (machines.pop_out.open, casmachines.popout.open) and its scripts notify."
+      - "Decision (builder, wwud) - effect_handlers_in_cas."
+    blockers: []
   - id: goal13c_package_effects
     outcome: "Goal 13 slice c (REQ-0041, 'declared effects run through their fixed handlers instead of ending the run refused') - an effect action a package declares travels in the app image with its fixed handler, so the runtime hands a run's package effect to the host as it does a core one instead of ending the run refused."
     status: done

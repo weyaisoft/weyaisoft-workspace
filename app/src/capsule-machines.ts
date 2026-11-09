@@ -1,6 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0029 REQ-0036 REQ-0040 ARC-0012 ARC-0013 IMP-0012 IMP-0015
 import { givenImage, object, setting, type AppImage, type Fields } from './image'
-import { type Kept, type Lasting, type MachineRun, type Runtime, type RuntimeInputs, type RuntimeSnapshot, type Trace } from './runtime'
+import { type Effect, type Kept, type Lasting, type MachineRun, type Runtime, type RuntimeInputs, type RuntimeSnapshot, type Trace } from './runtime'
 
 // Each engine mechanic a machine decides (decisions capsules_name_their_machines, drag_and_layout_machines): the setting
 // that names its machine and the exact states the app reads. capc checks the same table (resolve.rs MACHINE_SETTINGS).
@@ -72,7 +72,11 @@ export interface ProgramClock { origin: number; paused: number; since?: number }
 // What the page keeps of variables that outlast a run (decision variable_lifetimes, src/lasting.ts): the values to give
 // a new session, what each run leaves, and the kept values a session refused, which the page forgets.
 export interface LastingKeeper { kept(): Kept[]; record(lasting: Lasting[]): void; forget(refused: { variable: string; instance: string | null }[]): void }
-export interface HostClock { clocks?: Map<string, ProgramClock>; now?: () => number; lasting?: LastingKeeper }
+// effects takes what a live run asks the app to do, with the capsule whose machine ran (decision effect_handlers_in_cas).
+export interface HostClock {
+  clocks?: Map<string, ProgramClock>; now?: () => number; lasting?: LastingKeeper
+  effects?: (effects: Effect[], capsule: string) => void
+}
 const TIMED = new Set(['cycle', 'timer'])
 
 // Each program the app reads with a timed rule, and the shortest duration_ms among its timed rules.
@@ -150,7 +154,7 @@ export interface CapsuleMachines {
 export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?: string, compiled = image,
   from: CapsuleStates = {}, host: HostClock = {}): CapsuleMachines {
   const bindings = machineBindings(image), errors: CapsuleStates = {}, failures: CapsuleFailures = {}
-  const { clocks = new Map<string, ProgramClock>(), now = Date.now, lasting } = host
+  const { clocks = new Map<string, ProgramClock>(), now = Date.now, lasting, effects: handle } = host
   // Each timed program's clock, started at its first session; a hidden one whose runs_hidden isn't true stops it.
   const timed = timedPrograms(image), paused = new Set<string>(), wall = now()
   for (const program of timed.keys()) {
@@ -186,6 +190,8 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     delete failures[id]?.[kind]
     if (!contracts[kind].includes(run.state)) throw Error(`The ${kind} machine returned an invalid state.`)
     if (run.lasting && !replaying) commit(run.lasting)
+    // A replayed run already did what it asked when it first ran, so only a live run's effects reach the app.
+    if (run.effects?.length && !replaying) handle?.(run.effects, id)
   }
   const inputsFor = (machine: string, id: string, allowed = true) => {
     // Host context is provided at declared ports, without naming a machine's guards or actions.

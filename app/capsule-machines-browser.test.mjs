@@ -251,6 +251,8 @@ for (const width of [1440, 375]) test(`a long press opens a capsule's menu at th
     const floating = await text.getAttribute('aria-label')
     expect(floating).not.toBe(docked)
     expect(floating.toLowerCase()).toContain('floating')
+    // Goal 13 (decision effect_handlers_in_cas): the pop-out machine's open_capsule effect focuses the capsule where it floats.
+    await expect.poll(() => text.evaluate(element => element === document.activeElement), { message: 'the popped-out capsule has focus' }).toBe(true)
     await page.screenshot({ path: join(tmpdir(), `capsule-pop-out-${width}.png`) })
     // No pop-out window is invented: the page opens nothing new.
     expect(page.context().pages()).toHaveLength(1)
