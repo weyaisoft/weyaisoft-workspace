@@ -24784,6 +24784,27 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   reviewed_sha256: 84af232558ac449097aec523198ad94c86d9b444099163050bfc9becbacdb279
+- path: app/src/spatial-hook.test.tsx
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0033 REQ-0043 ARC-0020 IMP-0024 TST-0028).
+  references:
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0043
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0020
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: TST-0028
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  reviewed_sha256: null
 - path: app/src/spatial.test.ts
   role: test
   mode: inline

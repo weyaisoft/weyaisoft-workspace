@@ -15,7 +15,7 @@ export interface MachineRun {
 // its failure, null when it finished.
 export interface ScriptRun {
   script: string; trigger: string; steps: string[]; outputs: Record<string, unknown>; effects: Effect[]; emits: unknown[]
-  failure: unknown
+  failure: unknown; lasting?: Lasting[]
 }
 // What a run asks the host to do: its action, the fixed handler that carries it out (notice, navigate or request) and the
 // step's inputs, each as the runtime gives a value (decision effect_handlers_in_cas).

@@ -98,14 +98,15 @@ export function layoutBoxes(image: AppImage, boxes: CapsuleBox[], screen: { widt
   })
 }
 
-// The payloads that differ from the last ones sent, by capsule, and the record of what is now sent. A capsule no longer
-// spatial or drawn is forgotten, so it raises again when it comes back.
-export function changed(sent: Map<string, string>, payloads: LayoutBox[]): LayoutBox[] {
+// Raises each payload that differs from the last one delivered for its capsule, and records it once raise says it was
+// delivered (no session yet, and it is raised again on the next pass). A capsule no longer spatial or drawn is
+// forgotten, so it raises again when it comes back. Returns the payloads delivered.
+export function deliver(sent: Map<string, string>, payloads: LayoutBox[], raise: (payload: LayoutBox) => boolean): LayoutBox[] {
   const now = new Set(payloads.map(p => p.capsule))
   for (const id of [...sent.keys()]) if (!now.has(id)) sent.delete(id)
   return payloads.filter(payload => {
     const text = JSON.stringify(payload)
-    if (sent.get(payload.capsule) === text) return false
+    if (sent.get(payload.capsule) === text || !raise(payload)) return false
     sent.set(payload.capsule, text)
     return true
   })
@@ -114,7 +115,7 @@ export function changed(sent: Map<string, string>, payloads: LayoutBox[]): Layou
 // Raises layout.box for each spatial capsule whose payload changed, at most once a frame: after each commit of the view
 // that draws image, after a window resize, and when the document's size changes. With no spatial capsule it does nothing.
 export function useLayoutBoxes(image: AppImage, measure: () => CapsuleBox[],
-  raise?: (event: string, payload: LayoutBox & Record<string, unknown>) => void) {
+  raise?: (event: string, payload: LayoutBox & Record<string, unknown>) => boolean) {
   const spatial = useMemo(() => spatialCapsules(image).length > 0, [image])
   const sent = useRef(new Map<string, string>()), pending = useRef<number | undefined>(undefined)
   const latest = useRef({ image, measure, raise })
@@ -126,8 +127,7 @@ export function useLayoutBoxes(image: AppImage, measure: () => CapsuleBox[],
       const { image, measure, raise } = latest.current
       if (!raise) return
       const screen = { width: window.innerWidth, height: window.innerHeight }
-      for (const payload of changed(sent.current, layoutBoxes(image, measure(), screen)))
-        raise('layout.box', payload as LayoutBox & Record<string, unknown>)
+      deliver(sent.current, layoutBoxes(image, measure(), screen), payload => raise('layout.box', payload as LayoutBox & Record<string, unknown>))
     })
   }).current
   useLayoutEffect(() => { if (spatial && raise) schedule() })
@@ -143,6 +143,6 @@ export function useLayoutBoxes(image: AppImage, measure: () => CapsuleBox[],
       pending.current = undefined
     }
   }, [spatial, raise, schedule])
-  // A new session (a store refresh's image) hasn't been told anything yet.
+  // A new session (a store refresh's image) hasn't been told anything yet; raise keeps its identity while one is open.
   useEffect(() => { sent.current.clear() }, [raise])
 }
