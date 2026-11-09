@@ -470,7 +470,7 @@ for (const width of [1440, 375]) test(`at ${width} px Tab and Shift+Tab reach ev
   setFixed(image.capsules['cas.floating'], 'placement.shown', false)
   const saved = { revision: 4, name: 'settings', made_by: { kind: 'person', id: PERSON }, saved_ms: Date.UTC(2026, 10, 7, 9, 0),
     intent: 'Save navigation thickness', counts: { put: 0, delete: 0, set: 1, reset: 0, text: 0, state: 0, themes: 0, catalogues: 0, types: 0 } }
-  const { page, errors } = await open(width, { image, history: [saved] })
+  const { page, errors, fake } = await open(width, { image, history: [saved] })
   const unreached = []
   try {
     for (const surface of goal8) {
@@ -479,9 +479,17 @@ for (const width of [1440, 375]) test(`at ${width} px Tab and Shift+Tab reach ev
       await expect.poll(() => shownPages(page)).toEqual([surface.page])
       // The bottom bar opens by Enter on its closed strip; its command line is then drawn.
       const bar = page.locator('[data-capsule-id="cas.bar.bottom"]')
+      // Opening it saves its opening count (goal 12d), and the store's live update of that save redraws the app as a new
+      // tree; the lap waits for it, since a redraw mid-lap replaces the very controls it is counting. Once a store read
+      // updates the app in place (PRD/triage.md, keyboard-reach fix row), this wait for a redraw goes.
       if (await bar.getAttribute('data-state') !== 'open') {
+        const saves = fake.changeSets().length
+        await page.evaluate(() => { window.__drawnApp = document.querySelector('[data-capsule-id="cas.app"]') })
         await tabToElement(page, '[data-capsule-id="cas.bar.bottom"]')
         await page.keyboard.press('Enter')
+        await expect.poll(() => bar.getAttribute('data-state')).toBe('open')
+        await expect.poll(() => fake.changeSets().length, `${surface.page}: opening the bottom bar saves its count`).toBeGreaterThan(saves)
+        await expect.poll(() => page.evaluate(() => !window.__drawnApp.isConnected), `${surface.page}: the save's live update has redrawn the app`).toBe(true)
         await expect.poll(() => bar.getAttribute('data-state')).toBe('open')
       }
       if (surface.search) {
@@ -501,8 +509,10 @@ for (const width of [1440, 375]) test(`at ${width} px Tab and Shift+Tab reach ev
       for (const name of surface.must.map(get => get()))
         expect(stops.some(stop => stop.includes(`"${name}`)), `${surface.page}: ${name} is a tab stop`).toBe(true)
       const limit = 3 * stops.length + 6
+      await page.evaluate(() => { window.__lapApp = document.querySelector('[data-capsule-id="cas.app"]') })
       const forward = await lap(page, 'Tab', limit)
       const backward = await lap(page, 'Shift+Tab', limit)
+      expect(await page.evaluate(() => window.__lapApp.isConnected), `${surface.page}: nothing redrew the app during the laps`).toBe(true)
       // Tab alone reaches every tab stop the DOM draws on its lap, and Shift+Tab alone reaches every stop it draws on its
       // own, the same as Tab backwards. A hidden bar's zone opens the bar when focus reaches it and hands focus into it
       // (src/frame.tsx): going forward to the bar itself, going backward to the bar's last control. So the zone is
