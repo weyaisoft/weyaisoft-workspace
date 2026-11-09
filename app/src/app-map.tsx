@@ -164,20 +164,24 @@ export function AppMap({ view }: { view: RendererView }) {
   const [active, setActive] = useState<string>()
   const tree = useRef<HTMLUListElement>(null)
   // A Restore the store kept brings a new image, which redraws the Map in place (App.tsx's drawing); the restored row
-  // takes focus back once that image shows it, when focus was in the Map and hasn't gone elsewhere since.
+  // takes focus back once that image shows it, when focus was in the Map and is still on that row or its Restore (or
+  // fell to the page when Restore went); focus the person has moved anywhere else, the search box included, stays.
   const refocus = useRef<string>()
+  const latest = useRef(rows)
   useLayoutEffect(() => {
+    latest.current = rows
     const id = refocus.current
     if (!id) return
+    const target = tree.current?.querySelector<HTMLElement>(`[data-map-row="${CSS.escape(id)}"]`)
     const here = document.activeElement
-    if (here && here !== document.body && !tree.current?.closest('[data-capsule-id]')?.contains(here)) {
+    if (here && here !== document.body && !target?.contains(here)) {
       refocus.current = undefined
       return
     }
-    const row = rows.find(each => each.id === id)
-    if (!row || row.hidden) return
-    refocus.current = undefined
-    tree.current?.querySelector<HTMLElement>(`[data-map-row="${CSS.escape(id)}"]`)?.focus()
+    if (rows.find(each => each.id === id)?.hidden !== true && target) {
+      refocus.current = undefined
+      target.focus()
+    }
   }, [rows])
   const kept = useMemo(() => mapMatches(rows, query), [rows, query])
   const shown = rows.filter(row => kept.has(row.id))
@@ -241,7 +245,8 @@ export function AppMap({ view }: { view: RendererView }) {
   // One Restore at a time; a refused one shows on its row until that row's next Restore.
   const restoring = useRef(false)
   const [failures, setFailures] = useState<ReadonlyMap<string, string>>(new Map())
-  // A refusal goes once its row is no longer hidden, however it was restored (another page, a command).
+  // A refusal goes once its row is no longer hidden, however it was restored (another page, a command), and one that
+  // comes back after the row was restored that way isn't shown.
   useEffect(() => {
     const hidden = new Set(rows.filter(row => row.hidden).map(row => row.id))
     setFailures(previous => [...previous.keys()].every(id => hidden.has(id)) ? previous
@@ -258,7 +263,8 @@ export function AppMap({ view }: { view: RendererView }) {
       await saveShown(store, id, true)
     } catch (error) {
       refocus.current = undefined
-      setFailures(previous => new Map(previous).set(id, `The capsule was not restored. ${(error as Error).message}`))
+      if (latest.current.find(row => row.id === id)?.hidden)
+        setFailures(previous => new Map(previous).set(id, `The capsule was not restored. ${(error as Error).message}`))
     } finally { restoring.current = false }
   }
   const escape = (event: KeyboardEvent<HTMLDivElement>) => {
