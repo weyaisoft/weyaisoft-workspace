@@ -95039,7 +95039,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: df3f99c1a683afdcf91c59edd8892c01ca68de45caa1a105240fc4a2777e6019
+  reviewed_sha256: 93f869ef4700f77aa34c7f465945bd045d2df5b9a69df5779bae5c52dc53c244
 - path: capsuleer-schemas/matrix/report.json
   role: support
   mode: generated
@@ -95287,7 +95287,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: f2c7dbd4717a112c6e92bf203488913c70f06ec82a2abda28f21585448cb313d
+  reviewed_sha256: 65767aab3b9a2b1170133468ab735f8002e8742aecd9df4ef5296d53b33daa4d
 - path: capsuleer-schemas/matrix/types.json
   role: support
   mode: generated
