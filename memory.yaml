@@ -122,7 +122,7 @@ active_tasks:
     blockers: []
   - id: stale_task_hook
     outcome: "owner asked (2026-11-08) for a Stop hook that makes the lead close roadshow background-task rows still showing after their task ended."
-    status: in_progress
+    status: done
     acceptance_check: "tools/stale-task-hook merged with scripts/stale_tasks.py wired as a second Stop hook, its tests passing, and no false block naming a live task."
     evidence:
       - "Branch tools/stale-task-hook, worktree D:/Projects/Capsuleer-taskhook, merged with origin/main on 2026-11-09. scripts/stale_tasks.py, scripts/tests/test_stale_tasks.py, a second Stop hook in .claude/settings.json, notes in CLAUDE.md and changelog.yaml. Not live until merged."
