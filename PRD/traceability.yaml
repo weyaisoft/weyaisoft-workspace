@@ -125255,7 +125255,7 @@ files:
   - packages/cas/frame/pages.support.text.json
   - packages/cas/frame/text.en-GB.json
   - packages/cas/frame/pages.settings.layout-lock.json
-  reviewed_sha256: fc4bea2b6a611a29b6cdc4d33535e5930f467cd75fbe8bd953f76cb608db8eaa
+  reviewed_sha256: 2afb2af2d159bf3c66e23b58088944e5717d091509edb83fefe9729822e5b312
 - path: patterns.yaml
   role: support
   mode: inline
