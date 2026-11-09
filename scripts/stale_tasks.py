@@ -32,11 +32,11 @@ import sys
 from pathlib import Path
 
 END = re.compile(rb"\[(exited with code -?\d+|killed)\]\s*$")
-# A start's result begins with one of these. A command that printed before it timed out has the timeout notice on a
-# later line of its result, so that notice may start any line, but only with the task's own output file named after
-# it. The same words anywhere else (a file or log being shown) are not a start.
-STARTED = re.compile(r"Command running in background with ID: (\w+)|Command [^\n]{0,160}?was moved to the background "
-                     r"\(ID: (\w+)\)|Monitor started \(task (\w+)")
+# A background start's or a watcher's result begins with one of these.
+STARTED = re.compile(r"Command running in background with ID: (\w+)|Monitor started \(task (\w+)")
+# A command moved to the background has this notice after whatever it printed, so the last notice in the result is
+# the real one: it either begins the result or is followed by the task's own output file. The same words anywhere
+# else (a file or log being shown) are not a start.
 MOVED = re.compile(r"^Command [^\n]{0,160}?was moved to the background \(ID: (\w+)\)", re.M)
 WRITTEN = re.compile(r"Output is being written to: (.+?\.output)")
 STARTERS = ("Bash", "PowerShell", "Monitor")
@@ -88,16 +88,20 @@ def read(path, owner):
                     stops.append({"ids": set(given.get("ids") or []), "all": given.get("all") is True,
                                   "owner": owner, "at": at})
             elif block.get("type") == "tool_result" and block.get("tool_use_id") in calls:
-                text = text_of(block.get("content"))
-                started = STARTED.match(text.lstrip())
-                written = WRITTEN.search(text)
-                if started:
-                    task = next(group for group in started.groups() if group)
-                else:
-                    moved = MOVED.search(text)
-                    if not (moved and written and written.group(1).endswith(f"{moved.group(1)}.output")):
+                text = text_of(block.get("content")).lstrip()
+                moved = list(MOVED.finditer(text))[-1:]
+                if moved:
+                    task = moved[0].group(1)
+                    written = WRITTEN.search(text, moved[0].end())
+                    own = written and re.split(r"[\\/]", written.group(1))[-1] == f"{task}.output"
+                    if not (own or moved[0].start() == 0):
                         continue
-                    task = moved.group(1)
+                else:
+                    started = STARTED.match(text)
+                    if not started:
+                        continue
+                    task = next(group for group in started.groups() if group)
+                    written = WRITTEN.search(text)
                 if task in seen:
                     continue
                 seen.add(task)

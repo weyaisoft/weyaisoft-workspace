@@ -103,7 +103,18 @@ class StaleTasks(unittest.TestCase):
         self.s.call("Bash", "log:\nCommand was moved to the background (ID: bshown). Output is being written to: "
                     "C:\\x\\tasks\\bother.output.")
         self.s.call("Bash", "log:\nCommand was moved to the background (ID: bbare) so that a message can reach you.")
+        self.s.call("Bash", "log:\nCommand was moved to the background (ID: ake). Output is being written to: "
+                    "C:\\x\\tasks\\bfake.output.")
         self.assertEqual(self.s.stale(live=set()), [])
+
+    def test_a_timeout_notice_after_printed_words_or_an_old_notice_is_the_last_one(self):
+        self.s.call("Bash", "saw: Output is being written to: C:\\x\\tasks\\bold.output\n"
+                    "Command did not complete within its 120s timeout and was moved to the background (ID: bnew). "
+                    "Output is being written to: C:\\x\\tasks\\bnew.output.")
+        self.s.call("Bash", "Command was moved to the background (ID: bolder). Output is being written to: "
+                    "C:\\x\\tasks\\bolder.output.\nCommand did not complete within its 120s timeout and was moved to "
+                    "the background (ID: blast). Output is being written to: C:\\x\\tasks\\blast.output.")
+        self.assertEqual(self.s.stale(live=set()), ["bnew", "blast"])
 
     def test_a_request_blob_copy_counts_once_and_is_not_read(self):
         self.s.shell("bonce", blob=True)
