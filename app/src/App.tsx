@@ -334,7 +334,7 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
   [pageId, pages, compiled, saved, layout])
   const frame = useFrameState(root, pages, shownPage, barRuntime, barSizes)
   // What a live machine run asks the app to do (goal 13): its notices show with the store's own.
-  const effectNotices = useEffectHandlers(barRuntime, image, locale, pages, frame.choosePage, elements.current)
+  const effectNotices = useEffectHandlers(barRuntime, image, locale, pages, frame.choosePage, elements.current, root)
   const shownNotices = effectNotices ? <>{notices}{effectNotices}</> : notices
   const dock = useDockMoves(image, locale, root, elements.current, moved.moves, drawn,
     () => framedCapsules(image, layout, root, frame, folds, given), machines?.drag)

@@ -19,6 +19,7 @@ const words: Record<string, string> = {
   'cas.effect.awaits_approval': "This needs an approval the app can't give yet, so it hasn't run:",
   'cas.effect.cannot_run': "The app can't run this action:",
   'cas.effect.dismiss': 'Dismiss',
+  'cas.effect.no_value': "This action was given nothing the app can use, so it hasn't run:",
 }
 const image = { text: { 'en-GB': Object.fromEntries(Object.entries(words).map(([key, text]) => [key, { text }])) } } as unknown as AppImage
 const known = (value: string) => ({ state: 'known', value })
@@ -30,7 +31,7 @@ function setUp() {
   const runtime = { onEffect(take: (effect: HandedEffect) => void) { takers.add(take); return () => { takers.delete(take) } } } as unknown as BarRuntime
   const choosePage = vi.fn(), elements = new Map<string, HTMLElement>()
   function Host() {
-    const notices = useEffectHandlers(runtime, image, 'en-GB', ['app.page'], choosePage, elements)
+    const notices = useEffectHandlers(runtime, image, 'en-GB', ['app.page'], choosePage, elements, 'app.thing')
     return <div><button type="button" ref={element => { if (element) elements.set('app.thing', element) }}>Thing</button>{notices}</div>
   }
   const view = render(<Host />)
@@ -88,4 +89,29 @@ test('in the app, a navigate effect shows the page it names and a notice shows o
   hand(effect('notice', 'notify', { to: known('me'), message: known('cas.trace.show') }))
   const root = container.querySelector('[data-capsule-id="cas.app"]')!
   expect(root.querySelector('.effect-notice')).toHaveTextContent('Show trace')
+})
+
+test('dismissing a notice hands focus to the next notice Dismiss button, and the last one to the app root', () => {
+  const { hand } = setUp()
+  hand(effect('notice', 'notify', { to: known('me'), message: known('app.saved') }))
+  hand(effect('request', 'vault.post_status', {}))
+  const [first, second] = screen.getAllByRole('button', { name: 'Dismiss' })
+  first.focus()
+  fireEvent.click(first)
+  expect(second).toHaveFocus()
+  fireEvent.click(second)
+  expect(screen.getByRole('button', { name: 'Thing' })).toHaveFocus()
+  expect(screen.queryByRole('status')).toBeNull()
+})
+
+test('a navigate or notice given no usable value, such as a secret, says so and shows nothing of it', () => {
+  const { hand, choosePage } = setUp()
+  const secret = { state: 'known', value: { secret: { id: 'vault.key' } } }
+  hand(effect('navigate', 'open_capsule', { capsule: secret }))
+  hand(effect('notice', 'notify', { to: known('me'), message: secret }))
+  expect(screen.getAllByRole('status').map(notice => notice.firstChild?.textContent)).toEqual([
+    "This action was given nothing the app can use, so it hasn't run: open_capsule",
+    "This action was given nothing the app can use, so it hasn't run: notify",
+  ])
+  expect(choosePage).not.toHaveBeenCalled()
 })

@@ -942,7 +942,8 @@ decisions:
       person. request shows a notice that the action awaits approval and runs nothing; the approval screen and the
       outside call are a later goal 13 slice.
     consequences:
-      - "A pop-out now ends with focus on the popped-out capsule, as open_capsule's purpose says."
+      - "A pop-out's open_capsule now reaches the app; focus already landed on the popped-out capsule through the menu (ticket 2529), so on today's CAS screens it changes nothing a person sees."
+      - "A navigate or notice given no usable value shows a notice saying so; a navigate to a capsule that isn't drawn does nothing yet (triage)."
       - "No effect runs twice when the app reloads and replays machines to their saved states."
   - id: package_effects_in_image
     date: "2026-11-09"

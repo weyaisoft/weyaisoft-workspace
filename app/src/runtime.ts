@@ -11,13 +11,13 @@ export interface MachineRun {
   // A traced run says whether a secret decided it; its failure is then not shown, since the trace withheld it.
   trace?: Trace; trace_refused?: { code: string; reason: string }; secret?: boolean
 }
-// A value the trace hides because a secret decided it.
 // What a run asks the host to do: its action, the fixed handler that carries it out (notice, navigate or request) and the
 // step's inputs, each as the runtime gives a value (decision effect_handlers_in_cas).
 export interface Effect {
   step: string; action: string; handler: string; ports: Record<string, RuntimeValue>
   moves_money: boolean; needs_approval: boolean; compensation_of: string | null
 }
+// A value the trace hides because a secret decided it.
 export interface Hidden { secret: true }
 // One port's record in a trace step: its value, or hidden with where it came from.
 export type TraceValue = { secret: false; source: unknown; value: unknown } | { secret: true; source: unknown }

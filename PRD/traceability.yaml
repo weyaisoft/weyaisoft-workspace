@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 308e2771195a930f8234c1fd49245a5336215c15344ae65ca0e36bdabf14fbc0
+  reviewed_sha256: e6b8ac608f9435db955c8ea424d0dc6c85a5bcf945cf9467d6a830b26d8d5c45
 - path: README.md
   role: support
   mode: inline
@@ -10348,7 +10348,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2003 round 8 - await active-page, DOM and keymap focus and the machine state before bar keys; gated-focus regression proves the lost-key ordering.
-  reviewed_sha256: de4c9048daa3c90aebbb2d7167159c0b27e220ba8235e12b2710a9a0b62c3976
+  reviewed_sha256: 515ee6fbe0a40ac215dd0cedcc6128f1ea67341e3ae67e4cdf45c43a4383b89c
 - path: app/capsule-machines.test.mjs
   role: test
   mode: inline
@@ -10790,7 +10790,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 5a7934fa014709e6ed49fa482289f6a61787b4baa4a163509dd459f47e76e047
+  reviewed_sha256: 108feee12067a9d5818236ef5c97656c40ab80077ca9a5b6c1c2f97e578088d3
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -17883,7 +17883,7 @@ files:
   - id: IMP-0021
     reviewed_revision: 5
     review_note: Ticket 2707 - first slice of the app map, the structure view with search; passes its rows to the renderer.
-  reviewed_sha256: 5e9c7f4412cf41311d612e2e6ae5bbf2c6d4b29643e7ea97fd8a6634e202d4bf
+  reviewed_sha256: e219a0718b1e614ab7026dca7a5764dd90d8dbf4eaac1c14bad4e4d51912bce3
 - path: app/src/app-map.test.ts
   role: test
   mode: inline
@@ -19534,7 +19534,7 @@ files:
   - id: TST-0026
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 6abba9be366a11cee916d773d535f702bef77d9fe7067d3fa496ae480231acdd
+  reviewed_sha256: 295873791119f8d1c1cd87e0bbd9d0815f0f51ed56d63108d3b6e6193d15a1fa
 - path: app/src/effect-handlers.tsx
   role: implementation
   mode: inline
@@ -19642,7 +19642,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 4bd769ca3c67b462bcc2a6193812baf98ca91a6f699f12b6d0caf28e66ac7119
+  reviewed_sha256: 493fa44f40f28acedb5c05f70525ba4356d3750275e39c8f76d82e42d53b1ef4
 - path: app/src/fixtures/compiled.ts
   role: test
   mode: inline
@@ -30723,7 +30723,7 @@ files:
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
-  reviewed_sha256: 118f283a4ca89331c6fee21fe3bd4f79823a356c5067a799bcdaa39d423346e6
+  reviewed_sha256: 8861b20c34d45ace2b0c8a1cf87e06734def22229f1e4917c934994fd3693115
 - path: app/src/schema-digest.test.ts
   role: test
   mode: inline
@@ -32917,7 +32917,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 053a01db193f33ab060d42d97c3c504d86d3ff07da75f5a2ed41b64616a5240d
+  reviewed_sha256: 46a7a756f30f007da4d44c18ad5f5f332680823447faaa2fbf1537e96176d910
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
@@ -110847,7 +110847,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: b21fdc996cbcc6172d0546f42e20f1a8360c8ab4557e026f9a0677da5d68c5c0
+  reviewed_sha256: 6d2c5dc5d1acc09b973cd1d1ce109e98e98d136f292f81db7be7371b6e0c0dfc
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -115898,7 +115898,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: c796db491f37b519baef711acc1f80cc17b424871c015c00feb8d0af35c4effb
+  reviewed_sha256: d02d66b0d5359424301f855ff01712c4136643cdedddd410b3974a2deed3addf
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -125565,7 +125565,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: d1357d66033a91d30ea9640236c51045938086a521a2d0fde29360c2516b0c42
+  reviewed_sha256: 6f27a244815ef963e7bd209e4750fb7d642c6765321a3f1e35439c9365389d1d
 - path: packages/cas/manual.md
   role: support
   mode: generated

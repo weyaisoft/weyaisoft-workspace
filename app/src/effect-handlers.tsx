@@ -7,8 +7,10 @@ import type { AppImage } from './image'
 // effect_handlers_in_cas). navigate shows the page the capsule is, or else focuses the capsule; notice shows its message's
 // text in the app's notice area, to whoever is using the app, since CAS runs for one person; request needs an approval
 // this app has no screen for yet, so it says so and runs nothing, as does a handler the app doesn't know.
+// A navigate or notice given no usable value (a secret, or one the runtime doesn't know) says so rather than guessing.
+// Dismissing a notice hands focus to the next notice's Dismiss, else the previous one's, else the app root.
 export function useEffectHandlers(runtime: BarRuntime | undefined, image: AppImage, locale: string, pages: string[],
-  choosePage: (page: string) => void, elements: Map<string, HTMLElement>): ReactNode {
+  choosePage: (page: string) => void, elements: Map<string, HTMLElement>, root?: string): ReactNode {
   const [notices, setNotices] = useState<{ key: number; text: string }[]>([])
   const [focus, setFocus] = useState<{ id: string; key: number }>()
   const keys = useRef(0)
@@ -19,19 +21,29 @@ export function useEffectHandlers(runtime: BarRuntime | undefined, image: AppIma
     const notice = (text: string) => setNotices(previous => [...previous, { key: ++keys.current, text }])
     const known = (port: string) => { const given = effect.ports[port]; return given?.state === 'known' && typeof given.value === 'string' ? given.value : undefined }
     const target = known('capsule'), message = known('message')
-    if (effect.handler === 'navigate' && target !== undefined) {
-      if (now.current.pages.includes(target)) now.current.choosePage(target)
+    if (effect.handler === 'navigate') {
+      if (target === undefined) notice(`${word('cas.effect.no_value')} ${effect.action}`)
+      else if (now.current.pages.includes(target)) now.current.choosePage(target)
       else setFocus({ id: target, key: ++keys.current })
-    } else if (effect.handler === 'notice' && message !== undefined) notice(word(message))
+    } else if (effect.handler === 'notice') notice(message === undefined ? `${word('cas.effect.no_value')} ${effect.action}` : word(message))
     else if (effect.handler === 'request') notice(`${word('cas.effect.awaits_approval')} ${effect.action}`)
     else notice(`${word('cas.effect.cannot_run')} ${effect.action}`)
   }), [runtime?.onEffect])
   // After the run's redraw, so a capsule that moved (a pop-out) is focused where it is now drawn.
   useEffect(() => { if (focus) elements.get(focus.id)?.focus() }, [focus, elements])
   const dismiss = word('cas.effect.dismiss')
+  const buttons = useRef(new Map<number, HTMLButtonElement>())
+  const close = (key: number) => {
+    const order = notices.map(notice => notice.key), at = order.indexOf(key)
+    const next = order[at + 1] ?? order[at - 1]
+    if (next !== undefined) buttons.current.get(next)?.focus()
+    else if (root) elements.get(root)?.focus()
+    setNotices(previous => previous.filter(notice => notice.key !== key))
+  }
   return notices.length ? notices.map(({ key, text }) =>
     <p key={key} role="status" className="live-status effect-notice">{text}
       <button type="button" className="effect-notice-dismiss" aria-label={dismiss} title={dismiss}
-        onClick={() => setNotices(previous => previous.filter(notice => notice.key !== key))}>×</button>
+        ref={element => { if (element) buttons.current.set(key, element); else buttons.current.delete(key) }}
+        onClick={() => close(key)}>×</button>
     </p>) : undefined
 }
