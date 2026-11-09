@@ -10790,7 +10790,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: f7fd531721494c210a70134d9aaa78da663eb946a5b92e88780a589a5088c63b
+  reviewed_sha256: 363d9f3b4a9feff4a097b66adac64679c92a47080ecd7dbda4a27379676b0433
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -11171,7 +11171,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: 4ae44e461b5c38a885de639954125a12c01773daaa7540a574a5b9164dc446a1
+  reviewed_sha256: 2b5f48fef40286f64b217bea3889699694c7832b62984b22c8fbbe5273a2885b
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -35451,7 +35451,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 128fb0a55fca8f5e59d574bfcf742826acaedb6627670e9cef70c48b35a15eb9
+  reviewed_sha256: 6e065898e22f505c5d0abd78ca1a51733ba9c5bda2254a2c547435d0af20d84e
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -35647,7 +35647,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: d68ab315d806264c7c0e72d77061ccf6caafc27f936a1460afc8f4a350936665
+  reviewed_sha256: 133349c2411e9c129d2251dde8d5683e1f59de30225c5e0835e62e6b4fee445a
 - path: capsuleer-schemas/catalogue/releases/settings-2.json
   role: support
   mode: manifest
@@ -78085,7 +78085,7 @@ files:
   - id: TST-0028
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: c28f6fa770aebd07f77f9b7cb2d4a1d235ed03c385d76d529d00069b84d8f529
+  reviewed_sha256: 1eb534932e2be556626becdb2dc5567304ec6b2b27d3c1bfc4d56e2da8a86fec
 - path: capsuleer-schemas/examples/invalid/state-all-writes-self-trigger.json
   role: test
   mode: manifest
@@ -95039,7 +95039,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 93f869ef4700f77aa34c7f465945bd045d2df5b9a69df5779bae5c52dc53c244
+  reviewed_sha256: bad876282edd873a155789d3e89707f92b6a8cc428efe4682b15daeb464fb1d7
 - path: capsuleer-schemas/matrix/report.json
   role: support
   mode: generated
@@ -128645,7 +128645,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Ticket 2697 - the shipped-files version-step check beside capc's E_CATALOGUE_UNSTEPPED.
-  reviewed_sha256: 0e360d35652dfb2196158b2ace56299ffa91795e01c3ef190cda213ff8ef7a59
+  reviewed_sha256: 0276011cd2356084a81b858048d5883842a028b91c2f82a297f8cfbe52ebd41a
 - path: scripts/tests/test_stale_tasks.py
   role: test
   mode: inline
