@@ -23,6 +23,8 @@ AFTER_MERGE = "github.event_name == 'push'"
 # Since ticket 2685 capc checks the example corpus in place of validate.mjs (retired by ticket 2717), and the capability
 # matrix's regressions run in cargo test (tests/matrix_views.rs).
 SUITES = {"cargo test --offline", "cargo run --offline -p capsule-compiler --bin capc -- corpus"}
+# The shape the docs dashboard reads, checked on every run because records-only pull requests change it.
+RECORDS_CHECK = "python -B -m unittest discover -s scripts/tests -p test_docs_dashboard.py -k test_real_sources -f"
 
 class PathTests(unittest.TestCase):
     def test_records_only_and_empty_changes_skip_compiled_checks(self):
@@ -112,14 +114,16 @@ class PathTests(unittest.TestCase):
                 self.assertEqual(step.get("if"), f"{AFTER_MERGE} && steps.paths.outputs.compiled == 'true'")
             elif "cargo " in run or (run.startswith("node ") and run != "node screen-check.mjs") or "cas_pipeline.py" in run:
                 self.assertEqual(step.get("if"), "steps.paths.outputs.compiled == 'true'")
-            if "unittest discover" in run:
+            # The records check is one quick test, so pull requests run it too; the rest of the suite waits for main.
+            if "unittest discover" in run and run != RECORDS_CHECK:
                 self.assertEqual(step.get("if"), AFTER_MERGE)
-            if "validate_traceability.py" in run or "failure_log.py" in run:
+            if "validate_traceability.py" in run or "failure_log.py" in run or run == RECORDS_CHECK:
                 self.assertNotIn("if", step)
             if "validate_traceability.py" in run:
                 self.assertEqual(step["env"]["TRACE_BASE"], selection["env"]["TRACE_BASE"])
         runs = [step.get("run", "") for step in job["steps"]]
         self.assertIn("python -B scripts/failure_log.py", runs)
+        self.assertIn(RECORDS_CHECK, runs)
         self.assertGreater(runs.index("python -B scripts/cas_pipeline.py"), runs.index("cargo build --offline"))
         app_runs = ["npm ci --offline --cache vendor/npm", "npm run build", "npm test", "node screen-check.mjs"]
         app_steps = [step for step in job["steps"] if step.get("run") in app_runs]

@@ -604,3 +604,10 @@ patterns:
     approach: "Run npm ci --no-audit --no-fund in the worktree's app/ before vitest or screen-check. If you link instead, remove a junction with cmd's rmdir, never rm -rf, which empties the target."
     examples:
       - "2026-11-08 - feat/run-replay's wide check failed this way, then passed after npm ci in the worktree."
+      - "2026-11-09 - feat/failure-log - npm ci --offline needs the app's own cache, run from app/ - npm ci --offline --cache vendor/npm (app/vendor/npm); the repository root's vendor/npm is not it and lacks packages (yallist)."
+  - id: pr_gate_skips_the_python_suite
+    name: "The pull-request gate skips the scripts regression suite, so run it when records shape or CI changes"
+    context: "scripts/ci.py --event pr runs the workflow's pull-request steps, and the scripts unittest suite is push-only. Twice on 2026-11-09 a merge passed both local gates and turned main red - PR 486 left a task's blockers empty (test_docs_dashboard refuses a non-list), and PR 487 added a workflow step that test_ci_paths' step rules refused."
+    approach: "When a change edits records structure (memory.yaml, decisions.yaml, patterns.yaml or changelog.yaml fields, not just prose) or the workflow, ci.py or ci_paths.py, run python -B -m unittest discover -s scripts/tests -f before landing. The records shape itself is now a pull-request step (Check the records read cleanly)."
+    examples:
+      - "2026-11-09 - main red at f9db56d3 (blockers) and ee6e6d49 (test_ci_paths); fixed by PR 487 and fix/ci-paths-step-test."
