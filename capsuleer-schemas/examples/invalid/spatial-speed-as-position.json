@@ -1,0 +1,167 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "spatialbadbad",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": {
+    "schema_versions": {},
+    "renderers": []
+  },
+  "capsules": [
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "spatialbad.p",
+      "type": {
+        "id": "program",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "spatialbad"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "spatialbad"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.spatialbad.p.title",
+        "intent": "Carries the spatial record for p.",
+        "description": "A const carries a point, vector or box record through a typed wire into a cache, so its units must match on both ends."
+      },
+      "wires": [
+        {
+          "from": {
+            "capsule": "spatialbad.p.vector",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "spatialbad.p.vector_cache",
+            "port": "value"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "spatialbad.p.vector",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "spatialbad"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "spatialbad"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.spatialbad.p.vector.title",
+        "intent": "Carries the spatial record for p.vector.",
+        "description": "A const carries a point, vector or box record through a typed wire into a cache, so its units must match on both ends."
+      },
+      "logic": {
+        "op": {
+          "name": "const",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "x": {
+                "kind": "decimal",
+                "unit": "px_per_ms"
+              },
+              "y": {
+                "kind": "decimal",
+                "unit": "px_per_ms"
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ]
+          },
+          "value": {
+            "x": "0.25",
+            "y": "-0.125"
+          }
+        }
+      },
+      "home": {
+        "capsule": "spatialbad.p",
+        "host": "nodes"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "spatialbad.p.vector_cache",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "spatialbad"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "spatialbad"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.spatialbad.p.vector_cache.title",
+        "intent": "Carries the spatial record for p.vector_cache.",
+        "description": "A const carries a point, vector or box record through a typed wire into a cache, so its units must match on both ends."
+      },
+      "logic": {
+        "op": {
+          "name": "cache",
+          "max_age_ms": 1000
+        }
+      },
+      "home": {
+        "capsule": "spatialbad.p",
+        "host": "nodes"
+      },
+      "ports": [
+        {
+          "name": "out",
+          "direction": "out",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "x": {
+                "kind": "decimal",
+                "unit": "px"
+              },
+              "y": {
+                "kind": "decimal",
+                "unit": "px"
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "text": {
+    "capsule.spatialbad.p.title": "p",
+    "capsule.spatialbad.p.vector.title": "p vector",
+    "capsule.spatialbad.p.vector_cache.title": "p vector cache"
+  }
+}

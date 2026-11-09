@@ -78008,6 +78008,27 @@ files:
     review_note: Ticket 1546 spec - the bar and pop-out machines a capsule names keep the states the engine
       reads.
   reviewed_sha256: 180f318a6f58b6d78e1a8aceb6386329ad0cc76bcf70f1c1461349678230ef9c
+- path: capsuleer-schemas/examples/invalid/spatial-speed-as-position.json
+  role: test
+  mode: manifest
+  reason: 'Refused JSON fixture: a px_per_ms vector wired where a px point is declared (goal 14).'
+  references:
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0043
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0020
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: TST-0028
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  reviewed_sha256: null
 - path: capsuleer-schemas/examples/invalid/state-all-writes-self-trigger.json
   role: test
   mode: manifest
@@ -92266,6 +92287,28 @@ files:
     review_note: Reviewed REQ-0007 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here.
   reviewed_sha256: f8150607efe6172d6a3f3cd316625e2b3ac2a937118cab3d43e70fe9b0544358
+- path: capsuleer-schemas/examples/valid/spatial-records.json
+  role: test
+  mode: manifest
+  reason: 'JSON fixture: point, vector and box records with px and px_per_ms units carried through typed
+    wires (goal 14).'
+  references:
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0043
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0020
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: TST-0028
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  reviewed_sha256: null
 - path: capsuleer-schemas/examples/valid/state-and-time.json
   role: test
   mode: manifest

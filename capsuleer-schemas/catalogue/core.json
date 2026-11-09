@@ -1,7 +1,7 @@
 {
  "schema": "capsuleer/core@1",
  "log_levels": ["debug", "info", "warning", "error"],
- "version": 9,
+ "version": 10,
  "frame_pairs": [
   {
    "foreground": "text",
@@ -336,6 +336,11 @@
   {
    "id": "px",
    "dimension": "length",
+   "scale": "1"
+  },
+  {
+   "id": "px_per_ms",
+   "dimension": "speed",
    "scale": "1"
   }
  ],
@@ -5598,6 +5603,251 @@
       "kind": "bool"
      },
      "purpose": "True when the gesture landed where the machine can act on it (the capsule itself, an offered place, a layout to apply). The renderer works it out."
+    }
+   ]
+  },
+  {
+   "id": "layout.box",
+   "purpose": "The renderer measured a capsule whose behaviour.spatial setting is on, after a layout pass or a resize: its box in px and as fractions of the screen, and its relations to the capsules it is connected to or names. Logic reads it in its next step, never mid-run (REQ-0043).",
+   "raised_by": [
+    "renderer"
+   ],
+   "payload": [
+    {
+     "name": "capsule",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The capsule that was measured."
+    },
+    {
+     "name": "box",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "x": {
+        "kind": "decimal",
+        "unit": "px"
+       },
+       "y": {
+        "kind": "decimal",
+        "unit": "px"
+       },
+       "width": {
+        "kind": "decimal",
+        "unit": "px"
+       },
+       "height": {
+        "kind": "decimal",
+        "unit": "px"
+       }
+      },
+      "required": [
+       "x",
+       "y",
+       "width",
+       "height"
+      ]
+     },
+     "purpose": "Its box in px from the top left of the document, as the box map measures it."
+    },
+    {
+     "name": "centre",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "x": {
+        "kind": "decimal",
+        "unit": "px"
+       },
+       "y": {
+        "kind": "decimal",
+        "unit": "px"
+       }
+      },
+      "required": [
+       "x",
+       "y"
+      ]
+     },
+     "purpose": "The middle of its box, in px."
+    },
+    {
+     "name": "corners",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "top_left": {
+        "kind": "object",
+        "fields": {
+         "x": {
+          "kind": "decimal",
+          "unit": "px"
+         },
+         "y": {
+          "kind": "decimal",
+          "unit": "px"
+         }
+        },
+        "required": [
+         "x",
+         "y"
+        ]
+       },
+       "top_right": {
+        "kind": "object",
+        "fields": {
+         "x": {
+          "kind": "decimal",
+          "unit": "px"
+         },
+         "y": {
+          "kind": "decimal",
+          "unit": "px"
+         }
+        },
+        "required": [
+         "x",
+         "y"
+        ]
+       },
+       "bottom_left": {
+        "kind": "object",
+        "fields": {
+         "x": {
+          "kind": "decimal",
+          "unit": "px"
+         },
+         "y": {
+          "kind": "decimal",
+          "unit": "px"
+         }
+        },
+        "required": [
+         "x",
+         "y"
+        ]
+       },
+       "bottom_right": {
+        "kind": "object",
+        "fields": {
+         "x": {
+          "kind": "decimal",
+          "unit": "px"
+         },
+         "y": {
+          "kind": "decimal",
+          "unit": "px"
+         }
+        },
+        "required": [
+         "x",
+         "y"
+        ]
+       }
+      },
+      "required": [
+       "top_left",
+       "top_right",
+       "bottom_left",
+       "bottom_right"
+      ]
+     },
+     "purpose": "The four corners of its box, in px."
+    },
+    {
+     "name": "fraction",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "x": {
+        "kind": "decimal",
+        "unit": "ratio"
+       },
+       "y": {
+        "kind": "decimal",
+        "unit": "ratio"
+       },
+       "width": {
+        "kind": "decimal",
+        "unit": "ratio"
+       },
+       "height": {
+        "kind": "decimal",
+        "unit": "ratio"
+       }
+      },
+      "required": [
+       "x",
+       "y",
+       "width",
+       "height"
+      ]
+     },
+     "purpose": "Its box as fractions of the screen's width and height."
+    },
+    {
+     "name": "screen",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "width": {
+        "kind": "decimal",
+        "unit": "px"
+       },
+       "height": {
+        "kind": "decimal",
+        "unit": "px"
+       }
+      },
+      "required": [
+       "width",
+       "height"
+      ]
+     },
+     "purpose": "The screen's width and height in px when it was measured."
+    },
+    {
+     "name": "relations",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "capsule": {
+         "kind": "ref",
+         "to": "capsule"
+        },
+        "left_of": {
+         "kind": "bool"
+        },
+        "above": {
+         "kind": "bool"
+        },
+        "inside": {
+         "kind": "bool"
+        },
+        "overlapping": {
+         "kind": "bool"
+        },
+        "distance": {
+         "kind": "decimal",
+         "unit": "px"
+        }
+       },
+       "required": [
+        "capsule",
+        "left_of",
+        "above",
+        "inside",
+        "overlapping",
+        "distance"
+       ]
+      },
+      "max_items": 64
+     },
+     "purpose": "Where each capsule it is connected to or names is: left of it, above it, inside it, overlapping it, and the gap between their boxes in px. Never all pairs."
     }
    ]
   },
