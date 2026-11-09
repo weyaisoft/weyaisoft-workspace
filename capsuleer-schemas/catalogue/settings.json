@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/setting-catalogue@1",
- "version": 4,
+ "version": 5,
  "settings": [
   {
    "id": "logic.wait_timeout_ms",
@@ -1042,6 +1042,26 @@
    "label_key": "setting.behaviour.folded_default.label",
    "since": 1,
    "help_key": "setting.behaviour.folded_default.help"
+  },
+  {
+   "id": "behaviour.drag_machine",
+   "group": "behaviour",
+   "value_type": { "kind": "ref", "to": "capsule" },
+   "default": "machines.drag",
+   "scopes": ["shared", "personal"],
+   "label_key": "setting.behaviour.drag_machine.label",
+   "since": 5,
+   "help_key": "setting.behaviour.drag_machine.help"
+  },
+  {
+   "id": "behaviour.layout_machine",
+   "group": "behaviour",
+   "value_type": { "kind": "ref", "to": "capsule" },
+   "default": "machines.layout_switch",
+   "scopes": ["shared", "personal"],
+   "label_key": "setting.behaviour.layout_machine.label",
+   "since": 5,
+   "help_key": "setting.behaviour.layout_machine.help"
   },
   {
    "id": "behaviour.pop_out_machine",

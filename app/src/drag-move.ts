@@ -2,7 +2,11 @@
 // trace: TST-0014
 // Docked drops use Place-in's eligibility and save operation. The gesture belongs to ImageView, so replacing the
 // drawing tree for a live image does not end it. Outlines are disposable viewport boxes, including for empty hosts.
+// Goal 12 (decision drag_and_layout_machines): the capsule's drag machine decides. A grab is gesture.grab, letting go
+// gesture.drag (allowed only over an offered place), and Escape, focus loss or a cancelled pointer gesture.cancel. The
+// outlines show only while the machine says dragging, and a move is saved only when the let-go took it to resting.
 import { createContext, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { isDragging } from './capsule-machines'
 import { layoutLocked, placesFor } from './place-in'
 import type { AppImage } from './image'
 import type { FloatMoves } from './stacking'
@@ -13,11 +17,17 @@ interface DockMoves {
   held: (id: string) => number | undefined
 }
 export const DockMoveContext = createContext<DockMoves>({ places: () => [], grab() {}, held: () => undefined })
+// The capsules' drag machines (src/bar-runtime.ts): none while the runtime hasn't started, and then nothing drags.
+export interface DragMachines {
+  state(id: string): string | undefined
+  send(id: string, event: 'gesture.grab' | 'gesture.drag' | 'gesture.cancel', allowed: boolean): { from: string; to: string } | undefined
+}
 
 export function useDockMoves(image: AppImage, locale: string, root: string,
-  elements: ReadonlyMap<string, HTMLElement>, moves: FloatMoves, drawn: unknown, framed: () => ReadonlySet<string>): DockMoves {
-  const current = useRef({ image, locale, root, framed })
-  current.current = { image, locale, root, framed }
+  elements: ReadonlyMap<string, HTMLElement>, moves: FloatMoves, drawn: unknown, framed: () => ReadonlySet<string>,
+  machines?: DragMachines): DockMoves {
+  const current = useRef({ image, locale, root, framed, machines })
+  current.current = { image, locale, root, framed, machines }
   const gesture = useRef<{ id: string; pointer: number; point: { x: number; y: number }; detach: () => void }>()
   const outlines = useRef(new Map<string, { box: HTMLElement; host: HTMLElement }>())
   const suppressClick = useRef(false)
@@ -62,10 +72,11 @@ export function useDockMoves(image: AppImage, locale: string, root: string,
       // host when the pointer is over another capsule (in particular, the capsule's current host).
       return undefined
     }
+    const dragging = (id: string) => isDragging(current.current.machines?.state(id))
     const paint = () => {
       const g = gesture.current
       clear()
-      if (!g || elements.get(g.id)?.dataset.floating === 'true') return
+      if (!g || !dragging(g.id) || elements.get(g.id)?.dataset.floating === 'true') return
       for (const target of places(g.id)) {
         const [id, name] = target.split('/'), capsule = elements.get(id)
         if (!capsule) continue
@@ -91,17 +102,24 @@ export function useDockMoves(image: AppImage, locale: string, root: string,
       const selected = over(g.point.x, g.point.y)
       if (selected) outlines.current.get(selected)!.box.dataset.dropOver = ''
     }
-    const cancel = () => {
+    // Ends the gesture on screen; the machine is told separately.
+    const end = () => {
       const g = gesture.current
       gesture.current = undefined
       g?.detach()
       clear()
+      return g
+    }
+    const cancel = () => {
+      const g = end()
+      if (g && dragging(g.id)) current.current.machines?.send(g.id, 'gesture.cancel', true)
     }
     return { places, paint, cancel,
       held: (id: string) => gesture.current?.id === id ? gesture.current.pointer : undefined,
       grab(id: string, event: PointerEvent) {
         cancel()
         if (!places(id).length) return
+        if (!isDragging(current.current.machines?.send(id, 'gesture.grab', true)?.to)) return
         const pointer = event.pointerId
         const follow = (e: PointerEvent) => {
           if (e.pointerId !== pointer || !gesture.current) return
@@ -112,8 +130,12 @@ export function useDockMoves(image: AppImage, locale: string, root: string,
           if (e.pointerId !== pointer) return
           paint() // Recheck the latest image and connected hosts before saving.
           const target = over(e.clientX, e.clientY)
-          cancel()
-          if (target && places(id).includes(target)) moves.place(id, target)
+          const allowed = !!target && places(id).includes(target)
+          const machines = current.current.machines
+          const run = dragging(id) ? machines?.send(id, 'gesture.drag', allowed) : undefined
+          end()
+          if (run && isDragging(run.from) && !isDragging(run.to)) { if (allowed) moves.place(id, target!) }
+          else if (dragging(id)) machines?.send(id, 'gesture.cancel', true) // A let-go the machine refused.
         }
         const aborted = (e: PointerEvent) => { if (e.pointerId === pointer) cancel() }
         const lost = (e: PointerEvent) => {

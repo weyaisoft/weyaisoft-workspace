@@ -32,6 +32,8 @@ afterAll(async () => {
 
 const ANN = 'ann', T = 'layout.thickness', ROOT = 'cas.app'
 const SWITCHING = name => `Layout: ${name}. Let go to apply it, or press Escape.`
+// Goal 12: the app root's layout-switch machine state, as window.capsuleMachines() reports it (none before its first event).
+const layoutState = page => page.evaluate(id => window.capsuleMachines?.()[id]?.layout ?? null, ROOT)
 // A layout of Ann's in the image, compiled as CAS's own (Ann's Evening) is.
 function withLayout(image, id, name, entries) {
   const capsule = structuredClone(image.capsules['layouts.ann.evening'])
@@ -129,6 +131,7 @@ for (const width of [1440, 375]) {
       await page.mouse.wheel(0, 100)
       await expect.poll(() => caption(page)).toEqual([SWITCHING('Wide')])
       await expect.poll(() => thickness(page, bar)).toBe(wide)
+      expect(await layoutState(page), 'the hold runs on the app root\'s machine').toBe('choosing')
       // A step back goes to Evening, and forward again to Wide; the ring wraps past the end to Ann's own.
       await page.mouse.wheel(0, -100)
       await expect.poll(() => caption(page)).toEqual([SWITCHING('Evening')])
@@ -137,6 +140,7 @@ for (const width of [1440, 375]) {
       expect(fake.changeSets(), 'a held preview writes nothing').toHaveLength(before)
       await letGo(page)
       await expect.poll(() => fake.changeSets().length).toBe(before + 1)
+      expect(await layoutState(page), 'letting go applied, which settled the machine').toBe('settled')
       expect(fake.changeSets().at(-1).set).toEqual([{ replaces_revision: 1, value: expect.objectContaining({ capsule: bar.id,
         setting: T, scope: 'personal', person: ANN, value: wide, revision: 2 }) }])
       await expect.poll(() => caption(page)).toEqual([])
@@ -157,14 +161,19 @@ for (const width of [1440, 375]) {
       await hold(page, [1, 1])
       await expect.poll(() => thickness(page, bar)).toBe(wide)
       await expect.poll(() => caption(page)).toEqual([SWITCHING('Wide')])
+      expect(await layoutState(page)).toBe('choosing')
       await page.keyboard.press('Escape')
       await expect.poll(() => caption(page)).toEqual([])
       await expect.poll(() => thickness(page, bar)).toBe(bar.thickness)
+      expect(await layoutState(page), 'Escape cancelled on the machine').toBe('settled')
       await letGo(page)
       await hold(page, [1, 1, -1, -1])
       await expect.poll(() => caption(page)).toEqual(['Your own layout. Let go to keep it.'])
+      expect(await layoutState(page)).toBe('choosing')
       await letGo(page)
       await expect.poll(() => caption(page)).toEqual([])
+      // With nothing to apply the machine refuses the apply, and the let-go cancels it instead.
+      expect(await layoutState(page), 'a let-go with nothing to apply cancels').toBe('settled')
       await page.waitForTimeout(300)
       expect(fake.changeSets(), 'nothing is written').toHaveLength(before)
       expect(await thickness(page, bar)).toBe(bar.thickness)

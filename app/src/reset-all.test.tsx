@@ -25,9 +25,12 @@ vi.mock('./module_bindings', async original => {
   fake.live.tables = actual.tables
   return { ...actual, DbConnection: fake.DbConnection }
 })
-vi.mock('./bar-runtime', () => ({ useBarRuntime: () => ({ ready: true, hasBindings: false,
+vi.mock('./bar-runtime', async () => {
+  const machines = (await import('./fixtures/machines')).machineStub()
+  return { useBarRuntime: () => ({ ready: true, hasBindings: false,
   has: () => false, draw() {}, isOpen: () => false, setOpen() {}, errorFor: () => undefined,
-  popOut: () => undefined, floating: () => false, hasPopOut: () => false, press() {}, longPress() {} }) }))
+  popOut: () => undefined, floating: () => false, hasPopOut: () => false, press() {}, longPress() {}, ...machines }) }
+})
 
 const NAV = 'cas.navigation', PAGE = 'cas.pages.settings', THICKNESS = 'layout.thickness', NAME = 'text.name'
 const ON_TOP = 'layout.on_top', FIELD = 'spec.thickness', FIELD2 = 'spec.name', OTHER = 'person.two'

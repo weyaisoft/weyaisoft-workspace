@@ -33,6 +33,8 @@ import { fakeStore, PROFILE, storeQuery, type FakeStore } from './fixtures/store
 import { live } from './fixtures/live-connection'
 import demo from '../demo-image.json'
 import cas from '../cas-image.json'
+import { machineStub } from './fixtures/machines'
+import type { BarRuntime } from './bar-runtime'
 
 vi.mock('./module_bindings', async original => {
   const actual = await original<typeof import('./module_bindings')>()
@@ -40,10 +42,18 @@ vi.mock('./module_bindings', async original => {
   fake.live.tables = actual.tables
   return { ...actual, DbConnection: fake.DbConnection }
 })
-vi.mock('./bar-runtime', () => ({ useBarRuntime: () => ({ ready: true, hasBindings: false, has: () => false, draw() {},
+vi.mock('./bar-runtime', async () => {
+  const machines = (await import('./fixtures/machines')).machineStub()
+  return { useBarRuntime: () => ({ ready: true, hasBindings: false, has: () => false, draw() {},
   isOpen: () => false, setOpen() {}, errorFor: () => undefined, popOut: () => undefined, floating: () => false,
-  hasPopOut: () => false, press() {}, longPress() {} }) }))
+  hasPopOut: () => false, press() {}, longPress() {}, ...machines }) }
+})
 
+// ImageView drawn on its own takes the bar runtime App gives it, since a drag runs on the capsule's machine and with
+// no runtime nothing drags (goal 12). It has no bar programs, so the bars draw as they would without one.
+const barRuntime: BarRuntime = { ready: true, hasBindings: false, has: () => false, draw: () => {}, isOpen: () => false,
+  setOpen: () => {}, errorFor: () => undefined, popOut: () => undefined, floating: () => false, hasPopOut: () => false,
+  menuEntry: () => {}, ...machineStub() }
 // jsdom has no PointerEvent; this stand-in carries pointerId beyond MouseEvent's fields (as float-move.test.tsx does).
 class TestPointerEvent extends MouseEvent {
   pointerId: number
@@ -167,7 +177,7 @@ const name = (element: HTMLElement) => element.textContent?.replace(/\s+/g, ' ')
 
 // ---------- Done 1: which docked capsules draw a grip ----------
 test('D1 a docked capsule with a host place draws one grip named by cas.app.move, for the pointer only', () => {
-  const { container } = render(<ImageView image={moving('anywhere')} />)
+  const { container } = render(<ImageView barRuntime={barRuntime} image={moving('anywhere')} />)
   const button = grip(container, 'crate')
   expect(button).toHaveAccessibleName(MOVE_TEXT)
   expect(button).toHaveAttribute('data-part', 'move_grip')
@@ -181,7 +191,7 @@ test('D1 the first committed frame already draws the grip, before passive effect
   document.body.append(container)
   const root = createRoot(container)
   try {
-    flushSync(() => root.render(<ImageView image={moving('anywhere')} />))
+    flushSync(() => root.render(<ImageView barRuntime={barRuntime} image={moving('anywhere')} />))
     expect(grips(container, 'crate'), 'the header reserves its grip before its first paint').toHaveLength(1)
   } finally {
     act(() => root.unmount())
@@ -214,7 +224,7 @@ const firstFrame = (image: AppImage, pageId?: string) => {
   document.body.append(container)
   const root = createRoot(container)
   try {
-    flushSync(() => root.render(<ImageView image={image} pageId={pageId} />))
+    flushSync(() => root.render(<ImageView barRuntime={barRuntime} image={image} pageId={pageId} />))
     return grips(container, 'crate').length
   } finally {
     act(() => root.unmount())
@@ -225,7 +235,7 @@ test.each(Object.keys(undrawn))('Ticket 2668: no grip on the first frame or afte
   const image = moving('only', { 'placement.move_to': [TARGET] })
   undrawn[place](image)
   expect(firstFrame(image), 'the first frame offers no place it does not draw').toBe(0)
-  const { container } = render(<ImageView image={image} />)
+  const { container } = render(<ImageView barRuntime={barRuntime} image={image} />)
   expect(at(container, 'dest'), 'the frame does not draw the destination').toBeNull()
   expect(grips(container, 'crate')).toHaveLength(0)
 })
@@ -233,14 +243,14 @@ test.each(Object.keys(undrawn))('Ticket 2668: a drawn host place keeps the first
   const image = moving('only', { 'placement.move_to': [TARGET, 'app/contents'] })
   undrawn[place](image)
   expect(firstFrame(image), 'the header reserves its grip before its first paint').toBe(1)
-  const { container } = render(<ImageView image={image} />)
+  const { container } = render(<ImageView barRuntime={barRuntime} image={image} />)
   expect(grips(container, 'crate')).toHaveLength(1)
 })
 test('Ticket 2668: the page ?page= shows is drawn on the first frame, so its host keeps the grip', () => {
   const image = moving('only', { 'placement.move_to': [TARGET] })
   undrawn['on a page that is not shown'](image)
   expect(firstFrame(image, 'two'), 'the header reserves its grip before its first paint').toBe(1)
-  const { container } = render(<ImageView image={image} pageId="two" />)
+  const { container } = render(<ImageView barRuntime={barRuntime} image={image} pageId="two" />)
   expect(grips(container, 'crate')).toHaveLength(1)
 })
 
@@ -250,7 +260,7 @@ test.each([
   ['no place is allowed at all', 'only', { 'placement.move_to': [] }],
   ['its only host place is where it already is', 'only', { 'placement.move_to': ['shelf/members', 'float'] }],
 ] as const)('D1 no grip when %s', (_, moves, extra) => {
-  const { container } = render(<ImageView image={moving(moves, extra as Record<string, unknown>)} />)
+  const { container } = render(<ImageView barRuntime={barRuntime} image={moving(moves, extra as Record<string, unknown>)} />)
   expect(grips(container, 'crate')).toHaveLength(0)
 })
 
@@ -263,7 +273,7 @@ test('D1 CAS\'s emitted image and text table carry the grip\'s cas.app.move word
 
 // ---------- Done 2: the outlines while dragging, and cancelling ----------
 test('D2 while a docked capsule is dragged, every allowed host is outlined and the one under the pointer is over', () => {
-  const { container } = render(<ImageView image={moving('anywhere')} />)
+  const { container } = render(<ImageView barRuntime={barRuntime} image={moving('anywhere')} />)
   const { pointerId } = press(container, 'crate')
   expect(outlines(), 'each host place placesFor allows, and no other').toEqual(['app/contents', TARGET])
   hover(pointerId, TARGET)
@@ -400,7 +410,7 @@ test('D4 a refused save leaves the capsule where it was and shows the reason on 
 
 test('D4 without a store the drop moves the capsule for the session only', async () => {
   const fetcher = vi.fn(); vi.stubGlobal('fetch', fetcher)
-  const { container } = render(<ImageView image={moving('anywhere')} />)
+  const { container } = render(<ImageView barRuntime={barRuntime} image={moving('anywhere')} />)
   drop(container, 'crate', TARGET)
   expect(where(container, 'crate')).toBe('dest')
   expect(alertOn(container, 'crate')).toBeNull()
@@ -408,7 +418,7 @@ test('D4 without a store the drop moves the capsule for the session only', async
 })
 
 test('Edge: another pointer cannot move, release or cancel the held drag; release uses its final host', () => {
-  const { container } = render(<ImageView image={moving('anywhere')} />)
+  const { container } = render(<ImageView barRuntime={barRuntime} image={moving('anywhere')} />)
   const { pointerId } = press(container, 'crate')
   const point = hover(pointerId, TARGET)
   pointer('pointercancel', window, { pointerId: 99 })
@@ -424,19 +434,19 @@ test('Edge: another pointer cannot move, release or cancel the held drag; releas
 
 test('Edge: a policy update while held removes the targets and prevents a stale drop', () => {
   const image = moving('anywhere')
-  const { container, rerender } = render(<ImageView image={image} />)
+  const { container, rerender } = render(<ImageView barRuntime={barRuntime} image={image} />)
   const { pointerId } = press(container, 'crate')
   const point = hover(pointerId, TARGET)
   const changed = structuredClone(image)
   own(changed.capsules.crate, 'placement.moves', 'nowhere')
-  rerender(<ImageView image={changed} />)
+  rerender(<ImageView barRuntime={barRuntime} image={changed} />)
   expect(outlines()).toEqual([])
   release(pointerId, point)
   expect(where(container, 'crate')).toBe('shelf')
 })
 
 test('Edge: losing the window cancels without moving and the next session drag still works', () => {
-  const { container } = render(<ImageView image={moving('anywhere')} />)
+  const { container } = render(<ImageView barRuntime={barRuntime} image={moving('anywhere')} />)
   const { pointerId } = press(container, 'crate')
   const point = hover(pointerId, TARGET)
   fireEvent.blur(window)
@@ -448,7 +458,7 @@ test('Edge: losing the window cancels without moving and the next session drag s
 })
 
 test('Edge: the grip consumes the pointer press and following click before capsule keymaps or tabs', () => {
-  const { container } = render(<ImageView image={moving('anywhere')} />)
+  const { container } = render(<ImageView barRuntime={barRuntime} image={moving('anywhere')} />)
   const down = vi.fn(), click = vi.fn()
   document.addEventListener('pointerdown', down, true); document.addEventListener('click', click, true)
   try {
@@ -471,7 +481,7 @@ test('Edge: two empty hosts on one capsule get distinct drop areas and either ca
     own(capsules.crate, 'placement.moves', 'only')
     own(capsules.crate, 'placement.move_to', ['dest/toolbar', 'dest/filters'])
   })
-  const { container } = render(<ImageView image={image} />)
+  const { container } = render(<ImageView barRuntime={barRuntime} image={image} />)
   boxed(at(container, 'dest'), { x: 100, y: 100, width: 200, height: 100 })
   const { pointerId } = press(container, 'crate')
   const toolbar = document.querySelector<HTMLElement>('[data-drop-target="dest/toolbar"]')!
@@ -496,7 +506,7 @@ test('Edge: an empty host outline does not steal a drop over another host of the
     own(capsules.crate, 'placement.moves', 'only')
     own(capsules.crate, 'placement.move_to', ['dest/filters', 'dest/toolbar'])
   })
-  const { container } = render(<ImageView image={image} />)
+  const { container } = render(<ImageView barRuntime={barRuntime} image={image} />)
   const dest = at(container, 'dest'), toolbar = document.createElement('div')
   toolbar.dataset.host = 'toolbar'; dest.append(toolbar)
   boxed(dest, { x: 100, y: 100, width: 200, height: 100 })

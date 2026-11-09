@@ -126,7 +126,14 @@ fn private_state_changes_before_and_after_the_first_emit_also_notify() {
         let previous = app_image(&store).map(|image| image.image);
         emit_app_image(&mut store).unwrap();
         assert_eq!(revision(&store), (base + 1, Some(base + 1)));
-        if let Some(bytes) = previous { assert_eq!(app_image(&store).unwrap().image, bytes); }
+        // Since goal 9 the image names the world revision it was built from; apart from that private state leaves it as it was.
+        let mut image: Value = serde_json::from_str(&app_image(&store).unwrap().image).unwrap();
+        assert_eq!(image.as_object_mut().unwrap().remove("world_revision"), Some(json!(base + 1)));
+        if let Some(bytes) = previous {
+            let mut before: Value = serde_json::from_str(&bytes).unwrap();
+            before.as_object_mut().unwrap().remove("world_revision");
+            assert_eq!(image, before);
+        }
     }
 }
 

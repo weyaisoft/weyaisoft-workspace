@@ -17,6 +17,7 @@ import demo from '../demo-image.json'
 import cas from '../cas-image.json'
 import synthetic from '../../capsuleer-schemas/examples/renderer-props/synthetic-contracts.json'
 import defaultsCase from '../../capsuleer-schemas/examples/renderer-props/valid/sample-label-defaults.json'
+import { machineStub } from './fixtures/machines'
 
 // jsdom has Crypto but no SubtleCrypto. Use the host's real SHA-256 implementation.
 beforeEach(async () => vi.stubGlobal('crypto', (await vi.importActual<{ webcrypto: Crypto }>('node:crypto')).webcrypto))
@@ -442,7 +443,7 @@ test('a failed container child that throws outside its own boundary leaves its s
   const given = structuredClone(cas) as unknown as { capsules: Record<string, { ports: unknown }> }
   given.capsules['cas.navigation'].ports = 5
   const machines: BarRuntime = { ready: true, hasBindings: false, has: () => false, draw() {}, isOpen: () => false, setOpen() {},
-    errorFor: () => undefined, floating: () => false, hasPopOut: () => false, menuEntry() {},
+    errorFor: () => undefined, floating: () => false, hasPopOut: () => false, menuEntry() {}, ...machineStub(),
     popOut: id => { if (id === 'cas.navigation.map') throw Error('The pop-out state cannot be read.'); return undefined } }
   const { container } = render(<ImageView image={await readImage(given)} barRuntime={machines} />)
   expect(placed(container)).toEqual([['cas.navigation', 'The compiled ports have not arrived.'],

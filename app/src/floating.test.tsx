@@ -14,6 +14,7 @@ import { PROFILE, stored } from './fixtures/store'
 import { FLOAT, ROOT, floatingImage, floatingRegistry } from './fixtures/floating'
 import { setFixed } from './fixtures/compiled'
 import cas from '../cas-image.json'
+import { machineStub } from './fixtures/machines'
 
 beforeEach(() => { vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1440); vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(900)
   vi.spyOn(console, 'error').mockImplementation(() => {}) })
@@ -52,7 +53,7 @@ test('D2 machine floating uses the target float geometry and docks back without 
   const image = fixture('home')
   const runtime: BarRuntime = { ready: true, hasBindings: true, has: () => false, draw: () => {}, isOpen: () => true,
     setOpen: () => {}, errorFor: () => undefined, popOut: id => id === FLOAT ? 'floating' : undefined,
-    floating: id => id === FLOAT, hasPopOut: id => id === FLOAT, menuEntry: () => {} }
+    floating: id => id === FLOAT, hasPopOut: id => id === FLOAT, menuEntry: () => {}, ...machineStub() }
   const view = draw(image, runtime)
   expect(view.at().dataset.popOut).toBe('floating')
   expect(view.at().querySelector('[data-pop-out-marker]')).not.toBeNull()
@@ -116,7 +117,7 @@ test.each(['placement.float_x', 'placement.float_y', 'placement.float_width'])('
   const load = (personal = true) => withStoredValues(image, personal ? values : values.slice(0, 1), PROFILE)
   const runtime: BarRuntime = { ready: true, hasBindings: true, has: () => false, draw: () => {}, isOpen: () => true,
     setOpen: () => {}, errorFor: () => undefined, popOut: () => 'floating', floating: id => id === FLOAT,
-    hasPopOut: () => false, menuEntry: () => {} }
+    hasPopOut: () => false, menuEntry: () => {}, ...machineStub() }
   const shared = draw(load(false).image, runtime)
   floating(shared.at(), key.endsWith('_x') ? 40 : 120, key.endsWith('_y') ? 40 : 100, key.endsWith('width') ? 420 : 320)
   shared.unmount()
@@ -150,7 +151,7 @@ test('D7 stored shared and personal float_layer change stacking after reload', (
 test('D3 resizing the viewport reclamps and widening restores the requested width', () => {
   const image = fixture('home', { 'placement.float_width': 1200 })
   const view = draw(image, { ready: true, hasBindings: true, has: () => false, draw: () => {}, isOpen: () => true, setOpen: () => {},
-    errorFor: () => undefined, popOut: () => 'floating', floating: id => id === FLOAT, hasPopOut: () => false, menuEntry: () => {} })
+    errorFor: () => undefined, popOut: () => 'floating', floating: id => id === FLOAT, hasPopOut: () => false, menuEntry: () => {}, ...machineStub() })
   vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(375)
   act(() => window.dispatchEvent(new Event('resize')))
   expect(parseFloat(getComputedStyle(view.at()).width)).toBeLessThanOrEqual(375)
@@ -163,7 +164,7 @@ test('D3 resizing the viewport reclamps and widening restores the requested widt
 // Round 2 (task 1800). A runtime whose pop-out machine floats the given capsules.
 const floats = (...ids: string[]): BarRuntime => ({ ready: true, hasBindings: true, has: () => false, draw: () => {}, isOpen: () => true,
   setOpen: () => {}, errorFor: () => undefined, popOut: id => ids.includes(id) ? 'floating' : 'docked', floating: id => ids.includes(id),
-  hasPopOut: () => true, menuEntry: () => {} })
+  hasPopOut: () => true, menuEntry: () => {}, ...machineStub() })
 
 test('floating and docking the only bar keeps the page, its controls and keyboard focus (task 1800 finding 1)', () => {
   const view = draw(fixture('home'), floats())
