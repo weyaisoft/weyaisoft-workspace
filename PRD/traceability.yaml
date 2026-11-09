@@ -1918,8 +1918,8 @@ files:
 - path: .claude/settings.json
   role: implementation
   mode: manifest
-  reason: 'Claude Code project settings: the SessionStart hook that runs scripts/session_brief.py. JSON
-    can''t hold a trace comment.'
+  reason: 'Claude Code project settings: the SessionStart hook that runs scripts/session_brief.py and the
+    Stop hooks that run scripts/records_drift.py and scripts/stale_tasks.py. JSON can''t hold a trace comment.'
   references:
   - id: BRN-0004
     reviewed_revision: 1
@@ -1933,7 +1933,7 @@ files:
   - id: IMP-0004
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 5a24c39fa1da32c16eac5f8f84b865397fa9604087c435de0531c6915b98f33c
+  reviewed_sha256: cb5790b8b07288fbc049f3450c7e3954fbeceb41625c3e72a65a69477536058d
 - path: .claude/skills/capsuleer-build/SKILL.md
   role: implementation
   mode: inline
@@ -5816,7 +5816,7 @@ files:
     reviewed_revision: 3
     review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
-  reviewed_sha256: f70c59ca0be3fce75e2e3313531c0903e51705843f5f45152d034912b6b99479
+  reviewed_sha256: 1758e2df502c36c320193a838529caa67dac435ce099b35374131c95e91fc373
 - path: Cargo.lock
   role: support
   mode: generated
@@ -97341,7 +97341,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: cf81fe694ff943fe5d090d59603a92beff887a8a8fa962b8e85d693d365ac538
+  reviewed_sha256: 226071ce6e45330e5637afd043e3819998bdb40b3308cf4e02e50ea538e7671c
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -115562,7 +115562,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 3d4a6a277f0348c5ff4f12139891117c7d66d3bc029b284d075d2689f65a61a0
+  reviewed_sha256: 8e7441dac81431352ad4d54a4c118f06b929af8e40d32685fe163c1b6fc13774
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -126461,6 +126461,24 @@ files:
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
   reviewed_sha256: 8b68930c0c202d3e93f6f627e2dcf2e28ea37bd8757b8b8cf5d7065ad28afb91
+- path: scripts/stale_tasks.py
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0004 REQ-0004 ARC-0004 IMP-0004).
+  references:
+  - id: BRN-0004
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0004
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0004
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: IMP-0004
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: f6ccc76316d941602d2e40776135b95a0726556ec2303e1ab5fbedc88ec5d2af
 - path: scripts/tests/fixtures/release_coroutine_fixture.py
   role: test
   mode: inline
@@ -128090,6 +128108,27 @@ files:
     reviewed_revision: 4
     review_note: Ticket 2697 - the shipped-files version-step check beside capc's E_CATALOGUE_UNSTEPPED.
   reviewed_sha256: 8e02a932d330f2b0eca897abaf5c0d87214a6faa3614055e2de6360e91c99e3e
+- path: scripts/tests/test_stale_tasks.py
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0004 REQ-0004 ARC-0004 IMP-0004 TST-0004).
+  references:
+  - id: BRN-0004
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0004
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0004
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: IMP-0004
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: TST-0004
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  reviewed_sha256: c4ebe14d10c4642b0a4252b06329b074f501b516befa7d78fad7fc550aaa0e76
 - path: scripts/tests/test_tzdata_table.py
   role: test
   mode: inline
