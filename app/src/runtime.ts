@@ -7,7 +7,20 @@ export interface MachineRun {
   actions: string[]; effects: unknown[]; emits: unknown[]; failure: unknown; variables: Record<string, unknown>
   // Every value the session holds for a variable that outlasts a run, after this run (decision variable_lifetimes).
   lasting?: Lasting[]
+  // A traced run's trace (capsuleer/trace@1), or why the runtime could not write it; the run happened either way.
+  // A traced run says whether a secret decided it; its failure is then not shown, since the trace withheld it.
+  trace?: Trace; trace_refused?: { code: string; reason: string }; secret?: boolean
 }
+// A value the trace hides because a secret decided it.
+export interface Hidden { secret: true }
+// One port's record in a trace step: its value, or hidden with where it came from.
+export type TraceValue = { secret: false; source: unknown; value: unknown } | { secret: true; source: unknown }
+// One step of a run's trace, in the order it ran; a run that failed ends at the step that failed.
+export interface TraceStep {
+  capsule: string; op: string; exit: string | null | Hidden; error_code: string | null | Hidden
+  inputs: Record<string, TraceValue>; outputs: Record<string, TraceValue>
+}
+export interface Trace { schema: string; run_id: string; target: { capsule: string; revision: number }; steps: TraceStep[] }
 // A value for a variable that outlasts a run, which the host keeps where its lifetime says and gives back when it opens a
 // session: session values for the page, device values on this device, person and world values in the store.
 export type Lifetime = 'session' | 'device' | 'person' | 'world'
@@ -27,8 +40,9 @@ export type CommandReply = { steps: { capsule: string; action: string; setting: 
   | { refused: { at: number; reason: string; choices: string[] } }
 export type StoredRow = [string, string, string, unknown]
 export interface RuntimeSession {
-  start(machine: string, inputs?: RuntimeInputs, instance?: string): MachineRun
-  event(machine: string, event: string, inputs?: RuntimeInputs, instance?: string): MachineRun
+  // trace names the run (a dotted id) when the reply should carry its trace.
+  start(machine: string, inputs?: RuntimeInputs, instance?: string, trace?: string): MachineRun
+  event(machine: string, event: string, inputs?: RuntimeInputs, instance?: string, trace?: string): MachineRun
   // at is the run's recorded time, in ms since 1970, which a program's time-keeping rules (cycle, timer) read.
   evaluate(program: string, inputs?: RuntimeInputs, at?: number): Evaluation
   command(text: string, stored?: StoredRow[]): CommandReply
@@ -104,8 +118,10 @@ export async function loadRuntime(source: BufferSource | Response): Promise<Runt
       return state === undefined ? [] : [[id, state]]
     }))
     return {
-      start: (machine, inputs, instance) => request<MachineRun>('start_machine', { machine, instance, inputs: recorded(inputs) }),
-      event: (machine, event, inputs, instance) => request<MachineRun>('machine_event', { machine, event, instance, inputs: recorded(inputs) }),
+      start: (machine, inputs, instance, trace) => request<MachineRun>('start_machine', { machine, instance,
+        inputs: recorded(inputs), ...trace !== undefined && { trace } }),
+      event: (machine, event, inputs, instance, trace) => request<MachineRun>('machine_event', { machine, event, instance,
+        inputs: recorded(inputs), ...trace !== undefined && { trace } }),
       evaluate: (program, inputs, at) => request<Evaluation>('evaluate', { program,
         inputs: { ...recorded(inputs), ...at !== undefined && { at } } }),
       command: (text, stored = []) => request<CommandReply>('command', { text, stored }),

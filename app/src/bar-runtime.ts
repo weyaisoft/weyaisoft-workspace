@@ -4,9 +4,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { FoldStore } from './fold'
 import { type AppImage } from './image'
 import { LastingHost } from './lasting'
-import { loadRuntime } from './runtime'
+import { loadRuntime, type Trace } from './runtime'
 import type { StoredValueError } from './store'
-import { isFloating, isShown, machineBindings, startCapsuleMachines, type CapsuleMachines, type CapsuleStates, type MachineKind,
+import { isFloating, isShown, kinds, machineBindings, startCapsuleMachines, type CapsuleMachines, type CapsuleStates, type MachineKind,
   type ProgramClock } from './capsule-machines'
 
 // The page's device storage; none where the browser refuses it, so device values last as long as the page.
@@ -34,7 +34,11 @@ export interface BarRuntime {
   // What the runtime left out of its session, by capsule id, as "CODE: reason" (goal 6); the frame shows each on its
   // capsule, or on the root while that capsule isn't drawn (src/App.tsx).
   leftOut?: Record<string, string>
+  // With a kind, why that machine can't run; without, what the capsule's alert says: why any of its machines can't run,
+  // and where and why its last failed run failed (goal 13).
   errorFor(id: string, kind?: MachineKind): string | undefined
+  // The trace of a capsule's failed machine run, which its alert offers to show (goal 13).
+  traceFor?(id: string): Trace | undefined
   popOut(id: string): string | undefined
   floating(id: string): boolean
   hasPopOut(id: string): boolean
@@ -129,7 +133,12 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
     setOpen(id, open) { run(current => { current.draw(id); if (isShown(current.state(id, 'show')) !== open) current.press(id, 'show') }) },
     error,
     leftOut: machines?.leftOut,
-    errorFor: (id, kind) => kind ? machines?.errors[id]?.[kind] : Object.values(machines?.errors[id] ?? {}).join(' ') || undefined,
+    errorFor(id, kind) {
+      if (kind) return machines?.errors[id]?.[kind]
+      const said = kinds.map(k => machines?.errors[id]?.[k] ?? machines?.failures[id]?.[k]?.message)
+      return [...new Set(said.filter(Boolean))].join(' ') || undefined
+    },
+    traceFor: id => kinds.map(kind => machines?.failures[id]?.[kind]?.trace).find(Boolean),
     popOut: id => machines?.state(id, 'pop_out'),
     floating: id => isFloating(machines?.state(id, 'pop_out')),
     hasPopOut: id => !!machines && Object.hasOwn(bound.popOut, id),

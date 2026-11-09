@@ -172,6 +172,51 @@ async function choose(page, name) {
   await expect.poll(() => item.count()).toBe(1)
   await item.click()
 }
+// Goal 13 (REQ-0041): break a capsule and read its trace. The pop-out machine's open step reads a capsule nothing gives,
+// so the bar's Pop out fails there: its alert says where and why, and its Show trace lists the run's steps, ending at the
+// one that failed, without opening or closing the bar. Tabbing from the bar reaches the toggle and stays on it, and Enter
+// and Space work it there, not the bar. Its words are the image's cas.trace.show and cas.trace.hide text: the test gives
+// them other words, so a toggle that fell back to its English defaults would not be found.
+for (const width of [1440, 375]) test(`a capsule whose machine run fails says where and why and shows its trace, at ${width} px`, async () => {
+  const image = structuredClone(cas)
+  own(image, BOTTOM, 'behaviour.pop_out_machine', 'machines.pop_out')
+  image.capsules['machines.pop_out.open'].declaration.bindings.find(binding => binding.port === 'capsule').source.ref = 'event.nowhere'
+  expect([cas.text['en-GB']['cas.trace.show']?.text, cas.text['en-GB']['cas.trace.hide']?.text]).toEqual(['Show trace', 'Hide trace'])
+  image.text['en-GB']['cas.trace.show'].text = 'Show steps'
+  image.text['en-GB']['cas.trace.hide'].text = 'Hide steps'
+  const { page, errors, machine, capsule } = await open(image, width)
+  try {
+    const bottom = capsule(BOTTOM), alert = bottom.locator('[role="alert"]')
+    await expect.poll(() => machine(BOTTOM, 'pop_out')).toBe('docked')
+    expect(await alert.count()).toBe(0)
+    const box = await bottom.boundingBox()
+    await hold(page, box.x + CORNER.position.x, box.y + CORNER.position.y)
+    await choose(page, 'Pop out')
+    await expect.poll(() => alert.textContent()).toMatch(/^The capsule machine failed at machines\.pop_out\.open: .+ \(unknown_input\)$/)
+    expect(await machine(BOTTOM, 'pop_out')).toBe('docked')
+    const state = await bottom.getAttribute('data-state'), toggle = bottom.locator('.machine-trace-toggle')
+    // One Tab per control in the bar at most: a toggle that hands its focus back to the bar is never reached.
+    const stops = await bottom.evaluate(bar => bar.querySelectorAll('button, input, select, textarea, a[href], [tabindex]').length)
+    const focused = () => toggle.evaluate(button => button === document.activeElement)
+    await bottom.focus()
+    for (let tab = 0; tab < stops && !await focused(); tab++) await page.keyboard.press('Tab')
+    expect(await focused()).toBe(true)
+    await page.keyboard.press('Enter')
+    await expect.poll(() => toggle.getAttribute('aria-expanded')).toBe('true')
+    await page.keyboard.press(' ')
+    await expect.poll(() => toggle.getAttribute('aria-expanded')).toBe('false')
+    expect(await bottom.getAttribute('data-state')).toBe(state)
+    await bottom.getByRole('button', { name: 'Show steps' }).click()
+    expect(await bottom.getAttribute('data-state')).toBe(state)
+    expect(await bottom.getByRole('button', { name: 'Hide steps' }).getAttribute('aria-expanded')).toBe('true')
+    const steps = bottom.getByRole('list', { name: 'Trace of machines.pop_out' }).getByRole('listitem')
+    expect(await steps.count()).toBeGreaterThan(1)
+    expect(await steps.last().textContent()).toMatch(/^machines\.pop_out\.open · \S+ · failed: unknown_input/)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+})
+
 for (const width of [1440, 375]) test(`a long press opens a capsule's menu at the pointer; its Pop out floats the capsule and its Dock docks it, shown with a marker and its accessible name, at ${width} px`, async () => {
   const { page, errors, machine, capsule } = await open(cas, width)
   try {

@@ -1,11 +1,25 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0029 REQ-0036 REQ-0040 ARC-0012 ARC-0013 IMP-0012 IMP-0015
 import { givenImage, object, setting, type AppImage, type Fields } from './image'
-import { type Kept, type Lasting, type MachineRun, type Runtime, type RuntimeInputs, type RuntimeSnapshot } from './runtime'
+import { type Kept, type Lasting, type MachineRun, type Runtime, type RuntimeInputs, type RuntimeSnapshot, type Trace } from './runtime'
 
 // Each engine mechanic a machine decides (decisions capsules_name_their_machines, drag_and_layout_machines): the setting
 // that names its machine and the exact states the app reads. capc checks the same table (resolve.rs MACHINE_SETTINGS).
 export type MachineKind = 'show' | 'pop_out' | 'drag' | 'layout'
 export type CapsuleStates = Record<string, Partial<Record<MachineKind, string>>>
+// A machine run that failed (goal 13): what the capsule says, and the run's trace when the runtime could write it.
+export interface MachineFailure { message: string; trace?: Trace }
+export type CapsuleFailures = Record<string, Partial<Record<MachineKind, MachineFailure>>>
+class RunFailed extends Error { constructor(readonly failure: MachineFailure) { super(failure.message) } }
+// Where and why a run failed, read from its failure and the trace step that failed (the last one whose error code is
+// the failure's). A trace that stops before that step, because a secret decided the run, names no step.
+export function failureMessage(run: MachineRun) {
+  if (run.secret) return 'The capsule machine failed. A secret decided this run, so where and why stay hidden.'
+  const failure = (object(run.failure) ? run.failure : {}) as { code?: unknown; reason?: unknown }
+  const code = typeof failure.code === 'string' ? failure.code : undefined
+  const step = code === undefined ? undefined : [...run.trace?.steps ?? []].reverse().find(step => step.error_code === code)
+  const reason = typeof failure.reason === 'string' ? failure.reason : JSON.stringify(run.failure)
+  return `The capsule machine failed${step ? ` at ${step.capsule}` : ''}: ${reason}${code ? ` (${code})` : ''}`
+}
 export const isShown = (state?: string) => state === 'visible'
 export const isFloating = (state?: string) => state === 'floating'
 export const isDragging = (state?: string) => state === 'dragging'
@@ -15,7 +29,7 @@ const contracts: Record<MachineKind, string[]> = { show: ['hidden', 'visible'], 
   drag: ['resting', 'dragging'], layout: ['settled', 'choosing'] }
 const settings: Record<MachineKind, string> = { show: 'behaviour.show_machine', pop_out: 'behaviour.pop_out_machine',
   drag: 'behaviour.drag_machine', layout: 'behaviour.layout_machine' }
-const kinds = Object.keys(contracts) as MachineKind[]
+export const kinds = Object.keys(contracts) as MachineKind[]
 export const machineStatesFor = (setting: string): string[] | undefined => {
   const kind = kinds.find(k => settings[k] === setting)
   return kind && contracts[kind]
@@ -102,6 +116,8 @@ function hiddenIn(image: AppImage, id: string): boolean {
 export interface CapsuleMachines {
   bindings: ReturnType<typeof machineBindings>
   errors: CapsuleStates
+  // The last failed run of each capsule's machines, with its trace; a later run of that machine that succeeds clears it.
+  failures: CapsuleFailures
   // What the runtime left out of this session, by capsule id, each shown on its own capsule (goal 6).
   leftOut: Record<string, string>
   draw(id: string): boolean
@@ -133,7 +149,7 @@ export interface CapsuleMachines {
 // and taken to the state it had through its contract's own events; a machine that refuses one keeps its own state.
 export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?: string, compiled = image,
   from: CapsuleStates = {}, host: HostClock = {}): CapsuleMachines {
-  const bindings = machineBindings(image), errors: CapsuleStates = {}
+  const bindings = machineBindings(image), errors: CapsuleStates = {}, failures: CapsuleFailures = {}
   const { clocks = new Map<string, ProgramClock>(), now = Date.now, lasting } = host
   // Each timed program's clock, started at its first session; a hidden one whose runs_hidden isn't true stops it.
   const timed = timedPrograms(image), paused = new Set<string>(), wall = now()
@@ -158,8 +174,16 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
   const started = new Set<string>()
   let snapshot: RuntimeSnapshot | undefined
   const machines = (image as unknown as { machines?: Record<string, { states: unknown; nodes: { capsule: string }[] }> }).machines
-  const checked = (run: MachineRun, kind: MachineKind) => {
-    if (run.failure != null) throw Error(`The capsule machine failed: ${JSON.stringify(run.failure)}`)
+  // Every run is traced, so a run that fails can show where and why; each gets its own run id.
+  let runs = 0
+  const traced = () => `cas.run.${++runs}`
+  const checked = (run: MachineRun, id: string, kind: MachineKind) => {
+    if (run.failure != null) {
+      const failure = { message: failureMessage(run), ...run.trace && { trace: run.trace } }
+      ;(failures[id] ??= {})[kind] = failure
+      throw new RunFailed(failure)
+    }
+    delete failures[id]?.[kind]
     if (!contracts[kind].includes(run.state)) throw Error(`The ${kind} machine returned an invalid state.`)
     if (run.lasting && !replaying) commit(run.lasting)
   }
@@ -187,7 +211,7 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
           Object.keys(definition.states).length !== contracts[kind].length ||
           !contracts[kind].every(state => Object.hasOwn(definition.states as object, state)))
         throw Error(`The ${kind} machine must have exactly ${contracts[kind].join('/')} states.`)
-      checked(session.start(machine, inputsFor(machine, id), id), kind)
+      checked(session.start(machine, inputsFor(machine, id), id, traced()), id, kind)
       active.set(id, { ...active.get(id), [kind]: machine })
     } catch (cause) { (errors[id] ??= {})[kind] = (cause as Error).message }
   }
@@ -216,7 +240,7 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     if (machine === undefined) throw Error(`No ${kind} machine is bound to ${id}.`)
     // Refusals and failed runs preserve runtime state and leave the working capsule on screen.
     snapshot = undefined
-    checked(session.event(machine, event, inputsFor(machine, id, allowed), id), kind)
+    checked(session.event(machine, event, inputsFor(machine, id, allowed), id, traced()), id, kind)
   }
   // A program's own interface outputs, evaluated once for this session, or a timed program's once a tick. The app draws
   // the one named status as the capsule's status line and the one named count as its count badge (src/status-line.ts).
@@ -302,7 +326,7 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     replaying = false
     retake()
   }
-  return { bindings, errors, leftOut: session.leftOut ?? {}, draw, status, count, state, retake,
+  return { bindings, errors, failures, leftOut: session.leftOut ?? {}, draw, status, count, state, retake,
     states: () => Object.fromEntries([...active].map(([id, kinds]) => [id,
       Object.fromEntries(Object.keys(kinds).map(kind => [kind, state(id, kind as MachineKind)]))])),
     press: (id, kind) => event(id, kind, 'gesture.press'),

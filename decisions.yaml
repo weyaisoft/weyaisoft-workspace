@@ -908,3 +908,21 @@ decisions:
     consequences:
       - "Per-file test timing and catches in scripts/delivery is a triage row, built when the audit next reruns."
       - "Nothing about GitHub's workflow changes unless owner says so."
+  - id: machine_failure_shown_in_cas
+    date: "2026-11-09"
+    title: CAS traces every machine run and shows a failed run's step, reason and trace on its capsule
+    status: accepted
+    context: >-
+      Goal 13 (REQ-0041) asks that a failing capsule's trace shows where and why and can be read in CAS. Before this,
+      a machine run that failed on an event was dropped without a word, and a failed start showed only a generic
+      error. The runtime's reply gives the failure in clear beside a trace that hides what a secret decided.
+    decision: >-
+      Decided by the lead (owner can overturn). CAS asks the runtime to trace every machine run. A failed start or
+      event keeps its message and trace on the capsule until a later run of the same machine works. The capsule's
+      alert names the failing step and the reason, and a small "Show trace" toggle lists the run's steps in order,
+      the failed one marked in words. One failure doesn't make the machine unavailable: menu entries such as Pop out
+      stay enabled. When a secret decided the run (the reply's secret flag), the alert says so and shows neither the
+      step, the reason nor the code.
+    consequences:
+      - "A broken capsule in CAS can be read where it sits, without a log."
+      - "Only machine runs are traced in CAS; the programs CAS evaluates for status lines are not."
