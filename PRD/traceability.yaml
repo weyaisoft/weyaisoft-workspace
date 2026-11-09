@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 90d42ddd9111ce47f50cad402ff12f5a64047c57087f2e7d802ed001d338e516
+  reviewed_sha256: 017e7dad28d4788e4c209bb76efc8a6910b6b601bc0cb02575bc11bd920905de
 - path: README.md
   role: support
   mode: inline
@@ -10116,7 +10116,7 @@ files:
   - id: TST-0011
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 756976cf640862719a7cd82401dc86db5c0db8ad5398b60b2e6de1d07813f43c
+  reviewed_sha256: 06e1a960eb15a29aaea33b95c7de8712aa0dd4ca319b1e6fc0a720d0840c28ec
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -10348,7 +10348,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2003 round 8 - await active-page, DOM and keymap focus and the machine state before bar keys; gated-focus regression proves the lost-key ordering.
-  reviewed_sha256: 854dac2db0426327efd1b1e0851d678ca6e8928ca49ed8c7800fced4a0969279
+  reviewed_sha256: 2de91c823f9be8ef6c6bc5bfa71816e6bb8fbaaa9eca5c842aff39ed43c4335e
 - path: app/capsule-machines.test.mjs
   role: test
   mode: inline
@@ -10447,7 +10447,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1548 - bindings from settings, two bars on one machine, a pop-out round trip and
       refused events.
-  reviewed_sha256: 1b4da57add7833fb554b837ce6928c9224fb259ab14a7bd363cb249cc01f877b
+  reviewed_sha256: c5e0a2e84d180ab3e2fc5e3e46c5a27baf25d5866028190320279763670ce1c9
 - path: app/cas-image.json
   role: support
   mode: generated
@@ -12981,7 +12981,7 @@ files:
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Mapped when the file was added; reviewed against revision 6.
-  reviewed_sha256: b40ec559cac60bef6e62bcbef697dbe32659f2048a6849311803b20797bee2e8
+  reviewed_sha256: 62a42f03f23c0cece486424e005a45918e12e96e2ce0edfefd34aa6c38510cac
 - path: app/grip-overlap-browser.test.mjs
   role: test
   mode: inline
@@ -15922,7 +15922,7 @@ files:
     reviewed_revision: 2
     review_note: 'Ticket 1640: one app-level load/open error, normal initial capsule forms at desktop
       and phone widths, inert machine gestures; per-capsule start errors remain contained.'
-  reviewed_sha256: 4c7bcaef5d5b2c9b37eda254a528c4748b2330523a3150a7869c65b4feefe8db
+  reviewed_sha256: b9ed311f7fb4b43b06e2caabe024d3c1fc9eea26ee763ded75b5bb45c2f5d3c6
 - path: app/runtime-edges.test.mjs
   role: test
   mode: inline
@@ -16073,7 +16073,7 @@ files:
     reviewed_revision: 2
     review_note: 'Ticket 1640: one app-level load/open error, normal initial capsule forms at desktop
       and phone widths, inert machine gestures; per-capsule start errors remain contained.'
-  reviewed_sha256: 64e36142feb944661e3100cd57e2f6ab071e16e115036c24be2efd8a6bdc8015
+  reviewed_sha256: b2e178ca8e005052dcebdbef65fc15cbebdfd4a57a6fe20236494eceecb0ada8
 - path: app/runtime.test.mjs
   role: test
   mode: inline
@@ -18464,7 +18464,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2299 - the bar runtime exposes a program's status output to the status line.
-  reviewed_sha256: 45915118ecd6a8b94c7c0129edcf434354d54b37811b32fff9215577ea637ea4
+  reviewed_sha256: 39dbc2a2215179c2bad0516deacb30ea9703dfa6407b26c0116dad458c2cdb33
 - path: app/command-browser.test.mjs
   role: test
   mode: inline
@@ -23145,7 +23145,7 @@ files:
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Mapped when the file was added; reviewed against revision 6.
-  reviewed_sha256: d94bf7c81aa788e0228cfc17805699805bf5f69040794824263cfd4faf7c8c67
+  reviewed_sha256: daf57d06ac892d8b91c0683580053db3eae172f6f49e34fdeb60a85458d43900
 - path: app/src/help.css
   role: implementation
   mode: inline
@@ -23829,7 +23829,7 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: d7fcd0f3d3539b4b79e283c7a71ffddf53e4f2a56dd74ce182b21ceb800a0e19
+  reviewed_sha256: 86026c7fc1ead051739199ee282f7948acb57c25a5b21fcf119a2fbd4e8b49fe
 - path: app/src/lasting.ts
   role: implementation
   mode: inline
@@ -23937,7 +23937,7 @@ files:
   - id: IMP-0014
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 0efafbb90a841ba4168f5a08a6b1c13b66467317210e0deb50e77e9437907031
+  reviewed_sha256: b6288641fe176d6e98ccd87d9a0d7d127bfa948f27d05a275139af87497a4983
 - path: app/src/layouts.test.tsx
   role: test
   mode: inline
@@ -115436,7 +115436,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 457ecce5b99b241a8f2ec851591767c6719a087d001310487119066797e4fc2a
+  reviewed_sha256: 88928fabaa5d36919f9f9d397f31858b90ebee941970b1c64603ac007bcc1fca
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -137364,7 +137364,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2287 spec - the browser acceptance test for every opening route, keyboard reach, Escape layering and a cancelled move.
-  reviewed_sha256: 08008c080288cba0f083f6a29bc7afd313b25d9daaff141678275dfc0f1aecad
+  reviewed_sha256: 578f3af9be897826a55ca07d2b210adf01c439eda4bed5a053ab8465f3e3cd56
 - path: app/status-line-browser.test.mjs
   role: test
   mode: inline

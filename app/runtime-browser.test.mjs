@@ -6,7 +6,7 @@
 // slide bar that opens by hand) is open exactly when the machine is visible, by pointer, keyboard and every close. A
 // module that fails to load leaves normal capsule forms and one app-level error (ticket 1640). window.capsuleMachines() reads each
 // capsule's machine states ({ 'cas.bar.bottom': { show: 'hidden' } }, ticket 1548), as window.capsuleBoxes() reads
-// boxes; the bar's machine is the one its behaviour.show_machine names (machines.bar_show by default). Run by npm test;
+// boxes; the bar's machine is the one its behaviour.show_machine names (cas.machines.bar_count since goal 12d). Run by npm test;
 // it builds the app into a temporary folder and needs the same browser as screen-check.mjs. Ticket 1640's load-fault
 // cases are expected red on its base: alerts appear on bound capsules, and closed bars expand to show them.
 import { afterAll, beforeAll, expect, test } from 'vitest'
