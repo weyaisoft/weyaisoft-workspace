@@ -64,7 +64,7 @@ active_tasks:
       - "Gap analysis on main 3c762e75 (2026-11-08) by three internal checkers (roadshow-progress:qa-high), each reading code and tests rather than status fields - foundation requirements (twelve met, two of them lacking examples; six partly met; REQ-0042 missing), the requirements behind goals 1 to 17 (goals 1, 3, 5, 6 and 7 leave criteria unbuilt; 16 and 17 mostly built; 12 half; 14 and 15 nearly nothing), and the brainstorm, drafts, TradeSniper schema gaps (41 of 48 open) and parked ideas. PRD/goals.md gained goals 18 to 27, longer done lines for 12 to 17, and a list of items waiting on owner."
       - "owner said wwud (2026-11-09) on the order, goal 20's revision question and the waiting list - the builder decided goal_build_order and type_revisions_until_restart; accepting waiting items stays his (product direction, and the TradeSniper gaps were parked by him)."
       - "Next, in order - goal 18 (failure log), goal 19 (examples), then goals 12 to 17, then 20 to 27."
-    blockers:
+    blockers: []
   - id: stale_task_hook
     outcome: "owner asked (2026-11-08) for a Stop hook that makes the lead close roadshow background-task rows still showing after their task ended."
     status: in_progress

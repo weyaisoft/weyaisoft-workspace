@@ -2570,3 +2570,13 @@ entries:
       - "REQ-0007's full text read (PRD/prd.yaml) - it asks for a type revision at the next compile and a running app keeping its revisions until restart; live updates are milestone 3 and checked by TST-0021. scripts/validate_traceability.py and scripts/ci.py --event pr passed."
     evidence:
       - decisions.yaml
+  - date: "2026-11-09"
+    task_id: records_shape_gate
+    summary: "Fixed main's red push run (f9db56d3) - remaining_goals had an empty blockers field, which the docs dashboard refuses - and made the pull-request gate check the records read cleanly, since that check only ran on push."
+    status: verified
+    changes:
+      - "Branch fix/remaining-goals-blockers - memory.yaml remaining_goals blockers set to an empty list; .github/workflows/traceability.yml gains 'Check the records read cleanly' (test_docs_dashboard's real-sources test) on every run, so scripts/ci.py --event pr runs it too."
+    verification:
+      - "Main's push run 42539842993 failed in 'Run regression tests' with test_real_sources_reconcile_without_changing_statuses - 'active_tasks: blockers must be a list'. The new step failed on the branch before the record fix and passed after it."
+    evidence:
+      - .github/workflows/traceability.yml
