@@ -2793,3 +2793,19 @@ entries:
       - app/capsule-machines-browser.test.mjs
       - app/capsule-machines.test.mjs
       - crates/capsule-runtime-wasm/tests/abi.rs
+  - date: "2026-11-09"
+    task_id: goal13c_package_effects
+    summary: "An effect step that takes a package's action now goes to the host with its fixed handler instead of ending the run refused; CAS's vault and relay posts reach the host as requests needing approval"
+    status: verified
+    changes:
+      - "Branch feat/package-effects - capc writes each package effect action an image's effect steps take into the image's effects table (handler, moves_money, needs_approval, source), and no other (decision package_effects_in_image). The runtime takes them beside the core actions and refuses an image that lists a core one; an action in neither still ends the run refused."
+      - "An effect handed to the host now says whether it moves money (Effect.moves_money, in the wasm ABI's effects too), raised by the step's own flag, so a host can ask the owner for it. The generated capsule types and the schema README list the effects table."
+    verification:
+      - "New tests in crates/capsule-compiler/src/emit.rs and crates/capsule-runtime/tests/scripts.rs, each failing with its fix taken out; compiler lib, runtime scripts, wasm abi and instances, capsule-machines tests and screen-check passed; local gate and validator passed."
+      - "Two internal review rounds: round 1 failed it (stale generated types; moves_money not carried), both fixed; round 2 passed. Two notes are on PRD/triage.md."
+    evidence:
+      - crates/capsule-compiler/src/emit.rs
+      - crates/capsule-runtime/src/lib.rs
+      - crates/capsule-runtime/src/script.rs
+      - crates/capsule-runtime/tests/scripts.rs
+      - capsuleer-schemas/schemas/app-image.schema.json
