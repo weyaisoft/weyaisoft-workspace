@@ -1,4 +1,4 @@
-# trace: TST-0001
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 TST-0001
 """scripts/impacted_tests.py: which tests a change reaches, the traced reads, the pass stamp and fail-fast runs."""
 import io
 import contextlib

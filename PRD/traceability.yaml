@@ -127674,10 +127674,22 @@ files:
   reason: impacted_tests.py - crate closure, read matching, scripts selection, the traced-reads hook run
     for real, the pass stamp and fail-fast hidden runs.
   references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
   - id: TST-0001
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 6cf19cb91f03ba50fdfea936ecf09b33dacaa70121b129b7e149a29d3330063e
+  reviewed_sha256: 42796ced426daf368a3af35eb893c5bae75bb45f0c4215ba93d94b23439a98b2
 - path: scripts/tests/test_machine_schema_description.py
   role: test
   mode: inline
