@@ -167,10 +167,11 @@ fn has_secret(v: &Value) -> bool {
     }
 }
 
-/// The trace document of a run of `script` that took `steps`, named `run_id`.
+/// The trace document of a run of `script` (a script or a machine) that took `steps`, named `run_id`.
 pub(crate) fn document(image: &Image, script: &str, steps: &[Traced], run_id: &str) -> Result<Json, Refusal> {
     crate::value::owned_text("DottedId", "run id", run_id).map_err(|e| Refusal::new("R_TRACE", e.reason))?;
-    let access = &image.json["scripts"][script]["access"];
+    let table = if image.machines.contains_key(script) { "machines" } else { "scripts" };
+    let access = &image.json[table][script]["access"];
     if !access.is_array() {
         return Err(Refusal::new("R_TRACE", format!("the image carries no access set for {script}: emit it again to trace its runs")));
     }

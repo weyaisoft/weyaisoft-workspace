@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: ca3cf16a550bca8d11e8be723ae33a45267eb26b814b36e175039d0e4bad5c33
+  reviewed_sha256: 28b0760bbc92d65e942f96cd2aeb4c8acd011bf9cc53fbfd76198ceabcdf3cd5
 - path: README.md
   role: support
   mode: inline
@@ -10790,7 +10790,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 8a0c44062c914c3bf519fa1f61fce5cb4f38aa21bb5938aa01e074977152040a
+  reviewed_sha256: a22ab89cdf4cb0f4c18be5ae7d1db56904acdf9441866dcee135949a1fccba99
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -11171,7 +11171,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: 88d36e6852185404d14d82088d40fae3574630757ce5095a6d0a03dcdaea8284
+  reviewed_sha256: a8af9d95b33495fd780cbefd15d182aea2685465aa296968c38521e6207b4a31
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -35326,7 +35326,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: a84fe74b3648d3bd8f653a3d159ea32e076b99ffd917a6dcf981f70c6e6dede5
+  reviewed_sha256: 716eae4fb7a18c3806bfd3cf47dadc4c6bcc94f7c5d53115243ee6d192ca1b0d
 - path: capsuleer-schemas/catalogue/releases/settings-2.json
   role: support
   mode: manifest
@@ -95771,7 +95771,7 @@ files:
     reviewed_revision: 1
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
-  reviewed_sha256: d1c0b068f78084f6af86a23581f5ce3dd0b82f96ae922c64e769e29db25e0f0d
+  reviewed_sha256: fc5e8acce022d92ddf93093e0cb3bb8cd110db5e40f5603c36278eb4cd32e962
 - path: capsuleer-schemas/schemas/design.schema.json
   role: support
   mode: manifest
@@ -97233,7 +97233,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 226071ce6e45330e5637afd043e3819998bdb40b3308cf4e02e50ea538e7671c
+  reviewed_sha256: f54b3554ba3d801d41df89934f3d81cfc445564fbc8478ee4f4c42acd33fa84f
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -98756,7 +98756,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental labels.
-  reviewed_sha256: e9343329edf976b58ca7a383204735ccc23a122488e36e14c2788e386ca209bf
+  reviewed_sha256: 49d6475c4e01ab974922afb245ae3a37e352b19579beeb8cf608b63ba3199dd3
 - path: crates/capsule-compiler/src/contrast.rs
   role: implementation
   mode: inline
@@ -99228,7 +99228,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
       trials rebuild it.
-  reviewed_sha256: 8e23f33619e34ef8cddce860c220777b35e6945d515294895687b55803b883f5
+  reviewed_sha256: b51e622ffb45268ed917efc353c00f5ed26dc873fca91eb62524528da3a9d3ef
 - path: crates/capsule-compiler/src/incremental.rs
   role: implementation
   mode: inline
@@ -100364,7 +100364,7 @@ files:
   - id: REQ-0051
     reviewed_revision: 1
     review_note: Ticket 2507 - a requirement IMP-0022 implements, cited with it.
-  reviewed_sha256: bb08373669243d356eaaf6a9888ea555123053cefa09d0ef12c5e2e9fe16bcf3
+  reviewed_sha256: 2370464a9189826e0d25c8057e27bcfdade4b7cd337d30924c8df73370aaa788
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -104846,7 +104846,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: bdd1b827088494cc7b5797bd6b339b376f341ee4ab27fdc33488e47e94e7377f
+  reviewed_sha256: 3095d00fd6dc0bfb657b70ba08098729005928168ef22bdc2cf583369080274f
 - path: crates/capsule-runtime/tests/left_out.rs
   role: test
   mode: inline
@@ -105687,7 +105687,7 @@ files:
     review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
       by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
       and rollback. Ticket 1513 exposes a read-only iterator for the JSON host boundary; dispatch is unchanged.'
-  reviewed_sha256: 47e1fd3f66c393c2e2caa826c1ff866ac1f85d6c933eb24a5104f1799f405a77
+  reviewed_sha256: 6ad26d966424411e68fb1337663d270bb1684177e9fd9360c36b5f6cfe970211
 - path: crates/capsule-runtime/src/queue.rs
   role: implementation
   mode: inline
@@ -106218,6 +106218,135 @@ files:
     review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
       inputs and independent-trigger boundaries through the merged queue interface.
   reviewed_sha256: cabda7efb4be19b65c24b5c3e3952788ae68668bb31a84b7d6a083525e668c8f
+- path: crates/capsule-runtime/tests/fixtures/machine-secret-payload.json
+  role: test
+  mode: manifest
+  reason: JSON can't hold a trace comment; the package machines.rs reads to check a machine's copy of an emitted secret payload stays secret.
+  references:
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Goal 13a review - a package whose script emits a secret value into an event a machine hears, so the machine's reader stays secret.
+  reviewed_sha256: bc0ba50fe1be403b9b46ba9385caa437a2cf3345e521e1d24aa29d6143bf5c1b
 - path: crates/capsule-runtime/tests/machines.rs
   role: test
   mode: inline
@@ -106400,7 +106529,7 @@ files:
       1 applies the lead''s correction (one transition per event): bar and layout toggle one step with
       the guard true, and the exact-limit case becomes an at-most-one-transition case; adds rule-action
       and shared-write regressions.'
-  reviewed_sha256: 8896bf800eafa8d3f2cd2355064695881c2fbed68b0c635d1af8c731f5b8d20d
+  reviewed_sha256: a6e9fb8bdc8aa10eb0f9c04f6563585b78b846bfc12b26d777e5655d2a1c1ffe
 - path: crates/capsule-runtime/tests/scripts.rs
   role: test
   mode: inline
@@ -110000,7 +110129,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 0f2a33ab71a1402e41cd41c39914e2f070ab68391dcdc7280c45ce44d47c087c
+  reviewed_sha256: c5cfbac1e3e1521651ef8b03f2b59584f1bc8ae100da32ff5e83697e947bc710
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -110385,7 +110514,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 6e5e1a0b097fc5e3488abeb69848186956061958e964aab17d52ee96e1ea4b3e
+  reviewed_sha256: a8eadeee1dc26e3d349c77d0fc13917a824529401d25e6b15316ea9a03b05a93
 - path: decisions.yaml
   role: support
   mode: inline
@@ -110403,7 +110532,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 15f6fbba34399178c78833f56b867457b33d6937feb3cf6b35cbf1cecb777fe6
+  reviewed_sha256: 9215053973ba85c08a1ce65984828c907e6c919ddfd5195fba246befc302c0aa
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -115454,7 +115583,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 15a737a95fb0648aba1a089d414e1849af545c9a419261a480d0a0e6971d6e3b
+  reviewed_sha256: 189bf4ef1a2a864ed57714e2de0230cc094c8c94911b15f7b8a9141350e78b89
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -115847,7 +115976,7 @@ files:
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 4. Revision 5 records status
       and evidence; the mapped coverage is unchanged.
-  reviewed_sha256: 2ba579891f3787cff27ce2bca009fec0ff56970a0ec5c02234780c5e8b4afc71
+  reviewed_sha256: a911b7c79a145917cad00211c180bc9ed8aeb983415d854e5e15af019d716e03
 - path: packages/cas/frame/app.json
   role: implementation
   mode: manifest
@@ -127999,7 +128128,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Ticket 2697 - the shipped-files version-step check beside capc's E_CATALOGUE_UNSTEPPED.
-  reviewed_sha256: 9baf465b1631a792a88e0afcd56e76cf14b12faf0432c192a4593bce6b98cdd1
+  reviewed_sha256: 8e02a932d330f2b0eca897abaf5c0d87214a6faa3614055e2de6360e91c99e3e
 - path: scripts/tests/test_stale_tasks.py
   role: test
   mode: inline
@@ -130756,7 +130885,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: ed4d32a45cd1f18f1b38d321acc2e15e5fb85127f8763936796108df1fe9caa1
+  reviewed_sha256: b48d15d28ddb64b49f317db639dc37e2bb9b4c0b17b97e167f080c462a228f61
 - path: capsuleer-schemas/examples/app-image/valid/confidential-ports.json
   role: support
   mode: manifest
@@ -130895,7 +131024,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 537c05ceafee66d8b4119dedb482fb6e190e08b2fce357f9e7e7fafcc733f568
+  reviewed_sha256: 34616c5e29c491af7df536ba8aa175c64e71b183bcfe3b0898a27e4ab612fec4
 - path: capsuleer-schemas/examples/app-image/valid/damp-and-loop.json
   role: support
   mode: manifest
@@ -131085,7 +131214,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: d297003e62f1cc6f1311244921298bfb7db01a2fd3bcc7d1dc54b6080bb49ecb
+  reviewed_sha256: c82712414538f7934596f1b3e8c9662ecd812c0243fb40635d477a0dd4911ee8
 - path: capsuleer-schemas/examples/app-image/valid/machines.json
   role: support
   mode: manifest
@@ -131275,7 +131404,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 276f4c9195db3a8ad81d03bf00bfb877e4e30fd80568bafa0fc5cf35e2b51dc0
+  reviewed_sha256: eb1bdcaf1b14a867ccb73294175a06634a4433d34f3fa6da26d5e9dbf4c84b22
 - path: capsuleer-schemas/examples/app-image/valid/package-units.json
   role: support
   mode: manifest
@@ -131343,7 +131472,7 @@ files:
   - id: IMP-0009
     reviewed_revision: 6
     review_note: Reviewed IMP-0009 revision 6 (ticket 2685) - only its evidence moved to tests/app_image.rs; no change needed here.
-  reviewed_sha256: 3da1582f5aabe5e19f478426a430e53ab08e85513b3c17753114094add50ca06
+  reviewed_sha256: 072cd14b687164a46289714fee316c71b728eae2adb0f76020f083f0c1ad9a47
 - path: capsuleer-schemas/schemas/app-image.schema.json
   role: implementation
   mode: manifest
@@ -135996,7 +136125,7 @@ files:
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
-  reviewed_sha256: 86e48322b993cb9e6175a3f71993e8b82377bd08fe7a99e9ff3db851ff372b3b
+  reviewed_sha256: b10136dd7b553eaf38b9b5552e1acb4537ea9075fba404d617bd50e3550be296
 - path: crates/capsule-runtime-wasm/tests/abi.rs
   role: test
   mode: inline
@@ -136167,7 +136296,7 @@ files:
     reviewed_revision: 5
     review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
       recorded inputs, rollback, inspection and buffer ownership.'
-  reviewed_sha256: db8d3afdc39eb453a796bf47d9b28bc14c4b055cc661130d7bee2298353b11d1
+  reviewed_sha256: 469bffed5689eb56f8c3336d12659a6ada733fa4df1b9d6b07b0cc6f4f0afc36
 - path: crates/capsule-runtime-wasm/tests/acceptance.mjs
   role: test
   mode: inline

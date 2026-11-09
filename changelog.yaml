@@ -2753,3 +2753,18 @@ entries:
     evidence:
       - scripts/tests/test_stale_tasks.py
       - scripts/stale_tasks.py
+  - date: "2026-11-09"
+    task_id: goal13a_machine_trace
+    summary: "A CAS state machine run can be traced to the step that failed: capc no longer labels every CAS machine as decided by a secret, and the runtime and wasm ABI hand the trace and the failure's reason to the host"
+    status: verified
+    changes:
+      - "PR 508 (branch feat/run-trace-abi) - capc treats a state machine as receiving its transitions' events; events may declare context the renderer gives a machine, and the nine renderer events CAS's machines receive declare target_matches (core catalogue version 9, decision machine_event_context). A machine's copy of an event input follows the event's value, so an emitted secret stays secret."
+      - "MachineRun::trace writes a traced machine run as a trace document capc accepts; the wasm ABI's start_machine and machine_event take a trace run id and reply with the trace beside the failure. The full label build lists each machine receiver once, as the incremental build does. FAIL-0022 closed."
+    verification:
+      - "New tests in crates/capsule-runtime/tests/machines.rs and crates/capsule-runtime-wasm/tests/abi.rs; incremental.rs dependency_complete_loads_match_full_state_and_refusals failed before the receiver fix and passes after it."
+      - "Local gate: quick gates, scripts tests and the compiler, runtime and types cargo tests passed; capsule-store failed on a race in its own spike tests on a fresh checkout (PRD/triage.md) and passed when rerun on its own; validator passed. Internal review passed on its second round."
+    evidence:
+      - crates/capsule-runtime/tests/machines.rs
+      - crates/capsule-runtime-wasm/tests/abi.rs
+      - crates/capsule-compiler/src/confidentiality.rs
+      - packages/cas/failures.yaml

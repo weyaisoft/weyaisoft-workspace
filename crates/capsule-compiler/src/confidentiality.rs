@@ -255,7 +255,7 @@ fn global_marks<'a>(w: &'a World, g: &mut impl Sink<'a>) {
         }
     }
 }
-/// Each component's receivers (triggers and waits) and the event each hears, among these capsules.
+/// Each component's receivers (triggers, waits and state machines) and the event each hears, among these capsules.
 type Receivers<'a> = BTreeMap<&'a str, Vec<(&'a str, Option<&'a str>)>>;
 fn receivers<'a>(w: &'a World, capsules: impl Iterator<Item = (&'a String, &'a super::Entry)>) -> Receivers<'a> {
     let mut receivers: Receivers<'a> = BTreeMap::new();
@@ -265,6 +265,10 @@ fn receivers<'a>(w: &'a World, capsules: impl Iterator<Item = (&'a String, &'a s
             if let Some(owner) = types::container(w, &e.value) {
                 receivers.entry(s(&owner["id"])).or_default().push((id, event_of(name, o)));
             }
+        }
+        // A state machine receives the events its transitions name; its capsules read their payload through it.
+        for t in list(&e.value["machine"]["transitions"]) {
+            receivers.entry(id.as_str()).or_default().push((id, t["event"].as_str()));
         }
     }
     receivers
@@ -331,10 +335,21 @@ fn contribute<'a>(w: &'a World, ports: &'a types::Ports, receivers: &Receivers<'
                     w.note(owner_id);
                     for &(receiver, event) in receivers.get(owner_id).into_iter().flatten() {
                         w.note(receiver);
-                        let declared = event
-                            .and_then(|event| w.get("event", event))
-                            .is_some_and(|event| list(&event["payload"]).iter().any(|p| p["name"] == field));
-                        if declared {
+                        // A machine also reads the values the renderer gives it beside the payload (the event's context);
+                        // they are as secret as the machine itself.
+                        let machine = receiver == owner_id;
+                        let declared = event.and_then(|event| w.get("event", event)).is_some_and(|event| {
+                            let named = |key: &str| list(&event[key]).iter().any(|p| p["name"] == field);
+                            named("payload") || machine && named("context")
+                        });
+                        if let Some(event) = event.filter(|_| declared) {
+                            // As a trigger's copy does, the machine's carries what an emit put in the event and whether
+                            // it fired at all.
+                            if machine {
+                                g.connect(capsule(receiver), port(receiver, field));
+                                g.connect(("event", event, ""), port(receiver, field));
+                                g.connect(("fired_event", event, ""), port(receiver, field));
+                            }
                             sources.push(port(receiver, field));
                         } else {
                             g.mark(to); // Every possible receiving path must declare this value.
@@ -615,7 +630,12 @@ impl LabelBase {
         }
         let marks = global.iter().copied().chain(contributions.values().flat_map(|c| c.marks.iter().copied()));
         let hidden = reach(successors.len(), |n, visit| successors[n as usize].iter().for_each(|&to| visit(to)), marks.collect::<Vec<_>>());
-        let receivers = all.into_iter().map(|(owner, list)| (owner.to_string(), list.into_iter().map(|(r, _)| r.to_string()).collect())).collect();
+        // A machine is listed once per transition it receives; the summary holds each receiver once, as advance keeps it.
+        let receivers = all.into_iter().map(|(owner, list)| {
+            let mut ids: Vec<String> = list.into_iter().map(|(r, _)| r.to_string()).collect();
+            ids.dedup();
+            (owner.to_string(), ids)
+        }).collect();
         let mut base = LabelBase { index: interner.own, keys: interner.keys, global, contributions, readers, receivers, successors, hidden,
             unit_reads: BTreeMap::new(), receiver_owners: BTreeMap::new(), marks: BTreeMap::new(), ordered: true, node_uses: vec![], free: vec![] };
         base.index_updates(); base

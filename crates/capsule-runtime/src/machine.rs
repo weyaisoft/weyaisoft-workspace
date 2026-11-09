@@ -61,8 +61,25 @@ pub struct MachineRun {
     pub variables: BTreeMap<String, Runtime>,
     /// A secret decided the run: see reached_secret.
     crossed: bool,
+    /// Each step its actions took as it ended, for the run's trace, when the host asked for one.
+    traced: Option<Vec<crate::trace::Traced>>,
+    /// The image the run used ([`crate::Image`]'s load).
+    image: u64,
 }
 impl MachineRun {
+    /// The run as a capsuleer/trace@1 document named `run_id`, targeting the machine: the steps its entry, exit and
+    /// transition actions took, redacted as for a script run ([`crate::ScriptRun::trace`]). A failed run's trace ends
+    /// at the step that failed, with its error code; the reason is the run's failure. Refused for a run the host didn't
+    /// ask to trace ([`crate::Inputs::traced`]), a malformed run id, or an image other than the one the run used.
+    pub fn trace(&self, image: &crate::Image, run_id: &str) -> Result<serde_json::Value, Refusal> {
+        let Some(steps) = &self.traced else {
+            return Err(Refusal::new("R_TRACE", "the run wasn't traced: ask for it with Inputs::traced"));
+        };
+        if image.loaded != self.image {
+            return Err(Refusal::new("R_TRACE", "a trace is written against the image its run used, and this is another"));
+        }
+        crate::trace::document(image, &self.machine, steps, run_id)
+    }
     /// Whether a secret decided the run: a guard, step or action a secret decides or reached, or something an earlier
     /// such run left behind (this instance's state, a shared variable). What it did, its effects and emits included,
     /// can show the secret.
@@ -243,7 +260,7 @@ impl Session<'_> {
         let crossed = self.settle(unwritten, &path, id);
         let variables = self.machine_variables(id, &after, inputs);
         Ok(MachineRun { machine: id.into(), event: event.map(str::to_string), state: after.state, transitions, actions,
-            effects: walk.effects, emits: walk.emits, failure, variables, crossed })
+            effects: walk.effects, emits: walk.emits, failure, variables, crossed, traced: walk.traced, image: image.loaded })
     }
 
     fn enter_state(&mut self, id: &str, state: &str, f: &mut Frame, w: &mut Walk, actions: &mut Vec<String>) -> Result<(), Stop> {

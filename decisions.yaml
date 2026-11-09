@@ -873,3 +873,22 @@ decisions:
     consequences:
       - "Pruning tests, dropping fail-fast on the full suite, and speeding up GitHub's push run stay owner's call; the audit brings him the evidence first."
       - "A finding that recurs becomes a capc, lint or test rule rather than more guidance (Lauren Tan's order: architecture, CI, skill, human)."
+  - id: machine_event_context
+    date: "2026-11-09"
+    title: A machine reads the events its transitions name, and the renderer's extra values are declared as the event's context
+    status: accepted
+    context: >-
+      Goal 13 (REQ-0041) needs a failing machine run in CAS to leave a trace. capc labelled every CAS machine as
+      decided by a secret, so each traced run ended before its first step: it linked event.<field> inputs only to
+      trigger and wait capsules, never to a state machine, and target_matches (which the renderer hands a machine with
+      each event) was declared nowhere. Declaring target_matches in the events' payloads broke every recorded
+      gesture.press payload, test capsules in stores included.
+    decision: >-
+      Decided by the lead (owner can overturn). capc treats a state machine as receiving the events its transitions
+      name. An event may declare context - values the renderer gives a machine with it, outside the payload, so
+      recordings and triggers don't carry them - and a machine's event.<field> input is public only when every event
+      it receives declares the field in its payload or context, and the machine isn't secret. The nine renderer events
+      CAS's machines receive declare target_matches as context (core catalogue version 9).
+    consequences:
+      - "Machine runs in CAS can be traced: a failing run's trace ends at the step that failed (goal 13a)."
+      - "A host that gives a machine another value with an event declares it as that event's context first, or the input stays secret."

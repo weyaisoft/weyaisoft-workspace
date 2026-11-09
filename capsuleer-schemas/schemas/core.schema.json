@@ -559,6 +559,14 @@
           "items": {
             "$ref": "#/$defs/NamedValue"
           }
+        },
+        "context": {
+          "description": "Values the renderer gives a state machine with this event, beside its payload, which the machine's inputs read as event.<name>. They aren't part of the payload, so recordings and triggers don't carry them.",
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/NamedValue"
+          }
         }
       }
     },

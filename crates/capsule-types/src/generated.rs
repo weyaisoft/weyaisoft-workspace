@@ -3858,6 +3858,9 @@ pub mod core_schema {
         pub raised_by: Vec<EventRaisedByItem>,
         #[serde(rename = "payload")]
         pub payload: Vec<NamedValue>,
+        /// Values the renderer gives a state machine with this event, beside its payload, which the machine's inputs read as event.<name>. They aren't part of the payload, so recordings and triggers don't carry them.
+        #[serde(rename = "context", default, deserialize_with = "crate::present")]
+        pub context: Option<Vec<NamedValue>>,
     }
 
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]

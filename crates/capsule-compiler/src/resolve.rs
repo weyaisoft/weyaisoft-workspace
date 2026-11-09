@@ -1404,6 +1404,7 @@ impl World {
         &'a self,
         reference: &Value,
         exact: bool,
+        machines: bool,
         cap: &str,
         path: &str,
         errors: &mut Vec<Diagnostic>,
@@ -1414,15 +1415,15 @@ impl World {
         }
         let target = self.get("capsule", id).unwrap();
         let o = self.op(target);
-        if !["program", "script"].contains(&s(&o["name"])) {
-            issue(
-                errors,
-                "R_TARGET_KIND",
-                cap,
-                &format!("{path}.capsule"),
-                "target must name a program or script",
-                "Name a program or script capsule.",
-            );
+        // A test runs a program or script; a trace may also record a machine's run (its start or one event).
+        let name = s(&o["name"]);
+        if !(["program", "script"].contains(&name) || machines && name == "state_machine") {
+            let (message, fix) = if machines {
+                ("target must name a program, script or state machine", "Name a program, script or state machine capsule.")
+            } else {
+                ("target must name a program or script", "Name a program or script capsule.")
+            };
+            issue(errors, "R_TARGET_KIND", cap, &format!("{path}.capsule"), message, fix);
             return None;
         }
         if integer(&reference["revision"]) > integer(&target["revision"])
@@ -1486,6 +1487,7 @@ impl World {
     fn test_refs(&self, test: &Value, cap: &str, path: &str, errors: &mut Vec<Diagnostic>) {
         let Some(target) = self.target(
             &test["target"],
+            false,
             false,
             cap,
             &format!("{path}.target"),
@@ -1559,6 +1561,7 @@ impl World {
         let Some(target) = self.target(
             &trace["target"],
             !older,
+            true,
             cap,
             &format!("{path}.target"),
             errors,
