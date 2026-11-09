@@ -136,7 +136,9 @@ for (const width of [1440, 375]) {
       const first = Number(drawn[running].badge)
       await expect.poll(async () => Number((await measure(page, [running]))[running].badge)).toBeGreaterThan(first)
       expect(await page.locator(`[data-capsule-id="${running}"] [aria-live]`).count()).toBe(0)
-      expect(ids.filter(id => ![by('compact'), running].includes(id) && (drawn[id].status !== null || drawn[id].badge !== null)))
+      // Goal 12d's kept-values capsule is compact too: its status line gives the bottom bar's opening counts.
+      expect(drawn[`${GALLERY}.kept`].status).toEqual(expect.any(String))
+      expect(ids.filter(id => ![by('compact'), running, `${GALLERY}.kept`].includes(id) && (drawn[id].status !== null || drawn[id].badge !== null)))
         .toEqual([])
       // toolbar is a row; line is one line; inline flows in its host's text; control is a single control.
       expect(drawn[by('toolbar')].row).toBe(true)
