@@ -7,13 +7,8 @@ Replace this file at the next handover; Git keeps the old ones.
 
 ## Check first
 
-- main is at `cffcb49a` (PR 515, the fix for the red main). Main's push run for PR 514 passed. The run for PR 515
-  (run 42669632069) failed in "Test the app": a vitest worker ran out of memory (2 GB heap, "JavaScript heap out of
-  memory", then "Channel closed"), and no test assertion failed. Its failed job was started again at 18:27 GMT to
-  tell a one-off from a real cause. Check it before anything else:
-  `gh run list --workflow traceability.yml --event push --limit 3`. If it fails the same way, treat main as red:
-  PR 515 made CAS keep its drawing components across images (`app/src/App.tsx`), so look there first for something
-  that grows with every image, and fix it before any goal work.
+- GitHub no longer runs the whole suite after a merge (decision `no_github_push_run`); merges gate on the local
+  gates only. The timing tests' heap growth that crashed its last runs is on `PRD/triage.md`.
 
 ## Where the work is
 

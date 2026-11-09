@@ -311,9 +311,9 @@ patterns:
     examples:
       - 2026-10-29 - the lead failed ticket 990's QA on two busy-host runs (CPU 49-68 percent, slowest calls 5.09 s and 5.04 s against 5 s) and asked for a redesign. owner pointed out the test wasn't fair. On an exclusively booked linux-host, lower spec than the lead's PC, the slowest call took 4.02 s and 4.04 s, and the fail was withdrawn.
   - id: suites_after_merge_need_watching
-    name: When pull requests skip the test suites, watch the post-merge run on main
+    name: "Superseded - there is no post-merge run to watch"
     context: Since PR 204, pull-request checks run only the quick gates. The Python suite, cargo test and the app suites run on GitHub only after a push to main, so a failing test can merge.
-    approach: After each merge or batch of merges, check the latest push run on main (`gh run list --workflow traceability.yml --event push --limit 3`). A failure on main is fixed first, before more merges, on its own branch, after reproducing it on CI's Python where it's version-sensitive (pattern ci_is_linux_python_311).
+    approach: "Superseded by decision no_github_push_run (owner, 2026-11-09): GitHub runs only the pull-request gates and nothing runs a whole suite after a merge. Gate each change locally with scripts/ci.py --event pr and the validator; never treat a whole-suite result as a red main."
     examples:
       - 2026-10-30 - PR 218 (the dashboard) merged at 20:07 GMT with a test whose fake lstat lacked st_mode, which Python 3.11 and 3.12 read. Every push to main failed for about 90 minutes, through fifteen merges, until the lead spotted it while updating the records. Reproduced on Python 3.12 and fixed in PR 224 (3c727ff).
   - id: github_cannot_run_the_trace_map_driver
@@ -561,9 +561,9 @@ patterns:
       - "2026-10-26 - an unquoted memory.yaml value reached PR 6 (pattern pipe_hides_exit_code)."
       - "2026-11-08 - decision use_each_batch_approval (A use op with each: true ...) broke decisions.yaml; the use-each builder found it when the validator failed, and ran its checks in a clean checkout. Writing this lesson then broke patterns.yaml the same way, and a chained commit took it; fixed in the next commit before any push."
   - id: check_mains_push_run_after_merging
-    name: "After a merge, check main's push run, not only the PR gate"
+    name: "Superseded - a core catalogue change needs the next setting-catalogue version"
     context: "The PR gate (scripts/ci.py --event pr) skips the script suite, cargo test and the app's tests; main's push run runs them all. From PR 460 on (2026-11-08) every push run failed at test_git_hooks's isolation test, and that failure, under -f, hid a second one: PR 464 changed core.json without raising its version. Nobody looked at main's runs for 30 merges."
-    approach: "After each merge, read main's push run (gh run list --branch main) and treat a red run as a critical fix. Before landing a change to capsuleer-schemas/catalogue/core.json, run python -m unittest discover -s scripts/tests -p test_setting_catalogue_versions.py: a core change needs the next version."
+    approach: "There is no post-merge run to read (decision no_github_push_run). Before landing a change to capsuleer-schemas/catalogue/core.json, run python -m unittest discover -s scripts/tests -p test_setting_catalogue_versions.py: a core change needs the next version."
     examples:
       - "2026-11-08 - fixed on fix/hooks-test-isolation: test_records_drift's Repo cleared no git variables; core moved to version 7 for use's batch_approval."
       - "2026-11-08 - once the regression step passed, the app tests ran on main for the first time since 2026-11-06, and a browser test written in between (try-theme-browser) failed there on its first CI run (pattern intercept_file_choosers_early)."
@@ -612,9 +612,9 @@ patterns:
       - "2026-11-08 - feat/run-replay's wide check failed this way, then passed after npm ci in the worktree."
       - "2026-11-09 - feat/failure-log - npm ci --offline needs the app's own cache, run from app/ - npm ci --offline --cache vendor/npm (app/vendor/npm); the repository root's vendor/npm is not it and lacks packages (yallist)."
   - id: pr_gate_skips_the_python_suite
-    name: "The pull-request gate skips the scripts regression suite, so run it when records shape or CI changes"
+    name: "Superseded - the pull-request gate now runs the scripts tests a change touches"
     context: "scripts/ci.py --event pr runs the workflow's pull-request steps, and the scripts unittest suite is push-only. Twice on 2026-11-09 a merge passed both local gates and turned main red - PR 486 left a task's blockers empty (test_docs_dashboard refuses a non-list), and PR 487 added a workflow step that test_ci_paths' step rules refused."
-    approach: "When a change edits records structure (memory.yaml, decisions.yaml, patterns.yaml or changelog.yaml fields, not just prose) or the workflow, ci.py or ci_paths.py, run python -B -m unittest discover -s scripts/tests -f before landing. The records shape itself is now a pull-request step (Check the records read cleanly)."
+    approach: "Superseded: scripts/ci.py --event pr runs the scripts tests that read a changed path (decision delivery_audit_each_goal), records shape included. Don't run the whole scripts suite on top; on 2026-11-09 this entry made a session do so for 6.5 minutes."
     examples:
       - "2026-11-09 - main red at f9db56d3 (blockers) and ee6e6d49 (test_ci_paths); fixed by PR 487 and fix/ci-paths-step-test."
   - id: heredoc_stdin_not_dev_null
