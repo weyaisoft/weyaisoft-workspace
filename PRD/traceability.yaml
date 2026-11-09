@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: ca3cf16a550bca8d11e8be723ae33a45267eb26b814b36e175039d0e4bad5c33
+  reviewed_sha256: 623bf213a335532db91dc6108ddc046fb19bb59b9e4be33e51b87bd93ce82734
 - path: README.md
   role: support
   mode: inline
@@ -98756,7 +98756,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental labels.
-  reviewed_sha256: b7d010f4dd7648527e0afbef1247257984a7826a7df1f8bd15af7180607f59c7
+  reviewed_sha256: 49d6475c4e01ab974922afb245ae3a37e352b19579beeb8cf608b63ba3199dd3
 - path: crates/capsule-compiler/src/contrast.rs
   role: implementation
   mode: inline
