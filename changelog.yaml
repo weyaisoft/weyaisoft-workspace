@@ -2712,3 +2712,14 @@ entries:
       - docs/delivery/README.md
       - scripts/delivery/analyse.py
       - scripts/tests/test_delivery.py
+  - date: "2026-11-09"
+    task_id: fix_delivery_test_git_env
+    summary: "PR 504's worktree test ran git init with the Git variables it inherited, so under test_git_hooks's hook-environment check it wrote core.worktree into that check's fixture repository and failed it; the test now clears them first."
+    status: verified
+    changes:
+      - "Branch fix/delivery-test-git-env - scripts/tests/test_delivery.py's TranscriptFolder tests call isolate_git_environment (git_test_support) in setUp, as the other fixture-repository tests do."
+    verification:
+      - "Before the fix, test_git_hooks.py failed on its own in two worktrees (the fixture's config gained core.worktree); after it, test_git_hooks.py and test_delivery.py pass."
+    evidence:
+      - scripts/tests/test_delivery.py
+      - scripts/tests/test_git_hooks.py
