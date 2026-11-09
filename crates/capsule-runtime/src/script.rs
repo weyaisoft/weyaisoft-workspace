@@ -226,6 +226,7 @@ struct Undo {
     frame: Frame,
     locals: BTreeMap<String, Runtime>,
     shared: BTreeMap<String, Runtime>,
+    kept: BTreeMap<String, Runtime>,
     stack: Vec<String>,
     _byte_values: Vec<Rc<crate::ValueBytes>>,
 }
@@ -460,7 +461,7 @@ impl<'a> Session<'a> {
         for mut undo in std::mem::take(&mut w.undos).into_iter().rev() {
             w.compensating = Some(undo.original);
             let stack = std::mem::replace(&mut w.stack, undo.stack);
-            let writes = self.writes.replace(Writes { locals: vec![undo.locals], shared: undo.shared, ..Writes::default() });
+            let writes = self.writes.replace(Writes { locals: vec![undo.locals], shared: undo.shared, kept: undo.kept });
             let valid = self.image.body(&undo.frame.script).members.contains(&undo.target)
                 && self.image.capsules[&undo.target].op["name"] == "effect";
             let result = if valid { self.step(&mut undo.frame, &undo.target, w) }
@@ -494,7 +495,7 @@ impl<'a> Session<'a> {
                 .filter(|(key,_)| held.contains(key) || key.starts_with("@write:"))
                 .map(|(_,charge)| charge.clone()).collect()).unwrap_or_default();
             w.undos.push(Undo { original: id.into(), target: target.into(), frame: f.clone(),
-                locals: writes.locals.last().cloned().unwrap_or_default(), shared: writes.shared.clone(), stack: w.stack.clone(), _byte_values: pinned });
+                locals: writes.locals.last().cloned().unwrap_or_default(), shared: writes.shared.clone(), kept: writes.kept.clone(), stack: w.stack.clone(), _byte_values: pinned });
         }
     }
 

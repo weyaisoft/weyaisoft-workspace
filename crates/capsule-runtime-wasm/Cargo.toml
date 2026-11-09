@@ -11,3 +11,7 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 capsule-runtime = { path = "../capsule-runtime" }
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+
+[dev-dependencies]
+# tests/lifetimes.rs compiles its machine fixture through capc's test support, as capsule-runtime's tests do.
+capsule-compiler = { path = "../capsule-compiler" }

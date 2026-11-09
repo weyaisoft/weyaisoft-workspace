@@ -189,12 +189,20 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
         let left_out: serde_json::Map<String,Json> = image.left_out().iter()
             .map(|(id,r)| (id.clone(),json!({"code":r.code,"reason":r.message}))).collect();
         // The device, person and world values the host kept, each `{variable, instance?, value}`, given before any run.
+        // A malformed or repeated entry is the host's mistake and refuses the open. One the runtime refuses (the image
+        // dropped the variable, or changed its type or lifetime) is left out and reported, so the host can forget it.
         let mut hosted = Hosted::new(image,locale);
+        let mut seen = std::collections::BTreeSet::new();
+        let mut kept_refused = Vec::new();
         for entry in array(&v,"kept")? {
             fields(entry,&["variable","instance","value"])?;
+            let variable = text(entry,"variable")?;
             let instance = entry.get("instance").filter(|i| !i.is_null()).map(|_| text(entry,"instance")).transpose()?;
             let value = entry.get("value").ok_or_else(|| bad("a kept entry needs a value"))?;
-            hosted.session.keep(text(entry,"variable")?,instance,value).map_err(refused)?;
+            if !seen.insert((variable,instance)) { return Err(bad("each variable and instance is kept once")); }
+            if let Err(r) = hosted.session.keep(variable,instance,value) {
+                kept_refused.push(json!({"variable":variable,"instance":instance,"code":r.code,"reason":r.message}));
+            }
         }
         return SESSIONS.with(|sessions| {
             let mut sessions = sessions.borrow_mut();
@@ -202,7 +210,7 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
             if next > SAFE_INTEGER { return Err((REFUSED,json!({"code":"R_SESSION","reason":"session handles exhausted"}))); }
             sessions.entries.insert(next,hosted);
             sessions.next = next;
-            Ok(json!({"session":next,"left_out":left_out}))
+            Ok(json!({"session":next,"left_out":left_out,"kept_refused":kept_refused}))
         });
     }
     let id = v["session"].as_u64().filter(|id| (1..=SAFE_INTEGER).contains(id))

@@ -36,6 +36,7 @@ dependencies = [
 name = "capsule-runtime-wasm"
 version = "0.1.0"
 dependencies = [
+ "capsule-compiler",
  "capsule-runtime",
  "serde_json",
 ]
