@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 7963530b2d751f88dcec3d326a021341a995dfa69fa28d235ea0a504f6db37a0
+  reviewed_sha256: 1b5476e1efef035609babeaa7702ea3d6133f46f229a5e1c752ac53dd8cc649b
 - path: README.md
   role: support
   mode: inline
@@ -20165,7 +20165,7 @@ files:
   reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013
     BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026
     BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023
-    REQ-0029 REQ-0036 REQ-0040 ARC-0012 ARC-0013 IMP-0012 IMP-0015).
+    REQ-0029 REQ-0036 REQ-0040 TST-0025 ARC-0012 ARC-0013 IMP-0012 IMP-0015).
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -20263,6 +20263,9 @@ files:
   - id: REQ-0040
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Mapped when the file was added; reviewed against revision 5.
   - id: ARC-0012
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
@@ -20275,7 +20278,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 4fd59866daacacf7b59cb92bf59e1826f29f65ddb0055f1d43b4a1730a18ae76
+  reviewed_sha256: 73dab07c6ddbad9ac02d44e0b3760f24cb7bf55a40baa073218889d9bdcecc8d
 - path: app/src/fixtures/rename.ts
   role: test
   mode: inline
@@ -35158,9 +35161,6 @@ files:
   - id: REQ-0033
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  - id: REQ-0040
-    reviewed_revision: 3
-    review_note: Mapped when the file was added; reviewed against revision 3.
   reviewed_sha256: 8c7cf41096e869f9af888b8dad64f03a2f83ceb3e9f6a624032d71d535c43f09
 - path: capsuleer-schemas/catalogue/setting-ledger.json
   role: support
@@ -35391,6 +35391,9 @@ files:
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
   - id: BRN-0013
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
@@ -35401,6 +35404,9 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0030
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: REQ-0025
@@ -113454,7 +113460,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1573 - verify scheduled image requests, atomic image replacement and revisioned
       reads without embedding personal values.
-  reviewed_sha256: b5aebcf575eeb444df2221940dd4a1aec8045c532826ecf25acc7ab3caeb110a
+  reviewed_sha256: fd075a0688fae36d23cdb1077c21fb8bc2d665bd3aa9caa5b8a09bd09faa193b
 - path: fork/capsule-store/tests/person_state.rs
   role: test
   mode: inline
@@ -114218,7 +114224,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Load, save, emit, rollback, dry run, privacy and read-path acceptance coverage.
-  reviewed_sha256: a5c2cbcc9f7b934f8d922a1e7d86a89891930c1194fc9faa9cdbfdd5b400800a
+  reviewed_sha256: 55ea7682b085bbc7d57570689ec30156b71e9e885f507f4a106156d0a0e6dae9
 - path: fork/capsule-store/tests/world_revision_contract.rs
   role: test
   mode: inline
