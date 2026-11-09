@@ -56,14 +56,16 @@ fn an_incremental_check_refuses_a_loop_it_closes_through_a_script_it_did_not_sel
 }
 
 #[test]
-fn an_incremental_check_of_a_change_that_touches_no_script_still_matches_a_full_check() {
+fn an_incremental_check_of_a_change_that_touches_no_script_accepts_what_a_full_check_accepts() {
     let mut session = session(&one_way());
     assert!(session.check_documents(&[], 0).accepted());
-    // Only the panel's description changes, so the loop pass is skipped; the report is the full check's.
+    // The panel's reading starts at 2 rather than 1: a change to what it means, so the logic (and the loop pass) runs
+    // again, and the one-way world still has no loop.
     let mut panel = one_way().into_iter().find_map(|(_, doc)| doc["capsules"].as_array()
         .and_then(|cs| cs.iter().find(|c| c["id"] == "lifetimes.panel").cloned())).unwrap();
     panel["revision"] = (panel["revision"].as_u64().unwrap() + 1).into();
-    panel["text"]["description"] = "The panel whose person field a script watches, described again.".into();
+    assert_eq!(panel["state_fields"]["reading"]["default"], "1");
+    panel["state_fields"]["reading"]["default"] = "2".into();
     let mut change = read(CHAIN);
     change["put"] = serde_json::json!([{"capsule": panel, "replaces_revision": panel["revision"].as_u64().unwrap() - 1}]);
     let text = change.to_string();
@@ -104,4 +106,30 @@ fn an_incremental_check_refuses_a_loop_it_closes_through_the_engines_state_chang
         assert!(incremental.refusals.iter().any(|d| d.code == "L_RETRIGGER" && d.capsule == script && d.message == want),
             "{want}: {:?}", reasons(&incremental));
     }
+}
+
+/// The logic-script world where alerts.log, which alerts.on_alert calls, also emits alerts.alert, the event on_alert
+/// waits for: a rule alerts.log.raise (a copy of alerts.log.yes) homed under it, with budgets for the emit in both
+/// scripts. A call runs in the caller's run, so on_alert fires itself through the script it calls.
+fn calling_back() -> Vec<(String, Value)> {
+    let mut docs = world(&["logic-script"]);
+    let mut raise = capsule_mut(&mut docs, "alerts.log.yes").clone();
+    raise["id"] = "alerts.log.raise".into();
+    raise["logic"]["op"] = serde_json::json!({"name": "emit", "event": "alerts.alert", "needs_approval": false});
+    raise.as_object_mut().unwrap().remove("ports");
+    raise["bindings"] = serde_json::json!(["when", "who"].map(|port| serde_json::json!({"port": port, "source": {"kind": "context", "ref": "example.input"}})));
+    docs.iter_mut().find(|(_, doc)| doc["capsules"].as_array().is_some_and(|cs| cs.iter().any(|c| c["id"] == "alerts.log")))
+        .unwrap().1["capsules"].as_array_mut().unwrap().push(raise);
+    capsule_mut(&mut docs, "alerts.log")["logic"]["op"]["max_effects"] = 1.into();
+    capsule_mut(&mut docs, "alerts.on_alert")["logic"]["op"]["max_effects"] = 17.into();
+    docs
+}
+
+#[test]
+fn a_script_that_fires_itself_through_a_script_it_calls_is_refused() {
+    let report = check(&calling_back(), &[]);
+    let want = "script directly re-triggers itself through alerts.on_alert.start";
+    assert!(report.refusals.iter().any(|d| d.code == "L_RETRIGGER" && d.capsule == "alerts.on_alert" && d.message == want),
+        "{want}: {:?}", reasons(&report));
+    assert_eq!(report.refusals.len(), 1, "only on_alert is refused; alerts.log waits for a call: {:?}", reasons(&report));
 }

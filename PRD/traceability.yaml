@@ -34791,7 +34791,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 53893658b6cb71701185acf2bbeccf6cf17265967f93e06b58207f3e5d32774f
+  reviewed_sha256: 8211c3afadda6501b0499ff5ee760a9f727c61a08e4075649fe68bd12035d247
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -99235,7 +99235,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: 5d754f2aa42746d9f1d5dd78a7fe84c3fef259d1d7570b66b07a4ecbc2956c28
+  reviewed_sha256: d9ec77ae202db1158d24d84b9b76a9ba6f76dd70ddb7e99926cd265766407fe0
 - path: crates/capsule-compiler/src/manual.rs
   role: implementation
   mode: inline
@@ -102205,7 +102205,7 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 5c7cadd830125cefa9f203d732b7e8af081b75274259fca5fe421e022d9a30ad
+  reviewed_sha256: 0711ee091798906c2c6d6cce7f4f6cad99a500378ab2174673d30ee97cacb78c
 - path: crates/capsule-compiler/tests/setting-change-cases.json
   role: test
   mode: manifest

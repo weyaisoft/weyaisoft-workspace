@@ -50,19 +50,19 @@ fn issue(
     d.fix = "Correct the named graph declaration or declare a run budget within the catalogue and system limits.".into();
     errors.push(d);
 }
+/// A script that re-triggers itself: L_RETRIGGER on its flow, with a fix that says how to break the loop.
+fn retrigger(errors: &mut Vec<Diagnostic>, id: &str, path: &str, message: String) {
+    issue(errors, "L_RETRIGGER", id, &format!("{path}.flow"), message);
+    errors.last_mut().unwrap().fix =
+        "Break the loop: remove the write that fires the trigger, change that trigger, or move the work to a script nothing it writes triggers.".into();
+}
 fn edge(graph: &mut Graph, from: &str, to: &str) {
     graph.entry(from.into()).or_default().push(to.into());
 }
 /// Whether a script's write (an emit, set or state_set op) fires a trigger op: an emit of the event it waits for, a
 /// write to the variable or state field it watches, or any write when it waits for the engine's state.changed.
 fn fires(write: &Value, trigger: &Value) -> bool {
-    let event = if trigger["on"] == "event" {
-        s(&trigger["ref"])
-    } else if trigger["on"] == "change" {
-        "state.changed"
-    } else {
-        ""
-    };
+    let event = waits_for(trigger);
     if write["name"] == "emit" {
         return write["event"] == event;
     }
@@ -80,6 +80,26 @@ fn fires(write: &Value, trigger: &Value) -> bool {
                 && write["capsule"] == trigger["ref"]
                 && write["field"] == trigger["field"]
         }
+}
+/// The event a trigger op waits for: an event trigger's ref, the engine's state.changed for a change trigger, and none
+/// for the other kinds.
+fn waits_for(trigger: &Value) -> &str {
+    if trigger["on"] == "event" {
+        s(&trigger["ref"])
+    } else if trigger["on"] == "change" {
+        "state.changed"
+    } else {
+        ""
+    }
+}
+/// The events a write op can fire a trigger through, as `fires` matches them: an emit's event, and state.changed for
+/// a set or state_set.
+fn raises(write: &Value) -> &str {
+    if write["name"] == "emit" {
+        s(&write["event"])
+    } else {
+        "state.changed"
+    }
 }
 /// The shortest way from `start` back to itself through at least one other node, as the ids along it, both ends
 /// included; none when no such way exists.
@@ -1053,22 +1073,6 @@ impl<'a> Logic<'a> {
             }
             edge(&mut graph, from, to);
         }
-        let own_nodes = reachable(
-            &self.children,
-            self.children.get(id).into_iter().flatten().cloned(),
-        );
-        for trigger in &triggers {
-            let tr = self.op(trigger);
-            if own_nodes.iter().any(|child| fires(self.op(child), tr)) {
-                issue(
-                    errors,
-                    "L_RETRIGGER",
-                    id,
-                    &format!("{path}.flow"),
-                    format!("script directly re-triggers itself through {trigger}"),
-                );
-            }
-        }
         let reach_skipping = |skip: &dyn Fn(&Value) -> bool| {
             let mut next = Graph::new();
             for f in list(&c["flow"]) {
@@ -1706,65 +1710,121 @@ impl<'a> Logic<'a> {
             }
         }
     }
-    /// Scripts that re-trigger themselves through other scripts (goal 12): one script's writes fire another's trigger,
-    /// and so on back to the first. `script` refuses the direct case. The graph is built from every capsule in the
-    /// world, since a loop can run through scripts an incremental check doesn't select, and every script on a loop is
-    /// refused: an incremental check only runs on a held world with no refusals, so any loop it finds is new and its
-    /// report matches a full check's. A change that touches no script, trigger or write can't close a loop, so an
-    /// incremental check of one skips the pass.
+    /// Scripts that re-trigger themselves (goal 12): a script's writes fire its own trigger, or another script's, and
+    /// so on back to it. A script's writes are those homed under it and those of every script it calls with `use`,
+    /// since a call runs in the caller's run; its triggers are its trigger steps, leaving out compensation steps. The
+    /// graph is built from every capsule in the world, since an incremental check selects only part of it: a loop can
+    /// run through scripts, or calls into scripts, it didn't select. Every script on a loop is refused, naming the
+    /// shortest way round. An incremental check only runs on a held world with no refusals, so any loop it finds is
+    /// new and its report matches a full check's.
     fn script_loops(&self, errors: &mut Vec<Diagnostic>) {
-        const LOOPS: [&str; 5] = ["script", "trigger", "emit", "set", "state_set"];
-        if self.w.selected.is_some() && !self.w.capsules().any(|(id, _)| LOOPS.contains(&self.kind(id))) {
-            return;
-        }
-        let mut homes = Graph::new();
-        let mut writes: BTreeMap<&str, Value> = BTreeMap::new();
-        let mut triggers: BTreeMap<String, Vec<Value>> = BTreeMap::new();
+        let w = self.w;
+        let table = w.table("capsule");
+        // Only scripts, triggers, writes, calls and compensation steps take part, so only their ops are kept, borrowed
+        // where the capsule holds its own; only triggers and compensation steps need the script that contains them.
+        let mut ops: BTreeMap<&str, std::borrow::Cow<Value>> = BTreeMap::new();
+        let mut homes: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
         let mut scripts = vec![];
-        for (id, e) in self.w.table("capsule") {
+        let mut found = vec![];
+        for (id, e) in table {
             if let Some(parent) = e.value["home"]["capsule"].as_str() {
-                edge(&mut homes, parent, id);
+                homes.entry(parent).or_default().push(id);
             }
-            let op = self.w.op(&e.value);
+            let op = if e.value["logic"]["op"].is_object() {
+                std::borrow::Cow::Borrowed(&e.value["logic"]["op"])
+            } else {
+                std::borrow::Cow::Owned(w.op(&e.value))
+            };
             match s(&op["name"]) {
-                "script" => scripts.push(id.as_str()),
-                "emit" | "set" | "state_set" => {
-                    writes.insert(id, op);
-                }
-                "trigger" => {
-                    if let Some(owner) = types::container(self.w, &e.value) {
-                        triggers.entry(s(&owner["id"]).to_string()).or_default().push(op);
+                "script" => scripts.push((id.as_str(), e.path.as_str())),
+                "trigger" | "emit" | "set" | "state_set" | "use" => {}
+                _ if op["compensate"].is_string() => {}
+                _ => continue,
+            }
+            if op["name"] == "trigger" || op["compensate"].is_string() {
+                found.push((id.as_str(), &e.value));
+            }
+            ops.insert(id, op);
+        }
+        let null = Value::Null;
+        let op = |id: &str| ops.get(id).map(|o| o.as_ref()).unwrap_or(&null);
+        let calls = |o: &Value| o["name"] == "use" && op(s(&o["component"]))["name"] == "script";
+        // The writes a run of `id` makes: those homed under it, and those of the scripts it calls, followed through.
+        let writes = |id: &str| {
+            let (mut found, mut seen, mut pending) = (vec![], BTreeSet::from([id]), vec![id]);
+            while let Some(at) = pending.pop() {
+                for &child in homes.get(at).into_iter().flatten() {
+                    if !seen.insert(child) {
+                        continue;
+                    }
+                    let o = op(child);
+                    if ["emit", "set", "state_set"].contains(&s(&o["name"])) {
+                        found.push(o);
+                    }
+                    pending.push(child);
+                    if calls(o) {
+                        pending.push(s(&o["component"]));
                     }
                 }
-                _ => {}
             }
-        }
-        let mut graph = Graph::new();
-        for &from in &scripts {
-            let own: Vec<&Value> = reachable(&homes, homes.get(from).into_iter().flatten().cloned())
-                .iter()
-                .filter_map(|id| writes.get(id.as_str()))
-                .collect();
-            if own.is_empty() {
+            found
+        };
+        // The trigger steps `script` checks: trigger steps of the script, leaving out those a step (or call) of the
+        // same script names in its compensation chain.
+        let step = |c: &Value, o: &Value| c["type"]["id"] == "step" || calls(o);
+        let mut triggers = vec![];
+        let mut undo: BTreeSet<(String, &str)> = BTreeSet::new();
+        for (id, c) in found {
+            let Some(owner) = types::container(w, c) else { continue };
+            let owner = s(&owner["id"]).to_string();
+            let o = op(id);
+            if !step(c, o) {
                 continue;
             }
-            for &to in &scripts {
-                let fired = triggers.get(to).is_some_and(|ts| ts.iter().any(|t| own.iter().any(|w| fires(w, t))));
-                if from != to && fired {
+            if o["name"] == "trigger" {
+                triggers.push((owner.clone(), id));
+            }
+            let (mut at, mut seen) = (o, BTreeSet::from([id]));
+            while let Some(next) = at["compensate"].as_str() {
+                if table.get(next).is_none() || !seen.insert(next) {
+                    break;
+                }
+                undo.insert((owner.clone(), next));
+                at = op(next);
+            }
+        }
+        let mut waiting: BTreeMap<&str, Vec<(&str, &str, &Value)>> = BTreeMap::new();
+        for (owner, trigger) in triggers {
+            if undo.contains(&(owner.clone(), trigger)) {
+                continue;
+            }
+            let Some((script, _)) = table.get_key_value(&owner).filter(|(id, _)| op(id)["name"] == "script") else { continue };
+            waiting.entry(waits_for(op(trigger))).or_default().push((script.as_str(), trigger, op(trigger)));
+        }
+        let mut graph = Graph::new();
+        for &(from, path) in &scripts {
+            let own = writes(from);
+            let mut fired = BTreeSet::new();
+            for write in &own {
+                for &(to, trigger, t) in waiting.get(raises(write)).into_iter().flatten() {
+                    if fires(write, t) {
+                        fired.insert((to, trigger));
+                    }
+                }
+            }
+            for (to, trigger) in fired {
+                if to == from {
+                    retrigger(errors, from, path, format!("script directly re-triggers itself through {trigger}"));
+                } else if !graph.get(from).is_some_and(|next| next.iter().any(|n| n == to)) {
                     edge(&mut graph, from, to);
                 }
             }
         }
-        for (id, e) in self.w.table("capsule") {
-            if let Some(path) = loop_back(&graph, id) {
-                let rest: Vec<String> = path[2..].iter().map(|id| format!(", which fires {id}")).collect();
-                issue(
-                    errors,
-                    "L_RETRIGGER",
-                    id,
-                    &format!("{}.flow", e.path),
-                    format!("script re-triggers itself through other scripts: {} fires {}{}", path[0], path[1], rest.concat()),
-                );
+        for &(id, path) in &scripts {
+            if let Some(way) = loop_back(&graph, id) {
+                let rest: Vec<String> = way[2..].iter().map(|id| format!(", which fires {id}")).collect();
+                let message = format!("script re-triggers itself through other scripts: {} fires {}{}", way[0], way[1], rest.concat());
+                retrigger(errors, id, path, message);
             }
         }
     }

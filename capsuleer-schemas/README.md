@@ -535,6 +535,7 @@ the variable or field that triggers it. A generic event trigger on state.changed
 the script's own writes. A script is also refused when it re-triggers itself through other scripts:
 its writes fire another script's trigger by the same rules, and so on back to it. Every script on
 such a loop is refused, naming the shortest way round (`examples/invalid/state-chain-self-trigger.json`).
+A script's writes include those of every script it calls with `use`, since a call runs in the caller's run.
 Causal-chain limits continue to bound event chains that don't loop. `examples/valid/state-and-time.json` covers the declarations and all new ops;
 the state-*.json refused examples and their expect-capc.json pins cover invalid contracts. Executing timers,
 keeping values across the named boundaries and proving actual timing remain IMP-0011's work.
