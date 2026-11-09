@@ -104,7 +104,7 @@ test("each raised run continues the chain its script last gave back for the caps
     ])
   } finally { machines.close() }
 })
-test('a chain at its run limit stops the next raised run in the runtime before its first step, and an independent input starts it again', () => {
+test('a chain at its run limit stops the next raised run in the runtime before its first step, and gives back no chain, so the loop ends', () => {
   const host = chaining(() => ({ max_runs: 2, max_steps: 100000, runs: 2, steps: 3, exhausted: false, tainted: false }))
   const machines = startCapsuleMachines(host, cas)
   try {

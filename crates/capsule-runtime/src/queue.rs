@@ -241,9 +241,7 @@ impl Session<'_> {
                 queue.policy = policy;
                 queue.now = active.inputs.at;
                 queue.active_chain = active.chain;
-                let chain = queue.chains.entry(active.chain).or_insert(Chain { max_runs, max_steps, runs: 0, steps: 0, exhausted: false, tainted: false });
-                if chain.runs == chain.max_runs { chain.exhausted = true; }
-                else { chain.runs += 1; }
+                queue.chains.entry(active.chain).or_insert(Chain::fresh(max_runs, max_steps)).start_run();
                 completed.push((active.id, execute(self, &active.trigger, &active.inputs)?));
                 let queue = self.queue.as_mut().unwrap();
                 if queue.chains[&active.chain].exhausted {

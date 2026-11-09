@@ -232,6 +232,28 @@ fn refusals_are_data_and_do_not_destroy_existing_sessions() {
     assert!(ok(json!({"op":"run","session":id,"script":"alerts.log","trigger":"alerts.log.start"}))["failure"].is_null());
 }
 
+/// Goal 14 (decision host_raised_chains): a chain handed to the run op continues as the native run_in_chain continues it;
+/// a malformed one is refused with R_CHAIN before the session is touched.
+#[test]
+fn a_chain_handed_across_the_boundary_continues_and_a_malformed_one_is_refused() {
+    let _serial = serial(); let id = open("en-GB"); let image = image(); let mut native = Session::new(&image,"en-GB");
+    let (inputs, rust) = alert();
+    let run = |chain: Json| ok(json!({"op":"run","session":id,"script":"alerts.on_alert","trigger":"alerts.on_alert.start","inputs":inputs,"chain":chain}));
+    let (_, first) = native.run_in_chain("alerts.on_alert","alerts.on_alert.start",&rust,None).unwrap();
+    let given = first.unwrap();
+    assert_eq!(run(Json::Null)["chain"], given.to_json(), "a run given no chain starts one from its settings");
+    let (expected, next) = native.run_in_chain("alerts.on_alert","alerts.on_alert.start",&rust,Some(given.clone())).unwrap();
+    assert_eq!(run(given.to_json()), chained(held(script(&expected),&native),&next));
+    assert_eq!(next.unwrap().to_json()["runs"], 2);
+    let before = snapshot(id);
+    let mut bad = given.to_json(); bad["runs"] = json!(65);
+    let refused = call(json!({"op":"run","session":id,"script":"alerts.on_alert","trigger":"alerts.on_alert.start","inputs":inputs,"chain":bad}));
+    error(1,&refused); assert_eq!(refused.1["code"],"R_CHAIN");
+    let refused = call(json!({"op":"run","session":id,"script":"alerts.on_alert","trigger":"alerts.on_alert.start","inputs":inputs,"chain":"64"}));
+    error(1,&refused); assert_eq!(refused.1["code"],"R_CHAIN");
+    assert_eq!(snapshot(id), before, "a refused chain leaves the session as it was");
+}
+
 /// Edge: sessions keep independent machine/shared state; opening one cannot reset another.
 #[test]
 fn sessions_are_isolated() {
