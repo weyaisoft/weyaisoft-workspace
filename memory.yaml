@@ -142,14 +142,6 @@ active_tasks:
       - "Decision (builder, wwud) - a CAS script is a script or program in packages/cas/frame. The CAS image also carries the schema library's 26 example scripts and programs (typeops, runrules and others, from the compiler's baseline of examples/valid); they are the examples' fixtures and stay out of the guard."
       - "Paused 2026-11-09 (owner moving to T3 Code; see HANDOVER.md) - test capsules cas.tests.showcase.compact, .kept and .running in packages/cas/frame (title keys in text.en-GB.json), app/cas-image.json rebuilt, guard written and mapped, validator passes. compact and kept pass. running fails - expected count 2 with recording at 1793059200000 and clock [1793059202500], actual 0, no steps; run_test passes the clock readings to the run's inputs (src/test.rs:145-149) but the cycle rule in cas.pages.showcase.running.count did not advance. Next - read how a cycle rule takes its time in a program run, then fix the test capsule (or the runtime if a cycle can't be tested at all), and show the guard failing with a test removed and with an expectation changed."
     blockers: []
-  - id: t3_handover_notes
-    outcome: "Records after the move to T3 Code - HANDOVER.md says the skills and hooks load in a T3 Code Claude session, and PRD/triage.md logs the empty offline npm cache and the misnamed 'owner's store'."
-    status: in_progress
-    acceptance_check: "Branch records/t3-handover-notes passes validate_traceability.py and ci.py --event pr against origin/main and merges."
-    evidence:
-      - "2026-11-09 - this T3 Code session listed the seven project skills and ran the SessionStart and Stop hooks; D:/Projects/Capsuleer was detached at 931785a5 (192 commits behind main) and was moved to origin/main 2d11ffdd."
-      - "2026-11-09 - CAS started from 2d11ffdd on a fresh store in D:/Projects/Capsuleer/temp/cas after a plain npm ci (the offline one failed, ENOTCACHED); headless Chrome at 1440 and 320 px showed Home with no console errors or sideways overflow."
-    blockers: []
   - id: goal13d_effect_handlers
     outcome: "Goal 13 slice d (REQ-0041, 'declared effects run through their fixed handlers') - CAS runs the effects a state machine run hands it: a navigate effect (open_capsule) shows the page or focuses the capsule it names, and a notice effect (notify) shows its text in the app's notice area. A request effect, which needs an approval CAS has no screen for yet, shows a notice saying it is waiting instead of being dropped."
     status: done

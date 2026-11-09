@@ -2884,3 +2884,17 @@ entries:
     evidence:
       - HANDOVER.md
       - memory.yaml
+  - date: "2026-11-09"
+    task_id: t3_handover_notes
+    summary: Records after the move to T3 Code (branch records/t3-handover-notes)
+    status: verified
+    changes:
+      - "HANDOVER.md - a T3 Code Claude session runs on Claude Code, so the project skills load and the SessionStart and Stop hooks run; they come from the checkout the session opens in, so D:/Projects/Capsuleer stays on current main."
+      - "PRD/triage.md - the offline npm cache vendor/npm holds no packages, so the offline npm ci that scripts/cas.py names fails; the records call D:/Projects/Capsuleer-merge/temp/cas 'owner's store' though owner has never run CAS (the wording is in his AGENTS.md rule, so it is his call)."
+    verification:
+      - "This T3 Code session listed the seven project skills and ran both hooks. D:/Projects/Capsuleer was detached at 931785a5, 192 commits behind main, and was moved to origin/main 2d11ffdd."
+      - "npm ci --offline --cache vendor/npm failed with ENOTCACHED (yallist 3.1.1); a plain npm ci passed. scripts/cas.py then started CAS on a fresh store, and headless Chrome at 1440 and 320 px showed Home with no console errors or sideways overflow."
+      - "scripts/validate_traceability.py --base origin/main passed; scripts/ci.py --event pr passed (5 impacted steps)."
+    evidence:
+      - HANDOVER.md
+      - PRD/triage.md
