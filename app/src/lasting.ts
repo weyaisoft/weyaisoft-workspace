@@ -1,4 +1,4 @@
-// trace: REQ-0022 REQ-0040 IMP-0010 IMP-0014
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0025 REQ-0028 REQ-0040 IMP-0010 IMP-0014
 // What the page keeps of variables that outlast a run (decision variable_lifetimes, goal 12). Each runtime session the
 // page opens starts from these values and reports what its runs leave, and the page keeps each where its lifetime says:
 // a session value in page memory, so the session that replaces one (after a store refresh brings a new image) carries
@@ -19,8 +19,6 @@ export class LastingHost implements LastingKeeper {
   private readonly held = new Map<string, Lasting>()
   private snapshot?: FoldStore
   private adopted = false
-  // The device storage key the page's device values were read from.
-  private read?: string
   // Saves still to settle, per address: until they have, the page's value stands over the store's rows.
   private readonly pending = new Map<string, number>()
   private queue = Promise.resolve()
@@ -31,80 +29,94 @@ export class LastingHost implements LastingKeeper {
   constructor(private readonly storage: Storage | undefined, private readonly changed: (errors: StoredValueError[]) => void = () => {}) {}
 
   // A store snapshot (each read and live update): person and world values follow its rows again, except one still being
-  // saved; a value whose row is gone (reset) goes back to its declared value. Device values are read once per store.
-  adopt(store?: FoldStore) {
-    if (this.adopted && store === this.snapshot) return
+  // saved; a value whose row is gone (reset, or a refused first save) goes back to its declared value. Device values are
+  // read again too, so what another page on this device kept shows here. Returns whether the page's values changed, so
+  // the session on screen can take them.
+  adopt(store?: FoldStore): boolean {
+    if (this.adopted && store === this.snapshot) return false
+    const before = this.fingerprint()
     this.adopted = true
     this.snapshot = store
-    if (this.read !== this.deviceKey()) {
-      this.read = this.deviceKey()
+    const device = this.device()
+    if (device) {
       for (const [key, value] of this.held) if (value.lifetime === 'device') this.held.delete(key)
-      for (const { variable, instance, value } of this.device()) this.held.set(address(variable, instance),
+      for (const { variable, instance, value } of device) this.held.set(address(variable, instance),
         { variable, instance: instance ?? null, lifetime: 'device', value })
     }
-    if (!store) return
-    const rows = new Map((store.lasting ?? []).map(row => [address(row.variable, row.instance), row]))
-    for (const [key, value] of this.held)
-      if ((value.lifetime === 'person' || value.lifetime === 'world') && !rows.has(key) && !this.pending.get(key)) this.held.delete(key)
-    for (const [key, row] of rows) if (!this.pending.get(key))
-      this.held.set(key, { variable: row.variable, instance: row.instance ?? null, lifetime: row.profile ? 'person' : 'world', value: row.value })
+    if (store) {
+      const rows = new Map((store.lasting ?? []).map(row => [address(row.variable, row.instance), row]))
+      for (const [key, value] of this.held)
+        if ((value.lifetime === 'person' || value.lifetime === 'world') && !rows.has(key) && !this.pending.get(key)) this.held.delete(key)
+      for (const [key, row] of rows) if (!this.pending.get(key))
+        this.held.set(key, { variable: row.variable, instance: row.instance ?? null, lifetime: row.profile ? 'person' : 'world', value: row.value })
+    }
+    return this.fingerprint() !== before
   }
+  private fingerprint() { return canonical([...this.held].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)) }
 
   kept(): Kept[] { return [...this.held.values()].map(({ variable, instance, value }) => ({ variable, instance, value })) }
 
   // What a run left: each changed value is kept where its lifetime says.
   record(lasting: Lasting[]) {
-    let device = false
-    const saving: string[] = []
+    const device: string[] = [], saving: string[] = []
     for (const value of lasting) {
       const key = address(value.variable, value.instance), before = this.held.get(key)
       if (before && before.lifetime === value.lifetime && canonical(before.value) === canonical(value.value)) continue
       this.held.set(key, value)
-      if (value.lifetime === 'device') device = true
+      if (value.lifetime === 'device') device.push(key)
       else if ((value.lifetime === 'person' || value.lifetime === 'world') && this.snapshot) {
         saving.push(key)
         this.pending.set(key, (this.pending.get(key) ?? 0) + 1)
       }
     }
-    if (device) this.keepDevice()
+    if (device.length) this.keepDevice(device)
     if (saving.length) this.save(saving)
   }
 
   // Kept values a session refused (the image dropped the variable, or changed its type or lifetime) are forgotten here
   // and on this device; a stored row stays until a change set resets it.
   forget(refused: { variable: string; instance: string | null }[]) {
-    let device = false
+    const device: string[] = []
     for (const { variable, instance } of refused) {
       const key = address(variable, instance)
-      if (this.held.get(key)?.lifetime === 'device') device = true
+      if (this.held.get(key)?.lifetime === 'device') device.push(key)
       this.held.delete(key)
     }
-    if (device) this.keepDevice()
+    if (device.length) this.keepDevice(device)
   }
 
   private deviceKey() {
     const store = this.snapshot?.address
     return DEVICE + JSON.stringify(store ? [store.store, store.db] : [])
   }
-  // This device's values; storage that can't be read, or holds anything malformed, gives none.
-  private device(): Kept[] {
+  // This device's values; storage that holds anything malformed gives none. Without storage, or with storage that can't
+  // be read, there is nothing to read and the page's own device values stand, lasting as long as the page.
+  private device(): Kept[] | undefined {
+    if (!this.storage) return undefined
     try {
-      const text = this.storage?.getItem(this.deviceKey())
+      const text = this.storage.getItem(this.deviceKey())
       if (!text) return []
       const values: unknown = JSON.parse(text)
       if (!Array.isArray(values)) return []
       return values.filter((value): value is Kept => typeof value === 'object' && value !== null && typeof value.variable === 'string' &&
         (value.instance === null || typeof value.instance === 'string') && Object.hasOwn(value, 'value'))
-    } catch { return [] }
+    } catch { return undefined }
   }
-  private keepDevice() {
-    const values = [...this.held.values()].filter(value => value.lifetime === 'device')
-      .map(({ variable, instance, value }) => ({ variable, instance, value }))
-    try { this.storage?.setItem(this.deviceKey(), JSON.stringify(values)) } catch { /* The values last as long as the page. */ }
+  // Writes only what these addresses changed (or forgot) over what the device holds now, so another page on this device
+  // keeps what it wrote to other variables.
+  private keepDevice(keys: string[]) {
+    const values = new Map((this.device() ?? []).map(value => [address(value.variable, value.instance), value]))
+    for (const key of keys) {
+      const value = this.held.get(key)
+      if (value?.lifetime === 'device') values.set(key, { variable: value.variable, instance: value.instance, value: value.value })
+      else values.delete(key)
+    }
+    try { this.storage?.setItem(this.deviceKey(), JSON.stringify([...values.values()])) } catch { /* The values last as long as the page. */ }
   }
 
   // One change set at a time, as folds save (src/fold.tsx): each names the row and world revisions of the newest store
-  // snapshot, read again after the previous save settled. A refusal shows on the variable, and once nothing is pending
+  // snapshot, read again after the previous save settled, so the newest write to a variable wins, as a fold's does
+  // (decision variable_lifetimes): two pages that change it at once can each save over the other. A refusal shows on the variable, and once nothing is pending
   // the store's next read puts the value back as the store kept it.
   private save(keys: string[]) {
     this.queue = this.queue.then(async () => {

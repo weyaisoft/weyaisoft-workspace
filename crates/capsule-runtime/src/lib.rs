@@ -1334,6 +1334,15 @@ impl<'a> Session<'a> {
         Ok(())
     }
 
+    /// Puts a session, device, person or world variable (a machine's local, in that instance) back to its declared value:
+    /// the host holds none for it, because a reset removed it or the store refused it.
+    pub fn forget_lasting(&mut self, variable: &str, instance: Option<&str>) {
+        let instance = instance.map(str::to_string);
+        self.seeded.remove(&(variable.to_string(), instance.clone()));
+        if instance.is_none() { self.shared.remove(variable); self.kept.remove(variable); }
+        for ((_, i), current) in self.machines.iter_mut() { if *i == instance { current.locals.remove(variable); } }
+    }
+
     /// Every known value this Session holds for a session, device, person or world variable, for the host to keep where its
     /// lifetime says: what runs committed, else what the host kept. Sorted by variable, then instance.
     pub fn lasting(&self) -> Vec<Lasting<'_>> {

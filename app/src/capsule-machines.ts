@@ -122,6 +122,9 @@ export interface CapsuleMachines {
   watch(program: string, notify: () => void): () => void
   // How many times a watched program's outputs have changed in this session, so a drawing can tell it has moved on.
   stamp(program: string): number
+  // The page's kept values changed outside this session's runs (a store read, a reset, a refused save, another page on
+  // this device): the session takes exactly them, so a value the page no longer holds goes back to its declared value.
+  retake(): void
   close(): void
 }
 
@@ -285,8 +288,9 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
       } catch { /* A refused or failed event leaves the machine where it started. */ }
     }
   }
-  if (replaying) {
-    replaying = false
+  // The session takes exactly the page's values: after a replay, what the replayed actions left is replaced, and a value
+  // the page doesn't hold (reset in the store, or refused) goes back to its declared value.
+  const retake = () => {
     if (lasting && session.keep) {
       const given = session.keep(lasting.kept())
       if (given.keptRefused.length) lasting.forget(given.keptRefused)
@@ -294,7 +298,11 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     }
     reread()
   }
-  return { bindings, errors, leftOut: session.leftOut ?? {}, draw, status, count, state,
+  if (replaying) {
+    replaying = false
+    retake()
+  }
+  return { bindings, errors, leftOut: session.leftOut ?? {}, draw, status, count, state, retake,
     states: () => Object.fromEntries([...active].map(([id, kinds]) => [id,
       Object.fromEntries(Object.keys(kinds).map(kind => [kind, state(id, kind as MachineKind)]))])),
     press: (id, kind) => event(id, kind, 'gesture.press'),

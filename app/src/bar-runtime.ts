@@ -66,9 +66,12 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
   const [lastingErrors, setLastingErrors] = useState<StoredValueError[]>([])
   const lasting = useRef<LastingHost | undefined>(undefined)
   lasting.current ??= new LastingHost(deviceStorage(), setLastingErrors)
-  // Before a new image's session opens, so it starts from the newest store rows.
-  useEffect(() => { lasting.current!.adopt(store) }, [store])
   const [version, redraw] = useState(0)
+  // Before a new image's session opens, so it starts from the newest store rows. When the rows change the page's values
+  // without a new image (a reset, a refused save, another page's write), the session on screen takes them.
+  useEffect(() => {
+    if (lasting.current!.adopt(store) && installed.current) { installed.current.retake(); redraw(previous => previous + 1) }
+  }, [store])
   const { machines, error } = loaded
   useEffect(() => {
     const read = () => installed.current?.states() ?? {}
@@ -102,9 +105,13 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
   // What the machines on screen bind, so the frame and the menu offer only what they can run; until a new image's own
   // machines have started, its bindings aren't theirs (triage 2026-11-08, pop-out binding gap). With none, the image's.
   const bound = machines?.bindings ?? bindings
+  // Events go to the newest machines. A replacement takes its states from the machines on screen as it starts, so an
+  // event that reached those after that, before the screen draws the replacement, would be lost (a store refresh while
+  // a bar is open opens a new session, and Escape then left the bar open).
   const run = (act: (current: CapsuleMachines) => void) => {
-    if (!machines) return
-    try { act(machines) } catch { /* Refused events leave the screen unchanged. */ }
+    const current = installed.current ?? machines
+    if (!current) return
+    try { act(current) } catch { /* Refused events leave the screen unchanged. */ }
     finally { redraw(previous => previous + 1) }
   }
   return useMemo(() => ({

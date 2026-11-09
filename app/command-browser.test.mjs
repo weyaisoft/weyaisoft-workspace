@@ -35,6 +35,8 @@ afterAll(async () => {
 })
 
 const word = key => cas.text['en-GB'][key].text
+// The command line's change sets: opening the bottom bar also saves its opening counts (goal 12d), which these tests don't count.
+const commands = fake => fake.changeSets().filter(change => !String(change.id).startsWith('lasting.'))
 async function withStore(width, run) {
   const context = await browser.newContext({ viewport: { width, height: width < 700 ? 812 : 900 } })
   const fake = fakeStore({ image: cas, values: [], at: origin }), errors = []
@@ -59,16 +61,22 @@ async function withStore(width, run) {
   } finally { await context.close() }
 }
 // Tab until the command line's field has focus, as a person would: the bottom bar opens manually (its behaviour.opens),
-// so Enter on the bar opens it, and the next Tab enters it.
-async function tabTo(page) {
+// so Enter on the bar opens it, and the next Tab enters it. Against a store, opening the bar saves its opening counts
+// (goal 12d), and the store's next read redraws the frame as any live update does; the test goes on once that has landed.
+async function tabTo(page, fake) {
   const path = []
   for (let n = 0; n < 200; n++) {
     await page.keyboard.press('Tab')
     const at = await page.evaluate(() => `${document.activeElement?.closest('[data-capsule-id]')?.dataset.capsuleId}:${document.activeElement?.tagName}`)
     if (at === `${LINE}:INPUT`) return
     if (at === 'cas.bar.bottom:SECTION' && await page.locator('[data-capsule-id="cas.bar.bottom"]').getAttribute('data-state') === 'closed') {
+      const reads = fake?.procedures().filter(name => name === 'lasting').length
       await page.keyboard.press('Enter')
       await expect.poll(() => page.locator('[data-capsule-id="cas.bar.bottom"]').getAttribute('data-state')).toBe('open')
+      if (fake) {
+        await expect.poll(() => fake.procedures().filter(name => name === 'lasting').length).toBeGreaterThan(reads)
+        await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))))
+      }
     }
     path.push(at)
   }
@@ -79,7 +87,7 @@ for (const width of [1440, 375]) {
   test(`at ${width} px the command line saves the done line's command as one change set`, async () => {
     await withStore(width, async (page, fake) => {
       const line = page.locator(`[data-capsule-id="${LINE}"]`), input = line.locator('input')
-      await tabTo(page)
+      await tabTo(page, fake)
       expect(await line.getAttribute('data-renderer')).toBe('command')
       // Its label is the capsule's title, and its focus is visible.
       expect(await input.evaluate(e => e.labels[0].textContent)).toBe(word('cas.bar.bottom.command.title'))
@@ -92,7 +100,7 @@ for (const width of [1440, 375]) {
       expect(box.width).toBeGreaterThanOrEqual(120)
       // Typing saves nothing.
       await page.keyboard.type(DONE)
-      expect(fake.changeSets()).toHaveLength(0)
+      expect(commands(fake)).toHaveLength(0)
       const before = fake.world.log.length
       // From Enter on, every frame sees the bottom bar open with the field in it.
       await page.evaluate(line => {
@@ -105,9 +113,9 @@ for (const width of [1440, 375]) {
         look()
       }, LINE)
       await page.keyboard.press('Enter')
-      await expect.poll(() => fake.changeSets().length).toBe(1)
+      await expect.poll(() => commands(fake).length).toBe(1)
       expect(fake.world.log.length).toBe(before + 1)
-      const [change] = fake.changeSets()
+      const [change] = commands(fake)
       expect(change.intent).toBe(`Command: ${DONE}`)
       expect(change.set.map(s => [s.value.capsule, s.value.setting, s.value.value, s.value.scope, s.value.person])).toEqual([
         ['cas.floating', 'appearance.opacity', 60, 'personal', PERSON], ['cas.header.home', 'text.name', 'Start', 'personal', PERSON]])
@@ -127,7 +135,7 @@ for (const width of [1440, 375]) {
   test(`at ${width} px a refused command saves nothing and shows its reason and choices until Escape`, async () => {
     await withStore(width, async (page, fake) => {
       const line = page.locator(`[data-capsule-id="${LINE}"]`), input = line.locator('input')
-      await tabTo(page)
+      await tabTo(page, fake)
       const text = 'cas.floating rename value x'
       await page.keyboard.type(text)
       await page.keyboard.press('Enter')
@@ -140,13 +148,13 @@ for (const width of [1440, 375]) {
       const [field, reason] = [await input.boundingBox(), await alert.boundingBox()]
       expect(reason.y).toBeGreaterThanOrEqual(field.y + field.height - 1)
       expect(reason.x + reason.width).toBeLessThanOrEqual(width + 1)
-      expect(fake.changeSets()).toHaveLength(0)
+      expect(commands(fake)).toHaveLength(0)
       // Escape clears the text and the reason, keeps focus in the field, and closes nothing.
       await page.keyboard.press('Escape')
       expect(await input.inputValue()).toBe('')
       expect(await line.getByRole('alert').count()).toBe(0)
       expect(await input.evaluate(e => e === document.activeElement)).toBe(true)
-      expect(fake.changeSets()).toHaveLength(0)
+      expect(commands(fake)).toHaveLength(0)
     })
   })
 }
@@ -180,10 +188,10 @@ for (const width of [1440, 375, 320]) {
   test(`at ${width} px the open bar holds the line, its Saved, a refusal's reason and its choices, clear of the page`, async () => {
     await withStore(width, async (page, fake) => {
       const line = page.locator(`[data-capsule-id="${LINE}"]`)
-      await tabTo(page)
+      await tabTo(page, fake)
       await page.keyboard.type(DONE)
       await page.keyboard.press('Enter')
-      await expect.poll(() => fake.changeSets().length).toBe(1)
+      await expect.poll(() => commands(fake).length).toBe(1)
       await expect.poll(() => line.locator('[role="status"]').textContent()).toBe(word('cas.command.saved'))
       // The bar may still be growing; it settles with every part inside it.
       await expect.poll(async () => { const seen = await layout(page); return seen.shown.every(part => inside(part, seen.bar)) }).toBe(true)
@@ -194,7 +202,7 @@ for (const width of [1440, 375, 320]) {
       await expect.poll(async () => { const seen = await layout(page); return seen.shown.every(part => inside(part, seen.bar)) }).toBe(true)
       holds(await layout(page), [word('cas.bar.bottom.command.title'), 'INPUT', 'Not saved. cas.floating has no action rename.',
         'Choices: reset, set'])
-      expect(fake.changeSets()).toHaveLength(1)
+      expect(commands(fake)).toHaveLength(1)
     })
   })
 }
@@ -210,7 +218,7 @@ for (const width of [1440, 375]) {
   test(`at ${width} px typing previews the change on screen before Enter, Escape restores it and Enter saves it to History`, async () => {
     await withStore(width, async (page, fake) => {
       const line = page.locator(`[data-capsule-id="${LINE}"]`), input = line.locator('input')
-      await tabTo(page)
+      await tabTo(page, fake)
       const saved = await shownState(page)
       expect(saved.opacity).toBe('1')
       expect(saved.home).not.toContain('Start')
@@ -220,31 +228,31 @@ for (const width of [1440, 375]) {
       expect(await input.evaluate(e => e === document.activeElement)).toBe(true)
       await expect.poll(() => shownState(page)).toEqual({ opacity: '0.6', home: expect.stringContaining('Start') })
       expect(await line.locator('[role="status"]').textContent()).toBe(word('cas.command.preview'))
-      expect(fake.changeSets()).toHaveLength(0)
+      expect(commands(fake)).toHaveLength(0)
       // Escape clears the text and draws the world as saved.
       await page.keyboard.press('Escape')
       expect(await input.inputValue()).toBe('')
       await expect.poll(() => shownState(page)).toEqual(saved)
       expect(await line.locator('[role="status"]').count()).toBe(0)
-      expect(fake.changeSets()).toHaveLength(0)
+      expect(commands(fake)).toHaveLength(0)
       // Enter saves one change set, which History lists.
       await page.keyboard.type(DONE)
       await expect.poll(() => shownState(page)).toEqual({ opacity: '0.6', home: expect.stringContaining('Start') })
       await page.keyboard.press('Enter')
-      await expect.poll(() => fake.changeSets().length).toBe(1)
+      await expect.poll(() => commands(fake).length).toBe(1)
       await expect.poll(() => line.locator('[role="status"]').textContent()).toBe(word('cas.command.saved'))
       expect(await shownState(page)).toEqual({ opacity: '0.6', home: expect.stringContaining('Start') })
       await page.goto(`${origin}/?store=${encodeURIComponent(origin)}&db=capsules&profile=${PERSON}&page=cas.pages.revisions`)
       const top = page.locator('[data-capsule-id="cas.pages.revisions.list"] li').first()
       await expect.poll(() => top.locator('.history-intent').textContent()).toBe(`Command: ${DONE}`)
-      expect(fake.changeSets()).toHaveLength(1)
+      expect(commands(fake)).toHaveLength(1)
     })
   })
 
   test(`at ${width} px the suggestions fit inside the bar under the field and scroll past eight rows`, async () => {
-    await withStore(width, async page => {
+    await withStore(width, async (page, fake) => {
       const line = page.locator(`[data-capsule-id="${LINE}"]`), input = line.locator('input'), list = line.getByRole('listbox')
-      await tabTo(page)
+      await tabTo(page, fake)
       await page.keyboard.type('cas.')
       await expect.poll(() => list.isVisible()).toBe(true)
       expect(await input.getAttribute('aria-expanded')).toBe('true')
@@ -306,12 +314,14 @@ for (const width of [1440, 375]) {
   test(`at ${width} px the command's one History entry rolls back both changes with its Undo, by keyboard`, async () => {
     await withStore(width, async (page, fake) => {
       const line = page.locator(`[data-capsule-id="${LINE}"]`)
-      await tabTo(page)
+      await tabTo(page, fake)
+      // History also lists the bar's opening count saved on the way in (goal 12d); the entries here are the ones after it.
+      const opened = fake.world.log.at(-1)?.revision ?? 0
       const saved = await shownState(page)
       expect(saved).toEqual({ opacity: '1', home: expect.stringContaining(word('cas.header.home.title')) })
       await page.keyboard.type(DONE)
       await page.keyboard.press('Enter')
-      await expect.poll(() => fake.changeSets().length).toBe(1)
+      await expect.poll(() => commands(fake).length).toBe(1)
       await expect.poll(() => line.locator('[role="status"]').textContent()).toBe(word('cas.command.saved'))
       await expect.poll(() => shownState(page)).toEqual({ opacity: '0.6', home: expect.stringContaining('Start') })
       const command = fake.world.log.at(-1)
@@ -319,7 +329,7 @@ for (const width of [1440, 375]) {
       await tabUntil(page, at => at.capsule === 'cas.header.history', 'the History tab')
       await page.keyboard.press('Enter')
       const rows = page.locator(`[data-capsule-id="${HISTORY_LIST}"] li`)
-      const revisions = () => rows.evaluateAll(list => list.map(row => row.dataset.revision))
+      const revisions = () => rows.evaluateAll((list, after) => list.map(row => row.dataset.revision).filter(revision => Number(revision) > after), opened)
       // The command is one entry: its revision, its intent and its two settings.
       await expect.poll(revisions).toEqual([String(command.revision)])
       expect(await rows.first().locator('.history-intent').textContent()).toBe(`Command: ${DONE}`)
@@ -334,8 +344,8 @@ for (const width of [1440, 375]) {
       expect(await top.locator('.history-intent').textContent()).toBe(undo)
       expect(await top.locator('.history-maker').textContent()).toBe(PERSON)
       expect(await top.locator('.history-counts').textContent()).toBe(`${word('cas.history.count.reset')}: 2`)
-      expect(fake.changeSets()).toHaveLength(2)
-      expect(fake.changeSets().at(-1)).toMatchObject({ id: `undo.${command.revision}`, made_by: { kind: 'person', id: PERSON } })
+      expect(commands(fake)).toHaveLength(2)
+      expect(commands(fake).at(-1)).toMatchObject({ id: `undo.${command.revision}`, made_by: { kind: 'person', id: PERSON } })
       expect(await page.getByRole('alert').allTextContents()).toEqual([])
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
       // Both changes are back: the Home tab reads Home again, and on Home, reached by its tab, the note's opacity is back.

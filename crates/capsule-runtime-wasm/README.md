@@ -69,7 +69,7 @@ variable and instance, is the host's mistake and refuses the whole `open`. Later
 | `machine_event` | `machine`, `event`, optional string `instance`, optional `inputs` | `MachineRun` |
 | `run` | `script`, `trigger`, optional `inputs` | `ScriptRun` |
 | `evaluate` | `program`, optional `inputs` | `Evaluation::to_json()` |
-| `keep` | `kept`, as `open` takes it | `{kept_refused, lasting}`: the values replace what earlier runs left, as after the host replays machines to the states they had on screen |
+| `keep` | `kept`, as `open` takes it | `{kept_refused, lasting}`: the session's lasting values become exactly these - they replace what earlier runs left, and a value not given goes back to its declared value - as after the host replays machines to the states they had on screen, or when a store reset or refusal drops one |
 | `inspect` | none | `{shared: {id: Runtime}, machines: {id: {state?, variables?, instances?: {instance: {state, variables}}}}, lasting}` |
 | `close` | none | `{closed: id}` |
 

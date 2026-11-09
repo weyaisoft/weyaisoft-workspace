@@ -135,3 +135,27 @@ fn keep_after_runs_replaces_what_they_left() {
     }
     assert_eq!(ok(json!({"op":"inspect","session":session}))["lasting"][0]["value"], json!({"x":1,"y":2}));
 }
+
+#[test]
+fn keep_puts_a_value_the_host_no_longer_gives_back_to_its_declared_value() {
+    // The host gives exactly the values it holds: one it dropped (a reset in the store, or a refused save) goes back to
+    // its declared value, for a machine's local and for a shared variable alike.
+    let image = drag_device();
+    let at = 1_793_059_200_000i64;
+    let session = ok(json!({"op":"open","image":image,"locale":"en-GB"}))["session"].as_u64().unwrap();
+    ok(json!({"op":"start_machine","session":session,"machine":"casmachines.drag","instance":"b","inputs":{"at":at}}));
+    ok(json!({"op":"machine_event","session":session,"machine":"casmachines.drag","instance":"b","event":"gesture.drag",
+        "inputs":{"at":at,"ports":[["casmachines.drag.next","x",12],["casmachines.drag.next","y",-7]]}}));
+    let kept = ok(json!({"op":"keep","session":session,"kept":[]}));
+    assert_eq!(kept["lasting"], json!([]), "{kept}");
+    // The instance holds no value for it, as one started without a kept value doesn't, so it reads the declared one.
+    let inspected = ok(json!({"op":"inspect","session":session}));
+    assert_eq!((&inspected["lasting"], &inspected["machines"]["casmachines.drag"]["instances"]["b"]["variables"]["casmachines.drag.value"]),
+        (&json!([]), &Json::Null), "{inspected}");
+
+    let world = "cas.machines.bar_count.opened_world";
+    let session = open(json!([{"variable":world,"value":"5"}]))["session"].as_u64().unwrap();
+    assert_eq!(ok(json!({"op":"inspect","session":session}))["lasting"], json!([{"variable":world,"instance":null,"lifetime":"world","value":"5"}]));
+    assert_eq!(ok(json!({"op":"keep","session":session,"kept":[{"variable":world,"value":"6"}]}))["lasting"][0]["value"], json!("6"));
+    assert_eq!(ok(json!({"op":"keep","session":session,"kept":[]}))["lasting"], json!([]));
+}

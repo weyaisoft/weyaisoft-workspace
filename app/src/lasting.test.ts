@@ -1,4 +1,4 @@
-// trace: REQ-0022 REQ-0040 IMP-0010 IMP-0014 TST-0025
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0025 REQ-0028 REQ-0040 IMP-0010 IMP-0014 TST-0025
 // Decision variable_lifetimes (12d): the page keeps each value a run leaves where its lifetime says. Session values last
 // as long as the page; device values are this device's, per store, for every profile; person values are saved for the
 // profile and world values for everyone, one change set at a time against the newest store rows.
@@ -113,4 +113,31 @@ test('a refused save shows under the variable and the store puts the value back'
   fake.world.lasting = []
   page.adopt(await read())
   expect(page.kept()).toEqual([])
+})
+
+test('two pages on one device keep each other\'s device values, and a read that changes the page\'s values says so', async () => {
+  const { read } = connect()
+  const first = new LastingHost(window.localStorage), second = new LastingHost(window.localStorage)
+  expect(first.adopt(await read())).toBe(false)
+  expect(second.adopt(await read())).toBe(false)
+  first.record([value('demo.first', 'device', 1)])
+  second.record([value('demo.second', 'device', 2)])
+  // The second page's write kept the first page's value, and a later write of the first page keeps the second's.
+  first.record([value('demo.first', 'device', 3)])
+  const restarted = new LastingHost(window.localStorage)
+  restarted.adopt(await read())
+  expect(restarted.kept()).toEqual(expect.arrayContaining([{ variable: 'demo.first', instance: null, value: 3 },
+    { variable: 'demo.second', instance: null, value: 2 }]))
+  expect(restarted.kept()).toHaveLength(2)
+  // The second page's next store read brings the first page's value; reading the same snapshot again changes nothing.
+  const store = await read()
+  expect(second.adopt(store)).toBe(true)
+  expect(second.kept()).toEqual(expect.arrayContaining([{ variable: 'demo.first', instance: null, value: 3 }]))
+  expect(second.adopt(store)).toBe(false)
+  expect(second.adopt(await read())).toBe(false)
+  // A value forgotten on one page goes from the device without taking the other page's.
+  first.forget([{ variable: 'demo.first', instance: null }])
+  const again = new LastingHost(window.localStorage)
+  again.adopt(await read())
+  expect(again.kept()).toEqual([{ variable: 'demo.second', instance: null, value: 2 }])
 })

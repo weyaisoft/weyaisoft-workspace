@@ -255,9 +255,19 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
                 .map(|mut r| { r["lasting"] = lasting(session); r }),
             "evaluate" => session.evaluate(name,&inputs).map(|e| e.to_json()).map_err(refused),
             "command" => Ok(capsule_runtime::command::reply(&session.command(name,&inputs))),
-            // Values given after runs replace what those runs left: a host that replayed machines to the states they
-            // had on screen gives back the values it holds, so the replay's actions don't count twice.
-            "keep" => keep(session,&v).map(|refused| json!({"kept_refused":refused,"lasting":lasting(session)})),
+            // Values given after runs replace what those runs left, and a value the host doesn't give goes back to its
+            // declared value: a host that replayed machines to the states they had on screen gives back exactly the values
+            // it holds, so the replay's actions don't count twice, and a value the store reset or refused stays reset.
+            "keep" => keep(session,&v).map(|refused| {
+                let key = |e: &Json| e["variable"].as_str().map(|v| (v.to_string(),e.get("instance").and_then(Json::as_str).map(str::to_string)));
+                let refusals: std::collections::BTreeSet<_> = refused.iter().filter_map(key).collect();
+                let given: std::collections::BTreeSet<_> = array(&v,"kept").into_iter().flatten().filter_map(key)
+                    .filter(|k| !refusals.contains(k)).collect();
+                let others: Vec<(String,Option<String>)> = session.lasting().iter()
+                    .map(|l| (l.variable.to_string(),l.instance.map(str::to_string))).filter(|k| !given.contains(k)).collect();
+                for (variable,instance) in &others { session.forget_lasting(variable,instance.as_deref()); }
+                json!({"kept_refused":refused,"lasting":lasting(session)})
+            }),
             "inspect" => {
                 let mut machines = serde_json::Map::new();
                 for (id,instance,state,locals) in session.machine_instances() {
