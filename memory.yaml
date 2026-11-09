@@ -128,6 +128,15 @@ active_tasks:
       - "Probe on 23498e6b (2026-11-09) - every CAS machine was labelled decided by a secret, so a traced run ended before its first step. Cause: capc linked event-bound inputs only to trigger and wait capsules, never to a state machine, so event.capsule and event.target_matches had no declared source; target_matches was also missing from the events' payloads."
       - "Decisions (builder, wwud) - CAS runs machines and programs, not scripts, so the trace targets machines; a state machine receives the events its transitions name; target_matches is declared on the nine renderer events CAS's machines receive (gesture.press, gesture.drag, gesture.grab, gesture.cancel, menu.pop_out, menu.dock, layout.hold, layout.apply, layout.cancel)."
     blockers: []
+  - id: goal13b_machine_trace_in_cas
+    outcome: "Goal 13 slice b (REQ-0041, 'a failing capsule's trace shows where and why, and can be read in CAS') - a capsule whose machine run fails says on screen which step failed and why, and lists the run's trace."
+    status: in_progress
+    acceptance_check: "Break a capsule in CAS (the browser test points machines.pop_out.open's capsule binding at event.nowhere): its alert names machines.pop_out.open and the reason with unknown_input, Show trace lists the steps ending at the failed one, at 1440 and 375 px without overflow or errors; a run a secret decided says so and shows neither step nor reason."
+    evidence:
+      - "Branch feat/machine-trace-in-cas from feat/run-trace-abi, worktree D:/Projects/Capsuleer-g13b. Decision machine_failure_shown_in_cas."
+      - "Tests, each failing before its change - capsule-machines.test.mjs 'a capsule whose machine run fails says which step failed and why, keeps the trace, and clears it on a run that works' and 'a failed machine run a secret decided says so and shows neither where nor why'; capsule-machines-browser.test.mjs 'a capsule whose machine run fails says where and why and shows its trace' at 1440 and 375 px; abi.rs a_traced_machine_run_replies_with_its_trace_and_the_failure_reason now checks the secret flag, including casmachines.drag's gesture.drag run, which a secret decided."
+      - "Live on a copy of owner's store (2026-11-09 12:13 GMT) at 1440 and 320 px - the home text capsule pops out and docks, no machine failure or trace toggle shows, no console errors, no sideways overflow; screenshots looked at."
+    blockers: []
   - id: stale_task_hook
     outcome: "owner asked (2026-11-08) for a Stop hook that makes the lead close roadshow background-task rows still showing after their task ended."
     status: in_progress
