@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: null
+  reviewed_sha256: dc8c77717e0bbfe9ffec1c74f97bb6068832f10ff1c46c221de925414b05d28a
 - path: README.md
   role: support
   mode: inline
@@ -97548,7 +97548,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: null
+  reviewed_sha256: eb61985f507feaa510d964aaad7c9ece5d1c9bc75bcea40a99de14045fe42988
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -125717,7 +125717,7 @@ files:
   - packages/cas/frame/pages.support.text.json
   - packages/cas/frame/text.en-GB.json
   - packages/cas/frame/pages.settings.layout-lock.json
-  reviewed_sha256: 2afb2af2d159bf3c66e23b58088944e5717d091509edb83fefe9729822e5b312
+  reviewed_sha256: 30016806b40226df095c9c86123c0bdc1c6122b4b2d9852bd3555862962d090f
 - path: patterns.yaml
   role: support
   mode: inline
