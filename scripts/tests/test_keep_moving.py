@@ -55,6 +55,16 @@ class KeepMoving(unittest.TestCase):
         hook = {"background_tasks": [{"id": "b1", "type": "shell"}]}
         self.assertIsNone(self.run_hook(hook, memory("in_progress")))
 
+    def test_lets_the_turn_end_while_a_wake_up_is_scheduled(self):
+        hook = {"background_tasks": [], "session_crons": [{"id": "c1"}]}
+        self.assertIsNone(self.run_hook(hook, memory("in_progress")))
+
+    def test_a_status_after_the_task_is_not_its_status(self):
+        text = memory("done").replace("    status: done\r\n    evidence", "    evidence")
+        text = text.replace("  - id: later_task\r\n    status: done", "  - id: later_task\r\n    status: open")
+        self.assertNotIn("status: done", text)
+        self.assertIsNone(self.run_hook({}, text))
+
     def test_lets_the_turn_end_the_second_time(self):
         self.assertIsNone(self.run_hook({"stop_hook_active": True}, memory("in_progress")))
 

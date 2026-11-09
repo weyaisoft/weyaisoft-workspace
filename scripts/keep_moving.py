@@ -6,8 +6,8 @@ starts in the same turn. A turn may end while a background task (a gate, a build
 because its end re-invokes the session. It may not end with nothing in flight while memory.yaml's remaining_goals
 task is still open or in progress.
 
-What's in flight comes from the hook input's background_tasks, Claude Code's list of work still running. When the
-input has no such list, nothing is taken to be running.
+What's in flight comes from the hook input's background_tasks, Claude Code's list of work still running, and its
+session_crons, the wake-ups scheduled for the session. When the input has neither, nothing is taken to be running.
 
 If the turn was already kept going once (stop_hook_active), it lets the turn end, so it can never trap a session and
 a real blocker that needs owner can still be reported. Any failure of its own (unreadable input or memory.yaml) lets
@@ -34,9 +34,9 @@ def goals_left(memory):
 
 
 def running(hook):
-    """True when the hook input lists background work still in flight."""
-    tasks = hook.get("background_tasks")
-    return isinstance(tasks, list) and any(isinstance(t, dict) for t in tasks)
+    """True when the hook input lists background work still in flight or a scheduled wake-up (session_crons)."""
+    return any(isinstance(tasks, list) and any(isinstance(t, dict) for t in tasks)
+               for tasks in (hook.get("background_tasks"), hook.get("session_crons")))
 
 
 def main():
