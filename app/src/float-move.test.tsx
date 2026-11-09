@@ -493,12 +493,14 @@ test('Gesture (f): the grip redrawn by an image update mid-drag keeps the gestur
   const { at, grip: button, fake } = await start()
   const before = button()
   down(before, 5); drag(before, 5, 140, 100)
-  const reads = fake.stateReads().length
+  const lasting = fake.procedures().filter(name => name === 'lasting').length
   fake.world.revision = 4
   act(() => live.publish(4n, 4n))
-  await waitFor(() => expect(fake.stateReads().length, 'the live store reads the new image').toBeGreaterThan(reads))
+  await waitFor(() => expect(fake.procedures().filter(name => name === 'lasting').length, 'the live store read the new image')
+    .toBeGreaterThan(lasting))
+  await settle()
   await waitFor(() => expect(button(), 'the grip is redrawn in place').toBe(before))
-  up(document, 5, 'lostpointercapture') // the capture the removed grip held: not an end
+  up(document, 5, 'lostpointercapture') // the capture the grip held before the redraw: not an end
   drag(button(), 5, 160, 100)
   await held(fake)
   expect(position(at())).toEqual({ left: 240, top: 260 })
@@ -518,9 +520,9 @@ test.each(['pointercancel', 'lostpointercapture'])('Gesture (g): %s during a dra
 })
 
 // ---------- implement round 4: the grip redrawn mid-gesture keeps the keyboard (review task 1940) ----------
-// A live redraw or an image revision redraws the grip in place (App.tsx's drawing); were it replaced, useKeepFocus and the
-// gesture record by part identity would give the new grip everything the old one had: the gesture, the capture and focus. Keys here go to document.activeElement, and nothing calls focus() after the
-// redraw: useKeepFocus finds the grip by its part identity.
+// A live redraw or an image revision redraws the grip in place (App.tsx's drawing); were it replaced, useKeepFocus and
+// the gesture record by part identity would give the new grip everything the old one had: the gesture, the capture and
+// focus. Keys here go to document.activeElement, and nothing calls focus() after the redraw.
 function keyOnFocus(key: string) {
   const target = document.activeElement as HTMLElement
   let handled = false
@@ -531,10 +533,12 @@ function keyOnFocus(key: string) {
 async function redraw(fake: ReturnType<typeof fakeStore>, button: () => HTMLElement) {
   const before = button()
   expect(document.activeElement, 'the grip has the keyboard before the redraw').toBe(before)
-  const reads = fake.stateReads().length
+  const lasting = fake.procedures().filter(name => name === 'lasting').length
   fake.world.revision = 4
   act(() => live.publish(4n, 4n))
-  await waitFor(() => expect(fake.stateReads().length, 'the live store reads the new image').toBeGreaterThan(reads))
+  await waitFor(() => expect(fake.procedures().filter(name => name === 'lasting').length, 'the live store read the new image')
+    .toBeGreaterThan(lasting))
+  await settle()
   await waitFor(() => expect(button(), 'the grip is redrawn in place').toBe(before))
   await waitFor(() => expect(document.activeElement, 'the redrawn grip has the keyboard back').toBe(button()))
 }
@@ -546,7 +550,7 @@ test.each(['a drag', 'a stationary hold'] as const)(
     down(button(), 9)
     if (kind === 'a drag') drag(button(), 9, 140, 100)
     await redraw(fake, button)
-    up(document, 9, 'lostpointercapture') // the capture the removed grip held: not an end
+    up(document, 9, 'lostpointercapture') // the capture the grip held before the redraw: not an end
     keyOnFocus('ArrowDown')
     const x = kind === 'a drag' ? 220 : 180
     expect(position(at())).toEqual({ left: x, top: 270 })

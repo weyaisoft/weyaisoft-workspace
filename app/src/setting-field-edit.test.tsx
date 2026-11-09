@@ -293,10 +293,12 @@ test.each([
 // keyboard there without anyone calling focus(), and is saved once when it's committed.
 const redrawn = async (view: Awaited<ReturnType<typeof open>>) => {
   const before = view.control()
-  const reads = view.fake.stateReads().length
+  const lasting = view.fake.procedures().filter(name => name === 'lasting').length
   view.fake.writeValue(stored('cas.floating', 'appearance.opacity', 'personal', 60))
   await act(async () => live.publish(BigInt(view.fake.world.revision), BigInt(view.fake.world.revision)))
-  await waitFor(() => expect(view.fake.stateReads().length, 'the live store reads the new image').toBeGreaterThan(reads))
+  await waitFor(() => expect(view.fake.procedures().filter(name => name === 'lasting').length, 'the live store read the new image')
+    .toBeGreaterThan(lasting))
+  await settle()
   await waitFor(() => expect(view.control(), 'the live update redrew the field in place').toBe(before))
 }
 test.each([

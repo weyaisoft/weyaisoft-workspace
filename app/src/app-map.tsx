@@ -164,12 +164,18 @@ export function AppMap({ view }: { view: RendererView }) {
   const [active, setActive] = useState<string>()
   const tree = useRef<HTMLUListElement>(null)
   // A Restore the store kept brings a new image, which redraws the Map in place (App.tsx's drawing); the restored row
-  // takes focus back once that image shows it, when focus was in the Map.
+  // takes focus back once that image shows it, when focus was in the Map and hasn't gone elsewhere since.
   const refocus = useRef<string>()
   useLayoutEffect(() => {
     const id = refocus.current
-    const row = id ? rows.find(each => each.id === id) : undefined
-    if (!id || !row || row.hidden) return
+    if (!id) return
+    const here = document.activeElement
+    if (here && here !== document.body && !tree.current?.closest('[data-capsule-id]')?.contains(here)) {
+      refocus.current = undefined
+      return
+    }
+    const row = rows.find(each => each.id === id)
+    if (!row || row.hidden) return
     refocus.current = undefined
     tree.current?.querySelector<HTMLElement>(`[data-map-row="${CSS.escape(id)}"]`)?.focus()
   }, [rows])
@@ -235,6 +241,12 @@ export function AppMap({ view }: { view: RendererView }) {
   // One Restore at a time; a refused one shows on its row until that row's next Restore.
   const restoring = useRef(false)
   const [failures, setFailures] = useState<ReadonlyMap<string, string>>(new Map())
+  // A refusal goes once its row is no longer hidden, however it was restored (another page, a command).
+  useEffect(() => {
+    const hidden = new Set(rows.filter(row => row.hidden).map(row => row.id))
+    setFailures(previous => [...previous.keys()].every(id => hidden.has(id)) ? previous
+      : new Map([...previous].filter(([id]) => hidden.has(id))))
+  }, [rows])
   const restore = async (id: string) => {
     if (restoring.current || !store) return
     restoring.current = true

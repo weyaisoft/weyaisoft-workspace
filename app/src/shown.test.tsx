@@ -621,3 +621,41 @@ test('a capsule whose removable resolves false is never transient: hidden by a s
   expect(mapRows(image, 'en-GB').find(r => r.id === NOTE)).toMatchObject({ hidden: true })
   expect(mapRows(image, 'en-GB').find(r => r.id === NOTE)).not.toHaveProperty('final')
 })
+
+// The Map is redrawn in place for each new image (App.tsx's drawing), so what it holds after a Restore must follow the
+// image: a refusal goes once the capsule is restored some other way, and focus the person took elsewhere stays there.
+test('a refused Restore\'s message goes once the capsule is restored elsewhere', async () => {
+  const { fake } = await withStore(undefined, { values: [stored(NOTE, SHOWN, 'personal', false)] }, MAP)
+  await waitFor(() => expect(restoreOf(NOTE)).not.toBeNull())
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => String(input).endsWith('/apply_change_set')
+    ? new Response(JSON.stringify({ refusals: [{ code: 'R_REPLACES_REVISION', path: 'settings', message: 'Refused.' }] }), { status: 530 })
+    : fake.fetch(input, init)))
+  fireEvent.click(restoreOf(NOTE)!)
+  await waitFor(() => expect(within(row(NOTE)).getByRole('alert')).toBeInTheDocument())
+  fake.writeValue(stored(NOTE, SHOWN, 'personal', true, { revision: 2 }))
+  act(() => live.publish(BigInt(fake.world.revision), BigInt(fake.world.revision)))
+  await waitFor(() => expect(row(NOTE).querySelector('.app-map-hidden')).toBeNull())
+  expect(within(row(NOTE)).queryByRole('alert'), 'the refusal went with the Hidden mark').toBeNull()
+})
+
+test('focus the person takes out of the Map before a Restore lands stays where they put it', async () => {
+  const { fake } = await withStore(undefined, { values: [stored(NOTE, SHOWN, 'personal', false)] }, MAP)
+  await waitFor(() => expect(restoreOf(NOTE)).not.toBeNull())
+  let land!: () => void
+  const held = new Promise<void>(resolve => { land = resolve })
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    if (String(input).endsWith('/apply_change_set')) await held
+    return fake.fetch(input, init)
+  }))
+  const button = restoreOf(NOTE)!
+  button.focus()
+  fireEvent.click(button)
+  const map = row(NOTE).closest('[data-capsule-id]')!
+  const away = [...document.querySelectorAll<HTMLElement>('button')].find(each => !map.contains(each))!
+  act(() => away.focus())
+  expect(document.activeElement).toBe(away)
+  land()
+  await waitFor(() => expect(row(NOTE).querySelector('.app-map-hidden')).toBeNull())
+  await act(async () => { await new Promise(resolve => setTimeout(resolve, 30)) })
+  expect(document.activeElement, 'focus stays where the person put it').toBe(away)
+})
