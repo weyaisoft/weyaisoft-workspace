@@ -5,7 +5,7 @@
 import { expect, test } from 'vitest'
 import type { CapsuleBox } from './App'
 import type { AppImage } from './image'
-import { decimal, deliver, layoutBoxes, neighbours, relation, spatialCapsules } from './spatial'
+import { decimal, deliver, layoutBoxes, neighbours, relation, spatialCapsules, type Sent } from './spatial'
 
 const capsule = (id: string, extra: Record<string, unknown> = {}, spatial?: boolean) => ({
   declaration: { id, revision: 1, type: { id: 'panel', version: 1 } }, text: { title_key: `${id}.title` }, ports: [],
@@ -67,22 +67,36 @@ test('the payload: box, centre and corners in px, fractions of the viewport, its
 
 test('a resize changes the fractions; only payloads that changed are raised again, and a capsule that leaves is forgotten', () => {
   const boxes = [drawn('a', rect(0, 0, 375, 100))]
-  const sent = new Map<string, string>(), raised: string[] = []
-  const take = (payload: { capsule: string }) => { raised.push(payload.capsule); return true }
+  const sent: Sent = { boxes: new Map() }, raised: string[] = [], session = {}
+  const take = (payload: { capsule: string }) => { raised.push(payload.capsule); return session }
   expect(deliver(sent, layoutBoxes(image, boxes, { width: 1440, height: 900 }), take)).toHaveLength(1)
   expect(deliver(sent, layoutBoxes(image, boxes, { width: 1440, height: 900 }), take)).toEqual([])
   const [narrow] = deliver(sent, layoutBoxes(image, boxes, { width: 375, height: 667 }), take)
   expect(narrow.fraction.width).toBe('1')
   expect(deliver(sent, layoutBoxes(image, [], { width: 375, height: 667 }), take)).toEqual([])
-  expect(sent.size).toBe(0)
+  expect(sent.boxes.size).toBe(0)
   expect(deliver(sent, layoutBoxes(image, boxes, { width: 375, height: 667 }), take)).toHaveLength(1)
   expect(raised).toEqual(['a', 'a', 'a'])
 })
 
 test('a payload no session took is raised again on the next pass', () => {
   const payloads = layoutBoxes(image, [drawn('a', rect(0, 0, 10, 10))], { width: 1440, height: 900 })
-  const sent = new Map<string, string>()
-  expect(deliver(sent, payloads, () => false)).toEqual([])
-  expect(sent.size).toBe(0)
-  expect(deliver(sent, payloads, () => true)).toHaveLength(1)
+  const sent: Sent = { boxes: new Map() }
+  expect(deliver(sent, payloads, () => undefined)).toEqual([])
+  expect(sent.boxes.size).toBe(0)
+  expect(deliver(sent, payloads, () => ({}))).toHaveLength(1)
+})
+
+test('a new session is told every payload, those told to the session before included', () => {
+  const both = { ...image, capsules: { ...image.capsules, e: capsule('e', {}, true) } } as AppImage
+  const payloads = layoutBoxes(both, [drawn('a', rect(0, 0, 10, 10)), drawn('e', rect(0, 0, 20, 20))], { width: 1440, height: 900 })
+  const sent: Sent = { boxes: new Map() }, old = {}, fresh = {}
+  expect(deliver(sent, payloads, () => old).map(p => p.capsule)).toEqual(['a', 'e'])
+  // a moved, so the pass raises it first, and the session that takes it is new: e goes to it too.
+  const moved = layoutBoxes(both, [drawn('a', rect(5, 0, 10, 10)), drawn('e', rect(0, 0, 20, 20))], { width: 1440, height: 900 })
+  const raised: string[] = []
+  expect(deliver(sent, moved, payload => { raised.push(payload.capsule); return fresh }).map(p => p.capsule)).toEqual(['a', 'e'])
+  expect(raised).toEqual(['a', 'e'])
+  expect(sent.session).toBe(fresh)
+  expect(deliver(sent, moved, () => fresh)).toEqual([])
 })

@@ -60,3 +60,29 @@ test('an event no script starts on runs nothing and says nothing', () => withSes
   expect(machines.scriptFailures).toEqual({})
   expect(handed).toEqual([])
 }))
+
+// What raise does with a run's reply, from a stand-in runtime whose session replies as the test says: a run that
+// succeeds leaves its lasting values with the page, and an app effect handler that throws is said apart from the script.
+function standIn(reply) {
+  const session = { leftOut: {}, run: () => reply, close() {} }
+  return { open: () => session }
+}
+test('a raised script\'s lasting values are kept by the page, as a machine run\'s are', () => {
+  const recorded = [], lasting = [{ variable: 'spatialbox.seen', lifetime: 'device', value: '1' }]
+  const keeper = { kept: () => [], forget() {}, record: values => recorded.push(values) }
+  const machines = startCapsuleMachines(standIn({ failure: null, effects: [], lasting }), demo, undefined, demo, {}, { lasting: keeper })
+  try {
+    expect(machines.raise('layout.box', { capsule: 'anything' })).toBe(1)
+    expect(recorded).toEqual([lasting])
+    expect(machines.scriptFailures).toEqual({})
+  } finally { machines.close() }
+})
+test('an app effect handler that throws is said on the capsule apart from the script, which ran', () => {
+  const effects = [{ action: 'notify', step: `${SCRIPT}.start`, arguments: {} }]
+  const machines = startCapsuleMachines(standIn({ failure: null, effects }), demo, undefined, demo, {},
+    { effects: () => { throw Error('no handler is listening') } })
+  try {
+    machines.raise('layout.box', { capsule: 'anything' })
+    expect(machines.scriptFailures.anything[SCRIPT]).toBe(`The app could not take the effects the script ${SCRIPT} asked for on layout.box: no handler is listening`)
+  } finally { machines.close() }
+})
