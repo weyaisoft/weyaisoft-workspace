@@ -833,8 +833,8 @@ class CatalogueStepTests(unittest.TestCase):
         """owner's store: the catalogue at version 1 (release 2 without the settings since 2), their ids and text, and no
         ledger record, and only the dark theme (light came with ticket 2679); the module predates catalogues and themes.
         With `migration` it holds the corpus's old 1->2 migration, as stores built before ticket 2697 do; without, it
-        holds none and the shipped one must be carried. It holds no migration to 3, 4 or 5, so the steps from 2, 3 and 4
-        carry the shipped ones."""
+        holds none and the shipped one must be carried. It holds no migration to 3, 4, 5 or 6, so the steps from 2, 3, 4
+        and 5 carry the shipped ones."""
         self.loaded()
         host = self.host
         added = [s for s in self.release(2)["settings"] if s["since"] == 2]
@@ -851,7 +851,8 @@ class CatalogueStepTests(unittest.TestCase):
             if row["name"] in ("capsuleer-schemas/catalogue/setting-migration-2.json",
                                "capsuleer-schemas/catalogue/setting-migration-3.json",
                                "capsuleer-schemas/catalogue/setting-migration-4.json",
-                               "capsuleer-schemas/catalogue/setting-migration-5.json", LIGHT):
+                               "capsuleer-schemas/catalogue/setting-migration-5.json",
+                               "capsuleer-schemas/catalogue/setting-migration-6.json", LIGHT):
                 row["active"] = False
         if migration:
             host.documents.append(dict(ordinal=len(host.documents), name="capsuleer-schemas/examples/valid/migration-catalogue-2.json",
@@ -888,8 +889,8 @@ class CatalogueStepTests(unittest.TestCase):
         self.assertFalse(any(a == "-c" or a.startswith(("--delete-data", "--clear-database", "--yes=all")) for a in publish),
                          publish)
         self.assertEqual([(name, clear) for name, clear, _ in self.host.published], [("capsuleer-dev", False)])
-        # Goal 2: one refresh takes the store at 1 through releases 2, 3 and 4 to the shipped 5, one checked set per version.
-        step, middle, fourth, last = self.host.changes
+        # Goal 2: one refresh takes the store at 1 through releases 2 to 5 to the shipped 6, one checked set per version.
+        step, middle, fourth, fifth, last = self.host.changes
         (entry,) = step["catalogues"]
         self.assertEqual((entry["replaces_version"], entry["version"]), (1, 2))
         self.assertEqual([s["id"] for s in entry["add"]], [s["id"] for s in added])
@@ -911,15 +912,23 @@ class CatalogueStepTests(unittest.TestCase):
             (self.package / "capsuleer-schemas/catalogue/setting-migration-4.json").read_text(encoding="utf-8")))
         self.assertEqual((fourth["base_world_revision"], fourth["put"], fourth["delete"], fourth["text"]), (19, [], [], {}))
         # Goal 12: the step to 5 adds the drag and layout-switch machine settings, under the shipped migration.
-        (entry,) = last["catalogues"]
+        (entry,) = fifth["catalogues"]
         machines = [s for s in self.shipped()["settings"] if s["since"] == 5]
         self.assertEqual([s["id"] for s in machines], ["behaviour.drag_machine", "behaviour.layout_machine"])
         self.assertEqual((entry["replaces_version"], entry["version"], entry["add"], entry["revise"]), (4, 5, machines, []))
         self.assertEqual(entry["migration"], json.loads(
             (self.package / "capsuleer-schemas/catalogue/setting-migration-5.json").read_text(encoding="utf-8")))
-        self.assertEqual((last["base_world_revision"], last["put"], last["delete"]), (20, [], []))
+        self.assertEqual((fifth["base_world_revision"], fifth["put"], fifth["delete"]), (20, [], []))
+        # Goal 14: the step to 6 adds behaviour.spatial, under the shipped migration.
+        (entry,) = last["catalogues"]
+        spatial = [s for s in self.shipped()["settings"] if s["since"] == 6]
+        self.assertEqual([s["id"] for s in spatial], ["behaviour.spatial"])
+        self.assertEqual((entry["replaces_version"], entry["version"], entry["add"], entry["revise"]), (5, 6, spatial, []))
+        self.assertEqual(entry["migration"], json.loads(
+            (self.package / "capsuleer-schemas/catalogue/setting-migration-6.json").read_text(encoding="utf-8")))
+        self.assertEqual((last["base_world_revision"], last["put"], last["delete"]), (21, [], []))
         _, catalogue = self.host.held("capsuleer/setting-catalogue@1")
-        self.assertEqual(catalogue["version"], 5)
+        self.assertEqual(catalogue["version"], 6)
         self.assertEqual({s["id"] for s in catalogue["settings"]}, {s["id"] for s in self.shipped()["settings"]})
         self.assertIn(menu, catalogue["settings"])
         self.assertIn(theme, catalogue["settings"])
@@ -941,7 +950,9 @@ class CatalogueStepTests(unittest.TestCase):
                       output)
         self.assertIn("CAS refresh stepped the setting catalogue; setting catalogue 4 to 5: added 2, revised 0, migration carried",
                       output)
-        self.assertIn("CAS refresh stepped the setting catalogue from 1 to 5, one released version at a time.", output)
+        self.assertIn("CAS refresh stepped the setting catalogue; setting catalogue 5 to 6: added 1, revised 0, migration carried",
+                      output)
+        self.assertIn("CAS refresh stepped the setting catalogue from 1 to 6, one released version at a time.", output)
         # A second refresh: the store holds the shipped version, so nothing is published or written.
         self.fresh()
         self.host.changes.clear()
@@ -960,10 +971,10 @@ class CatalogueStepTests(unittest.TestCase):
 
     def test_goal_2_store_at_2_steps_to_3_giving_the_default_menu_its_layouts_item(self):
         # A store stepped by ticket 2697 holds version 2 and its migration, but not the step to 3 (goal 2), nor goal 1's
-        # step to 4 and goal 12's step to 5, which follow it.
+        # step to 4, goal 12's step to 5 and goal 14's step to 6, which follow it.
         self.loaded()
         shipped = self.shipped()
-        self.assertEqual(shipped["version"], 5)
+        self.assertEqual(shipped["version"], 6)
         menu = next(s for s in self.release(3)["settings"] if s["id"] == "content.menu.items")
         old_menu = copy.deepcopy(menu)
         old_menu["default"]["items"].remove({"kind": "layouts"})
@@ -974,19 +985,23 @@ class CatalogueStepTests(unittest.TestCase):
         theme = next(s for s in shipped["settings"] if s["id"] == "appearance.theme")
         old_theme = next(s for s in self.release(3)["settings"] if s["id"] == "appearance.theme")
         machines = [s for s in shipped["settings"] if s["since"] == 5]
-        catalogue["settings"] = [old_theme if s["id"] == theme["id"] else s for s in catalogue["settings"] if s not in machines]
+        spatial = [s for s in shipped["settings"] if s["since"] == 6]
+        catalogue["settings"] = [old_theme if s["id"] == theme["id"] else s for s in catalogue["settings"]
+                                 if s not in machines + spatial]
         row["template"] = json.dumps(catalogue)
         for row in self.host.documents:
             if row["name"] in ("capsuleer-schemas/catalogue/setting-migration-3.json",
                                "capsuleer-schemas/catalogue/setting-migration-4.json",
-                               "capsuleer-schemas/catalogue/setting-migration-5.json"):
+                               "capsuleer-schemas/catalogue/setting-migration-5.json",
+                               "capsuleer-schemas/catalogue/setting-migration-6.json"):
                 row["active"] = False
         self.seed_saved_rows()
         saved = copy.deepcopy((self.host.settings, self.host.states))
         output = self.run_refresh()
-        step, fourth, last = self.host.changes
+        step, fourth, fifth, last = self.host.changes
         self.assertEqual([(e["replaces_version"], e["version"], e["revise"]) for e in fourth["catalogues"]], [(3, 4, [theme])])
-        self.assertEqual([(e["replaces_version"], e["version"], e["add"]) for e in last["catalogues"]], [(4, 5, machines)])
+        self.assertEqual([(e["replaces_version"], e["version"], e["add"]) for e in fifth["catalogues"]], [(4, 5, machines)])
+        self.assertEqual([(e["replaces_version"], e["version"], e["add"]) for e in last["catalogues"]], [(5, 6, spatial)])
         (entry,) = step["catalogues"]
         self.assertEqual((entry["replaces_version"], entry["version"], entry["add"]), (2, 3, []))
         self.assertEqual(entry["revise"], [menu])
@@ -995,7 +1010,7 @@ class CatalogueStepTests(unittest.TestCase):
         self.assertEqual(carried["steps"], [dict(op="map_value", setting=menu["id"],
                                                  map=[{"from": old_menu["default"], "to": menu["default"]}])])
         _, catalogue = self.host.held("capsuleer/setting-catalogue@1")
-        self.assertEqual(catalogue["version"], 5)
+        self.assertEqual(catalogue["version"], 6)
         self.assertIn(menu, catalogue["settings"])
         self.assertEqual((self.host.settings, self.host.states), saved, "saved values and person state are kept")
         self.assertIn("CAS refresh stepped the setting catalogue; setting catalogue 2 to 3: added 0, revised 1, migration carried",
@@ -1008,7 +1023,7 @@ class CatalogueStepTests(unittest.TestCase):
         output = self.start_cas()
         self.assertEqual(len(self.publishes()), 1)
         self.assertEqual([("catalogues" in c, c["base_world_revision"]) for c in self.host.changes],
-                         [(True, 17), (True, 18), (True, 19), (True, 20), (False, 21)])
+                         [(True, 17), (True, 18), (True, 19), (True, 20), (True, 21), (False, 22)])
         self.assertEqual(self.host.capsules[NAV]["values"]["layout.thickness"], 248)
         self.assertIn("CAS refresh stepped the setting catalogue", output)
 
@@ -1126,13 +1141,13 @@ class CatalogueStepTests(unittest.TestCase):
     def test_2697_a_newer_catalogue_version_is_refused_before_any_write(self):
         self.old_store()
         row, catalogue = self.host.held("capsuleer/setting-catalogue@1")
-        catalogue["version"] = 6
+        catalogue["version"] = 7
         row["template"] = json.dumps(catalogue)
         before = self.state()
         output = self.run_refresh()
         self.assertEqual((self.host.changes, self.publishes()), ([], []))
         self.assertEqual(self.state(), before)
-        self.assertIn("newer than the shipped 5", output)
+        self.assertIn("newer than the shipped 6", output)
 
     def test_goal_2_store_at_1_steps_to_the_shipped_version_where_it_used_to_be_refused_one_version_at_a_time(self):
         # Ticket 2697 refused a store more than one version behind; each released version is now a step of its own.
@@ -1140,8 +1155,8 @@ class CatalogueStepTests(unittest.TestCase):
         output = self.run_refresh()
         self.assertNotIn("one version at a time, but", output)
         self.assertEqual([(c["catalogues"][0]["replaces_version"], c["catalogues"][0]["version"]) for c in self.host.changes
-                          if "catalogues" in c], [(1, 2), (2, 3), (3, 4), (4, 5)])
-        self.assertEqual(self.host.held("capsuleer/setting-catalogue@1")[1]["version"], 5)
+                          if "catalogues" in c], [(1, 2), (2, 3), (3, 4), (4, 5), (5, 6)])
+        self.assertEqual(self.host.held("capsuleer/setting-catalogue@1")[1]["version"], 6)
 
     def test_goal_2_a_broken_release_is_refused_naming_it_before_any_write(self):
         self.old_store()
@@ -1178,11 +1193,11 @@ class CatalogueStepTests(unittest.TestCase):
         step, *later = self.host.changes
         self.assertEqual(step["themes"], [self.shipped_theme("light")], "the theme comes in the first catalogue step's set")
         self.assertEqual(step["catalogues"][0]["version"], 2)
-        self.assertEqual([("themes" in change, change["catalogues"][0]["version"]) for change in later], [(False, 3), (False, 4), (False, 5)])
+        self.assertEqual([("themes" in change, change["catalogues"][0]["version"]) for change in later], [(False, 3), (False, 4), (False, 5), (False, 6)])
         self.assertEqual(self.host.documents[self.host.themes()["light"][0]["ordinal"]]["name"],
                          f"{dev_store.CATALOGUE_NAME}@17.themes[0].theme")
         _, catalogue = self.host.held("capsuleer/setting-catalogue@1")
-        self.assertEqual(catalogue["version"], 5)
+        self.assertEqual(catalogue["version"], 6)
         image = json.loads(json.loads(self.host.image())[1][2])
         self.assertEqual(image["themes"], {key: self.shipped_theme(key) for key in ("dark", "light")})
         self.assertEqual((self.host.settings, self.host.states), saved, "saved values and person state are kept")

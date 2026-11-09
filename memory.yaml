@@ -141,6 +141,13 @@ active_tasks:
     evidence:
       - "Branch feat/spatial-core from origin/main 55e6a3a5; worktree D:/Projects/Capsuleer-g14a. Next slices - b: the behaviour.spatial setting (settings catalogue 6), the renderer raising layout.box from the box map and the runtime delivering it in the next step; c: relations, the 1440 and 375 px and resize checks, the self-moving chain budget and the app map's coordinates."
     blockers: []
+  - id: goal14b_spatial_events
+    outcome: "Goal 14 slice b (REQ-0043, IMP-0024) - a capsule can choose to know where it is: the behaviour.spatial setting (settings catalogue 6, off by default) makes the renderer raise layout.box from the box map after each layout and resize, and the runtime delivers it to the capsule's logic in its next step."
+    status: in_progress
+    acceptance_check: "Settings catalogue 6 declares behaviour.spatial with its released step and migration; a capsule with it on receives layout.box with its box, centre, corners, fraction and screen after a layout pass and a resize, and one with it off receives nothing; a valid example triggers on layout.box; the store, refresh and compiler tests follow the new version; the local gate and the validator pass."
+    evidence:
+      - "Branch feat/spatial-events stacked on feat/spatial-core; worktree D:/Projects/Capsuleer-g14b. Done so far - the setting, release snapshot settings-5.json, migration 6 (identity map, as migration 5), ledger, text, shifted examples and compiler, store and refresh tests (refresh 62 passed). Next - the renderer raising layout.box (app/src/App.tsx measureCapsules) and the runtime delivery."
+    blockers: []
   - id: goal13g_stored_secret_in_runs
     outcome: "Goal 13 slice g (REQ-0041, 'a secret never appears in a trace or log') - a test proves the whole path for a stored secret: a setting value stored with secret true, compiled into an image, read by a script, is traced as secret with no value, as is what the script works out from it."
     status: open
