@@ -132,11 +132,13 @@ fn a_traced_machine_run_replies_with_its_trace_and_the_failure_reason() {
     let start = native.start_machine(m,&traced).unwrap();
     let mut expected = held(machine(&start),&native);
     expected["trace"] = start.trace(&image,"qa.trace.start").unwrap();
+    expected["secret"] = json!(false);
     assert_eq!(ok(json!({"op":"start_machine","session":id,"machine":m,"inputs":{"at":AT},"trace":"qa.trace.start"})),expected);
     // Pop out without the capsule it needs fails at the open step.
     let failed = native.machine_event(m,"menu.pop_out",&traced).unwrap();
     let mut expected = held(machine(&failed),&native);
     expected["trace"] = failed.trace(&image,"qa.trace.popout").unwrap();
+    expected["secret"] = json!(false);
     let reply = ok(json!({"op":"machine_event","session":id,"machine":m,"event":"menu.pop_out","inputs":{"at":AT},"trace":"qa.trace.popout"}));
     assert_eq!(reply,expected);
     let last = reply["trace"]["steps"].as_array().unwrap().last().unwrap().clone();
@@ -145,10 +147,19 @@ fn a_traced_machine_run_replies_with_its_trace_and_the_failure_reason() {
     assert!(!reply["failure"]["reason"].as_str().unwrap().is_empty(),"{reply:#}");
     // Untraced: no trace key. A malformed run id: the run is still reported, with why there is no trace.
     let plain = ok(json!({"op":"machine_event","session":id,"machine":m,"event":"menu.pop_out","inputs":{"at":AT}}));
-    assert!(plain.get("trace").is_none() && plain.get("trace_refused").is_none(),"{plain:#}");
+    assert!(plain.get("trace").is_none() && plain.get("trace_refused").is_none() && plain.get("secret").is_none(),"{plain:#}");
     let refused = ok(json!({"op":"machine_event","session":id,"machine":m,"event":"menu.pop_out","inputs":{"at":AT},"trace":"Not a run id"}));
     assert_eq!(refused["trace_refused"]["code"],"R_TRACE","{refused:#}");
-    assert_eq!(refused["failure"]["code"],"unknown_input");
+    assert_eq!((refused["failure"]["code"].as_str(),refused["secret"].as_bool()),(Some("unknown_input"),Some(false)));
+    // A run a secret decided says so, beside its redacted trace: the drag machine's next step reads the drag's
+    // distance, which gesture.press doesn't declare.
+    let drag = "casmachines.drag";
+    native.start_machine(drag,&traced).unwrap();
+    ok(json!({"op":"start_machine","session":id,"machine":drag,"inputs":{"at":AT},"trace":"qa.trace.drag"}));
+    let moved = native.machine_event(drag,"gesture.drag",&traced).unwrap();
+    assert!(moved.reached_secret());
+    let reply = ok(json!({"op":"machine_event","session":id,"machine":drag,"event":"gesture.drag","inputs":{"at":AT},"trace":"qa.trace.drag"}));
+    assert_eq!(reply["secret"],true,"{reply:#}");
     error(2,&call(json!({"op":"machine_event","session":id,"machine":m,"event":"menu.pop_out","trace":7})));
 }
 

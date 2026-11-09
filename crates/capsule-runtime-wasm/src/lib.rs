@@ -252,11 +252,14 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
         match op {
             // Each run reports the lasting values it leaves, for the host to store, and the trace the host asked for: the
             // steps up to the one that failed, whose reason is the run's failure. The run has happened either way, so a
-            // trace that can't be written (a malformed run id, an image without access sets) is reported beside it.
+            // trace that can't be written (a malformed run id, an image without access sets) is reported beside it. A
+            // traced run also says whether a secret decided it: the failure beside the trace is in clear, and the host
+            // must not show what the trace withheld.
             "start_machine" | "machine_event" => {
                 let run = if op == "start_machine" { session.start_machine_instance(name,instance,&inputs) }
                     else { session.machine_event_instance(name,instance,argument,&inputs) }.map_err(refused)?;
                 let document = trace.map(|id| run.trace(image,id));
+                let (asked, secret) = (document.is_some(), run.reached_secret());
                 let mut r = machine(run);
                 r["lasting"] = lasting(session);
                 match document {
@@ -264,6 +267,7 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
                     Some(Err(e)) => r["trace_refused"] = json!({"code":e.code,"reason":e.message}),
                     None => {}
                 }
+                if asked { r["secret"] = json!(secret); }
                 Ok(r)
             }
             "run" => session.run(name,argument,&inputs).map(script).map_err(refused)

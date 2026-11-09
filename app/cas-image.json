@@ -8043,6 +8043,8 @@
    "cas.setting.try_theme_not_theme": {"source":{"path":"/entries/cas.setting.try_theme_not_theme","text":"en-GB"},"text":"Not tried: {file} is not a theme document."},
    "cas.setting.try_theme_refused": {"source":{"path":"/entries/cas.setting.try_theme_refused","text":"en-GB"},"text":"Not tried; nothing was saved."},
    "cas.setting.try_theme_unreadable": {"source":{"path":"/entries/cas.setting.try_theme_unreadable","text":"en-GB"},"text":"Not tried: {file} couldn't be read."},
+   "cas.trace.hide": {"source":{"path":"/entries/cas.trace.hide","text":"en-GB"},"text":"Hide trace"},
+   "cas.trace.show": {"source":{"path":"/entries/cas.trace.show","text":"en-GB"},"text":"Show trace"},
    "errorcases.reason.approval_expired": {"source":{"package":"errorcases","path":"/text/errorcases.reason.approval_expired"},"text":"The run failed with approval expired."},
    "errorcases.reason.cancelled": {"source":{"package":"errorcases","path":"/text/errorcases.reason.cancelled"},"text":"The run failed with cancelled."},
    "errorcases.reason.chain_budget": {"source":{"package":"errorcases","path":"/text/errorcases.reason.chain_budget"},"text":"The run failed with chain budget."},
