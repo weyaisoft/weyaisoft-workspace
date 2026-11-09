@@ -2723,3 +2723,19 @@ entries:
     evidence:
       - scripts/tests/test_delivery.py
       - scripts/tests/test_git_hooks.py
+  - date: "2026-11-09"
+    task_id: pr_gate_impacted_tests
+    summary: "The local PR gate now runs the tests a change reaches before it merges: the scripts tests whose recorded reads it touches, cargo test for changed crates and their path dependents, and vitest related. A pass is remembered for the same tree and base, and the whole suites still run after merge."
+    status: verified
+    changes:
+      - "Branch tools/pr-gate-impacted-tests - scripts/impacted_tests.py: an audit hook records what each scripts test file (and its Python children) reads, in the main checkout's temp/impacted-tests/scripts-reads.json; a file with no record, or whose last run failed, always runs. Schema, package and image files count as a change to capsule-compiler. Fail-fast, every child hidden."
+      - "scripts/ci.py --event pr runs it after the quick gates, and --list shows its plan; test_ci.py and test_impacted_tests.py cover it; scripts/README.md, PRD/README.md and the capsuleer-build skill (impact tests and records in the slice's own pull request) describe it."
+    verification:
+      - "test_impacted_tests.py (20 tests), test_ci.py and test_ci_edges.py pass; the child-reads test failed with the hook not passed on to children."
+      - "Replaying PR 501 (8faadcca against its first parent) failed on test_cas_help.py after 2 s; main's push run had caught it."
+      - "Recording all 26 scripts test files passed in 442 s."
+    evidence:
+      - scripts/impacted_tests.py
+      - scripts/tests/test_impacted_tests.py
+      - scripts/ci.py
+      - scripts/tests/test_ci.py

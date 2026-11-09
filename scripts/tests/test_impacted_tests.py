@@ -1,0 +1,270 @@
+# trace: TST-0001
+"""scripts/impacted_tests.py: which tests a change reaches, the traced reads, the pass stamp and fail-fast runs."""
+import io
+import contextlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+import impacted_tests  # noqa: E402
+
+MAIN, FORK = impacted_tests.WORKSPACES
+PACKAGES = [
+    {"name": "capsule-types", "dir": "crates/capsule-types/", "deps": set(), "workspace": MAIN},
+    {"name": "capsule-compiler", "dir": "crates/capsule-compiler/", "deps": set(), "workspace": MAIN},
+    {"name": "capsule-runtime", "dir": "crates/capsule-runtime/", "deps": {"crates/capsule-compiler/"},
+     "workspace": MAIN},
+    {"name": "capsule-runtime-wasm", "dir": "crates/capsule-runtime-wasm/",
+     "deps": {"crates/capsule-runtime/", "crates/capsule-compiler/"}, "workspace": MAIN},
+    {"name": "capsule-store", "dir": "fork/capsule-store/", "deps": {"crates/capsule-compiler/"},
+     "workspace": FORK},
+]
+
+
+class RustSelection(unittest.TestCase):
+    def chosen(self, *changed):
+        commands, crates = impacted_tests.rust_tests(list(changed), PACKAGES)
+        return [command["run"] for command in commands], crates
+
+    def test_a_crate_change_reaches_it_and_what_depends_on_it_by_path(self):
+        runs, crates = self.chosen("crates/capsule-runtime/src/lib.rs")
+        self.assertEqual(crates, {"capsule-runtime", "capsule-runtime-wasm"})
+        self.assertEqual(runs, [["cargo", "test", "--offline", "--manifest-path", MAIN,
+                                 "-p", "capsule-runtime", "-p", "capsule-runtime-wasm"]])
+
+    def test_schema_package_and_image_files_reach_the_compiler_and_every_crate_built_on_it(self):
+        for path in ("capsuleer-schemas/catalogue/core.json", "packages/cas/frame/help.json", "app/cas-image.json"):
+            with self.subTest(path=path):
+                runs, crates = self.chosen(path)
+                self.assertEqual(crates, {"capsule-compiler", "capsule-runtime", "capsule-runtime-wasm",
+                                          "capsule-store"})
+                self.assertEqual([run[4] for run in runs], [MAIN, FORK])
+
+    def test_a_workspace_lock_or_manifest_reaches_that_workspace_and_what_depends_on_it(self):
+        # The store builds the compiler from its path, and the compiler's manifest may inherit from the root one.
+        self.assertEqual(self.chosen("Cargo.lock")[1], {p["name"] for p in PACKAGES})
+        self.assertEqual(self.chosen("fork/capsule-store/Cargo.lock")[1], {"capsule-store"})
+        self.assertEqual(self.chosen("fork/capsule-store/vendor/x/lib.rs")[1], {"capsule-store"})
+
+    def test_files_outside_the_crates_and_their_data_reach_no_crate(self):
+        self.assertEqual(self.chosen("docs/delivery/README.md", "app/src/main.tsx", "memory.yaml"), ([], set()))
+
+
+class Reached(unittest.TestCase):
+    def test_exact_file_folder_prefix_and_top_level_listing(self):
+        reads = {"scripts/cas.py", "packages/cas/frame/"}
+        self.assertTrue(impacted_tests.reached(reads, ["scripts/cas.py"]))
+        self.assertTrue(impacted_tests.reached(reads, ["packages/cas/frame/help.json"]))
+        self.assertFalse(impacted_tests.reached(reads, ["packages/cas/emit.mjs", "scripts/cas_help.py"]))
+        self.assertTrue(impacted_tests.reached({"/"}, ["anything.md"]))
+        self.assertFalse(impacted_tests.reached({"/"}, []))
+
+
+class ScriptsSelection(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.store = Path(folder.name) / "scripts-reads.json"
+        patcher = mock.patch.object(impacted_tests, "reads_map_path", return_value=self.store)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.names = sorted(path.name for path in (ROOT / "scripts/tests").glob("test_*.py"))
+
+    def selected(self, changed):
+        return [step["traced"] for step in impacted_tests.scripts_tests(changed)]
+
+    def test_runs_files_whose_reads_a_change_reaches_and_files_with_no_record(self):
+        known = {name: ["docs/unrelated.md"] for name in self.names}
+        known["test_cas_help.py"] = ["packages/cas/frame/", "scripts/cas_help.py"]
+        del known["test_ci.py"]
+        self.store.write_text(json.dumps(known), encoding="utf-8")
+        self.assertEqual(self.selected(["packages/cas/frame/help.json"]), ["test_cas_help.py", "test_ci.py"])
+        self.assertEqual(self.selected(["memory.yaml"]), ["test_ci.py"])
+
+    def test_without_a_map_every_file_runs(self):
+        self.assertEqual(self.selected(["memory.yaml"]), self.names)
+
+    def test_a_pass_records_the_reads_beside_the_others(self):
+        reads = self.store.parent / "reads.json"
+        reads.write_text(json.dumps(["scripts/cas.py"]), encoding="utf-8")
+        impacted_tests.save_reads("test_a.py", reads)
+        reads.write_text(json.dumps(["docs/x.md"]), encoding="utf-8")
+        impacted_tests.save_reads("test_b.py", reads)
+        self.assertEqual(json.loads(self.store.read_text(encoding="utf-8")),
+                         {"test_a.py": ["scripts/cas.py"], "test_b.py": ["docs/x.md"]})
+        impacted_tests.save_reads("test_a.py", None)
+        self.assertEqual(json.loads(self.store.read_text(encoding="utf-8")), {"test_b.py": ["docs/x.md"]})
+
+    def test_a_failed_traced_file_loses_its_record_so_it_runs_next_time(self):
+        self.store.write_text(json.dumps({"test_x.py": ["docs/x.md"]}), encoding="utf-8")
+        step = {"name": "scripts test test_x.py", "traced": "test_x.py", "cwd": ROOT,
+                "run": [sys.executable, "-c", "import json, sys; json.dump([], open(sys.argv[1], 'w')); sys.exit(1)"]}
+        with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(impacted_tests.run([step]), 1)
+        self.assertEqual(json.loads(self.store.read_text(encoding="utf-8")), {})
+
+
+class AppSelection(unittest.TestCase):
+    def test_runtime_crates_add_the_files_that_load_the_runtime(self):
+        with mock.patch.object(impacted_tests, "runtime_loaders", return_value=["app/src/bar-runtime.ts"]):
+            steps = impacted_tests.app_tests(["crates/capsule-runtime/src/lib.rs"], {"capsule-runtime-wasm"})
+        self.assertEqual(steps[0]["run"][:2], ["cargo", "build"])
+        self.assertEqual(steps[1]["run"][-1], str(ROOT / "app/src/bar-runtime.ts"))
+        self.assertIn("--bail", steps[1]["run"])
+
+    def test_no_app_input_means_no_app_step(self):
+        self.assertEqual(impacted_tests.app_tests(["memory.yaml", "scripts/cas.py"], set()), [])
+
+    def test_missing_app_dependencies_are_refused_with_the_install_command(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(impacted_tests, "APP", Path(folder)):
+            with self.assertRaisesRegex(impacted_tests.Refused, "npm ci --offline"):
+                impacted_tests.app_tests(["app/src/main.tsx"], set())
+
+
+class TracedReads(unittest.TestCase):
+    """The audit-hook bootstrap, run for real on a small repository."""
+
+    def run_traced(self, body):
+        with tempfile.TemporaryDirectory() as folder, tempfile.TemporaryDirectory() as scratch:
+            root = Path(folder)
+            (root / "scripts/tests").mkdir(parents=True)
+            (root / "data/frames").mkdir(parents=True)
+            (root / "data/note.txt").write_text("x", encoding="utf-8")
+            (root / "data/frames/a.json").write_text("{}", encoding="utf-8")
+            (root / "scripts/helper.py").write_text("VALUE = 1\n", encoding="utf-8")
+            (root / "scripts/only_child.py").write_text("VALUE = 2\n", encoding="utf-8")
+            (root / "scripts/child.py").write_text("import sys\nsys.path.insert(0, 'scripts')\nimport only_child\n"
+                                                   "open('data/child.txt').read()\n", encoding="utf-8")
+            (root / "data/child.txt").write_text("y", encoding="utf-8")
+            (root / "scripts/tests/test_tiny.py").write_text(body, encoding="utf-8")
+            out = Path(scratch) / "reads.json"
+            result = subprocess.run([sys.executable, "-B", "-c", impacted_tests.TRACED, str(root), "test_tiny.py",
+                                     str(out)], cwd=root, capture_output=True, text=True,
+                                    creationflags=impacted_tests.HIDDEN)
+            return result.returncode, json.loads(out.read_text(encoding="utf-8")), result.stderr
+
+    def test_notes_opened_files_listed_folders_imports_and_child_paths_but_not_import_or_discover_listings(self):
+        code, reads, err = self.run_traced(
+            "import os, subprocess, sys, unittest\n"
+            "sys.path.insert(0, 'scripts')\n"
+            "import helper\n"
+            "class T(unittest.TestCase):\n"
+            "    def test_it(self):\n"
+            "        open('data/note.txt').read()\n"
+            "        os.listdir('data/frames')\n"
+            "        open(os.devnull, 'w').close()\n"
+            "        subprocess.run([sys.executable, '-c', 'pass', 'scripts/tests'], check=True,\n"
+            "                       creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))\n")
+        self.assertEqual(code, 0, err)
+        self.assertIn("data/note.txt", reads)
+        self.assertIn("data/frames/", reads)
+        self.assertIn("scripts/helper.py", reads)
+        self.assertIn("scripts/tests/test_tiny.py", reads)
+        self.assertIn("scripts/tests/", reads)   # from the child started on it
+        self.assertNotIn("scripts/", reads)
+        self.assertNotIn("/", reads)
+
+    def test_python_children_add_their_own_reads_and_imports(self):
+        code, reads, err = self.run_traced(
+            "import subprocess, sys, unittest\n"
+            "class T(unittest.TestCase):\n"
+            "    def test_it(self):\n"
+            "        subprocess.run([sys.executable, '-B', 'scripts/child.py'], check=True,\n"
+            "                       creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))\n")
+        self.assertEqual(code, 0, err)
+        self.assertIn("scripts/child.py", reads)
+        self.assertIn("scripts/only_child.py", reads)
+        self.assertIn("data/child.txt", reads)
+
+    def test_listing_the_test_folder_itself_and_failing_are_reported(self):
+        code, reads, err = self.run_traced(
+            "import unittest\n"
+            "class T(unittest.TestCase):\n"
+            "    def test_it(self):\n"
+            "        self.fail('stale')\n")
+        self.assertEqual(code, 1)
+        self.assertNotIn("scripts/tests/", reads)
+        self.assertIn("stale", err)
+
+
+class Stamp(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.stamp = Path(folder.name) / "impacted-tests.json"
+        for name, value in (("STAMP", self.stamp),):
+            patcher = mock.patch.object(impacted_tests, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def main(self, key, plan_steps=()):
+        out = io.StringIO()
+        with mock.patch.object(impacted_tests, "stamp_key", return_value=key), \
+                mock.patch.object(impacted_tests, "plan", return_value=list(plan_steps)) as plan, \
+                contextlib.redirect_stdout(out):
+            code = impacted_tests.main(["--base", "base"])
+        return code, plan, out.getvalue()
+
+    def test_a_pass_on_a_clean_tree_is_remembered_and_the_same_tree_and_base_skip(self):
+        key = {"tree": "t1", "base": "b1"}
+        code, plan, out = self.main(key)
+        self.assertEqual(code, 0)
+        plan.assert_called_once()
+        self.assertEqual(json.loads(self.stamp.read_text(encoding="utf-8")), key)
+        code, plan, out = self.main(key)
+        self.assertEqual(code, 0)
+        plan.assert_not_called()
+        self.assertIn("already passed", out)
+        code, plan, out = self.main({"tree": "t2", "base": "b1"})
+        plan.assert_called_once()
+
+    def test_a_tree_with_uncommitted_changes_always_runs_and_is_never_remembered(self):
+        code, plan, out = self.main(None)
+        self.assertEqual(code, 0)
+        plan.assert_called_once()
+        self.assertFalse(self.stamp.exists())
+
+    def test_a_failure_is_not_remembered(self):
+        step = {"name": "fails", "cwd": ROOT, "run": [sys.executable, "-c", "import sys; sys.exit(3)"]}
+        with contextlib.redirect_stderr(io.StringIO()):
+            code, plan, out = self.main({"tree": "t1", "base": "b1"}, [step])
+        self.assertEqual(code, 1)
+        self.assertFalse(self.stamp.exists())
+
+
+class Run(unittest.TestCase):
+    def test_stops_at_the_first_failure_shows_the_rerun_command_and_starts_children_hidden(self):
+        steps = [{"name": "first", "cwd": ROOT, "run": [sys.executable, "-c", "print('boom'); raise SystemExit(4)"]},
+                 {"name": "second", "cwd": ROOT, "run": [sys.executable, "-c", "pass"]}]
+        real = subprocess.run
+        calls = []
+
+        def record(command, **kwargs):
+            calls.append(kwargs)
+            return real(command, **kwargs)
+
+        err = io.StringIO()
+        with mock.patch.object(subprocess, "run", record), contextlib.redirect_stderr(err), \
+                contextlib.redirect_stdout(io.StringIO()):
+            code = impacted_tests.run(steps)
+        self.assertEqual(code, 1)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(calls[0]["creationflags"], impacted_tests.HIDDEN)
+        self.assertIn("FAILED first", err.getvalue())
+        self.assertIn("boom", err.getvalue())
+
+    def test_a_traced_step_is_shown_as_the_plain_unittest_run(self):
+        step = {"name": "scripts test test_x.py", "traced": "test_x.py", "run": ["python", "-c", "long"]}
+        self.assertEqual(impacted_tests.shown(step),
+                         "python -B -m unittest discover -s scripts/tests -p test_x.py -f")
+
+
+if __name__ == "__main__":
+    unittest.main()

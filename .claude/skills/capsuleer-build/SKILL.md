@@ -48,7 +48,10 @@ Most lost time comes from a gap found late: a caller nobody grepped, a test that
 
 ## 4. Test by impact
 
-Follow what changed to the tests that cover it, and run those:
+Follow what changed to the tests that cover it, and run those. `python -B scripts/impacted_tests.py` does the
+scripts, Rust and `vitest related` part for you (`--list` shows what it picked); `scripts/ci.py --event pr` runs it
+too, after the quick gates, and remembers a pass for the same tree and base. The rest of this list is what it
+doesn't cover:
 
 - app: `npx vitest related --run --configLoader runner --bail 1 <changed files>` (this vitest has no `--findRelatedTests`), plus the browser tests for the
   screens you touched; build the runtime first, since app and screen tests load it:
@@ -97,14 +100,16 @@ says. While a review runs, start on the next slice.
 
 1. `git fetch`; if main moved, merge `origin/main` into the branch, rebuild generated files from the merged
    sources, set trace hashes, rerun the affected tests and the validator.
-2. Run the local gates: `python -B scripts/ci.py --event pr --base origin/main` and the validator. GitHub's
-   `Traceability` check is information only (decision `github_gate_retired`); look at it, but don't wait on it.
-3. Push, open the pull request (`gh pr create`: problem, resulting behaviour, validation, limits; end with the
+2. Record it in the same branch, so one pull request carries the change and its records (decision
+   `delivery_audit_each_goal`; skill `capsuleer-records`): a `changelog.yaml` entry with what ran, the task closed
+   in `memory.yaml`, review notes as `PRD/triage.md` rows, all committed. The Stop hook `scripts/records_drift.py`
+   reads committed records only, accepts a merge whose diff carries `changelog.yaml`, and refuses to end a turn
+   while a merge, a finished task or a work branch is unrecorded.
+3. Run the local gates: `python -B scripts/ci.py --event pr --base origin/main` (quick gates, then the impacted
+   tests) and the validator. GitHub's `Traceability` check is information only (decision `github_gate_retired`);
+   look at it, but don't wait on it.
+4. Push, open the pull request (`gh pr create`: problem, resulting behaviour, validation, limits; end with the
    attribution line), and merge it once the local gates pass. Don't ask first, never force-push.
-4. Record it (skill `capsuleer-records`): a `changelog.yaml` entry with what ran, the task closed in
-   `memory.yaml`, review notes as `PRD/triage.md` rows, all committed. The Stop hook `scripts/records_drift.py`
-   reads committed records only, and refuses to end a turn while a merge, a finished task or a work branch is
-   unrecorded.
 5. Check main's push run when GitHub runs it (`gh run list --workflow traceability.yml --event push --limit 1`).
    A red main is fixed before anything else.
 6. Clean up the worktree, branch and store copy (skill `housekeeping`).

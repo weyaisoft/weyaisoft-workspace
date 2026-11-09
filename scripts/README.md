@@ -13,3 +13,17 @@ on an accidental working directory.
 request's quick gates (compared with `--base`, default `origin/main`), `--event push` for every step. It
 stops at the first failing step and shows its command, exit code and last 40 lines; `--list` only prints
 the steps. App steps need `npm ci --offline --cache vendor/npm` and the runtime module built first.
+
+After a pull request's quick gates pass, `--event pr` runs `scripts/impacted_tests.py`, which runs the tests the
+change reaches and stops at the first failure:
+
+- each scripts test file whose recorded reads include a changed path, and any file with no record yet. An audit
+  hook in the test process and its Python children records the reads in `temp/impacted-tests/scripts-reads.json`
+  in the main checkout each time a file runs; a child that isn't Python is seen only by the paths it is started on;
+- `cargo test` for each changed crate and every crate that depends on it by path (schema, package and image files
+  count as a change to `capsule-compiler`);
+- `vitest related` for changed app, package and schema files, plus the runtime's loaders when a runtime crate
+  changed.
+
+A pass is remembered for the tree and base in `temp/impacted-tests.json`, so landing the same code doesn't rerun
+it. `--list` shows the plan. The whole suites still run after merge.
