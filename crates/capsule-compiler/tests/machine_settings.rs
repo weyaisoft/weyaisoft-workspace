@@ -14,9 +14,15 @@ use support::*;
 
 const SHOW: &str = "behaviour.show_machine";
 const POP: &str = "behaviour.pop_out_machine";
+const DRAG: &str = "behaviour.drag_machine";
+const LAYOUT: &str = "behaviour.layout_machine";
 // Each setting, its catalogue default and the states its contract names, in sorted order.
-const CONTRACTS: [(&str, &str, [&str; 2]); 2] =
-    [(SHOW, "machines.bar_show", ["hidden", "visible"]), (POP, "machines.pop_out", ["docked", "floating"])];
+const CONTRACTS: [(&str, &str, [&str; 2]); 4] = [
+    (SHOW, "machines.bar_show", ["hidden", "visible"]),
+    (POP, "machines.pop_out", ["docked", "floating"]),
+    (DRAG, "machines.drag", ["dragging", "resting"]),
+    (LAYOUT, "machines.layout_switch", ["choosing", "settled"]),
+];
 // The refused examples and the setting each one sets on its capsule.
 const REFUSED: [(&str, &str, &str); 6] = [
     ("show-machine-missing.json", "smx.lost", SHOW),
@@ -144,6 +150,29 @@ fn a_machine_with_the_contract_states_and_one_more_is_refused() {
 }
 
 #[test]
+fn capc_checks_the_drag_and_layout_settings_as_it_checks_show_and_pop_out() {
+    // Goal 12 (decision drag_and_layout_machines): the same three refusals, with each setting's own contract, and
+    // core's default machines meet them.
+    let docs = corpus();
+    for (setting, default, states) in &CONTRACTS[2..] {
+        let id = |end: &str| format!("dlx.{}.{end}", setting.trim_start_matches("behaviour."));
+        let other = if *setting == DRAG { "machines.layout_switch" } else { "machines.drag" };
+        let other_states = if *setting == DRAG { "choosing, settled" } else { "dragging, resting" };
+        for (end, machine, want) in [
+            ("lost", "machines.nowhere".to_string(), format!("{setting} names machines.nowhere, which does not exist")),
+            ("menu", "menus.default".to_string(), format!("{setting} names menus.default, a menu, not a state_machine")),
+            ("wrong", other.to_string(), format!("{setting} names {other}, whose states {other_states} are not exactly {}", states.join(", "))),
+        ] {
+            let report = check(&docs, &[probe("show-machine-missing.json", &id(end), setting, &machine)]);
+            assert!(report.refusals.iter().any(|d| d.message.contains(&want) && d.capsule == id(end)
+                && d.path.contains(&format!("values.{setting}"))), "{want}: {:?}", reasons(&report));
+        }
+        let report = check(&docs, &[probe("show-machine-missing.json", &id("ok"), setting, default)]);
+        assert!(report.accepted(), "{default} meets {setting}: {:?}", reasons(&report));
+    }
+}
+
+#[test]
 fn the_valid_corpus_has_a_capsule_driven_by_its_own_show_machine() {
     let found = json_in("examples/valid").into_iter().any(|name| {
         let doc = read(format!("examples/valid/{name}"));
@@ -164,7 +193,7 @@ fn both_app_images_carry_the_default_machines() {
 }
 
 #[test]
-fn the_readme_documents_both_settings_and_lists_their_refused_examples() {
+fn the_readme_documents_each_setting_and_lists_the_refused_examples() {
     let readme = std::fs::read_to_string(root().join("README.md")).unwrap();
     for (id, default, states) in CONTRACTS {
         for word in [id, default, states[0], states[1]] { assert!(readme.contains(word), "README.md names {word}"); }

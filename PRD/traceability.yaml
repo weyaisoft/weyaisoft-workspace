@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 1b5476e1efef035609babeaa7702ea3d6133f46f229a5e1c752ac53dd8cc649b
+  reviewed_sha256: 5d9f6ab94e437cd943147937df89318256d1c28c242f32a2b1ecc7eadbf46a94
 - path: README.md
   role: support
   mode: inline
@@ -9923,7 +9923,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 documents compiled bound fields in the Settings dialog, app membership, ordering, shared editing and modal focus.
-  reviewed_sha256: dc63c33ff0421b116983e8d924d5ba09be178ad744cea25e500ab4cf42458985
+  reviewed_sha256: d28ac10f88d6a269932390d47089dab8a81260e0fe159807047a3c27ebb1273a
 - path: app/bar-size-browser.test.mjs
   role: test
   mode: inline
@@ -23826,7 +23826,7 @@ files:
   - id: TST-0014
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 6fee1440b7202ba3964ead1b61bde9bbb2fbab7320d0c7051c279228413265b5
+  reviewed_sha256: 699bc8f2c0d54ffa171c45b9f87823d92a2f4c878c02bfe8ecdb4a606fadc486
 - path: app/src/layouts.tsx
   role: implementation
   mode: inline
@@ -23949,7 +23949,7 @@ files:
   - id: TST-0014
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: decd5835b5c65ede138b3a3b567725010e2aa933c8919efedf7888d3bcfc0732
+  reviewed_sha256: 888af0d3886db348665a43880f9a3b6945603dc755275f7b710280a870fe1b7c
 - path: app/src/no-id-keys.test.ts
   role: test
   mode: inline
@@ -34911,7 +34911,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: d932b8879102b49a18562de85e4cbdf748a753ebcf24aace7316d0e37d820857
+  reviewed_sha256: 77b0181d900bc2ec13258083b98532d9f7bc5927bb2651fd93a7e8e78e301a6f
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -101536,7 +101536,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1546 spec - the bar and pop-out machines a capsule names keep the states the engine
       reads.
-  reviewed_sha256: 645fb56295896672279864054e995171a4a870ebb259cd0b71b8a0a5ecf6665e
+  reviewed_sha256: 56ae7225c432c335fd6c8b249f4736a0b123ee4a06b0b5a2ffd592d16dae9ec9
 - path: crates/capsule-compiler/tests/matrix_views.rs
   role: test
   mode: inline
@@ -109655,7 +109655,7 @@ files:
   - id: REQ-0034
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: f0f1d6481ca86f5da7514837a7f7ba5451f0f1a36061e162cfef1116f2454c5b
+  reviewed_sha256: 37fe3001a7949c8e999ee61561276a22248969cef2ddb70993b846ee657d9060
 - path: docs/manual/img/cas-about-1440.png
   role: support
   mode: manifest

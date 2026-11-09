@@ -280,7 +280,8 @@ export function useLayouts(image: AppImage, root: string, locale: string, store?
       const steps = signed((event as CustomEvent<Fields | null>).detail)
       // keys.ts ends the preview just before it raises the let-go, in the same keyup, so the machine is cancelled only
       // once that has run: after Escape or focus leaving there is no let-go, and after one the machine is already settled.
-      if (steps === undefined) { if (holding.current) { end(); queueMicrotask(cancel) } return }
+      // A wheel step that moves the preview ends it and shows the next in one handler; that hold stands.
+      if (steps === undefined) { if (holding.current) { end(); queueMicrotask(() => { if (!holding.current) cancel() }) } return }
       if (!hold()) return // The machine didn't take the hold, so nothing previews.
       const held = chosen(steps)
       holding.current = true
