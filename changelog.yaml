@@ -2884,3 +2884,18 @@ entries:
     evidence:
       - HANDOVER.md
       - memory.yaml
+  - date: "2026-11-09"
+    task_id: goal13e_cas_script_tests
+    summary: Every CAS script has a passing test capsule, and a guard fails when one hasn't (goal 13, REQ-0041; branch feat/cas-script-tests)
+    status: verified
+    changes:
+      - "packages/cas/frame/tests.showcase.compact, .kept and .running - a test capsule for each of the CAS package's three programs, shipped in app/cas-image.json, with titles in text.en-GB.json. The running test checks the count at the run's start (0): one test run is one evaluation, so a cycle with no saved state gives its first level."
+      - "crates/capsule-runtime/tests/cas_script_tests.rs - reads the scripts and programs in packages/cas/frame, runs each test capsule in the CAS image that targets one, and fails naming any script with no test or any test that doesn't pass."
+      - "PRD/triage.md - the running test can check only the first count (review note)."
+    verification:
+      - "cargo test --offline -p capsule-runtime --test cas_script_tests passed. With the running test's expected count changed to 1 it failed naming cas.tests.showcase.running (expected 1, actual 0); with that test capsule removed it failed with 'CAS scripts with no test capsule: [cas.pages.showcase.running]'. Files restored after each."
+      - "Review (internal Opus sub-agent, review-high): pass, two non-blocking findings. The running test's single-count limit is on PRD/triage.md. The second, that a test expecting nothing would count as tested, does not hold: with the running test's expect set to empty outputs, node packages/cas/emit.mjs failed with X_TEST_EXPECTATION 'test requires an output, exit or error expectation', so no such test reaches the image."
+      - "scripts/validate_traceability.py --base origin/main passed; scripts/ci.py --event pr passed."
+    evidence:
+      - crates/capsule-runtime/tests/cas_script_tests.rs
+      - packages/cas/frame/tests.showcase.running.json
