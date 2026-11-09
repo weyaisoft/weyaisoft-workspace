@@ -2615,3 +2615,18 @@ entries:
     evidence:
       - crates/capsule-compiler/tests/refusal_codes.rs
       - capsuleer-schemas/examples/expect-capc.json
+  - date: "2026-11-09"
+    task_id: goal12_drag_layout_machines
+    summary: "Goal 12 (REQ-0040), first slice - dragging a capsule and the held layout switch run on state machines their capsules name (behaviour.drag_machine, behaviour.layout_machine), as bars and pop-outs already did."
+    status: verified
+    changes:
+      - "Branch feat/goal12-machines (PR 492) - the two settings with default machines machines.drag (resting, dragging) and machines.layout_switch (settled, choosing) in core (core version 8, setting catalogue 5 with a no-op migration); capc checks them as it checks show and pop-out; app/src/drag-move.ts and app/src/layouts.tsx grab, drag, outline, save, preview and apply only through the machines' states, with gesture.cancel on Escape, blur and pointer cancel."
+      - "Store tests catalogue_revisions, image_edges and world_revision updated for setting catalogue 5 and goal 9's world_revision; 22 app test fakes take the machine stub in app/src/fixtures/machines.ts."
+    verification:
+      - "capc machine_settings 10 pass; the new drag and layout refusal test failed with the two MACHINE_SETTINGS rows removed, and the new layouts.test.tsx wheel-step test failed with the cancel guard reverted. App related unit tests (97 files), tsc -b, test-scheduling, screen-check and the whole browser project (60 files) pass."
+      - "Live on a copy of owner's store at 1440 and 320 px - drag dragging then resting on Escape with outlines cleared, the held switch choosing then settled, no console errors, no sideways overflow."
+      - "scripts/ci.py --event pr (14 steps) and scripts/validate_traceability.py --base origin/main passed. Two internal reviews (roadshow-progress:review-high) - the first failed on capc's untested drag and layout settings (fixed), the second passed; two design gaps are PRD/triage.md rows."
+    evidence:
+      - crates/capsule-compiler/tests/machine_settings.rs
+      - app/src/layouts.test.tsx
+      - https://github.com/weyaisoft/Capsuleer/pull/492
