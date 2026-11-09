@@ -97554,7 +97554,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 303a8b58609c9806cb08f550a95f7e6a2a862217833f6328c2bbe06cec7f2fad
+  reviewed_sha256: 4e3e60ec2d8ed3c473b1f935e855cd02c57580b96ed766da3ca8cbf160f10b65
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -126676,7 +126676,7 @@ files:
   - id: IMP-0004
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: f9beff39c7f93a96080a7ff49727eb8820b1638c6a9b632dcee826e761069bcc
+  reviewed_sha256: 5ff330c410faa64464b9c59c64f4f920c5e634e13da1864aadb847b8dc95bd80
 - path: scripts/map_new_files.py
   role: implementation
   mode: inline
@@ -128196,7 +128196,7 @@ files:
   - id: TST-0004
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 3e247611ca8c399994866e7795a2558ccf57053578f177820ee496d0f4a4eac0
+  reviewed_sha256: 18aae00c4b44feb941c2f27a0f7e7a8087da4890f99fdb90a506a379254cad10
 - path: scripts/tests/test_machine_schema_description.py
   role: test
   mode: inline
