@@ -40,6 +40,9 @@ jobs:
       # The failure log is a record, so it is checked on every run; capc over CAS follows the Cargo steps' filter.
       - name: Check the CAS failure log
         run: python -B scripts/failure_log.py
+      # Records change in records-only pull requests too, so the shape the docs dashboard reads is checked on every run.
+      - name: Check the records read cleanly
+        run: python -B -m unittest discover -s scripts/tests -p test_docs_dashboard.py -k test_real_sources -f
       - name: Run regression tests
         if: github.event_name == 'push'
         run: python -m unittest discover -s scripts/tests -f
