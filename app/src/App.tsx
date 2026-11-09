@@ -65,35 +65,42 @@ export function measureCapsules(elements: ReadonlyMap<string, HTMLElement>): Cap
   })
 }
 
+// A boundary tries again when its reset prop changes. The image is redrawn in place (drawing), so the update that
+// brings a new reset can also be the one that fails: the error is cleared before that render, never after it, and an
+// error the new reset's own render throws stays shown.
+interface Tried { error?: Error; reset: unknown }
+const untried = Symbol('untried')
+const retried = (props: { reset: unknown }, state: Tried) => props.reset === state.reset ? null : { reset: props.reset, error: undefined }
+const caught = (error: unknown) => ({ error: error instanceof Error ? error : new Error(String(error)) })
+
 // failed tells the capsule's outer element whether the boundary is showing an error, so it can draw in a form the
 // alert fits. Below the alert it draws its after prop, the capsule's children (goal 6), in a boundary of their own, so
 // a child that can't draw there takes nothing else with it.
-class CapsuleBoundary extends Component<{ children: ReactNode; after?: ReactNode; reset: unknown; failed: (failed: boolean) => void }, { error?: Error }> {
-  state: { error?: Error } = {}
-  static getDerivedStateFromError(error: unknown) { return { error: error instanceof Error ? error : new Error(String(error)) } }
+class CapsuleBoundary extends Component<{ children: ReactNode; after?: ReactNode; reset: unknown; failed: (failed: boolean) => void }, Tried> {
+  state: Tried = { reset: untried }
+  static getDerivedStateFromProps = retried
+  static getDerivedStateFromError = caught
   componentDidCatch() { this.props.failed(true) }
-  componentDidUpdate(previous: Readonly<{ children: ReactNode; reset: unknown }>) {
-    if (previous.reset !== this.props.reset && this.state.error) { this.setState({ error: undefined }); this.props.failed(false) }
-  }
+  componentDidUpdate(_: unknown, previous: Readonly<Tried>) { if (previous.error && !this.state.error) this.props.failed(false) }
   render() {
     return this.state.error ? <><p role="alert" className="capsule-error">{this.state.error.message}</p>
-      {this.props.after !== undefined && <QuietBoundary>{this.props.after}</QuietBoundary>}</> : this.props.children
+      {this.props.after !== undefined && <QuietBoundary reset={this.props.reset}>{this.props.after}</QuietBoundary>}</>
+      : this.props.children
   }
 }
 // Draws nothing in place of what failed below it: a failed capsule's alert already says why.
-class QuietBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-  state = { failed: false }
-  static getDerivedStateFromError() { return { failed: true } }
-  render() { return this.state.failed ? null : this.props.children }
+class QuietBoundary extends Component<{ children: ReactNode; reset: unknown }, Tried> {
+  state: Tried = { reset: untried }
+  static getDerivedStateFromProps = retried
+  static getDerivedStateFromError = caught
+  render() { return this.state.error ? null : this.props.children }
 }
 // Around a child a failed container draws below its alert (Children): one that fails before its own boundary is drawn
 // shows its error in its slot, naming it, and takes no sibling with it. It tries again once the child's entry changes.
-class ChildBoundary extends Component<{ id: string; reset: unknown; children: ReactNode }, { error?: Error }> {
-  state: { error?: Error } = {}
-  static getDerivedStateFromError(error: unknown) { return { error: error instanceof Error ? error : new Error(String(error)) } }
-  componentDidUpdate(previous: Readonly<{ reset: unknown }>) {
-    if (previous.reset !== this.props.reset && this.state.error) this.setState({ error: undefined })
-  }
+class ChildBoundary extends Component<{ id: string; reset: unknown; children: ReactNode }, Tried> {
+  state: Tried = { reset: untried }
+  static getDerivedStateFromProps = retried
+  static getDerivedStateFromError = caught
   render() {
     return this.state.error ? <p role="alert" className="capsule-error">{`${this.props.id}: ${this.state.error.message}`}</p>
       : this.props.children
