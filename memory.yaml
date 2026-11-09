@@ -118,7 +118,15 @@ active_tasks:
       - "Gap analysis on main 3c762e75 (2026-11-08) by three internal checkers (roadshow-progress:qa-high), each reading code and tests rather than status fields - foundation requirements (twelve met, two of them lacking examples; six partly met; REQ-0042 missing), the requirements behind goals 1 to 17 (goals 1, 3, 5, 6 and 7 leave criteria unbuilt; 16 and 17 mostly built; 12 half; 14 and 15 nearly nothing), and the brainstorm, drafts, TradeSniper schema gaps (41 of 48 open) and parked ideas. PRD/goals.md gained goals 18 to 27, longer done lines for 12 to 17, and a list of items waiting on owner."
       - "owner said wwud (2026-11-09) on the order, goal 20's revision question and the waiting list - the builder decided goal_build_order and type_revisions_until_restart; accepting waiting items stays his (product direction, and the TradeSniper gaps were parked by him)."
       - "Next, in order - goal 18 (failure log), goal 19 (examples), then goals 12 to 17, then 20 to 27."
-      - "Goal 12 done (PR 501, 2026-11-09). Next is goal 13 (REQ-0041), starting with goal 9's unmerged run-trace branch, since a failing step and reason can only show once runs are traced."
+      - "Goal 12 done (PR 501, 2026-11-09). Next is goal 13 (REQ-0041); goal 9's run-trace work is already on main (PRs 480 and 481), so goal 13 builds on it - task goal13a_machine_trace."
+    blockers: []
+  - id: goal13a_machine_trace
+    outcome: "Goal 13 slice a (REQ-0041, 'a failing capsule's trace shows where and why') - a state machine run in CAS can be traced: the runtime returns the trace document for a traced machine run, capc checks it, and the wasm ABI hands it with the failure's reason to the host. Slice b shows it in CAS."
+    status: in_progress
+    acceptance_check: "A traced run of a CAS machine that fails gives a trace whose last step names the failing capsule and its error code, which capc accepts, and the ABI reply carries that trace and the failure's reason; an untraced run or another image's run is refused."
+    evidence:
+      - "Probe on 23498e6b (2026-11-09) - every CAS machine was labelled decided by a secret, so a traced run ended before its first step. Cause: capc linked event-bound inputs only to trigger and wait capsules, never to a state machine, so event.capsule and event.target_matches had no declared source; target_matches was also missing from the events' payloads."
+      - "Decisions (builder, wwud) - CAS runs machines and programs, not scripts, so the trace targets machines; a state machine receives the events its transitions name; target_matches is declared on the nine renderer events CAS's machines receive (gesture.press, gesture.drag, gesture.grab, gesture.cancel, menu.pop_out, menu.dock, layout.hold, layout.apply, layout.cancel)."
     blockers: []
   - id: stale_task_hook
     outcome: "owner asked (2026-11-08) for a Stop hook that makes the lead close roadshow background-task rows still showing after their task ended."

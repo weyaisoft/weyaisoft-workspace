@@ -266,6 +266,10 @@ fn receivers<'a>(w: &'a World, capsules: impl Iterator<Item = (&'a String, &'a s
                 receivers.entry(s(&owner["id"])).or_default().push((id, event_of(name, o)));
             }
         }
+        // A state machine receives the events its transitions name; its capsules read their payload through it.
+        for t in list(&e.value["machine"]["transitions"]) {
+            receivers.entry(id.as_str()).or_default().push((id, t["event"].as_str()));
+        }
     }
     receivers
 }
@@ -331,10 +335,17 @@ fn contribute<'a>(w: &'a World, ports: &'a types::Ports, receivers: &Receivers<'
                     w.note(owner_id);
                     for &(receiver, event) in receivers.get(owner_id).into_iter().flatten() {
                         w.note(receiver);
-                        let declared = event
-                            .and_then(|event| w.get("event", event))
-                            .is_some_and(|event| list(&event["payload"]).iter().any(|p| p["name"] == field));
+                        // A machine also reads the values the renderer gives it beside the payload (the event's context);
+                        // they are as secret as the machine itself.
+                        let machine = receiver == owner_id;
+                        let declared = event.and_then(|event| w.get("event", event)).is_some_and(|event| {
+                            let named = |key: &str| list(&event[key]).iter().any(|p| p["name"] == field);
+                            named("payload") || machine && named("context")
+                        });
                         if declared {
+                            if machine {
+                                g.connect(capsule(receiver), port(receiver, field));
+                            }
                             sources.push(port(receiver, field));
                         } else {
                             g.mark(to); // Every possible receiving path must declare this value.

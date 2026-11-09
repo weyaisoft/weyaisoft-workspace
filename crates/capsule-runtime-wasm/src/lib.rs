@@ -189,8 +189,8 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
     let op = text(&v,"op")?;
     let extra: &[&str] = match op {
         "open" => &["op","image","locale","kept"],
-        "start_machine" => &["op","session","machine","instance","inputs"],
-        "machine_event" => &["op","session","machine","instance","event","inputs"],
+        "start_machine" => &["op","session","machine","instance","inputs","trace"],
+        "machine_event" => &["op","session","machine","instance","event","inputs","trace"],
         "run" => &["op","session","script","trigger","inputs"],
         "evaluate" => &["op","session","program","inputs"],
         "command" => &["op","session","text","stored"],
@@ -235,6 +235,8 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
         _ => "",
     };
     let instance = v.get("instance").map(|_| text(&v,"instance")).transpose()?;
+    // A machine run the host asks to trace (goal 13) replies with its trace document under this run id.
+    let trace = v.get("trace").map(|_| text(&v,"trace")).transpose()?;
     SESSIONS.with(|sessions| {
         let mut sessions = sessions.borrow_mut();
         if op == "close" {
@@ -244,13 +246,26 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
         // A command reads only the stored values it is given: no ports, state or clock.
         let inputs = if op == "command" { inputs(v.get("stored").map(|stored| json!({"stored":stored})).as_ref(),hosted.image())? }
             else { inputs(v.get("inputs"),hosted.image())? };
+        let inputs = if trace.is_some() { inputs.traced() } else { inputs };
+        let image: &Image = unsafe { &*hosted.image };
         let session = &mut hosted.session;
         match op {
-            // Each run reports the lasting values it leaves, for the host to store.
-            "start_machine" => session.start_machine_instance(name,instance,&inputs).map(machine).map_err(refused)
-                .map(|mut r| { r["lasting"] = lasting(session); r }),
-            "machine_event" => session.machine_event_instance(name,instance,argument,&inputs).map(machine).map_err(refused)
-                .map(|mut r| { r["lasting"] = lasting(session); r }),
+            // Each run reports the lasting values it leaves, for the host to store, and the trace the host asked for: the
+            // steps up to the one that failed, whose reason is the run's failure. The run has happened either way, so a
+            // trace that can't be written (a malformed run id, an image without access sets) is reported beside it.
+            "start_machine" | "machine_event" => {
+                let run = if op == "start_machine" { session.start_machine_instance(name,instance,&inputs) }
+                    else { session.machine_event_instance(name,instance,argument,&inputs) }.map_err(refused)?;
+                let document = trace.map(|id| run.trace(image,id));
+                let mut r = machine(run);
+                r["lasting"] = lasting(session);
+                match document {
+                    Some(Ok(document)) => r["trace"] = document,
+                    Some(Err(e)) => r["trace_refused"] = json!({"code":e.code,"reason":e.message}),
+                    None => {}
+                }
+                Ok(r)
+            }
             "run" => session.run(name,argument,&inputs).map(script).map_err(refused)
                 .map(|mut r| { r["lasting"] = lasting(session); r }),
             "evaluate" => session.evaluate(name,&inputs).map(|e| e.to_json()).map_err(refused),

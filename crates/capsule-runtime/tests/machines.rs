@@ -438,6 +438,54 @@ fn a_failing_action_rolls_the_event_back() {
     assert_eq!(var!(bad, "casmachines.drag.value"), known(json!({"x":0,"y":0})));
 }
 
+/// Goal 13: capc reads a machine's event-bound inputs (event.capsule, event.target_matches) from the events its
+/// transitions name, through their payload or the context the renderer gives a machine. Only when every one of those
+/// events declares the value is the input public; a secret machine keeps it secret.
+#[test]
+fn a_machines_event_inputs_are_public_only_when_every_event_it_receives_declares_them() {
+    let label = |change: &dyn Fn(&mut Vec<(String, Json)>)| {
+        let mut docs = compiler_support::world(&["state-machines"]);
+        change(&mut docs);
+        let image: Json = serde_json::from_slice(&compiler_support::emit(&docs).unwrap()).unwrap();
+        ["allowed", "open"].map(|c| image["capsules"][format!("casmachines.popout.{c}")]["confidential"].clone())
+    };
+    assert_eq!(label(&|_| {}), [Json::Null, Json::Null], "both menu events declare capsule and target_matches");
+    let dock_without_context = |docs: &mut Vec<(String, Json)>| {
+        let events = docs.iter_mut().find_map(|(_, d)| d.get_mut("events").and_then(Json::as_array_mut)).expect("the core declares events");
+        let dock = events.iter_mut().find(|e| e["id"] == "menu.dock").unwrap();
+        dock.as_object_mut().unwrap().remove("context");
+    };
+    let [allowed, _] = label(&dock_without_context);
+    assert_eq!(allowed["ports"], json!(["out"]), "menu.dock no longer declares target_matches");
+    let [allowed, _] = label(&|docs| compiler_support::capsule_mut(docs, "casmachines.popout")["secret"] = json!(true));
+    assert_eq!(allowed["ports"], json!(["out"]), "a secret machine's context is secret");
+}
+
+#[test]
+fn a_failing_machine_run_is_traced_to_the_step_that_failed_and_passes_capc() {
+    let docs = compiler_support::world(&["state-machines"]);
+    let image = Image::load(&compiler_support::emit(&docs).unwrap()).unwrap();
+    let m = "casmachines.popout";
+    let mut session = Session::new(&image, "en-GB");
+    let start = session.start_machine(m, &at().traced()).unwrap();
+    assert_eq!(start.failure, None);
+    let failed = session.machine_event(m, POP_OUT, &at().traced()).unwrap();
+    assert_eq!(code!(failed), "unknown_input");
+    let trace = failed.trace(&image, "qa.trace.popout").unwrap();
+    assert_eq!(trace["target"]["capsule"], json!(m));
+    let verdict = compiler_support::check(&docs, &[("popout.json".into(), trace.clone())]);
+    assert_eq!(compiler_support::reasons(&verdict), Vec::<String>::new());
+    // Where: the last step recorded is the one that failed, with its code. Why: the run's failure holds the reason.
+    let steps = trace["steps"].as_array().unwrap();
+    assert_eq!(steps.last().unwrap()["capsule"], json!("casmachines.popout.open"), "{trace:#}");
+    assert_eq!(steps.last().unwrap()["error_code"], json!("unknown_input"));
+    assert!(matches!(&failed.failure, Some(Runtime::Error { reason, .. }) if !reason.is_empty()));
+    // A run the host didn't ask to trace has none, and a trace names the image its run used.
+    let plain = session.machine_event(m, POP_OUT, &at()).unwrap();
+    assert_eq!(plain.trace(&image, "qa.trace.plain").unwrap_err().code, "R_TRACE");
+    assert_eq!(failed.trace(corpus(), "qa.trace.other").unwrap_err().code, "R_TRACE");
+}
+
 #[test]
 fn dispatches_and_actions_count_against_the_run_step_budget() {
     // long_press from docked costs one dispatch and two entry actions: three steps. Guards and the rules feeding an

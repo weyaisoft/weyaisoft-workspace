@@ -2481,6 +2481,10 @@ export namespace core_schema {
     purpose: string;
     raised_by: Array<EventRaisedByItem>;
     payload: Array<NamedValue>;
+    /**
+     * Values the renderer gives a state machine with this event, beside its payload, which the machine's inputs read as event.<name>. They aren't part of the payload, so recordings and triggers don't carry them.
+     */
+    context?: Array<NamedValue>;
   }
 
   export type EventRaisedByItem = "renderer" | "logic" | "engine";

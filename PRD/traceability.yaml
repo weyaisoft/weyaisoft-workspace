@@ -10790,7 +10790,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 8a0c44062c914c3bf519fa1f61fce5cb4f38aa21bb5938aa01e074977152040a
+  reviewed_sha256: a22ab89cdf4cb0f4c18be5ae7d1db56904acdf9441866dcee135949a1fccba99
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -11171,7 +11171,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: 88d36e6852185404d14d82088d40fae3574630757ce5095a6d0a03dcdaea8284
+  reviewed_sha256: a8af9d95b33495fd780cbefd15d182aea2685465aa296968c38521e6207b4a31
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -35326,7 +35326,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: a84fe74b3648d3bd8f653a3d159ea32e076b99ffd917a6dcf981f70c6e6dede5
+  reviewed_sha256: 716eae4fb7a18c3806bfd3cf47dadc4c6bcc94f7c5d53115243ee6d192ca1b0d
 - path: capsuleer-schemas/catalogue/releases/settings-2.json
   role: support
   mode: manifest
@@ -95771,7 +95771,7 @@ files:
     reviewed_revision: 1
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
-  reviewed_sha256: d1c0b068f78084f6af86a23581f5ce3dd0b82f96ae922c64e769e29db25e0f0d
+  reviewed_sha256: fc5e8acce022d92ddf93093e0cb3bb8cd110db5e40f5603c36278eb4cd32e962
 - path: capsuleer-schemas/schemas/design.schema.json
   role: support
   mode: manifest
@@ -98756,7 +98756,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental labels.
-  reviewed_sha256: e9343329edf976b58ca7a383204735ccc23a122488e36e14c2788e386ca209bf
+  reviewed_sha256: c6a436e396081c099c6b982b0ba9fd331a4b566b12f86b34fb65e72b55025086
 - path: crates/capsule-compiler/src/contrast.rs
   role: implementation
   mode: inline
@@ -100364,7 +100364,7 @@ files:
   - id: REQ-0051
     reviewed_revision: 1
     review_note: Ticket 2507 - a requirement IMP-0022 implements, cited with it.
-  reviewed_sha256: bb08373669243d356eaaf6a9888ea555123053cefa09d0ef12c5e2e9fe16bcf3
+  reviewed_sha256: 2370464a9189826e0d25c8057e27bcfdade4b7cd337d30924c8df73370aaa788
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -104846,7 +104846,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: bdd1b827088494cc7b5797bd6b339b376f341ee4ab27fdc33488e47e94e7377f
+  reviewed_sha256: 3095d00fd6dc0bfb657b70ba08098729005928168ef22bdc2cf583369080274f
 - path: crates/capsule-runtime/tests/left_out.rs
   role: test
   mode: inline
@@ -105687,7 +105687,7 @@ files:
     review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
       by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
       and rollback. Ticket 1513 exposes a read-only iterator for the JSON host boundary; dispatch is unchanged.'
-  reviewed_sha256: 47e1fd3f66c393c2e2caa826c1ff866ac1f85d6c933eb24a5104f1799f405a77
+  reviewed_sha256: 6ad26d966424411e68fb1337663d270bb1684177e9fd9360c36b5f6cfe970211
 - path: crates/capsule-runtime/src/queue.rs
   role: implementation
   mode: inline
@@ -106400,7 +106400,7 @@ files:
       1 applies the lead''s correction (one transition per event): bar and layout toggle one step with
       the guard true, and the exact-limit case becomes an at-most-one-transition case; adds rule-action
       and shared-write regressions.'
-  reviewed_sha256: 8896bf800eafa8d3f2cd2355064695881c2fbed68b0c635d1af8c731f5b8d20d
+  reviewed_sha256: 9d82b163975de029bc2aa7b9e02114dd270c777a75d488b5ec1a5d2054501273
 - path: crates/capsule-runtime/tests/scripts.rs
   role: test
   mode: inline
@@ -110000,7 +110000,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 0f2a33ab71a1402e41cd41c39914e2f070ab68391dcdc7280c45ce44d47c087c
+  reviewed_sha256: c5cfbac1e3e1521651ef8b03f2b59584f1bc8ae100da32ff5e83697e947bc710
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -110385,7 +110385,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 6e5e1a0b097fc5e3488abeb69848186956061958e964aab17d52ee96e1ea4b3e
+  reviewed_sha256: a8eadeee1dc26e3d349c77d0fc13917a824529401d25e6b15316ea9a03b05a93
 - path: decisions.yaml
   role: support
   mode: inline
@@ -110403,7 +110403,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 15f6fbba34399178c78833f56b867457b33d6937feb3cf6b35cbf1cecb777fe6
+  reviewed_sha256: 9215053973ba85c08a1ce65984828c907e6c919ddfd5195fba246befc302c0aa
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -115454,7 +115454,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 8fb9de679e5b67fcd53db710c1804441649b3cd77a28455687edf4535f7f9562
+  reviewed_sha256: 3d4a6a277f0348c5ff4f12139891117c7d66d3bc029b284d075d2689f65a61a0
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -115847,7 +115847,7 @@ files:
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 4. Revision 5 records status
       and evidence; the mapped coverage is unchanged.
-  reviewed_sha256: 2ba579891f3787cff27ce2bca009fec0ff56970a0ec5c02234780c5e8b4afc71
+  reviewed_sha256: d33f492156a0859e91d37d0a55c846485493ca779589003a302e93ce05801a50
 - path: packages/cas/frame/app.json
   role: implementation
   mode: manifest
@@ -127981,7 +127981,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Ticket 2697 - the shipped-files version-step check beside capc's E_CATALOGUE_UNSTEPPED.
-  reviewed_sha256: 9baf465b1631a792a88e0afcd56e76cf14b12faf0432c192a4593bce6b98cdd1
+  reviewed_sha256: 8e02a932d330f2b0eca897abaf5c0d87214a6faa3614055e2de6360e91c99e3e
 - path: scripts/tests/test_tzdata_table.py
   role: test
   mode: inline
@@ -135957,7 +135957,7 @@ files:
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
-  reviewed_sha256: 86e48322b993cb9e6175a3f71993e8b82377bd08fe7a99e9ff3db851ff372b3b
+  reviewed_sha256: b10136dd7b553eaf38b9b5552e1acb4537ea9075fba404d617bd50e3550be296
 - path: crates/capsule-runtime-wasm/tests/abi.rs
   role: test
   mode: inline
@@ -136128,7 +136128,7 @@ files:
     reviewed_revision: 5
     review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
       recorded inputs, rollback, inspection and buffer ownership.'
-  reviewed_sha256: db8d3afdc39eb453a796bf47d9b28bc14c4b055cc661130d7bee2298353b11d1
+  reviewed_sha256: 469bffed5689eb56f8c3336d12659a6ada733fa4df1b9d6b07b0cc6f4f0afc36
 - path: crates/capsule-runtime-wasm/tests/acceptance.mjs
   role: test
   mode: inline

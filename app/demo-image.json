@@ -1,6 +1,6 @@
 {
  "built_against": {
-  "core": 8,
+  "core": 9,
   "schema_index": "e9a7908235110337c25b338948bc91cf5277bd25f3102803eeae14d03de1b267",
   "setting_catalogue": 5
  },
@@ -561,7 +561,6 @@
   },
   "casmachines.bar": {
    "capabilities": ["reset","set"],
-   "confidential": {"outcome":true},
    "declaration": {"id":"casmachines.bar","logic":{"op":{"name":"state_machine"}},"machine":{"initial":"hidden","max_steps_per_event":2,"states":[{"entry":["casmachines.bar.reset"],"exit":[],"name":"hidden"},{"entry":["casmachines.bar.apply"],"exit":["casmachines.bar.reset"],"name":"visible"}],"transitions":[{"event":"gesture.press","from":"hidden","priority":10,"to":"visible"},{"event":"gesture.press","from":"visible","guard":{"capsule":"casmachines.bar.allowed","port":"out"},"priority":20,"to":"hidden"}]},"origin":{"created_ms":1793059200000,"made_by":{"id":"casmachines","kind":"package"}},"owner":{"id":"casmachines","kind":"package"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract.","intent":"Declares bar states for CAS interaction.","title_key":"capsule.casmachines.bar.title"},"type":{"id":"state_machine","version":1},"wires":[{"from":{"capsule":"casmachines.bar.zero","port":"out"},"to":{"capsule":"casmachines.bar.reset","port":"value"}},{"from":{"capsule":"casmachines.bar.next","port":"out"},"to":{"capsule":"casmachines.bar.apply","port":"value"}}]},
    "execution": {"op":{"name":"state_machine"},"source":{"capsule":"casmachines.bar","path":"/logic/op"}},
    "ports": [],
@@ -572,7 +571,6 @@
   },
   "casmachines.bar.allowed": {
    "capabilities": ["reset","set"],
-   "confidential": {"ports":["out"]},
    "declaration": {"bindings":[{"port":"out","source":{"kind":"context","ref":"event.target_matches"}}],"home":{"capsule":"casmachines.bar","host":"nodes"},"id":"casmachines.bar.allowed","logic":{"op":{"name":"input","value_type":{"kind":"bool"}}},"origin":{"created_ms":1793059200000,"made_by":{"id":"casmachines","kind":"package"}},"owner":{"id":"casmachines","kind":"package"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract.","intent":"Declares bar allowed for CAS interaction.","title_key":"capsule.casmachines.bar.allowed.title"},"type":{"id":"rule","version":1}},
    "execution": {"op":{"name":"input","value_type":{"kind":"bool"}},"source":{"capsule":"casmachines.bar.allowed","path":"/logic/op"}},
    "home": {"capsule":"casmachines.bar","host":"nodes","revision":1},
@@ -584,7 +582,6 @@
   },
   "casmachines.bar.apply": {
    "capabilities": ["reset","set"],
-   "confidential": {"outcome":true,"ports":["value"],"reached":true},
    "declaration": {"home":{"capsule":"casmachines.bar","host":"nodes"},"id":"casmachines.bar.apply","logic":{"op":{"name":"set","variable":"casmachines.bar.value"}},"origin":{"created_ms":1793059200000,"made_by":{"id":"casmachines","kind":"package"}},"owner":{"id":"casmachines","kind":"package"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract.","intent":"Declares bar apply for CAS interaction.","title_key":"capsule.casmachines.bar.apply.title"},"type":{"id":"step","version":1}},
    "execution": {"op":{"name":"set","variable":"casmachines.bar.value"},"source":{"capsule":"casmachines.bar.apply","path":"/logic/op"}},
    "home": {"capsule":"casmachines.bar","host":"nodes","revision":1},
@@ -608,7 +605,6 @@
   },
   "casmachines.bar.reset": {
    "capabilities": ["reset","set"],
-   "confidential": {"outcome":true,"ports":["value"],"reached":true},
    "declaration": {"home":{"capsule":"casmachines.bar","host":"nodes"},"id":"casmachines.bar.reset","logic":{"op":{"name":"set","variable":"casmachines.bar.value"}},"origin":{"created_ms":1793059200000,"made_by":{"id":"casmachines","kind":"package"}},"owner":{"id":"casmachines","kind":"package"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract.","intent":"Declares bar reset for CAS interaction.","title_key":"capsule.casmachines.bar.reset.title"},"type":{"id":"step","version":1}},
    "execution": {"op":{"name":"set","variable":"casmachines.bar.value"},"source":{"capsule":"casmachines.bar.reset","path":"/logic/op"}},
    "home": {"capsule":"casmachines.bar","host":"nodes","revision":1},
@@ -621,7 +617,6 @@
   },
   "casmachines.bar.value": {
    "capabilities": ["reset","set"],
-   "confidential": {"ports":["value"]},
    "declaration": {"home":{"capsule":"casmachines.bar","host":"nodes"},"id":"casmachines.bar.value","logic":{"op":{"audience":"local","lifetime":"session","name":"variable","value":"hidden","value_type":{"kind":"choice","values":["hidden","visible"]}}},"origin":{"created_ms":1793059200000,"made_by":{"id":"casmachines","kind":"package"}},"owner":{"id":"casmachines","kind":"package"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract.","intent":"Declares bar value for CAS interaction.","title_key":"capsule.casmachines.bar.value.title"},"type":{"id":"variable","version":1}},
    "execution": {"op":{"audience":"local","lifetime":"session","name":"variable","value":"hidden","value_type":{"kind":"choice","values":["hidden","visible"]}},"source":{"capsule":"casmachines.bar.value","path":"/logic/op"}},
    "home": {"capsule":"casmachines.bar","host":"nodes","revision":1},
@@ -655,7 +650,6 @@
   },
   "casmachines.drag.allowed": {
    "capabilities": ["reset","set"],
-   "confidential": {"ports":["out"]},
    "declaration": {"bindings":[{"port":"out","source":{"kind":"context","ref":"event.target_matches"}}],"home":{"capsule":"casmachines.drag","host":"nodes"},"id":"casmachines.drag.allowed","logic":{"op":{"name":"input","value_type":{"kind":"bool"}}},"origin":{"created_ms":1793059200000,"made_by":{"id":"casmachines","kind":"package"}},"owner":{"id":"casmachines","kind":"package"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract.","intent":"Declares drag allowed for CAS interaction.","title_key":"capsule.casmachines.drag.allowed.title"},"type":{"id":"rule","version":1}},
    "execution": {"op":{"name":"input","value_type":{"kind":"bool"}},"source":{"capsule":"casmachines.drag.allowed","path":"/logic/op"}},
    "home": {"capsule":"casmachines.drag","host":"nodes","revision":1},
@@ -667,7 +661,7 @@
   },
   "casmachines.drag.apply": {
    "capabilities": ["reset","set"],
-   "confidential": {"outcome":true,"ports":["value"],"reached":true},
+   "confidential": {"outcome":true,"ports":["value"]},
    "declaration": {"home":{"capsule":"casmachines.drag","host":"nodes"},"id":"casmachines.drag.apply","logic":{"op":{"name":"set","variable":"casmachines.drag.value"}},"origin":{"created_ms":1793059200000,"made_by":{"id":"casmachines","kind":"package"}},"owner":{"id":"casmachines","kind":"package"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract.","intent":"Declares drag apply for CAS interaction.","title_key":"capsule.casmachines.drag.apply.title"},"type":{"id":"step","version":1}},
    "execution": {"op":{"name":"set","variable":"casmachines.drag.value"},"source":{"capsule":"casmachines.drag.apply","path":"/logic/op"}},
    "home": {"capsule":"casmachines.drag","host":"nodes","revision":1},
@@ -692,7 +686,6 @@
   },
   "casmachines.drag.reset": {
    "capabilities": ["reset","set"],
-   "confidential": {"outcome":true,"ports":["value"],"reached":true},
    "declaration": {"home":{"capsule":"casmachines.drag","host":"nodes"},"id":"casmachines.drag.reset","logic":{"op":{"name":"set","variable":"casmachines.drag.value"}},"origin":{"created_ms":1793059200000,"made_by":{"id":"casmachines","kind":"package"}},"owner":{"id":"casmachines","kind":"package"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract.","intent":"Declares drag reset for CAS interaction.","title_key":"capsule.casmachines.drag.reset.title"},"type":{"id":"step","version":1}},
    "execution": {"op":{"name":"set","variable":"casmachines.drag.value"},"source":{"capsule":"casmachines.drag.reset","path":"/logic/op"}},
    "home": {"capsule":"casmachines.drag","host":"nodes","revision":1},
@@ -728,7 +721,6 @@
   },
   "casmachines.layout": {
    "capabilities": ["reset","set"],
-   "confidential": {"outcome":true},
    "declaration": {"id":"casmachines.layout","machine":{"initial":"compact","max_steps_per_event":2,"states":[{"entry":["casmachines.layout.reset"],"exit":[],"name":"compact"},{"entry":["casmachines.layout.apply"],"exit":["casmachines.layout.reset"],"name":"full"}],"transitions":[{"event":"gesture.press","from":"compact","priority":10,"to":"full"},{"event":"gesture.press","from":"full","guard":{"capsule":"casmachines.layout.allowed","port":"out"},"priority":20,"to":"compact"}]},"origin":{"created_ms":1793059200000,"made_by":{"id":"casmachines","kind":"package"}},"owner":{"id":"casmachines","kind":"package"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract.","intent":"Declares layout states for CAS interaction.","title_key":"capsule.casmachines.layout.title"},"type":{"id":"state_machine","version":1},"wires":[{"from":{"capsule":"casmachines.layout.zero","port":"out"},"to":{"capsule":"casmachines.layout.reset","port":"value"}},{"from":{"capsule":"casmachines.layout.next","port":"out"},"to":{"capsule":"casmachines.layout.apply","port":"value"}}]},
    "execution": {"op":{"name":"state_machine"},"source":{"catalogue":"core","path":"/types/state_machine/logic"}},
    "ports": [],
@@ -739,7 +731,6 @@
   },
   "casmachines.layout.allowed": {
    "capabilities": ["reset","set"],
-   "confidential": {"ports":["out"]},
    "declaration": {"bindings":[{"port":"out","source":{"kind":"context","ref":"event.target_matches"}}],"home":{"capsule":"casmachines.layout","host":"nodes"},"id":"casmachines.layout.allowed","logic":{"op":{"name":"input","value_type":{"kind":"bool"}}},"origin":{"created_ms":1793059200000,"made_by":{"id":"casmachines","kind":"package"}},"owner":{"id":"casmachines","kind":"package"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract.","intent":"Declares layout allowed for CAS interaction.","title_key":"capsule.casmachines.layout.allowed.title"},"type":{"id":"rule","version":1}},
    "execution": {"op":{"name":"input","value_type":{"kind":"bool"}},"source":{"capsule":"casmachines.layout.allowed","path":"/logic/op"}},
    "home": {"capsule":"casmachines.layout","host":"nodes","revision":1},
@@ -751,7 +742,6 @@
   },
   "casmachines.layout.apply": {
    "capabilities": ["reset","set"],
-   "confidential": {"outcome":true,"ports":["value"],"reached":true},
    "declaration": {"home":{"capsule":"casmachines.layout","host":"nodes"},"id":"casmachines.layout.apply","logic":{"op":{"name":"set","variable":"casmachines.layout.value"}},"origin":{"created_ms":1793059200000,"made_by":{"id":"casmachines","kind":"package"}},"owner":{"id":"casmachines","kind":"package"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract.","intent":"Declares layout apply for CAS interaction.","title_key":"capsule.casmachines.layout.apply.title"},"type":{"id":"step","version":1}},
    "execution": {"op":{"name":"set","variable":"casmachines.layout.value"},"source":{"capsule":"casmachines.layout.apply","path":"/logic/op"}},
    "home": {"capsule":"casmachines.layout","host":"nodes","revision":1},
@@ -775,7 +765,6 @@
   },
   "casmachines.layout.reset": {
    "capabilities": ["reset","set"],
-   "confidential": {"outcome":true,"ports":["value"],"reached":true},
    "declaration": {"home":{"capsule":"casmachines.layout","host":"nodes"},"id":"casmachines.layout.reset","logic":{"op":{"name":"set","variable":"casmachines.layout.value"}},"origin":{"created_ms":1793059200000,"made_by":{"id":"casmachines","kind":"package"}},"owner":{"id":"casmachines","kind":"package"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract.","intent":"Declares layout reset for CAS interaction.","title_key":"capsule.casmachines.layout.reset.title"},"type":{"id":"step","version":1}},
    "execution": {"op":{"name":"set","variable":"casmachines.layout.value"},"source":{"capsule":"casmachines.layout.reset","path":"/logic/op"}},
    "home": {"capsule":"casmachines.layout","host":"nodes","revision":1},
@@ -788,7 +777,6 @@
   },
   "casmachines.layout.value": {
    "capabilities": ["reset","set"],
-   "confidential": {"ports":["value"]},
    "declaration": {"home":{"capsule":"casmachines.layout","host":"nodes"},"id":"casmachines.layout.value","logic":{"op":{"audience":"local","lifetime":"session","name":"variable","value":"compact","value_type":{"kind":"choice","values":["compact","full"]}}},"origin":{"created_ms":1793059200000,"made_by":{"id":"casmachines","kind":"package"}},"owner":{"id":"casmachines","kind":"package"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract.","intent":"Declares layout value for CAS interaction.","title_key":"capsule.casmachines.layout.value.title"},"type":{"id":"variable","version":1}},
    "execution": {"op":{"audience":"local","lifetime":"session","name":"variable","value":"compact","value_type":{"kind":"choice","values":["compact","full"]}},"source":{"capsule":"casmachines.layout.value","path":"/logic/op"}},
    "home": {"capsule":"casmachines.layout","host":"nodes","revision":1},
@@ -811,7 +799,6 @@
   },
   "casmachines.popout": {
    "capabilities": ["reset","set"],
-   "confidential": {"outcome":true},
    "declaration": {"id":"casmachines.popout","machine":{"initial":"docked","max_steps_per_event":2,"states":[{"entry":["casmachines.popout.reset"],"exit":[],"name":"docked"},{"entry":["casmachines.popout.apply","casmachines.popout.open"],"exit":["casmachines.popout.reset"],"name":"floating"}],"transitions":[{"event":"menu.pop_out","from":"docked","priority":10,"to":"floating"},{"event":"menu.dock","from":"floating","guard":{"capsule":"casmachines.popout.allowed","port":"out"},"priority":20,"to":"docked"}]},"origin":{"created_ms":1793059200000,"made_by":{"id":"casmachines","kind":"package"}},"owner":{"id":"casmachines","kind":"package"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract.","intent":"Declares popout states for CAS interaction.","title_key":"capsule.casmachines.popout.title"},"type":{"id":"state_machine","version":1},"wires":[{"from":{"capsule":"casmachines.popout.zero","port":"out"},"to":{"capsule":"casmachines.popout.reset","port":"value"}},{"from":{"capsule":"casmachines.popout.next","port":"out"},"to":{"capsule":"casmachines.popout.apply","port":"value"}}]},
    "execution": {"op":{"name":"state_machine"},"source":{"catalogue":"core","path":"/types/state_machine/logic"}},
    "ports": [],
@@ -822,7 +809,6 @@
   },
   "casmachines.popout.allowed": {
    "capabilities": ["reset","set"],
-   "confidential": {"ports":["out"]},
    "declaration": {"bindings":[{"port":"out","source":{"kind":"context","ref":"event.target_matches"}}],"home":{"capsule":"casmachines.popout","host":"nodes"},"id":"casmachines.popout.allowed","logic":{"op":{"name":"input","value_type":{"kind":"bool"}}},"origin":{"created_ms":1793059200000,"made_by":{"id":"casmachines","kind":"package"}},"owner":{"id":"casmachines","kind":"package"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract.","intent":"Declares popout allowed for CAS interaction.","title_key":"capsule.casmachines.popout.allowed.title"},"type":{"id":"rule","version":1}},
    "execution": {"op":{"name":"input","value_type":{"kind":"bool"}},"source":{"capsule":"casmachines.popout.allowed","path":"/logic/op"}},
    "home": {"capsule":"casmachines.popout","host":"nodes","revision":1},
@@ -834,7 +820,6 @@
   },
   "casmachines.popout.apply": {
    "capabilities": ["reset","set"],
-   "confidential": {"outcome":true,"ports":["value"],"reached":true},
    "declaration": {"home":{"capsule":"casmachines.popout","host":"nodes"},"id":"casmachines.popout.apply","logic":{"op":{"name":"set","variable":"casmachines.popout.value"}},"origin":{"created_ms":1793059200000,"made_by":{"id":"casmachines","kind":"package"}},"owner":{"id":"casmachines","kind":"package"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract.","intent":"Declares popout apply for CAS interaction.","title_key":"capsule.casmachines.popout.apply.title"},"type":{"id":"step","version":1}},
    "execution": {"op":{"name":"set","variable":"casmachines.popout.value"},"source":{"capsule":"casmachines.popout.apply","path":"/logic/op"}},
    "home": {"capsule":"casmachines.popout","host":"nodes","revision":1},
@@ -858,7 +843,6 @@
   },
   "casmachines.popout.open": {
    "capabilities": ["reset","set"],
-   "confidential": {"outcome":true,"ports":["capsule","error_code","error_reason"],"reached":true},
    "declaration": {"bindings":[{"port":"capsule","source":{"kind":"context","ref":"event.capsule"}}],"home":{"capsule":"casmachines.popout","host":"nodes"},"id":"casmachines.popout.open","logic":{"op":{"action":"open_capsule","moves_money":false,"name":"effect","needs_approval":false}},"origin":{"created_ms":1793059200000,"made_by":{"id":"casmachines","kind":"package"}},"owner":{"id":"casmachines","kind":"package"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract.","intent":"Declares popout open for CAS interaction.","title_key":"capsule.casmachines.popout.open.title"},"type":{"id":"step","version":1}},
    "execution": {"op":{"action":"open_capsule","moves_money":false,"name":"effect","needs_approval":false},"source":{"capsule":"casmachines.popout.open","path":"/logic/op"}},
    "home": {"capsule":"casmachines.popout","host":"nodes","revision":1},
@@ -870,7 +854,6 @@
   },
   "casmachines.popout.reset": {
    "capabilities": ["reset","set"],
-   "confidential": {"outcome":true,"ports":["value"],"reached":true},
    "declaration": {"home":{"capsule":"casmachines.popout","host":"nodes"},"id":"casmachines.popout.reset","logic":{"op":{"name":"set","variable":"casmachines.popout.value"}},"origin":{"created_ms":1793059200000,"made_by":{"id":"casmachines","kind":"package"}},"owner":{"id":"casmachines","kind":"package"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract.","intent":"Declares popout reset for CAS interaction.","title_key":"capsule.casmachines.popout.reset.title"},"type":{"id":"step","version":1}},
    "execution": {"op":{"name":"set","variable":"casmachines.popout.value"},"source":{"capsule":"casmachines.popout.reset","path":"/logic/op"}},
    "home": {"capsule":"casmachines.popout","host":"nodes","revision":1},
@@ -883,7 +866,6 @@
   },
   "casmachines.popout.value": {
    "capabilities": ["reset","set"],
-   "confidential": {"ports":["value"]},
    "declaration": {"home":{"capsule":"casmachines.popout","host":"nodes"},"id":"casmachines.popout.value","logic":{"op":{"audience":"local","lifetime":"session","name":"variable","value":"docked","value_type":{"kind":"choice","values":["docked","floating"]}}},"origin":{"created_ms":1793059200000,"made_by":{"id":"casmachines","kind":"package"}},"owner":{"id":"casmachines","kind":"package"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"Uses declared events, guarded transitions and ordered actions; runtime execution is outside this schema contract.","intent":"Declares popout value for CAS interaction.","title_key":"capsule.casmachines.popout.value.title"},"type":{"id":"variable","version":1}},
    "execution": {"op":{"audience":"local","lifetime":"session","name":"variable","value":"docked","value_type":{"kind":"choice","values":["docked","floating"]}},"source":{"capsule":"casmachines.popout.value","path":"/logic/op"}},
    "home": {"capsule":"casmachines.popout","host":"nodes","revision":1},
@@ -1072,7 +1054,6 @@
   },
   "customshow.machine": {
    "capabilities": ["reset","set"],
-   "confidential": {"outcome":true},
    "declaration": {"id":"customshow.machine","logic":{"op":{"name":"state_machine"}},"machine":{"initial":"hidden","max_steps_per_event":2,"states":[{"entry":["customshow.machine.reset"],"exit":[],"name":"hidden"},{"entry":["customshow.machine.apply"],"exit":["customshow.machine.reset"],"name":"visible"}],"transitions":[{"event":"gesture.press","from":"hidden","priority":10,"to":"visible"},{"event":"gesture.press","from":"visible","guard":{"capsule":"customshow.machine.allowed","port":"out"},"priority":20,"to":"hidden"}]},"origin":{"created_ms":1793059200000,"made_by":{"id":"customshow","kind":"package"}},"owner":{"id":"customshow","kind":"package"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"Defines the default state-machine behaviour and its owned actions.","intent":"Declares bar states for CAS interaction.","title_key":"capsule.machines.bar_show.title"},"type":{"id":"state_machine","version":1},"wires":[{"from":{"capsule":"customshow.machine.zero","port":"out"},"to":{"capsule":"customshow.machine.reset","port":"value"}},{"from":{"capsule":"customshow.machine.next","port":"out"},"to":{"capsule":"customshow.machine.apply","port":"value"}}]},
    "execution": {"op":{"name":"state_machine"},"source":{"capsule":"customshow.machine","path":"/logic/op"}},
    "ports": [],
@@ -1083,7 +1064,6 @@
   },
   "customshow.machine.allowed": {
    "capabilities": ["reset","set"],
-   "confidential": {"ports":["out"]},
    "declaration": {"bindings":[{"port":"out","source":{"kind":"context","ref":"event.target_matches"}}],"home":{"capsule":"customshow.machine","host":"nodes"},"id":"customshow.machine.allowed","logic":{"op":{"name":"input","value_type":{"kind":"bool"}}},"origin":{"created_ms":1793059200000,"made_by":{"id":"customshow","kind":"package"}},"owner":{"id":"customshow","kind":"package"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"Defines the default state-machine behaviour and its owned actions.","intent":"Declares bar allowed for CAS interaction.","title_key":"capsule.machines.bar_show.allowed.title"},"type":{"id":"rule","version":1}},
    "execution": {"op":{"name":"input","value_type":{"kind":"bool"}},"source":{"capsule":"customshow.machine.allowed","path":"/logic/op"}},
    "home": {"capsule":"customshow.machine","host":"nodes","revision":1},
@@ -1095,7 +1075,6 @@
   },
   "customshow.machine.apply": {
    "capabilities": ["reset","set"],
-   "confidential": {"outcome":true,"ports":["value"],"reached":true},
    "declaration": {"home":{"capsule":"customshow.machine","host":"nodes"},"id":"customshow.machine.apply","logic":{"op":{"name":"set","variable":"customshow.machine.value"}},"origin":{"created_ms":1793059200000,"made_by":{"id":"customshow","kind":"package"}},"owner":{"id":"customshow","kind":"package"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"Defines the default state-machine behaviour and its owned actions.","intent":"Declares bar apply for CAS interaction.","title_key":"capsule.machines.bar_show.apply.title"},"type":{"id":"step","version":1}},
    "execution": {"op":{"name":"set","variable":"customshow.machine.value"},"source":{"capsule":"customshow.machine.apply","path":"/logic/op"}},
    "home": {"capsule":"customshow.machine","host":"nodes","revision":1},
@@ -1119,7 +1098,6 @@
   },
   "customshow.machine.reset": {
    "capabilities": ["reset","set"],
-   "confidential": {"outcome":true,"ports":["value"],"reached":true},
    "declaration": {"home":{"capsule":"customshow.machine","host":"nodes"},"id":"customshow.machine.reset","logic":{"op":{"name":"set","variable":"customshow.machine.value"}},"origin":{"created_ms":1793059200000,"made_by":{"id":"customshow","kind":"package"}},"owner":{"id":"customshow","kind":"package"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"Defines the default state-machine behaviour and its owned actions.","intent":"Declares bar reset for CAS interaction.","title_key":"capsule.machines.bar_show.reset.title"},"type":{"id":"step","version":1}},
    "execution": {"op":{"name":"set","variable":"customshow.machine.value"},"source":{"capsule":"customshow.machine.reset","path":"/logic/op"}},
    "home": {"capsule":"customshow.machine","host":"nodes","revision":1},
@@ -1132,7 +1110,6 @@
   },
   "customshow.machine.value": {
    "capabilities": ["reset","set"],
-   "confidential": {"ports":["value"]},
    "declaration": {"home":{"capsule":"customshow.machine","host":"nodes"},"id":"customshow.machine.value","logic":{"op":{"audience":"local","lifetime":"session","name":"variable","value":"hidden","value_type":{"kind":"choice","values":["hidden","visible"]}}},"origin":{"created_ms":1793059200000,"made_by":{"id":"customshow","kind":"package"}},"owner":{"id":"customshow","kind":"package"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"Defines the default state-machine behaviour and its owned actions.","intent":"Declares bar value for CAS interaction.","title_key":"capsule.machines.bar_show.value.title"},"type":{"id":"variable","version":1}},
    "execution": {"op":{"audience":"local","lifetime":"session","name":"variable","value":"hidden","value_type":{"kind":"choice","values":["hidden","visible"]}},"source":{"capsule":"customshow.machine.value","path":"/logic/op"}},
    "home": {"capsule":"customshow.machine","host":"nodes","revision":1},
@@ -2745,7 +2722,6 @@
   },
   "machines.bar_show": {
    "capabilities": ["reset","set"],
-   "confidential": {"outcome":true},
    "declaration": {"id":"machines.bar_show","logic":{"op":{"name":"state_machine"}},"machine":{"initial":"hidden","max_steps_per_event":2,"states":[{"entry":["machines.bar_show.reset"],"exit":[],"name":"hidden"},{"entry":["machines.bar_show.apply"],"exit":["machines.bar_show.reset"],"name":"visible"}],"transitions":[{"event":"gesture.press","from":"hidden","priority":10,"to":"visible"},{"event":"gesture.press","from":"visible","guard":{"capsule":"machines.bar_show.allowed","port":"out"},"priority":20,"to":"hidden"}]},"origin":{"created_ms":1793059200000,"made_by":{"id":"capsuleer","kind":"system"}},"owner":{"id":"capsuleer","kind":"system"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"Defines the default state-machine behaviour and its owned actions.","intent":"Declares bar states for CAS interaction.","title_key":"capsule.machines.bar_show.title"},"type":{"id":"state_machine","version":1},"wires":[{"from":{"capsule":"machines.bar_show.zero","port":"out"},"to":{"capsule":"machines.bar_show.reset","port":"value"}},{"from":{"capsule":"machines.bar_show.next","port":"out"},"to":{"capsule":"machines.bar_show.apply","port":"value"}}]},
    "execution": {"op":{"name":"state_machine"},"source":{"capsule":"machines.bar_show","path":"/logic/op"}},
    "ports": [],
@@ -2756,7 +2732,6 @@
   },
   "machines.bar_show.allowed": {
    "capabilities": ["reset","set"],
-   "confidential": {"ports":["out"]},
    "declaration": {"bindings":[{"port":"out","source":{"kind":"context","ref":"event.target_matches"}}],"home":{"capsule":"machines.bar_show","host":"nodes"},"id":"machines.bar_show.allowed","logic":{"op":{"name":"input","value_type":{"kind":"bool"}}},"origin":{"created_ms":1793059200000,"made_by":{"id":"capsuleer","kind":"system"}},"owner":{"id":"capsuleer","kind":"system"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"Defines the default state-machine behaviour and its owned actions.","intent":"Declares bar allowed for CAS interaction.","title_key":"capsule.machines.bar_show.allowed.title"},"type":{"id":"rule","version":1}},
    "execution": {"op":{"name":"input","value_type":{"kind":"bool"}},"source":{"capsule":"machines.bar_show.allowed","path":"/logic/op"}},
    "home": {"capsule":"machines.bar_show","host":"nodes","revision":1},
@@ -2768,7 +2743,6 @@
   },
   "machines.bar_show.apply": {
    "capabilities": ["reset","set"],
-   "confidential": {"outcome":true,"ports":["value"],"reached":true},
    "declaration": {"home":{"capsule":"machines.bar_show","host":"nodes"},"id":"machines.bar_show.apply","logic":{"op":{"name":"set","variable":"machines.bar_show.value"}},"origin":{"created_ms":1793059200000,"made_by":{"id":"capsuleer","kind":"system"}},"owner":{"id":"capsuleer","kind":"system"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"Defines the default state-machine behaviour and its owned actions.","intent":"Declares bar apply for CAS interaction.","title_key":"capsule.machines.bar_show.apply.title"},"type":{"id":"step","version":1}},
    "execution": {"op":{"name":"set","variable":"machines.bar_show.value"},"source":{"capsule":"machines.bar_show.apply","path":"/logic/op"}},
    "home": {"capsule":"machines.bar_show","host":"nodes","revision":1},
@@ -2792,7 +2766,6 @@
   },
   "machines.bar_show.reset": {
    "capabilities": ["reset","set"],
-   "confidential": {"outcome":true,"ports":["value"],"reached":true},
    "declaration": {"home":{"capsule":"machines.bar_show","host":"nodes"},"id":"machines.bar_show.reset","logic":{"op":{"name":"set","variable":"machines.bar_show.value"}},"origin":{"created_ms":1793059200000,"made_by":{"id":"capsuleer","kind":"system"}},"owner":{"id":"capsuleer","kind":"system"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"Defines the default state-machine behaviour and its owned actions.","intent":"Declares bar reset for CAS interaction.","title_key":"capsule.machines.bar_show.reset.title"},"type":{"id":"step","version":1}},
    "execution": {"op":{"name":"set","variable":"machines.bar_show.value"},"source":{"capsule":"machines.bar_show.reset","path":"/logic/op"}},
    "home": {"capsule":"machines.bar_show","host":"nodes","revision":1},
@@ -2805,7 +2778,6 @@
   },
   "machines.bar_show.value": {
    "capabilities": ["reset","set"],
-   "confidential": {"ports":["value"]},
    "declaration": {"home":{"capsule":"machines.bar_show","host":"nodes"},"id":"machines.bar_show.value","logic":{"op":{"audience":"local","lifetime":"session","name":"variable","value":"hidden","value_type":{"kind":"choice","values":["hidden","visible"]}}},"origin":{"created_ms":1793059200000,"made_by":{"id":"capsuleer","kind":"system"}},"owner":{"id":"capsuleer","kind":"system"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"Defines the default state-machine behaviour and its owned actions.","intent":"Declares bar value for CAS interaction.","title_key":"capsule.machines.bar_show.value.title"},"type":{"id":"variable","version":1}},
    "execution": {"op":{"audience":"local","lifetime":"session","name":"variable","value":"hidden","value_type":{"kind":"choice","values":["hidden","visible"]}},"source":{"capsule":"machines.bar_show.value","path":"/logic/op"}},
    "home": {"capsule":"machines.bar_show","host":"nodes","revision":1},
@@ -2838,7 +2810,6 @@
   },
   "machines.drag.allowed": {
    "capabilities": ["reset","set"],
-   "confidential": {"ports":["out"]},
    "declaration": {"bindings":[{"port":"out","source":{"kind":"context","ref":"event.target_matches"}}],"home":{"capsule":"machines.drag","host":"nodes"},"id":"machines.drag.allowed","logic":{"op":{"name":"input","value_type":{"kind":"bool"}}},"origin":{"created_ms":1793059200000,"made_by":{"id":"capsuleer","kind":"system"}},"owner":{"id":"capsuleer","kind":"system"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"Defines the default state-machine behaviour and its owned actions.","intent":"Declares whether the capsule may move, or the drop is on an offered place.","title_key":"capsule.machines.drag.allowed.title"},"type":{"id":"rule","version":1}},
    "execution": {"op":{"name":"input","value_type":{"kind":"bool"}},"source":{"capsule":"machines.drag.allowed","path":"/logic/op"}},
    "home": {"capsule":"machines.drag","host":"nodes","revision":1},
@@ -2860,7 +2831,6 @@
   },
   "machines.layout_switch.allowed": {
    "capabilities": ["reset","set"],
-   "confidential": {"ports":["out"]},
    "declaration": {"bindings":[{"port":"out","source":{"kind":"context","ref":"event.target_matches"}}],"home":{"capsule":"machines.layout_switch","host":"nodes"},"id":"machines.layout_switch.allowed","logic":{"op":{"name":"input","value_type":{"kind":"bool"}}},"origin":{"created_ms":1793059200000,"made_by":{"id":"capsuleer","kind":"system"}},"owner":{"id":"capsuleer","kind":"system"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"Defines the default state-machine behaviour and its owned actions.","intent":"Declares whether this app may choose a layout, and whether letting go applies one.","title_key":"capsule.machines.layout_switch.allowed.title"},"type":{"id":"rule","version":1}},
    "execution": {"op":{"name":"input","value_type":{"kind":"bool"}},"source":{"capsule":"machines.layout_switch.allowed","path":"/logic/op"}},
    "home": {"capsule":"machines.layout_switch","host":"nodes","revision":1},
@@ -2872,7 +2842,6 @@
   },
   "machines.pop_out": {
    "capabilities": ["reset","set"],
-   "confidential": {"outcome":true},
    "declaration": {"id":"machines.pop_out","machine":{"initial":"docked","max_steps_per_event":2,"states":[{"entry":["machines.pop_out.reset"],"exit":[],"name":"docked"},{"entry":["machines.pop_out.apply","machines.pop_out.open"],"exit":["machines.pop_out.reset"],"name":"floating"}],"transitions":[{"event":"menu.pop_out","from":"docked","priority":10,"to":"floating"},{"event":"menu.dock","from":"floating","guard":{"capsule":"machines.pop_out.allowed","port":"out"},"priority":20,"to":"docked"}]},"origin":{"created_ms":1793059200000,"made_by":{"id":"capsuleer","kind":"system"}},"owner":{"id":"capsuleer","kind":"system"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"Defines the default state-machine behaviour and its owned actions.","intent":"Declares popout states for CAS interaction.","title_key":"capsule.machines.pop_out.title"},"type":{"id":"state_machine","version":1},"wires":[{"from":{"capsule":"machines.pop_out.zero","port":"out"},"to":{"capsule":"machines.pop_out.reset","port":"value"}},{"from":{"capsule":"machines.pop_out.next","port":"out"},"to":{"capsule":"machines.pop_out.apply","port":"value"}}]},
    "execution": {"op":{"name":"state_machine"},"source":{"catalogue":"core","path":"/types/state_machine/logic"}},
    "ports": [],
@@ -2883,7 +2852,6 @@
   },
   "machines.pop_out.allowed": {
    "capabilities": ["reset","set"],
-   "confidential": {"ports":["out"]},
    "declaration": {"bindings":[{"port":"out","source":{"kind":"context","ref":"event.target_matches"}}],"home":{"capsule":"machines.pop_out","host":"nodes"},"id":"machines.pop_out.allowed","logic":{"op":{"name":"input","value_type":{"kind":"bool"}}},"origin":{"created_ms":1793059200000,"made_by":{"id":"capsuleer","kind":"system"}},"owner":{"id":"capsuleer","kind":"system"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"Defines the default state-machine behaviour and its owned actions.","intent":"Declares popout allowed for CAS interaction.","title_key":"capsule.machines.pop_out.allowed.title"},"type":{"id":"rule","version":1}},
    "execution": {"op":{"name":"input","value_type":{"kind":"bool"}},"source":{"capsule":"machines.pop_out.allowed","path":"/logic/op"}},
    "home": {"capsule":"machines.pop_out","host":"nodes","revision":1},
@@ -2895,7 +2863,6 @@
   },
   "machines.pop_out.apply": {
    "capabilities": ["reset","set"],
-   "confidential": {"outcome":true,"ports":["value"],"reached":true},
    "declaration": {"home":{"capsule":"machines.pop_out","host":"nodes"},"id":"machines.pop_out.apply","logic":{"op":{"name":"set","variable":"machines.pop_out.value"}},"origin":{"created_ms":1793059200000,"made_by":{"id":"capsuleer","kind":"system"}},"owner":{"id":"capsuleer","kind":"system"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"Defines the default state-machine behaviour and its owned actions.","intent":"Declares popout apply for CAS interaction.","title_key":"capsule.machines.pop_out.apply.title"},"type":{"id":"step","version":1}},
    "execution": {"op":{"name":"set","variable":"machines.pop_out.value"},"source":{"capsule":"machines.pop_out.apply","path":"/logic/op"}},
    "home": {"capsule":"machines.pop_out","host":"nodes","revision":1},
@@ -2919,7 +2886,6 @@
   },
   "machines.pop_out.open": {
    "capabilities": ["reset","set"],
-   "confidential": {"outcome":true,"ports":["capsule","error_code","error_reason"],"reached":true},
    "declaration": {"bindings":[{"port":"capsule","source":{"kind":"context","ref":"event.capsule"}}],"home":{"capsule":"machines.pop_out","host":"nodes"},"id":"machines.pop_out.open","logic":{"op":{"action":"open_capsule","moves_money":false,"name":"effect","needs_approval":false}},"origin":{"created_ms":1793059200000,"made_by":{"id":"capsuleer","kind":"system"}},"owner":{"id":"capsuleer","kind":"system"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"Defines the default state-machine behaviour and its owned actions.","intent":"Declares popout open for CAS interaction.","title_key":"capsule.machines.pop_out.open.title"},"type":{"id":"step","version":1}},
    "execution": {"op":{"action":"open_capsule","moves_money":false,"name":"effect","needs_approval":false},"source":{"capsule":"machines.pop_out.open","path":"/logic/op"}},
    "home": {"capsule":"machines.pop_out","host":"nodes","revision":1},
@@ -2931,7 +2897,6 @@
   },
   "machines.pop_out.reset": {
    "capabilities": ["reset","set"],
-   "confidential": {"outcome":true,"ports":["value"],"reached":true},
    "declaration": {"home":{"capsule":"machines.pop_out","host":"nodes"},"id":"machines.pop_out.reset","logic":{"op":{"name":"set","variable":"machines.pop_out.value"}},"origin":{"created_ms":1793059200000,"made_by":{"id":"capsuleer","kind":"system"}},"owner":{"id":"capsuleer","kind":"system"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"Defines the default state-machine behaviour and its owned actions.","intent":"Declares popout reset for CAS interaction.","title_key":"capsule.machines.pop_out.reset.title"},"type":{"id":"step","version":1}},
    "execution": {"op":{"name":"set","variable":"machines.pop_out.value"},"source":{"capsule":"machines.pop_out.reset","path":"/logic/op"}},
    "home": {"capsule":"machines.pop_out","host":"nodes","revision":1},
@@ -2944,7 +2909,6 @@
   },
   "machines.pop_out.value": {
    "capabilities": ["reset","set"],
-   "confidential": {"ports":["value"]},
    "declaration": {"home":{"capsule":"machines.pop_out","host":"nodes"},"id":"machines.pop_out.value","logic":{"op":{"audience":"local","lifetime":"session","name":"variable","value":"docked","value_type":{"kind":"choice","values":["docked","floating"]}}},"origin":{"created_ms":1793059200000,"made_by":{"id":"capsuleer","kind":"system"}},"owner":{"id":"capsuleer","kind":"system"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"Defines the default state-machine behaviour and its owned actions.","intent":"Declares popout value for CAS interaction.","title_key":"capsule.machines.pop_out.value.title"},"type":{"id":"variable","version":1}},
    "execution": {"op":{"audience":"local","lifetime":"session","name":"variable","value":"docked","value_type":{"kind":"choice","values":["docked","floating"]}},"source":{"capsule":"machines.pop_out.value","path":"/logic/op"}},
    "home": {"capsule":"machines.pop_out","host":"nodes","revision":1},

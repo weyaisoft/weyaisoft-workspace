@@ -122,6 +122,36 @@ fn cas_bar_toggles_and_inspection_keeps_its_state_and_locals() {
     }
 }
 
+/// Goal 13: a machine run the host asks to trace replies with its trace, which ends at the step that failed; the run's
+/// failure holds the reason. A run not asked for has no trace, and a trace that can't be written leaves the run reported.
+#[test]
+fn a_traced_machine_run_replies_with_its_trace_and_the_failure_reason() {
+    let _serial = serial(); let id = open("en-GB"); let image = image(); let mut native = Session::new(&image,"en-GB");
+    let m = "casmachines.popout";
+    let traced = Inputs::new().at(AT).traced();
+    let start = native.start_machine(m,&traced).unwrap();
+    let mut expected = held(machine(&start),&native);
+    expected["trace"] = start.trace(&image,"qa.trace.start").unwrap();
+    assert_eq!(ok(json!({"op":"start_machine","session":id,"machine":m,"inputs":{"at":AT},"trace":"qa.trace.start"})),expected);
+    // Pop out without the capsule it needs fails at the open step.
+    let failed = native.machine_event(m,"menu.pop_out",&traced).unwrap();
+    let mut expected = held(machine(&failed),&native);
+    expected["trace"] = failed.trace(&image,"qa.trace.popout").unwrap();
+    let reply = ok(json!({"op":"machine_event","session":id,"machine":m,"event":"menu.pop_out","inputs":{"at":AT},"trace":"qa.trace.popout"}));
+    assert_eq!(reply,expected);
+    let last = reply["trace"]["steps"].as_array().unwrap().last().unwrap().clone();
+    assert_eq!((last["capsule"].as_str(),last["error_code"].as_str()),(Some("casmachines.popout.open"),Some("unknown_input")),"{reply:#}");
+    assert_eq!(reply["failure"]["code"],"unknown_input");
+    assert!(!reply["failure"]["reason"].as_str().unwrap().is_empty(),"{reply:#}");
+    // Untraced: no trace key. A malformed run id: the run is still reported, with why there is no trace.
+    let plain = ok(json!({"op":"machine_event","session":id,"machine":m,"event":"menu.pop_out","inputs":{"at":AT}}));
+    assert!(plain.get("trace").is_none() && plain.get("trace_refused").is_none(),"{plain:#}");
+    let refused = ok(json!({"op":"machine_event","session":id,"machine":m,"event":"menu.pop_out","inputs":{"at":AT},"trace":"Not a run id"}));
+    assert_eq!(refused["trace_refused"]["code"],"R_TRACE","{refused:#}");
+    assert_eq!(refused["failure"]["code"],"unknown_input");
+    error(2,&call(json!({"op":"machine_event","session":id,"machine":m,"event":"menu.pop_out","trace":7})));
+}
+
 /// Done 2: script outputs, effects, shared writes and repeated calls match the existing runner.
 #[test]
 fn script_results_and_shared_writes_match_native() {

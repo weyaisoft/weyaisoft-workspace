@@ -1,7 +1,7 @@
 {
  "schema": "capsuleer/core@1",
  "log_levels": ["debug", "info", "warning", "error"],
- "version": 8,
+ "version": 9,
  "frame_pairs": [
   {
    "foreground": "text",
@@ -5308,6 +5308,15 @@
      },
      "purpose": "The capsule pressed."
     }
+   ],
+   "context": [
+    {
+     "name": "target_matches",
+     "value_type": {
+      "kind": "bool"
+     },
+     "purpose": "True when the gesture landed where the machine can act on it (the capsule itself, an offered place, a layout to apply). The renderer works it out."
+    }
    ]
   },
   {
@@ -5344,6 +5353,15 @@
       "unit": "px"
      },
      "purpose": "How far it moved down."
+    }
+   ],
+   "context": [
+    {
+     "name": "target_matches",
+     "value_type": {
+      "kind": "bool"
+     },
+     "purpose": "True when the gesture landed where the machine can act on it (the capsule itself, an offered place, a layout to apply). The renderer works it out."
     }
    ]
   },
@@ -5416,6 +5434,15 @@
      },
      "purpose": "The capsule to pop out."
     }
+   ],
+   "context": [
+    {
+     "name": "target_matches",
+     "value_type": {
+      "kind": "bool"
+     },
+     "purpose": "True when the gesture landed where the machine can act on it (the capsule itself, an offered place, a layout to apply). The renderer works it out."
+    }
    ]
   },
   {
@@ -5432,6 +5459,15 @@
       "to": "capsule"
      },
      "purpose": "The capsule to dock."
+    }
+   ],
+   "context": [
+    {
+     "name": "target_matches",
+     "value_type": {
+      "kind": "bool"
+     },
+     "purpose": "True when the gesture landed where the machine can act on it (the capsule itself, an offered place, a layout to apply). The renderer works it out."
     }
    ]
   },
@@ -5450,6 +5486,15 @@
      },
      "purpose": "The capsule grabbed."
     }
+   ],
+   "context": [
+    {
+     "name": "target_matches",
+     "value_type": {
+      "kind": "bool"
+     },
+     "purpose": "True when the gesture landed where the machine can act on it (the capsule itself, an offered place, a layout to apply). The renderer works it out."
+    }
    ]
   },
   {
@@ -5466,6 +5511,15 @@
       "to": "capsule"
      },
      "purpose": "The capsule that was being dragged."
+    }
+   ],
+   "context": [
+    {
+     "name": "target_matches",
+     "value_type": {
+      "kind": "bool"
+     },
+     "purpose": "True when the gesture landed where the machine can act on it (the capsule itself, an offered place, a layout to apply). The renderer works it out."
     }
    ]
   },
@@ -5484,6 +5538,15 @@
      },
      "purpose": "The app the layout is for."
     }
+   ],
+   "context": [
+    {
+     "name": "target_matches",
+     "value_type": {
+      "kind": "bool"
+     },
+     "purpose": "True when the gesture landed where the machine can act on it (the capsule itself, an offered place, a layout to apply). The renderer works it out."
+    }
    ]
   },
   {
@@ -5501,6 +5564,15 @@
      },
      "purpose": "The app the layout is for."
     }
+   ],
+   "context": [
+    {
+     "name": "target_matches",
+     "value_type": {
+      "kind": "bool"
+     },
+     "purpose": "True when the gesture landed where the machine can act on it (the capsule itself, an offered place, a layout to apply). The renderer works it out."
+    }
    ]
   },
   {
@@ -5517,6 +5589,15 @@
       "to": "capsule"
      },
      "purpose": "The app the layout is for."
+    }
+   ],
+   "context": [
+    {
+     "name": "target_matches",
+     "value_type": {
+      "kind": "bool"
+     },
+     "purpose": "True when the gesture landed where the machine can act on it (the capsule itself, an offered place, a layout to apply). The renderer works it out."
     }
    ]
   },
