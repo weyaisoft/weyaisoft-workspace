@@ -206,3 +206,15 @@ fn a_package_type_whose_label_key_does_not_resolve_is_refused_without_writing_ou
     assert!(!out.exists());
     fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn a_manual_input_that_is_not_a_capsule_file_is_refused_without_writing_output() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let out = root.join("target").join(format!("manual-not-capsule-{}.md", std::process::id()));
+    let change_set = root.join("capsuleer-schemas/examples/invalid/codes-binding-twice.json");
+    let run = capc(&out, &[change_set], false);
+    assert_eq!(run.status.code(), Some(1));
+    let stdout = String::from_utf8_lossy(&run.stdout);
+    assert!(stdout.contains("T_MANUAL") && stdout.contains("manual inputs must be capsule files"), "{stdout}");
+    assert!(!out.exists());
+}

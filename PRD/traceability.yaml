@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 2208d36543d05fe780175e4c074f68ea6e8475cfd2fcdbab1d004255f312e9c2
+  reviewed_sha256: 7963530b2d751f88dcec3d326a021341a995dfa69fa28d235ea0a504f6db37a0
 - path: README.md
   role: support
   mode: inline
@@ -10790,7 +10790,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 2a26712db09ac4f8655c54759668e0089df3bc608825c0c8f7118e1e0660d432
+  reviewed_sha256: 7054ab0a4aac05c5fabf762c875ac7e76f9a036d2d10252615f04732d277472d
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -11171,7 +11171,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: 36ec30bbbeae4d886d5c327404c48523437211ce93c95607072cde02603bb5b5
+  reviewed_sha256: 2870dca8d21a2d8d68e1408b86f96c4fc9f9763f476b7d03265aaa7bd89b1d80
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -35714,7 +35714,7 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
       and the differential to capc's corpus and nearest-name tests; no change needed here.
-  reviewed_sha256: 1aed29423063fdf8821eb3de58ba2b03ede8781cc056389bd2322ea29f38f741
+  reviewed_sha256: 75cf1ecff90a0284a60e87d33cb11f59b9c2067af9786a64bae399cef03ad2a1
 - path: capsuleer-schemas/examples/invalid/app-with-home.json
   role: support
   mode: manifest
@@ -39455,6 +39455,1113 @@ files:
     reviewed_revision: 5
     review_note: Reviewed IMP-0022 revision 5 - only its status (implemented) and its checker's name (capc) changed; this file's role is unchanged.
   reviewed_sha256: d8e8d3f7aae85fdfa9f74f537c21bad656a866ea10071ccc9180cea14df1a693
+- path: capsuleer-schemas/examples/invalid/codes-binding-twice.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: fb8dffa17c6cb3d8b6838730f8cbc293cc5b30f964a53274ae8a863e2a70587b
+- path: capsuleer-schemas/examples/invalid/codes-catalogue-no-migration.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 3a896e2022b02be4d65e25f4e1a0d9e0d593e03e33d70ec9e0f4b8074a05a388
+- path: capsuleer-schemas/examples/invalid/codes-delete-wrong-revision.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: d03ee6b42817677b5fc9cf25eb6969910095a42fa57e6bdafe67e192f5fa7329
+- path: capsuleer-schemas/examples/invalid/codes-emit-renderer-event.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 6fa1096c344600fca1b743c56b4c4d57b52964a09ee7454621fc1774952db816
+- path: capsuleer-schemas/examples/invalid/codes-fail-empty-reason.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 402e5993a301e6f3e223ea8da0a86f97c27b9162d871341896c89f61216d88cc
+- path: capsuleer-schemas/examples/invalid/codes-finally-not-a-step.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: dc809cd795c8da5e5ebe301f2023790bbcb1ab4e2f3cec5bf6107eec64175a16
+- path: capsuleer-schemas/examples/invalid/codes-finally-on-a-program.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 6759f6841423f7ad1c2c4013700c135171699c3f2be07d383c9111731c1f50d6
+- path: capsuleer-schemas/examples/invalid/codes-flow-foreign-step.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 4f9757d48f8648d8b01186dc8d1ecf4203b8d2c17345e57a80d95f80bbb17130
+- path: capsuleer-schemas/examples/invalid/codes-flow-into-trigger.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 408b3ffcc1518bfaf43f11541f52eaf6eed43655204a81e40ae29f2587c97d65
+- path: capsuleer-schemas/examples/invalid/codes-flow-on-a-program.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 40fb91e9dc7d4fa24bedc2b96c4bcff4b185ac113ae4b7418ae005a1092ecd7e
+- path: capsuleer-schemas/examples/invalid/codes-flow-unknown-exit.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: f81db1a2073cba5678db97f8a179d5f53c848531abb088eaf419ffdc3a147e66
+- path: capsuleer-schemas/examples/invalid/codes-keymap-not-a-keymap.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: f0708c3d73c5a4c2e6b573192c569a1c53bbdadc29274eb6770958bc1990bdef
+- path: capsuleer-schemas/examples/invalid/codes-layout-on-a-text.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 7849ecd5c3b8cf0aa5e26464bca522d0f311028701fec4f4522141f9a177ae22
+- path: capsuleer-schemas/examples/invalid/codes-layout-with-home.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 11307a088cb3b5e1c61a976d9ff72410f7238679c26947ea632872a92bb4540a
+- path: capsuleer-schemas/examples/invalid/codes-layout-without-layout.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: e13687b29658e153a53e42a8fffc6ac4df0301786f24b99d7673c28c4f3ad1a9
+- path: capsuleer-schemas/examples/invalid/codes-op-not-the-types.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 48756b4a1d6ed65dd8a5b22c99e1f5c79e180a97c3993f89405e5d66fee903bd
+- path: capsuleer-schemas/examples/invalid/codes-port-repeated.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: fa6813f180f037b0d1e8a0017ab2e47219afaaa89cedd0e4fcc7411340b566e6
+- path: capsuleer-schemas/examples/invalid/codes-port-type-unbound.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: f406aa2338135729b0c393ded0d0fed0ac305cb59744a76e264406e13af20b1b
+- path: capsuleer-schemas/examples/invalid/codes-port-wrong-direction.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: c782bd86d891b313422132dd96b1877dcbcedeca5236f0a597bf3777d1a67ed0
+- path: capsuleer-schemas/examples/invalid/codes-port-wrong-flag.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 1ef3debab1bb65af92b678d3ad61eb9263ffe95aff8d043575c41603354243e4
+- path: capsuleer-schemas/examples/invalid/codes-schema-repeated-items.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 3bb054541303106f7866bffcd972bd40c426fa04ec8590a8884cface8dc9eb60
+- path: capsuleer-schemas/examples/invalid/codes-schema-too-short.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: a3f7019b859dcddaf95af2d996640172c1c075187413c352bd2a8d5d48f3d19d
+- path: capsuleer-schemas/examples/invalid/codes-schema-wrong-type.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 45d2ca138921e1f4923af04760517e50fc834ba037d51b629f2a8bcc68a34abe
+- path: capsuleer-schemas/examples/invalid/codes-secret-bound-elsewhere.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: dfdff71dcde592c027258ac8c30ddda2c85448abe33a8d05cf8332ccc3301321
+- path: capsuleer-schemas/examples/invalid/codes-secret-effect-unfit.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: d00203879e4f448bf33fbd7f4d03a536dbeb80465aabc99fdbe718240462ff2d
+- path: capsuleer-schemas/examples/invalid/codes-setting-twice.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 2e9fb1529fe2800325b637530163cb017001b0c047f2aef8c8493afed662afe1
+- path: capsuleer-schemas/examples/invalid/codes-setting-wrong-revision.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: b1c6fd908c4e9415d052fc46126696d7b7a990373b30e379cdc3ae24dea9a0b0
+- path: capsuleer-schemas/examples/invalid/codes-test-foreign-exit.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 3a059851b69ecafbbe99b3d4b6b8c935dd8bcb7292888c830f165d6c5582f713
+- path: capsuleer-schemas/examples/invalid/codes-test-null-exit.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 7e1f0c6bc47bf6e1bb3a761e942f4cc0d98a2cc25aefaffdb1124c5f64967253
+- path: capsuleer-schemas/examples/invalid/codes-test-unbound-port.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 4c3eda2f75fa0409e33c8f73f920ecffc9857a175460ac3add35020333139f77
+- path: capsuleer-schemas/examples/invalid/codes-text-unknown-prop.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 2fe9c542ad1647136d145b349e13eefcae8220b2e31af6a5dcfb24e9f953ce39
+- path: capsuleer-schemas/examples/invalid/codes-trace-shape.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 78815139f38b055cd6034d2827c07b82aab9d9a804fde65c63e0234f0e873966
+- path: capsuleer-schemas/examples/invalid/codes-type-form-not-drawn.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 450db2d29991d8aba259385a5bbb540a60802d5b5e8085e9cda16f6b9c40026f
+- path: capsuleer-schemas/examples/invalid/codes-type-forms-without-renderer.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 54b582cd1f9c3a7dd38770fef5c599ecf642d6949b6e5d69622568c3690edf3d
+- path: capsuleer-schemas/examples/invalid/codes-type-unknown-group.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 44e28e06adae659aeeb7d0f1720a5029971697307208ac26757b4136117128d5
+- path: capsuleer-schemas/examples/invalid/codes-variable-binding-type.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 4efbb68a5baa6e6e22556cb9728da30992ec0343b919a02d1c36d5961d2c09e9
+- path: capsuleer-schemas/examples/invalid/codes-verdict-on-a-script.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 328f73184c9f3fb5afab7c7b9d56d5374d905f247ee49bb177e74b9347aed250
+- path: capsuleer-schemas/examples/invalid/codes-wire-not-a-member.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 54485ceec1d288f17530e26daf5dbb94fd78d8f6d0312bca751115f1fb4d3907
+- path: capsuleer-schemas/examples/invalid/codes-wire-unknown-port.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 5dea79d621599e5fe479272bf41fe9d71c683c8e04c172976411dfd006d66bca
+- path: capsuleer-schemas/examples/invalid/codes-wire-wrong-direction.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: cc224ba3bf219017a5b1e818c89a70c02546a709a2246dedaec051c72f9418b7
+- path: capsuleer-schemas/examples/invalid/codes-wires-on-a-rule.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: d96c4e6fe9a57975cb256d1b948186a40071b4f37d9532c87db4fb2ad205ad2d
 - path: capsuleer-schemas/examples/invalid/collapse-order-above.json
   role: test
   mode: manifest
@@ -62696,6 +63803,114 @@ files:
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
   reviewed_sha256: 99c1ac9bd0c534bb2df6679ccff61fdd480b6f1f7b70e2bc096491570df6c825
+- path: capsuleer-schemas/examples/invalid/ops-any-port-type.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: e5673fc465df6b1d2c50196622b5daeeeba164358bb9d02cc5e1ad418bbbdd0f
+- path: capsuleer-schemas/examples/invalid/ops-clamp-port-type.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 79c05a875d859831a88c53b0c9f50e356d0c39916e8ec9293c6bb14083e8602d
+- path: capsuleer-schemas/examples/invalid/ops-clock-port-type.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 5b2df655d1dc7eb492b8c4561f6c8a528c86a1014465d69381fe079ea994a580
+- path: capsuleer-schemas/examples/invalid/ops-cycle-unit.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: b75124f46ddf2b89cd193e63f53d86a5a4e4ad9b9cb09d56e8a25b8f3832c7cf
 - path: capsuleer-schemas/examples/invalid/ops-date-days-unit.json
   role: test
   mode: manifest
@@ -62970,6 +64185,33 @@ files:
       and round 2 loop-body dominance and complete interfaces. Secret types and execution remain later
       delivery.
   reviewed_sha256: eac3c92de08a71b64846d19bad759d6a330aead4e802724d01e80a6bfc277dbb
+- path: capsuleer-schemas/examples/invalid/ops-disabled-unknown-port.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 0068df675f61a1f682ba61373bdde765184dc5cce3555c64bc59c111cdb4b58d
 - path: capsuleer-schemas/examples/invalid/ops-each-bound.json
   role: test
   mode: manifest
@@ -63381,6 +64623,33 @@ files:
       and round 2 loop-body dominance and complete interfaces. Secret types and execution remain later
       delivery.
   reviewed_sha256: a66e0ac1876f2b0d25b28b6f941c0583e935a7b30a9706abdcbdc7b6c6494183
+- path: capsuleer-schemas/examples/invalid/ops-fallback-port-type.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 3287639fba20e866290d2735a97588360c99a8cbe61c2d5999ae1d42b42fcd3b
 - path: capsuleer-schemas/examples/invalid/ops-filter-component.json
   role: test
   mode: manifest
@@ -65436,6 +66705,33 @@ files:
       and round 2 loop-body dominance and complete interfaces. Secret types and execution remain later
       delivery.
   reviewed_sha256: a92e6be8cd0210d0adf44398fa30a589e0ab44911a3be4c2d3e0a70f5ee73cf8
+- path: capsuleer-schemas/examples/invalid/ops-latch-port-type.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 0b76fa13956d78f7376530204a94a784580e0667619c1555db4bc17c14016f66
 - path: capsuleer-schemas/examples/invalid/ops-loop-index.json
   role: test
   mode: manifest
@@ -66086,6 +67382,33 @@ files:
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
   reviewed_sha256: b678e7e46d0246effd2a2961a50e2b6fc918592f049a9ec1725249439be3b2f4
+- path: capsuleer-schemas/examples/invalid/ops-member-port-type.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: f1f7deae255cf127fb75669ce3fda70e0a27ae985db527dfe37314d16bb6bb47
 - path: capsuleer-schemas/examples/invalid/ops-optional_make.json
   role: test
   mode: manifest
@@ -66360,6 +67683,33 @@ files:
       and round 2 loop-body dominance and complete interfaces. Secret types and execution remain later
       delivery.
   reviewed_sha256: 415405d1bb24d826a0287a531159d3bb2b0f09cda95171785d43a1243a2364c3
+- path: capsuleer-schemas/examples/invalid/ops-peak-port-type.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: d61ed43178d7b673a5bd1d7f8326e168d71df72da4ea4ea3f005dc313f50d823
 - path: capsuleer-schemas/examples/invalid/ops-range-bounds.json
   role: test
   mode: manifest
@@ -66497,6 +67847,33 @@ files:
       and round 2 loop-body dominance and complete interfaces. Secret types and execution remain later
       delivery.
   reviewed_sha256: 4d8e7d25e8dc3c10e466af0636cd23d666fd9728c24621d97b7defbc3f4a72a5
+- path: capsuleer-schemas/examples/invalid/ops-range-port-type.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 454f19f131779200a5bd446b5cda83c0c42331592405143caa7ce6baa3f095f9
 - path: capsuleer-schemas/examples/invalid/ops-ranges-default.json
   role: test
   mode: manifest
@@ -67730,6 +69107,60 @@ files:
       and round 2 loop-body dominance and complete interfaces. Secret types and execution remain later
       delivery.
   reviewed_sha256: 6624b22044912d1894ebc4340387f633addcc398d23b1bb1a3f833f987880a14
+- path: capsuleer-schemas/examples/invalid/ops-round-port-type.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: a37cf4ce0d2db4db95b069796b93efafbec80b82f8aa5feb7e0a99a4c9c5de94
+- path: capsuleer-schemas/examples/invalid/ops-sample-port-type.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 435ac32e0abc0f754363c8ff694a289a60bdd9093d37195ea661c48382887eb0
 - path: capsuleer-schemas/examples/invalid/ops-sort-records.json
   role: test
   mode: manifest
@@ -68004,6 +69435,33 @@ files:
       and round 2 loop-body dominance and complete interfaces. Secret types and execution remain later
       delivery.
   reviewed_sha256: de53d4f5110129511ebb0a1349e2b50c6254003fca501236ae37c71327443552
+- path: capsuleer-schemas/examples/invalid/ops-state-machine-initial.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 2a281127bd8a106ec776b28bbe58af30969f5d92e74c2b0226872c12807ee589
 - path: capsuleer-schemas/examples/invalid/ops-time_add.json
   role: test
   mode: manifest
@@ -74094,6 +75552,60 @@ files:
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0024; reviewed
       against revision 1.
   reviewed_sha256: 706c7c359aeb16ae21b2c8c27160ac17d3a55f2ab8c9e4b1b454cf7ba71eabcd
+- path: capsuleer-schemas/examples/invalid/script-exit-two-steps.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: e22d99a73f3010ae6b6d59b677002940df9f8a7dd08221f8d19f31d52e730328
+- path: capsuleer-schemas/examples/invalid/script-flow-duplicate.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 7786a8494ccdc0e7b399333ab3d36859ee5e588fb3fabcfb94535c7166f9b987
 - path: capsuleer-schemas/examples/invalid/script-over-effects.json
   role: test
   mode: manifest
@@ -74224,6 +75736,33 @@ files:
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
   reviewed_sha256: d6c3799263ff37acb83f2cd693b72e4891ca8f675e7455ec537e57ba8992f968
+- path: capsuleer-schemas/examples/invalid/script-trigger-missing.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 956c720cabceefb36584ec5b2211a7215368f88ad8eb6f7a45e32ef165702064
 - path: capsuleer-schemas/examples/invalid/secret-chosen-source.json
   role: test
   mode: manifest
@@ -83958,6 +85497,33 @@ files:
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
   reviewed_sha256: d4b215d6d7c0b54adf1fb079fa28e58cb04b73d62b1a24bdc6003f2ee1f9b812
+- path: capsuleer-schemas/examples/invalid/text-description-repeats-intent.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 63131c62960830d5bc1f38d765e345fabf1b9a7160a744a5f980f3e5a3f2638a
 - path: capsuleer-schemas/examples/invalid/text-key-missing.json
   role: support
   mode: manifest
@@ -84857,6 +86423,195 @@ files:
     review_note: Reviewed REQ-0007 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here.
   reviewed_sha256: 0d31f18bbfca13d242858029053628d496a2688db2937cf08eec1d7e1149f5c3
+- path: capsuleer-schemas/examples/invalid/types-choice-value.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 98c05df33addbca17571b750b9eecbcfa689778b2e29f5776994e5a8fe6a3c95
+- path: capsuleer-schemas/examples/invalid/types-colour-value.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: fef77c07ac09a50ea08505b0dfc53501292cd2a1f94ee3a587f98838d869d7e1
+- path: capsuleer-schemas/examples/invalid/types-keymap-value.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: d6e927b53fedae0df491a487a8de12b11ae73dc1805a2b7c4be1ca5a2a7b6128
+- path: capsuleer-schemas/examples/invalid/types-length-value.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: bd0d97a6121de33e1550309059c40e09db6e01fdef42b1048451bbec7278940a
+- path: capsuleer-schemas/examples/invalid/types-ref-value.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 70b632ab20d886ac2c695ee9060ea64adad3a354a244bb3092e4764110364a73
+- path: capsuleer-schemas/examples/invalid/types-style-value.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 9e6842a683acbd24c669cdf50607674e6cb113150aef4924cb9d538182e0713f
+- path: capsuleer-schemas/examples/invalid/types-timestamp-value.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 19 refused example, pinned in expect-capc.json
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 58d365ba77e28f045be897f95bf2f4e9270e2d73ef17b626ee36eeb153aecbc9
 - path: capsuleer-schemas/examples/invalid/unit-declared-twice.json
   role: support
   mode: manifest
@@ -86919,7 +88674,7 @@ files:
     reviewed_revision: 1
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0024; reviewed
       against revision 1.
-  reviewed_sha256: 1f0064a4f52fff2e4e70d4a00380c51a3d4fc84692f3cd6ce52e847c95ee2163
+  reviewed_sha256: fbd8085d50e640187e5c7dc5dd605589a0c651672629d113de34c12b1f25bde5
 - path: capsuleer-schemas/examples/valid/dock-tabs.json
   role: implementation
   mode: manifest
@@ -91609,7 +93364,7 @@ files:
   - id: REQ-0051
     reviewed_revision: 1
     review_note: Ticket 2504 - a requirement IMP-0022 implements, cited with it.
-  reviewed_sha256: 20e04c37241e42fff25990a77d5dfb7743603fcd966ccca4432d80a57bde3aa5
+  reviewed_sha256: b4b01aab99eab35eb9911e4f3e575664ec6124460b852ee46424089b4de1bab3
 - path: capsuleer-schemas/frame-examples.test.mjs
   role: test
   mode: inline
@@ -92283,7 +94038,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 56a82d87dc733633b2207b0ad950ba248f607b911cbef8bc9d133e10cef6ccb8
+  reviewed_sha256: 5ea134fe6bf9b31ebf6fe97e860cf964fd97b74af60355c4939e775300b4f6df
 - path: capsuleer-schemas/matrix/report.json
   role: support
   mode: generated
@@ -96825,7 +98580,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: e34bccc550a06ad884674ed6f41307726290cd5268805852b954a76838747de4
+  reviewed_sha256: e10a06ed110efecb9435d31f0900e6a0fe3ea7db89246e2e76b114b4cda5f8a3
 - path: crates/capsule-compiler/src/evolution.rs
   role: implementation
   mode: inline
@@ -97356,7 +99111,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: b8f828bef49c154630e9e101136e5274a92c93cd8f57d75d75a22cd7cffe4cf1
+  reviewed_sha256: c69d629641162e96f60ba36f177c2bb6e3dabd4a53a07bf2aeb3530d87606391
 - path: crates/capsule-compiler/src/manual.rs
   role: implementation
   mode: inline
@@ -97566,7 +99321,7 @@ files:
   - id: BRN-0038
     reviewed_revision: 1
     review_note: Ticket 477 - an origin of the capability matrix this module generates.
-  reviewed_sha256: 69e351c86401353312e9f1a13d1abed416700de7fe717020fe1dcacef71e4ee4
+  reviewed_sha256: f593906d1f24ab07cccf5b9569ff95b53be8af58b3517f635f35d1a0cbefe340
 - path: crates/capsule-compiler/src/pattern.rs
   role: implementation
   mode: inline
@@ -98086,7 +99841,7 @@ files:
   - id: REQ-0051
     reviewed_revision: 1
     review_note: Ticket 2507 - a requirement IMP-0022 implements, cited with it.
-  reviewed_sha256: f34cb6152ec22e906cd5e7cceaf7dd022dfc73a40638106135ee5bfb0866ad21
+  reviewed_sha256: 47e5cbeeda8dedcf1b052d08b75a3be6925eee86356f9c962ee8a52255fe7ce2
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -98285,7 +100040,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
       trials rebuild it.
-  reviewed_sha256: a9329ca599a1a1c4de8e0843b0b881cb53973800c6a3dfb5af9644088cadf9ba
+  reviewed_sha256: fa0c65035b3baa64bb41e56cb00812dcf3dd5285a70de7b5f2053995b73a2c3b
 - path: crates/capsule-compiler/src/text.rs
   role: implementation
   mode: inline
@@ -98420,7 +100175,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: 298e59488e15d030f362fb170f959451c302f20b16ff821db055d0b9e1653785
+  reviewed_sha256: 47ed24f4db822e86cbd3dced5d7ff7d2107adb004efa943c5f1087d384419285
 - path: crates/capsule-compiler/src/types.rs
   role: implementation
   mode: inline
@@ -98646,7 +100401,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 7169f8a0c7aace54b5cef5b9099b714d06b07a1594d9848c5ab734f404aeae09
+  reviewed_sha256: 92b247177627a83495a232e3ea9c80aaee62a0735179efb866a1d734278c68cc
 - path: crates/capsule-compiler/src/tzdata.rs
   role: implementation
   mode: inline
@@ -99349,7 +101104,7 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2717 - reviewed TST-0009 revision 6 - this test is now TST-0009's evidence, with
       nearest_names.rs; no change needed here.
-  reviewed_sha256: 0dcfb0d4b1e3ee4cab6ce7b6797305ab0cbf6c20f68d4e06e2009d58ea86b265
+  reviewed_sha256: 28baf7f1061e129c8818ecd937e5460b3e24741456b74cf527973b26ba2f53c8
 - path: crates/capsule-compiler/tests/layout_lock.rs
   role: test
   mode: inline
@@ -99889,6 +101644,86 @@ files:
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
   reviewed_sha256: 082eb362333185881426ad5a41f3ee0e6f7fb5beff29641f3b78a0f05dd8c71a
+- path: crates/capsule-compiler/tests/refusal_codes.rs
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0007 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015
+    BRN-0016 BRN-0019 BRN-0021 BRN-0022 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 REQ-0007
+    REQ-0009 REQ-0011 REQ-0012 REQ-0014 REQ-0024 TST-0007).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  reviewed_sha256: b3b7b252d0a620ff4ebfa872ec018bf12363625d02eda8c4bc8929dbe1dfccfb
 - path: crates/capsule-compiler/tests/renderer_props.rs
   role: test
   mode: inline
@@ -104257,7 +106092,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 725 documents the catalogue and capsule manual.
-  reviewed_sha256: 0c8cf22c70682060cc0747a79990ef4d7df6718e074dd4edec68d6227c2bb4fb
+  reviewed_sha256: 6c08ca6056395647dafad53894f968af6cf6bba2e92ae0a89d5e900255a062b6
 - path: crates/capsule-compiler/tests/matrix.rs
   role: test
   mode: inline
@@ -112427,7 +114262,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 97d5f1a596714aae6868bd0a064a16b8c99cbd84209812ec88a59601d8c3216d
+  reviewed_sha256: b83632c09c4fc109f3e3a3bdcd563de1ae1ebcab021410b9ad0aa54e2dd8ddd3
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -112820,7 +114655,7 @@ files:
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 4. Revision 5 records status
       and evidence; the mapped coverage is unchanged.
-  reviewed_sha256: 5f6cc41cdd99417fec613d2bef5724a0684dcf88240d05d0eab04dc492570541
+  reviewed_sha256: 2ba579891f3787cff27ce2bca009fec0ff56970a0ec5c02234780c5e8b4afc71
 - path: packages/cas/frame/app.json
   role: implementation
   mode: manifest

@@ -1,0 +1,86 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "climate.refuse_fallback",
+  "made_by": {
+    "kind": "package",
+    "id": "climate"
+  },
+  "intent": "Refuse a fallback rule whose value input has the wrong type.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "climate.guard.limit",
+        "type": {
+          "id": "rule",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "climate"
+        },
+        "text": {
+          "title_key": "capsule.climate.guard.limit.title",
+          "intent": "The limit rule, shown as an example of the capsule schema.",
+          "description": "An example rule capsule: it gives its value input, or its otherwise input when the value is unknown or an error. A logic capsule: runs one op from the logic engine on its ports."
+        },
+        "home": {
+          "capsule": "climate.guard",
+          "host": "nodes"
+        },
+        "logic": {
+          "op": {
+            "name": "fallback"
+          }
+        },
+        "ports": [
+          {
+            "name": "value",
+            "direction": "in",
+            "value_type": {
+              "kind": "bool"
+            }
+          },
+          {
+            "name": "otherwise",
+            "direction": "in",
+            "value_type": {
+              "kind": "decimal",
+              "unit": "percent"
+            }
+          },
+          {
+            "name": "out",
+            "direction": "out",
+            "value_type": {
+              "kind": "decimal",
+              "unit": "percent"
+            }
+          }
+        ],
+        "bindings": [
+          {
+            "port": "value",
+            "source": {
+              "kind": "variable",
+              "ref": "climate.max_humidity"
+            }
+          }
+        ],
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "climate"
+          },
+          "created_ms": 1793059200000
+        }
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

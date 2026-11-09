@@ -1,0 +1,255 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "datatypes.refuse_wire_not_a_member",
+  "made_by": {
+    "kind": "package",
+    "id": "datatypes"
+  },
+  "intent": "Refuse a capsule wiring a capsule from outside it.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "datatypes.p",
+        "type": {
+          "id": "program",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "datatypes"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "datatypes"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.datatypes.p.title",
+          "intent": "Carries the declared data type for p.",
+          "description": "An existing const or cache carries structured data through a typed wire; no new computing operations are introduced."
+        },
+        "wires": [
+          {
+            "from": {
+              "capsule": "alerts.log.yes",
+              "port": "out"
+            },
+            "to": {
+              "capsule": "datatypes.p.optional_absent_cache",
+              "port": "value"
+            }
+          },
+          {
+            "from": {
+              "capsule": "datatypes.p.optional_present",
+              "port": "out"
+            },
+            "to": {
+              "capsule": "datatypes.p.optional_present_cache",
+              "port": "value"
+            }
+          },
+          {
+            "from": {
+              "capsule": "datatypes.p.union",
+              "port": "out"
+            },
+            "to": {
+              "capsule": "datatypes.p.union_cache",
+              "port": "value"
+            }
+          },
+          {
+            "from": {
+              "capsule": "datatypes.p.record",
+              "port": "out"
+            },
+            "to": {
+              "capsule": "datatypes.p.record_cache",
+              "port": "value"
+            }
+          },
+          {
+            "from": {
+              "capsule": "datatypes.p.list",
+              "port": "out"
+            },
+            "to": {
+              "capsule": "datatypes.p.list_cache",
+              "port": "value"
+            }
+          },
+          {
+            "from": {
+              "capsule": "datatypes.p.map",
+              "port": "out"
+            },
+            "to": {
+              "capsule": "datatypes.p.map_cache",
+              "port": "value"
+            }
+          },
+          {
+            "from": {
+              "capsule": "datatypes.p.interval",
+              "port": "out"
+            },
+            "to": {
+              "capsule": "datatypes.p.interval_cache",
+              "port": "value"
+            }
+          },
+          {
+            "from": {
+              "capsule": "datatypes.p.interval_int",
+              "port": "out"
+            },
+            "to": {
+              "capsule": "datatypes.p.interval_int_cache",
+              "port": "value"
+            }
+          },
+          {
+            "from": {
+              "capsule": "datatypes.p.interval_duration",
+              "port": "out"
+            },
+            "to": {
+              "capsule": "datatypes.p.interval_duration_cache",
+              "port": "value"
+            }
+          },
+          {
+            "from": {
+              "capsule": "datatypes.p.interval_timestamp",
+              "port": "out"
+            },
+            "to": {
+              "capsule": "datatypes.p.interval_timestamp_cache",
+              "port": "value"
+            }
+          },
+          {
+            "from": {
+              "capsule": "datatypes.p.interval_precision",
+              "port": "out"
+            },
+            "to": {
+              "capsule": "datatypes.p.interval_precision_cache",
+              "port": "value"
+            }
+          },
+          {
+            "from": {
+              "capsule": "datatypes.p.date",
+              "port": "out"
+            },
+            "to": {
+              "capsule": "datatypes.p.date_cache",
+              "port": "value"
+            }
+          },
+          {
+            "from": {
+              "capsule": "datatypes.p.time",
+              "port": "out"
+            },
+            "to": {
+              "capsule": "datatypes.p.time_cache",
+              "port": "value"
+            }
+          },
+          {
+            "from": {
+              "capsule": "datatypes.p.zone",
+              "port": "out"
+            },
+            "to": {
+              "capsule": "datatypes.p.zone_cache",
+              "port": "value"
+            }
+          },
+          {
+            "from": {
+              "capsule": "datatypes.p.kind_choice",
+              "port": "out"
+            },
+            "to": {
+              "capsule": "datatypes.p.kind_choice_cache",
+              "port": "value"
+            }
+          },
+          {
+            "from": {
+              "capsule": "datatypes.p.kind_colour",
+              "port": "out"
+            },
+            "to": {
+              "capsule": "datatypes.p.kind_colour_cache",
+              "port": "value"
+            }
+          },
+          {
+            "from": {
+              "capsule": "datatypes.p.kind_length",
+              "port": "out"
+            },
+            "to": {
+              "capsule": "datatypes.p.kind_length_cache",
+              "port": "value"
+            }
+          },
+          {
+            "from": {
+              "capsule": "datatypes.p.kind_timestamp",
+              "port": "out"
+            },
+            "to": {
+              "capsule": "datatypes.p.kind_timestamp_cache",
+              "port": "value"
+            }
+          },
+          {
+            "from": {
+              "capsule": "datatypes.p.kind_ref",
+              "port": "out"
+            },
+            "to": {
+              "capsule": "datatypes.p.kind_ref_cache",
+              "port": "value"
+            }
+          },
+          {
+            "from": {
+              "capsule": "datatypes.p.kind_style",
+              "port": "out"
+            },
+            "to": {
+              "capsule": "datatypes.p.kind_style_cache",
+              "port": "value"
+            }
+          },
+          {
+            "from": {
+              "capsule": "datatypes.p.kind_keymap",
+              "port": "out"
+            },
+            "to": {
+              "capsule": "datatypes.p.kind_keymap_cache",
+              "port": "value"
+            }
+          }
+        ]
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

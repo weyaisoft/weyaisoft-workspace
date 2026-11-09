@@ -2850,6 +2850,51 @@ impl CheckCache {
 mod tests {
     use super::*;
     #[test]
+    fn adopting_a_version_a_stored_document_fails_is_refused() {
+        // Only version 1 of each schema ships, so this builds a text@2 that the stored text@1 document fails.
+        let mut schemas = Schemas::default();
+        schemas.docs.insert("urn:capsuleer:text:2".into(),
+            json!({"$id":"urn:capsuleer:text:2","type":"object","required":["directions"]}));
+        let w = World::default();
+        let mut trial = w.clone();
+        trial.adopted.insert("text".into(), 2);
+        let stored = ("text.en-GB.json".to_string(), json!({"schema":"capsuleer/text@1","locale":"en-GB","entries":{}}));
+        let mut errors = vec![];
+        stored_adopted(&[("text".into(), "edit.json.schemas[0]".into())], &[&stored], &BTreeSet::new(), &w, &trial,
+            &schemas, &mut errors);
+        assert_eq!(errors.first().map(|e| (e.code, e.message.as_str())),
+            Some(("R_SCHEMA_STORED", "stored document text.en-GB.json fails urn:capsuleer:text:2")), "{errors:?}");
+    }
+    #[test]
+    fn entries_behind_a_refused_put_and_bad_seeds_are_named() {
+        // A set, reset or state entry whose capsule's put was refused waits for that put: R_UNCHECKED.
+        let w = World::default();
+        let d = json!({"put":[{"capsule":{"id":"probe.room"}}],
+            "set":[{"value":{"capsule":"probe.room","setting":"size","scope":"global","value":1,"revision":1},"replaces_revision":null}],
+            "state":[{"capsule":"probe.room","field":"folded","profile":"ann","value":true,"replaces_revision":null}]});
+        let (mut trial, mut errors, mut types) = (w.clone(), vec![], vec![]);
+        settings(&d, "edit.json", &[], &w, &mut trial, &mut errors);
+        person_state(&d, "edit.json", &[], &w, &mut trial, &Schemas::default(), true, &mut errors, &mut types);
+        let codes: Vec<&str> = errors.iter().map(|e| e.code).collect();
+        assert_eq!(codes, ["R_UNCHECKED", "R_UNCHECKED"], "{errors:?}");
+        // Seeding person state needs a checked world at that revision, once, with well-formed rows.
+        let seed = |cache: &mut CheckCache, rows: &[Value], revision: u64| -> Vec<&str> {
+            cache.seed_person_state(rows, revision, &Schemas::default()).into_iter().map(|e| e.code).collect()
+        };
+        let mut cache = CheckCache::default();
+        assert_eq!(seed(&mut cache, &[], 1), ["R_WORLD_REVISION"], "no checked world yet");
+        cache.held = Some((1, World::default()));
+        assert_eq!(seed(&mut cache, &[], 2), ["R_WORLD_REVISION"], "another revision");
+        assert_eq!(seed(&mut cache, &[json!({"capsule":"probe.room"})], 1), ["R_STATE_SEED"], "a row missing its fields");
+        let row = json!({"capsule":"probe.room","field":"folded","profile":"ann","value":true,"revision":1});
+        Arc::make_mut(&mut cache.held.as_mut().unwrap().1.person_state)
+            .insert(json!(["probe.room","folded","ann"]).to_string(), Entry { value: row.clone(), path: "held".into() });
+        assert_eq!(seed(&mut cache, &[row], 1), ["R_STATE_SEED"], "state already held");
+        // An image needs the checked snapshot a full check retains.
+        let refused = CheckCache::default().image(&Schemas::default()).unwrap_err();
+        assert_eq!(refused.iter().map(|e| e.code).collect::<Vec<_>>(), ["E_EMIT_SNAPSHOT"]);
+    }
+    #[test]
     fn held_state_checks_only_the_touched_capsule_range() {
         let mut w = World::default();
         w.tables.insert("capsule", Table::new());

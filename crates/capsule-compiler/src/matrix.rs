@@ -264,3 +264,13 @@ pub(crate) fn generate(cache: &mut CheckCache, schemas: &Schemas, sources: Vec<S
         discovery_gaps: gaps,
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn a_matrix_without_a_checked_snapshot_is_refused() {
+        let errors = generate(&mut CheckCache::default(), &Schemas::default(), vec![]).err().unwrap();
+        assert_eq!(errors.iter().map(|e| e.code).collect::<Vec<_>>(), ["E_MATRIX_SNAPSHOT"]);
+    }
+}

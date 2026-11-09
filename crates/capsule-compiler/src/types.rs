@@ -2222,6 +2222,43 @@ pub(super) fn secret_record(w: &World, record: &Value, port: Option<&Value>, id:
 #[cfg(test)]
 mod tests {
     use super::*;
+    /// Two refusals the checked corpus can't reach: no shipped renderer contract has a required prop, and the capsule
+    /// schema refuses a type-supplied op before the effective op is checked. Each is driven here directly.
+    #[test]
+    fn required_props_and_type_supplied_ops_are_refused() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../capsuleer-schemas");
+        let mut errors = vec![];
+        let schemas = Schemas::load(&root, &mut errors);
+        assert!(errors.is_empty(), "{errors:?}");
+        let contract = json!({"props": {"label": {"required": true, "value_type": {"kind": "text"}}}});
+        props(&World::default(), &schemas, "probe", &contract, &json!({}), "probe", "$.content.props", &mut errors,
+            &mut ValueCache::new());
+        assert_eq!(errors.iter().map(|e| e.code).collect::<Vec<_>>(), ["T_PROP_MISSING"]);
+        errors.clear();
+        props(&World::default(), &schemas, "probe", &contract, &json!({"label": "Go"}), "probe", "$.content.props",
+            &mut errors, &mut ValueCache::new());
+        assert!(errors.is_empty(), "a given required prop passes: {errors:?}");
+
+        let mut w = World::default();
+        for kind in ["setting", "unit", "type", "op", "trigger", "event", "effect", "error", "action", "capsule", "renderer", "log level"] {
+            w.tables.insert(kind, BTreeMap::new());
+        }
+        let core = root.join("catalogue/core.json");
+        w.add(&serde_json::from_str(&std::fs::read_to_string(&core).unwrap()).unwrap(), &core.display().to_string(), &mut errors);
+        assert!(errors.is_empty(), "{errors:?}");
+        // A variable with no logic of its own takes the bare op its type names, which lacks the fields a variable needs.
+        let bare = json!({"id": "probe.counter", "type": {"id": "variable"}});
+        ports(&w, &schemas, &bare, "$", &mut errors);
+        assert!(errors.iter().any(|e| e.code == "T_EFFECTIVE_OP"), "{errors:?}");
+        // An op port typed by a variable the op never declares. Ops come from the catalogue and packages, which the
+        // corpus can't change, so this adds one to the world.
+        errors.clear();
+        w.insert("op", &json!({"name": "probe_pass", "ports": [{"name": "in", "direction": "in", "type": "T"}]}),
+            "probe-op.json".into(), &mut errors);
+        typed(&w, &schemas, &mut errors);
+        let undeclared = errors.iter().find(|e| e.code == "T_TYPE_VARIABLE").expect("an undeclared type variable is named");
+        assert_eq!((undeclared.message.as_str(), undeclared.path.as_str()), ("undeclared type variable T", "probe-op.json"));
+    }
     #[test]
     fn cached_format_compile_errors_are_preserved() {
         for _ in 0..2 {

@@ -279,6 +279,211 @@
   "path": ".types[0].type.version",
   "message": "type statusline.panel has version 3, expected 2"
  },
+ "codes-binding-twice.json": {
+  "code": "L_BINDING_DUPLICATE",
+  "path": ".put[0].capsule.bindings[1]",
+  "message": "a port is bound twice"
+ },
+ "codes-catalogue-no-migration.json": {
+  "code": "R_CATALOGUE_MIGRATION_MISSING",
+  "path": ".catalogues[0]",
+  "message": "the setting catalogue's step from 4 to 5 needs a migration, and the world holds none"
+ },
+ "codes-delete-wrong-revision.json": {
+  "code": "R_DELETE_REVISION",
+  "path": ".delete[0].revision",
+  "message": "deletes revision 2, current revision 1"
+ },
+ "codes-emit-renderer-event.json": {
+  "code": "L_EMIT_SOURCE",
+  "path": ".put[0].capsule.logic.op",
+  "message": "emit names an event only raised by the renderer or engine"
+ },
+ "codes-fail-empty-reason.json": {
+  "code": "TXT_EMPTY_REASON",
+  "path": "examples/valid/error-handling.json.capsules[9].logic.op.reason_key",
+  "message": "fail needs a non-empty reason"
+ },
+ "codes-finally-not-a-step.json": {
+  "code": "L_FINALLY_ENTRY",
+  "path": ".put[0].capsule.finally",
+  "message": "finally entry must be a normal step of this script"
+ },
+ "codes-finally-on-a-program.json": {
+  "code": "L_FINALLY_OWNER",
+  "path": ".put[0].capsule.finally",
+  "message": "only a script capsule declares a finally entry"
+ },
+ "codes-flow-foreign-step.json": {
+  "code": "L_FLOW_MEMBER",
+  "path": ".put[0].capsule.flow[2]",
+  "message": "flow endpoints must be normal steps of this script"
+ },
+ "codes-flow-into-trigger.json": {
+  "code": "L_TRIGGER_INCOMING",
+  "path": ".put[0].capsule.flow[2]",
+  "message": "flow leads into a trigger; a trigger only starts a script"
+ },
+ "codes-flow-on-a-program.json": {
+  "code": "L_FLOW_OWNER",
+  "path": ".put[0].capsule.flow",
+  "message": "only a script capsule has a flow"
+ },
+ "codes-flow-unknown-exit.json": {
+  "code": "L_FLOW_EXIT",
+  "path": ".put[0].capsule.flow[1].exit",
+  "message": "observability.branch_script.branch has no sideways exit"
+ },
+ "codes-keymap-not-a-keymap.json": {
+  "code": "A_KEYMAP_TYPE",
+  "path": ".put[0].capsule.values.interaction.keymap",
+  "message": "keymap capsule has a different type"
+ },
+ "codes-layout-on-a-text.json": {
+  "code": "T_LAYOUT_FIELD",
+  "path": ".put[0].capsule.layout",
+  "message": "only a layout capsule declares a layout"
+ },
+ "codes-layout-with-home.json": {
+  "code": "T_LAYOUT_HOME",
+  "path": ".put[0].capsule.home",
+  "message": "a capsule whose type has no renderer has no home"
+ },
+ "codes-layout-without-layout.json": {
+  "code": "T_LAYOUT_FIELD",
+  "path": ".put[0].capsule",
+  "message": "layout capsule requires a layout"
+ },
+ "codes-op-not-the-types.json": {
+  "code": "T_OP_TYPE",
+  "path": ".put[0].capsule.logic.op",
+  "message": "op differs from the capsule type's op"
+ },
+ "codes-port-repeated.json": {
+  "code": "T_PORT_DUPLICATE",
+  "path": ".put[0].capsule.ports[1]",
+  "message": "port names repeat"
+ },
+ "codes-port-type-unbound.json": {
+  "code": "T_UNBOUND_TYPE",
+  "path": ".put[0].capsule",
+  "message": "\"cache\" cannot resolve type of port \"value\""
+ },
+ "codes-port-wrong-direction.json": {
+  "code": "T_PORT_DIRECTION",
+  "path": ".put[0].capsule.ports[0].direction",
+  "message": "port direction differs from signature"
+ },
+ "codes-port-wrong-flag.json": {
+  "code": "T_PORT_FLAG",
+  "path": ".put[0].capsule.ports[0].required",
+  "message": "port required differs from signature"
+ },
+ "codes-schema-repeated-items.json": {
+  "code": "S_UNIQUE",
+  "path": ".put[0].capsule.logic.op.value_type.values",
+  "message": "items repeat"
+ },
+ "codes-schema-too-short.json": {
+  "code": "S_LENGTH",
+  "path": ".put[0].capsule.logic.op.value_type.values",
+  "message": "violates minItems"
+ },
+ "codes-schema-wrong-type.json": {
+  "code": "S_TYPE",
+  "path": ".put[0].capsule.text.intent",
+  "message": "expected string, got integer"
+ },
+ "codes-secret-bound-elsewhere.json": {
+  "code": "T_SECRET_BINDING",
+  "path": ".put[0].capsule.bindings[0]",
+  "message": "a secret port is bound only to its component's secret input of the same purpose"
+ },
+ "codes-secret-effect-unfit.json": {
+  "code": "T_SECRET_EFFECT",
+  "path": ".put[0].capsule.logic.op.effects[1]",
+  "message": "effect action notify takes no status_api secret"
+ },
+ "codes-setting-twice.json": {
+  "code": "R_DUPLICATE_SETTING",
+  "path": ".set[1]",
+  "message": "setting value rooms.main/layout.width occurs more than once in set/reset"
+ },
+ "codes-setting-wrong-revision.json": {
+  "code": "R_SETTING_REVISION",
+  "path": ".set[0].value.revision",
+  "message": "setting value rooms.main/layout.width has revision 2, expected 1"
+ },
+ "codes-test-foreign-exit.json": {
+  "code": "X_TEST_EXIT_MEMBER",
+  "path": ".put[0].capsule.test.expect.exits[0]",
+  "message": "expected exit must belong to the target component"
+ },
+ "codes-test-null-exit.json": {
+  "code": "X_RESULT_TERMINAL",
+  "path": ".put[0].capsule.test.expect.exits[0].exit",
+  "message": "null exit requires a terminal step or an error"
+ },
+ "codes-test-unbound-port.json": {
+  "code": "X_TEST_BINDING",
+  "path": ".put[0].capsule.test.bindings[0]",
+  "message": "fixed binding must name a bound port in the target call graph"
+ },
+ "codes-text-unknown-prop.json": {
+  "code": "T_PROP_UNKNOWN",
+  "path": ".put[0].capsule.content.props.glow",
+  "message": "text: unknown prop glow"
+ },
+ "codes-trace-shape.json": {
+  "code": "T_TRACE_SHAPE",
+  "path": ".steps[3].outputs.out",
+  "message": "trace port and source types must match"
+ },
+ "codes-type-form-not-drawn.json": {
+  "code": "T_RENDERER_FORM",
+  "path": ".types[0].type.forms",
+  "message": "renderer cannot draw this form"
+ },
+ "codes-type-forms-without-renderer.json": {
+  "code": "T_TYPE_RENDERER",
+  "path": ".types[0].type",
+  "message": "a type with no renderer has no forms or hosts"
+ },
+ "codes-type-unknown-group.json": {
+  "code": "R_UNKNOWN_GROUP",
+  "path": ".types[0].type.policy.group:nowhere",
+  "message": "policy names unknown group group:nowhere"
+ },
+ "codes-variable-binding-type.json": {
+  "code": "T_BINDING_TYPE",
+  "path": ".put[0].capsule.bindings[0]",
+  "message": "variable binding type differs from port"
+ },
+ "codes-verdict-on-a-script.json": {
+  "code": "L_VERDICT_OWNER",
+  "path": ".put[0].capsule.verdict",
+  "message": "only a program capsule has a verdict"
+ },
+ "codes-wire-not-a-member.json": {
+  "code": "L_WIRE_MEMBER",
+  "path": ".put[0].capsule.wires[0].from",
+  "message": "wire capsule alerts.log.yes is not inside this component"
+ },
+ "codes-wire-unknown-port.json": {
+  "code": "L_WIRE_PORT",
+  "path": ".put[0].capsule.wires[0].to.port",
+  "message": "datatypes.p.optional_absent_cache has no port missing"
+ },
+ "codes-wire-wrong-direction.json": {
+  "code": "L_WIRE_DIRECTION",
+  "path": ".put[0].capsule.wires[0].from",
+  "message": "datatypes.p.optional_absent_cache.value is an in port, wired as out"
+ },
+ "codes-wires-on-a-rule.json": {
+  "code": "L_WIRE_OWNER",
+  "path": ".put[0].capsule",
+  "message": "only a program, script or state_machine capsule has wires"
+ },
  "collapse-order-above.json": {
   "code": "T_VALUE",
   "path": ".values.layout.collapse_order",
@@ -1259,6 +1464,26 @@
   "path": ".capsules[0].ports[2].name",
   "message": "\"compare\" has no port result"
  },
+ "ops-any-port-type.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "expected {\"kind\":\"bool\"}, got {\"kind\":\"text\",\"max_bytes\":64,\"format\":\"token\"}"
+ },
+ "ops-clamp-port-type.json": {
+  "code": "T_OP_KIND",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "value kind is not allowed by the op signature"
+ },
+ "ops-clock-port-type.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "expected {\"kind\":\"timestamp\"}, got {\"kind\":\"bool\"}"
+ },
+ "ops-cycle-unit.json": {
+  "code": "T_OP_UNIT",
+  "path": ".put[0].capsule.ports[0].value_type.unit",
+  "message": "port unit differs from the op signature"
+ },
  "ops-date-days-unit.json": {
   "code": "T_OP_UNIT",
   "path": ".put[0].capsule.ports[0].value_type.unit",
@@ -1268,6 +1493,11 @@
   "code": "T_PORT_TYPE",
   "path": ".put[0].capsule.ports[0].value_type",
   "message": "expected {\"kind\":\"date\"}, got {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"ms\"}"
+ },
+ "ops-disabled-unknown-port.json": {
+  "code": "T_UNKNOWN_PORT",
+  "path": ".put[0].capsule.ports[1].name",
+  "message": "\"disabled\" has no port in"
  },
  "ops-each-bound.json": {
   "code": "L_USE_EACH",
@@ -1283,6 +1513,11 @@
   "code": "T_PORT_TYPE",
   "path": ".put[0].capsule.ports[0].value_type",
   "message": "expected {\"kind\":\"list\",\"item\":{\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"percent\"},\"max_items\":4}, got {\"kind\":\"list\",\"item\":{\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"ms\"},\"max_items\":4}"
+ },
+ "ops-fallback-port-type.json": {
+  "code": "T_SHARED_TYPE",
+  "path": ".put[0].capsule.ports[1].value_type",
+  "message": "fallback ports sharing T must have the same value type"
  },
  "ops-filter-component.json": {
   "code": "T_COMPONENT_INTERFACE",
@@ -1359,6 +1594,11 @@
   "path": ".put[0].capsule.ports[0].value_type",
   "message": "expected {\"kind\":\"interval\",\"of\":{\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"percent\"},\"with_best\":true}, got {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"ms\"}"
  },
+ "ops-latch-port-type.json": {
+  "code": "T_PORT_TYPE",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "expected {\"kind\":\"bool\"}, got {\"kind\":\"text\",\"max_bytes\":64,\"format\":\"token\"}"
+ },
  "ops-loop-index.json": {
   "code": "T_PORT_TYPE",
   "path": ".put[0].capsule.ports[0].value_type",
@@ -1384,6 +1624,11 @@
   "path": ".put[0].capsule.ports[1].value_type",
   "message": "math ports sharing T must have the same value type"
  },
+ "ops-member-port-type.json": {
+  "code": "T_OP_KIND",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "value kind is not allowed by the op signature"
+ },
  "ops-optional_make.json": {
   "code": "T_PORT_TYPE",
   "path": ".put[0].capsule.ports[0].value_type",
@@ -1394,10 +1639,20 @@
   "path": ".put[0].capsule.ports[0].value_type",
   "message": "expected {\"kind\":\"optional\",\"of\":{\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"percent\"}}, got {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"ms\"}"
  },
+ "ops-peak-port-type.json": {
+  "code": "T_OP_KIND",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "value kind is not allowed by the op signature"
+ },
  "ops-range-bounds.json": {
   "code": "T_VALUE",
   "path": ".put[0].capsule.logic.op.ranges[0].interval",
   "message": "interval lo is above hi"
+ },
+ "ops-range-port-type.json": {
+  "code": "T_OP_KIND",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "value kind is not allowed by the op signature"
  },
  "ops-ranges-default.json": {
   "code": "L_BRANCH_ROUTE",
@@ -1444,6 +1699,16 @@
   "path": ".put[0].capsule.ports[0].name",
   "message": "\"return\" has no port value"
  },
+ "ops-round-port-type.json": {
+  "code": "T_OP_KIND",
+  "path": ".put[0].capsule.ports[0].value_type",
+  "message": "value kind is not allowed by the op signature"
+ },
+ "ops-sample-port-type.json": {
+  "code": "T_SHARED_TYPE",
+  "path": ".put[0].capsule.ports[1].value_type",
+  "message": "sample ports sharing T must have the same value type"
+ },
  "ops-sort-records.json": {
   "code": "T_OP_KIND",
   "path": ".put[0].capsule.logic.op",
@@ -1453,6 +1718,11 @@
   "code": "T_PORT_TYPE",
   "path": ".put[0].capsule.ports[0].value_type",
   "message": "expected {\"kind\":\"list\",\"item\":{\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"percent\"},\"max_items\":4}, got {\"kind\":\"decimal\",\"min\":\"-100\",\"max\":\"100\",\"unit\":\"ms\"}"
+ },
+ "ops-state-machine-initial.json": {
+  "code": "L_MACHINE_INITIAL",
+  "path": ".put[0].capsule.machine.initial",
+  "message": "machine initial names unknown state missing"
  },
  "ops-time_add.json": {
   "code": "T_PORT_TYPE",
@@ -1729,10 +1999,25 @@
   "path": "",
   "message": "unknown field note"
  },
+ "script-exit-two-steps.json": {
+  "code": "L_FLOW_DUPLICATE",
+  "path": ".put[0].capsule.flow[2]",
+  "message": "exit leads to more than one step"
+ },
+ "script-flow-duplicate.json": {
+  "code": "L_FLOW_DUPLICATE",
+  "path": ".put[0].capsule.flow[3]",
+  "message": "the same flow is listed twice"
+ },
  "script-over-effects.json": {
   "code": "L_EFFECT_BUDGET",
   "path": ".capsules[0].logic.op.max_effects",
   "message": "may run up to 3 effects, over its max_effects of 2"
+ },
+ "script-trigger-missing.json": {
+  "code": "L_TRIGGER_MISSING",
+  "path": ".put[0].capsule.flow",
+  "message": "a script needs a trigger"
  },
  "secret-chosen-source.json": {
   "code": "T_SECRET_RECORD",
@@ -2099,6 +2384,11 @@
   "path": ".capsules[2].home.host",
   "message": "th.note has no host \"children\""
  },
+ "text-description-repeats-intent.json": {
+  "code": "TXT_DESCRIPTION_INTENT",
+  "path": ".put[0].capsule.text.description",
+  "message": "its description only repeats its intent"
+ },
  "text-key-missing.json": {
   "code": "TXT_MISSING_KEY",
   "path": ".capsules[0].text.title_key",
@@ -2143,6 +2433,41 @@
   "code": "R_UNKNOWN_NAME",
   "path": ".policy.layout.wobble",
   "message": "unknown setting layout.wobble"
+ },
+ "types-choice-value.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.value",
+  "message": "value is not a declared choice"
+ },
+ "types-colour-value.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.value",
+  "message": "invalid colour"
+ },
+ "types-keymap-value.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.value",
+  "message": "missing \"bindings\""
+ },
+ "types-length-value.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.value",
+  "message": "length unit is not allowed"
+ },
+ "types-ref-value.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.value",
+  "message": "invalid reference id"
+ },
+ "types-style-value.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.value",
+  "message": "unknown field glow"
+ },
+ "types-timestamp-value.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.value",
+  "message": "invalid timestamp"
  },
  "unit-declared-twice.json": {
   "code": "R_DUPLICATE",

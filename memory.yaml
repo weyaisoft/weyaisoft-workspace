@@ -58,6 +58,13 @@ active_tasks:
       - "packages/cas/failures.yaml holds 20 entries (13 closed, 7 open); scripts/failure_log.py passes; the 13 named tests pass (7 capc, 4 capsule-store, 2 app). Internal review (roadshow-progress:review-high) found 6 missed faults and wording fixes, all taken."
       - "The capsuleer-build skill's section 4 says to log a schema gap or compiler fault when found, and close it in the fixing pull request."
     blockers: []
+  - id: goal19_every_example
+    outcome: "Goal 19 (REQ-0007, REQ-0009, REQ-0011, REQ-0014, REQ-0024) - every value type, op and capc refusal code has its examples: the coverage guard keeps no list of exceptions, and a guard fails the build for a refusal code with no pinned or tested refused example."
+    status: in_progress
+    acceptance_check: "feat/every-example merged with - example-coverage.test.mjs's KNOWN list gone (colour, length, ref, style and keymap valid examples; choice, colour, length, timestamp, ref, style and keymap refused ones; refused examples for the 13 ops); refused examples for no trigger, an exit leading to two steps, a duplicate flow and description-repeats-intent; crates/capsule-compiler/tests/refusal_codes.rs failing for any capc code with no pinned or tested refused example, and naming the code when its only example is removed; capc corpus and the coverage test passing; reviewed."
+    evidence:
+      - "On origin/main 18a581d4 the coverage guard listed 5 types with no valid example, 7 with no refused one and 13 ops with no refused one; no check covered refusal codes."
+    blockers: []
   - id: remaining_goals
     outcome: "owner asked (2026-11-08) for one task that gets through every remaining goal in PRD/goals.md - goals 12 to 27, the last being CAS release acceptance - after a gap analysis turned each uncovered brainstorm and PRD criterion into a goal."
     status: in_progress

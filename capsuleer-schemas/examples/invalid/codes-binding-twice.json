@@ -1,0 +1,71 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "customshow.refuse_binding_twice",
+  "made_by": {
+    "kind": "package",
+    "id": "customshow"
+  },
+  "intent": "Refuse a capsule that binds the same port twice.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "customshow.machine.allowed",
+        "type": {
+          "id": "rule",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "customshow"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "customshow"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.machines.bar_show.allowed.title",
+          "intent": "Declares bar allowed for CAS interaction.",
+          "description": "Defines the default state-machine behaviour and its owned actions."
+        },
+        "home": {
+          "capsule": "customshow.machine",
+          "host": "nodes"
+        },
+        "logic": {
+          "op": {
+            "name": "input",
+            "value_type": {
+              "kind": "bool"
+            }
+          }
+        },
+        "bindings": [
+          {
+            "port": "out",
+            "source": {
+              "kind": "context",
+              "ref": "event.target_matches"
+            }
+          },
+          {
+            "port": "out",
+            "source": {
+              "kind": "context",
+              "ref": "event.target_matches"
+            }
+          }
+        ]
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

@@ -1,0 +1,56 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "lifetimes.refuse_op_not_the_types",
+  "made_by": {
+    "kind": "package",
+    "id": "lifetimes"
+  },
+  "intent": "Refuse a capsule whose op is not its type's op.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "lifetimes.run.world",
+        "type": {
+          "id": "variable",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "lifetimes"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "lifetimes"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.lifetimes.run.world.title",
+          "intent": "Declares state and time for run.world.",
+          "description": "A static contract checked before execution; keeping values and running clocks belongs to the runtime."
+        },
+        "logic": {
+          "op": {
+            "name": "const",
+            "value_type": {
+              "kind": "bool"
+            },
+            "value": false
+          }
+        },
+        "home": {
+          "capsule": "lifetimes.run",
+          "host": "steps"
+        }
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

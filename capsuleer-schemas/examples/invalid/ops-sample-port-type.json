@@ -1,0 +1,86 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "matrixports.refuse_sample",
+  "made_by": {
+    "kind": "package",
+    "id": "matrixports"
+  },
+  "intent": "Refuse a sample rule whose value input has the wrong type.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "matrixports.sample",
+        "type": {
+          "id": "rule",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "matrixports"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "matrixports"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.matrixports.sample.title",
+          "intent": "Supplies a checked sample port witness for schema discovery.",
+          "description": "A concrete signature instance checked by the schema validator, used to illustrate compatible ports without treating type parameters as concrete types."
+        },
+        "home": {
+          "capsule": "matrixports.program",
+          "host": "nodes"
+        },
+        "logic": {
+          "op": {
+            "name": "sample"
+          }
+        },
+        "ports": [
+          {
+            "name": "value",
+            "direction": "in",
+            "value_type": {
+              "kind": "text",
+              "max_bytes": 64,
+              "format": "token"
+            }
+          },
+          {
+            "name": "out",
+            "direction": "out",
+            "value_type": {
+              "kind": "bool"
+            }
+          }
+        ],
+        "bindings": [
+          {
+            "port": "value",
+            "source": {
+              "kind": "context",
+              "ref": "matrix.input"
+            }
+          },
+          {
+            "port": "take",
+            "source": {
+              "kind": "context",
+              "ref": "matrix.input"
+            }
+          }
+        ]
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}
