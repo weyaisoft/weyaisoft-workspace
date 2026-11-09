@@ -17,6 +17,8 @@ export interface StoredValue {
   schema: 'capsuleer/setting-value@1'; capsule: string; setting: string
   scope: 'system' | 'shared' | 'personal' | 'locale' | 'override'
   value: unknown; person?: string; locale?: string; enabled?: boolean; revision: number
+  // A secret value: records and histories say it changed, never what it is.
+  secret?: boolean
 }
 export interface StoredValueError { capsule: string; setting: string; message: string }
 

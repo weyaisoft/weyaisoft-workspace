@@ -1,4 +1,4 @@
-// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0034 BRN-0038 BRN-0039 REQ-0044 REQ-0045 REQ-0046 ARC-0021 IMP-0025
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0034 BRN-0038 BRN-0039 REQ-0041 REQ-0044 REQ-0045 REQ-0046 ARC-0021 IMP-0025
 // Goal 7 (REQ-0046): rolling a chosen set of capsules back to an earlier revision, from the History page (src/history.tsx).
 // The panel under an entry reads the store's values as of that revision (src/store.ts settingValuesAsOf) and lists every
 // capsule whose values the person may change that differ between then and now: their own personal values, and shared
@@ -30,6 +30,7 @@ export const ROLLBACK_WORDS = {
   failed: ['cas.history.rollback.failed', 'The values as of revision {revision} could not be read: {reason}'],
   none: ['cas.history.rollback.none', 'Nothing you can change differs from revision {revision}.'],
   change: ['cas.history.rollback.change', '{setting} {now} → {then}'], unset: ['cas.history.rollback.unset', 'none'],
+  secret: ['cas.history.rollback.secret', '{setting} (a secret; its values stay hidden)'],
   unknown: ['cas.history.rollback.unknown', 'Can\'t roll back {setting}. {reason}.'],
   save: ['cas.history.rollback.save', 'Roll back'], cancel: ['cas.history.rollback.cancel', 'Cancel'],
   refused: ['cas.history.rollback.refused', 'Not rolled back. {reason}'],
@@ -150,8 +151,14 @@ export function rollbackRows(image: AppImage, locale: string, word: Word, profil
   const shown = (v: unknown) => v === undefined ? said(word, ROLLBACK_WORDS.unset) : typeof v === 'string' ? v
     : typeof v === 'number' || typeof v === 'boolean' ? String(v) : JSON.stringify(v)
   const titled = (id: string) => { try { return capsuleTitle(image, locale, id) } catch { return id } }
+  // A change of a secret names the setting and never its values. As capc labels it (confidentiality.rs global_marks), a
+  // setting is secret when the image lists it or any value of it stored now or then is secret: a side with no stored
+  // value of its own is worked out from the others, which an image emitted before a secret was stored doesn't list yet.
+  const secrets = new Set([...now, ...then, ...asOf.values].filter(v => v.secret).map(v => v.setting))
+  const secret = (c: RollbackChange) => secrets.has(c.setting) || !!image.confidential_settings?.includes(c.setting)
   return [...rows].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([id, r]) => ({ capsule: id, title: titled(id), ...r,
-    line: r.changes.map(c => fill(said(word, ROLLBACK_WORDS.change), { setting: label(image, locale, c.setting),
+    line: r.changes.map(c => secret(c) ? fill(said(word, ROLLBACK_WORDS.secret), { setting: label(image, locale, c.setting) })
+      : fill(said(word, ROLLBACK_WORDS.change), { setting: label(image, locale, c.setting),
       now: shown(c.now ? c.now.value : resolvedWith(image, profile, id, c.setting, now)),
       then: shown(c.then ? c.then.value : resolvedWith(image, profile, id, c.setting, now.filter(v => addressOf(v) !== addressOf(c)))) })).join(', ') }))
 }
