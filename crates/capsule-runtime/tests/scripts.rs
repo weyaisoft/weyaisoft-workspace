@@ -620,8 +620,10 @@ fn binding(port: &str) -> Json {
 fn probe(docs: &[(String, Json)], ty: &str, id: &str, op: Json, home: Option<&str>) -> Json {
     compiler_support::probe_capsule(docs, ty, id, Some(op), home.map(|h| json!({"capsule":h,"host":if h == "qa.program" {"nodes"} else {"steps"}})))
 }
+/// A fixture's image; one whose script triggers itself, which capc refuses (REQ-0040), still loads, for the runtime
+/// budgets that stop such a loop.
 fn compiled(docs: &[(String, Json)]) -> Image {
-    let bytes = compiler_support::emit(docs).unwrap_or_else(|r| panic!("{:?}", compiler_support::reasons(&r)));
+    let bytes = compiler_support::emit_looping(docs).unwrap_or_else(|r| panic!("{:?}", compiler_support::reasons(&r)));
     Image::load(&bytes).unwrap()
 }
 

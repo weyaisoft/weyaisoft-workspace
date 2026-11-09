@@ -41,9 +41,14 @@ fn wire(from: &str, output: &str, to: &str, input: &str) -> Json {
     json!({"from":{"capsule":from,"port":output},"to":{"capsule":to,"port":input}})
 }
 fn binding(port: &str) -> Json { json!({"port":port,"source":{"kind":"context","ref":format!("qa.{port}")}}) }
+/// The fixture's image. Its root triggers itself, which capc refuses (REQ-0040); the chain budget is the runtime's
+/// backstop for an image that holds such a loop anyway.
+fn emitted(docs: &[(String, Json)]) -> Json {
+    let bytes = compiler_support::emit_looping(docs).unwrap_or_else(|r| panic!("invalid chain fixture: {:?}",compiler_support::reasons(&r)));
+    serde_json::from_slice(&bytes).unwrap()
+}
 fn compiled(docs: &[(String, Json)]) -> Image {
-    let bytes = compiler_support::emit(docs).unwrap_or_else(|r| panic!("invalid chain fixture: {:?}",compiler_support::reasons(&r)));
-    Image::load(&bytes).unwrap()
+    Image::load(&serde_json::to_vec(&emitted(docs)).unwrap()).unwrap()
 }
 
 /// Adapted from 1148's emitting_script review probe. Without fanout, every run has exactly five flow steps,
@@ -131,7 +136,7 @@ fn a_chain_under_both_limits_succeeds_and_equality_is_allowed() {
 #[test]
 fn a_run_a_secret_decided_hides_the_runs_it_started() {
     let labelled = |secret: bool| {
-        let mut json: Json = serde_json::from_slice(&compiler_support::emit(&declarations(None)).unwrap()).unwrap();
+        let mut json: Json = emitted(&declarations(None));
         for c in json["capsules"].as_object_mut().unwrap().values_mut() { c.as_object_mut().unwrap().remove("confidential"); }
         if secret { json["capsules"][RAISE]["confidential"] = json!({"outcome": true}); }
         Image::load(&serde_json::to_vec(&json).unwrap()).unwrap()
@@ -248,7 +253,7 @@ fn a_later_independent_batch_in_the_same_session_gets_new_budgets() {
 fn a_queued_run_replayed_alone_stops_at_the_same_chain_budget() {
     // capc marks the fixture's unresolved context bindings secret, and a run that reaches a secret keeps no
     // recording: take the labels off, as for a world with no secret in it.
-    let mut json: Json = serde_json::from_slice(&compiler_support::emit(&declarations(None)).unwrap()).unwrap();
+    let mut json: Json = emitted(&declarations(None));
     for c in json["capsules"].as_object_mut().unwrap().values_mut() { c.as_object_mut().unwrap().remove("confidential"); }
     let image = Image::load(&serde_json::to_vec(&json).unwrap()).unwrap();
     let (runs, _) = batch(&image,&input(Some(10),Some(9),false).traced());
