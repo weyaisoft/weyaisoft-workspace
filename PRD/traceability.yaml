@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: a19a6e7695d0d227ca93a340e0fb323fd5b54a2e88d4d90ced7f9b26fca5f19a
+  reviewed_sha256: 5492a9d6b3024e951602c05b2547746711c8715f5b1c92170e9385b4444e1d5b
 - path: README.md
   role: support
   mode: inline
@@ -17483,7 +17483,7 @@ files:
   - id: TST-0028
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 61e72727008ca4deed4e47921fd08b5072960b60893eb3e82430d97057736d76
+  reviewed_sha256: a6970e0013a5207141a5ace123aa267a8a5aa11213af652ec11aecfd52d60ea7
 - path: app/src/App.test.tsx
   role: test
   mode: inline
@@ -106543,7 +106543,7 @@ files:
       at the script run's effective clock. Ticket 1222 covers write notifications after waits and effect
       completions, including pre-start inherited records and the same request-admission boundary for emitted
       notifications.
-  reviewed_sha256: 45c9611e14a2ceb9052208707008dfcad54db33ea26ba25bb1044a8123937e9b
+  reviewed_sha256: dfa0d3776a674c1bbf006fad328cb81de228b6ff453cbf6aebfb6f7e886950c2
 - path: crates/capsule-runtime/src/script.rs
   role: implementation
   mode: inline
@@ -137045,7 +137045,7 @@ files:
     reviewed_revision: 5
     review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
       recorded inputs, rollback, inspection and buffer ownership.'
-  reviewed_sha256: dbe0fec7c02a5f0cee01370bc6aa9179800ab7b3f9abe73a4da5e8aabbd8218b
+  reviewed_sha256: 54a68ded2372f49eec5aa26f7da01e3b1585fe18044ea25334efebdf16ca7856
 - path: crates/capsule-runtime-wasm/tests/acceptance.mjs
   role: test
   mode: inline
