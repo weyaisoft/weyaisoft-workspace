@@ -69,10 +69,14 @@ active_tasks:
     blockers: []
   - id: goal12_retrigger_loops
     outcome: "Goal 12 (REQ-0040), second slice - capc refuses a script that re-triggers itself through other scripts (its writes fire another script's trigger, and so on back to it), as it already refuses one that fires its own trigger."
-    status: in_progress
+    status: done
     acceptance_check: "feat/goal12-retrigger merged with - an L_RETRIGGER refusal naming the loop for each script on it, from a graph built over the whole world so an incremental check still catches a loop through a script it didn't select; a pinned refused example (state-chain-self-trigger.json); tests for the full and incremental checks; the README no longer saying only direct self-triggering is checked; reviewed."
     evidence:
       - "On origin/main 397ae939 capc check accepts examples/invalid/state-chain-self-trigger.json's logic (lifetimes.watch_event sets lifetimes.person, firing lifetimes.watch_variable, which emits lifetimes.input, firing watch_event); capsuleer-schemas/README.md says the check covers direct self-triggering only."
+      - "Merged through PR 494 (2026-11-09 05:05 GMT). capc builds one graph of scripts over the whole world (table capsule, never the incremental selection) - a script's writes, including every script or program it calls with use or a list op, fire another script's trigger by the shared fires rule; the direct case moved into the same pass. Each script on a loop gets L_RETRIGGER naming the shortest way round, one refusal per script, with its own fix text."
+      - "tests/script_loops.rs 6 pass - incremental equals full for a loop through an unselected script and through state.changed (that test failed with the scan limited to selected capsules), a semantic change touching no script, a script firing itself through a script it calls and through a program it uses or maps over (both failed without call-following). cargo test --offline -p capsule-compiler all pass; corpus and the four direct-case pins unchanged."
+      - "Release timing held_baseline_phase_timings - at 50,000 capsules the whole logic stage takes 0.075 s of a 0.37 s semantic incremental check (the first version's loop pass alone took about 0.30 s). CAS loaded a copy of owner's store with the new capc - no L_RETRIGGER, app opened at 1440 and 320 px, no console errors or sideways overflow."
+      - "scripts/ci.py --event pr (14 steps) and the validator passed after merging main. Two internal reviews (roadshow-progress:review-high) - the first failed (an untested skip path, called scripts not followed), the second found called programs not followed (fixed), then passed; notes logged on PRD/triage.md."
     blockers: []
   - id: goal19_every_example
     outcome: "Goal 19 (REQ-0007, REQ-0009, REQ-0011, REQ-0014, REQ-0024) - every value type, op and capc refusal code has its examples: the coverage guard keeps no list of exceptions, and a guard fails the build for a refusal code with no pinned or tested refused example."
