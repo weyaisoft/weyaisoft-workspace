@@ -2657,3 +2657,17 @@ entries:
     evidence:
       - crates/capsule-compiler/tests/support/mod.rs
       - https://github.com/weyaisoft/Capsuleer/pull/497
+  - date: "2026-11-09"
+    task_id: goal12_variable_lifetimes
+    summary: "Goal 12 (REQ-0040), third slice - the runtime keeps every variable for exactly the boundaries its lifetime names, and hands device, person and world values to the host and back."
+    status: verified
+    changes:
+      - "Branch feat/goal12-lifetimes (PR 499) - capsule-runtime Session gains keep, lasting and lifetime; script, called-script, shared and machine-instance values outlasting a run are read from their last commit and committed only when the run succeeds; compensation and replay keep them. capsule-runtime-wasm open takes kept and reports kept_refused; run replies and inspect carry lasting."
+      - "New tests crates/capsule-runtime/tests/lifetimes.rs and crates/capsule-runtime-wasm/tests/lifetimes.rs; abi.rs, instances.rs and harness.mjs expect the lasting field; capsuleer-schemas/README.md's lifetime table says where each value is kept; crates/capsule-runtime-wasm/README.md documents kept, kept_refused and lasting."
+    verification:
+      - "Runtime lifetimes tests 5 pass and ABI lifetimes tests 4 pass; cargo test --offline -q --workspace passes; the Node harness and the 55 app test files related to runtime.ts (2,054 tests) pass."
+      - "scripts/ci.py --event pr (14 steps) and scripts/validate_traceability.py --base origin/main passed. Internal review (roadshow-progress:review-high) - merge; its two P2s fixed in the branch, P3 notes on PRD/triage.md."
+    evidence:
+      - crates/capsule-runtime/tests/lifetimes.rs
+      - crates/capsule-runtime-wasm/tests/lifetimes.rs
+      - https://github.com/weyaisoft/Capsuleer/pull/499

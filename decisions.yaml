@@ -839,4 +839,5 @@ decisions:
       runtime's tests; 12d stores them in the app and the store and shows a restart keeping only what should survive.
     consequences:
       - "The wasm ABI's open takes the lasting values and each machine and script run reports what it committed to them."
+      - "A stored value the runtime no longer accepts (the image dropped the variable, or changed its type or lifetime) is left out at open and listed in kept_refused, so the host forgets it; a malformed or repeated entry refuses the open (review of PR 499)."
       - "capc and the store accept a person-lifetime variable's value in a change set's state entries, and the store gains a place for world values (12d)."
