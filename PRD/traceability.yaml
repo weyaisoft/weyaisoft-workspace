@@ -5898,7 +5898,7 @@ files:
     reviewed_revision: 1
     review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
       reviewed against revision 1.
-  reviewed_sha256: 2d2a202f76e580c1e42d9d74f596e585566f1ede55ea049edacbe694cff72a54
+  reviewed_sha256: 6f3e39a867b3d9a03c37d114572c3705a8fa4acb48168f2c9151c514b5483486
 - path: Cargo.toml
   role: implementation
   mode: inline
@@ -34911,7 +34911,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 5698f45573e3b54cf6e0203cf55f9d46f5d08fa15d719e3448906192e6c9b5d2
+  reviewed_sha256: 9d0bdddbc9f60d99e8368a36ddebfbf609dd8a562906b620f7c88f0fb037ea33
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -104383,12 +104383,12 @@ files:
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
   - id: IMP-0011
-    reviewed_revision: 5
+    reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 5.
   - id: TST-0025
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: null
+  reviewed_sha256: 52b0d9f915da8a535ed4be8046853150c733a8aa15a2ca01a80b4af25d6c4b55
 - path: crates/capsule-runtime/src/trace.rs
   role: implementation
   mode: inline
@@ -104714,12 +104714,12 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   - id: IMP-0011
-    reviewed_revision: 5
+    reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 5.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: null
+  reviewed_sha256: cf8b2c7c1446198724f39be36bb373d1f1ffcad481df861639ecf725a381ddc9
 - path: crates/capsule-runtime/tests/test_recordings.rs
   role: test
   mode: inline
@@ -105339,7 +105339,7 @@ files:
     review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
       by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
       and rollback. Ticket 1513 exposes a read-only iterator for the JSON host boundary; dispatch is unchanged.'
-  reviewed_sha256: c18bfcdf875f95de6b30ab0ac7a8482c0ef005e7c43865d95ad1fbeb8a655347
+  reviewed_sha256: ba280af75ba0280c6b3d4ccadbe5b7a59d98b2e159547326715e9a91c5f48b25
 - path: crates/capsule-runtime/src/queue.rs
   role: implementation
   mode: inline
@@ -105729,7 +105729,7 @@ files:
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
       marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
       and undos.
-  reviewed_sha256: 66c033df44345ebf082275ba23a828f7c65cee300b1941d45322eb1cf1f1a608
+  reviewed_sha256: 368c8bf986f6f58af39d78f0220717be42ba5fa855131e19feb970c217f7fe85
 - path: crates/capsule-runtime/tests/chains.rs
   role: test
   mode: inline
@@ -107640,7 +107640,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
       preserved terminal failures and separately ordered undo errors.
-  reviewed_sha256: d35459078f9eb7369b9d928f8701a104eefb5898fecf94ca915fbcb56143956a
+  reviewed_sha256: 3d94dd146e6e535f7dda9db37c8ed841431f1b8204cfc38ba099c12398a87392
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -132996,7 +132996,7 @@ files:
   - id: REQ-0041
     reviewed_revision: 3
     review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
-  reviewed_sha256: 9f64e4be1afca46c0e93b0bde41f13cd4c9f7d25e9916dc52bb19513da01f649
+  reviewed_sha256: cea136b5c8f6952bc7ebd7d68ba70b43ec945d03026ad737d01292db93023666
 - path: crates/capsule-runtime-wasm/README.md
   role: support
   mode: inline
@@ -133135,7 +133135,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
       commands.
-  reviewed_sha256: 4d3996d0ce5545abbacc932923bca7ec667d7bec866ff39faa8f19df62ef6c76
+  reviewed_sha256: 419ccf3d688745fee9474ad81fdcff11a64690b02d6f7186071c579caa90edb5
 - path: crates/capsule-runtime-wasm/harness.mjs
   role: test
   mode: inline
@@ -133306,7 +133306,7 @@ files:
     reviewed_revision: 5
     review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
       coded refusals, malformed requests and session isolation.'
-  reviewed_sha256: e20db4113658108e0a76e1293430dc0e19f78d175b189e00d5bf943a33e22fa9
+  reviewed_sha256: 0372073ff630e5ce0d4c4452de3eacf2a15c66e37833af7ede5f047c61d0fcb4
 - path: crates/capsule-runtime-wasm/src/lib.rs
   role: implementation
   mode: inline
@@ -133448,7 +133448,7 @@ files:
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
-  reviewed_sha256: 395eadfb35ee88669dad747d4ed6c48b5d21384349b406c7efbef124650358c0
+  reviewed_sha256: fd8309ff59becb9d8885033c9d023bb39c11098edf2246707d64b85565fa52a0
 - path: crates/capsule-runtime-wasm/tests/abi.rs
   role: test
   mode: inline
@@ -133619,7 +133619,7 @@ files:
     reviewed_revision: 5
     review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
       recorded inputs, rollback, inspection and buffer ownership.'
-  reviewed_sha256: 1cc5f89991b2b722c3c221e1cdfbc4fc43836542fe3917a318bcc5821a99e32d
+  reviewed_sha256: 4afe238720b89144d98e57f03c63185e38c8ee8a70d90016f97d05070fdb85d4
 - path: crates/capsule-runtime-wasm/tests/acceptance.mjs
   role: test
   mode: inline
@@ -134193,7 +134193,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1599 spec - two instances of one machine toggle independently; repeats and unstarted
       instances refuse.
-  reviewed_sha256: 613082d3dcc339b64aa6a6e4e6cb7c484100c1f0efc0b8cc4415176ea9214931
+  reviewed_sha256: 07df39346af66f0871e235627fe0cff85fd50b190c5a5fb4a640411b03cff407
 - path: app/src/frameless-edges.test.tsx
   role: test
   mode: inline
