@@ -41,9 +41,16 @@ impl Meter for Timings {
     }
 }
 fn root()->PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
+/// The capsules the installed examples bring, which every generated world holds before its generated ones.
+fn baseline()->usize {
+    embedded::BASELINE.iter().map(|(_,t)| serde_json::from_str::<Value>(t).unwrap())
+        .map(|v| if v["schema"] == "capsuleer/capsule@1" { 1 } else { v["capsules"].as_array().map_or(0,Vec::len) }).sum()
+}
+/// The small world: the baseline and 500 generated capsules, so the generator's ten-capsule change always has generated
+/// capsules to edit however many examples are added (at a fixed 500 the baseline reached 500 with goal 14's examples).
+fn small()->usize { baseline() + 500 }
 fn generated(size:usize)->PathBuf {
-    let baseline: usize = embedded::BASELINE.iter().map(|(_,t)| serde_json::from_str::<Value>(t).unwrap())
-        .map(|v| if v["schema"] == "capsuleer/capsule@1" { 1 } else { v["capsules"].as_array().map_or(0,Vec::len) }).sum();
+    let baseline = baseline();
     let out=Path::new(env!("CARGO_MANIFEST_DIR")).join("target").join(format!("s4-world-{size}-baseline-{baseline}"));
     // The tests run in parallel and share the world: one generates it while the rest wait, and it is written beside
     // its place and moved in whole, so no test reads a half-written world. A run stopped mid-way can leave a
@@ -157,7 +164,7 @@ fn setting_keys_pull_the_declaring_package_into_the_load_batch() {
 
 #[test]
 fn ordered_loads_match_full_state_and_enforce_the_batch_sequence() {
-    for size in [500,2000] {
+    for size in [small(),2000] {
         let world = generated(size);
         let mut docs: Vec<_> = embedded::BASELINE.iter().map(|(n,t)|(n.to_string(),t.to_string())).chain(inputs(&world)).collect();
         let template = embedded::BASELINE.iter().map(|(_,text)| serde_json::from_str::<Value>(text).unwrap())
@@ -231,7 +238,7 @@ fn ordered_loads_match_full_state_and_enforce_the_batch_sequence() {
 
 #[test]
 fn load_cache_ahead_of_a_rolled_back_prefix_is_discarded() {
-    let world = generated(500);
+    let world = generated(small());
     let docs: Vec<_> = embedded::BASELINE.iter().map(|(n,t)|(n.to_string(),t.to_string())).chain(inputs(&world)).collect();
     let plan = native::plan_load(&docs,1).unwrap();
     assert!(plan.len() > 1);
@@ -347,8 +354,8 @@ fn diagnostic_shaped_source_names_keep_store_and_checkpoint_in_agreement() {
 
 #[test]
 fn reports_match_capc_and_refusals_dry_runs_and_faults_write_nothing() {
-    let world=generated(500); let mut store=loaded(&world);
-    assert_eq!(store.capsules.len(),500);
+    let world=generated(small()); let mut store=loaded(&world);
+    assert_eq!(store.capsules.len(),small());
     let reconstructed=materialize(store.rows()).unwrap();
     let originals:Vec<_>=embedded::BASELINE.iter().map(|(n,t)|(n.to_string(),t.to_string())).chain(inputs(&world)).collect();
     assert_eq!(reconstructed.len(),originals.len());
@@ -384,7 +391,7 @@ fn reports_match_capc_and_refusals_dry_runs_and_faults_write_nothing() {
 }
 #[test]
 fn capsule_and_text_commit_together_and_a_new_capsule_can_be_deleted() {
-    let world=generated(500); let mut store=loaded(&world);
+    let world=generated(small()); let mut store=loaded(&world);
     let mut capsule:Value=serde_json::from_str(&store.capsules["climate.app"].body).unwrap();
     capsule["id"]=json!("spike.saved"); capsule["revision"]=json!(1);
     capsule.as_object_mut().unwrap().remove("home");
@@ -419,7 +426,7 @@ fn incomplete_and_refused_loads_cannot_be_applied() {
 
 #[test]
 fn duplicate_source_names_refuse_loading_without_writes() {
-    let world = generated(500);
+    let world = generated(small());
     let mut sources: Vec<_> = embedded::BASELINE.iter().map(|(n,t)| (n.to_string(),t.to_string())).chain(inputs(&world)).collect();
     let packages: Vec<_> = sources.iter().enumerate().filter_map(|(i, (_, text))|
         (serde_json::from_str::<Value>(text).unwrap()["schema"] == "capsuleer/package@1").then_some(i)).collect();
@@ -441,7 +448,7 @@ fn duplicate_source_names_refuse_loading_without_writes() {
 
 #[test]
 fn generated_source_name_collisions_preserve_tables_and_the_warm_session() {
-    let world = generated(500);
+    let world = generated(small());
     for suffix in ["put[1].capsule", "text.fr-FR"] {
         let mut sources: Vec<_> = embedded::BASELINE.iter().map(|(n,t)| (n.to_string(),t.to_string())).chain(inputs(&world)).collect();
         let source = sources.iter_mut().find(|(_, text)| serde_json::from_str::<Value>(text).unwrap()["schema"] == "capsuleer/package@1").unwrap();
@@ -466,7 +473,7 @@ fn generated_source_name_collisions_preserve_tables_and_the_warm_session() {
 }
 #[test]
 fn warm_restart_binding_fallback_and_failed_transactions_keep_the_checked_revision() {
-    let world = generated(500);
+    let world = generated(small());
     let mut store = loaded(&world);
     store.cache = SessionCache::default();
     let mut dry = change(&world,false); dry["check_only"] = json!(true);
@@ -517,7 +524,7 @@ fn warm_restart_binding_fallback_and_failed_transactions_keep_the_checked_revisi
 
 #[test]
 fn reused_change_names_keep_new_capsule_and_text_documents_unique_after_restart() {
-    let world = generated(500);
+    let world = generated(small());
     let mut store = loaded(&world);
     for revision in 0..2 {
         let mut capsule: Value = serde_json::from_str(&store.capsules["climate.app"].body).unwrap();
@@ -545,7 +552,7 @@ fn reused_change_names_keep_new_capsule_and_text_documents_unique_after_restart(
 }
 #[test]
 fn chunked_loading_preserves_named_documents_and_refuses_bad_continuations() {
-    let world = generated(500);
+    let world = generated(small());
     let mut sources: Vec<_> = embedded::BASELINE.iter().map(|(n,t)| (n.to_string(),t.to_string())).chain(inputs(&world)).collect();
     sources.push(("unicode-source.json".into(), json!({"schema":"capsuleer/text@1","locale":"en-GB","entries":{"spike.chunk.title":"雪🙂".repeat(500)}}).to_string()));
     let mut expected = MemoryStore::default();
