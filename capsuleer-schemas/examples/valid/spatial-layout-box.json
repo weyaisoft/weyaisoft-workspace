@@ -1,0 +1,391 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "spatialbox",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": {
+    "schema_versions": {},
+    "renderers": []
+  },
+  "capsules": [
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "spatialbox.s",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "spatialbox"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "spatialbox"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.spatialbox.s.title",
+        "intent": "Reads where the measured capsule sits on the screen.",
+        "description": "A script that starts on the layout box event and reads the measured box: its box, centre, corners, fraction, screen and relations, in the units the core event declares."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 1
+        }
+      },
+      "flow": [
+        {
+          "from": "spatialbox.s.start",
+          "exit": "next",
+          "to": "spatialbox.s.end"
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "spatialbox.s.start",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "spatialbox"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "spatialbox"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.spatialbox.s.start.title",
+        "intent": "Reads where the measured capsule sits on the screen.",
+        "description": "A script that starts on the layout box event and reads the measured box: its box, centre, corners, fraction, screen and relations, in the units the core event declares."
+      },
+      "home": {
+        "capsule": "spatialbox.s",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "event",
+          "ref": "layout.box"
+        }
+      },
+      "ports": [
+        {
+          "name": "capsule",
+          "direction": "out",
+          "value_type": {
+            "kind": "ref",
+            "to": "capsule"
+          }
+        },
+        {
+          "name": "box",
+          "direction": "out",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "x": {
+                "kind": "decimal",
+                "unit": "px"
+              },
+              "y": {
+                "kind": "decimal",
+                "unit": "px"
+              },
+              "width": {
+                "kind": "decimal",
+                "unit": "px"
+              },
+              "height": {
+                "kind": "decimal",
+                "unit": "px"
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "width",
+              "height"
+            ]
+          }
+        },
+        {
+          "name": "centre",
+          "direction": "out",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "x": {
+                "kind": "decimal",
+                "unit": "px"
+              },
+              "y": {
+                "kind": "decimal",
+                "unit": "px"
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ]
+          }
+        },
+        {
+          "name": "corners",
+          "direction": "out",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "top_left": {
+                "kind": "object",
+                "fields": {
+                  "x": {
+                    "kind": "decimal",
+                    "unit": "px"
+                  },
+                  "y": {
+                    "kind": "decimal",
+                    "unit": "px"
+                  }
+                },
+                "required": [
+                  "x",
+                  "y"
+                ]
+              },
+              "top_right": {
+                "kind": "object",
+                "fields": {
+                  "x": {
+                    "kind": "decimal",
+                    "unit": "px"
+                  },
+                  "y": {
+                    "kind": "decimal",
+                    "unit": "px"
+                  }
+                },
+                "required": [
+                  "x",
+                  "y"
+                ]
+              },
+              "bottom_left": {
+                "kind": "object",
+                "fields": {
+                  "x": {
+                    "kind": "decimal",
+                    "unit": "px"
+                  },
+                  "y": {
+                    "kind": "decimal",
+                    "unit": "px"
+                  }
+                },
+                "required": [
+                  "x",
+                  "y"
+                ]
+              },
+              "bottom_right": {
+                "kind": "object",
+                "fields": {
+                  "x": {
+                    "kind": "decimal",
+                    "unit": "px"
+                  },
+                  "y": {
+                    "kind": "decimal",
+                    "unit": "px"
+                  }
+                },
+                "required": [
+                  "x",
+                  "y"
+                ]
+              }
+            },
+            "required": [
+              "top_left",
+              "top_right",
+              "bottom_left",
+              "bottom_right"
+            ]
+          }
+        },
+        {
+          "name": "fraction",
+          "direction": "out",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "x": {
+                "kind": "decimal",
+                "unit": "ratio"
+              },
+              "y": {
+                "kind": "decimal",
+                "unit": "ratio"
+              },
+              "width": {
+                "kind": "decimal",
+                "unit": "ratio"
+              },
+              "height": {
+                "kind": "decimal",
+                "unit": "ratio"
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "width",
+              "height"
+            ]
+          }
+        },
+        {
+          "name": "screen",
+          "direction": "out",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "width": {
+                "kind": "decimal",
+                "unit": "px"
+              },
+              "height": {
+                "kind": "decimal",
+                "unit": "px"
+              }
+            },
+            "required": [
+              "width",
+              "height"
+            ]
+          }
+        },
+        {
+          "name": "relations",
+          "direction": "out",
+          "value_type": {
+            "kind": "list",
+            "item": {
+              "kind": "object",
+              "fields": {
+                "capsule": {
+                  "kind": "ref",
+                  "to": "capsule"
+                },
+                "box": {
+                  "kind": "object",
+                  "fields": {
+                    "x": {
+                      "kind": "decimal",
+                      "unit": "px"
+                    },
+                    "y": {
+                      "kind": "decimal",
+                      "unit": "px"
+                    },
+                    "width": {
+                      "kind": "decimal",
+                      "unit": "px"
+                    },
+                    "height": {
+                      "kind": "decimal",
+                      "unit": "px"
+                    }
+                  },
+                  "required": [
+                    "x",
+                    "y",
+                    "width",
+                    "height"
+                  ]
+                },
+                "left_of": {
+                  "kind": "bool"
+                },
+                "above": {
+                  "kind": "bool"
+                },
+                "inside": {
+                  "kind": "bool"
+                },
+                "overlapping": {
+                  "kind": "bool"
+                },
+                "distance": {
+                  "kind": "decimal",
+                  "unit": "px"
+                }
+              },
+              "required": [
+                "capsule",
+                "box",
+                "left_of",
+                "above",
+                "inside",
+                "overlapping",
+                "distance"
+              ]
+            },
+            "max_items": 1024
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "spatialbox.s.end",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "spatialbox"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "spatialbox"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.spatialbox.s.end.title",
+        "intent": "Reads where the measured capsule sits on the screen.",
+        "description": "A script that starts on the layout box event and reads the measured box: its box, centre, corners, fraction, screen and relations, in the units the core event declares."
+      },
+      "home": {
+        "capsule": "spatialbox.s",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      }
+    }
+  ],
+  "text": {
+    "capsule.spatialbox.s.title": "spatialbox.s",
+    "capsule.spatialbox.s.start.title": "spatialbox.s.start",
+    "capsule.spatialbox.s.end.title": "spatialbox.s.end"
+  }
+}

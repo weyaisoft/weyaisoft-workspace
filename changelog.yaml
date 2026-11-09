@@ -2974,3 +2974,38 @@ entries:
     evidence:
       - scripts/keep_moving.py
       - scripts/tests/test_keep_moving.py
+  - date: "2026-11-09"
+    task_id: goal13g_stored_secret_in_runs
+    summary: A runtime test proves a setting value stored as secret is traced as secret, and so is what a script decides from it (goal 13, REQ-0041; branch feat/stored-secret-trace)
+    status: verified
+    changes:
+      - "crates/capsule-runtime/tests/scripts.rs - trace_acceptance gains a_setting_value_stored_as_secret_is_traced_as_secret_and_so_is_the_way_it_decided: an image with script qa.stored_secret (go, read branching on behaviour.foldable, end) and a shared setting-value document for it, run with the stored value false. Open, the read takes else and the run reaches end; stored as secret, the read's exit and error_code are {secret: true}, it records no inputs or outputs, the trace ends there and holds neither else nor then."
+      - "No runtime change was needed. What hides the read is the reading step's outcome label: capc links the secret setting to that step's decision (confidentiality.rs global_marks counts stored values) and the runtime hides that step and ends the trace at it."
+      - "PRD/triage.md - trace.rs's own confidential_settings check for a setting read (hidden_setting) is never reached."
+      - "memory.yaml - goal 13 done in remaining_goals; next is goal 14. HANDOVER.md - goal 13 done, next goal 14."
+    verification:
+      - "The test fails with the stored input taken out (the open run takes then) and with global_marks' stored-value loop taken out (the secret run traces else and runs on to end)."
+      - "Review round 1 (internal Opus sub-agent, review-high): fail - the run was given no stored value and true is the default, so the stored value was never read; the test was in mod run_replay. Fixed: value false, read from the shared store, moved to trace_acceptance (7 passed). Round 2: pass, two notes fixed (the hidden step's empty inputs and outputs are checked; the task text no longer credits trace.rs)."
+      - "scripts/validate_traceability.py --base origin/main passed; scripts/ci.py --event pr passed."
+    evidence:
+      - crates/capsule-runtime/tests/scripts.rs
+  - date: "2026-11-09"
+    task_id: goal14a_spatial_core
+    summary: The core schema set gains what spatial awareness is written in - px_per_ms, point, vector and box records, and the layout.box event (goal 14 slice a, REQ-0043; branch feat/spatial-core)
+    status: verified
+    changes:
+      - "capsuleer-schemas/catalogue/core.json - version 10: the unit px_per_ms (speed, scale 1) and the renderer's event layout.box, carrying the measured capsule, its box, centre and corners in px, its box as fractions of the viewport, the viewport's size, and up to 1024 relations (the most any list may declare) to the capsules it is connected to or names, each with that capsule's box, left_of, above, inside, overlapping and distance."
+      - "capsuleer-schemas/README.md - seven units, the point, vector and box record shapes, and what each layout.box field and relation means (edge to edge for left_of and above, nearest-point distance, 0 on touch or overlap)."
+      - "Examples - valid/spatial-records.json (point, vector and box records through typed wires), valid/spatial-layout-box.json (a script starting on layout.box with every payload field), invalid/spatial-speed-as-position.json (a vector wired into a point's cache, refused with L_WIRE_TYPE); all mapped in PRD/traceability.yaml."
+      - "fork/capsule-store/tests/spike.rs - the small generated world is the examples' capsules plus 500 generated ones (was a fixed 500): with this slice's examples the baseline reached 500, so the generator's ten-capsule change had nothing to edit and two spike tests failed in the gate; at 501 the generator would refuse."
+      - "decisions.yaml neutral_core lists px_per_ms; scripts/tests/test_setting_catalogue_versions.py pins core 10; the matrix, both images and the five app-image examples are rebuilt against core 10."
+      - "memory.yaml - task goal14b_spatial_events follows: the behaviour.spatial setting, the renderer raising layout.box and the runtime delivering it."
+    verification:
+      - "cargo test -p capsule-store --test spike: 15 passed (2 failed before the size fix: an empty change-ten put, and a stale-revision change accepted)."
+      - "capc corpus PASS (the new valid examples together, every refused example with its pinned refusal); capc matrix --check PASS; test_setting_catalogue_versions 9 passed."
+      - "Review round 1 (internal Opus sub-agent, review-high): fail - the images weren't rebuilt after the examples and the README still listed six units; non-blocking - loose relation meanings, an unproven cap of 64, a misnamed package, no example starting on layout.box. All fixed. Round 2: pass; it rebuilt both images into scratch and matched them byte for byte, and checked a layout.box script is accepted and a wrong-unit box port refused (T_PORT_TYPE). Its non-blocking notes - the example (added), the distance wording (made nearest-point), and the README naming behaviour.spatial before slice b adds it (slice b lands next)."
+    evidence:
+      - capsuleer-schemas/catalogue/core.json
+      - capsuleer-schemas/examples/valid/spatial-records.json
+      - capsuleer-schemas/examples/valid/spatial-layout-box.json
+      - capsuleer-schemas/examples/invalid/spatial-speed-as-position.json

@@ -4160,6 +4160,52 @@ mod trace_acceptance {
         assert_eq!(refusal.code, "R_TRACE");
         assert!(refusal.message.contains("access set"), "{}", refusal.message);
     }
+
+    /// A script whose branch reads behaviour.foldable, with a stored value of that setting (secret or not) among the
+    /// documents the image is emitted from, as the store emits its image (fork/capsule-store emit_app_image); the run
+    /// is given the same value from the shared store, where the runtime reads it.
+    fn stored_flag(secret: bool) -> Image {
+        let mut docs = compiler_support::base();
+        let owner = "qa.stored_secret";
+        let mut root = probe(&docs, "script", owner, json!({"name":"script","max_effects":0}), None);
+        root["flow"] = json!([edge("qa.stored_secret.go", "qa.stored_secret.read"),
+            json!({"from":"qa.stored_secret.read","exit":"then","to":"qa.stored_secret.end"}),
+            json!({"from":"qa.stored_secret.read","exit":"else","to":"qa.stored_secret.end"})]);
+        let mut read = probe(&docs, "step", "qa.stored_secret.read", json!({"name":"branch"}), Some(owner));
+        read["bindings"] = json!([{"port":"when","source":{"kind":"setting","ref":"behaviour.foldable"}}]);
+        let caps = [root, probe(&docs, "step", "qa.stored_secret.go", json!({"name":"trigger","on":"call"}), Some(owner)), read,
+            probe(&docs, "step", "qa.stored_secret.end", json!({"name":"return"}), Some(owner))];
+        docs.extend(caps.into_iter().map(|c| (c["id"].as_str().unwrap().into(), c)));
+        let mut value = json!({"schema":"capsuleer/setting-value@1","capsule":"qa.stored_secret.read","setting":"behaviour.foldable",
+            "scope":"shared","value":false,"revision":1,"changed_ms":AT,"changed_by":"builder"});
+        if secret { value["secret"] = json!(true); }
+        docs.push(("stored-secret-value".into(), value));
+        compiled(&docs)
+    }
+
+    #[test]
+    fn a_setting_value_stored_as_secret_is_traced_as_secret_and_so_is_the_way_it_decided() {
+        let traced = |secret: bool| {
+            let image = stored_flag(secret);
+            let run = Session::new(&image, "en-GB").run("qa.stored_secret", "qa.stored_secret.go", &Inputs::new().at(AT).traced()
+                .stored("shared", "qa.stored_secret.read", "behaviour.foldable", json!(false))).unwrap();
+            assert_eq!(run.failure, None);
+            run.trace(&image, "qa.trace.stored_secret").unwrap()
+        };
+        let steps = |trace: &Json| trace["steps"].as_array().unwrap().iter().map(|s| (s["capsule"].as_str().unwrap().to_string(), s["exit"].clone())).collect::<Vec<_>>();
+        // Stored openly, the value read (false, over the catalogue default true) decides the branch in plain sight.
+        let open = traced(false);
+        assert_eq!(steps(&open), [("qa.stored_secret.go".into(), json!("next")), ("qa.stored_secret.read".into(), json!("else")),
+            ("qa.stored_secret.end".into(), Json::Null)]);
+        // Stored as secret, capc lists the setting as confidential, so the way the read decided is hidden and the trace
+        // ends there: the step after it would show which way it went.
+        let secret = traced(true);
+        assert_eq!(steps(&secret), [("qa.stored_secret.go".into(), json!("next")), ("qa.stored_secret.read".into(), json!({"secret": true}))]);
+        assert_eq!(secret["steps"][1]["error_code"], json!({"secret": true}));
+        assert_eq!((&secret["steps"][1]["inputs"], &secret["steps"][1]["outputs"]), (&json!({}), &json!({})));
+        let text = serde_json::to_string(&secret).unwrap();
+        assert!(!text.contains("\"else\"") && !text.contains("\"then\""), "{text}");
+    }
 }
 
 /// REQ-0037: a traced run keeps what it started from, and replaying that in a fresh session gives the same run and
