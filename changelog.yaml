@@ -2974,6 +2974,7 @@ entries:
     evidence:
       - scripts/keep_moving.py
       - scripts/tests/test_keep_moving.py
+  - date: "2026-11-09"
     task_id: goal13g_stored_secret_in_runs
     summary: A runtime test proves a setting value stored as secret is traced as secret, and so is what a script decides from it (goal 13, REQ-0041; branch feat/stored-secret-trace)
     status: verified
