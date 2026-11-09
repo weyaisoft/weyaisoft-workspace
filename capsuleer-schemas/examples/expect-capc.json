@@ -2109,6 +2109,11 @@
   "path": ".values.behaviour.show_machine",
   "message": "behaviour.show_machine names casmachines.popout, whose states docked, floating are not exactly hidden, visible"
  },
+ "spatial-speed-as-position.json": {
+  "code": "L_WIRE_TYPE",
+  "path": ".capsules[0].wires[0]",
+  "message": "wire spatialbad.p.vector -> spatialbad.p.vector_cache joins different value types or units"
+ },
  "state-all-writes-self-trigger.json": {
   "code": "L_RETRIGGER",
   "path": "examples/valid/state-and-time.json.capsules[1].flow",

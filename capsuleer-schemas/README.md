@@ -700,7 +700,7 @@ resembles a descriptor.
 ## Units
 
 A unit is declared, never assumed. Each has an id, the dimension it measures and its scale to that dimension's base
-unit, as an exact decimal. The core catalogue declares six:
+unit, as an exact decimal. The core catalogue declares seven:
 
 | Unit | Dimension | Scale |
 |---|---|---|
@@ -710,6 +710,30 @@ unit, as an exact decimal. The core catalogue declares six:
 | percent | ratio | 0.01 |
 | ms | time | 1 |
 | px | length | 1 |
+| px_per_ms | speed | 1 |
+
+Positions and boxes are plain records in these units, not types of their own: a point is `x` and `y` in px, a
+vector is `x` and `y` in px_per_ms, and a box is `x`, `y`, `width` and `height` in px. A wire from a vector into a
+point is refused, since speed is not length (`examples/valid/spatial-records.json`,
+`examples/invalid/spatial-speed-as-position.json`).
+
+The core `layout.box` event carries these records. The renderer raises it for a capsule whose `behaviour.spatial`
+setting is on, after a layout pass or a resize, and logic reads it in its next step
+(`examples/valid/spatial-layout-box.json` starts a script on it). Its payload:
+
+| Field | Meaning |
+|---|---|
+| box | the capsule's box in px, from the top left of the document |
+| centre, corners | the middle and the four corners of that box, in px |
+| screen | the window's inner width and height in px (the viewport) |
+| fraction | the box divided by the screen's width and height, so a capsule below the first screenful has a y above 1 |
+| relations | one entry for each capsule it is connected to or names, never all pairs |
+
+Each relation names the other capsule and gives its box, measured the same way. `left_of` is true when that box
+ends at or before this one's left edge, and `above` when it ends at or before this one's top edge. `inside` is true
+when that box lies wholly within this one, `overlapping` when the two share any area, and `distance` is the
+straight-line distance between their nearest points in px, 0 when they touch or overlap. The list holds up to 1024 entries, the most
+any list value may declare (`max_items` in `value-types.schema.json`), so it sets no tighter limit of its own.
 
 A package declares more in its `units`, each id starting with its name and a hyphen (`acme-lux`). The validator
 refuses a value type, port or op naming a unit nobody declares, a unit declared twice, and a `convert` between
