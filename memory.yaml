@@ -67,6 +67,13 @@ active_tasks:
       - "Merged through PR 492 (2026-11-09 03:56 GMT). capc machine_settings 10 pass, each new test failing without its fix; app related unit tests (97 files), tsc, test-scheduling, screen-check and the browser project (60 files) pass; live at 1440 and 320 px on a store copy - drag dragging then resting on Escape, the held switch choosing then settled, no console errors or overflow."
       - "Two internal reviews (roadshow-progress:review-high) - the first found capc's drag and layout settings untested (fixed), the second passed; the grip shown before the runtime starts and grab/hold always sending allowed true are PRD/triage.md rows."
     blockers: []
+  - id: goal12_lasting_storage
+    outcome: "Goal 12 (REQ-0040), fourth slice (12d) - device, person and world variable values survive an app restart in the app and the store, and only where their lifetime says (decision variable_lifetimes)."
+    status: in_progress
+    acceptance_check: "feat/goal12-storage merged with - change sets carrying lasting and lasting_reset entries that capc checks (unknown variable, wrong lifetime, profile on a world value or none on a person value, instance on a shared variable, wrong value type, duplicate address and stale revisions refused, held rows rechecked when their variable changes) and the store keeps in a table of lasting values returned per profile with the world's; the app seeding every runtime session with this device's values and the profile's person and world values, and storing what runs commit; a capsule owner can open whose run, session, device, person and world counters behave on a restart of a copy of his store as their lifetimes say; reviewed."
+    evidence:
+      - "On origin/main cec05d58 the app opens runtime sessions with no kept values (capsule-machines.ts, bar-runtime.ts, command.tsx) and stores nothing a run commits; the store has only stored_person_state, keyed by capsule, a Token field and a required profile."
+    blockers: []
   - id: goal12_variable_lifetimes
     outcome: "Goal 12 (REQ-0040), third slice (12c) - the runtime keeps every variable for exactly its declared lifetime (decision variable_lifetimes) and hands device, person and world values to the host, which seeds them on open."
     status: done

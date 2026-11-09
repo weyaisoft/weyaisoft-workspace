@@ -1494,6 +1494,12 @@ pub mod change_set {
         /// Person-lifetime state to remove for one local profile, named by its capsule, field, profile and stored revision. Resetting removes the stored value so the declared default applies again.
         #[serde(rename = "state_reset", default, deserialize_with = "crate::present")]
         pub state_reset: Option<Vec<ChangeSetStateResetItem>>,
+        /// Person- and world-lifetime variable values to add or replace, which the host gives the runtime when it opens a session. Each variable, instance and profile address may occur only once across lasting and lasting_reset. The checked session assigns revision 1 to a first write, otherwise the replaced revision plus one.
+        #[serde(rename = "lasting", default, deserialize_with = "crate::present")]
+        pub lasting: Option<Vec<ChangeSetLastingItem>>,
+        /// Person- and world-lifetime variable values to remove, named by variable, instance, profile and stored revision. Resetting removes the stored value so the variable's declared value applies again.
+        #[serde(rename = "lasting_reset", default, deserialize_with = "crate::present")]
+        pub lasting_reset: Option<Vec<ChangeSetLastingResetItem>>,
         /// Text entries to add or replace, keyed by locale; applied before checking capsule text references.
         #[serde(rename = "text")]
         pub text: std::collections::BTreeMap<String, super::text::Entries>,
@@ -1631,6 +1637,42 @@ pub mod change_set {
         #[serde(rename = "profile")]
         pub profile: super::value_types::Token,
         /// The stored state revision to remove; a missing value or different revision is refused by the incremental session.
+        #[serde(rename = "revision")]
+        pub revision: crate::Integer,
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct ChangeSetLastingItem {
+        /// The variable capsule whose value this is.
+        #[serde(rename = "variable")]
+        pub variable: String,
+        /// The machine instance whose local this is; left out for a script's local, a shared variable or a machine started without one.
+        #[serde(rename = "instance", default, deserialize_with = "crate::present")]
+        pub instance: Option<String>,
+        /// Token naming the local profile a person-lifetime value belongs to; left out for a world-lifetime value, which is everyone's.
+        #[serde(rename = "profile", default, deserialize_with = "crate::present")]
+        pub profile: Option<super::value_types::Token>,
+        #[serde(rename = "value")]
+        pub value: serde_json::Value,
+        /// Null for a first write at this variable, instance and profile; otherwise the stored revision it replaces.
+        #[serde(rename = "replaces_revision", deserialize_with = "crate::nullable")]
+        pub replaces_revision: Option<crate::Integer>,
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct ChangeSetLastingResetItem {
+        /// The variable capsule whose value is reset.
+        #[serde(rename = "variable")]
+        pub variable: String,
+        /// The machine instance whose local is reset, when the value has one.
+        #[serde(rename = "instance", default, deserialize_with = "crate::present")]
+        pub instance: Option<String>,
+        /// Token naming the local profile whose person-lifetime value is reset; left out for a world-lifetime value.
+        #[serde(rename = "profile", default, deserialize_with = "crate::present")]
+        pub profile: Option<super::value_types::Token>,
+        /// The stored revision to remove; a missing value or different revision is refused by the incremental session.
         #[serde(rename = "revision")]
         pub revision: crate::Integer,
     }

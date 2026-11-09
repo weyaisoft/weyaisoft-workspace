@@ -9,7 +9,7 @@ use std::{collections::{BTreeMap, BTreeSet, HashMap}, hash::Hash, sync::Arc};
 
 /// Format 3 includes profile-addressed person state; format 4 the catalogue's action table (ticket 2748). Older states
 /// are refused, never misread; rebuild the cache.
-const FORMAT: &[u8; 9] = b"CAPSTATE\x04";
+const FORMAT: &[u8; 9] = b"CAPSTATE\x05";
 /// Staged encoder output and inflated input, in bytes.
 const CHUNK: usize = 1 << 16;
 /// serde_json's own nesting limit, which every saved JSON value was parsed within.
@@ -467,6 +467,14 @@ impl crate::Session {
         if refusals.is_empty() { crate::Report { refusals, skipped: vec![], documents: self.documents.len() } }
         else { crate::stop(refusals, self.documents.len()) }
     }
+    /// Hold a host's stored person and world variable values, `{variable, instance?, profile?, value, revision}`, as
+    /// seed_person_state holds its state rows (decision variable_lifetimes): once, in a session just built from
+    /// documents, each checked against the held world; any refusal holds nothing.
+    pub fn seed_lasting(&mut self, rows: &[Value], revision: u64) -> crate::Report {
+        let refusals = self.checks_cache.seed_lasting(rows, revision, &self.schemas);
+        if refusals.is_empty() { crate::Report { refusals, skipped: vec![], documents: self.documents.len() } }
+        else { crate::stop(refusals, self.documents.len()) }
+    }
     /// Check one change set and retain its accepted trial for an explicit advance.
     /// A dry run (`check_only`) returns no token. Refusals preserve the baseline.
     pub fn check_change_set(&mut self, name: &str, text: &str, revision: u64) -> (crate::Report, Option<crate::AcceptedChange>) {
@@ -837,7 +845,7 @@ mod tests {
         assert_eq!(session.checks_cache.held_ids("action"), actions);
         let binding = session.state_binding(0);
         let bytes = session.save_state(0).unwrap();
-        assert_eq!(&bytes[..9], b"CAPSTATE\x04");
+        assert_eq!(&bytes[..9], b"CAPSTATE\x05");
         let restored = Session::restore_state(&bytes, &binding).unwrap();
         assert_eq!(restored.checks_cache.held_ids("action"), actions);
         let mut old = bytes[..bytes.len() - 64].to_vec();
