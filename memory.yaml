@@ -60,10 +60,12 @@ active_tasks:
     blockers: []
   - id: goal19_every_example
     outcome: "Goal 19 (REQ-0007, REQ-0009, REQ-0011, REQ-0014, REQ-0024) - every value type, op and capc refusal code has its examples: the coverage guard keeps no list of exceptions, and a guard fails the build for a refusal code with no pinned or tested refused example."
-    status: in_progress
+    status: done
     acceptance_check: "feat/every-example merged with - example-coverage.test.mjs's KNOWN list gone (colour, length, ref, style and keymap valid examples; choice, colour, length, timestamp, ref, style and keymap refused ones; refused examples for the 13 ops); refused examples for no trigger, an exit leading to two steps, a duplicate flow and description-repeats-intent; crates/capsule-compiler/tests/refusal_codes.rs failing for any capc code with no pinned or tested refused example, and naming the code when its only example is removed; capc corpus and the coverage test passing; reviewed."
     evidence:
       - "On origin/main 18a581d4 the coverage guard listed 5 types with no valid example, 7 with no refused one and 13 ops with no refused one; no check covered refusal codes."
+      - "Merged through PR 490 (2026-11-09 02:10 GMT). capc corpus - 78 valid documents, 510 refused examples each with its pinned refusal; example-coverage.test.mjs 3 pass with KNOWN removed; cargo test -p capsule-compiler all pass; moving invalid/codes-trace-shape.json away made refusal_codes.rs fail naming T_TRACE_SHAPE."
+      - "Two internal reviews (roadshow-progress:review-high). The first found the guard counted comments and test-only literals; the second found it misread br#...# in lib.rs and missed production code after it (a probe code in read_json now fails the guard). Both fixed; the other notes are PRD/triage.md rows."
     blockers: []
   - id: remaining_goals
     outcome: "owner asked (2026-11-08) for one task that gets through every remaining goal in PRD/goals.md - goals 12 to 27, the last being CAS release acceptance - after a gap analysis turned each uncovered brainstorm and PRD criterion into a goal."
