@@ -17463,6 +17463,27 @@ files:
   - app/src/renderers.tsx
   - app/src/style.css
   reviewed_sha256: 3763a1a4c2fe3ebdd1a2199075197c306a3da10ae8335bd920f211bffc0c3ff4
+- path: app/spatial-runtime.test.mjs
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0033 REQ-0043 ARC-0020 IMP-0024 TST-0028).
+  references:
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0043
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0020
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: TST-0028
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  reviewed_sha256: null
 - path: app/src/App.test.tsx
   role: test
   mode: inline
@@ -24763,6 +24784,48 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   reviewed_sha256: 84af232558ac449097aec523198ad94c86d9b444099163050bfc9becbacdb279
+- path: app/src/spatial.test.ts
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0033 REQ-0043 ARC-0020 IMP-0024 TST-0028).
+  references:
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0043
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0020
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: TST-0028
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  reviewed_sha256: null
+- path: app/src/spatial.ts
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0033 REQ-0043 ARC-0020 IMP-0024 TST-0028).
+  references:
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0043
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0020
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: TST-0028
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  reviewed_sha256: null
 - path: app/src/text-keys.test.tsx
   role: test
   mode: inline
@@ -35702,6 +35765,28 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   reviewed_sha256: 8c7cf41096e869f9af888b8dad64f03a2f83ceb3e9f6a624032d71d535c43f09
+- path: capsuleer-schemas/catalogue/releases/settings-5.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; the setting catalogue exactly as released at version 5, kept
+    so a store behind steps through it to the shipped version 6 (goal 14)
+  references:
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0043
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0020
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: TST-0028
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  reviewed_sha256: null
 - path: capsuleer-schemas/catalogue/setting-ledger.json
   role: support
   mode: manifest
@@ -35962,6 +36047,29 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   reviewed_sha256: f7b99239f0905b9e170a59e5b76e0c35ee69de7df8a702711d956b94b68bf62f
+- path: capsuleer-schemas/catalogue/setting-migration-6.json
+  role: support
+  mode: manifest
+  reason: 'JSON can''t hold a trace comment; the setting catalogue''s step from 5 to 6 (goal 14: the behaviour.spatial
+    setting), keeping stored dark and light, shipped beside the catalogue and found by name wherever its
+    files load'
+  references:
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0043
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0020
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: TST-0028
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  reviewed_sha256: null
 - path: capsuleer-schemas/catalogue/settings.json
   role: support
   mode: manifest
