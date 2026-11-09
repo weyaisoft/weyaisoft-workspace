@@ -48,6 +48,7 @@ RUNTIME_MARK = "capsule_runtime_wasm"
 APP_INPUTS = ("app/", "packages/", "capsuleer-schemas/")
 TAIL = 40
 CODE = (".ts", ".tsx", ".mjs", ".js")
+FAILED = "*failed*"   # in a record: its last run failed (never a path, which has no "*")
 
 
 class Refused(Exception):
@@ -215,8 +216,9 @@ def recorded(name):
 
 
 def reached(reads, changed):
-    """A changed path reaches a test file that read it, or listed its folder or the top level ("/")."""
-    if "/" in reads and changed:
+    """A changed path reaches a test file that read it, or listed its folder or the top level ("/"), and any change
+    reaches one whose last run failed (FAILED)."""
+    if reads & {"/", FAILED} and changed:
         return True
     folders = [read for read in reads if read.endswith("/")]
     return any(path in reads or path.startswith(tuple(folders)) for path in changed)
@@ -240,11 +242,11 @@ def save_reads(name, path, passed=True):
 
     A record only grows: another worktree's branch, or a run that skipped tests on this machine, may read less,
     and a missing read would let a change through untested. A failed run may have stopped before reading
-    everything, so it also adds "/", which any change reaches; the next pass takes "/" out again. Each write
+    everything, so it also adds FAILED, which any change reaches; the next pass takes it out again. Each write
     replaces the file whole, so a run in another worktree never sees half of it."""
     store = reads_dir() / f"{name}.json"
     new = set(json.loads(Path(path).read_text(encoding="utf-8"))) if path else set()
-    reads = ((recorded(name) or set()) - {"/"}) | new if passed else (recorded(name) or set()) | new | {"/"}
+    reads = ((recorded(name) or set()) - {FAILED}) | new if passed else (recorded(name) or set()) | new | {FAILED}
     store.parent.mkdir(parents=True, exist_ok=True)
     partial = store.with_name(f"{store.name}.{os.getpid()}.part")
     partial.write_text(json.dumps(sorted(reads), indent=1), encoding="utf-8")

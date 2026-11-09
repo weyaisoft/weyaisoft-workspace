@@ -121,9 +121,16 @@ class ScriptsSelection(unittest.TestCase):
         self.assertEqual([path.name for path in self.store.iterdir()], ["test_a.py.json"])
         # Another worktree's failing run keeps what this branch's pass recorded.
         impacted_tests.save_reads("test_a.py", self.saved(["docs/partial.md"]), passed=False)
-        self.assertEqual(impacted_tests.recorded("test_a.py"), {"scripts/cas.py", "docs/x.md", "docs/partial.md", "/"})
+        self.assertEqual(impacted_tests.recorded("test_a.py"),
+                         {"scripts/cas.py", "docs/x.md", "docs/partial.md", impacted_tests.FAILED})
+        self.assertTrue(impacted_tests.reached(impacted_tests.recorded("test_a.py"), ["anything.md"]))
         impacted_tests.save_reads("test_a.py", self.saved(["docs/x.md"]))
         self.assertEqual(impacted_tests.recorded("test_a.py"), {"scripts/cas.py", "docs/x.md", "docs/partial.md"})
+
+    def test_a_pass_keeps_a_top_level_listing_another_branch_recorded(self):
+        impacted_tests.save_reads("test_a.py", self.saved(["/", "docs/x.md"]))
+        impacted_tests.save_reads("test_a.py", self.saved(["docs/x.md"]))
+        self.assertEqual(impacted_tests.recorded("test_a.py"), {"/", "docs/x.md"})
 
     def test_a_failed_traced_file_is_reached_by_any_change_so_it_runs_next_time(self):
         self.record("test_x.py", ["docs/x.md"])
@@ -131,7 +138,7 @@ class ScriptsSelection(unittest.TestCase):
                 "run": [sys.executable, "-c", "import json, sys; json.dump([], open(sys.argv[1], 'w')); sys.exit(1)"]}
         with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(impacted_tests.run([step]), 1)
-        self.assertEqual(impacted_tests.recorded("test_x.py"), {"docs/x.md", "/"})
+        self.assertEqual(impacted_tests.recorded("test_x.py"), {"docs/x.md", impacted_tests.FAILED})
 
     def test_saving_waits_while_a_reader_has_the_record_open(self):
         real, calls = os.replace, []

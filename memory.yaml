@@ -144,6 +144,7 @@ active_tasks:
       - "Branch tools/pr-gate-impacted-tests - scripts/impacted_tests.py, run by scripts/ci.py --event pr after the quick gates; scripts/tests/test_impacted_tests.py; test_ci.py covers the call; scripts/README.md, PRD/README.md and the capsuleer-build skill describe it."
       - "Replay on 2026-11-09: a worktree at PR 501's merge (8faadcca) against its first parent planned 11 scripts test files, cargo test for both workspaces and vitest related for 52 files, and failed on test_cas_help.py (test_frame_capsules_have_help) after 2 s, the failure main's push run reported."
       - "The first full record of the 26 scripts test files' reads took 442 s; with it, a records-only change selects 4 files (about 70 s by the per-file timings) and a docs-only change none."
+      - "After the review fixes, the records were rebuilt into temp/impacted-tests/reads/ - 26 files, all passing (test_git_hooks 218.7 s, test_merge_trace_map 55.0 s the longest)."
     blockers: []
   - id: parked_proposals_2026_10_28
     outcome: Ideas owner raised on 2026-10-28 and the lead's proposals for them, parked so the team stays on the path to CAS (owner - "make a note of all this but lets stay on track for now"). Each needs owner's OK before planning items or work.
