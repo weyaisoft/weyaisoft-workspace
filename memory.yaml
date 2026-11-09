@@ -69,10 +69,14 @@ active_tasks:
     blockers: []
   - id: goal12_variable_lifetimes
     outcome: "Goal 12 (REQ-0040), third slice (12c) - the runtime keeps every variable for exactly its declared lifetime (decision variable_lifetimes) and hands device, person and world values to the host, which seeds them on open."
-    status: in_progress
+    status: done
     acceptance_check: "feat/goal12-lifetimes merged with - runtime tests showing a run variable back at its declared value after each run, a session variable kept across runs but gone in a new Session (an app restart), device, person and world variables kept across a new Session only when the host seeds them, so a different device or profile starts from what its own storage holds; script locals, shared variables and machine locals alike; the wasm ABI's open taking lasting values and each run reporting what it committed to them; README and IMP-0011 text say so."
     evidence:
       - "On origin/main 0c934a1d no file in crates/capsule-runtime or crates/capsule-runtime-wasm reads a variable's lifetime; script locals reset every run (script.rs Writes.locals), shared variables and machine locals last the Session (lib.rs Session.shared, machine.rs Current.locals); the CAS image declares run, session, device, person and world variables (the lifetimes.run script's locals among them)."
+      - "Merged through PR 499 (2026-11-09 06:01 GMT). Session gains keep (refusing a non-variable, a run or session lifetime, a wrong type, or an instance on a variable that isn't a machine's) and lasting; runs read and commit outlasting values only on success, compensation and replay keep them. The wasm open takes kept and reports refused entries in kept_refused; run replies and inspect carry lasting."
+      - "crates/capsule-runtime/tests/lifetimes.rs 5 pass (run, session, restart, reseeded, other profile, other device, for script, called-script, shared and machine-instance values; a failed run commits none); crates/capsule-runtime-wasm/tests/lifetimes.rs 4 pass. cargo test --offline -q --workspace, the Node harness and the 55 app test files related to runtime.ts (2,054 tests) pass."
+      - "IMP-0011 keeps revision 4 - its description already names variable lifetimes, and raising it would have made 57 mapped files' reviews stale with no change in meaning; capsuleer-schemas/README.md and crates/capsule-runtime-wasm/README.md carry the detail."
+      - "scripts/ci.py --event pr (14 steps) and the validator passed after merging main. Internal review (roadshow-progress:review-high) - verdict merge; its two P2s fixed before merging, P3 notes logged on PRD/triage.md."
     blockers: []
   - id: goal12_retrigger_loops
     outcome: "Goal 12 (REQ-0040), second slice - capc refuses a script that re-triggers itself through other scripts (its writes fire another script's trigger, and so on back to it), as it already refuses one that fires its own trigger."
