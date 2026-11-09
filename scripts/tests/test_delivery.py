@@ -8,7 +8,9 @@ import sys
 import tempfile
 import unittest
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "delivery"))
+from git_test_support import isolate_git_environment  # noqa: E402
 import paths  # noqa: E402
 import ukt  # noqa: E402
 
@@ -36,6 +38,10 @@ class UkTime(unittest.TestCase):
 
 
 class TranscriptFolder(unittest.TestCase):
+    def setUp(self):
+        # A hook's GIT_DIR would point the fixture's git init at another repository (test_git_hooks guards this).
+        isolate_git_environment(self)
+
     def test_each_non_alphanumeric_becomes_a_dash(self):
         self.assertEqual(paths.claude_project_dir(r"D:\Projects\Capsuleer").name, "D--Projects-Capsuleer")
         self.assertEqual(paths.claude_project_dir("D:/Projects/Capsuleer-g13").name, "D--Projects-Capsuleer-g13")
