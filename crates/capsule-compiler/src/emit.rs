@@ -505,8 +505,9 @@ fn build_inner(
     let mut type_sources = BTreeMap::new();
     let mut op_sources = BTreeMap::new();
     let mut text = json!({});
-    // Package units by id; the image carries those it names.
+    // Package units and effect actions by id; the image carries those it names.
     let mut package_units = BTreeMap::new();
+    let mut package_effects = BTreeMap::new();
     let mut core = 0.0f64;
     let mut catalogue = 0.0f64;
     for (_, doc) in documents {
@@ -553,6 +554,13 @@ fn build_inner(
                 package_units.insert(
                     id.to_string(),
                     json!({"dimension":u["dimension"],"scale":u["scale"],"source":source("package",s(&doc["name"]),&format!("/units/{}",esc(id)))}),
+                );
+            }
+            for e in list(&doc["effects"]) {
+                let id = s(&e["id"]);
+                package_effects.insert(
+                    id.to_string(),
+                    json!({"handler":e["handler"],"needs_approval":e["needs_approval"],"source":source("package",s(&doc["name"]),&format!("/effects/{}",esc(id)))}),
                 );
             }
         }
@@ -835,12 +843,16 @@ fn build_inner(
         })
         .collect();
     let mut referenced = BTreeSet::new();
+    let mut actions = BTreeSet::new();
     for (_, entry) in entries(&image["capsules"]) {
         for at in DESCRIPTORS {
             each(entry, at, &mut |vt| descriptor_units(vt, &unit_kinds, &mut referenced));
         }
         for at in OPS {
             each(entry, at, &mut |op| {
+                if s(&op["name"]) == "effect" {
+                    actions.insert(s(&op["action"]).to_string());
+                }
                 for param in params.get(s(&op["name"])).into_iter().flatten() {
                     if let Some(unit) = op[param].as_str() {
                         referenced.insert(unit.to_string());
@@ -855,6 +867,15 @@ fn build_inner(
         .collect();
     if !units.is_empty() {
         image["units"] = Value::Object(units);
+    }
+    // The package effect actions the image's effect steps take, so the runtime knows their handlers; resolve has
+    // already refused an action no catalogue declares, and core actions come with the core.
+    let effects: serde_json::Map<String, Value> = actions
+        .iter()
+        .filter_map(|id| package_effects.get(id).map(|e| (id.clone(), e.clone())))
+        .collect();
+    if !effects.is_empty() {
+        image["effects"] = Value::Object(effects);
     }
     // Ticket 2559: the rules of each zone the image's documents name, from the pinned tzdata release. UTC and the fixed
     // Etc/GMT offsets need none; an image that names no other zone has no zone_rules.
@@ -1059,6 +1080,8 @@ mod tests {
             );
             // Only the package units the image references; none for an image that references none.
             assert_eq!(image.get("units"), expected.get("units"), "{fixture}: package units");
+            // Likewise package effect actions: these fixtures' effect steps take core actions only.
+            assert_eq!(image.get("effects"), expected.get("effects"), "{fixture}: package effects");
             assert_eq!(
                 image["capsules"].as_object().unwrap().len(),
                 expected["capsules"].as_object().unwrap().len()
@@ -1298,6 +1321,27 @@ mod tests {
         let docs = documents(&["secrets", "package-acme", "text.en-GB"]);
         let image = build(&world(&docs), &docs, &schemas()).unwrap();
         assert!(image.get("zone_rules").is_none());
+    }
+    #[test]
+    fn an_image_lists_the_package_effects_its_steps_take_and_no_other() {
+        // Goal 13c: vault.report.post takes vault.post_status, which the vault package declares.
+        let mut docs = documents(&["secrets", "package-acme", "text.en-GB"]);
+        let image = build(&world(&docs), &docs, &schemas()).unwrap();
+        assert_eq!(
+            image["effects"],
+            json!({"vault.post_status":{"handler":"request","needs_approval":true,"source":{"package":"vault","path":"/effects/vault.post_status"}}})
+        );
+        // An action the package declares but no step takes isn't listed.
+        let vault = docs.iter_mut().find(|(_, d)| d["name"] == "vault").map(|(_, d)| d).unwrap();
+        let mut unused = vault["effects"][0].clone();
+        unused["id"] = json!("vault.post_unused");
+        vault["effects"].as_array_mut().unwrap().push(unused);
+        let image = build(&world(&docs), &docs, &schemas()).unwrap();
+        assert_eq!(image["effects"].as_object().unwrap().keys().collect::<Vec<_>>(), ["vault.post_status"]);
+        // An image whose steps take no package action has no effects table.
+        let docs = documents(&["package-acme", "text.en-GB"]);
+        let image = build(&world(&docs), &docs, &schemas()).unwrap();
+        assert!(image.get("effects").is_none());
     }
     #[test]
     fn digest_tracks_declared_value_schemas() {

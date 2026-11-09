@@ -78,6 +78,12 @@
       "propertyNames": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
       "additionalProperties": { "$ref": "#/$defs/PackageUnit" }
     },
+    "effects": {
+      "description": "The package-declared effect actions the image's effect steps take, keyed by action id, and no other. Core actions resolve through the core version in built_against, which the runtime ships, so they are never listed; the runtime refuses an image that lists one. An image whose effect steps take no package action has no effects table.",
+      "type": "object", "minProperties": 1,
+      "propertyNames": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" },
+      "additionalProperties": { "$ref": "#/$defs/PackageEffect" }
+    },
     "zone_rules": {
       "description": "The rules of each zone the image's documents name, from the IANA tzdata release the compiler pins (capsuleer-schemas/tzdata/zones.json): each zone a setting value, a state-field default or an op value of zone type names, keyed by that name, and no other. UTC and the fixed Etc/GMT offsets need no rules, so they are never listed. time_at and time_parts read the offset in force at an instant from here, and refuse a zone the image pins no rules for. An image that names no other zone has no zone_rules.",
       "type": "object", "additionalProperties": false, "required": ["tzdata", "zones"],
@@ -392,6 +398,15 @@
       "properties": {
         "dimension": { "$ref": "urn:capsuleer:value-types:1#/$defs/UnitDefinition/properties/dimension" },
         "scale": { "$ref": "urn:capsuleer:value-types:1#/$defs/UnitDefinition/properties/scale" },
+        "source": { "$ref": "#/$defs/Source", "required": ["package"] }
+      }
+    },
+    "PackageEffect": {
+      "description": "A package effect action's fixed handler and whether it needs approval, exactly as its package declares them, and the action it came from (/effects/<id>). The runtime hands an effect step taking it to the host with that handler; a request handler action always needs approval.",
+      "type": "object", "additionalProperties": false, "required": ["handler", "needs_approval", "source"],
+      "properties": {
+        "handler": { "$ref": "urn:capsuleer:core:1#/$defs/EffectAction/properties/handler" },
+        "needs_approval": { "type": "boolean" },
         "source": { "$ref": "#/$defs/Source", "required": ["package"] }
       }
     },

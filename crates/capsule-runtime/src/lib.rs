@@ -77,8 +77,9 @@
 //! and commits no shared write; recordings, shared variables and run budgets remain in the same Session.
 //! A run reads shared variables as they stood when it started: its own shared writes, and a called script's, apply
 //! only when it ends without an error (REQ-0037). Its local variables are its working state and read what it set.
-//! Left for later stages: package effect actions (which end the run with refused); the store write of shared
-//! variables, a program's
+//! An effect step takes a core action or a package action the image's effects table lists; either is handed to the
+//! host with its fixed handler, and an action in neither ends the run refused.
+//! Left for later stages: the store write of shared variables, a program's
 //! max_effects and traces; and waking a program when a timer or cycle comes due, which is the run queue's. Zones
 //! other than UTC and the fixed Etc/GMT offsets follow the rules the image pins (zone_rules).
 //!
@@ -542,7 +543,16 @@ impl Image {
                 left_out.insert(id, refusal);
             }
         }
-        let actions = list(&core["effects"]).iter().map(|a| (s(&a["id"]).to_string(), (s(&a["handler"]).to_string(), a["needs_approval"] == true))).collect();
+        let mut actions: BTreeMap<String, (String, bool)> = list(&core["effects"]).iter()
+            .map(|a| (s(&a["id"]).to_string(), (s(&a["handler"]).to_string(), a["needs_approval"] == true))).collect();
+        // The package effect actions the image's steps take, which the schema has checked; core actions only come
+        // with the core.
+        for (id, a) in entries(&json["effects"]) {
+            if actions.contains_key(id) {
+                return Err(Refusal::new("R_CATALOGUE", format!("image effect {id} is a core action, which only the shipped core catalogue defines")));
+            }
+            actions.insert(id.clone(), (s(&a["handler"]).to_string(), a["needs_approval"] == true));
+        }
         static LOADS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
         let loaded = LOADS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         Ok(Self { json, capsules, programs, scripts, machines, actions, units, zones, settings: settings.clone(), left_out, loaded })

@@ -6517,6 +6517,23 @@
   }
  },
  "confidential_settings": ["content.observability.confidential"],
+ "effects": {
+  "relayuse.post_a": {
+   "handler": "request",
+   "needs_approval": true,
+   "source": {"package":"relayuse","path":"/effects/relayuse.post_a"}
+  },
+  "relayuse.post_b": {
+   "handler": "request",
+   "needs_approval": true,
+   "source": {"package":"relayuse","path":"/effects/relayuse.post_b"}
+  },
+  "vault.post_status": {
+   "handler": "request",
+   "needs_approval": true,
+   "source": {"package":"vault","path":"/effects/vault.post_status"}
+  }
+ },
  "format_version": 1,
  "machines": {
   "cas.machines.bar_count": {

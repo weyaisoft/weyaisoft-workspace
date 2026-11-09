@@ -1077,7 +1077,7 @@ impl<'a> Session<'a> {
         let limit = self.timeout_limit(f, id, "logic.effect_timeout_ms", w.inputs)?;
         let action = s(&c.op["action"]);
         let Some((handler, approval)) = image.actions.get(action) else {
-            let reason = format!("{id} takes {action}, which isn't a shipped action; package actions run in a later stage");
+            let reason = format!("{id} takes {action}, which neither the core catalogue nor the image declares");
             self.test_refuse(id,&reason);
             return Err(fail(REFUSED,reason));
         };

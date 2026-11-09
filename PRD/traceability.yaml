@@ -10790,7 +10790,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: a22ab89cdf4cb0f4c18be5ae7d1db56904acdf9441866dcee135949a1fccba99
+  reviewed_sha256: 475be094fada701380b3b14ee120879eb396a834ff92ea407ad89782e6d44c50
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -11171,7 +11171,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: a8af9d95b33495fd780cbefd15d182aea2685465aa296968c38521e6207b4a31
+  reviewed_sha256: 7b79baf9e55df5d23c6bbc78fe6651b767976be1818f0e0fdef208bd03ca7392
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -99103,7 +99103,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: e10a06ed110efecb9435d31f0900e6a0fe3ea7db89246e2e76b114b4cda5f8a3
+  reviewed_sha256: 6210b61563d69e46473ae1b74fb8a4b2fde08f2756afec0fa1175772ca762d66
 - path: crates/capsule-compiler/src/evolution.rs
   role: implementation
   mode: inline
@@ -106077,7 +106077,7 @@ files:
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
       marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
       and undos.
-  reviewed_sha256: 368c8bf986f6f58af39d78f0220717be42ba5fa855131e19feb970c217f7fe85
+  reviewed_sha256: 56ba12ea86a8061afb1bfe5d081d0920310262be49a596c00da1d5c214beb47b
 - path: crates/capsule-runtime/tests/chains.rs
   role: test
   mode: inline
@@ -106817,7 +106817,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
-  reviewed_sha256: 398dee8512f838a0a81145c35d07d58f35eee8c068f21457da7ebf50d7069e9d
+  reviewed_sha256: b1524212aacea99678884399e1ad3b1913a4e0d1b69baacd9c39a1cf8b4020c8
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
@@ -108117,7 +108117,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
       preserved terminal failures and separately ordered undo errors.
-  reviewed_sha256: 99634035c22bd4c849d30522f9d42472d3a3e3836708326ab7d883128c73dcdc
+  reviewed_sha256: eec51bf0f394ff833b04aeb2bd528c8b66aeb4c0d7304e6c7bb62a5f6298c96b
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -110532,7 +110532,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 4e327b8f6d7cc3a403911a8df64ae17f7fa4fa68d772dfdf59bbb4a893686984
+  reviewed_sha256: 9cd6cf569fe14344403373be6c03587fdca5bedffb923675c417f18b7133a9c5
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -115583,7 +115583,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 189bf4ef1a2a864ed57714e2de0230cc094c8c94911b15f7b8a9141350e78b89
+  reviewed_sha256: a90b91c6b4b1976c089ee33168ed30388211a9ff98a945573335430d5d9f5e21
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -131661,7 +131661,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: f514889f101f7ae7f27d43421eeb875000ad4aacce596446131aaa90ef544e4c
+  reviewed_sha256: 9ab85a8f715c4c88dfecb090a417b8c648413809826714f1574f781d5173442d
 - path: tools/worldgen/README.md
   role: support
   mode: inline
