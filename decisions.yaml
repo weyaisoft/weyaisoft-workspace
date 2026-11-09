@@ -853,3 +853,23 @@ decisions:
       - "The app keeps device values in localStorage per store, for every profile, and saves person and world values one change set at a time, as folds save; a refused save shows under the variable and the store's next read puts the value back (12d)."
       - "Decided by the lead (owner can overturn): the newest write to a person or world value wins, as a fold's does - each save names the newest stored row's revision, so two pages changing one value at once can each save over the other, and two openings counted at once can count as one. An atomic update would be a new change set entry, outside goal 12. Device values are merged per variable on write, so two pages on one device keep each other's other values (review of 12d)."
       - "The session on screen takes exactly the page's values whenever they change outside its runs (a store read, a reset, a refused save, another page on this device), and after a replay: the runtime's keep puts any value the host no longer gives back to its declared value, so a reset stays reset (review of 12d)."
+  - id: delivery_audit_each_goal
+    date: "2026-11-09"
+    title: Delivery speed is measured at the end of every goal, and the slowdowns it found change how slices are built
+    status: accepted
+    context: >-
+      owner, 2026-11-09 - "can we audit how much the repo has regressed ... the more we progress the slower this seems
+      to be getting". The audit (docs/delivery/README.md) found the time per slice flat at 0.3 to 2.0 h, but main's
+      push run up from 10.5 to 110.7 min, almost all of it the whole app suite, and main red 29% of the time because
+      the local PR gate runs no test suite. In the solo era tests and fix loops took 27.0% of slice time and waiting
+      on sub-agents 31%.
+    decision: >-
+      Decided by the lead (owner can overturn). scripts/delivery reruns at the end of each goal and its numbers are
+      added to docs/delivery/README.md. The local PR gate gains the tests a change touches (vitest related, cargo test
+      for each changed crate, the scripts tests that read a changed path). Before a full suite, the tests are grepped
+      for the ids a change renames, and the app suite's projects run side by side, each stopping at its first failure.
+      A slice's records go in its own pull request. The builder works on the next independent step while a sub-agent
+      runs. Review rounds stop at three, and a re-review reads only the new diff.
+    consequences:
+      - "Pruning tests, dropping fail-fast on the full suite, and speeding up GitHub's push run stay owner's call; the audit brings him the evidence first."
+      - "A finding that recurs becomes a capc, lint or test rule rather than more guidance (Lauren Tan's order: architecture, CI, skill, human)."

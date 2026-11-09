@@ -97233,7 +97233,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: d3084da66f281ded2ac2c729837da90dd9a1e38362b680ecdb1a8a68bac8fd8a
+  reviewed_sha256: 5294d2c0c09e0be93cd627e724a222014ad3de472580ec5eb7f6b2054c21ed56
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -110403,7 +110403,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: dcdea27abe0f7e592c94c9b876dbb12ef61bc2cfc3e2e749ca2f3542fe743f10
+  reviewed_sha256: 15f6fbba34399178c78833f56b867457b33d6937feb3cf6b35cbf1cecb777fe6
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -110502,6 +110502,24 @@ files:
     reviewed_revision: 6
     review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   reviewed_sha256: 2ffd5f8691291eff45613f279330c7cee2927d22cec4f0071bbe8667057140ef
+- path: docs/delivery/README.md
+  role: support
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: IMP-0002
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  reviewed_sha256: 6ba5fc4c3010cde38adcc09d3b289a1b4cfb0ac1d9bc4e8502f723b0a02aea00
 - path: docs/manual/README.md
   role: support
   mode: inline
@@ -115436,7 +115454,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 1cc126e430963f7ea4f843d35f7e4a3a7f6d8f00a76b32f5945c3b3d314cbc4b
+  reviewed_sha256: 7ba5c57ee45a40fc3381f845d332c3513787ae9aa9a4ae3072f707ca38993a4b
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -125684,6 +125702,114 @@ files:
     review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes. Revision
       5 records status and evidence; the mapped coverage is unchanged.
   reviewed_sha256: 4ee08f0f4b362f80582c256188304550a58ad2b0fb7ac3027272649fccc2deac
+- path: scripts/delivery/analyse.py
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: IMP-0002
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  reviewed_sha256: 58280b97fc801d47b2aad71a8d77f69ddfe2d873cbea35bf72f9c640462429dd
+- path: scripts/delivery/fetch_github.py
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: IMP-0002
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  reviewed_sha256: 62a799d3bace8f2616867420feebdfe902daa0033b186638c011db3d300614d1
+- path: scripts/delivery/paths.py
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: IMP-0002
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  reviewed_sha256: 63211919f7f3ca52424a673f00f79900a80aac01eff7890e950fc0167541ee56
+- path: scripts/delivery/records.py
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: IMP-0002
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  reviewed_sha256: 73cd260d6fcd5fb54edc76c78b2c3538f5373b36fb038fc5489d468244c9cf5c
+- path: scripts/delivery/transcripts.py
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: IMP-0002
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  reviewed_sha256: bd732e1c7480c86cbae411349fafa0439cd8f5d58698509a3abf38bc3817c2ae
+- path: scripts/delivery/ukt.py
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: IMP-0002
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  reviewed_sha256: cc2fc786d4506653e24d99fef8ecefdf45c4518fd5a29d1e74e7533b47e6076d
 - path: scripts/dev_store.py
   role: implementation
   mode: inline
@@ -126857,6 +126983,27 @@ files:
     review_note: Ticket 1144 - the CAS image the renderer draws is checked current in CI, as the demo
       image is.
   reviewed_sha256: acbd14c5842d5079d9666369312737da48459c553442ff05f5ea1aebcec81db8
+- path: scripts/tests/test_delivery.py
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: IMP-0002
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: TST-0002
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  reviewed_sha256: 3d3860665be78542cddb92f5c02798f18a3acf78e0188145fe3a45a689033bf9
 - path: scripts/tests/test_dev_store.py
   role: test
   mode: inline
