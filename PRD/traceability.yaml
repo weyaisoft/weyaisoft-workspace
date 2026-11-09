@@ -97790,7 +97790,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 0f3dc899a1ea13afa5b20c8f19dc3dcfd6345438e68a3238aa5c8335677c2df3
+  reviewed_sha256: 82d6e1e93461886d31f18b6b3ea8c3df6db31ef72d31de24a556080e76f3db7c
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -115635,7 +115635,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 compiler report equivalence, atomic writes, dry runs and isolated native
       measurements.
-  reviewed_sha256: b308615b9a8e5533338e3ef28d1f6574c69fbef4abf1c26d0420b05cd6c94c09
+  reviewed_sha256: d8c90ec9a5ba6023f5b00c2d77644aa431c74ade97f25de46d2c0c413c0fd0a7
 - path: fork/capsule-store/tests/type_revisions.rs
   role: test
   mode: inline
