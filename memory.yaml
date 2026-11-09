@@ -134,6 +134,14 @@ active_tasks:
       - "Branch fix/redraw-in-place - drawing() keeps its components across images; they read image, scene and locale from DrawnContext. keyboard-reach 14 and rollback 4 passed; the new check failed on main's old App.tsx."
       - "The whole app suite then found the error boundaries cleared an error in the commit that caught it (bar-icon-browser's error fallback); fixed with getDerivedStateFromProps. Whole app suite: 128 files, 3090 passed, 3 skipped. Internal review: four rounds, the last a pass; all must-fix and should-fix items fixed, notes on PRD/triage.md."
     blockers: []
+  - id: goal13g_stored_secret_in_runs
+    outcome: "Goal 13 slice g (REQ-0041, 'a secret never appears in a trace or log') - a test proves the whole path for a stored secret: a setting value stored with secret true, compiled into an image, read by a script, is traced as secret with no value, as is what the script works out from it."
+    status: in_progress
+    acceptance_check: "A runtime test builds an image whose documents hold a setting value marked secret, runs a script that reads that setting and works a value out from it, and finds neither value in the trace; it fails with the value's secret mark taken out."
+    evidence:
+      - "Read in slice f - capc marks a setting confidential when its definition or any stored value of it is secret (crates/capsule-compiler/src/confidentiality.rs global_marks) and emits the list as confidential_settings; the store emits its image from its documents, stored values included (fork/capsule-store/src/lib.rs emit_app_image); trace.rs redacts a read whose source is such a setting. The runtime's stored inputs carry the value only, so the image's list is what redacts it. A log step's trace entry holds its level and message_key, never a value (trace.rs). No test found that runs a script reading a secret setting (grep of crates and fork tests)."
+      - "Branch feat/stored-secret-trace from origin/main c73a164a; worktree D:/Projects/Capsuleer-g13g. crates/capsule-runtime/tests/scripts.rs trace_acceptance - a_setting_value_stored_as_secret_is_traced_as_secret_and_so_is_the_way_it_decided passes; with capc's stored-value marking in global_marks taken out it failed (the branch traced as then, the trace ran on to the end step). No runtime change was needed."
+    blockers: []
   - id: goal13d_effect_handlers
     outcome: "Goal 13 slice d (REQ-0041, 'declared effects run through their fixed handlers') - CAS runs the effects a state machine run hands it: a navigate effect (open_capsule) shows the page or focuses the capsule it names, and a notice effect (notify) shows its text in the app's notice area. A request effect, which needs an approval CAS has no screen for yet, shows a notice saying it is waiting instead of being dropped."
     status: done
