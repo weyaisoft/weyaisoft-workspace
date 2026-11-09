@@ -1933,7 +1933,7 @@ files:
   - id: IMP-0004
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: cb5790b8b07288fbc049f3450c7e3954fbeceb41625c3e72a65a69477536058d
+  reviewed_sha256: 9f71f5f56ae2ce5837408226750280af1e7f0a3ce5e6adbc868b7f750b2f92bd
 - path: .claude/skills/capsuleer-build/SKILL.md
   role: implementation
   mode: inline
@@ -5816,7 +5816,7 @@ files:
     reviewed_revision: 3
     review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
       needed here.
-  reviewed_sha256: 1758e2df502c36c320193a838529caa67dac435ce099b35374131c95e91fc373
+  reviewed_sha256: 35c4c9490859fab7a51dc9526b05122b9d781658e18d93fb5abdee87750e3b37
 - path: Cargo.lock
   role: support
   mode: generated
@@ -97554,7 +97554,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 7014b9731ffdfd027549d1fdfe48920e6c9d5738714a1f2f1d941a6aedf1c9ba
+  reviewed_sha256: 303a8b58609c9806cb08f550a95f7e6a2a862217833f6328c2bbe06cec7f2fad
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -126676,7 +126676,7 @@ files:
   - id: IMP-0004
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: null
+  reviewed_sha256: f9beff39c7f93a96080a7ff49727eb8820b1638c6a9b632dcee826e761069bcc
 - path: scripts/map_new_files.py
   role: implementation
   mode: inline
@@ -128196,7 +128196,7 @@ files:
   - id: TST-0004
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: null
+  reviewed_sha256: 3e247611ca8c399994866e7795a2558ccf57053578f177820ee496d0f4a4eac0
 - path: scripts/tests/test_machine_schema_description.py
   role: test
   mode: inline
@@ -139182,7 +139182,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 35beeaa2b9ace60de7894c1966db19321928ab0671a41cfca66f698fd2d619ac
+  reviewed_sha256: 971751160d59a923c0d5d9fb57885983f56bc7c2bf31239b7744e60e3a5ca7b2
 - path: crates/capsule-runtime/tests/cas_script_tests.rs
   role: test
   mode: inline
