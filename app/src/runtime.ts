@@ -8,7 +8,8 @@ export interface MachineRun {
   // Every value the session holds for a variable that outlasts a run, after this run (decision variable_lifetimes).
   lasting?: Lasting[]
   // A traced run's trace (capsuleer/trace@1), or why the runtime could not write it; the run happened either way.
-  trace?: Trace; trace_refused?: { code: string; reason: string }
+  // A traced run says whether a secret decided it; its failure is then not shown, since the trace withheld it.
+  trace?: Trace; trace_refused?: { code: string; reason: string }; secret?: boolean
 }
 // A value the trace hides because a secret decided it.
 export interface Hidden { secret: true }

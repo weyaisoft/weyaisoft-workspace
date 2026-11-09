@@ -13,6 +13,7 @@ class RunFailed extends Error { constructor(readonly failure: MachineFailure) { 
 // Where and why a run failed, read from its failure and the trace step that failed (the last one whose error code is
 // the failure's). A trace that stops before that step, because a secret decided the run, names no step.
 export function failureMessage(run: MachineRun) {
+  if (run.secret) return 'The capsule machine failed. A secret decided this run, so where and why stay hidden.'
   const failure = (object(run.failure) ? run.failure : {}) as { code?: unknown; reason?: unknown }
   const code = typeof failure.code === 'string' ? failure.code : undefined
   const step = code === undefined ? undefined : [...run.trace?.steps ?? []].reverse().find(step => step.error_code === code)

@@ -230,6 +230,26 @@ test('a capsule whose machine run fails says which step failed and why, keeps th
   } finally { machines.close() }
 })
 
+test('a failed machine run a secret decided says so and shows neither where nor why', () => {
+  const open = 'machines.pop_out.open'
+  const host = { ...runtime, open(...given) {
+    const session = runtime.open(...given)
+    return { ...session, event(machine, event, inputs, instance, trace) {
+      const { [open]: _, ...rest } = inputs ?? {}
+      // The runtime's reply for a run a secret decided: its failure in clear beside a trace that withheld it.
+      return { ...session.event(machine, event, rest, instance, trace), secret: true }
+    } }
+  } }
+  const machines = startCapsuleMachines(host, cas)
+  try {
+    machines.draw(NOTES)
+    expect(() => machines.menuEntry(NOTES, 'pop_out'))
+      .toThrow(/^The capsule machine failed\. A secret decided this run, so where and why stay hidden\.$/)
+    expect(machines.failures[NOTES].pop_out.message).not.toMatch(/unknown_input|machines\.pop_out\.open/)
+    expect(machines.failures[NOTES].pop_out.trace.target.capsule).toBe('machines.pop_out')
+  } finally { machines.close() }
+})
+
 test('a capsule whose drag machine breaks the contract\'s states is that capsule\'s error, and its neighbour still drags', () => {
   const image = structuredClone(cas)
   own(image, NOTES, 'behaviour.drag_machine', 'machines.pop_out')
