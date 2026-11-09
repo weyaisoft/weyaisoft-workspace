@@ -532,8 +532,10 @@ raise engine events. Unrelated trigger parameters and unknown kinds, events, var
 
 A script is refused if its own emit names an event that triggers it, or its own set/state_set writes
 the variable or field that triggers it. A generic event trigger on state.changed also conflicts with
-the script's own writes. This check covers direct self-triggering; causal-chain limits continue to
-bound other event chains. `examples/valid/state-and-time.json` covers the declarations and all new ops;
+the script's own writes. A script is also refused when it re-triggers itself through other scripts:
+its writes fire another script's trigger by the same rules, and so on back to it. Every script on
+such a loop is refused, naming the shortest way round (`examples/invalid/state-chain-self-trigger.json`).
+Causal-chain limits continue to bound event chains that don't loop. `examples/valid/state-and-time.json` covers the declarations and all new ops;
 the state-*.json refused examples and their expect-capc.json pins cover invalid contracts. Executing timers,
 keeping values across the named boundaries and proving actual timing remain IMP-0011's work.
 

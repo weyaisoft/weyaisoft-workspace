@@ -53,6 +53,60 @@ fn issue(
 fn edge(graph: &mut Graph, from: &str, to: &str) {
     graph.entry(from.into()).or_default().push(to.into());
 }
+/// Whether a script's write (an emit, set or state_set op) fires a trigger op: an emit of the event it waits for, a
+/// write to the variable or state field it watches, or any write when it waits for the engine's state.changed.
+fn fires(write: &Value, trigger: &Value) -> bool {
+    let event = if trigger["on"] == "event" {
+        s(&trigger["ref"])
+    } else if trigger["on"] == "change" {
+        "state.changed"
+    } else {
+        ""
+    };
+    if write["name"] == "emit" {
+        return write["event"] == event;
+    }
+    if !["set", "state_set"].contains(&s(&write["name"])) {
+        return false;
+    }
+    if trigger["on"] == "event" {
+        return trigger["ref"] == "state.changed";
+    }
+    trigger["on"] == "change"
+        && if trigger["source"] == "variable" {
+            write["name"] == "set" && write["variable"] == trigger["ref"]
+        } else {
+            write["name"] == "state_set"
+                && write["capsule"] == trigger["ref"]
+                && write["field"] == trigger["field"]
+        }
+}
+/// The shortest way from `start` back to itself through at least one other node, as the ids along it, both ends
+/// included; none when no such way exists.
+fn loop_back(graph: &Graph, start: &str) -> Option<Vec<String>> {
+    let mut from: BTreeMap<&str, &str> = BTreeMap::new();
+    let mut queue = std::collections::VecDeque::from([start]);
+    while let Some(at) = queue.pop_front() {
+        for next in graph.get(at).into_iter().flatten() {
+            if next == start {
+                if at == start {
+                    continue;
+                }
+                let mut path = vec![start, at];
+                while *path.last().unwrap() != start {
+                    path.push(from[path.last().unwrap()]);
+                }
+                path.reverse();
+                return Some(path.into_iter().map(String::from).collect());
+            }
+            if !from.contains_key(next.as_str()) {
+                from.insert(next, at);
+                queue.push_back(next);
+            }
+        }
+    }
+    None
+}
 fn reachable(graph: &Graph, starts: impl IntoIterator<Item = String>) -> BTreeSet<String> {
     let mut found = BTreeSet::new();
     let mut pending: Vec<_> = starts.into_iter().collect();
@@ -1005,33 +1059,7 @@ impl<'a> Logic<'a> {
         );
         for trigger in &triggers {
             let tr = self.op(trigger);
-            let event = if tr["on"] == "event" {
-                s(&tr["ref"])
-            } else if tr["on"] == "change" {
-                "state.changed"
-            } else {
-                ""
-            };
-            let retriggers = own_nodes.iter().map(|child| self.op(child)).any(|write| {
-                if write["name"] == "emit" {
-                    return write["event"] == event;
-                }
-                if !["set", "state_set"].contains(&s(&write["name"])) {
-                    return false;
-                }
-                if tr["on"] == "event" {
-                    return tr["ref"] == "state.changed";
-                }
-                tr["on"] == "change"
-                    && if tr["source"] == "variable" {
-                        write["name"] == "set" && write["variable"] == tr["ref"]
-                    } else {
-                        write["name"] == "state_set"
-                            && write["capsule"] == tr["ref"]
-                            && write["field"] == tr["field"]
-                    }
-            });
-            if retriggers {
+            if own_nodes.iter().any(|child| fires(self.op(child), tr)) {
                 issue(
                     errors,
                     "L_RETRIGGER",
@@ -1678,7 +1706,70 @@ impl<'a> Logic<'a> {
             }
         }
     }
+    /// Scripts that re-trigger themselves through other scripts (goal 12): one script's writes fire another's trigger,
+    /// and so on back to the first. `script` refuses the direct case. The graph is built from every capsule in the
+    /// world, since a loop can run through scripts an incremental check doesn't select, and every script on a loop is
+    /// refused: an incremental check only runs on a held world with no refusals, so any loop it finds is new and its
+    /// report matches a full check's. A change that touches no script, trigger or write can't close a loop, so an
+    /// incremental check of one skips the pass.
+    fn script_loops(&self, errors: &mut Vec<Diagnostic>) {
+        const LOOPS: [&str; 5] = ["script", "trigger", "emit", "set", "state_set"];
+        if self.w.selected.is_some() && !self.w.capsules().any(|(id, _)| LOOPS.contains(&self.kind(id))) {
+            return;
+        }
+        let mut homes = Graph::new();
+        let mut writes: BTreeMap<&str, Value> = BTreeMap::new();
+        let mut triggers: BTreeMap<String, Vec<Value>> = BTreeMap::new();
+        let mut scripts = vec![];
+        for (id, e) in self.w.table("capsule") {
+            if let Some(parent) = e.value["home"]["capsule"].as_str() {
+                edge(&mut homes, parent, id);
+            }
+            let op = self.w.op(&e.value);
+            match s(&op["name"]) {
+                "script" => scripts.push(id.as_str()),
+                "emit" | "set" | "state_set" => {
+                    writes.insert(id, op);
+                }
+                "trigger" => {
+                    if let Some(owner) = types::container(self.w, &e.value) {
+                        triggers.entry(s(&owner["id"]).to_string()).or_default().push(op);
+                    }
+                }
+                _ => {}
+            }
+        }
+        let mut graph = Graph::new();
+        for &from in &scripts {
+            let own: Vec<&Value> = reachable(&homes, homes.get(from).into_iter().flatten().cloned())
+                .iter()
+                .filter_map(|id| writes.get(id.as_str()))
+                .collect();
+            if own.is_empty() {
+                continue;
+            }
+            for &to in &scripts {
+                let fired = triggers.get(to).is_some_and(|ts| ts.iter().any(|t| own.iter().any(|w| fires(w, t))));
+                if from != to && fired {
+                    edge(&mut graph, from, to);
+                }
+            }
+        }
+        for (id, e) in self.w.table("capsule") {
+            if let Some(path) = loop_back(&graph, id) {
+                let rest: Vec<String> = path[2..].iter().map(|id| format!(", which fires {id}")).collect();
+                issue(
+                    errors,
+                    "L_RETRIGGER",
+                    id,
+                    &format!("{}.flow", e.path),
+                    format!("script re-triggers itself through other scripts: {} fires {}{}", path[0], path[1], rest.concat()),
+                );
+            }
+        }
+    }
     fn check(&self, errors: &mut Vec<Diagnostic>) {
+        self.script_loops(errors);
         let mut supplied = BTreeSet::new();
         let mut setters: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
         let mut parts = Graph::new();
@@ -1870,6 +1961,21 @@ mod tests {
         }
         assert!(errors.is_empty(), "{errors:?}");
         (w, schemas)
+    }
+    #[test]
+    fn a_loop_back_is_the_shortest_way_round_through_another_node() {
+        let graph = Graph::from([
+            ("a".into(), vec!["b".into(), "d".into()]),
+            ("b".into(), vec!["c".into()]),
+            ("c".into(), vec!["a".into()]),
+            ("d".into(), vec!["a".into(), "e".into()]),
+            ("e".into(), vec!["e".into()]),
+        ]);
+        assert_eq!(loop_back(&graph, "a").unwrap(), ["a", "d", "a"]);
+        assert_eq!(loop_back(&graph, "b").unwrap(), ["b", "c", "a", "b"]);
+        // A node that only reaches a loop elsewhere, or only itself, has none of its own through another node.
+        assert_eq!(loop_back(&graph, "e"), None);
+        assert_eq!(loop_back(&graph, "x"), None);
     }
     #[test]
     fn evaluation_order_and_cycles() {

@@ -2114,6 +2114,11 @@
   "path": "examples/valid/state-and-time.json.capsules[1].flow",
   "message": "script directly re-triggers itself through lifetimes.run.start"
  },
+ "state-chain-self-trigger.json": {
+  "code": "L_RETRIGGER",
+  "path": ".put[0].capsule.flow",
+  "message": "script re-triggers itself through other scripts: lifetimes.watch_event fires lifetimes.watch_variable, which fires lifetimes.watch_event"
+ },
  "state-change-capsule.json": {
   "code": "R_STATE_CAPSULE",
   "path": ".state[0]",
