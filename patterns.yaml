@@ -592,6 +592,12 @@ patterns:
     examples:
       - "2026-11-08 - temp/rt31.py, the run-trace mutation runner, failed this way on its first run; the handover script failed in bash before running and was rewritten with the Write tool."
       - "2026-11-08 - temp/rt32.py and rt34.py, later mutation runners, broke the same way when written through a heredoc."
+  - id: capc_changes_test_every_crate_that_compiles
+    name: "A capc refusal change runs the tests of every crate that compiles fixtures through capc"
+    context: "Goal 12b (PR 494) added L_RETRIGGER and ran capsule-compiler's tests only. capsule-runtime's chain and script tests compile their fixtures through capc (compiler_support::emit) and loop on purpose, so about 28 failed on main until PR 497."
+    approach: "When capc gains or tightens a refusal, run cargo test --offline --workspace once before merging, not just capsule-compiler; fixtures that break the new rule on purpose load through a helper that says so (emit_looping)."
+    examples:
+      - "2026-11-09 - PR 494 broke capsule-runtime tests/chains.rs and tests/scripts.rs; PR 497 fixed them."
   - id: keep_tool_output_small
     name: "Keep tool output small so a long session doesn't run out of context"
     context: "A session building goal 9 (2026-11-08) filled its context and had to hand over through the records. Whole-file reads, long logs and cargo output use up context fast."

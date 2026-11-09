@@ -97014,7 +97014,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: c079f40d49a4ee8c7123a9c1352925dbdf154691632cd6eb5b9bfb092a005a6f
+  reviewed_sha256: e3a0b7b06e7965078ad6ec4ee9ff56441d868532b0633a86bb32b58faf19c367
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -104932,7 +104932,7 @@ files:
   - id: TST-0007
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: a2bd6cff3b09f093ec6d5a7c38772b0195da52e0fc8ce8c67e3b108e4d92c2e5
+  reviewed_sha256: 477dab4ad6798dcc80e4fb81eeace68abbe142d646c3e6cc8a9f08a9a4ae39cc
 - path: crates/capsule-compiler/tests/themes.rs
   role: test
   mode: inline
@@ -105869,7 +105869,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
       inputs and independent-trigger boundaries through the merged queue interface.
-  reviewed_sha256: be42c6c562361b7806bc8529d62555b831e1b0370f923460569908bae2c4087f
+  reviewed_sha256: cabda7efb4be19b65c24b5c3e3952788ae68668bb31a84b7d6a083525e668c8f
 - path: crates/capsule-runtime/tests/machines.rs
   role: test
   mode: inline
@@ -106340,7 +106340,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
-  reviewed_sha256: 1332a4912ef6bcbdfb4cbb1277c22ee3b9fb9928b44ca921bf2e962df894a59b
+  reviewed_sha256: 398dee8512f838a0a81145c35d07d58f35eee8c068f21457da7ebf50d7069e9d
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
@@ -122953,7 +122953,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 12fcfef38a40492af6e1fa8af1da9ec32ea66846c6a25e059adb17addd4ec525
+  reviewed_sha256: 276eabf649c06288c870fbc47dcba9cd3d5a4725b8ed71a37c79621cfd809409
 - path: scripts/README.md
   role: support
   mode: inline
