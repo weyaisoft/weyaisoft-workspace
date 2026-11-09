@@ -18485,7 +18485,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2299 - the bar runtime exposes a program's status output to the status line.
-  reviewed_sha256: 35dfc0f849117df390f0dd96f8ebb8890e1216f16d4b02e0c5e04cf76496691a
+  reviewed_sha256: eab071e71958e730131193add5d0b086d474ef2465ca3e35422edf6bbcd6e3e3
 - path: app/command-browser.test.mjs
   role: test
   mode: inline
@@ -24804,7 +24804,7 @@ files:
   - id: TST-0028
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: aae98fb9450eb8c63b4465c5beae408429bd1dc95ff459b15bc46ca136eaea53
+  reviewed_sha256: 481a7994a7fec22c740a7c9db63ebb538317f624ed97b93e87175956d34db2c8
 - path: app/src/spatial.test.ts
   role: test
   mode: inline
@@ -24825,7 +24825,7 @@ files:
   - id: TST-0028
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: eba668ab3d784e23be42fe937aca2b467001599eff5023a233bb6d269ec7d9d8
+  reviewed_sha256: 700c017381425c0bf3fccff38cf06e79b2c669032ccb6e7fb7f6b3ef742da918
 - path: app/src/spatial.ts
   role: implementation
   mode: inline
@@ -24846,7 +24846,7 @@ files:
   - id: TST-0028
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: f9270a640c298f1043680c84fd25b1ffda9f4f3715c72eb7a5c5ac6e1c5a1cf4
+  reviewed_sha256: c3b967703ba6d0d2be58868ae1e313c49fdf6818463cfe5fa6ca1449127594fe
 - path: app/src/text-keys.test.tsx
   role: test
   mode: inline
@@ -97919,7 +97919,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 82d6e1e93461886d31f18b6b3ea8c3df6db31ef72d31de24a556080e76f3db7c
+  reviewed_sha256: a9c790754b38a8ed35f2a0662a807d953f76416d9164a588de286e3d8f9589ea
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -116269,7 +116269,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: a59ea73c2a0fb2bc0e4c3662a8b693adde11a967eb2f3d46431bcb6095817214
+  reviewed_sha256: 8b91930ddf1cfd4f22436334ab89322307f8858af4546146d2beccf0e5fabad5
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
