@@ -325,6 +325,12 @@
     "cas.pages.showcase.kept.counts.help": "This rule reads the bottom bar's four opening counts.",
     "cas.pages.gallery.kept.status.title": "Status",
     "cas.pages.showcase.kept.status.help": "This rule writes the four counts into the status line.",
+    "cas.tests.showcase.compact.help": "Checks that the compact program shows the status line Two notes are waiting and a count badge of 2.",
+    "cas.tests.showcase.compact.title": "Compact program test",
+    "cas.tests.showcase.kept.help": "Checks that the kept program names the session, device, person and world counts in its status line.",
+    "cas.tests.showcase.kept.title": "Kept counts test",
+    "cas.tests.showcase.running.help": "Checks that the running program's count badge starts at 0.",
+    "cas.tests.showcase.running.title": "Running count test",
     "cas.pages.showcase.kept.line": "Bottom bar opened {session} this session, {device} on this device, {person} by you, {world} by everyone"
   }
 }
