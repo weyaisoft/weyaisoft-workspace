@@ -1,0 +1,249 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 IMP-0011 TST-0022
+//! Variable lifetimes at run time (decision variable_lifetimes): a run variable is back at its declared value after
+//! every run; a session one lasts across the runs of one Session and is gone in a new one (an app restart); a device,
+//! person or world one outlasts the Session only through the host, which seeds it on open from its own storage and
+//! reads back what runs committed, so a different device or profile starts from what its storage holds. Script locals,
+//! shared variables and machine locals follow the same rule.
+use capsule_runtime::{Decimal, Image, Inputs, Runtime, Session, Value};
+use serde_json::{json, Value as Json};
+#[path = "../../capsule-compiler/tests/support/mod.rs"]
+mod compiler_support;
+
+const AT: i64 = 1_793_059_200_000;
+const SCRIPT: &str = "qa.keep";
+const GO: &str = "qa.keep.go";
+const LIFETIMES: [&str; 5] = ["run", "session", "device", "person", "world"];
+
+fn probe(docs: &[(String, Json)], ty: &str, id: &str, op: Json, home: Option<&str>) -> Json {
+    compiler_support::probe_capsule(docs, ty, id, Some(op), home.map(|h| json!({"capsule":h,"host":"steps"})))
+}
+fn port(name: &str, direction: &str) -> Json {
+    json!({"name":name,"direction":direction,"value_type":{"kind":"decimal","unit":"count"}})
+}
+fn wire(from: &str, output: &str, to: &str, input: &str) -> Json {
+    json!({"from":{"capsule":from,"port":output},"to":{"capsule":to,"port":input}})
+}
+fn edge(from: &str, to: &str) -> Json {
+    json!({"from":from,"exit":"next","to":to})
+}
+fn count(n: &str) -> Runtime {
+    Runtime::Known(Value::Decimal { value: Decimal::parse(n).unwrap(), unit: "count".into() })
+}
+fn compiled(docs: &[(String, Json)]) -> Image {
+    let bytes = compiler_support::emit(docs).unwrap_or_else(|r| panic!("invalid lifetimes fixture: {:?}", compiler_support::reasons(&r)));
+    Image::load(&bytes).unwrap()
+}
+
+/// A script that adds one to a local counter of each lifetime (qa.keep.<lifetime>) and to a shared one of each
+/// (qa.shared_<lifetime>), and returns each local after its set: out_<lifetime>. When `fails`, a fail step ends it
+/// after the sets. Beside it, qa.twice calls it twice in one run and returns the second call's out_<lifetime>.
+fn counters(fails: bool) -> Image {
+    let mut docs = compiler_support::base();
+    let count = json!({"kind":"decimal","unit":"count"});
+    let mut script = probe(&docs, "script", SCRIPT, json!({"name":"script","max_effects":0}), None);
+    let mut caps = vec![
+        probe(&docs, "step", GO, json!({"name":"trigger","on":"call"}), Some(SCRIPT)),
+        probe(&docs, "step", "qa.keep.end", json!({"name":"return"}), Some(SCRIPT)),
+        probe(&docs, "rule", "qa.keep.one", json!({"name":"const","value_type":count,"value":"1"}), Some(SCRIPT)),
+    ];
+    let (mut ports, mut wires, mut flow, mut last) = (vec![], vec![], vec![], GO.to_string());
+    for lifetime in LIFETIMES {
+        for (variable, audience) in [(format!("qa.keep.{lifetime}"), "local"), (format!("qa.shared_{lifetime}"), "shared")] {
+            let tail = variable.replace('.', "_");
+            let (add, set) = (format!("qa.keep.add_{tail}"), format!("qa.keep.set_{tail}"));
+            let mut v = probe(&docs, "variable", &variable,
+                json!({"name":"variable","value_type":count,"value":"0","audience":audience,"lifetime":lifetime}), Some(SCRIPT));
+            v["ports"] = json!([port("value", "out")]);
+            let mut a = probe(&docs, "rule", &add, json!({"name":"math","fn":"add"}), Some(SCRIPT));
+            a["ports"] = json!([port("a", "in"), port("b", "in"), port("out", "out")]);
+            caps.extend([v, a, probe(&docs, "step", &set, json!({"name":"set","variable":variable}), Some(SCRIPT))]);
+            wires.extend([wire(&variable, "value", &add, "a"), wire("qa.keep.one", "out", &add, "b"), wire(&add, "out", &set, "value")]);
+            flow.push(edge(&last, &set));
+            last = set;
+            if audience == "local" {
+                ports.push(port(&format!("out_{lifetime}"), "out"));
+                wires.push(wire(&variable, "value", "qa.keep.end", &format!("out_{lifetime}")));
+            }
+        }
+    }
+    if fails {
+        caps.push(probe(&docs, "step", "qa.keep.fail", json!({"name":"fail","code":"refused","reason_key":"capsule.menus.default.title"}), Some(SCRIPT)));
+        // The return stays reachable, from a second call trigger, for qa.twice's wires.
+        caps.push(probe(&docs, "step", "qa.keep.pass", json!({"name":"trigger","on":"call"}), Some(SCRIPT)));
+        flow.extend([edge(&last, "qa.keep.fail"), edge("qa.keep.pass", "qa.keep.end")]);
+    } else {
+        flow.push(edge(&last, "qa.keep.end"));
+    }
+    let mut twice = probe(&docs, "script", "qa.twice", json!({"name":"script","max_effects":0}), None);
+    twice["ports"] = json!(ports);
+    twice["flow"] = json!([edge("qa.twice.go", "qa.twice.first"), edge("qa.twice.first", "qa.twice.second"), edge("qa.twice.second", "qa.twice.end")]);
+    twice["wires"] = json!(LIFETIMES.iter().map(|l| wire("qa.twice.second", &format!("out_{l}"), "qa.twice.end", &format!("out_{l}"))).collect::<Vec<_>>());
+    caps.extend([twice,
+        probe(&docs, "step", "qa.twice.go", json!({"name":"trigger","on":"call"}), Some("qa.twice")),
+        probe(&docs, "use", "qa.twice.first", json!({"name":"use","component":SCRIPT,"revision":1}), Some("qa.twice")),
+        probe(&docs, "use", "qa.twice.second", json!({"name":"use","component":SCRIPT,"revision":1}), Some("qa.twice")),
+        probe(&docs, "step", "qa.twice.end", json!({"name":"return"}), Some("qa.twice"))]);
+    script["ports"] = json!(ports);
+    script["wires"] = json!(wires);
+    script["flow"] = json!(flow);
+    caps.push(script);
+    docs.extend(caps.into_iter().map(|c| (c["id"].as_str().unwrap().to_string(), c)));
+    compiled(&docs)
+}
+
+/// One run of the counters script: each local's value after its set, by lifetime.
+fn run(session: &mut Session) -> Vec<(&'static str, Runtime)> {
+    run_of(session, SCRIPT, GO)
+}
+fn run_of(session: &mut Session, script: &str, trigger: &str) -> Vec<(&'static str, Runtime)> {
+    let run = session.run(script, trigger, &Inputs::new().at(AT)).unwrap();
+    assert_eq!(run.failure, None);
+    LIFETIMES.iter().map(|l| (*l, run.outputs[&format!("out_{l}")].clone())).collect()
+}
+fn expect(pairs: &[(&'static str, &str)]) -> Vec<(&'static str, Runtime)> {
+    pairs.iter().map(|(l, n)| (*l, count(n))).collect()
+}
+/// What the host reads back after the runs: (variable, instance, lifetime, value as JSON).
+fn lasting(session: &Session) -> Vec<(String, Option<String>, String, Json)> {
+    session.lasting().into_iter().map(|l| (l.variable.to_string(), l.instance.map(str::to_string), l.lifetime.to_string(), l.value.to_json())).collect()
+}
+
+#[test]
+fn each_script_variable_survives_exactly_the_boundaries_its_lifetime_names() {
+    let image = counters(false);
+    let mut first = Session::new(&image, "en-GB");
+    for n in ["1", "2", "3"] {
+        // A run local is back at its declared value at every run start; every other local keeps the last run's value.
+        assert_eq!(run(&mut first), expect(&[("run", "1"), ("session", n), ("device", n), ("person", n), ("world", n)]));
+        // A shared run variable's write ends with its run; the rest commit.
+        assert_eq!(first.shared("qa.shared_run"), None);
+        assert_eq!(first.shared("qa.shared_session"), Some(&count(n)));
+        assert_eq!(first.shared("qa.shared_device"), Some(&count(n)));
+    }
+    // The host stores only device, person and world values.
+    let stored = lasting(&first);
+    let three = json!("3");
+    assert_eq!(stored, ["qa.keep.device", "qa.keep.person", "qa.keep.world", "qa.shared_device", "qa.shared_person", "qa.shared_world"].iter()
+        .map(|v| (v.to_string(), None, v.rsplit(['.', '_']).next().unwrap().to_string(), three.clone())).collect::<Vec<_>>());
+
+    // An app restart without the host's values: everything starts from its declared value.
+    let mut restarted = Session::new(&image, "en-GB");
+    assert_eq!(run(&mut restarted), expect(&[("run", "1"), ("session", "1"), ("device", "1"), ("person", "1"), ("world", "1")]));
+
+    // An app restart on the same device and profile: the host seeds what it stored, and only session values are gone.
+    let mut reopened = Session::new(&image, "en-GB");
+    for (variable, instance, _, value) in &stored {
+        reopened.keep(variable, instance.as_deref(), value).unwrap();
+    }
+    assert_eq!(reopened.shared("qa.shared_device"), Some(&count("3")));
+    assert_eq!(run(&mut reopened), expect(&[("run", "1"), ("session", "1"), ("device", "4"), ("person", "4"), ("world", "4")]));
+    assert_eq!(reopened.shared("qa.shared_session"), Some(&count("1")));
+    assert_eq!(reopened.shared("qa.shared_device"), Some(&count("4")));
+
+    // Another profile on this device: its person values come from its own storage (none yet), device and world from
+    // this device's and everyone's.
+    let mut other_profile = Session::new(&image, "en-GB");
+    for (variable, instance, _, value) in stored.iter().filter(|(.., lifetime, _)| lifetime != "person") {
+        other_profile.keep(variable, instance.as_deref(), value).unwrap();
+    }
+    assert_eq!(run(&mut other_profile), expect(&[("run", "1"), ("session", "1"), ("device", "4"), ("person", "1"), ("world", "4")]));
+
+    // The same profile on another device: device values come from that device's storage (none yet).
+    let mut other_device = Session::new(&image, "en-GB");
+    for (variable, instance, _, value) in stored.iter().filter(|(.., lifetime, _)| lifetime != "device") {
+        other_device.keep(variable, instance.as_deref(), value).unwrap();
+    }
+    assert_eq!(run(&mut other_device), expect(&[("run", "1"), ("session", "1"), ("device", "1"), ("person", "4"), ("world", "4")]));
+}
+
+#[test]
+fn the_host_keeps_only_device_person_and_world_values_of_their_own_type() {
+    let image = counters(false);
+    let mut session = Session::new(&image, "en-GB");
+    let refused = |r: Result<(), capsule_runtime::Refusal>| format!("{:?}", r.unwrap_err());
+    assert!(refused(session.keep("qa.keep.session", None, &json!("1"))).contains("only device, person and world"));
+    assert!(refused(session.keep("qa.keep.run", None, &json!("1"))).contains("only device, person and world"));
+    assert!(refused(session.keep("qa.keep.one", None, &json!("1"))).contains("not a variable"));
+    assert!(refused(session.keep("qa.keep.device", None, &json!("lots"))).contains("R_KEPT"));
+    assert!(refused(session.keep("qa.keep.device", Some("b"), &json!("1"))).contains("instance"));
+    // Nothing refused was kept.
+    assert!(session.lasting().is_empty());
+}
+
+#[test]
+fn a_called_script_keeps_its_lasting_locals_across_calls_in_one_run_and_into_the_next() {
+    let image = counters(false);
+    let mut session = Session::new(&image, "en-GB");
+    // Two calls in one run: the second starts from what the first left; a run local starts over at each call.
+    assert_eq!(run_of(&mut session, "qa.twice", "qa.twice.go"), expect(&[("run", "1"), ("session", "2"), ("device", "2"), ("person", "2"), ("world", "2")]));
+    assert_eq!(run_of(&mut session, "qa.twice", "qa.twice.go"), expect(&[("run", "1"), ("session", "4"), ("device", "4"), ("person", "4"), ("world", "4")]));
+    // Run directly, the script reads what its calls committed.
+    assert_eq!(run(&mut session), expect(&[("run", "1"), ("session", "5"), ("device", "5"), ("person", "5"), ("world", "5")]));
+}
+
+#[test]
+fn a_run_that_ends_in_an_error_commits_no_lasting_value() {
+    let image = counters(true);
+    let mut session = Session::new(&image, "en-GB");
+    session.keep("qa.keep.device", None, &json!("7")).unwrap();
+    for _ in 0..2 {
+        assert!(session.run(SCRIPT, GO, &Inputs::new().at(AT)).unwrap().failure.is_some());
+        assert_eq!(session.shared("qa.shared_session"), None);
+        assert_eq!(lasting(&session), vec![("qa.keep.device".to_string(), None, "device".to_string(), json!("7"))]);
+    }
+}
+
+/// state-machines.json's drag machine, its value local given `lifetime`, and with no reset on entering its initial
+/// state, so a start shows the value the instance starts from.
+fn drag(lifetime: &str) -> Image {
+    let mut docs = compiler_support::world(&["state-machines"]);
+    compiler_support::capsule_mut(&mut docs, "casmachines.drag.value")["logic"]["op"]["lifetime"] = json!(lifetime);
+    compiler_support::capsule_mut(&mut docs, DRAG)["machine"]["states"][0]["entry"] = json!([]);
+    compiled(&docs)
+}
+const DRAG: &str = "casmachines.drag";
+const VALUE: &str = "casmachines.drag.value";
+fn dropped(session: &mut Session, instance: Option<&str>, x: i64, y: i64) -> Json {
+    let at = Inputs::new().at(AT);
+    session.start_machine_instance(DRAG, instance, &at).unwrap();
+    let next = at.json("casmachines.drag.next", "x", json!(x)).json("casmachines.drag.next", "y", json!(y));
+    session.machine_event_instance(DRAG, instance, "gesture.drag", &next).unwrap().variables[VALUE].to_json()["value"].clone()
+}
+fn started(session: &mut Session, instance: Option<&str>) -> Json {
+    session.start_machine_instance(DRAG, instance, &Inputs::new().at(AT)).unwrap().variables[VALUE].to_json()["value"].clone()
+}
+fn point(x: i64, y: i64) -> Json {
+    json!({"x":x,"y":y})
+}
+
+#[test]
+fn a_machine_local_survives_exactly_its_lifetimes_boundaries_per_instance() {
+    // Run: the drop's write ends with its run.
+    let image = drag("run");
+    let mut session = Session::new(&image, "en-GB");
+    assert_eq!(dropped(&mut session, None, 12, -7), point(0, 0));
+
+    // Session: the instance keeps it, and a restart starts over.
+    let image = drag("session");
+    let mut session = Session::new(&image, "en-GB");
+    assert_eq!(dropped(&mut session, None, 12, -7), point(12, -7));
+    assert!(session.lasting().is_empty());
+    assert_eq!(started(&mut Session::new(&image, "en-GB"), None), point(0, 0));
+
+    // Device: the host reads it back per instance and seeds it after a restart; an unseeded instance starts over.
+    let image = drag("device");
+    let mut session = Session::new(&image, "en-GB");
+    assert_eq!(dropped(&mut session, None, 12, -7), point(12, -7));
+    assert_eq!(dropped(&mut session, Some("b"), 3, 4), point(3, 4));
+    let stored = lasting(&session);
+    assert_eq!(stored, vec![(VALUE.to_string(), None, "device".to_string(), point(12, -7)),
+        (VALUE.to_string(), Some("b".to_string()), "device".to_string(), point(3, 4))]);
+    let mut reopened = Session::new(&image, "en-GB");
+    for (variable, instance, _, value) in &stored {
+        reopened.keep(variable, instance.as_deref(), value).unwrap();
+    }
+    assert_eq!(started(&mut reopened, None), point(12, -7));
+    assert_eq!(started(&mut reopened, Some("b")), point(3, 4));
+    assert_eq!(started(&mut reopened, Some("c")), point(0, 0));
+    assert_eq!(started(&mut Session::new(&image, "en-GB"), None), point(0, 0));
+}

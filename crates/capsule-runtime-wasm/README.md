@@ -52,7 +52,14 @@ Each request has an `op`. `open` takes the image as a JSON object, such as the c
 Replace `{}` with the complete app image; an empty image is refused. Success returns
 `{session: id, left_out: {capsule: {code, reason}}}`: `session` is a positive JavaScript-safe integer, and `left_out`
 names each capsule loading left out (a malformed capsule, or a program, script or machine that uses one) with why;
-the rest of the image runs. Later calls carry that `session`:
+the rest of the image runs.
+
+`open` also takes an optional `kept` list: the device, person and world values the host stored from an earlier
+session, as `[{variable, instance?, value}]` (decision `variable_lifetimes`). `instance` names a machine instance
+for a machine's own variable and is left out, or null, otherwise; `value` is the raw value. The runtime refuses an
+entry for a capsule that isn't a variable, a variable whose lifetime is run or session, a value of the wrong type, or
+an instance on a variable that isn't a machine's; any refused entry refuses the whole `open`, so no session starts
+from a value the host shouldn't have kept. Later calls carry that `session`:
 
 | op | Other fields | Result |
 | --- | --- | --- |
@@ -60,13 +67,18 @@ the rest of the image runs. Later calls carry that `session`:
 | `machine_event` | `machine`, `event`, optional string `instance`, optional `inputs` | `MachineRun` |
 | `run` | `script`, `trigger`, optional `inputs` | `ScriptRun` |
 | `evaluate` | `program`, optional `inputs` | `Evaluation::to_json()` |
-| `inspect` | none | `{shared: {id: Runtime}, machines: {id: {state?, variables?, instances?: {instance: {state, variables}}}}}` |
+| `inspect` | none | `{shared: {id: Runtime}, machines: {id: {state?, variables?, instances?: {instance: {state, variables}}}}, lasting}` |
 | `close` | none | `{closed: id}` |
 
 Machine and script results use their Rust structs' field names, including effects, emits and
 failures. Runtime values use `Runtime::to_json()`. Port values use `capsule#port` keys, as evaluation
 results do. Script compensation failures are `[step, Runtime]` pairs. Inspection includes only
 started machines and committed shared variables. Machines' local variables stay with their instance.
+
+Machine and script results, and `inspect`, also carry `lasting`: every device, person and world value the session now
+holds, as `[{variable, instance, lifetime, value}]` sorted by variable then instance, with `instance` null outside a
+machine. A host stores these by lifetime (device values on the device, person values per profile, world values for
+everyone) and passes them back in `kept` when it next opens a session. A run that fails commits none.
 
 Omitting `instance` selects the machine's default instance and preserves the original result and inspection
 shape: `machines[id] = {state, variables}`. Named instances appear under `machines[id].instances[instance]`,

@@ -62,7 +62,7 @@ fn emits(emits: &[Emit]) -> Json {
 fn machine(run: &MachineRun) -> Json {
     json!({"machine":run.machine,"event":run.event,"state":run.state,"transitions":run.transitions,
         "actions":run.actions,"effects":effects(&run.effects),"emits":emits(&run.emits),
-        "failure":run.failure.as_ref().map(Runtime::to_json),"variables":outs(&run.variables)})
+        "failure":run.failure.as_ref().map(Runtime::to_json),"variables":outs(&run.variables),"lasting":[]})
 }
 /// A named instance's result, without the instance field it may add.
 fn run(mut result: Json) -> Json {
