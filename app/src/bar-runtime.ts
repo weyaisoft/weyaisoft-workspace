@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { FoldStore } from './fold'
 import { type AppImage } from './image'
 import { LastingHost } from './lasting'
-import { loadRuntime, type Trace } from './runtime'
+import { loadRuntime, type Effect, type Trace } from './runtime'
 import type { StoredValueError } from './store'
 import { isFloating, isShown, kinds, machineBindings, startCapsuleMachines, type CapsuleMachines, type CapsuleStates, type MachineKind,
   type ProgramClock } from './capsule-machines'
@@ -51,7 +51,11 @@ export interface BarRuntime {
   send(id: string, kind: 'drag' | 'layout', event: string, allowed: boolean): { from: string; to: string } | undefined
   // A person or world value the store refused to keep, under its variable's id (src/lasting.ts).
   lastingErrors?: StoredValueError[]
+  // Each effect a live machine run hands the app, with the capsule whose machine ran, until the returned function stops
+  // it (src/effect-handlers.tsx, goal 13).
+  onEffect?(take: (effect: HandedEffect) => void): () => void
 }
+export type HandedEffect = Effect & { capsule: string }
 
 // One session per loaded image. React requests redraws; state comes from the capsule's runtime instance.
 // Stored settings affect bindings; the runtime still opens the unmodified compiled image (ticket 1596).
@@ -70,6 +74,14 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
   const [lastingErrors, setLastingErrors] = useState<StoredValueError[]>([])
   const lasting = useRef<LastingHost | undefined>(undefined)
   const [version, redraw] = useState(0)
+  const takers = useRef(new Set<(effect: HandedEffect) => void>())
+  const hand = useCallback((effects: Effect[], capsule: string) => {
+    for (const effect of effects) for (const take of [...takers.current]) take({ ...effect, capsule })
+  }, [])
+  const onEffect = useCallback((take: (effect: HandedEffect) => void) => {
+    takers.current.add(take)
+    return () => { takers.current.delete(take) }
+  }, [])
   lasting.current ??= new LastingHost(deviceStorage(), setLastingErrors, () => {
     if (installed.current) { installed.current.retake(); redraw(previous => previous + 1) }
   })
@@ -93,7 +105,7 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
       try {
         const runtime = await loadRuntime(await fetch(runtimeUrl, { signal: controller.signal }))
         if (cancelled) return
-        opened = startCapsuleMachines(runtime, image, locale, compiled, installed.current?.states(), { clocks: clocks.current, lasting: lasting.current })
+        opened = startCapsuleMachines(runtime, image, locale, compiled, installed.current?.states(), { clocks: clocks.current, lasting: lasting.current, effects: hand })
         installed.current = opened; setLoaded({ machines: opened }); opened = undefined
       } catch (cause) {
         opened?.close(); opened = undefined
@@ -150,7 +162,8 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
       return moved
     },
     lastingErrors,
-  }), [bindings, bound, machines, error, draw, watch, version, lastingErrors])
+    onEffect,
+  }), [bindings, bound, machines, error, draw, watch, version, lastingErrors, onEffect])
 }
 
 declare global { interface Window { capsuleMachines?: () => CapsuleStates } }

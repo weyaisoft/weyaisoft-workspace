@@ -2833,3 +2833,19 @@ entries:
       - "All 14 keyboard-reach tests, test-scheduling and the local gate passed. Review (internal Opus sub-agent): pass; its should-fix (name the triage row the redraw wait depends on) and its note on the triage row's cause were fixed."
     evidence:
       - app/keyboard-reach-browser.test.mjs
+  - date: "2026-11-09"
+    task_id: goal13d_effect_handlers
+    summary: "Goal 13 slice d: CAS carries out the effects a state machine run hands it - navigate shows a page or focuses a capsule, notify shows its text, and a request says it awaits an approval CAS can't give yet"
+    status: verified
+    changes:
+      - "Branch feat/effect-handlers - the machine host hands each live run's effects to the app with the capsule whose machine ran, never a replayed run's (app/src/capsule-machines.ts, app/src/bar-runtime.ts onEffect). app/src/effect-handlers.tsx carries them out through the action's fixed handler (decision effect_handlers_in_cas): navigate shows the page it names or focuses the capsule; notice shows its message's CAS text in the app's notice area with a Dismiss; request and any handler the app doesn't know show a notice and run nothing; a navigate or notice given no usable value, such as a secret, says so. Four CAS text keys (cas.effect.*)."
+    verification:
+      - "New tests in app/capsule-machines.test.mjs and app/src/effect-handlers.test.tsx, each failing with its fix taken out; capsule-machines 28 passed, effect-handlers 7 passed, tsc clean, test-scheduling 59 passed, screen-check clean."
+      - "Review round 1 (internal Opus sub-agent): pass with four should-fix items, all fixed; one gap is on PRD/triage.md (a navigate to a capsule that isn't drawn does nothing)."
+      - "Local gate (13 impacted steps) and the validator passed; after merging main, keyboard-reach-browser.test.mjs was rerun against the merged code."
+    evidence:
+      - app/src/effect-handlers.tsx
+      - app/src/effect-handlers.test.tsx
+      - app/src/capsule-machines.ts
+      - app/src/bar-runtime.ts
+      - app/capsule-machines.test.mjs

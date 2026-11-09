@@ -40,6 +40,7 @@ import { CommandLineContext, commandPreview, useCommandLines } from './command'
 import { HistoryContext, useHistoryMemory } from './history'
 import './style.css'
 import { MachineTrace } from './machine-trace'
+import { useEffectHandlers } from './effect-handlers'
 
 type Point = { x: number; y: number }
 export interface CapsuleBox {
@@ -332,6 +333,9 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
     (refusedEntriesOf(compiled ?? saved).some(entry => entry.id === pageId) || layout.unplaced.has(pageId)) ? undefined : pageId,
   [pageId, pages, compiled, saved, layout])
   const frame = useFrameState(root, pages, shownPage, barRuntime, barSizes)
+  // What a live machine run asks the app to do (goal 13): its notices show with the store's own.
+  const effectNotices = useEffectHandlers(barRuntime, image, locale, pages, frame.choosePage, elements.current, root)
+  const shownNotices = effectNotices ? <>{notices}{effectNotices}</> : notices
   const dock = useDockMoves(image, locale, root, elements.current, moved.moves, drawn,
     () => framedCapsules(image, layout, root, frame, folds, given), machines?.drag)
   // The drawing components keep their identity while the frame state changes, so choosing a page, tab or bar
@@ -373,7 +377,7 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
   // their keys to them.
   return <FrameContext.Provider value={frame}><FoldContext.Provider value={folds}><MoveContext.Provider value={moved.moves}>
     <StoredContext.Provider value={stored}><SettingEditContext.Provider value={edits}><DockMoveContext.Provider value={dock}>
-    <LayoutContext.Provider value={layouts}><NoticeContext.Provider value={notices}><CommandLineContext.Provider value={commands}>
+    <LayoutContext.Provider value={layouts}><NoticeContext.Provider value={shownNotices}><CommandLineContext.Provider value={commands}>
     <HistoryContext.Provider value={history}><Draw id={root} ancestors={[]} style={theme.style} /></HistoryContext.Provider></CommandLineContext.Provider></NoticeContext.Provider>
     {/* Beside the capsules, so a redraw of them (a new image) never re-inserts what's already been spoken. */}
     <SettingAnnouncer />

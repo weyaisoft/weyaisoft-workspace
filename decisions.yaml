@@ -926,6 +926,25 @@ decisions:
     consequences:
       - "A broken capsule in CAS can be read where it sits, without a log."
       - "Only machine runs are traced in CAS; the programs CAS evaluates for status lines are not."
+  - id: effect_handlers_in_cas
+    date: "2026-11-09"
+    title: CAS runs a machine run's navigate and notice effects; a request effect shows it awaits approval
+    status: accepted
+    context: >-
+      Goal 13 (REQ-0041) asks that declared effects run through their fixed handlers. The runtime now hands every
+      effect a run takes to the host with its handler (decisions package_effects_in_image), but CAS ignored them.
+      The core handlers are notice (notify), navigate (open_capsule) and request (an outside call that needs an
+      approval). CAS has no person id of its own and no approval screen yet. owner, 2026-11-09 - "wwud".
+    decision: >-
+      Decided by the lead (owner can overturn). The machine host passes each live run's effects to the app, never a
+      replayed run's. navigate shows the page the capsule is, or else focuses the capsule's element. notice shows the
+      message's text key, read from CAS text, in the notice area to whoever is using the app, since CAS runs for one
+      person. request shows a notice that the action awaits approval and runs nothing; the approval screen and the
+      outside call are a later goal 13 slice.
+    consequences:
+      - "A pop-out's open_capsule now reaches the app; focus already landed on the popped-out capsule through the menu (ticket 2529), so on today's CAS screens it changes nothing a person sees."
+      - "A navigate or notice given no usable value shows a notice saying so; a navigate to a capsule that isn't drawn does nothing yet (triage)."
+      - "No effect runs twice when the app reloads and replays machines to their saved states."
   - id: package_effects_in_image
     date: "2026-11-09"
     title: A package's effect actions travel in the app image's effects table, as its units do

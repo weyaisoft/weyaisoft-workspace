@@ -503,3 +503,23 @@ test('a timer: timed at its own period, stepped on it while drawn, with no value
     stop()
   } finally { machines.close() }
 })
+
+// Goal 13 (decision effect_handlers_in_cas): a live run hands the host its effects with the capsule whose machine ran, so
+// the app can carry them out; a session taken back to the states on screen doesn't hand them again.
+test('a pop-out hands the host its open_capsule effect once, and a session taken back to floating hands none', () => {
+  const handed = [], again = []
+  const first = startCapsuleMachines(runtime, cas, undefined, cas, {}, {
+    effects: (effects, capsule) => handed.push(...effects.map(({ action, handler, ports }) => ({ capsule, action, handler, ports }))) })
+  try {
+    first.draw(NOTES)
+    expect(handed).toEqual([])
+    first.menuEntry(NOTES, 'pop_out')
+    expect(handed).toEqual([{ capsule: NOTES, action: 'open_capsule', handler: 'navigate', ports: { capsule: { state: 'known', value: NOTES } } }])
+    const second = startCapsuleMachines(runtime, cas, undefined, cas, first.states(), { effects: effects => again.push(...effects) })
+    try {
+      second.draw(NOTES)
+      expect(second.state(NOTES, 'pop_out')).toBe('floating')
+      expect(again).toEqual([])
+    } finally { second.close() }
+  } finally { first.close() }
+})

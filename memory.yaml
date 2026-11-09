@@ -120,6 +120,17 @@ active_tasks:
       - "Next, in order - goal 18 (failure log), goal 19 (examples), then goals 12 to 17, then 20 to 27."
       - "Goal 12 done (PR 501, 2026-11-09). Next is goal 13 (REQ-0041); goal 9's run-trace work is already on main (PRs 480 and 481), so goal 13 builds on it - task goal13a_machine_trace."
     blockers: []
+  - id: goal13d_effect_handlers
+    outcome: "Goal 13 slice d (REQ-0041, 'declared effects run through their fixed handlers') - CAS runs the effects a state machine run hands it: a navigate effect (open_capsule) shows the page or focuses the capsule it names, and a notice effect (notify) shows its text in the app's notice area. A request effect, which needs an approval CAS has no screen for yet, shows a notice saying it is waiting instead of being dropped."
+    status: done
+    acceptance_check: "Popping a capsule out hands the app the pop-out machine's open_capsule effect once, and a session taken back to the states on screen hands none (capsule-machines.test.mjs); in the app a navigate effect shows its page or focuses its capsule, a notify effect shows its message's CAS text on the app root with a Dismiss that keeps focus in the app, and a request effect shows that it awaits approval and runs nothing (src/effect-handlers.test.tsx)."
+    evidence:
+      - "Scout of origin/main 6c7d403c (2026-11-09) - capsule-machines.ts checked() reads a run's failure, state and lasting values and ignores run.effects; the CAS image's machines take open_capsule (machines.pop_out.open, casmachines.popout.open) and its scripts notify."
+      - "Decision (builder, wwud) - effect_handlers_in_cas."
+      - "Branch feat/effect-handlers (63c41f1b) - the machine host hands live runs' effects to the app (never a replayed run's); src/effect-handlers.tsx carries out navigate, notice and request; three CAS text keys. New tests in capsule-machines.test.mjs and src/effect-handlers.test.tsx failed with the replay guard or the App wiring taken out and pass with them; capsule-machines.test.mjs 28 passed, effect-handlers 5 passed, tsc clean, test-scheduling 59 passed, screen-check clean, validator passed."
+      - "Review round 1 (internal, roadshow-progress:review-high) passed with four should-fix items, all fixed: the browser focus check passed without the handler (the menu already returns focus, ticket 2529), so it was dropped and the decision's consequence corrected; Dismiss now hands focus to the next notice or the app root; a navigate or notice given no usable value says so (cas.effect.no_value) instead of claiming the handler is unknown; a runtime.ts comment was put back over Hidden. The two new tests failed with their fix taken out; effect-handlers 7 passed, tsc clean."
+      - "Local gate (scripts/ci.py --event pr, 13 impacted steps) and the traceability validator passed; after merging main (PR 513's keyboard test fix) keyboard-reach-browser.test.mjs was rerun against the merged code."
+    blockers: []
   - id: goal13c_package_effects
     outcome: "Goal 13 slice c (REQ-0041, 'declared effects run through their fixed handlers instead of ending the run refused') - an effect action a package declares travels in the app image with its fixed handler, so the runtime hands a run's package effect to the host as it does a core one instead of ending the run refused."
     status: done

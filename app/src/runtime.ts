@@ -4,12 +4,18 @@
 export type RuntimeInputs = Record<string, Record<string, unknown>>
 export interface MachineRun {
   machine: string; event: string | null; state: string; transitions: [string, string][]
-  actions: string[]; effects: unknown[]; emits: unknown[]; failure: unknown; variables: Record<string, unknown>
+  actions: string[]; effects: Effect[]; emits: unknown[]; failure: unknown; variables: Record<string, unknown>
   // Every value the session holds for a variable that outlasts a run, after this run (decision variable_lifetimes).
   lasting?: Lasting[]
   // A traced run's trace (capsuleer/trace@1), or why the runtime could not write it; the run happened either way.
   // A traced run says whether a secret decided it; its failure is then not shown, since the trace withheld it.
   trace?: Trace; trace_refused?: { code: string; reason: string }; secret?: boolean
+}
+// What a run asks the host to do: its action, the fixed handler that carries it out (notice, navigate or request) and the
+// step's inputs, each as the runtime gives a value (decision effect_handlers_in_cas).
+export interface Effect {
+  step: string; action: string; handler: string; ports: Record<string, RuntimeValue>
+  moves_money: boolean; needs_approval: boolean; compensation_of: string | null
 }
 // A value the trace hides because a secret decided it.
 export interface Hidden { secret: true }
