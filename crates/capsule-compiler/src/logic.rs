@@ -50,8 +50,82 @@ fn issue(
     d.fix = "Correct the named graph declaration or declare a run budget within the catalogue and system limits.".into();
     errors.push(d);
 }
+/// A script that re-triggers itself: L_RETRIGGER on its flow, with a fix that says how to break the loop.
+fn retrigger(errors: &mut Vec<Diagnostic>, id: &str, path: &str, message: String) {
+    issue(errors, "L_RETRIGGER", id, &format!("{path}.flow"), message);
+    errors.last_mut().unwrap().fix =
+        "Break the loop: remove the write that fires the trigger, change that trigger, or move the work to a script nothing it writes triggers.".into();
+}
 fn edge(graph: &mut Graph, from: &str, to: &str) {
     graph.entry(from.into()).or_default().push(to.into());
+}
+/// Whether a script's write (an emit, set or state_set op) fires a trigger op: an emit of the event it waits for, a
+/// write to the variable or state field it watches, or any write when it waits for the engine's state.changed.
+fn fires(write: &Value, trigger: &Value) -> bool {
+    let event = waits_for(trigger);
+    if write["name"] == "emit" {
+        return write["event"] == event;
+    }
+    if !["set", "state_set"].contains(&s(&write["name"])) {
+        return false;
+    }
+    if trigger["on"] == "event" {
+        return trigger["ref"] == "state.changed";
+    }
+    trigger["on"] == "change"
+        && if trigger["source"] == "variable" {
+            write["name"] == "set" && write["variable"] == trigger["ref"]
+        } else {
+            write["name"] == "state_set"
+                && write["capsule"] == trigger["ref"]
+                && write["field"] == trigger["field"]
+        }
+}
+/// The event a trigger op waits for: an event trigger's ref, the engine's state.changed for a change trigger, and none
+/// for the other kinds.
+fn waits_for(trigger: &Value) -> &str {
+    if trigger["on"] == "event" {
+        s(&trigger["ref"])
+    } else if trigger["on"] == "change" {
+        "state.changed"
+    } else {
+        ""
+    }
+}
+/// The events a write op can fire a trigger through, as `fires` matches them: an emit's event, and state.changed for
+/// a set or state_set.
+fn raises(write: &Value) -> &str {
+    if write["name"] == "emit" {
+        s(&write["event"])
+    } else {
+        "state.changed"
+    }
+}
+/// The shortest way from `start` back to itself through at least one other node, as the ids along it, both ends
+/// included; none when no such way exists.
+fn loop_back(graph: &Graph, start: &str) -> Option<Vec<String>> {
+    let mut from: BTreeMap<&str, &str> = BTreeMap::new();
+    let mut queue = std::collections::VecDeque::from([start]);
+    while let Some(at) = queue.pop_front() {
+        for next in graph.get(at).into_iter().flatten() {
+            if next == start {
+                if at == start {
+                    continue;
+                }
+                let mut path = vec![start, at];
+                while *path.last().unwrap() != start {
+                    path.push(from[path.last().unwrap()]);
+                }
+                path.reverse();
+                return Some(path.into_iter().map(String::from).collect());
+            }
+            if !from.contains_key(next.as_str()) {
+                from.insert(next, at);
+                queue.push_back(next);
+            }
+        }
+    }
+    None
 }
 fn reachable(graph: &Graph, starts: impl IntoIterator<Item = String>) -> BTreeSet<String> {
     let mut found = BTreeSet::new();
@@ -999,48 +1073,6 @@ impl<'a> Logic<'a> {
             }
             edge(&mut graph, from, to);
         }
-        let own_nodes = reachable(
-            &self.children,
-            self.children.get(id).into_iter().flatten().cloned(),
-        );
-        for trigger in &triggers {
-            let tr = self.op(trigger);
-            let event = if tr["on"] == "event" {
-                s(&tr["ref"])
-            } else if tr["on"] == "change" {
-                "state.changed"
-            } else {
-                ""
-            };
-            let retriggers = own_nodes.iter().map(|child| self.op(child)).any(|write| {
-                if write["name"] == "emit" {
-                    return write["event"] == event;
-                }
-                if !["set", "state_set"].contains(&s(&write["name"])) {
-                    return false;
-                }
-                if tr["on"] == "event" {
-                    return tr["ref"] == "state.changed";
-                }
-                tr["on"] == "change"
-                    && if tr["source"] == "variable" {
-                        write["name"] == "set" && write["variable"] == tr["ref"]
-                    } else {
-                        write["name"] == "state_set"
-                            && write["capsule"] == tr["ref"]
-                            && write["field"] == tr["field"]
-                    }
-            });
-            if retriggers {
-                issue(
-                    errors,
-                    "L_RETRIGGER",
-                    id,
-                    &format!("{path}.flow"),
-                    format!("script directly re-triggers itself through {trigger}"),
-                );
-            }
-        }
         let reach_skipping = |skip: &dyn Fn(&Value) -> bool| {
             let mut next = Graph::new();
             for f in list(&c["flow"]) {
@@ -1678,7 +1710,130 @@ impl<'a> Logic<'a> {
             }
         }
     }
+    /// Scripts that re-trigger themselves (goal 12): a script's writes fire its own trigger, or another script's, and
+    /// so on back to it. A script's writes are those homed under it and those of every script it calls with `use`,
+    /// since a call runs in the caller's run; its triggers are its trigger steps, leaving out compensation steps. The
+    /// graph is built from every capsule in the world, since an incremental check selects only part of it: a loop can
+    /// run through scripts, or calls into scripts, it didn't select. Every script on a loop is refused, naming the
+    /// shortest way round. An incremental check only runs on a held world with no refusals, so any loop it finds is
+    /// new and its report matches a full check's.
+    fn script_loops(&self, errors: &mut Vec<Diagnostic>) {
+        let w = self.w;
+        let table = w.table("capsule");
+        // Only scripts, triggers, writes, calls and compensation steps take part, so only their ops are kept, borrowed
+        // where the capsule holds its own; only triggers and compensation steps need the script that contains them.
+        let mut ops: BTreeMap<&str, std::borrow::Cow<Value>> = BTreeMap::new();
+        let mut homes: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+        let mut scripts = vec![];
+        let mut found = vec![];
+        for (id, e) in table {
+            if let Some(parent) = e.value["home"]["capsule"].as_str() {
+                homes.entry(parent).or_default().push(id);
+            }
+            let op = if e.value["logic"]["op"].is_object() {
+                std::borrow::Cow::Borrowed(&e.value["logic"]["op"])
+            } else {
+                std::borrow::Cow::Owned(w.op(&e.value))
+            };
+            match s(&op["name"]) {
+                "script" => scripts.push((id.as_str(), e.path.as_str())),
+                "trigger" | "emit" | "set" | "state_set" | "use" | "map" | "filter" | "reduce" | "group" => {}
+                _ if op["compensate"].is_string() => {}
+                _ => continue,
+            }
+            if op["name"] == "trigger" || op["compensate"].is_string() {
+                found.push((id.as_str(), &e.value));
+            }
+            ops.insert(id, op);
+        }
+        let null = Value::Null;
+        let op = |id: &str| ops.get(id).map(|o| o.as_ref()).unwrap_or(&null);
+        let calls = |o: &Value| o["name"] == "use" && op(s(&o["component"]))["name"] == "script";
+        // The writes a run of `id` makes: those homed under it, and those of the scripts and programs it calls with `use`
+        // or a list op (map, filter, reduce, group), followed through, since a call runs in the caller's run.
+        let writes = |id: &str| {
+            let (mut found, mut seen, mut pending) = (vec![], BTreeSet::from([id]), vec![id]);
+            while let Some(at) = pending.pop() {
+                for &child in homes.get(at).into_iter().flatten() {
+                    if !seen.insert(child) {
+                        continue;
+                    }
+                    let o = op(child);
+                    if ["emit", "set", "state_set"].contains(&s(&o["name"])) {
+                        found.push(o);
+                    }
+                    pending.push(child);
+                    if o["name"] == "use" || LIST_CALLS.contains(&s(&o["name"])) {
+                        pending.push(s(&o["component"]));
+                    }
+                }
+            }
+            found
+        };
+        // The trigger steps `script` checks: trigger steps of the script, leaving out those a step (or call) of the
+        // same script names in its compensation chain.
+        let step = |c: &Value, o: &Value| c["type"]["id"] == "step" || calls(o);
+        let mut triggers = vec![];
+        let mut undo: BTreeSet<(String, &str)> = BTreeSet::new();
+        for (id, c) in found {
+            let Some(owner) = types::container(w, c) else { continue };
+            let owner = s(&owner["id"]).to_string();
+            let o = op(id);
+            if !step(c, o) {
+                continue;
+            }
+            if o["name"] == "trigger" {
+                triggers.push((owner.clone(), id));
+            }
+            let (mut at, mut seen) = (o, BTreeSet::from([id]));
+            while let Some(next) = at["compensate"].as_str() {
+                if table.get(next).is_none() || !seen.insert(next) {
+                    break;
+                }
+                undo.insert((owner.clone(), next));
+                at = op(next);
+            }
+        }
+        let mut waiting: BTreeMap<&str, Vec<(&str, &str, &Value)>> = BTreeMap::new();
+        for (owner, trigger) in triggers {
+            if undo.contains(&(owner.clone(), trigger)) {
+                continue;
+            }
+            let Some((script, _)) = table.get_key_value(&owner).filter(|(id, _)| op(id)["name"] == "script") else { continue };
+            waiting.entry(waits_for(op(trigger))).or_default().push((script.as_str(), trigger, op(trigger)));
+        }
+        let mut graph = Graph::new();
+        let mut direct = BTreeSet::new();
+        for &(from, path) in &scripts {
+            let own = writes(from);
+            let mut fired = BTreeSet::new();
+            for write in &own {
+                for &(to, trigger, t) in waiting.get(raises(write)).into_iter().flatten() {
+                    if fires(write, t) {
+                        fired.insert((to, trigger));
+                    }
+                }
+            }
+            for (to, trigger) in fired {
+                if to == from {
+                    direct.insert(from);
+                    retrigger(errors, from, path, format!("script directly re-triggers itself through {trigger}"));
+                } else if !graph.get(from).is_some_and(|next| next.iter().any(|n| n == to)) {
+                    edge(&mut graph, from, to);
+                }
+            }
+        }
+        // One refusal per script: a script that fires itself directly is not refused again for a longer loop.
+        for &(id, path) in scripts.iter().filter(|(id, _)| !direct.contains(id)) {
+            if let Some(way) = loop_back(&graph, id) {
+                let rest: Vec<String> = way[2..].iter().map(|id| format!(", which fires {id}")).collect();
+                let message = format!("script re-triggers itself through other scripts: {} fires {}{}", way[0], way[1], rest.concat());
+                retrigger(errors, id, path, message);
+            }
+        }
+    }
     fn check(&self, errors: &mut Vec<Diagnostic>) {
+        self.script_loops(errors);
         let mut supplied = BTreeSet::new();
         let mut setters: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
         let mut parts = Graph::new();
@@ -1870,6 +2025,21 @@ mod tests {
         }
         assert!(errors.is_empty(), "{errors:?}");
         (w, schemas)
+    }
+    #[test]
+    fn a_loop_back_is_the_shortest_way_round_through_another_node() {
+        let graph = Graph::from([
+            ("a".into(), vec!["b".into(), "d".into()]),
+            ("b".into(), vec!["c".into()]),
+            ("c".into(), vec!["a".into()]),
+            ("d".into(), vec!["a".into(), "e".into()]),
+            ("e".into(), vec!["e".into()]),
+        ]);
+        assert_eq!(loop_back(&graph, "a").unwrap(), ["a", "d", "a"]);
+        assert_eq!(loop_back(&graph, "b").unwrap(), ["b", "c", "a", "b"]);
+        // A node that only reaches a loop elsewhere, or only itself, has none of its own through another node.
+        assert_eq!(loop_back(&graph, "e"), None);
+        assert_eq!(loop_back(&graph, "x"), None);
     }
     #[test]
     fn evaluation_order_and_cycles() {
