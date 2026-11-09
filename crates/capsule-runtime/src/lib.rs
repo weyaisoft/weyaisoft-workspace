@@ -63,8 +63,8 @@
 //! Host Inputs and queued recordings remain host-owned: only values read by an active run enter its budget.
 //! Trigger records stay unread until admitted, so a pre-step failure cannot publish unchecked payload values.
 //! This includes stored settings/defaults, variable/state values and delayed wires. Recorded event payloads and
-//! effect output ports are admitted before retention; today's shipped actions have no output ports and refuse
-//! nonempty completion records. Budget settings, clock readings and scheduler counters are control metadata.
+//! effect output ports are admitted before retention; an action with no output ports refuses a nonempty
+//! completion record. Budget settings, clock readings and scheduler counters are control metadata.
 //! Rejected values are never retained. value_size and memory_budget take ordinary catch, finally and undo paths.
 //! [`Session::start_machine`] enters an image machine's initial state and runs its entry actions;
 //! [`Session::machine_event`] takes at most one transition per event: the highest-priority one from the current
@@ -77,8 +77,9 @@
 //! and commits no shared write; recordings, shared variables and run budgets remain in the same Session.
 //! A run reads shared variables as they stood when it started: its own shared writes, and a called script's, apply
 //! only when it ends without an error (REQ-0037). Its local variables are its working state and read what it set.
-//! Left for later stages: package effect actions (which end the run with refused); the store write of shared
-//! variables, a program's
+//! An effect step takes a core action or a package action the image's effects table lists; either is handed to the
+//! host with its fixed handler, and an action in neither ends the run refused.
+//! Left for later stages: the store write of shared variables, a program's
 //! max_effects and traces; and waking a program when a timer or cycle comes due, which is the run queue's. Zones
 //! other than UTC and the fixed Etc/GMT offsets follow the rules the image pins (zone_rules).
 //!
@@ -180,8 +181,9 @@ pub struct Image {
     programs: BTreeMap<String, Program>,
     scripts: BTreeMap<String, Script>,
     machines: BTreeMap<String, machine::Machine>,
-    /// The shipped effect actions: id to (handler, needs_approval).
-    actions: BTreeMap<String, (String, bool)>,
+    /// The effect actions an effect step can take, the core's and the image's: id to (handler, moves_money,
+    /// needs_approval).
+    actions: BTreeMap<String, (String, bool, bool)>,
     /// Core units and the image's package units: id to (dimension, scale).
     pub(crate) units: BTreeMap<String, (String, Decimal)>,
     /// The zone rules the image pins, by zone name.
@@ -542,7 +544,17 @@ impl Image {
                 left_out.insert(id, refusal);
             }
         }
-        let actions = list(&core["effects"]).iter().map(|a| (s(&a["id"]).to_string(), (s(&a["handler"]).to_string(), a["needs_approval"] == true))).collect();
+        let flags = |a: &Json| (s(&a["handler"]).to_string(), a["moves_money"] == true, a["needs_approval"] == true);
+        let mut actions: BTreeMap<String, (String, bool, bool)> = list(&core["effects"]).iter()
+            .map(|a| (s(&a["id"]).to_string(), flags(a))).collect();
+        // The package effect actions the image's steps take, which the schema has checked; core actions only come
+        // with the core.
+        for (id, a) in entries(&json["effects"]) {
+            if actions.contains_key(id) {
+                return Err(Refusal::new("R_CATALOGUE", format!("image effect {id} is a core action, which only the shipped core catalogue defines")));
+            }
+            actions.insert(id.clone(), flags(a));
+        }
         static LOADS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
         let loaded = LOADS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         Ok(Self { json, capsules, programs, scripts, machines, actions, units, zones, settings: settings.clone(), left_out, loaded })

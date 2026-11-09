@@ -534,6 +534,9 @@ pub mod app_image {
         /// The package-defined units the image references, keyed by unit id: each unit a port, an op or a setting value of the image is typed in that a package adds, and no other. Core units resolve through the core version in built_against, which the runtime ships, so they are never listed; the runtime refuses an image that lists one. An image that references no package unit has no units table.
         #[serde(rename = "units", default, deserialize_with = "crate::present")]
         pub units: Option<std::collections::BTreeMap<String, PackageUnit>>,
+        /// The package-declared effect actions the image's effect steps take, keyed by action id, and no other. Core actions resolve through the core version in built_against, which the runtime ships, so they are never listed; the runtime refuses an image that lists one. An image whose effect steps take no package action has no effects table.
+        #[serde(rename = "effects", default, deserialize_with = "crate::present")]
+        pub effects: Option<std::collections::BTreeMap<String, PackageEffect>>,
         /// The rules of each zone the image's documents name, from the IANA tzdata release the compiler pins (capsuleer-schemas/tzdata/zones.json): each zone a setting value, a state-field default or an op value of zone type names, keyed by that name, and no other. UTC and the fixed Etc/GMT offsets need no rules, so they are never listed. time_at and time_parts read the offset in force at an instant from here, and refuse a zone the image pins no rules for. An image that names no other zone has no zone_rules.
         #[serde(rename = "zone_rules", default, deserialize_with = "crate::present")]
         pub zone_rules: Option<AppImageZoneRules>,
@@ -1250,6 +1253,20 @@ pub mod app_image {
         pub dimension: super::value_types::Token,
         #[serde(rename = "scale")]
         pub scale: String,
+        #[serde(rename = "source")]
+        pub source: Source,
+    }
+
+    /// A package effect action's fixed handler, whether it moves money and whether it needs approval, exactly as its package declares them, and the action it came from (/effects/<id>). The runtime hands an effect step taking it to the host with that handler and both flags, each raised by the step's own; a request handler action always needs approval, and one that moves money needs the owner's.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct PackageEffect {
+        #[serde(rename = "handler")]
+        pub handler: super::core_schema::EffectActionHandler,
+        #[serde(rename = "moves_money")]
+        pub moves_money: bool,
+        #[serde(rename = "needs_approval")]
+        pub needs_approval: bool,
         #[serde(rename = "source")]
         pub source: Source,
     }
@@ -3473,6 +3490,17 @@ pub mod core_schema {
         Change,
     }
 
+    /// The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+    pub enum EffectActionHandler {
+        #[serde(rename = "notice")]
+        Notice,
+        #[serde(rename = "navigate")]
+        Navigate,
+        #[serde(rename = "request")]
+        Request,
+    }
+
     /// What the app itself ships: the approved renderers (the only code that draws capsules, which packages can name but not supply), the core units, the core capsule types, the signature of every logic op, the events logic can listen to and the effect actions a script can take.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
@@ -3905,17 +3933,6 @@ pub mod core_schema {
         /// How long an approval request stays open; 3600000 (one hour) when absent.
         #[serde(rename = "request_lifetime_ms", default, deserialize_with = "crate::present")]
         pub request_lifetime_ms: Option<crate::Integer>,
-    }
-
-    /// The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money.
-    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
-    pub enum EffectActionHandler {
-        #[serde(rename = "notice")]
-        Notice,
-        #[serde(rename = "navigate")]
-        Navigate,
-        #[serde(rename = "request")]
-        Request,
     }
 
     /// A parameter an effect action takes: an input of the effect step, required and needing a wire or binding. Only an effect action's parameter may be a secret, which is how an action declares that it consumes one.

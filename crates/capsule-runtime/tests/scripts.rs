@@ -4052,9 +4052,9 @@ mod trace_acceptance {
 
     #[test]
     fn a_secret_is_traced_as_its_handle_and_the_way_it_decided_is_hidden() {
-        // A package's action doesn't run in this runtime yet, so the post is refused once it has read its token.
+        // The post hands the package's action to the host once it has read its token, and the run goes on to its end.
         let (run, trace) = traced("vault.report", "vault.report.start", &Inputs::new().at(AT), "qa.trace.vault");
-        assert_eq!(run.steps, ["vault.report.start", "vault.report.post"]);
+        assert_eq!(run.steps, ["vault.report.start", "vault.report.post", "vault.report.end"]);
         assert_eq!(refusals(&[("vault.json".into(), trace.clone())]), Vec::<String>::new());
         let text = serde_json::to_string(&trace).unwrap();
         assert!(!text.contains("vault.status_token"), "the secret's key-store handle never appears: {text}");
@@ -4073,6 +4073,35 @@ mod trace_acceptance {
         let post = trace["steps"].as_array().unwrap().iter().find(|s| s["capsule"] == "vault.report.post").unwrap();
         assert_eq!(post["inputs"]["token"], json!({"secret": true, "handle": {"capsule": "vault.report.token", "revision": 1}, "source": {"kind": "port", "capsule": "vault.report.post", "port": "token"}}));
         assert!(!serde_json::to_string(&trace).unwrap().contains("vault.status_token"));
+    }
+
+    #[test]
+    fn a_package_effect_goes_to_the_host_with_its_handler_and_an_undeclared_one_is_refused() {
+        // Goal 13c: vault.post_status comes from the image's effects table, with the handler its package declares.
+        let run = Session::new(image(), "en-GB").run("vault.report", "vault.report.start", &Inputs::new().at(AT)).unwrap();
+        assert!(run.failure.is_none(), "{:?}", run.failure);
+        let effects: Vec<_> = run.effects.iter().map(|e| (e.step.as_str(), e.action.as_str(), e.handler.as_str(), e.moves_money, e.needs_approval)).collect();
+        assert_eq!(effects, [("vault.report.post", "vault.post_status", "request", false, true)]);
+        // The action's flags hold whatever the step says: an action that moves money or needs approval stays so,
+        // and a request action needs approval even when its table entry says it doesn't.
+        let flagged = changed(|json| {
+            let post = &mut json["capsules"]["vault.report.post"]["declaration"]["logic"]["op"];
+            post["moves_money"] = json!(false);
+            post["needs_approval"] = json!(false);
+            json["effects"]["vault.post_status"]["moves_money"] = json!(true);
+            json["effects"]["vault.post_status"]["needs_approval"] = json!(false);
+        });
+        let run = Session::new(&flagged, "en-GB").run("vault.report", "vault.report.start", &Inputs::new().at(AT)).unwrap();
+        assert_eq!(run.effects.iter().map(|e| (e.moves_money, e.needs_approval)).collect::<Vec<_>>(), [(true, true)]);
+        // Without the table the action is in neither catalogue, so the run still ends refused at the post.
+        let bare = changed(|json| { json.as_object_mut().unwrap().remove("effects").expect("the image lists its package effects"); });
+        let run = Session::new(&bare, "en-GB").run("vault.report", "vault.report.start", &Inputs::new().at(AT)).unwrap();
+        let code = run.failure.as_ref().and_then(|f| match f { Runtime::Error { code, .. } => Some(code.clone()), _ => None });
+        assert_eq!((code.as_deref(), run.effects.len()), (Some("refused"), 0));
+        // Core actions come only with the shipped core: an image that lists one is refused.
+        let mut json: Json = serde_json::from_slice(emitted()).unwrap();
+        json["effects"]["notify"] = json["effects"]["vault.post_status"].clone();
+        assert_eq!(Image::load(&serde_json::to_vec(&json).unwrap()).err().map(|r| r.code), Some("R_CATALOGUE"));
     }
 
     #[test]
