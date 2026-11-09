@@ -479,11 +479,12 @@ The runtime applies one rule to local and shared variables, in scripts, programs
 (decision `variable_lifetimes`): a run reads the last committed value of a variable that outlasts a run, else
 its declared value; its writes commit only when it ends without an error; a run variable never keeps a write past
 its run; and a machine's locals belong to each instance. A called script keeps its lasting locals from one call to
-the next, in the same run or a later one. A Session holds device, person and world values only through the host:
+the next, in the same run or a later one. A Session holds session, device, person and world values only through the host:
 the host gives the values it kept when it opens the Session (`Session::keep`; the wasm ABI's `open` takes them as
 `kept`), and reads back what the Session then holds after each machine or script run (`Session::lasting`; each run's
-reply and `inspect` carry them as `lasting`). A new Session, as after an app restart, starts every other variable
-from its declared value, and a different device or profile starts from what its own storage holds.
+reply and `inspect` carry them as `lasting`). The host carries session values into the Session that replaces one while the app runs (when
+the image changes); after an app restart only device, person and world values come back, and a different device or
+profile starts from what its own storage holds.
 
 Person state belongs to the active local profile (REQ-0022, decision `plan_audit_choices`); no sign-in
 or global person id is required. Audience controls which components can see a value. It does not let

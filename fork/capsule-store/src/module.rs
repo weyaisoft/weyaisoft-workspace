@@ -35,6 +35,8 @@ impl Backend for Tables<'_> {
     fn settings(&self) -> Vec<SettingValue> { self.0.db.setting_value().iter().collect() }
     fn person_rows(&self) -> Vec<PersonState> { self.0.db.stored_person_state().iter().collect() }
     fn profile_rows(&self, profile: &str) -> Vec<PersonState> { self.0.db.stored_person_state().profile().filter(profile).collect() }
+    fn lasting_rows(&self) -> Vec<LastingValue> { self.0.db.stored_lasting().iter().collect() }
+    fn profile_lasting(&self, profile: &str) -> Vec<LastingValue> { self.0.db.stored_lasting().profile().filter(profile).collect() }
     fn document_named(&self, name: &str) -> bool { self.0.db.document().name().filter(name).any(|d| d.active) }
     fn named_document(&self, name: &str) -> Option<Document> { self.0.db.document().name().filter(name).find(|d| d.active) }
     fn checkpoint(&self) -> Option<CheckedState> { self.0.db.checked_state().singleton().find(0) }
@@ -68,6 +70,11 @@ impl Backend for Tables<'_> {
         for row in patch.states {
             self.0.db.stored_person_state().id().delete(&row.id);
             self.0.db.stored_person_state().try_insert(row).map_err(|e| e.to_string())?;
+        }
+        for id in patch.delete_lasting { self.0.db.stored_lasting().id().delete(id); }
+        for row in patch.lasting {
+            self.0.db.stored_lasting().id().delete(&row.id);
+            self.0.db.stored_lasting().try_insert(row).map_err(|e| e.to_string())?;
         }
         if let Some(state) = patch.checkpoint {
             self.0.db.checked_state().singleton().delete(0);
@@ -153,6 +160,12 @@ pub fn setting_values(ctx: &mut ProcedureContext, capsule: Option<String>, perso
 #[procedure]
 pub fn person_state(ctx: &mut ProcedureContext, profile: Option<String>, capsule: Option<String>) -> Vec<PersonState> {
     ctx.with_tx(|tx| super::person_states(&Tables(tx), profile.as_deref(), capsule.as_deref()))
+}
+/// Clients read lasting variable values through this procedure (decision variable_lifetimes): the world's, and the given
+/// profile's own when one is named. Another profile's values are never returned (REQ-0022).
+#[procedure]
+pub fn lasting(ctx: &mut ProcedureContext, profile: Option<String>) -> Vec<LastingValue> {
+    ctx.with_tx(|tx| super::lasting_values(&Tables(tx), profile.as_deref()))
 }
 /// Clients read content history through this procedure (ticket 2759): at most `limit` saved change sets, newest first, each
 /// summarised by its revision, name, maker, saved time, intent and counts. It never returns a change set's text.

@@ -1,0 +1,46 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.machines.bar_count.allowed",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.machines.bar_count.allowed.title",
+    "intent": "Let a press close the bar only on the bar itself.",
+    "description": "An input that is true when the press that would close the bar landed on it."
+  },
+  "home": {
+    "capsule": "cas.machines.bar_count",
+    "host": "nodes"
+  },
+  "logic": {
+    "op": {
+      "name": "input",
+      "value_type": {
+        "kind": "bool"
+      }
+    }
+  },
+  "bindings": [
+    {
+      "port": "out",
+      "source": {
+        "kind": "context",
+        "ref": "event.target_matches"
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794614400000
+  }
+}

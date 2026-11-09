@@ -120,11 +120,20 @@ fn each_script_variable_survives_exactly_the_boundaries_its_lifetime_names() {
         assert_eq!(first.shared("qa.shared_session"), Some(&count(n)));
         assert_eq!(first.shared("qa.shared_device"), Some(&count(n)));
     }
-    // The host stores only device, person and world values.
-    let stored = lasting(&first);
+    // The host keeps every value but a run one: session values while the app runs, the rest across a restart.
+    let held = lasting(&first);
     let three = json!("3");
-    assert_eq!(stored, ["qa.keep.device", "qa.keep.person", "qa.keep.world", "qa.shared_device", "qa.shared_person", "qa.shared_world"].iter()
+    assert_eq!(held, ["qa.keep.device", "qa.keep.person", "qa.keep.session", "qa.keep.world",
+        "qa.shared_device", "qa.shared_person", "qa.shared_session", "qa.shared_world"].iter()
         .map(|v| (v.to_string(), None, v.rsplit(['.', '_']).next().unwrap().to_string(), three.clone())).collect::<Vec<_>>());
+    let stored: Vec<_> = held.iter().filter(|(.., lifetime, _)| lifetime != "session").cloned().collect();
+
+    // A replacement Session on the same page (the image changed): the host carries every value it holds, session ones too.
+    let mut replaced = Session::new(&image, "en-GB");
+    for (variable, instance, _, value) in &held {
+        replaced.keep(variable, instance.as_deref(), value).unwrap();
+    }
+    assert_eq!(run(&mut replaced), expect(&[("run", "1"), ("session", "4"), ("device", "4"), ("person", "4"), ("world", "4")]));
 
     // An app restart without the host's values: everything starts from its declared value.
     let mut restarted = Session::new(&image, "en-GB");
@@ -157,12 +166,11 @@ fn each_script_variable_survives_exactly_the_boundaries_its_lifetime_names() {
 }
 
 #[test]
-fn the_host_keeps_only_device_person_and_world_values_of_their_own_type() {
+fn the_host_keeps_only_session_device_person_and_world_values_of_their_own_type() {
     let image = counters(false);
     let mut session = Session::new(&image, "en-GB");
     let refused = |r: Result<(), capsule_runtime::Refusal>| format!("{:?}", r.unwrap_err());
-    assert!(refused(session.keep("qa.keep.session", None, &json!("1"))).contains("only device, person and world"));
-    assert!(refused(session.keep("qa.keep.run", None, &json!("1"))).contains("only device, person and world"));
+    assert!(refused(session.keep("qa.keep.run", None, &json!("1"))).contains("only session, device, person and world"));
     assert!(refused(session.keep("qa.keep.one", None, &json!("1"))).contains("not a variable"));
     assert!(refused(session.keep("qa.keep.device", None, &json!("lots"))).contains("R_KEPT"));
     assert!(refused(session.keep("qa.keep.device", Some("b"), &json!("1"))).contains("instance"));
@@ -223,11 +231,18 @@ fn a_machine_local_survives_exactly_its_lifetimes_boundaries_per_instance() {
     let mut session = Session::new(&image, "en-GB");
     assert_eq!(dropped(&mut session, None, 12, -7), point(0, 0));
 
-    // Session: the instance keeps it, and a restart starts over.
+    // Session: the instance keeps it, the host carries it into a replacement Session while the app runs, and a
+    // restart (no kept values) starts over.
     let image = drag("session");
     let mut session = Session::new(&image, "en-GB");
     assert_eq!(dropped(&mut session, None, 12, -7), point(12, -7));
-    assert!(session.lasting().is_empty());
+    let held = lasting(&session);
+    assert_eq!(held, vec![(VALUE.to_string(), None, "session".to_string(), point(12, -7))]);
+    let mut replaced = Session::new(&image, "en-GB");
+    for (variable, instance, _, value) in &held {
+        replaced.keep(variable, instance.as_deref(), value).unwrap();
+    }
+    assert_eq!(started(&mut replaced, None), point(12, -7));
     assert_eq!(started(&mut Session::new(&image, "en-GB"), None), point(0, 0));
 
     // Device: the host reads it back per instance and seeds it after a restart; an unseeded instance starts over.

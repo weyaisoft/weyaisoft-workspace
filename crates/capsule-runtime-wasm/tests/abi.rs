@@ -80,14 +80,20 @@ fn emits(emits: &[Emit]) -> Json {
 fn machine(run: &MachineRun) -> Json {
     json!({"machine":run.machine,"event":run.event,"state":run.state,"transitions":run.transitions,
         "actions":run.actions,"effects":effects(&run.effects),"emits":emits(&run.emits),
-        "failure":run.failure.as_ref().map(Runtime::to_json),"variables":outs(&run.variables),"lasting":[]})
+        "failure":run.failure.as_ref().map(Runtime::to_json),"variables":outs(&run.variables)})
 }
 fn script(run: &ScriptRun) -> Json {
     let values: serde_json::Map<String, Json> = run.values.iter().map(|((c,p),v)| (format!("{c}#{p}"),v.to_json())).collect();
     json!({"script":run.script,"trigger":run.trigger,"steps":run.steps,"values":values,
         "outputs":outs(&run.outputs),"effects":effects(&run.effects),"emits":emits(&run.emits),
         "failure":run.failure.as_ref().map(Runtime::to_json),
-        "compensation_failures":run.compensation_failures.iter().map(|(id,v)| json!([id,v.to_json()])).collect::<Vec<_>>(),"lasting":[]})
+        "compensation_failures":run.compensation_failures.iter().map(|(id,v)| json!([id,v.to_json()])).collect::<Vec<_>>()})
+}
+/// A run's reply with what the native Session then holds for variables that outlast a run, as the boundary adds it.
+fn held(mut reply: Json, native: &Session) -> Json {
+    reply["lasting"] = json!(native.lasting().iter().map(|l| json!({"variable":l.variable,"instance":l.instance,
+        "lifetime":l.lifetime,"value":l.value.to_json()})).collect::<Vec<_>>());
+    reply
 }
 fn snapshot(id: u64) -> Json { ok(json!({"op":"inspect","session":id})) }
 fn alert() -> (Json, Inputs) {
@@ -103,12 +109,12 @@ fn cas_bar_toggles_and_inspection_keeps_its_state_and_locals() {
     let _serial = serial();
     let id = open("en-GB"); let image = image(); let mut native = Session::new(&image,"en-GB");
     assert_eq!(ok(json!({"op":"start_machine","session":id,"machine":BAR,"inputs":{"at":AT}})),
-        machine(&native.start_machine(BAR,&Inputs::new().at(AT)).unwrap()));
+        held(machine(&native.start_machine(BAR,&Inputs::new().at(AT)).unwrap()),&native));
     for (allowed, state) in [(true,"visible"),(false,"visible"),(true,"hidden")] {
         let result = ok(json!({"op":"machine_event","session":id,"machine":BAR,"event":"gesture.press",
             "inputs":{"at":AT,"ports":[["casmachines.bar.allowed","out",allowed]]}}));
         let expected = native.machine_event(BAR,"gesture.press",&Inputs::new().at(AT).json("casmachines.bar.allowed","out",json!(allowed))).unwrap();
-        assert_eq!(result,machine(&expected)); assert_eq!(result["state"],state);
+        assert_eq!(result,held(machine(&expected),&native)); assert_eq!(result["state"],state);
         let saved = snapshot(id);
         assert_eq!(saved["machines"][BAR]["state"],state);
         assert_eq!(saved["machines"][BAR]["variables"],outs(&expected.variables));
@@ -124,7 +130,7 @@ fn script_results_and_shared_writes_match_native() {
     for _ in 0..2 {
         let expected = native.run("alerts.on_alert","alerts.on_alert.start",&rust).unwrap();
         assert!(expected.failure.is_none()); assert!(!expected.effects.is_empty(), "fixture must reach notify");
-        assert_eq!(ok(json!({"op":"run","session":id,"script":"alerts.on_alert","trigger":"alerts.on_alert.start","inputs":inputs})),script(&expected));
+        assert_eq!(ok(json!({"op":"run","session":id,"script":"alerts.on_alert","trigger":"alerts.on_alert.start","inputs":inputs})),held(script(&expected),&native));
         assert_eq!(snapshot(id)["shared"]["alerts.count"],native.shared("alerts.count").unwrap().to_json());
     }
 }
@@ -153,7 +159,7 @@ fn recorded_inputs_reach_waits_effect_completions_and_run_budgets() {
     let expected = native.run("errorcases.uncaught","errorcases.uncaught.go",&rust).unwrap();
     assert!(expected.steps.iter().any(|s| s == "errorcases.uncaught.fail"), "fixture must get past wait");
     assert_eq!(ok(json!({"op":"run","session":id,"script":"errorcases.uncaught","trigger":"errorcases.uncaught.go",
-        "inputs":{"at":AT,"clock":[AT,AT+1],"events":[{"event":"gesture.press","at":AT+10,"payload":payload}]}})),script(&expected));
+        "inputs":{"at":AT,"clock":[AT,AT+1],"events":[{"event":"gesture.press","at":AT+10,"payload":payload}]}})),held(script(&expected),&native));
     let (mut inputs, rust) = alert();
     inputs["stored"] = json!([["override","alerts.on_alert","logic.time_budget_ms",1]]);
     inputs["completions"] = json!([{"step":"alerts.on_alert.tell","at":AT+5,"outputs":{}}]);
@@ -163,7 +169,7 @@ fn recorded_inputs_reach_waits_effect_completions_and_run_budgets() {
     let expected = native.run("alerts.on_alert","alerts.on_alert.start",&rust).unwrap();
     assert!(matches!(&expected.failure,Some(Runtime::Error {code,..}) if code == "time_budget"));
     let result = ok(json!({"op":"run","session":id,"script":"alerts.on_alert","trigger":"alerts.on_alert.start","inputs":inputs}));
-    assert_eq!(result,script(&expected)); assert_eq!(snapshot(id)["shared"],before);
+    assert_eq!(result,held(script(&expected),&native)); assert_eq!(snapshot(id)["shared"],before);
 }
 
 /// Done 2/edge: refusals preserve the live session, and a failed image load does not replace it.

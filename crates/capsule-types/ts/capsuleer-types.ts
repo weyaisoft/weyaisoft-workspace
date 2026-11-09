@@ -1165,6 +1165,14 @@ export namespace change_set {
      */
     state_reset?: Array<ChangeSetStateResetItem>;
     /**
+     * Person- and world-lifetime variable values to add or replace, which the host gives the runtime when it opens a session. Each variable, instance and profile address may occur only once across lasting and lasting_reset. The checked session assigns revision 1 to a first write, otherwise the replaced revision plus one.
+     */
+    lasting?: Array<ChangeSetLastingItem>;
+    /**
+     * Person- and world-lifetime variable values to remove, named by variable, instance, profile and stored revision. Resetting removes the stored value so the variable's declared value applies again.
+     */
+    lasting_reset?: Array<ChangeSetLastingResetItem>;
+    /**
      * Text entries to add or replace, keyed by locale; applied before checking capsule text references.
      */
     text: Record<string, text.Entries>;
@@ -1279,6 +1287,45 @@ export namespace change_set {
     profile: value_types.Token;
     /**
      * The stored state revision to remove; a missing value or different revision is refused by the incremental session.
+     */
+    revision: number;
+  }
+
+  export interface ChangeSetLastingItem {
+    /**
+     * The variable capsule whose value this is.
+     */
+    variable: string;
+    /**
+     * The machine instance whose local this is; left out for a script's local, a shared variable or a machine started without one.
+     */
+    instance?: string;
+    /**
+     * Token naming the local profile a person-lifetime value belongs to; left out for a world-lifetime value, which is everyone's.
+     */
+    profile?: value_types.Token;
+    value: unknown;
+    /**
+     * Null for a first write at this variable, instance and profile; otherwise the stored revision it replaces.
+     */
+    replaces_revision: number | null;
+  }
+
+  export interface ChangeSetLastingResetItem {
+    /**
+     * The variable capsule whose value is reset.
+     */
+    variable: string;
+    /**
+     * The machine instance whose local is reset, when the value has one.
+     */
+    instance?: string;
+    /**
+     * Token naming the local profile whose person-lifetime value is reset; left out for a world-lifetime value.
+     */
+    profile?: value_types.Token;
+    /**
+     * The stored revision to remove; a missing value or different revision is refused by the incremental session.
      */
     revision: number;
   }

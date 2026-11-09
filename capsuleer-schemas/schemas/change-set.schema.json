@@ -129,6 +129,35 @@
         }
       }
     },
+    "lasting": {
+      "description": "Person- and world-lifetime variable values to add or replace, which the host gives the runtime when it opens a session. Each variable, instance and profile address may occur only once across lasting and lasting_reset. The checked session assigns revision 1 to a first write, otherwise the replaced revision plus one.",
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["variable", "value", "replaces_revision"],
+        "properties": {
+          "variable": { "description": "The variable capsule whose value this is.", "$ref": "urn:capsuleer:capsule:1#/properties/id" },
+          "instance": { "description": "The machine instance whose local this is; left out for a script's local, a shared variable or a machine started without one.", "$ref": "urn:capsuleer:capsule:1#/properties/id" },
+          "profile": { "description": "Token naming the local profile a person-lifetime value belongs to; left out for a world-lifetime value, which is everyone's.", "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+          "value": {},
+          "replaces_revision": { "description": "Null for a first write at this variable, instance and profile; otherwise the stored revision it replaces.", "type": ["integer", "null"], "minimum": 1 }
+        }
+      }
+    },
+    "lasting_reset": {
+      "description": "Person- and world-lifetime variable values to remove, named by variable, instance, profile and stored revision. Resetting removes the stored value so the variable's declared value applies again.",
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["variable", "revision"],
+        "properties": {
+          "variable": { "description": "The variable capsule whose value is reset.", "$ref": "urn:capsuleer:capsule:1#/properties/id" },
+          "instance": { "description": "The machine instance whose local is reset, when the value has one.", "$ref": "urn:capsuleer:capsule:1#/properties/id" },
+          "profile": { "description": "Token naming the local profile whose person-lifetime value is reset; left out for a world-lifetime value.", "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+          "revision": { "description": "The stored revision to remove; a missing value or different revision is refused by the incremental session.", "type": "integer", "minimum": 1 }
+        }
+      }
+    },
     "text": {
       "description": "Text entries to add or replace, keyed by locale; applied before checking capsule text references.",
       "type": "object",

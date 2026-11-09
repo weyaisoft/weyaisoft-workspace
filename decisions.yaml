@@ -830,14 +830,26 @@ decisions:
       One runtime rule for local and shared variables, script and machine alike - a run reads a variable's last committed
       value when its lifetime outlasts a run, else its declared value, and its writes commit only when the run ends without
       an error; a run-lifetime variable never keeps a write past its run, and machine locals stay per instance.
-      Where each value lives - run in the run; session in the runtime Session, so a restart loses it; device in this
-      device's storage, one value for every profile on it; person in the store per local profile, as a stored person-state
-      row for the variable; world in the store, one value for everyone.
-      The host gives the runtime the device, person and world values when it opens a session and reads back what each run
-      committed to them, then stores them; the runtime keeps no storage of its own.
+      Where each value lives - run in the run; session in page memory for as long as the app runs, so a restart loses it; device in this
+      device's storage, one value for every profile on it; person in the store per local profile; world in the store, one value for everyone.
+      Person and world values share one store table of lasting values, keyed by variable, machine instance and profile
+      (none for world), and change sets write them through their own lasting and lasting_reset entries, which capc checks
+      as it checks person state - the variable exists and declares that lifetime, the value fits its type, revisions
+      match. They don't reuse person-state rows, whose short lower-case field and required profile can't name a machine
+      instance (a capsule id such as cas.bar.right) or a world value.
+      The host gives the runtime the session, device, person and world values when it opens a session and reads back what
+      each run committed to them, then keeps them; the runtime keeps no storage of its own. The app opens a new runtime
+      session whenever a store read brings a new image (every save), so it carries session values into the replacement
+      itself, and gives its values back after replaying machines to the states they had on screen, so a replayed entry
+      action doesn't count twice (12d, decided by the lead; owner can overturn it).
       Two slices - 12c makes the runtime follow the rule and hand lasting values over, proved at each boundary in the
       runtime's tests; 12d stores them in the app and the store and shows a restart keeping only what should survive.
     consequences:
       - "The wasm ABI's open takes the lasting values and each machine and script run reports what it committed to them."
       - "A stored value the runtime no longer accepts (the image dropped the variable, or changed its type or lifetime) is left out at open and listed in kept_refused, so the host forgets it; a malformed or repeated entry refuses the open (review of PR 499)."
-      - "capc and the store accept a person-lifetime variable's value in a change set's state entries, and the store gains a place for world values (12d)."
+      - "capc and the store accept person and world variables' values in a change set's lasting and lasting_reset entries, held in their own store table (12d)."
+      - "Whether an instance names a machine that holds the variable is the runtime's check on open (kept_refused); capc refuses an instance only on a shared variable, where none can apply."
+      - "The runtime's open and lasting cover session values too, and the wasm ABI gains keep, which gives values after runs and replaces what those runs left (12d)."
+      - "The app keeps device values in localStorage per store, for every profile, and saves person and world values one change set at a time, as folds save; a refused save shows under the variable and the store's next read puts the value back (12d)."
+      - "Decided by the lead (owner can overturn): the newest write to a person or world value wins, as a fold's does - each save names the newest stored row's revision, so two pages changing one value at once can each save over the other, and two openings counted at once can count as one. An atomic update would be a new change set entry, outside goal 12. Device values are merged per variable on write, so two pages on one device keep each other's other values (review of 12d)."
+      - "The session on screen takes exactly the page's values whenever they change outside its runs (a store read, a reset, a refused save, another page on this device), and after a replay: the runtime's keep puts any value the host no longer gives back to its declared value, so a reset stays reset (review of 12d)."

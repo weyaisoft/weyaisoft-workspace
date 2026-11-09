@@ -74,7 +74,10 @@ export function row(doc: ValueDocument, index = 0) {
 // A stored person-state row (ticket 1643): one per capsule, field and profile, as the store keeps it.
 export interface StateRow { capsule: string; field: string; profile: string; value: unknown; revision: number }
 type Procedure = 'app_image' | 'setting_values' | 'person_state' | 'apply_change_set' | 'read_world_revision' | 'history' | 'undo_change_set'
-  | 'setting_values_as_of'
+  | 'setting_values_as_of' | 'lasting'
+// Decision variable_lifetimes (12d): a stored person- or world-lifetime variable value; profile '' for a world value and
+// instance '' for none, as the store's LastingValue rows hold them.
+export interface LastingRow { variable: string; instance: string; profile: string; value: unknown; revision: number }
 // What an undo can't hold yet, by history count, as the store's refusal names it.
 const UNDO_REFUSES: [keyof HistoryEntry['counts'], string][] = [['put', 'capsules put'], ['delete', 'capsules deleted'], ['text', 'text'],
   ['state', 'person state'], ['themes', 'themes'], ['catalogues', 'setting catalogues'], ['types', 'types']]
@@ -95,6 +98,8 @@ export interface FakeStore {
   at?: string
   // Ticket 2759: the change set log the store already holds, oldest first.
   history?: HistoryEntry[]
+  // 12d: the stored lasting values.
+  lasting?: LastingRow[]
 }
 const TOKEN = /^[a-z][a-z0-9_-]{0,63}$/
 // A refusal as the store's reducer returns it: HTTP 530 with the compiler's report (fork/capsule-store/run-fork.py).
@@ -104,7 +109,8 @@ export interface Call { url: string; method?: string; body: unknown; headers: Re
 export function fakeStore(store: FakeStore) {
   const calls: Call[] = []
   // The store's mutable world: its revision and person-state rows, changed only by an accepted apply_change_set.
-  const world = { revision: store.revision ?? 3, state: (store.state ?? []).map(r => ({ ...r })), log: [...store.history ?? []] }
+  const world = { revision: store.revision ?? 3, state: (store.state ?? []).map(r => ({ ...r })), log: [...store.history ?? []],
+    lasting: (store.lasting ?? []).map(r => ({ ...r })) }
   // The text of each change set it accepted, by the revision it made; entries given in history have none.
   const kept = new Map<number, Record<string, unknown>>()
   // A stored value's address, keyed as the store's setting_id keys it, and a kept change set's set and reset entries.
@@ -125,7 +131,7 @@ export function fakeStore(store: FakeStore) {
     const name = /\/v1\/database\/[^/]+\/call\/([a-z_]+)$/.exec(url)?.[1] as Procedure | undefined
     if (!url.startsWith(at + '/v1/database/') || init.method !== 'POST' || !name ||
         !['app_image', 'setting_values', 'person_state', 'apply_change_set', 'read_world_revision', 'history', 'undo_change_set',
-          'setting_values_as_of'].includes(name))
+          'setting_values_as_of', 'lasting'].includes(name))
       return new Response('not found', { status: 404 })
     if ((name === 'apply_change_set' || name === 'undo_change_set') && store.unreachableWrites) throw new TypeError('Failed to fetch')
     const raw = store.reply?.[name]
@@ -229,6 +235,13 @@ export function fakeStore(store: FakeStore) {
       reply = profile === undefined ? [] : world.state.filter(r => r.profile === profile && (capsule === undefined || r.capsule === capsule))
         .map(r => [JSON.stringify([r.capsule, r.field, r.profile]), r.profile, r.capsule, r.field,
           r.revision, JSON.stringify(r.value)])
+    } else if (name === 'lasting') {
+      // lasting(profile): the world's values and that profile's own, never another profile's (12d, REQ-0022).
+      const [profile] = Array.isArray(body) && body.length === 1 ? body.map(argument) : [false]
+      if (profile === false) return new Response('lasting takes one optional string', { status: 400 })
+      reply = world.lasting.filter(r => r.profile === '' || (profile !== undefined && r.profile === profile))
+        .map(r => [JSON.stringify([r.variable, r.instance || undefined, r.profile || undefined]), r.profile, r.variable, r.instance, r.revision,
+          JSON.stringify(r.value)])
     } else if (name === 'apply_change_set') {
       // apply_change_set(name, change_set): the store checks a person-state change as the compiler does (tickets 1624,
       // 1643) and writes it, or refuses with HTTP 530 and writes nothing. A fold change carries only state entries.
@@ -259,6 +272,16 @@ export function fakeStore(store: FakeStore) {
           return refused('R_REPLACES_REVISION', `${path}.replaces_revision`, `state ${key} replaces revision ${String(entry.replaces_revision)}, current revision ${current?.revision ?? null}`)
         writes.push({ capsule: String(entry.capsule), field: String(entry.field), profile: entry.profile, value: entry.value,
           revision: (current?.revision ?? 0) + 1 })
+      }
+      // 12d: lasting entries replace their address's stored revision; the fake doesn't check variables or lifetimes.
+      const lastingWrites: LastingRow[] = []
+      for (const [i, entry] of ((Array.isArray(change.lasting) ? change.lasting : []) as Record<string, unknown>[]).entries()) {
+        const path = `${body[0]}.lasting[${i}]`, instance = String(entry.instance ?? ''), profile = String(entry.profile ?? '')
+        if (profile !== '' && !TOKEN.test(profile)) return refused('S_SCHEMA', `${path}.profile`, 'profile is not a Token')
+        const current = world.lasting.find(r => r.variable === entry.variable && r.instance === instance && r.profile === profile)
+        if ((entry.replaces_revision ?? null) !== (current?.revision ?? null))
+          return refused('R_REPLACES_REVISION', `${path}.replaces_revision`, `${String(entry.variable)} replaces revision ${String(entry.replaces_revision)}, current revision ${current?.revision ?? null}`)
+        lastingWrites.push({ variable: String(entry.variable), instance, profile, value: entry.value, revision: (current?.revision ?? 0) + 1 })
       }
       const values = store.values ??= [], sets = (Array.isArray(change.set) ? change.set : []) as Record<string, unknown>[]
       const address = (doc: ValueDocument) => JSON.stringify([doc.capsule, doc.setting, doc.scope, doc.person ?? null, doc.locale ?? null])
@@ -333,6 +356,10 @@ export function fakeStore(store: FakeStore) {
         world.state = world.state.filter(r => !(r.capsule === write.capsule && r.field === write.field && r.profile === write.profile))
         world.state.push(write)
       }
+      for (const write of lastingWrites) {
+        world.lasting = world.lasting.filter(r => !(r.variable === write.variable && r.instance === write.instance && r.profile === write.profile))
+        world.lasting.push(write)
+      }
       for (const doc of setWrites) {
         const index = values.findIndex(v => address(v) === address(doc))
         if (index < 0) values.push(doc); else values[index] = doc
@@ -342,7 +369,7 @@ export function fakeStore(store: FakeStore) {
       world.log.push({ revision: world.revision, name: body[0], made_by: { kind: made.kind, id: made.id }, saved_ms: Date.now(),
         intent: String(change.intent), counts: { put: count('put'), delete: count('delete'), set: count('set'), reset: count('reset'),
           text: Object.values(change.text as Record<string, Record<string, string>>).reduce((n, keys) => n + Object.keys(keys).length, 0),
-          state: count('state') + count('state_reset'), themes: count('themes'), catalogues: count('catalogues'), types: count('types') } })
+          state: count('state') + count('state_reset') + count('lasting') + count('lasting_reset'), themes: count('themes'), catalogues: count('catalogues'), types: count('types') } })
       kept.set(world.revision, change)
       return new Response('', { status: 200 })
     } else {

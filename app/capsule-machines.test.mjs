@@ -53,8 +53,8 @@ function withMachines(image, run) {
 
 test('bindings come from each capsule\'s resolved settings: the catalogue defaults, and a capsule\'s own machine', () => {
   const { show, popOut } = machineBindings(cas)
-  // CAS's bottom bar opens by hand and names no machine, so it takes machines.bar_show; its hover bar isn't bound.
-  expect(show[BOTTOM]).toBe('machines.bar_show')
+  // CAS's bottom bar names its own machine (goal 12d: it counts its openings in each lifetime); its hover bar isn't bound.
+  expect(show[BOTTOM]).toBe('cas.machines.bar_count')
   expect(show['cas.bar.right']).toBeUndefined()
   // Pop-out is on by default; the app and its pages turn it off by type policy.
   expect(popOut[NOTES]).toBe('machines.pop_out')
@@ -78,7 +78,7 @@ test('a bar and a pop-out capsule start in their contracts\' first states, read 
 }))
 
 test('two bars naming the same machine keep separate state, each through its own instance', () => withMachines(twoBars(), machines => {
-  expect(machineBindings(twoBars()).show).toMatchObject({ [BOTTOM]: 'machines.bar_show', [SECOND]: 'machines.bar_show' })
+  expect(machineBindings(twoBars()).show).toMatchObject({ [BOTTOM]: 'cas.machines.bar_count', [SECOND]: 'cas.machines.bar_count' })
   expect(machines.errors).toEqual({})
   machines.press(BOTTOM, 'show')
   expect([machines.state(BOTTOM, 'show'), machines.state(SECOND, 'show')]).toEqual(['visible', 'hidden'])

@@ -306,9 +306,12 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
       ...[...layout.notes].map(([id, message]) => ({ capsule: id, setting: '', message })), ...fitted.errors]
   }, [compiled, saved, leftOut, root, layout, image, fitted])
   // A fold or a move the store refused shows on its capsule as a stored-value error does.
-  const given = useMemo(() => folds.errors.length || moved.errors.length || barSizes.errors.length || layouts.errors.length || contained.length
-    ? [...storedErrors, ...contained, ...folds.errors, ...moved.errors, ...barSizes.errors, ...layouts.errors] : storedErrors,
-    [storedErrors, contained, folds.errors, moved.errors, barSizes.errors, layouts.errors])
+  // A person or world value the store refused to keep shows under its variable, so on the root (src/lasting.ts).
+  const lastingErrors = barRuntime?.lastingErrors
+  const given = useMemo(() => folds.errors.length || moved.errors.length || barSizes.errors.length || layouts.errors.length || contained.length ||
+    lastingErrors?.length ? [...storedErrors, ...contained, ...folds.errors, ...moved.errors, ...barSizes.errors, ...layouts.errors,
+      ...lastingErrors ?? []] : storedErrors,
+    [storedErrors, contained, folds.errors, moved.errors, barSizes.errors, layouts.errors, lastingErrors])
   // A stored-value error shows on its capsule while that capsule is drawn. Every capsule the frame doesn't draw now
   // (not shown, on another page, in a folded or closed parent or a form without a body) is unmounted, so its error
   // shows on the app root instead, naming the capsule; no error is lost.
@@ -905,7 +908,7 @@ export function App() {
   const live = useLiveStore(query)
   const view = live.active ? { ...live.view, error: live.error } : loaded
   const locale = query.get('locale') ?? 'en-GB'
-  const barRuntime = useBarRuntime(view.image, locale, view.compiled)
+  const barRuntime = useBarRuntime(view.image, locale, view.compiled, view.store)
   // Once installed, the frame stays up while a live update's new image opens its session.
   const installed = useRef(false)
   if (barRuntime.ready) installed.current = true
