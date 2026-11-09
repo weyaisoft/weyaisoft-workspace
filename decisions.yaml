@@ -791,3 +791,20 @@ decisions:
     decision: Where the schema lists no op of that name, the shape refusal at the op keeps its code and nearest names and is worded "unknown op NAME". An op the schema lists but the catalogue lacks is unchanged - resolve refuses it as R_UNKNOWN_NAME "unknown op NAME" - and so is an op whose other fields are wrong. Decided by the builder; owner can overturn it.
     consequences:
       - crates/capsule-compiler/src/schema.rs suggest_ops; capsuleer-schemas/examples/expect-capc.json pins ops-unknown.json as "unknown op sort_custom".
+  - id: goal_build_order
+    date: "2026-11-09"
+    title: Build goals 18 and 19 first, then 12 to 17, then 20 to 27
+    status: accepted
+    context: The gap analysis of 2026-11-08 added goals 18 to 27 after goals 12 to 17. Goal 18 (REQ-0027) asks that every schema gap or compiler fault be logged as it's found, and goal 19 (REQ-0007, REQ-0024) adds a guard that fails the build for a type, op or refusal code without examples. owner said wwud on the order. Decided by the builder; owner can overturn it.
+    decision: Build goal 18, then goal 19, then goals 12 to 17 in their order, then 20 to 27. Goal numbers stay as they are, so records that cite them stay true.
+    consequences:
+      - "Faults met while building goals 12 to 17 land in packages/cas/failures.yaml as they're found, and their new types, ops and codes can't merge without examples."
+      - PRD/goals.md states the build order under the goal table.
+  - id: type_revisions_until_restart
+    date: "2026-11-09"
+    title: A running app keeps its type revisions until restart; everything else updates live
+    status: accepted
+    context: REQ-0007 says a new type revision reaches capsules at the next compile and a running app keeps the revisions it was built on until it restarts. The shell reloads its image live whenever the store's image revision rises (app/src/live-store.ts, milestone 3), which other requirements need (REQ-0048's preview follows live updates; TST-0021 checks live updates). The gap analysis read this as a conflict. owner said wwud. Decided by the builder; owner can overturn it.
+    decision: Both hold, as REQ-0007 is written - values, layouts and other change sets keep updating a running app live, but the type revisions it started on stay until it restarts, and a newer type revision shows as waiting for a restart. Built in goal 20.
+    consequences:
+      - "PRD/goals.md goal 20's done line says so; REQ-0007 is unchanged."

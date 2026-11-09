@@ -2560,3 +2560,13 @@ entries:
       - "scripts/validate_traceability.py --base origin/main passed; scripts/ci.py --event pr result in the pull request."
     evidence:
       - PRD/goals.md
+  - date: "2026-11-09"
+    task_id: goal_order
+    summary: "Decided the build order of the remaining goals (18 and 19 first, then 12 to 17, then 20 to 27) and that a running app keeps its type revisions until restart while everything else updates live, as REQ-0007 is written."
+    status: verified
+    changes:
+      - "Branch records/goal-order - decisions.yaml goal_build_order and type_revisions_until_restart (decided by the builder after owner said wwud; he can overturn them); PRD/goals.md goal 20's done line and a build order line; memory.yaml remaining_goals in progress with its next steps."
+    verification:
+      - "REQ-0007's full text read (PRD/prd.yaml) - it asks for a type revision at the next compile and a running app keeping its revisions until restart; live updates are milestone 3 and checked by TST-0021. scripts/validate_traceability.py and scripts/ci.py --event pr passed."
+    evidence:
+      - decisions.yaml
