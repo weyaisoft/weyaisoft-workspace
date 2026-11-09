@@ -2602,3 +2602,16 @@ entries:
       - "Main's push run for ee6e6d49 failed in Run regression tests with test_workflow_keeps_required_job_and_unconditional_python_gates (None != the push condition). On the branch test_ci_paths passed and the whole scripts suite passed (472 tests, 5 skipped)."
     evidence:
       - scripts/tests/test_ci_paths.py
+  - date: "2026-11-09"
+    task_id: goal19_every_example
+    summary: "Goal 19 (REQ-0007, REQ-0009, REQ-0011, REQ-0014, REQ-0024) - every value type and op has a valid and a refused example with no list of exceptions, and a guard fails the build for any capc refusal code with no pinned refused example and no test naming it."
+    status: verified
+    changes:
+      - "Branch feat/every-example (PR 490) - example-coverage.test.mjs drops KNOWN; data-value-types.json gains colour, length, ref, style, keymap, choice and timestamp pairs; refused examples for the 13 ops, the three script refusals and description-repeats-intent; 65 new refused examples pinned in expect-capc.json; crates/capsule-compiler/tests/refusal_codes.rs reads capc's source with a lexer that skips comments and #[cfg(test)] items; unit and command tests in resolve.rs, text.rs, types.rs, emit.rs, matrix.rs, schema.rs, logic.rs, tests/corpus.rs and tests/manual.rs cover the codes the corpus can't reach; L_FLOW_DUPLICATE's message fixed (FAIL-0021); matrix, demo image and CAS image regenerated."
+    verification:
+      - "capc corpus PASS - 78 valid documents, 510 refused examples each with its pinned refusal. node --test example-coverage.test.mjs 3 pass. cargo test --offline -p capsule-compiler all pass. Moving invalid/codes-trace-shape.json away made the guard fail naming T_TRACE_SHAPE."
+      - "scripts/ci.py --event pr (14 steps) and scripts/validate_traceability.py --base origin/main passed; screen-check on cas-image.json and demo-image.json clean."
+      - "Two internal reviews (roadshow-progress:review-high); every finding fixed or logged on PRD/triage.md (the guard and capc corpus run only on push; some examples give a second refusal)."
+    evidence:
+      - crates/capsule-compiler/tests/refusal_codes.rs
+      - capsuleer-schemas/examples/expect-capc.json
