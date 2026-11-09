@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: ca3cf16a550bca8d11e8be723ae33a45267eb26b814b36e175039d0e4bad5c33
+  reviewed_sha256: 2b33b3971f71f5cbcccc162727279b7ac462fcd3804e0454f839923ad8ad3199
 - path: README.md
   role: support
   mode: inline
@@ -10348,7 +10348,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2003 round 8 - await active-page, DOM and keymap focus and the machine state before bar keys; gated-focus regression proves the lost-key ordering.
-  reviewed_sha256: cdb53577ecc9db97a7686bac1701eda6f2be67227d67b8d60a550af34c2ca01c
+  reviewed_sha256: 515ee6fbe0a40ac215dd0cedcc6128f1ea67341e3ae67e4cdf45c43a4383b89c
 - path: app/capsule-machines.test.mjs
   role: test
   mode: inline
@@ -10790,7 +10790,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: a22ab89cdf4cb0f4c18be5ae7d1db56904acdf9441866dcee135949a1fccba99
+  reviewed_sha256: b4182d1dec33b00fb97e1c4415e8d8d599ccabd2a143b5e868e36af6e280dc73
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -17883,7 +17883,7 @@ files:
   - id: IMP-0021
     reviewed_revision: 5
     review_note: Ticket 2707 - first slice of the app map, the structure view with search; passes its rows to the renderer.
-  reviewed_sha256: 0572163ecec6ecd0c98e646897513728cded736d754891e81a4466b55fe17aef
+  reviewed_sha256: 3c5e3dfe6a8f0f818c53017ac60cc6b3c12ea3764e3a00ed210ef6d2e40eeb85
 - path: app/src/app-map.test.ts
   role: test
   mode: inline
@@ -24276,7 +24276,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 30eebcb944b3b7292d6cf86520dc6edbffdd364532b70fdb3e07c07698ec7476
+  reviewed_sha256: 340c3a7c03216b5dce8269ef5bab39d131bcf144902c4bd1f228d57c725678c7
 - path: app/src/no-id-keys.test.ts
   role: test
   mode: inline
@@ -97341,7 +97341,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 226071ce6e45330e5637afd043e3819998bdb40b3308cf4e02e50ea538e7671c
+  reviewed_sha256: bbdd1cdcb822979c7054f4ea26df929dcf7463d205d6ec5ccb96b7fcc1ecfc72
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -110511,7 +110511,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 9215053973ba85c08a1ce65984828c907e6c919ddfd5195fba246befc302c0aa
+  reviewed_sha256: 8b049671cad1ca0913397cb284ff1794aba72069fafb4d53710da3d34089c9da
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -115562,7 +115562,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 8e7441dac81431352ad4d54a4c118f06b929af8e40d32685fe163c1b6fc13774
+  reviewed_sha256: 44f2036d121a02f1bb0c4cfb132b98176703bb1d4160bf27b59f0f5690832b84
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -125229,7 +125229,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: 3d3a3342ec30112d8c8ba074700597bf92f3c0e9ef19fb6ea2c32b1ef4d9b16d
+  reviewed_sha256: 637dd0e1f894c0e84422441fa7d2adeaf7ee8ab332de5292fe8b91e4fcfca2a7
 - path: packages/cas/manual.md
   role: support
   mode: generated

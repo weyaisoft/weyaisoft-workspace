@@ -130,12 +130,15 @@ active_tasks:
     blockers: []
   - id: goal13b_machine_trace_in_cas
     outcome: "Goal 13 slice b (REQ-0041, 'a failing capsule's trace shows where and why, and can be read in CAS') - a capsule whose machine run fails says on screen which step failed and why, and lists the run's trace."
-    status: in_progress
+    status: done
     acceptance_check: "Break a capsule in CAS (the browser test points machines.pop_out.open's capsule binding at event.nowhere): its alert names machines.pop_out.open and the reason with unknown_input, Show trace lists the steps ending at the failed one, at 1440 and 375 px without overflow or errors; a run a secret decided says so and shows neither step nor reason."
     evidence:
       - "Branch feat/machine-trace-in-cas from feat/run-trace-abi, worktree D:/Projects/Capsuleer-g13b. Decision machine_failure_shown_in_cas."
       - "Tests, each failing before its change - capsule-machines.test.mjs 'a capsule whose machine run fails says which step failed and why, keeps the trace, and clears it on a run that works' and 'a failed machine run a secret decided says so and shows neither where nor why'; capsule-machines-browser.test.mjs 'a capsule whose machine run fails says where and why and shows its trace' at 1440 and 375 px; abi.rs a_traced_machine_run_replies_with_its_trace_and_the_failure_reason now checks the secret flag, including casmachines.drag's gesture.drag run, which a secret decided."
       - "Live on a copy of owner's store (2026-11-09 12:13 GMT) at 1440 and 320 px - the home text capsule pops out and docks, no machine failure or trace toggle shows, no console errors, no sideways overflow; screenshots looked at."
+      - "Review round 1 (internal, roadshow-progress:review-high): the Show trace toggle handed keyboard focus back to the bar, so Enter opened the bar; its words were English in code. 69c00741 gives it data-focus-stop and takes cas.trace.show and cas.trace.hide from CAS text; the browser test tabs from the bar to the toggle and works it with Enter and Space, and failed at that check without the attribute."
+      - "Review round 2 passed; its should-fix (nothing proved the toggle reads CAS text) is 376b037d: the browser test gives the two keys other words and finds the toggle by them, and failed with a misspelt key. Five review notes are on PRD/triage.md."
+      - "After the fixes: tsc -b clean; capsule-machines.test.mjs 27 passed; test-scheduling.test.mjs 59 passed; capsule-machines-browser.test.mjs 11 passed at 1440 and 375 px; screen-check passed."
     blockers: []
   - id: stale_task_hook
     outcome: "owner asked (2026-11-08) for a Stop hook that makes the lead close roadshow background-task rows still showing after their task ended."

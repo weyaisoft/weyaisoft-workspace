@@ -2753,3 +2753,18 @@ entries:
     evidence:
       - scripts/tests/test_stale_tasks.py
       - scripts/stale_tasks.py
+  - date: "2026-11-09"
+    task_id: goal13b_machine_trace_in_cas
+    summary: "A capsule whose machine run fails now says in CAS which step failed and why, and a small Show trace toggle lists the run's steps; a run a secret decided says so and hides where and why"
+    status: verified
+    changes:
+      - "Branch feat/machine-trace-in-cas - app/src/machine-trace.tsx draws a failed run's trace under the capsule's alert (steps in order, each with capsule, operation, outcome and values; the failed step says so in words). capsule-machines.ts keeps each capsule's failure with its trace and asks the runtime to trace every machine start and event. The toggle is a Tab stop of its own and its words are cas.trace.show and cas.trace.hide."
+      - "The wasm ABI's traced replies say whether a secret decided the run (secret); CAS then shows neither step nor reason (decision machine_failure_shown_in_cas)."
+    verification:
+      - "capsule-machines.test.mjs 27 passed, test-scheduling.test.mjs 59, capsule-machines-browser.test.mjs 11 at 1440 and 375 px, screen-check, tsc -b; the new tests each failed before their change. crates/capsule-runtime-wasm/tests/abi.rs checks secret on traced replies."
+      - "Live on a copy of owner's store at 1440 and 320 px: pop out and dock work, no failure or toggle shows on a healthy run, no console errors or sideways overflow. Two internal review rounds; the second passed and its should-fix landed."
+    evidence:
+      - app/src/machine-trace.tsx
+      - app/capsule-machines-browser.test.mjs
+      - app/capsule-machines.test.mjs
+      - crates/capsule-runtime-wasm/tests/abi.rs
