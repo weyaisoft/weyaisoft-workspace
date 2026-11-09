@@ -7825,6 +7825,7 @@
    "cas.history.rollback.none": {"source":{"path":"/entries/cas.history.rollback.none","text":"en-GB"},"text":"Nothing you can change differs from revision {revision}."},
    "cas.history.rollback.refused": {"source":{"path":"/entries/cas.history.rollback.refused","text":"en-GB"},"text":"Not rolled back. {reason}"},
    "cas.history.rollback.save": {"source":{"path":"/entries/cas.history.rollback.save","text":"en-GB"},"text":"Roll back"},
+   "cas.history.rollback.secret": {"source":{"path":"/entries/cas.history.rollback.secret","text":"en-GB"},"text":"{setting} (a secret; its values stay hidden)"},
    "cas.history.rollback.title": {"source":{"path":"/entries/cas.history.rollback.title","text":"en-GB"},"text":"Roll back to revision {revision}"},
    "cas.history.rollback.unknown": {"source":{"path":"/entries/cas.history.rollback.unknown","text":"en-GB"},"text":"Can't roll back {setting}. {reason}."},
    "cas.history.rollback.unset": {"source":{"path":"/entries/cas.history.rollback.unset","text":"en-GB"},"text":"none"},

@@ -30,6 +30,7 @@ export const ROLLBACK_WORDS = {
   failed: ['cas.history.rollback.failed', 'The values as of revision {revision} could not be read: {reason}'],
   none: ['cas.history.rollback.none', 'Nothing you can change differs from revision {revision}.'],
   change: ['cas.history.rollback.change', '{setting} {now} → {then}'], unset: ['cas.history.rollback.unset', 'none'],
+  secret: ['cas.history.rollback.secret', '{setting} (a secret; its values stay hidden)'],
   unknown: ['cas.history.rollback.unknown', 'Can\'t roll back {setting}. {reason}.'],
   save: ['cas.history.rollback.save', 'Roll back'], cancel: ['cas.history.rollback.cancel', 'Cancel'],
   refused: ['cas.history.rollback.refused', 'Not rolled back. {reason}'],
@@ -150,8 +151,11 @@ export function rollbackRows(image: AppImage, locale: string, word: Word, profil
   const shown = (v: unknown) => v === undefined ? said(word, ROLLBACK_WORDS.unset) : typeof v === 'string' ? v
     : typeof v === 'number' || typeof v === 'boolean' ? String(v) : JSON.stringify(v)
   const titled = (id: string) => { try { return capsuleTitle(image, locale, id) } catch { return id } }
+  // A change of a secret, by its stored value or the image's labels, names the setting and never its values.
+  const secret = (c: RollbackChange) => !!c.now?.secret || !!c.then?.secret || !!image.confidential_settings?.includes(c.setting)
   return [...rows].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([id, r]) => ({ capsule: id, title: titled(id), ...r,
-    line: r.changes.map(c => fill(said(word, ROLLBACK_WORDS.change), { setting: label(image, locale, c.setting),
+    line: r.changes.map(c => secret(c) ? fill(said(word, ROLLBACK_WORDS.secret), { setting: label(image, locale, c.setting) })
+      : fill(said(word, ROLLBACK_WORDS.change), { setting: label(image, locale, c.setting),
       now: shown(c.now ? c.now.value : resolvedWith(image, profile, id, c.setting, now)),
       then: shown(c.then ? c.then.value : resolvedWith(image, profile, id, c.setting, now.filter(v => addressOf(v) !== addressOf(c)))) })).join(', ') }))
 }

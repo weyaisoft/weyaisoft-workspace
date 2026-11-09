@@ -144,6 +144,7 @@
     "cas.history.rollback.none": "Nothing you can change differs from revision {revision}.",
     "cas.history.rollback.change": "{setting} {now} → {then}",
     "cas.history.rollback.unset": "none",
+    "cas.history.rollback.secret": "{setting} (a secret; its values stay hidden)",
     "cas.history.rollback.unknown": "Can't roll back {setting}. {reason}.",
     "cas.history.rollback.save": "Roll back",
     "cas.history.rollback.cancel": "Cancel",

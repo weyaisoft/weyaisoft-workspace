@@ -416,3 +416,29 @@ test('shared values: one the person may set is listed and saved; locked, closed 
   const kept = (await loadStoredValues(address, fake.fetch)).filter(v => v.scope === 'shared').map(v => [v.capsule, v.setting, v.value]).sort()
   expect(kept).toEqual([[APP, STATUS, false], ['cas.bar.bottom', THICKNESS, 100], [NOTE, OPACITY, 30]])
 })
+
+// Goal 13 (REQ-0041): a history records that a secret was used, never its value. A value stored as secret, or a setting the
+// image's labels make confidential, is listed by its setting alone; rolling it back puts the value then back still secret.
+const SECRET = word('cas.history.rollback.secret')
+test('a secret stored value is listed without its values, and goes back still marked secret', async () => {
+  const then = [stored(NOTE, OPACITY, 'personal', 91, { secret: true }), stored(NAV, THICKNESS, 'personal', 300)]
+  const fake = await withStore({ revision: 6, history: [logged(4), logged(5), logged(6)],
+    values: [stored(NOTE, OPACITY, 'personal', 57, { secret: true, revision: 2 }), stored(NAV, THICKNESS, 'personal', 320, { revision: 2 })],
+    reply: { setting_values_as_of: asOfReply(4, then, then) } })
+  await open(4)
+  expect(box(4, NOTE)).toHaveAccessibleDescription(SECRET.replace('{setting}', 'Opacity'))
+  expect(box(4, NAV)).toHaveAccessibleDescription('Thickness 320 → 300')
+  expect(panel(4).textContent).not.toMatch(/91|57/)
+  save()
+  await waitFor(() => expect(fake.world.revision).toBe(7))
+  expect(fake.changeSets().at(-1)).toMatchObject({ set: expect.arrayContaining([
+    { replaces_revision: 2, value: expect.objectContaining({ capsule: NOTE, setting: OPACITY, value: 91, secret: true }) }]) })
+})
+
+test('a setting the labels make confidential is listed without its values', async () => {
+  await withStore({}, threeSaves, image => { image.confidential_settings = [OPACITY] })
+  await open(4)
+  expect(box(4, NOTE)).toHaveAccessibleDescription(SECRET.replace('{setting}', 'Opacity'))
+  expect(box(4, APP)).toHaveAccessibleDescription('Show status line false → true')
+  expect(panel(4).textContent).not.toMatch(/55|100/)
+})

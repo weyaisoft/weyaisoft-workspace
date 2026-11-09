@@ -29,6 +29,8 @@ export interface AppImage {
   settings?: Record<string, { definition: { value_type: Fields; default: unknown }; layers: Record<string, Fields> }>
   capsules: Record<string, Capsule>
   text: Record<string, Record<string, { text: string }>>
+  // The settings the labels make confidential (capc emit): a history says they changed, never their values.
+  confidential_settings?: string[]
 }
 export interface Contract {
   version: number
