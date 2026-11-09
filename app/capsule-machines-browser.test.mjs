@@ -175,11 +175,15 @@ async function choose(page, name) {
 // Goal 13 (REQ-0041): break a capsule and read its trace. The pop-out machine's open step reads a capsule nothing gives,
 // so the bar's Pop out fails there: its alert says where and why, and its Show trace lists the run's steps, ending at the
 // one that failed, without opening or closing the bar. Tabbing from the bar reaches the toggle and stays on it, and Enter
-// and Space work it there, not the bar.
+// and Space work it there, not the bar. Its words are the image's cas.trace.show and cas.trace.hide text: the test gives
+// them other words, so a toggle that fell back to its English defaults would not be found.
 for (const width of [1440, 375]) test(`a capsule whose machine run fails says where and why and shows its trace, at ${width} px`, async () => {
   const image = structuredClone(cas)
   own(image, BOTTOM, 'behaviour.pop_out_machine', 'machines.pop_out')
   image.capsules['machines.pop_out.open'].declaration.bindings.find(binding => binding.port === 'capsule').source.ref = 'event.nowhere'
+  expect([cas.text['en-GB']['cas.trace.show']?.text, cas.text['en-GB']['cas.trace.hide']?.text]).toEqual(['Show trace', 'Hide trace'])
+  image.text['en-GB']['cas.trace.show'].text = 'Show steps'
+  image.text['en-GB']['cas.trace.hide'].text = 'Hide steps'
   const { page, errors, machine, capsule } = await open(image, width)
   try {
     const bottom = capsule(BOTTOM), alert = bottom.locator('[role="alert"]')
@@ -202,9 +206,9 @@ for (const width of [1440, 375]) test(`a capsule whose machine run fails says wh
     await page.keyboard.press(' ')
     await expect.poll(() => toggle.getAttribute('aria-expanded')).toBe('false')
     expect(await bottom.getAttribute('data-state')).toBe(state)
-    await bottom.getByRole('button', { name: 'Show trace' }).click()
+    await bottom.getByRole('button', { name: 'Show steps' }).click()
     expect(await bottom.getAttribute('data-state')).toBe(state)
-    expect(await bottom.getByRole('button', { name: 'Hide trace' }).getAttribute('aria-expanded')).toBe('true')
+    expect(await bottom.getByRole('button', { name: 'Hide steps' }).getAttribute('aria-expanded')).toBe('true')
     const steps = bottom.getByRole('list', { name: 'Trace of machines.pop_out' }).getByRole('listitem')
     expect(await steps.count()).toBeGreaterThan(1)
     expect(await steps.last().textContent()).toMatch(/^machines\.pop_out\.open · \S+ · failed: unknown_input/)
