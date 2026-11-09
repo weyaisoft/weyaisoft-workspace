@@ -5782,7 +5782,7 @@ files:
   - id: IMP-0006
     reviewed_revision: 1
     review_note: Reviewed against the delivered hooks, script and tests.
-  reviewed_sha256: bebb6ab863badf189b7e0da4f097340e2d02d1951fc60192c9cca6fd3cfe5322
+  reviewed_sha256: 4fc2fe42f4f14cf55456127ae03713ff4fba701592a0799336e4186c71dfd66a
 - path: CLAUDE.md
   role: support
   mode: inline
@@ -97548,7 +97548,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 82fc82c21ef62462c2931aa8a3826cf1c2bcf5cbe14832b13b0b456da8365c85
+  reviewed_sha256: 374f79e4b41c984e3ecdff586f5466391920eb5e5efdea3e3b501ca236058651
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -115898,7 +115898,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: cf2ad397f4adf6ad4f0fe03d3b18d3b58796a861f21c56d6286799838d003772
+  reviewed_sha256: 068f9fea4ebd9d31b7acf23d4c1677cf786e0f35786f175264161fb28906709a
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -125735,7 +125735,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 276eabf649c06288c870fbc47dcba9cd3d5a4725b8ed71a37c79621cfd809409
+  reviewed_sha256: 29303331d88692a03d5fe4386630b0fd89e05a4ef83e30059e58166c03702a11
 - path: scripts/README.md
   role: support
   mode: inline
@@ -139126,6 +139126,18 @@ files:
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 0c1aa3c1969fc1bf6d1b20cfd81458383f6db3cd6280458ce46f514a1d94eb92
+- path: HANDOVER.md
+  role: support
+  mode: inline
+  reason: Handover for a fresh session (BRN-0002 REQ-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: 33f36e66c8fe8bf3f53ec7655a8f08fa73240d3d3a08355196bfee5a3db9144d
 - path: crates/capsule-runtime/tests/cas_script_tests.rs
   role: test
   mode: inline
