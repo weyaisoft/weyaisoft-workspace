@@ -2768,3 +2768,13 @@ entries:
       - crates/capsule-runtime-wasm/tests/abi.rs
       - crates/capsule-compiler/src/confidentiality.rs
       - packages/cas/failures.yaml
+  - date: "2026-11-09"
+    task_id: fix_impacted_tests_app_deps
+    summary: "Main's push run had failed since PR 506: two of test_impacted_tests.py's app-selection tests read the checkout's own app/node_modules, which GitHub's runner doesn't install, so app_tests refused them; they now use a stand-in app with its test runner in place."
+    status: verified
+    changes:
+      - "Branch fix/impacted-tests-app-deps - scripts/tests/test_impacted_tests.py's AppSelection sets impacted_tests.APP to a temporary folder holding node_modules/vitest/vitest.mjs in setUp; the missing-dependencies test still sets its own empty folder."
+    verification:
+      - "In a worktree with no app/node_modules, test_impacted_tests.py failed with two errors (the deleted-file and runtime-crate selection tests, 'the app's tests need its dependencies'), as main's push runs for 23498e6b and 04b37001 did; after the fix it passes (29 tests)."
+    evidence:
+      - scripts/tests/test_impacted_tests.py
