@@ -35,8 +35,10 @@ export interface BarRuntime {
   // capsule, or on the root while that capsule isn't drawn (src/App.tsx).
   leftOut?: Record<string, string>
   // With a kind, why that machine can't run; without, what the capsule's alert says: why any of its machines can't run,
-  // and where and why its last failed run failed (goal 13).
+  // where and why its last failed run failed (goal 13), and why a script it raised an event for failed (goal 14).
   errorFor(id: string, kind?: MachineKind): string | undefined
+  // Goal 14: raises a catalogued event (layout.box) into the scripts that start on it, with the payload naming its capsule.
+  raise?(event: string, payload: { capsule: string } & Record<string, unknown>): void
   // The trace of a capsule's failed machine run, which its alert offers to show (goal 13).
   traceFor?(id: string): Trace | undefined
   popOut(id: string): string | undefined
@@ -147,8 +149,17 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
     leftOut: machines?.leftOut,
     errorFor(id, kind) {
       if (kind) return machines?.errors[id]?.[kind]
-      const said = kinds.map(k => machines?.errors[id]?.[k] ?? machines?.failures[id]?.[k]?.message)
+      const said = [...kinds.map(k => machines?.errors[id]?.[k] ?? machines?.failures[id]?.[k]?.message),
+        ...Object.values(machines?.scriptFailures[id] ?? {})]
       return [...new Set(said.filter(Boolean))].join(' ') || undefined
+    },
+    raise(event, payload) {
+      const current = installed.current ?? machines
+      if (!current) return
+      const before = JSON.stringify(current.scriptFailures[payload.capsule] ?? null)
+      current.raise(event, payload)
+      // Only a change in what the capsule's alert says needs drawing again.
+      if (JSON.stringify(current.scriptFailures[payload.capsule] ?? null) !== before) redraw(previous => previous + 1)
     },
     traceFor: id => kinds.map(kind => machines?.failures[id]?.[kind]?.trace).find(Boolean),
     popOut: id => machines?.state(id, 'pop_out'),
