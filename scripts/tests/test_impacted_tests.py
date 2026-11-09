@@ -160,6 +160,18 @@ class ScriptsSelection(unittest.TestCase):
 
 
 class AppSelection(unittest.TestCase):
+    def setUp(self):
+        # A stand-in app with its test runner installed, so selection doesn't depend on this checkout's node_modules
+        # (GitHub's runner installs none).
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        runner = Path(folder.name) / "node_modules/vitest/vitest.mjs"
+        runner.parent.mkdir(parents=True)
+        runner.write_text("", encoding="utf-8")
+        patch = mock.patch.object(impacted_tests, "APP", Path(folder.name))
+        patch.start()
+        self.addCleanup(patch.stop)
+
     def test_runtime_crates_add_the_files_that_load_the_runtime(self):
         with mock.patch.object(impacted_tests, "runtime_loaders", return_value=["app/src/bar-runtime.ts"]):
             steps = impacted_tests.app_tests(["crates/capsule-runtime/src/lib.rs"], {"capsule-runtime-wasm"})

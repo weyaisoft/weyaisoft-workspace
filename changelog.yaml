@@ -2754,6 +2754,31 @@ entries:
       - scripts/tests/test_stale_tasks.py
       - scripts/stale_tasks.py
   - date: "2026-11-09"
+    task_id: goal13a_machine_trace
+    summary: "A CAS state machine run can be traced to the step that failed: capc no longer labels every CAS machine as decided by a secret, and the runtime and wasm ABI hand the trace and the failure's reason to the host"
+    status: verified
+    changes:
+      - "PR 508 (branch feat/run-trace-abi) - capc treats a state machine as receiving its transitions' events; events may declare context the renderer gives a machine, and the nine renderer events CAS's machines receive declare target_matches (core catalogue version 9, decision machine_event_context). A machine's copy of an event input follows the event's value, so an emitted secret stays secret."
+      - "MachineRun::trace writes a traced machine run as a trace document capc accepts; the wasm ABI's start_machine and machine_event take a trace run id and reply with the trace beside the failure. The full label build lists each machine receiver once, as the incremental build does. FAIL-0022 closed."
+    verification:
+      - "New tests in crates/capsule-runtime/tests/machines.rs and crates/capsule-runtime-wasm/tests/abi.rs; incremental.rs dependency_complete_loads_match_full_state_and_refusals failed before the receiver fix and passes after it."
+      - "Local gate: quick gates, scripts tests and the compiler, runtime and types cargo tests passed; capsule-store failed on a race in its own spike tests on a fresh checkout (PRD/triage.md) and passed when rerun on its own; validator passed. Internal review passed on its second round."
+    evidence:
+      - crates/capsule-runtime/tests/machines.rs
+      - crates/capsule-runtime-wasm/tests/abi.rs
+      - crates/capsule-compiler/src/confidentiality.rs
+      - packages/cas/failures.yaml
+  - date: "2026-11-09"
+    task_id: fix_impacted_tests_app_deps
+    summary: "Main's push run had failed since PR 506: two of test_impacted_tests.py's app-selection tests read the checkout's own app/node_modules, which GitHub's runner doesn't install, so app_tests refused them; they now use a stand-in app with its test runner in place."
+    status: verified
+    changes:
+      - "Branch fix/impacted-tests-app-deps - scripts/tests/test_impacted_tests.py's AppSelection sets impacted_tests.APP to a temporary folder holding node_modules/vitest/vitest.mjs in setUp; the missing-dependencies test still sets its own empty folder."
+    verification:
+      - "In a worktree with no app/node_modules, test_impacted_tests.py failed with two errors (the deleted-file and runtime-crate selection tests, 'the app's tests need its dependencies'), as main's push runs for 23498e6b and 04b37001 did; after the fix it passes (29 tests)."
+    evidence:
+      - scripts/tests/test_impacted_tests.py
+  - date: "2026-11-09"
     task_id: goal13b_machine_trace_in_cas
     summary: "A capsule whose machine run fails now says in CAS which step failed and why, and a small Show trace toggle lists the run's steps; a run a secret decided says so and hides where and why"
     status: verified

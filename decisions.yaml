@@ -892,6 +892,22 @@ decisions:
     consequences:
       - "Machine runs in CAS can be traced: a failing run's trace ends at the step that failed (goal 13a)."
       - "A host that gives a machine another value with an event declares it as that event's context first, or the input stays secret."
+  - id: delivery_audit_open_calls
+    date: "2026-11-09"
+    title: The audit's three open calls - keep fail-fast, delete no tests yet, leave GitHub's run as it is
+    status: accepted
+    context: >-
+      The delivery audit (docs/delivery/README.md, decision delivery_audit_each_goal) left three calls open: dropping
+      fail-fast on the full suite, pruning tests, and speeding up GitHub's push run. owner, 2026-11-09 - "wwud".
+    decision: >-
+      Decided by the lead (owner can overturn). Fail-fast stays on every suite, as owner's testing rule says; the
+      gate's impacted tests and running the app suite's projects side by side cut what a stale test costs. No test is
+      deleted: the per-goal rerun adds each test file's run time and the failures it caught, and a file that costs
+      much and has caught nothing goes to owner as a list with that evidence. GitHub's push run is left as it is:
+      it runs on an account owner stopped paying for, and its result is information only (github_gate_retired).
+    consequences:
+      - "Per-file test timing and catches in scripts/delivery is a triage row, built when the audit next reruns."
+      - "Nothing about GitHub's workflow changes unless owner says so."
   - id: machine_failure_shown_in_cas
     date: "2026-11-09"
     title: CAS traces every machine run and shows a failed run's step, reason and trace on its capsule

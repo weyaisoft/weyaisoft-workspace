@@ -122,11 +122,13 @@ active_tasks:
     blockers: []
   - id: goal13a_machine_trace
     outcome: "Goal 13 slice a (REQ-0041, 'a failing capsule's trace shows where and why') - a state machine run in CAS can be traced: the runtime returns the trace document for a traced machine run, capc checks it, and the wasm ABI hands it with the failure's reason to the host. Slice b shows it in CAS."
-    status: in_progress
+    status: done
     acceptance_check: "A traced run of a CAS machine that fails gives a trace whose last step names the failing capsule and its error code, which capc accepts, and the ABI reply carries that trace and the failure's reason; an untraced run or another image's run is refused."
     evidence:
       - "Probe on 23498e6b (2026-11-09) - every CAS machine was labelled decided by a secret, so a traced run ended before its first step. Cause: capc linked event-bound inputs only to trigger and wait capsules, never to a state machine, so event.capsule and event.target_matches had no declared source; target_matches was also missing from the events' payloads."
       - "Decisions (builder, wwud) - CAS runs machines and programs, not scripts, so the trace targets machines; a state machine receives the events its transitions name; target_matches is declared on the nine renderer events CAS's machines receive (gesture.press, gesture.drag, gesture.grab, gesture.cancel, menu.pop_out, menu.dock, layout.hold, layout.apply, layout.cancel)."
+      - "Review of 6f8d4875 (internal, roadshow-progress:review-high) passed on 2026-11-09; its two non-blocking findings are on PRD/triage.md. The merge with main failed incremental.rs dependency_complete_loads_match_full_state_and_refusals (full and incremental saved states differed at N=600); 3c7807e7 lists each machine receiver once in the full label build, and the test passes."
+      - "Local gate on 2026-11-09: quick gates, scripts tests and cargo test for capsule-compiler, capsule-compiler-wasm, capsule-runtime, capsule-runtime-wasm and capsule-types passed; capsule-store failed only on its spike tests building one world folder at once on a fresh checkout (triage row) and was rerun on its own; validator passed. Landed as PR 508."
     blockers: []
   - id: goal13b_machine_trace_in_cas
     outcome: "Goal 13 slice b (REQ-0041, 'a failing capsule's trace shows where and why, and can be read in CAS') - a capsule whose machine run fails says on screen which step failed and why, and lists the run's trace."
