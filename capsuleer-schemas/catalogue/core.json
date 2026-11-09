@@ -1,7 +1,7 @@
 {
  "schema": "capsuleer/core@1",
  "log_levels": ["debug", "info", "warning", "error"],
- "version": 7,
+ "version": 8,
  "frame_pairs": [
   {
    "foreground": "text",
@@ -5436,6 +5436,91 @@
    ]
   },
   {
+   "id": "gesture.grab",
+   "purpose": "A capsule's grip pressed and held to start dragging it to another place.",
+   "raised_by": [
+    "renderer"
+   ],
+   "payload": [
+    {
+     "name": "capsule",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The capsule grabbed."
+    }
+   ]
+  },
+  {
+   "id": "gesture.cancel",
+   "purpose": "A drag given up before it was let go: Escape, focus leaving the app or the pointer cancelled.",
+   "raised_by": [
+    "renderer"
+   ],
+   "payload": [
+    {
+     "name": "capsule",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The capsule that was being dragged."
+    }
+   ]
+  },
+  {
+   "id": "layout.hold",
+   "purpose": "The held layout-switch keys stepped, or a layout chosen from the menu: start choosing a layout for the whole shell.",
+   "raised_by": [
+    "renderer"
+   ],
+   "payload": [
+    {
+     "name": "capsule",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The app the layout is for."
+    }
+   ]
+  },
+  {
+   "id": "layout.apply",
+   "purpose": "The held layout-switch keys let go, or a menu choice made: apply the layout chosen.",
+   "raised_by": [
+    "renderer"
+   ],
+   "payload": [
+    {
+     "name": "capsule",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The app the layout is for."
+    }
+   ]
+  },
+  {
+   "id": "layout.cancel",
+   "purpose": "Choosing a layout given up: Escape, or focus leaving the app, before the held keys were let go.",
+   "raised_by": [
+    "renderer"
+   ],
+   "payload": [
+    {
+     "name": "capsule",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The app the layout is for."
+    }
+   ]
+  },
+  {
    "id": "state.changed",
    "purpose": "Engine event after a variable or instance field write commits. Variable writes use field value; change triggers filter by capsule and field.",
    "raised_by": [
@@ -6238,6 +6323,248 @@
      "source": {
       "kind": "context",
       "ref": "event.capsule"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "machines.drag",
+   "type": {
+    "id": "state_machine",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "system",
+     "id": "capsuleer"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.machines.drag.title",
+    "intent": "Declares the drag states for CAS interaction.",
+    "description": "Defines the default state-machine behaviour and its owned actions."
+   },
+   "logic": {
+    "op": {
+     "name": "state_machine"
+    }
+   },
+   "machine": {
+    "states": [
+     {
+      "name": "resting",
+      "entry": [],
+      "exit": []
+     },
+     {
+      "name": "dragging",
+      "entry": [],
+      "exit": []
+     }
+    ],
+    "initial": "resting",
+    "transitions": [
+     {
+      "from": "resting",
+      "to": "dragging",
+      "event": "gesture.grab",
+      "priority": 10,
+      "guard": {
+       "capsule": "machines.drag.allowed",
+       "port": "out"
+      }
+     },
+     {
+      "from": "dragging",
+      "to": "resting",
+      "event": "gesture.drag",
+      "priority": 20,
+      "guard": {
+       "capsule": "machines.drag.allowed",
+       "port": "out"
+      }
+     },
+     {
+      "from": "dragging",
+      "to": "resting",
+      "event": "gesture.cancel",
+      "priority": 30
+     }
+    ],
+    "max_steps_per_event": 2
+   },
+   "wires": []
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "machines.drag.allowed",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "system",
+     "id": "capsuleer"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.machines.drag.allowed.title",
+    "intent": "Declares whether the capsule may move, or the drop is on an offered place.",
+    "description": "Defines the default state-machine behaviour and its owned actions."
+   },
+   "home": {
+    "capsule": "machines.drag",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "input",
+     "value_type": {
+      "kind": "bool"
+     }
+    }
+   },
+   "bindings": [
+    {
+     "port": "out",
+     "source": {
+      "kind": "context",
+      "ref": "event.target_matches"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "machines.layout_switch",
+   "type": {
+    "id": "state_machine",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "system",
+     "id": "capsuleer"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.machines.layout_switch.title",
+    "intent": "Declares the layout switch states for CAS interaction.",
+    "description": "Defines the default state-machine behaviour and its owned actions."
+   },
+   "logic": {
+    "op": {
+     "name": "state_machine"
+    }
+   },
+   "machine": {
+    "states": [
+     {
+      "name": "settled",
+      "entry": [],
+      "exit": []
+     },
+     {
+      "name": "choosing",
+      "entry": [],
+      "exit": []
+     }
+    ],
+    "initial": "settled",
+    "transitions": [
+     {
+      "from": "settled",
+      "to": "choosing",
+      "event": "layout.hold",
+      "priority": 10,
+      "guard": {
+       "capsule": "machines.layout_switch.allowed",
+       "port": "out"
+      }
+     },
+     {
+      "from": "choosing",
+      "to": "settled",
+      "event": "layout.apply",
+      "priority": 20,
+      "guard": {
+       "capsule": "machines.layout_switch.allowed",
+       "port": "out"
+      }
+     },
+     {
+      "from": "choosing",
+      "to": "settled",
+      "event": "layout.cancel",
+      "priority": 30
+     }
+    ],
+    "max_steps_per_event": 2
+   },
+   "wires": []
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "machines.layout_switch.allowed",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "system",
+     "id": "capsuleer"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.machines.layout_switch.allowed.title",
+    "intent": "Declares whether this app may choose a layout, and whether letting go applies one.",
+    "description": "Defines the default state-machine behaviour and its owned actions."
+   },
+   "home": {
+    "capsule": "machines.layout_switch",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "input",
+     "value_type": {
+      "kind": "bool"
+     }
+    }
+   },
+   "bindings": [
+    {
+     "port": "out",
+     "source": {
+      "kind": "context",
+      "ref": "event.target_matches"
      }
     }
    ]

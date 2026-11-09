@@ -273,7 +273,14 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
   const placed = useMemo(() => withTargets(source, moved.targets), [source, moved.targets])
   // A named layout previewed from the menu (ticket 2580) draws in place of the person's own values; the menu itself keeps
   // reading the person's own image.
-  const layouts = useLayouts(placed, root, locale, store, elements.current)
+  // Goal 12: the drag and layout-switch machines run in the bar runtime beside the bar and pop-out machines.
+  const machines = useMemo(() => barRuntime && {
+    drag: { state: (id: string) => barRuntime.machineState(id, 'drag'),
+      send: (id: string, event: string, allowed: boolean) => barRuntime.send(id, 'drag', event, allowed) },
+    layout: { state: (id: string) => barRuntime.machineState(id, 'layout'),
+      send: (id: string, event: string, allowed: boolean) => barRuntime.send(id, 'layout', event, allowed) },
+  }, [barRuntime])
+  const layouts = useLayouts(placed, root, locale, store, elements.current, machines?.layout)
   const image = layouts.image
   const layout = useMemo(() => scene(image), [image])
   const folds = useFolds(image, root, elements.current, store)
@@ -322,7 +329,7 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
   [pageId, pages, compiled, saved, layout])
   const frame = useFrameState(root, pages, shownPage, barRuntime, barSizes)
   const dock = useDockMoves(image, locale, root, elements.current, moved.moves, drawn,
-    () => framedCapsules(image, layout, root, frame, folds, given))
+    () => framedCapsules(image, layout, root, frame, folds, given), machines?.drag)
   // The drawing components keep their identity while the frame state changes, so choosing a page, tab or bar
   // redraws in place instead of remounting the tree and losing focus.
   const Draw = useMemo(() => drawing(image, layout, locale, registry, contracts, elements.current),

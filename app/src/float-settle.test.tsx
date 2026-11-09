@@ -14,9 +14,12 @@ import type { AppImage } from './image'
 import { FLOAT, ROOT, floatingImage, floatingRegistry } from './fixtures/floating'
 import cas from '../cas-image.json'
 
-vi.mock('./bar-runtime', () => ({ useBarRuntime: () => ({ ready: true, hasBindings: false,
+vi.mock('./bar-runtime', async () => {
+  const machines = (await import('./fixtures/machines')).machineStub()
+  return { useBarRuntime: () => ({ ready: true, hasBindings: false,
   has: () => false, draw() {}, isOpen: () => false, setOpen() {}, errorFor: () => undefined,
-  popOut: () => undefined, floating: () => false, hasPopOut: () => false, press() {}, longPress() {} }) }))
+  popOut: () => undefined, floating: () => false, hasPopOut: () => false, press() {}, longPress() {}, ...machines }) }
+})
 
 const ORIGIN = { left: 0, top: 140 } // CAS at 375 px: the content starts below the header and the navigation
 const HEIGHT = 120

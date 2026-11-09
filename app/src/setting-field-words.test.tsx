@@ -13,9 +13,12 @@ import { withStoredValues } from './store'
 import cas from '../cas-image.json'
 import english from '../../packages/cas/frame/text.en-GB.json'
 
-vi.mock('./bar-runtime', () => ({ useBarRuntime: () => ({ ready: true, hasBindings: false,
+vi.mock('./bar-runtime', async () => {
+  const machines = (await import('./fixtures/machines')).machineStub()
+  return { useBarRuntime: () => ({ ready: true, hasBindings: false,
   has: () => false, draw() {}, isOpen: () => false, setOpen() {}, errorFor: () => undefined,
-  popOut: () => undefined, floating: () => false, hasPopOut: () => false, press() {}, longPress() {} }) }))
+  popOut: () => undefined, floating: () => false, hasPopOut: () => false, press() {}, longPress() {}, ...machines }) }
+})
 
 const NAV = 'cas.navigation', FIELD = 'spec.provenance', PAGE = 'cas.pages.settings', SETTING = 'layout.thickness'
 const labels = [

@@ -109,7 +109,11 @@ fn personal_values_advance_revision_without_embedding_the_value_in_the_image() {
     emit_app_image(&mut store).unwrap();
     let emitted = app_image(&store).unwrap();
     assert_eq!(emitted.revision, 1);
-    assert_eq!(emitted.image, original);
+    // Since goal 9 the image names the world revision it was built from (a run's trace cites it); apart from that the
+    // personal value leaves the image as it was.
+    let mut image: Value = serde_json::from_str(&emitted.image).unwrap();
+    assert_eq!(image.as_object_mut().unwrap().remove("world_revision"), Some(json!(1)));
+    assert_eq!(image, serde_json::from_str::<Value>(&original).unwrap());
     let stored = setting_values(&store, Some("rooms.main"), Some("ann"));
     assert_eq!(stored.len(), 1);
     assert_eq!(serde_json::from_str::<Value>(&stored[0].body).unwrap()["value"], 1100);

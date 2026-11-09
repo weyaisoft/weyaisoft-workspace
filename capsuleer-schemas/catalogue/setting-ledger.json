@@ -34,9 +34,11 @@
   "attention.sounds",
   "attention.speak",
   "behaviour.closed",
+  "behaviour.drag_machine",
   "behaviour.expand",
   "behaviour.foldable",
   "behaviour.folded_default",
+  "behaviour.layout_machine",
   "behaviour.opens",
   "behaviour.pop_out",
   "behaviour.pop_out_machine",
@@ -145,6 +147,10 @@
   {
    "version": 4,
    "sha256": "b3697c1db01a9dcb7eeee961b1c897a4bcdb929e7f8ceb02d191b5e0d09113c2"
+  },
+  {
+   "version": 5,
+   "sha256": "a908a6d0af95d96a0e28cbc41825cfa2510e29ab2609309f430f0881471d23c0"
   }
  ]
 }

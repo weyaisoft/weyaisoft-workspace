@@ -148,13 +148,64 @@ test('state names and machine ids are read through one contracts module, and 151
   for (const name of sources) {
     const text = await readFile(`src/${name}`, 'utf8')
     expect(text, name).not.toMatch(/BAR_MACHINES|casmachines\.|machines\.bar_show|machines\.pop_out/)
-    if (name !== 'capsule-machines.ts') expect(text, name).not.toMatch(/['"](visible|docked|floating)['"]/)
+    if (name !== 'capsule-machines.ts') expect(text, name).not.toMatch(/['"](visible|docked|floating|resting|dragging|settled|choosing)['"]/)
   }
   const readme = await readFile('README.md', 'utf8')
   expect(readme).not.toContain('BAR_MACHINES')
   for (const words of ['behaviour.show_machine', 'behaviour.pop_out_machine', 'gesture.long_press']) expect(readme).toContain(words)
   // There is no pop-out window yet: the README says the floating state shows on the capsule.
   expect(readme).toMatch(/no pop-out window/i)
+})
+
+// Goal 12 (decision drag_and_layout_machines): a capsule's drag machine and the app root's layout-switch machine are the
+// ones behaviour.drag_machine and behaviour.layout_machine name, started the first time an event reaches them. The guard
+// reads `allowed` (the host's event.target_matches): a let-go over no offered place, or a switch with nothing to apply,
+// changes nothing, and a cancel always comes back.
+const APP = 'cas.app'
+test('a drag runs on its capsule\'s own instance: a grab drags, a refused let-go keeps dragging, a cancel or a let-go rests', () => withMachines(cas, machines => {
+  expect(machines.state(NOTES, 'drag')).toBeUndefined()
+  expect(machines.send(NOTES, 'drag', 'gesture.grab', false)).toEqual({ from: 'resting', to: 'resting' })
+  expect(machines.send(NOTES, 'drag', 'gesture.grab', true)).toEqual({ from: 'resting', to: 'dragging' })
+  expect(machines.state(ACTIVITY, 'drag')).toBeUndefined()
+  expect(machines.send(ACTIVITY, 'drag', 'gesture.cancel', true)).toEqual({ from: 'resting', to: 'resting' })
+  expect(machines.send(NOTES, 'drag', 'gesture.drag', false)).toEqual({ from: 'dragging', to: 'dragging' })
+  expect(machines.send(NOTES, 'drag', 'gesture.cancel', true)).toEqual({ from: 'dragging', to: 'resting' })
+  machines.send(NOTES, 'drag', 'gesture.grab', true)
+  expect(machines.states()[NOTES]).toMatchObject({ drag: 'dragging' })
+  expect(machines.send(NOTES, 'drag', 'gesture.drag', true)).toEqual({ from: 'dragging', to: 'resting' })
+  expect(machines.states()[NOTES]).toMatchObject({ drag: 'resting' })
+}))
+
+test('the layout switch runs on the app root: hold chooses, a let-go with nothing to apply keeps choosing, apply or cancel settles', () => withMachines(cas, machines => {
+  expect(machines.send(APP, 'layout', 'layout.apply', true)).toEqual({ from: 'settled', to: 'settled' })
+  expect(machines.send(APP, 'layout', 'layout.hold', true)).toEqual({ from: 'settled', to: 'choosing' })
+  expect(machines.send(APP, 'layout', 'layout.apply', false)).toEqual({ from: 'choosing', to: 'choosing' })
+  expect(machines.send(APP, 'layout', 'layout.cancel', true)).toEqual({ from: 'choosing', to: 'settled' })
+  machines.send(APP, 'layout', 'layout.hold', true)
+  expect(machines.send(APP, 'layout', 'layout.apply', true)).toEqual({ from: 'choosing', to: 'settled' })
+}))
+
+test('a refresh keeps a drag and a held switch where they were; a new session with nothing to restore starts at rest', () => {
+  const kept = startCapsuleMachines(runtime, cas, undefined, cas, { [NOTES]: { drag: 'dragging' }, [APP]: { layout: 'choosing' } })
+  try {
+    expect([kept.state(NOTES, 'drag'), kept.state(APP, 'layout')]).toEqual(['dragging', 'choosing'])
+    expect(kept.send(NOTES, 'drag', 'gesture.cancel', true)).toEqual({ from: 'dragging', to: 'resting' })
+  } finally { kept.close() }
+  const fresh = startCapsuleMachines(runtime, cas)
+  try {
+    expect(fresh.send(NOTES, 'drag', 'gesture.cancel', true)).toEqual({ from: 'resting', to: 'resting' })
+    expect(fresh.send(APP, 'layout', 'layout.cancel', true)).toEqual({ from: 'settled', to: 'settled' })
+  } finally { fresh.close() }
+})
+
+test('a capsule whose drag machine breaks the contract\'s states is that capsule\'s error, and its neighbour still drags', () => {
+  const image = structuredClone(cas)
+  own(image, NOTES, 'behaviour.drag_machine', 'machines.pop_out')
+  withMachines(image, machines => {
+    expect(() => machines.send(NOTES, 'drag', 'gesture.grab', true)).toThrow(/exactly resting\/dragging states/)
+    expect(machines.errors[NOTES]?.drag).toMatch(/exactly resting\/dragging states/)
+    expect(machines.send(ACTIVITY, 'drag', 'gesture.grab', true)).toEqual({ from: 'resting', to: 'dragging' })
+  })
 })
 
 // lifecycle.runs_hidden (goal 2, TST-0013): a program the app reads (an output named status or count) with a timed rule

@@ -17,6 +17,7 @@
 // whole change set part way through it and writes none of it: the shell keeps its layout and the alert names the code.
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { object, text, type AppImage, type Fields } from './image'
+import { isChoosing } from './capsule-machines'
 import type { FoldStore } from './fold'
 import { SettingEditContext } from './setting-field'
 import { layoutLocked, layoutLockReason } from './place-in'
@@ -208,12 +209,19 @@ export interface Layouts {
 }
 export const LayoutContext = createContext<Layouts | undefined>(undefined)
 
+// The app root's layout-switch machine (src/bar-runtime.ts): none while the runtime hasn't started, and then the switch
+// neither previews nor applies.
+export interface LayoutMachine {
+  state(id: string): string | undefined
+  send(id: string, event: 'layout.hold' | 'layout.apply' | 'layout.cancel', allowed: boolean): { from: string; to: string } | undefined
+}
+
 export function useLayouts(image: AppImage, root: string, locale: string, store?: FoldStore,
-  elements?: ReadonlyMap<string, HTMLElement>): Layouts {
+  elements?: ReadonlyMap<string, HTMLElement>, machine?: LayoutMachine): Layouts {
   const [previewed, setPreviewed] = useState<string>()
   const [errors, setErrors] = useState<StoredValueError[]>([])
   const [caption, setCaption] = useState<string>()
-  const current = useRef({ image, root, locale, store }); current.current = { image, root, locale, store }
+  const current = useRef({ image, root, locale, store, machine }); current.current = { image, root, locale, store, machine }
   const queue = useRef(Promise.resolve())
   const profile = store?.address.profile
   const shown = useMemo(() => {
@@ -221,8 +229,20 @@ export function useLayouts(image: AppImage, root: string, locale: string, store?
     return layout && profile ? withLayout(image, layout.entries, profile) : image
   }, [image, previewed, profile])
   const preview = useCallback((id: string | undefined) => setPreviewed(id), [])
+  // Goal 12 (decision drag_and_layout_machines): the app root's layout-switch machine decides. Holding the switch is
+  // layout.hold, letting go layout.apply (allowed only when letting go would apply a layout), and ending the hold any
+  // other way layout.cancel. A let-go the machine refuses is cancelled, so the machine always ends settled.
+  const choosing = () => isChoosing(current.current.machine?.state(current.current.root))
+  const hold = () => choosing() || isChoosing(current.current.machine?.send(current.current.root, 'layout.hold', true)?.to)
+  const cancel = () => { if (choosing()) current.current.machine?.send(current.current.root, 'layout.cancel', true) }
+  const settle = (layout: NamedLayout | undefined) => {
+    const run = choosing() ? current.current.machine?.send(current.current.root, 'layout.apply', !!layout) : undefined
+    if (run && isChoosing(run.from) && !isChoosing(run.to)) return true
+    cancel()
+    return false
+  }
   // One apply at a time, each from the store's newest snapshot.
-  const apply = useCallback((layout: NamedLayout) => {
+  const save = useCallback((layout: NamedLayout) => {
     queue.current = queue.current.then(async () => {
       const { store: first, root: app, locale: words, image: now } = current.current
       if (!first) return
@@ -238,6 +258,10 @@ export function useLayouts(image: AppImage, root: string, locale: string, store?
       }
     })
   }, [])
+  // A menu choice holds the switch and lets go on the chosen layout.
+  const apply = useCallback((layout: NamedLayout) => {
+    if (hold() && settle(layout)) save(layout)
+  }, [save])
   // Ticket 2618: keys.ts raises capsule-preview on the app's root at each step of the held switch_layout keys (null when
   // the hold ends: let go, Escape, focus leaving the app), and the binding's switch_layout when they're let go after
   // steps. A step previews as the menu does and the caption says what letting go would do; letting go applies the chosen
@@ -254,7 +278,11 @@ export function useLayouts(image: AppImage, root: string, locale: string, store?
     const step = (event: Event) => {
       if (!ours(event)) return
       const steps = signed((event as CustomEvent<Fields | null>).detail)
-      if (steps === undefined) { if (holding.current) end(); return }
+      // keys.ts ends the preview just before it raises the let-go, in the same keyup, so the machine is cancelled only
+      // once that has run: after Escape or focus leaving there is no let-go, and after one the machine is already settled.
+      // A wheel step that moves the preview ends it and shows the next in one handler; that hold stands.
+      if (steps === undefined) { if (holding.current) { end(); queueMicrotask(() => { if (!holding.current) cancel() }) } return }
+      if (!hold()) return // The machine didn't take the hold, so nothing previews.
       const held = chosen(steps)
       holding.current = true
       setCaption(held.caption); setPreviewed(held.layout?.id)
@@ -264,12 +292,12 @@ export function useLayouts(image: AppImage, root: string, locale: string, store?
       if (steps === undefined || !ours(event)) return
       end()
       const layout = chosen(steps).layout
-      if (layout) apply(layout)
+      if (settle(layout) && layout) save(layout)
     }
     document.addEventListener('capsule-preview', step)
     document.addEventListener('capsule-dispatch', letGo)
     return () => { document.removeEventListener('capsule-preview', step); document.removeEventListener('capsule-dispatch', letGo) }
-  }, [elements, apply])
+  }, [elements, save])
   return useMemo(() => ({ image: shown, preview, apply, errors, caption }), [shown, preview, apply, errors, caption])
 }
 

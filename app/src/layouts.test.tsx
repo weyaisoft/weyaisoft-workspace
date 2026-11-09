@@ -26,9 +26,12 @@ vi.mock('./module_bindings', async original => {
   fake.live.tables = actual.tables
   return { ...actual, DbConnection: fake.DbConnection }
 })
-vi.mock('./bar-runtime', () => ({ useBarRuntime: () => ({ ready: true, hasBindings: false,
+vi.mock('./bar-runtime', async () => {
+  const machines = (await import('./fixtures/machines')).machineStub()
+  return { useBarRuntime: () => ({ ready: true, hasBindings: false,
   has: () => false, draw() {}, isOpen: () => false, setOpen() {}, errorFor: () => undefined,
-  popOut: () => undefined, floating: () => false, hasPopOut: () => false, press() {}, longPress() {} }) }))
+  popOut: () => undefined, floating: () => false, hasPopOut: () => false, press() {}, longPress() {}, ...machines }) }
+})
 
 const ROOT = 'cas.app', BAR = 'cas.navigation', TAB = 'cas.navigation.home', ANN = 'ann'
 const T = 'layout.thickness', ORDER = 'placement.order', OPACITY = 'appearance.opacity'
@@ -638,4 +641,18 @@ test('2658 a layout none of whose entries remain resets the person\'s layout val
   await waitFor(() => expect(width(view.container)).toBe('224px'))
   expect(alerts(view.container)).toEqual([])
   expect(source.values).toEqual([])
+})
+
+test('goal 12 a wheel step that ends one preview and shows the next in the same handler keeps the hold, so letting go applies', async () => {
+  // keys.ts does this when the step lands on another binding or capsule: the deferred cancel must not settle the new hold.
+  const source: FakeStore = { image: image([morning(400)]), values: [mine(T, 300, BAR, 2), mine(ORDER, 3, TAB), mine(OPACITY, 50)] }
+  const view = await start(source)
+  bar(view.container).focus()
+  turn(view.container)
+  await waitFor(() => expect(caption(view.container)).toBe('Layout: Evening. Let go to apply it, or press Escape.'))
+  const preview = (detail: Fields | null) => bar(view.container).dispatchEvent(new CustomEvent('capsule-preview', { detail, bubbles: true }))
+  await act(async () => { preview(null); preview({ target: { kind: 'action', action: 'switch_layout' }, steps: 2 }) })
+  await waitFor(() => expect(caption(view.container)).toBe('Layout: Morning. Let go to apply it, or press Escape.'))
+  letGo()
+  await waitFor(() => expect(view.fake.changeSets(), 'the let-go applies a layout').toHaveLength(1))
 })
