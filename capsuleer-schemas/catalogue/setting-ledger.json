@@ -46,6 +46,7 @@
   "behaviour.reveal_on_add",
   "behaviour.show",
   "behaviour.show_machine",
+  "behaviour.spatial",
   "behaviour.splittable",
   "behaviour.tabs",
   "behaviour.transition",
@@ -151,6 +152,10 @@
   {
    "version": 5,
    "sha256": "a908a6d0af95d96a0e28cbc41825cfa2510e29ab2609309f430f0881471d23c0"
+  },
+  {
+   "version": 6,
+   "sha256": "c730bd9796c11e1025d0c2995b51753802b685c59d3c9c89926585ac9b0b3a97"
   }
  ]
 }

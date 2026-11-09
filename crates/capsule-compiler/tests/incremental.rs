@@ -1244,8 +1244,8 @@ fn catalogue_revisions_save_as_a_full_check_of_the_saved_world() {
     full_check(&session, 1, "example");
     assert!(session.state_binding(1) != Session::with_world(&options).state_binding(1), "the catalogue is part of the binding");
 
-    // A world without the held step: the shipped corpus at version 5, which holds no migration from 5 (ticket 2697, goals
-    // 1 and 12). A set first saves stored values the documents don't hold, then the revision to 6 caps opacity at 50 and carries a
+    // A world without the held step: the shipped corpus at version 6, which holds no migration from 6 (ticket 2697, goals
+    // 1, 12 and 14). A set first saves stored values the documents don't hold, then the revision to 7 caps opacity at 50 and carries a
     // migration that maps the saved override of 90 to 50 and weight.panel's own weight of 3 to 2, and retires every
     // layout.width value.
     let held = ["change-set-catalogue-revision.json"];
@@ -1260,7 +1260,7 @@ fn catalogue_revisions_save_as_a_full_check_of_the_saved_world() {
     assert_eq!(session.advance(token.unwrap()), Ok(1));
     let opacity = json!({"id":"appearance.opacity","group":"appearance","value_type":{"kind":"int","min":0,"max":50,"unit":"percent"},
         "default":50,"scopes":["shared","personal"],"label_key":"setting.appearance.opacity.label","since":1,"help_key":"setting.appearance.opacity.help"});
-    let migration = json!({"schema":"capsuleer/migration@1","layer":"setting-catalogue","from_version":5,"to_version":6,"steps":[
+    let migration = json!({"schema":"capsuleer/migration@1","layer":"setting-catalogue","from_version":6,"to_version":7,"steps":[
         {"op":"map_value","setting":"appearance.opacity","map":[{"from":90,"to":50}]},
         {"op":"map_value","setting":"layout.weight","map":[{"from":3,"to":2}]},
         {"op":"retire_values","setting":"layout.width","reason":"Widths are set by the layout now."}]});
