@@ -2809,3 +2809,14 @@ entries:
       - crates/capsule-runtime/src/script.rs
       - crates/capsule-runtime/tests/scripts.rs
       - capsuleer-schemas/schemas/app-image.schema.json
+  - date: "2026-11-09"
+    task_id: fix_store_world_race
+    summary: "capsule-store's spike tests no longer race to build their shared test world, which had failed the first local gate of every new worktree"
+    status: verified
+    changes:
+      - "Branch fix/store-world-race - fork/capsule-store/tests/spike.rs generated() lets one test generate a world at a time and writes it to a scratch folder it then moves into place, so no test reads a half-written world in place; a stopped run can leave a .partial-<pid> scratch folder that later runs ignore. Review (internal Opus sub-agent): pass; its two should-fix items, the swallowed rename error and this wording, were fixed."
+    verification:
+      - "Before: the local gate failed at cargo test (capsule-store) on a fresh worktree for goals 13a, 13b and 13c (spike.rs:52, generate.mjs refusing a folder another test had started)."
+      - "After, on a fresh worktree with no world built: cargo test -p capsule-store --test spike passed (15 passed, 3 ignored), both worlds were generated and no scratch folder was left."
+    evidence:
+      - fork/capsule-store/tests/spike.rs

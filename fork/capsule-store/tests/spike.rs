@@ -2,7 +2,7 @@
 use capsule_compiler::{Options, Session};
 use capsule_store::{*, native::MemoryStore};
 use serde_json::{json, Value};
-use std::{alloc::{GlobalAlloc, Layout, System}, collections::BTreeMap, fs, hash::{Hash, Hasher}, io::Write, path::{Path,PathBuf}, process::Command, sync::atomic::{AtomicUsize,Ordering}, time::Instant};
+use std::{alloc::{GlobalAlloc, Layout, System}, collections::BTreeMap, fs, hash::{Hash, Hasher}, io::Write, path::{Path,PathBuf}, process::Command, sync::{Mutex, atomic::{AtomicUsize,Ordering}}, time::Instant};
 
 struct Allocator;
 static LIVE: AtomicUsize = AtomicUsize::new(0);
@@ -45,11 +45,23 @@ fn generated(size:usize)->PathBuf {
     let baseline: usize = embedded::BASELINE.iter().map(|(_,t)| serde_json::from_str::<Value>(t).unwrap())
         .map(|v| if v["schema"] == "capsuleer/capsule@1" { 1 } else { v["capsules"].as_array().map_or(0,Vec::len) }).sum();
     let out=Path::new(env!("CARGO_MANIFEST_DIR")).join("target").join(format!("s4-world-{size}-baseline-{baseline}"));
+    // The tests run in parallel and share the world: one generates it while the rest wait, and it is written beside
+    // its place and moved in whole, so no test reads a half-written world. A run stopped mid-way can leave a
+    // `.partial-<pid>` scratch folder, which later runs ignore since their process id differs.
+    static GENERATING: Mutex<()> = Mutex::new(());
+    let _one = GENERATING.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
     if !out.exists() {
+        let partial = out.with_extension(format!("partial-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&partial);
         let mut command=Command::new("node");
-        command.arg(root().join("tools/worldgen/generate.mjs")).arg(size.to_string()).arg(&out).arg("cas-s4");
+        command.arg(root().join("tools/worldgen/generate.mjs")).arg(size.to_string()).arg(&partial).arg("cas-s4");
         #[cfg(windows)] { use std::os::windows::process::CommandExt; command.creation_flags(0x08000000); }
         assert!(command.status().unwrap().success());
+        // Another test process may have moved its own copy in first; that one is as good.
+        if let Err(error) = fs::rename(&partial, &out) {
+            let _ = fs::remove_dir_all(&partial);
+            assert!(out.exists(), "could not move the generated world into {}: {error}", out.display());
+        }
     }
     out
 }
