@@ -10790,7 +10790,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: ee6ac3d34bcb984fa22e9f131d91c64c8c182638cff9c7df9bb11532b87645f1
+  reviewed_sha256: 33f71ea232c9dfe601f5af8c15537d448805a7d52ed79d4f631498348e4cbfb7
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -115898,7 +115898,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 068f9fea4ebd9d31b7acf23d4c1677cf786e0f35786f175264161fb28906709a
+  reviewed_sha256: a858ff2b44da68af335b4bc14b40b79c65a8ccb0a77f3f8b9204a5bb432a1d6f
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -139521,4 +139521,4 @@ files:
   - id: TST-0026
     reviewed_revision: 5
     review_note: Goal 13 slice e - every CAS script has a passing test capsule; reviewed against revision 5.
-  reviewed_sha256: 63c37e72ccd5937ef002161d1388f56a3a7f9cbe59bc823792cbebadd6c64221
+  reviewed_sha256: 95a1638e27a921cba9657f1da8c7b8b1c9eb07b37d9a5b46fcbe981222193281
