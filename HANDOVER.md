@@ -14,12 +14,12 @@ Replace this file at the next handover; Git keeps the old ones.
 
 - The order is decision `goal_build_order`: goals 12 to 17, then 20 to 27. Goal 27 is CAS release acceptance.
   Goals 18, 19 and 12 are done. memory.yaml task `remaining_goals` tracks the whole run.
-- Goal 13 (REQ-0041) is in progress. Slices a to f are merged: run traces, the trace in CAS, package effects, the
-  fixed effect handlers (PRs 508, 510, 511 and 514), a passing test capsule for every CAS script (PR 520) and
-  History naming a changed secret without its values (branch `feat/secret-history`).
-- Left in goal 13: task `goal13g_stored_secret_in_runs`, a test of the whole path from a secret stored value to a
-  run's trace (capc's `confidential_settings` already redacts it; nothing tests it end to end).
-- Then goals 14 to 17, then 20 to 27.
+- Goal 13 (REQ-0041) is done: run traces, the trace in CAS, package effects, the fixed effect handlers (PRs 508,
+  510, 511 and 514), a passing test capsule for every CAS script (PR 520), History naming a changed secret without
+  its values (PR 521) and a runtime test that a stored secret, and what a script decides from it, stays hidden in
+  the trace (branch `feat/stored-secret-trace`; the reading step's outcome label hides it).
+- Next is goal 14 (REQ-0043): a capsule knows its own box and where its connected capsules are.
+- Then goals 15 to 17, then 20 to 27.
 
 ## Working outside Claude Code
 
