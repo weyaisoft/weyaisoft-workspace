@@ -91,6 +91,10 @@ body { margin: 0; }
 .host-toolbar, .host-filters { display: flex; flex-wrap: wrap; }
 .node-ports { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; color: var(--theme-text_2); }
 .capsule-error { color: var(--theme-loss); background: var(--theme-surface); padding: 8px; margin: 0; }
+.machine-trace { padding: 0 8px 8px; background: var(--theme-surface); flex-basis: 100%; min-width: 0; }
+.machine-trace-steps { margin: 4px 0 0; padding-left: 1.5em; overflow-wrap: anywhere; }
+.machine-trace-steps > li[data-failed] { font-weight: 600; }
+.machine-trace-ports { display: block; color: var(--theme-text_2); font-weight: normal; }
 /* The held layout switch's caption (ticket 2618) and the live store's notes (src/live-store.ts, ticket 2645) each take
    a strip at the top of the app root while they show, pushing the frame down rather than lying over a bar, a capsule
    or each other. */

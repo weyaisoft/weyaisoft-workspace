@@ -198,6 +198,58 @@ test('a refresh keeps a drag and a held switch where they were; a new session wi
   } finally { fresh.close() }
 })
 
+// Goal 13 (REQ-0041): every machine run is traced, so one that fails says where and why and keeps its trace. Here the
+// host leaves out the capsule the pop-out machine's open step reads, so Pop out fails at that step; the machine still runs,
+// and its next run that succeeds clears the failure.
+test('a capsule whose machine run fails says which step failed and why, keeps the trace, and clears it on a run that works', () => {
+  let broken = true
+  const open = 'machines.pop_out.open'
+  const host = { ...runtime, open(...given) {
+    const session = runtime.open(...given)
+    return { ...session, event(machine, event, inputs, instance, trace) {
+      const { [open]: _, ...rest } = inputs ?? {}
+      return session.event(machine, event, broken ? rest : inputs, instance, trace)
+    } }
+  } }
+  const machines = startCapsuleMachines(host, cas)
+  try {
+    machines.draw(NOTES)
+    expect(machines.state(NOTES, 'pop_out')).toBe('docked')
+    expect(() => machines.menuEntry(NOTES, 'pop_out')).toThrow(/^The capsule machine failed at machines\.pop_out\.open: .+ \(unknown_input\)$/)
+    const failure = machines.failures[NOTES].pop_out
+    expect(failure.trace.target.capsule).toBe('machines.pop_out')
+    expect(failure.trace.run_id).toMatch(/^cas\.run\.\d+$/)
+    const last = failure.trace.steps.at(-1)
+    expect([last.capsule, last.error_code]).toEqual([open, 'unknown_input'])
+    expect(machines.errors[NOTES]?.pop_out).toBeUndefined()
+    expect(machines.state(NOTES, 'pop_out')).toBe('docked')
+    broken = false
+    machines.menuEntry(NOTES, 'pop_out')
+    expect(machines.state(NOTES, 'pop_out')).toBe('floating')
+    expect(machines.failures[NOTES].pop_out).toBeUndefined()
+  } finally { machines.close() }
+})
+
+test('a failed machine run a secret decided says so and shows neither where nor why', () => {
+  const open = 'machines.pop_out.open'
+  const host = { ...runtime, open(...given) {
+    const session = runtime.open(...given)
+    return { ...session, event(machine, event, inputs, instance, trace) {
+      const { [open]: _, ...rest } = inputs ?? {}
+      // The runtime's reply for a run a secret decided: its failure in clear beside a trace that withheld it.
+      return { ...session.event(machine, event, rest, instance, trace), secret: true }
+    } }
+  } }
+  const machines = startCapsuleMachines(host, cas)
+  try {
+    machines.draw(NOTES)
+    expect(() => machines.menuEntry(NOTES, 'pop_out'))
+      .toThrow(/^The capsule machine failed\. A secret decided this run, so where and why stay hidden\.$/)
+    expect(machines.failures[NOTES].pop_out.message).not.toMatch(/unknown_input|machines\.pop_out\.open/)
+    expect(machines.failures[NOTES].pop_out.trace.target.capsule).toBe('machines.pop_out')
+  } finally { machines.close() }
+})
+
 test('a capsule whose drag machine breaks the contract\'s states is that capsule\'s error, and its neighbour still drags', () => {
   const image = structuredClone(cas)
   own(image, NOTES, 'behaviour.drag_machine', 'machines.pop_out')
