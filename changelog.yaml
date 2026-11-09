@@ -2630,3 +2630,18 @@ entries:
       - crates/capsule-compiler/tests/machine_settings.rs
       - app/src/layouts.test.tsx
       - https://github.com/weyaisoft/Capsuleer/pull/492
+  - date: "2026-11-09"
+    task_id: goal12_retrigger_loops
+    summary: "Goal 12 (REQ-0040), second slice - capc refuses a script that re-triggers itself through other scripts, or through a script or program it calls, as it refused one that fires its own trigger."
+    status: verified
+    changes:
+      - "Branch feat/goal12-retrigger (PR 494) - logic.rs script_loops builds the script graph over the whole world from the shared fires, waits_for and raises rules; a script's writes include those of every script or program it calls with use, map, filter, reduce or group; L_RETRIGGER per script on a loop, naming the shortest way round (loop_back), one refusal per script, with its own fix text."
+      - "New refused example examples/invalid/state-chain-self-trigger.json pinned in expect-capc.json; tests/script_loops.rs; README prose."
+    verification:
+      - "tests/script_loops.rs 6 pass; the state.changed test failed with the scan limited to selected capsules, the call and program tests failed without call-following. cargo test --offline -p capsule-compiler all pass."
+      - "Release timing at 50,000 capsules - logic stage 0.075 s of a 0.37 s semantic incremental check. CAS on a copy of owner's store with the new capc - no L_RETRIGGER, 1440 and 320 px clean."
+      - "scripts/ci.py --event pr (14 steps) and scripts/validate_traceability.py --base origin/main passed. Two internal reviews (roadshow-progress:review-high), every finding fixed or logged on PRD/triage.md."
+    evidence:
+      - crates/capsule-compiler/tests/script_loops.rs
+      - capsuleer-schemas/examples/invalid/state-chain-self-trigger.json
+      - https://github.com/weyaisoft/Capsuleer/pull/494
