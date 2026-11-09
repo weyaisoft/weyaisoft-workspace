@@ -10,7 +10,8 @@ It reads the session's transcript, and its sub-agents' transcripts, for:
 
 1. background starts: the result of a Bash, PowerShell or Monitor call (paired with its call by tool_use_id) that
    begins "Command running in background with ID: X", "Command ... was moved to the background (ID: X)" or
-   "Monitor started (task X";
+   "Monitor started (task X", or has a line beginning "Command ... was moved to the background (ID: X)" followed
+   by its output file, X.output (a command that printed before it timed out);
 2. stops through the mod: action "stop" with ids closes those tasks; with all: true it closes every task started
    before it (from a sub-agent, only that sub-agent's own).
 
@@ -31,10 +32,12 @@ import sys
 from pathlib import Path
 
 END = re.compile(rb"\[(exited with code -?\d+|killed)\]\s*$")
-# A start's result begins with one of these; the same words further into a result (a file or log being shown) are not
-# a start.
+# A start's result begins with one of these. A command that printed before it timed out has the timeout notice on a
+# later line of its result, so that notice may start any line, but only with the task's own output file named after
+# it. The same words anywhere else (a file or log being shown) are not a start.
 STARTED = re.compile(r"Command running in background with ID: (\w+)|Command [^\n]{0,160}?was moved to the background "
                      r"\(ID: (\w+)\)|Monitor started \(task (\w+)")
+MOVED = re.compile(r"^Command [^\n]{0,160}?was moved to the background \(ID: (\w+)\)", re.M)
 WRITTEN = re.compile(r"Output is being written to: (.+?\.output)")
 STARTERS = ("Bash", "PowerShell", "Monitor")
 STOP_TOOL = "roadshow-progress__background"
@@ -87,13 +90,17 @@ def read(path, owner):
             elif block.get("type") == "tool_result" and block.get("tool_use_id") in calls:
                 text = text_of(block.get("content"))
                 started = STARTED.match(text.lstrip())
-                if not started:
-                    continue
-                task = next(group for group in started.groups() if group)
+                written = WRITTEN.search(text)
+                if started:
+                    task = next(group for group in started.groups() if group)
+                else:
+                    moved = MOVED.search(text)
+                    if not (moved and written and written.group(1).endswith(f"{moved.group(1)}.output")):
+                        continue
+                    task = moved.group(1)
                 if task in seen:
                     continue
                 seen.add(task)
-                written = WRITTEN.search(text)
                 starts.append({"id": task, "owner": owner, "at": at, "output": written.group(1) if written else None})
     return starts, stops
 

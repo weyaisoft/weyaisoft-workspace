@@ -93,11 +93,16 @@ class StaleTasks(unittest.TestCase):
         self.s.call("Bash", "Command did not complete within its 120s timeout and was moved to the background (ID: bmoved).")
         self.s.call("Bash", "Command was moved to the background (ID: bheard) so that a message can reach you.")
         self.s.call("Monitor", "Monitor started (task bwatch, timeout 300000ms). You will be notified.")
-        self.assertEqual(self.s.stale(live=set()), ["bbash", "bpower", "bmoved", "bheard", "bwatch"])
+        self.s.call("Bash", "OK\nCommand did not complete within its 120s timeout and was moved to the background "
+                    "(ID: bprinted). Output is being written to: C:\\x\\tasks\\bprinted.output.")
+        self.assertEqual(self.s.stale(live=set()), ["bbash", "bpower", "bmoved", "bheard", "bwatch", "bprinted"])
 
     def test_start_words_in_another_tools_result_or_inside_a_shown_file_are_not_a_start(self):
         self.s.call("Read", "Command running in background with ID: bquoted. Output is being written to: x.output")
         self.s.call("Bash", 'notes: ids taken from "Command running in background with ID: X" and "Monitor started (task Y"')
+        self.s.call("Bash", "log:\nCommand was moved to the background (ID: bshown). Output is being written to: "
+                    "C:\\x\\tasks\\bother.output.")
+        self.s.call("Bash", "log:\nCommand was moved to the background (ID: bbare) so that a message can reach you.")
         self.assertEqual(self.s.stale(live=set()), [])
 
     def test_a_request_blob_copy_counts_once_and_is_not_read(self):
