@@ -247,8 +247,11 @@ menu stays usable.
 
 `behaviour.show_machine` defaults to `machines.bar_show`, whose states must be exactly `hidden` and `visible`.
 `behaviour.pop_out_machine` defaults to `machines.pop_out`, whose states must be exactly `docked` and `floating`.
-Both settings accept a capsule reference at shared or personal scope. The engine runs one instance of the named
-machine per capsule that uses it. A missing capsule, a non-machine, or a machine with different states is refused.
+`behaviour.drag_machine` defaults to `machines.drag`, whose states must be exactly `resting` and `dragging`.
+`behaviour.layout_machine` defaults to `machines.layout_switch`, whose states must be exactly `settled` and `choosing`;
+the app reads it on its root capsule. Each setting accepts a capsule reference at shared or personal scope. The engine
+runs one instance of the named machine per capsule that uses it. A missing capsule, a non-machine, or a machine with
+different states is refused.
 
 | Example | What it checks |
 |---|---|

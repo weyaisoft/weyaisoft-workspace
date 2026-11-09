@@ -11,8 +11,8 @@
   "catalogues": [
     {
       "catalogue": "setting_catalogue",
-      "replaces_version": 4,
-      "version": 5,
+      "replaces_version": 5,
+      "version": 6,
       "add": [],
       "revise": [
         {
@@ -37,8 +37,8 @@
       "migration": {
         "schema": "capsuleer/migration@1",
         "layer": "setting-catalogue",
-        "from_version": 4,
-        "to_version": 5,
+        "from_version": 5,
+        "to_version": 6,
         "steps": [
           {
             "op": "map_value",

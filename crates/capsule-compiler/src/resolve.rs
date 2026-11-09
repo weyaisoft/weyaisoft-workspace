@@ -397,6 +397,19 @@ impl Codec for World {
             catalogues: Codec::decode(input)?, ledger: Codec::decode(input)?, packages: Codec::decode(input)?, ..Self::default() })
     }
 }
+
+/// Each engine mechanic a machine decides (decisions capsules_name_their_machines, drag_and_layout_machines): the
+/// ref-to-capsule setting that names the machine and the exact states the engine reads, in sorted order.
+pub const MACHINE_SETTINGS: [(&str, [&str; 2]); 4] = [
+    ("behaviour.show_machine", ["hidden", "visible"]),
+    ("behaviour.pop_out_machine", ["docked", "floating"]),
+    ("behaviour.drag_machine", ["dragging", "resting"]),
+    ("behaviour.layout_machine", ["choosing", "settled"]),
+];
+fn machine_contract(setting: &str) -> Option<[&'static str; 2]> {
+    MACHINE_SETTINGS.iter().find(|(name, _)| *name == setting).map(|(_, states)| *states)
+}
+
 impl World {
     /// Notes a capsule read while recording (every capsule lookup notes itself; ports and provenance reads call this).
     fn note(&self, id: &str) {
@@ -513,11 +526,7 @@ impl World {
         }
     }
     fn machine_setting(&self, setting: &str, value: &Value, cap: &str, path: &str, errors: &mut Vec<Diagnostic>) {
-        let expected = match setting {
-            "behaviour.show_machine" => ["hidden", "visible"],
-            "behaviour.pop_out_machine" => ["docked", "floating"],
-            _ => return,
-        };
+        let Some(expected) = machine_contract(setting) else { return; };
         let Some(name) = value.as_str() else { return; };
         if !matches!(crate::pattern::matches("^[a-z][a-z0-9_-]*(\\.[a-z0-9_-]+)*$", name), Ok(true)) { return; }
         let message = match self.get("capsule", name) {
@@ -802,7 +811,7 @@ impl World {
         }
         for e in self.table("setting").values() {
             let d = &e.value;
-            if ["behaviour.show_machine", "behaviour.pop_out_machine"].contains(&s(&d["id"])) {
+            if machine_contract(s(&d["id"])).is_some() {
                 self.machine_setting(s(&d["id"]), &d["default"], "", &format!("{}.default", e.path), errors);
             } else { self.value_refs(
                 &d["value_type"],
@@ -886,7 +895,7 @@ impl World {
                     &format!("{}.defaults.{k}", e.path),
                 );
                 if let Some(d) = self.get("setting", k) {
-                    if ["behaviour.show_machine", "behaviour.pop_out_machine"].contains(&k.as_str()) {
+                    if machine_contract(k).is_some() {
                         self.machine_setting(k, v, "", &format!("{}.defaults.{k}", e.path), errors);
                     } else { self.value_refs(
                         &d["value_type"],
@@ -1059,7 +1068,7 @@ impl World {
             for (k, v) in entries(&c["values"]) {
                 self.need(errors, "setting", k, id, &format!("{path}.values.{k}"));
                 if let Some(d) = self.get("setting", k) {
-                    if ["behaviour.show_machine", "behaviour.pop_out_machine"].contains(&k.as_str()) {
+                    if machine_contract(k).is_some() {
                         self.machine_setting(k, v, id, &format!("{path}.values.{k}"), errors);
                     } else { self.value_refs(
                         &d["value_type"],
@@ -1283,7 +1292,7 @@ impl World {
                     );
                 }
             }
-            for setting in ["behaviour.show_machine", "behaviour.pop_out_machine"] {
+            for (setting, _) in MACHINE_SETTINGS {
                 if policy(t, setting) != "off" && c["values"].get(setting).is_none() {
                     if let Some(v) = t["defaults"].get(setting).or_else(|| self.get("setting", setting).and_then(|d| d.get("default"))) {
                         self.machine_setting(setting, v, id, &format!("{path}.values.{setting}"), errors);
@@ -1352,7 +1361,7 @@ impl World {
                 );
             }
             if let Some(d) = self.get("setting", s(&v["setting"])) {
-                if ["behaviour.show_machine", "behaviour.pop_out_machine"].contains(&s(&v["setting"])) {
+                if machine_contract(s(&v["setting"])).is_some() {
                     self.machine_setting(s(&v["setting"]), &v["value"], s(&v["capsule"]), &format!("{}.value", e.path), errors);
                 } else { self.value_refs(
                     &d["value_type"],

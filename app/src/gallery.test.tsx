@@ -11,6 +11,7 @@ import type { BarRuntime } from './bar-runtime'
 import { countBadge } from './status-line'
 import { setFixed } from './fixtures/compiled'
 import cas from '../cas-image.json'
+import { machineStub } from './fixtures/machines'
 
 afterEach(cleanup)
 
@@ -18,7 +19,7 @@ const GALLERY = 'cas.pages.showcase', COMPACT = `${GALLERY}.compact`, RUNNING = 
 const image = () => structuredClone(cas) as unknown as AppImage
 const runtime = (count: (program: string) => number | undefined): BarRuntime => ({ ready: true, hasBindings: false,
   has: () => false, draw: () => {}, isOpen: () => true, setOpen: () => {}, errorFor: () => undefined, popOut: () => undefined,
-  floating: () => false, hasPopOut: () => false, menuEntry: () => {}, count })
+  floating: () => false, hasPopOut: () => false, menuEntry: () => {}, ...machineStub(), count })
 function draw(source: AppImage, barRuntime?: BarRuntime) {
   const view = render(<ImageView image={source} appId="cas.app" pageId={GALLERY} barRuntime={barRuntime} />)
   return { ...view, at: (id: string) => view.container.querySelector<HTMLElement>(`[data-capsule-id="${id}"]`)! }

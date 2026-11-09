@@ -19,9 +19,12 @@ vi.mock('./module_bindings', async original => {
   return { ...actual, DbConnection: fake.DbConnection }
 })
 // Runtime behaviour is covered by its existing tests; no Wasm is needed to test reads.
-vi.mock('./bar-runtime', () => ({ useBarRuntime: () => ({ ready: true, hasBindings: false,
+vi.mock('./bar-runtime', async () => {
+  const machines = (await import('./fixtures/machines')).machineStub()
+  return { useBarRuntime: () => ({ ready: true, hasBindings: false,
   has: () => false, draw() {}, isOpen: () => false, setOpen() {}, errorFor: () => undefined,
-  popOut: () => undefined, floating: () => false, hasPopOut: () => false, press() {}, longPress() {} }) }))
+  popOut: () => undefined, floating: () => false, hasPopOut: () => false, press() {}, longPress() {}, ...machines }) }
+})
 
 const NAV = 'cas.navigation', HEADER = 'cas.header', PROFILE = 'ann'
 const query = (store = STORE) => `/?store=${encodeURIComponent(store)}&db=${DB}&profile=${PROFILE}`

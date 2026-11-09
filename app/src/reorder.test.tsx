@@ -15,6 +15,7 @@ import { live } from './fixtures/live-connection'
 import { schemaDigests } from './schema-digest'
 import demo from '../demo-image.json'
 import cas from '../cas-image.json'
+import { machineStub } from './fixtures/machines'
 
 vi.mock('./module_bindings', async original => {
   const actual = await original<typeof import('./module_bindings')>()
@@ -31,7 +32,7 @@ vi.mock('./bar-runtime', () => ({ useBarRuntime: () => ({ ready: true, hasBindin
 // The runtime a direct ImageView draws with: a machine-driven float for the ids given, as useBarRuntime reports it.
 const floats = (...ids: string[]): BarRuntime => ({ ready: true, hasBindings: false, has: () => false, draw: () => {},
   isOpen: () => false, setOpen: () => {}, errorFor: () => undefined, popOut: id => ids.includes(id) ? 'floating' : undefined,
-  floating: id => ids.includes(id), hasPopOut: () => false, menuEntry: () => {} })
+  floating: id => ids.includes(id), hasPopOut: () => false, menuEntry: () => {}, ...machineStub() })
 
 const ORDER = 'placement.order', IDS = ['alpha', 'beta', 'gamma']
 function fixture(): AppImage {

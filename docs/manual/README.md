@@ -337,8 +337,9 @@ its own profile.
 
 A Rust runtime built to WebAssembly runs on the CPU only, so every run replays exactly. It evaluates programs in
 compiled order with unknown and error values carried through, runs a script's flow when its trigger fires, and runs
-state machines. CAS's bars and pop-outs are driven by state machine capsules named in their settings
-(`behaviour.show_machine`, `behaviour.pop_out_machine`), one instance per capsule.
+state machines. CAS's bars, pop-outs, drags and held layout switch are driven by state machine capsules named in
+their settings (`behaviour.show_machine`, `behaviour.pop_out_machine`, `behaviour.drag_machine` and, on the app's root
+capsule, `behaviour.layout_machine`), one instance per capsule.
 
 ### The renderer
 

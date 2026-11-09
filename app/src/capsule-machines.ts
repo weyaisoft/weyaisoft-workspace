@@ -2,14 +2,31 @@
 import { givenImage, object, setting, type AppImage, type Fields } from './image'
 import { type MachineRun, type Runtime, type RuntimeInputs, type RuntimeSnapshot } from './runtime'
 
-export type MachineKind = 'show' | 'pop_out'
+// Each engine mechanic a machine decides (decisions capsules_name_their_machines, drag_and_layout_machines): the setting
+// that names its machine and the exact states the app reads. capc checks the same table (resolve.rs MACHINE_SETTINGS).
+export type MachineKind = 'show' | 'pop_out' | 'drag' | 'layout'
 export type CapsuleStates = Record<string, Partial<Record<MachineKind, string>>>
 export const isShown = (state?: string) => state === 'visible'
 export const isFloating = (state?: string) => state === 'floating'
+export const isDragging = (state?: string) => state === 'dragging'
+export const isChoosing = (state?: string) => state === 'choosing'
 export const floatingLabel = 'Floating'
-const contracts = { show: ['hidden', 'visible'], pop_out: ['docked', 'floating'] }
-export const machineStatesFor = (setting: string) => setting === 'behaviour.show_machine' ? contracts.show :
-  setting === 'behaviour.pop_out_machine' ? contracts.pop_out : undefined
+const contracts: Record<MachineKind, string[]> = { show: ['hidden', 'visible'], pop_out: ['docked', 'floating'],
+  drag: ['resting', 'dragging'], layout: ['settled', 'choosing'] }
+const settings: Record<MachineKind, string> = { show: 'behaviour.show_machine', pop_out: 'behaviour.pop_out_machine',
+  drag: 'behaviour.drag_machine', layout: 'behaviour.layout_machine' }
+const kinds = Object.keys(contracts) as MachineKind[]
+export const machineStatesFor = (setting: string): string[] | undefined => {
+  const kind = kinds.find(k => settings[k] === setting)
+  return kind && contracts[kind]
+}
+// The event that takes a restored machine to the state it had: bar and pop-out as before, a drag back to dragging or
+// resting, the layout switch back to choosing or settled.
+const reach: Record<MachineKind, (had: string) => string> = {
+  show: () => 'gesture.press', pop_out: had => isFloating(had) ? 'menu.pop_out' : 'menu.dock',
+  drag: had => isDragging(had) ? 'gesture.grab' : 'gesture.cancel',
+  layout: had => isChoosing(had) ? 'layout.hold' : 'layout.cancel',
+}
 
 export function machineBindings(image: AppImage) {
   const show: Record<string, string> = {}, popOut: Record<string, string> = {}
@@ -93,6 +110,10 @@ export interface CapsuleMachines {
   // The capsule menu's Pop out or Dock entry (ticket 2529): menu.pop_out or menu.dock into the capsule's pop-out machine.
   // A long press opens the menu; it no longer reaches the machine.
   menuEntry(id: string, entry: 'pop_out' | 'dock'): void
+  // An event into the capsule's drag machine, or the app root's layout-switch machine, started from the machine its
+  // setting names the first time; allowed is what its guard reads (event.target_matches). Gives the state it left and
+  // the state it is in; a refused event leaves both the same. Throws when the machine can't run.
+  send(id: string, kind: 'drag' | 'layout', event: string, allowed: boolean): { from: string; to: string }
   // While the frame draws a timed program's outputs: evaluates it at each of its steps and calls notify when they change.
   // Gives the function that stops watching. A program that isn't timed, or is paused, is never stepped.
   watch(program: string, notify: () => void): () => void
@@ -131,9 +152,9 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     if (run.failure != null) throw Error(`The capsule machine failed: ${JSON.stringify(run.failure)}`)
     if (!contracts[kind].includes(run.state)) throw Error(`The ${kind} machine returned an invalid state.`)
   }
-  const inputsFor = (machine: string, id: string) => {
+  const inputsFor = (machine: string, id: string, allowed = true) => {
     // Host context is provided at declared ports, without naming a machine's guards or actions.
-    const context: Record<string, unknown> = { 'event.target_matches': true, 'event.capsule': id }
+    const context: Record<string, unknown> = { 'event.target_matches': allowed, 'event.capsule': id }
     const inputs: RuntimeInputs = {}
     for (const node of machines?.[machine]?.nodes ?? []) {
       const declaration = image.capsules[node.capsule]?.declaration as unknown as { bindings?: {
@@ -146,25 +167,31 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     }
     return inputs
   }
+  // Starts the capsule's instance of the machine its setting names; a machine that can't run keeps its error.
+  function begin(id: string, kind: MachineKind, machine: unknown) {
+    snapshot = undefined
+    try {
+      const definition = typeof machine === 'string' ? machines?.[machine] : undefined
+      if (typeof machine !== 'string' || !definition || !object(definition.states) ||
+          Object.keys(definition.states).length !== contracts[kind].length ||
+          !contracts[kind].every(state => Object.hasOwn(definition.states as object, state)))
+        throw Error(`The ${kind} machine must have exactly ${contracts[kind].join('/')} states.`)
+      checked(session.start(machine, inputsFor(machine, id), id), kind)
+      active.set(id, { ...active.get(id), [kind]: machine })
+    } catch (cause) { (errors[id] ??= {})[kind] = (cause as Error).message }
+  }
   function draw(id: string) {
     if (started.has(id) || !(Object.hasOwn(bindings.show, id) || Object.hasOwn(bindings.popOut, id))) return false
     started.add(id)
-    snapshot = undefined
-    for (const kind of ['show', 'pop_out'] as const) {
-      const map = kind === 'show' ? bindings.show : bindings.popOut
-      if (!Object.hasOwn(map, id)) continue
-      const machine = map[id]
-      try {
-        const definition = machines?.[machine]
-        if (typeof machine !== 'string' || !definition || !object(definition.states) ||
-            Object.keys(definition.states).length !== contracts[kind].length ||
-            !contracts[kind].every(state => Object.hasOwn(definition.states as object, state)))
-          throw Error(`The ${kind} machine must have exactly ${contracts[kind].join('/')} states.`)
-        checked(session.start(machine, inputsFor(machine, id), id), kind)
-        active.set(id, { ...active.get(id), [kind]: machine })
-      } catch (cause) { (errors[id] ??= {})[kind] = (cause as Error).message }
-    }
+    if (Object.hasOwn(bindings.show, id)) begin(id, 'show', bindings.show[id])
+    if (Object.hasOwn(bindings.popOut, id)) begin(id, 'pop_out', bindings.popOut[id])
     return true
+  }
+  // A drag or layout-switch machine starts the first time something happens to it.
+  function ready(id: string, kind: 'drag' | 'layout') {
+    if (active.get(id)?.[kind] !== undefined || errors[id]?.[kind] !== undefined) return
+    if (!Object.hasOwn(image.capsules, id)) (errors[id] ??= {})[kind] = `No capsule ${id} for its ${kind} machine.`
+    else begin(id, kind, setting(image.capsules[id], settings[kind]))
   }
   const state = (id: string, kind: MachineKind) => {
     const machine = active.get(id)?.[kind]
@@ -172,13 +199,13 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     snapshot ??= session.snapshot()
     return snapshot[machine]?.instances?.[id]?.state
   }
-  function event(id: string, kind: MachineKind, event: string) {
+  function event(id: string, kind: MachineKind, event: string, allowed = true) {
     const machine = active.get(id)?.[kind]
     if (errors[id]?.[kind]) throw Error(errors[id][kind])
     if (machine === undefined) throw Error(`No ${kind} machine is bound to ${id}.`)
     // Refusals and failed runs preserve runtime state and leave the working capsule on screen.
     snapshot = undefined
-    checked(session.event(machine, event, inputsFor(machine, id), id), kind)
+    checked(session.event(machine, event, inputsFor(machine, id, allowed), id), kind)
   }
   // A program's own interface outputs, evaluated once for this session, or a timed program's once a tick. The app draws
   // the one named status as the capsule's status line and the one named count as its count badge (src/status-line.ts).
@@ -228,13 +255,14 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     const value = output(program, 'count')
     return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : undefined
   }
-  for (const [id, kinds] of Object.entries(from)) {
-    if (!draw(id)) continue
-    for (const kind of ['show', 'pop_out'] as const) {
-      const had = kinds[kind]
+  for (const [id, had] of Object.entries(from)) {
+    draw(id)
+    for (const kind of kinds) {
+      const was = had[kind]
+      if (was === undefined) continue
+      if (kind === 'drag' || kind === 'layout') ready(id, kind)
       try {
-        if (had !== undefined && had !== state(id, kind))
-          event(id, kind, kind === 'show' ? 'gesture.press' : isFloating(had) ? 'menu.pop_out' : 'menu.dock')
+        if (was !== state(id, kind)) event(id, kind, reach[kind](was))
       } catch { /* A refused or failed event leaves the machine where it started. */ }
     }
   }
@@ -243,6 +271,12 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
       Object.fromEntries(Object.keys(kinds).map(kind => [kind, state(id, kind as MachineKind)]))])),
     press: (id, kind) => event(id, kind, 'gesture.press'),
     menuEntry: (id, entry) => event(id, 'pop_out', `menu.${entry}`),
+    send(id, kind, name, allowed) {
+      ready(id, kind)
+      const from = state(id, kind)
+      event(id, kind, name, allowed)
+      return { from: from!, to: state(id, kind)! }
+    },
     watch(program, notify) {
       if (!timed.has(program) || closed) return () => {}
       let watching = watchers.get(program)

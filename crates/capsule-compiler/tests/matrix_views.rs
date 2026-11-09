@@ -167,13 +167,15 @@ fn with_later_script(docs: &mut [(String, Value)]) {
 
 #[test]
 fn an_edited_world_lists_what_the_checker_accepts() {
-    // Independent edits in one world, so one generation covers them: the drag machine's transition moves from
-    // gesture.drag to gesture.resize; a declared event nothing receives is added; the panel type's menu default names
-    // an extra capsule; and a version-2 script type is added. None is a contract error.
+    // Independent edits in one world, so one generation covers them: the drag machines' transitions (the corpus's and,
+    // since goal 12, core's) move from gesture.drag to gesture.resize; a declared event nothing receives is added; the
+    // panel type's menu default names an extra capsule; and a version-2 script type is added. None is a contract error.
     let mut docs = corpus();
-    let drag = capsule_mut(&mut docs, "casmachines.drag");
-    let t = drag["machine"]["transitions"].as_array_mut().unwrap().iter_mut().find(|t| t["event"] == "gesture.drag").unwrap();
-    t["event"] = json!("gesture.resize");
+    for id in ["casmachines.drag", "machines.drag"] {
+        let drag = capsule_mut(&mut docs, id);
+        let t = drag["machine"]["transitions"].as_array_mut().unwrap().iter_mut().find(|t| t["event"] == "gesture.drag").unwrap();
+        t["event"] = json!("gesture.resize");
+    }
     core_mut(&mut docs)["events"].as_array_mut().unwrap().push(json!({"id": "matrix.unused", "purpose": "A declared unused event.", "raised_by": ["logic"], "payload": []}));
     with_extra_menu(&mut docs);
     with_later_script(&mut docs);
@@ -347,9 +349,10 @@ fn an_event_no_type_can_raise_is_a_contract_error() {
     let mut base = base();
     core_mut(&mut base)["events"].as_array_mut().unwrap().push(json!({"id": "matrix.orphan", "purpose": "An event with no permitted producer.", "raised_by": ["logic"], "payload": []}));
     // Keep the default machine references valid while this probe disables logic on their child types.
+    let defaults = ["machines.bar_show", "machines.pop_out", "machines.drag", "machines.layout_switch"];
     let capsules = core_mut(&mut base)["capsules"].as_array_mut().unwrap();
-    capsules.retain(|c| !["machines.bar_show", "machines.pop_out"].contains(&c["home"]["capsule"].as_str().unwrap_or("")));
-    for machine in capsules.iter_mut().filter(|c| ["machines.bar_show", "machines.pop_out"].contains(&c["id"].as_str().unwrap_or(""))) {
+    capsules.retain(|c| !defaults.contains(&c["home"]["capsule"].as_str().unwrap_or("")));
+    for machine in capsules.iter_mut().filter(|c| defaults.contains(&c["id"].as_str().unwrap_or(""))) {
         for state in machine["machine"]["states"].as_array_mut().unwrap() { state["entry"] = json!([]); state["exit"] = json!([]); }
         let states = &machine["machine"]["states"];
         machine["machine"]["transitions"] = json!([{ "from": states[0]["name"], "to": states[1]["name"], "event": "gesture.press", "priority": 10 }]);

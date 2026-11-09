@@ -58,6 +58,8 @@ const shape = element => {
   const style = getComputedStyle(element)
   return style.outlineStyle && style.outlineStyle !== 'none' ? style.outlineStyle : style.borderStyle
 }
+// Goal 12: the capsule's drag machine state, as window.capsuleMachines() reports it (none before its first event).
+const dragState = (page, id = DRAGGED) => page.evaluate(id => window.capsuleMachines?.()[id]?.drag ?? null, id)
 
 for (const width of [1440, 375]) test(`D4 at ${width}px, a real mouse drags a header capsule into the Home page's main host, and a reload keeps it`, async () => {
   const fake = fakeStore({ image: cas, values: [] })
@@ -108,6 +110,7 @@ for (const width of [1440, 375]) test(`D4 at ${width}px, a real mouse drags a he
     }))
     expect(outlines.map(o => o.target).sort(), 'one outline per host place, and no Home or Float').toEqual(hosts)
     expect(outlines.filter(o => o.over).map(o => o.target), 'the host under the pointer').toEqual([TARGET])
+    expect(await dragState(page), 'the drag runs on the capsule\'s machine').toBe('dragging')
     for (const outline of outlines) expect(outline.shape, `${outline.target} is outlined`).toBe(outline.over ? 'solid' : 'dashed')
     const host = await page.locator('[data-capsule-id="cas.pages.home"]').boundingBox()
     expect(box.x).toBeGreaterThanOrEqual(host.x - 2); expect(box.width).toBeGreaterThan(20)
@@ -117,6 +120,7 @@ for (const width of [1440, 375]) test(`D4 at ${width}px, a real mouse drags a he
     if (process.env.CAPSULEER_CAPTURE === '1') await page.screenshot({ path: join('..', 'temp', `capsuleer-drag-${width}-held.png`) })
     await page.mouse.up()
     await expect.poll(() => holder(page)).toBe('cas.pages.home')
+    expect(await dragState(page), 'letting go over a place took the machine back to resting').toBe('resting')
     expect(await page.locator('[data-drop-target]').count(), 'the outlines go on release').toBe(0)
     expect(await page.evaluate(() => !!document.activeElement?.closest('[data-capsule-id="cas.header.help"]')),
       'the keyboard stays with the capsule').toBe(true)
@@ -130,6 +134,43 @@ for (const width of [1440, 375]) test(`D4 at ${width}px, a real mouse drags a he
     ;({ page, errors } = await open(width, fake))
     expect(await holder(page), 'a reload draws it from the stored target').toBe('cas.pages.home')
     expect(fake.changeSets(), 'the reload saves nothing').toHaveLength(1)
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+})
+
+// Goal 12 (decision drag_and_layout_machines): Escape while held, or letting go where no place is offered, takes the drag
+// machine back to resting with nothing saved and the outlines gone; the capsule stays where it was.
+test('D4 at 1440px, Escape or a let-go over no place ends the drag on its machine and saves nothing', async () => {
+  const fake = fakeStore({ image: cas, values: [] })
+  const { page, errors } = await open(1440, fake)
+  try {
+    const name = cas.text['en-GB']['cas.app.move'].text
+    const grip = page.locator(`[data-capsule-id="${DRAGGED}"]`).getByRole('button', { name }).first()
+    const start = await grip.boundingBox()
+    const target = page.locator(`[data-drop-target="${TARGET}"]`)
+    // Escape while held.
+    await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2)
+    await page.mouse.down()
+    await target.waitFor({ state: 'attached' })
+    const box = await target.boundingBox()
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 })
+    expect(await dragState(page)).toBe('dragging')
+    await page.keyboard.press('Escape')
+    await expect.poll(() => dragState(page)).toBe('resting')
+    expect(await page.locator('[data-drop-target]').count(), 'Escape clears the outlines').toBe(0)
+    await page.mouse.up()
+    // A let-go back where it started, over no offered place.
+    await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2)
+    await page.mouse.down()
+    await target.waitFor({ state: 'attached' })
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 })
+    await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2, { steps: 4 })
+    expect(await page.locator('[data-drop-over]').count(), 'no place is under the pointer').toBe(0)
+    await page.mouse.up()
+    await expect.poll(() => dragState(page)).toBe('resting')
+    expect(await page.locator('[data-drop-target]').count()).toBe(0)
+    expect(await holder(page), 'the capsule stays docked in the header').toBe('cas.header')
+    expect(fake.changeSets(), 'nothing is saved').toEqual([])
     expect(errors).toEqual([])
   } finally { await page.close() }
 })

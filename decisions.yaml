@@ -808,3 +808,16 @@ decisions:
     decision: Both hold, as REQ-0007 is written - values, layouts and other change sets keep updating a running app live, but the type revisions it started on stay until it restarts, and a newer type revision shows as waiting for a restart. Built in goal 20.
     consequences:
       - "PRD/goals.md goal 20's done line says so; REQ-0007 is unchanged."
+  - id: drag_and_layout_machines
+    date: "2026-11-09"
+    title: Drag and the held layout switch run on machines the capsules name, like bar and pop-out
+    status: accepted
+    context: Goal 12 (REQ-0040) asks that CAS's drag and layout switching run on state machines, as showing a bar and popping out already do. Decision capsules_name_their_machines left drag and whole-shell layout switching to get their own machine settings. The app drove both from product code (app/src/drag-move.ts, app/src/layouts.tsx). Decided by the builder; owner can overturn it.
+    decision: >-
+      Two more catalogued ref-to-capsule settings, checked as the first two are.
+      behaviour.drag_machine (states resting, dragging; default machines.drag), one instance per capsule dragged by its grip: gesture.grab takes it to dragging when the capsule has somewhere to go, gesture.drag (let go) back to resting only over an offered place, gesture.cancel (Escape, focus lost, pointer cancelled) back to resting. The app outlines places and follows the pointer only while the machine says dragging, and saves the move only when the let-go took the machine to resting; a let-go it refuses is cancelled.
+      behaviour.layout_machine (states settled, choosing; default machines.layout_switch), one instance on the app root: layout.hold takes it to choosing, layout.apply back to settled only when letting go would apply a layout, layout.cancel back to settled. The held switch previews only while the machine says choosing and applies only when layout.apply took it to settled; choosing a layout from the menu goes layout.hold then layout.apply. Hovering a layout in the menu stays a preview, which writes nothing.
+      Both machines' states last the session - a store refresh keeps them, as it keeps bar and pop-out states, and a restart starts at resting and settled.
+    consequences:
+      - "core.json gains machines.drag, machines.layout_switch and the renderer events gesture.grab, gesture.cancel, layout.hold, layout.apply and layout.cancel; capc and the app share one contract table each."
+      - "Goal 12's other parts land as their own slices - refusing indirect self-triggers, and variables kept for exactly their lifetime across a restart."

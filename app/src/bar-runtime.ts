@@ -33,6 +33,11 @@ export interface BarRuntime {
   hasPopOut(id: string): boolean
   // The capsule menu's Pop out (docked) or Dock (floating) entry, into the capsule's pop-out machine (ticket 2529).
   menuEntry(id: string, entry: 'pop_out' | 'dock'): void
+  // A capsule's drag machine or the app root's layout-switch machine (decision drag_and_layout_machines): its state, and
+  // an event into it with what its guard reads. send gives the state left and the state reached, or nothing while no
+  // machines run or when the machine can't run (its error then shows on the capsule).
+  machineState(id: string, kind: 'drag' | 'layout'): string | undefined
+  send(id: string, kind: 'drag' | 'layout', event: string, allowed: boolean): { from: string; to: string } | undefined
 }
 
 // One session per loaded image. React requests redraws; state comes from the capsule's runtime instance.
@@ -105,6 +110,12 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
     floating: id => isFloating(machines?.state(id, 'pop_out')),
     hasPopOut: id => !!machines && Object.hasOwn(bound.popOut, id),
     menuEntry: (id, entry) => run(current => current.menuEntry(id, entry)),
+    machineState: (id, kind) => machines?.state(id, kind),
+    send(id, kind, event, allowed) {
+      let moved: { from: string; to: string } | undefined
+      run(current => { moved = current.send(id, kind, event, allowed) })
+      return moved
+    },
   }), [bindings, bound, machines, error, draw, watch, version])
 }
 
