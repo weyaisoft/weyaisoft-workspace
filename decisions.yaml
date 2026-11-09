@@ -821,3 +821,22 @@ decisions:
     consequences:
       - "core.json gains machines.drag, machines.layout_switch and the renderer events gesture.grab, gesture.cancel, layout.hold, layout.apply and layout.cancel; capc and the app share one contract table each."
       - "Goal 12's other parts land as their own slices - refusing indirect self-triggers, and variables kept for exactly their lifetime across a restart."
+  - id: variable_lifetimes
+    date: "2026-11-09"
+    title: Each variable lifetime is kept where it says, by one runtime rule and the host's storage
+    status: accepted
+    context: Goal 12 (REQ-0040) asks that each lifetime survives exactly the boundaries it names (run end, app restart, device, profile). The runtime reads no lifetime - script locals reset every run, shared variables and machine locals last the runtime Session whatever they declare, and nothing is kept across a restart. The store keeps only person-lifetime state fields, per profile (stored_person_state). Decided by the builder under wwud; owner can overturn it.
+    decision: >-
+      One runtime rule for local and shared variables, script and machine alike - a run reads a variable's last committed
+      value when its lifetime outlasts a run, else its declared value, and its writes commit only when the run ends without
+      an error; a run-lifetime variable never keeps a write past its run, and machine locals stay per instance.
+      Where each value lives - run in the run; session in the runtime Session, so a restart loses it; device in this
+      device's storage, one value for every profile on it; person in the store per local profile, as a stored person-state
+      row for the variable; world in the store, one value for everyone.
+      The host gives the runtime the device, person and world values when it opens a session and reads back what each run
+      committed to them, then stores them; the runtime keeps no storage of its own.
+      Two slices - 12c makes the runtime follow the rule and hand lasting values over, proved at each boundary in the
+      runtime's tests; 12d stores them in the app and the store and shows a restart keeping only what should survive.
+    consequences:
+      - "The wasm ABI's open takes the lasting values and each machine and script run reports what it committed to them."
+      - "capc and the store accept a person-lifetime variable's value in a change set's state entries, and the store gains a place for world values (12d)."
