@@ -219,7 +219,7 @@ Vite includes the cargo-built module as a hashed asset and serves it during deve
 `src/capsule-machines.ts` resolves each hand-opened bar's `behaviour.show_machine` and each capsule with
 `behaviour.pop_out` on's `behaviour.pop_out_machine`. It starts each instance when its capsule is first drawn, passing the capsule's id
 as the runtime instance key. A capsule's `behaviour.drag_machine` and the app root's `behaviour.layout_machine` start
-the first time a grab or a held layout switch reaches them. `src/bar-runtime.ts` keeps them in one session per loaded image and closes that session
+the first time an event reaches them (a grab, or a held or menu layout switch), and again after a session swap. `src/bar-runtime.ts` keeps them in one session per loaded image and closes that session
 when the image is replaced or unmounted. Two capsules naming the same machine keep separate state while sharing
 the app session's variables and budgets. The contracts module reads only hidden/visible for bars, docked/floating
 for pop-out, resting/dragging for a drag and settled/choosing for the layout switch; machine ids come from resolved settings. Initial states and transitions are the machines' decisions.

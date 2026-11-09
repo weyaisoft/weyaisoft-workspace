@@ -85,15 +85,19 @@ fn the_catalogue_declares_both_settings_and_states_their_machine_contracts() {
 }
 
 #[test]
-fn core_ships_both_default_machines_with_the_example_machines_behaviour() {
+fn core_ships_each_default_machine_and_the_first_two_behave_as_the_example_machines() {
     let core = read("catalogue/core.json");
     let examples = read("examples/valid/state-machines.json");
-    for ((_, default, states), example) in CONTRACTS.iter().zip(["casmachines.bar", "casmachines.popout"]) {
+    // Show and pop-out each have an example machine to match; drag and layout (goal 12) have none.
+    let matches = [Some("casmachines.bar"), Some("casmachines.popout"), None, None];
+    for ((_, default, states), example) in CONTRACTS.iter().zip(matches) {
         let machine = capsule_in(&core, default).unwrap_or_else(|| panic!("catalogue/core.json has no {default}"));
         assert_eq!(machine["type"]["id"], "state_machine", "{default}");
         assert_eq!(machine["owner"], json!({"kind": "system", "id": "capsuleer"}), "{default}");
-        let example = capsule_in(&examples, example).unwrap();
-        assert_eq!(behaviour(&machine), behaviour(&example), "{default} behaves as {}", example["id"]);
+        if let Some(example) = example {
+            let example = capsule_in(&examples, example).unwrap();
+            assert_eq!(behaviour(&machine), behaviour(&example), "{default} behaves as {}", example["id"]);
+        }
         let mut names: Vec<String> = list(&machine["machine"]["states"]).iter().map(|s| s["name"].as_str().unwrap().to_string()).collect();
         names.sort();
         assert_eq!(names, states.to_vec(), "{default} meets its own setting's contract");
@@ -214,6 +218,8 @@ fn stored_machine_values_are_checked_and_inherited_machine_ops_work() {
         (SHOW, "machines.nowhere", "shared", "which does not exist"),
         (SHOW, "menus.default", "personal", "not a state_machine"),
         (POP, "casmachines.bar", "shared", "not exactly docked, floating"),
+        (DRAG, "machines.nowhere", "shared", "which does not exist"),
+        (LAYOUT, "casmachines.bar", "personal", "not exactly choosing, settled"),
     ] {
         let mut record = json!({"schema":"capsuleer/setting-value@1", "capsule":"customshow.bar", "setting":setting,
             "scope":scope, "value":value, "revision":1, "changed_ms":1793059200000_i64, "changed_by":"builder"});

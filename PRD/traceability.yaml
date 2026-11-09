@@ -9923,7 +9923,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 documents compiled bound fields in the Settings dialog, app membership, ordering, shared editing and modal focus.
-  reviewed_sha256: d28ac10f88d6a269932390d47089dab8a81260e0fe159807047a3c27ebb1273a
+  reviewed_sha256: 7c0ad2bfce93d5cc5f69bd10cc44b5c5baab7efd67b5c2353ae8b511c0fa2be2
 - path: app/bar-size-browser.test.mjs
   role: test
   mode: inline
@@ -101536,7 +101536,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1546 spec - the bar and pop-out machines a capsule names keep the states the engine
       reads.
-  reviewed_sha256: 56ae7225c432c335fd6c8b249f4736a0b123ee4a06b0b5a2ffd592d16dae9ec9
+  reviewed_sha256: d9f36fcb9193b64db1ec8c073890c3fb761ff08623ab07eff72a1ce00369128f
 - path: crates/capsule-compiler/tests/matrix_views.rs
   role: test
   mode: inline
