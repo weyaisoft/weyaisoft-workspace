@@ -93660,7 +93660,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 56a82d87dc733633b2207b0ad950ba248f607b911cbef8bc9d133e10cef6ccb8
+  reviewed_sha256: 5ea134fe6bf9b31ebf6fe97e860cf964fd97b74af60355c4939e775300b4f6df
 - path: capsuleer-schemas/matrix/report.json
   role: support
   mode: generated
