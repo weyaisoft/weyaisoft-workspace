@@ -926,3 +926,21 @@ decisions:
     consequences:
       - "A broken capsule in CAS can be read where it sits, without a log."
       - "Only machine runs are traced in CAS; the programs CAS evaluates for status lines are not."
+  - id: package_effects_in_image
+    date: "2026-11-09"
+    title: A package's effect actions travel in the app image's effects table, as its units do
+    status: accepted
+    context: >-
+      Goal 13 (REQ-0041) asks that declared effects run through their fixed handlers instead of ending the run
+      refused. The runtime knew only the core catalogue's actions, so an effect step taking a package's action (the
+      CAS image's vault.post_status, relayuse.post_a and relayuse.post_b) ended the run refused. owner, 2026-11-09 -
+      "wwud".
+    decision: >-
+      Decided by the lead (owner can overturn). capc writes each package effect action the image's effect steps take
+      into an image effects table, keyed by action id, with the handler and approval need its package declares and
+      its source (/effects/<id>), as it does package units. The runtime takes them beside the core catalogue's
+      actions and refuses an image that lists a core action, since core actions come only with the shipped core. An
+      effect step is then handed to the host with its action's handler; a request handler always needs approval.
+    consequences:
+      - "A run that takes a package's effect hands it to the host like a core one; what the host does with it is the next goal 13 slice."
+      - "An action neither the core catalogue nor the image declares still ends the run refused; capc refuses it first (R_UNKNOWN_NAME)."

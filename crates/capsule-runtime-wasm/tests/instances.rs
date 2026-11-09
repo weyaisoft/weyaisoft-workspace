@@ -53,7 +53,7 @@ fn outs(map: &BTreeMap<String, Runtime>) -> Json {
 }
 fn effects(effects: &[Effect]) -> Json {
     json!(effects.iter().map(|e| json!({"step":e.step,"action":e.action,"handler":e.handler,
-        "ports":outs(&e.ports),"needs_approval":e.needs_approval,"compensation_of":e.compensation_of})).collect::<Vec<_>>())
+        "ports":outs(&e.ports),"moves_money":e.moves_money,"needs_approval":e.needs_approval,"compensation_of":e.compensation_of})).collect::<Vec<_>>())
 }
 fn emits(emits: &[Emit]) -> Json {
     json!(emits.iter().map(|e| json!({"capsule":e.capsule,"event":e.event,"payload":outs(&e.payload)})).collect::<Vec<_>>())

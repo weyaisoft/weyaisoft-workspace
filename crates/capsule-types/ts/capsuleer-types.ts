@@ -349,6 +349,10 @@ export namespace app_image {
      */
     units?: Record<string, PackageUnit>;
     /**
+     * The package-declared effect actions the image's effect steps take, keyed by action id, and no other. Core actions resolve through the core version in built_against, which the runtime ships, so they are never listed; the runtime refuses an image that lists one. An image whose effect steps take no package action has no effects table.
+     */
+    effects?: Record<string, PackageEffect>;
+    /**
      * The rules of each zone the image's documents name, from the IANA tzdata release the compiler pins (capsuleer-schemas/tzdata/zones.json): each zone a setting value, a state-field default or an op value of zone type names, keyed by that name, and no other. UTC and the fixed Etc/GMT offsets need no rules, so they are never listed. time_at and time_parts read the offset in force at an instant from here, and refuse a zone the image pins no rules for. An image that names no other zone has no zone_rules.
      */
     zone_rules?: AppImageZoneRules;
@@ -862,6 +866,16 @@ export namespace app_image {
   export interface PackageUnit {
     dimension: value_types.Token;
     scale: string;
+    source: Source;
+  }
+
+  /**
+   * A package effect action's fixed handler, whether it moves money and whether it needs approval, exactly as its package declares them, and the action it came from (/effects/<id>). The runtime hands an effect step taking it to the host with that handler and both flags, each raised by the step's own; a request handler action always needs approval, and one that moves money needs the owner's.
+   */
+  export interface PackageEffect {
+    handler: core_schema.EffectActionHandler;
+    moves_money: boolean;
+    needs_approval: boolean;
     source: Source;
   }
 
@@ -2277,6 +2291,11 @@ export namespace core_schema {
   export type TriggerKindName = "call" | "event" | "button" | "clock" | "change";
 
   /**
+   * The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money.
+   */
+  export type EffectActionHandler = "notice" | "navigate" | "request";
+
+  /**
    * What the app itself ships: the approved renderers (the only code that draws capsules, which packages can name but not supply), the core units, the core capsule types, the signature of every logic op, the events logic can listen to and the effect actions a script can take.
    */
   export interface Core {
@@ -2516,11 +2535,6 @@ export namespace core_schema {
      */
     request_lifetime_ms?: number;
   }
-
-  /**
-   * The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money.
-   */
-  export type EffectActionHandler = "notice" | "navigate" | "request";
 
   /**
    * A parameter an effect action takes: an input of the effect step, required and needing a wire or binding. Only an effect action's parameter may be a secret, which is how an action declares that it consumes one.
