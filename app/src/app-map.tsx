@@ -158,23 +158,21 @@ export function mapZoom(image: AppImage, id: string): MapZoom {
   return { id, path, nodes: [...nodes.values()], wires, self }
 }
 
-// A Restore the store kept brings a new image, and the engine draws every capsule anew for it (App.tsx's drawing), so
-// the Map's search text and the restored row carry over to its next draw, by the Map capsule's id; the row takes focus
-// again when it had it.
-const carried = new Map<string, { query: string; row: string; focus: boolean }>()
-
 export function AppMap({ view }: { view: RendererView }) {
   const rows = view.map ?? []
-  const owner = view.part('tree')['data-part-of']
-  const [carry] = useState(() => carried.get(owner))
-  const [query, setQuery] = useState(carry?.query ?? '')
-  const [active, setActive] = useState(carry?.row)
+  const [query, setQuery] = useState('')
+  const [active, setActive] = useState<string>()
   const tree = useRef<HTMLUListElement>(null)
+  // A Restore the store kept brings a new image, which redraws the Map in place (App.tsx's drawing); the restored row
+  // takes focus back once that image shows it, when focus was in the Map.
+  const refocus = useRef<string>()
   useLayoutEffect(() => {
-    if (!carry || carried.get(owner) !== carry) return
-    carried.delete(owner)
-    if (carry.focus) tree.current?.querySelector<HTMLElement>(`[data-map-row="${CSS.escape(carry.row)}"]`)?.focus()
-  }, [carry, owner])
+    const id = refocus.current
+    const row = id ? rows.find(each => each.id === id) : undefined
+    if (!id || !row || row.hidden) return
+    refocus.current = undefined
+    tree.current?.querySelector<HTMLElement>(`[data-map-row="${CSS.escape(id)}"]`)?.focus()
+  }, [rows])
   const kept = useMemo(() => mapMatches(rows, query), [rows, query])
   const shown = rows.filter(row => kept.has(row.id))
   // The row Tab reaches: the last one focused while it's shown, or the first shown row.
@@ -242,12 +240,12 @@ export function AppMap({ view }: { view: RendererView }) {
     restoring.current = true
     setFailures(previous => { const next = new Map(previous); next.delete(id); return next })
     // The row stays and loses its mark; focus in the Map goes back to it.
-    const focus = !!tree.current?.closest('[data-capsule-id]')?.contains(document.activeElement)
-    carried.set(owner, { query, row: id, focus })
+    if (tree.current?.closest('[data-capsule-id]')?.contains(document.activeElement)) refocus.current = id
+    setActive(id)
     try {
       await saveShown(store, id, true)
     } catch (error) {
-      carried.delete(owner)
+      refocus.current = undefined
       setFailures(previous => new Map(previous).set(id, `The capsule was not restored. ${(error as Error).message}`))
     } finally { restoring.current = false }
   }

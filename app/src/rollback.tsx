@@ -166,7 +166,7 @@ export function rollbackEntries(rows: readonly RollbackRow[]) {
   }
 }
 
-// The panel's state, kept with the image view (src/history.tsx's memory) so a live update that draws the page anew keeps it.
+// The panel's state, kept with the image view (src/history.tsx's memory) so a live update keeps it, even where it draws the panel anew.
 export interface RollbackState {
   open?: number; off: ReadonlySet<string>; saving?: boolean; refusal?: string
   // The capsules the panel has listed since it opened, and those first listed by a later read (they start unchecked).

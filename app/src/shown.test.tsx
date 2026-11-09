@@ -296,8 +296,8 @@ test('the Map marks a hidden capsule Hidden; Restore saves placement.shown = tru
   await waitFor(() => expect(row(NOTE).querySelector('.app-map-hidden')).toBeNull())
   expect(restoreOf(NOTE)).toBeNull()
   expect(screen.queryAllByRole('alert')).toEqual([])
-  // The Map drawn anew for the store's new image keeps the search text, and focus is back on the row.
-  expect(row(NOTE)).not.toBe(before)
+  // The Map redrawn in place for the store's new image keeps the search text, and focus is back on the row.
+  expect(row(NOTE)).toBe(before)
   expect(screen.getByRole('searchbox', { name: word('cas.map.search') })).toHaveValue('note')
   await waitFor(() => expect(document.activeElement).toBe(row(NOTE)))
   expect(source.values?.map(v => [v.capsule, v.setting, v.scope, v.value, v.revision])).toEqual([[NOTE, SHOWN, 'personal', true, 2]])

@@ -15,7 +15,7 @@
 // Goal 7 (REQ-0046): every entry has a "Roll back to here…" control that opens the rollback panel under it
 // (src/rollback.tsx), and after the last entry "Roll back to before revision <last>…" opens it as of the revision before,
 // so the oldest change listed can be rolled back too. What the page has read, the open panel and where focus was are kept with the image view
-// (HistoryContext), so a store update, which draws the page anew, keeps them and focus goes back where it was.
+// (HistoryContext), so a store update keeps them, and focus goes back where it was, even where it draws a part anew.
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { RendererView } from './renderers'
 import { SettingEditContext } from './setting-field'

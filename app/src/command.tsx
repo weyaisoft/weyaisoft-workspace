@@ -6,8 +6,8 @@
 // (crates/capsule-runtime/src/command.rs) with the values the profile resolves with; resolved steps are saved as one
 // change set through the store (src/store.ts saveCommand), and the field clears and says Saved. A refusal, from the
 // command or from the store, keeps the text and shows the reason and the valid choices under the field, and saves
-// nothing. The frame keeps the text and what was said (useCommandLines), so the store refresh after a save, which draws
-// the capsules anew, keeps the Saved. Nothing is saved before Enter. Escape clears the text and what was said; with
+// nothing. The frame keeps the text and what was said (useCommandLines), so the store refresh after a save, which redraws
+// the capsules, keeps the Saved even where a line is drawn anew. Nothing is saved before Enter. Escape clears the text and what was said; with
 // nothing to clear it does what it does elsewhere (the keymap's close). Without a store it says the store's reason.
 // Goal 5 (REQ-0048): as the text changes, the frame reads it through the runtime on a session it keeps open on the
 // compiled image (useCommandLines). The field suggests the valid next tokens under it, from the command's choices, as an
@@ -115,12 +115,12 @@ type Said = { kind: 'running' } | { kind: 'saved' } | { kind: 'refused'; reason:
 // An edit of the text clears what Enter said about the text before it, Saved or a refusal, but not a command still running.
 const cleared = (shown: Said | undefined): Partial<Line> => shown && shown.kind !== 'running' ? { shown: undefined } : {}
 // A line's text, what it said, its active suggestion (-1 for none), whether Escape closed its suggestions, and where the
-// caret was, so a field drawn anew (a preview draws every capsule anew) keeps its place.
+// caret was, so a field drawn anew (one a preview moves, say) keeps its place.
 interface Line { text: string; shown?: Said; active?: number; closed?: boolean; caret?: number }
 const blank: Line = { text: '' }
 // Each command line's text and what it said, by its capsule, and the lines running a command. The frame keeps them
-// (src/App.tsx), as it keeps setting fields' drafts: a store refresh, such as the one after a save, draws every capsule
-// anew, and the line keeps its Saved. Given the compiled image and the store, the frame also reads each line's text
+// (src/App.tsx), as it keeps setting fields' drafts: a store refresh, such as the one after a save, redraws every
+// capsule, and the line keeps its Saved even where it is drawn anew. Given the compiled image and the store, the frame also reads each line's text
 // (parse), and preview is the steps of every line whose text reads to steps, which the frame draws (commandPreview).
 export interface CommandLines {
   line(capsule: string): Line; set(capsule: string, line: Partial<Line>): void; running: Set<string>
