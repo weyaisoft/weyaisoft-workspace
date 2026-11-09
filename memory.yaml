@@ -23,6 +23,8 @@ interchat:
     CLAUDE_CODE_PLUGIN_DIRS at the empty folder temp/no-plugins, since an empty value is ignored and the global value wins;
     keep that folder.
 context:
+  - id: handover
+    description: "HANDOVER.md is the current handover - written 2026-11-09 18:13 GMT when owner moved the work from Claude Code to T3 Code. It says where the work stands, what to check first, and how the Claude Code hooks, skills and reviewers map outside Claude Code. Replace it at the next handover."
   - id: method_source
     description: The planning, tracking, agent and Git method is adopted from D:/Projects/App_Shell (decision adopt_app_shell_method). Its validator and schemas are copies; port later App_Shell fixes deliberately.
   - id: planning_documents
@@ -118,6 +120,8 @@ active_tasks:
       - "Gap analysis on main 3c762e75 (2026-11-08) by three internal checkers (roadshow-progress:qa-high), each reading code and tests rather than status fields - foundation requirements (twelve met, two of them lacking examples; six partly met; REQ-0042 missing), the requirements behind goals 1 to 17 (goals 1, 3, 5, 6 and 7 leave criteria unbuilt; 16 and 17 mostly built; 12 half; 14 and 15 nearly nothing), and the brainstorm, drafts, TradeSniper schema gaps (41 of 48 open) and parked ideas. PRD/goals.md gained goals 18 to 27, longer done lines for 12 to 17, and a list of items waiting on owner."
       - "owner said wwud (2026-11-09) on the order, goal 20's revision question and the waiting list - the builder decided goal_build_order and type_revisions_until_restart; accepting waiting items stays his (product direction, and the TradeSniper gaps were parked by him)."
       - "Next, in order - goal 18 (failure log), goal 19 (examples), then goals 12 to 17, then 20 to 27."
+      - "2026-11-09 - main's push run for PR 515 (42669632069) failed in Test the app on a vitest worker out of memory (2 GB heap), with no assertion failing; the failed job was rerun. If it fails again, main is red and comes first - PR 515's in-place redraw is the first suspect."
+      - "2026-11-09 18:13 GMT - paused for the move to T3 Code (HANDOVER.md, branch records/handover-2026-11-09). Goal 13 slices a to d merged (PRs 508, 510, 511, 514); slice e in progress on feat/cas-script-tests (task goal13e_cas_script_tests); 'a secret never appears in a trace or log' not started; then goals 14 to 17 and 20 to 27."
       - "Goal 12 done (PR 501, 2026-11-09). Next is goal 13 (REQ-0041); goal 9's run-trace work is already on main (PRs 480 and 481), so goal 13 builds on it - task goal13a_machine_trace."
     blockers: []
   - id: fix_redraw_in_place
@@ -128,6 +132,15 @@ active_tasks:
       - "Main's push run for PR 512 failed rollback-browser.test.mjs at 1440 px (a Space after a save saved nothing), after 510 and 511 failed keyboard-reach; both from the remount on every store read (PR 513's triage row)."
       - "Branch fix/redraw-in-place - drawing() keeps its components across images; they read image, scene and locale from DrawnContext. keyboard-reach 14 and rollback 4 passed; the new check failed on main's old App.tsx."
       - "The whole app suite then found the error boundaries cleared an error in the commit that caught it (bar-icon-browser's error fallback); fixed with getDerivedStateFromProps. Whole app suite: 128 files, 3090 passed, 3 skipped. Internal review: four rounds, the last a pass; all must-fix and should-fix items fixed, notes on PRD/triage.md."
+    blockers: []
+  - id: goal13e_cas_script_tests
+    outcome: "Goal 13 slice e (REQ-0041, 'every CAS script has a passing test capsule') - each program in the CAS package (the showcase's compact, kept and running) has a test capsule shipped in the CAS image, and a Rust guard fails, naming the capsule, when a CAS script or program has no test capsule or its test doesn't pass."
+    status: in_progress
+    acceptance_check: "crates/capsule-runtime/tests/cas_script_tests.rs reads the CAS package's scripts and programs from packages/cas/frame, runs every test capsule in app/cas-image.json that targets one with Session::run_test, and passes only when each has at least one test and every test reports pass; it fails with a test capsule taken out and with an expected output changed."
+    evidence:
+      - "Branch feat/cas-script-tests from origin/main after PR 515, pushed at 7bed4b92; worktree D:/Projects/Capsuleer-g13e."
+      - "Decision (builder, wwud) - a CAS script is a script or program in packages/cas/frame. The CAS image also carries the schema library's 26 example scripts and programs (typeops, runrules and others, from the compiler's baseline of examples/valid); they are the examples' fixtures and stay out of the guard."
+      - "Paused 2026-11-09 (owner moving to T3 Code; see HANDOVER.md) - test capsules cas.tests.showcase.compact, .kept and .running in packages/cas/frame (title keys in text.en-GB.json), app/cas-image.json rebuilt, guard written and mapped, validator passes. compact and kept pass. running fails - expected count 2 with recording at 1793059200000 and clock [1793059202500], actual 0, no steps; run_test passes the clock readings to the run's inputs (src/test.rs:145-149) but the cycle rule in cas.pages.showcase.running.count did not advance. Next - read how a cycle rule takes its time in a program run, then fix the test capsule (or the runtime if a cycle can't be tested at all), and show the guard failing with a test removed and with an expectation changed."
     blockers: []
   - id: goal13d_effect_handlers
     outcome: "Goal 13 slice d (REQ-0041, 'declared effects run through their fixed handlers') - CAS runs the effects a state machine run hands it: a navigate effect (open_capsule) shows the page or focuses the capsule it names, and a notice effect (notify) shows its text in the app's notice area. A request effect, which needs an approval CAS has no screen for yet, shows a notice saying it is waiting instead of being dropped."

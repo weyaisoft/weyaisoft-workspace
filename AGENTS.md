@@ -5,6 +5,8 @@ CAS is owner's app shell, built from capsules: schemas and capsule documents mak
 
 ## Rules
 
+- Starting fresh? Read `HANDOVER.md` first: where the work stands and what to check before anything else.
+
 - Features first: every change advances a requirement in `PRD/goals.md` order, or is critical (blocks a goal,
   breaks main, loses data). Everything else goes on `PRD/triage.md`. How: skill `capsuleer-build`.
 - One builder (this session) does all the work; internal sub-agents review it. No other agents and no InterChat.
