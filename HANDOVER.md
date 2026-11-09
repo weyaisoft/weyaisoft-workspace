@@ -31,11 +31,12 @@ come from the checkout the session opens in, so keep `D:/Projects/Capsuleer` on 
 - The skills are plain files, `.claude/skills/<name>/SKILL.md`: capsuleer-build (how a change goes from goal to
   merged), capsuleer-review, capsuleer-records, housekeeping, wwud, unslop and humanizer. If T3 Code's agent
   doesn't load them, read the file a task needs.
-- Claude Code ran three hooks from `.claude/settings.json`. If T3 Code doesn't, run them by hand:
+- Claude Code runs four hooks from `.claude/settings.json`. If T3 Code doesn't, run them by hand:
   - at the start, `python scripts/session_brief.py` prints the records brief;
   - before stopping, `temp/traceability-venv/Scripts/python.exe -B scripts/records_drift.py` reports a merge,
     finished task or work branch that the committed records don't name, and `scripts/stale_tasks.py` reports
-    finished background tasks still shown.
+    finished background tasks still shown; `scripts/keep_moving.py` refuses a stop while goals remain and nothing
+    runs in the background.
 - The internal reviewers were Claude sub-agents from the roadshow-progress plugin (`review-high`, `qa-high` and
   others). Decision `solo_build_internal_review` says one builder does the work and internal sub-agents review it,
   never Codex or GPT. If T3 Code changes who reviews, that is owner's call; record it as a decision.
