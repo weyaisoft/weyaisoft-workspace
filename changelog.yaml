@@ -2820,3 +2820,15 @@ entries:
       - "After, on a fresh worktree with no world built: cargo test -p capsule-store --test spike passed (15 passed, 3 ignored), both worlds were generated and no scratch folder was left."
     evidence:
       - fork/capsule-store/tests/spike.rs
+  - date: "2026-11-09"
+    task_id: fix_keyboard_reach_remount
+    summary: "Main's keyboard-reach browser test no longer races the bottom bar's own save, which had failed main's runs for PRs 510 and 511"
+    status: verified
+    changes:
+      - "Branch fix/keyboard-reach-remount - app/keyboard-reach-browser.test.mjs: opening the bottom bar saves its opening count (goal 12d), and the store's live update of that save redraws the app as a new tree. The Gallery/Map/History test now waits for that save and its redraw before its Tab laps, and fails plainly if anything redraws the app during a lap."
+    verification:
+      - "Before: main's push runs for PRs 510 (375 px) and 511 (1440 px) failed the test on cas.pages.showcase, a header control replaced mid-lap by an untagged copy; the PR runs and local runs passed."
+      - "Diagnosis, local probe: the whole app was redrawn once, about 2 s in, when the page re-read the store after the bar's save (saved, compiled and store all changed, and the runtime loaded again); nothing else redrew it."
+      - "The redraw lands inside the Gallery's laps even locally (laps 1.8-3.2 s, redraw at about 2.05 s); the test had passed only because it re-tags the new controls each step. With the waits taken out, the new check failed at 1440 and 375 px (cas.pages.showcase: nothing redrew the app during the laps); with them, the test passed at both widths."
+    evidence:
+      - app/keyboard-reach-browser.test.mjs

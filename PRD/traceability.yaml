@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 21c01b6d5b9eafbb721b87d7a9289e5d9517dfdfe0412e8f8a3574b487902e00
+  reviewed_sha256: be458145c325ea612f7ede8ecba37d3ca956f0d9984aa8af2727292487efdba7
 - path: README.md
   role: support
   mode: inline
@@ -97341,7 +97341,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: db83f690260e1924ef3f18c7cc06286e1a8682e397970053771073f61589fd97
+  reviewed_sha256: 3ce5231e26f7b117aa9b5fb9fcef6ac1de34c7299094a432f74d8caeba8f3bb6
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -137829,7 +137829,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2287 spec - the browser acceptance test for every opening route, keyboard reach, Escape layering and a cancelled move.
-  reviewed_sha256: 578f3af9be897826a55ca07d2b210adf01c439eda4bed5a053ab8465f3e3cd56
+  reviewed_sha256: 17fceee0b31e86bdd641fadf4ceef31bdb5efc70cca93fb34968cf620cf3e61e
 - path: app/status-line-browser.test.mjs
   role: test
   mode: inline
