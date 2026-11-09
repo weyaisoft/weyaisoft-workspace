@@ -142,11 +142,11 @@ active_tasks:
       - "Before - rollbackRows wrote every change as '{setting} {now} → {then}' from the stored values, so a secret's values showed in History; StoredValue and AppImage had no secret or confidential_settings field."
     blockers: []
   - id: goal13g_stored_secret_in_runs
-    outcome: "Goal 13 slice g (REQ-0041) - a script or machine that reads a setting whose stored value is marked secret traces that read as secret, never its value. Then check the rest of the acceptance line ('a secret never appears in a trace or log') against the log op and the other places a run's values are written."
+    outcome: "Goal 13 slice g (REQ-0041, 'a secret never appears in a trace or log') - a test proves the whole path for a stored secret: a setting value stored with secret true, compiled into an image, read by a script, is traced as secret with no value, as is what the script works out from it."
     status: open
-    acceptance_check: "A runtime test stores a setting value marked secret, runs a script that reads it, and its trace holds the read as secret with no value; it fails before the fix."
+    acceptance_check: "A runtime test builds an image whose documents hold a setting value marked secret, runs a script that reads that setting and works a value out from it, and finds neither value in the trace; it fails with the value's secret mark taken out."
     evidence:
-      - "Found in slice f - Inputs::stored (crates/capsule-runtime/src/lib.rs) keeps only a stored value's JSON value, and the wasm module's stored rows are [store, capsule, setting, JSON], so a stored value's secret mark never reaches the runtime; trace.rs redacts a setting read only when the image lists it in confidential_settings."
+      - "Read in slice f - capc marks a setting confidential when its definition or any stored value of it is secret (crates/capsule-compiler/src/confidentiality.rs global_marks) and emits the list as confidential_settings; the store emits its image from its documents, stored values included (fork/capsule-store/src/lib.rs emit_app_image); trace.rs redacts a read whose source is such a setting. The runtime's stored inputs carry the value only, so the image's list is what redacts it. A log step's trace entry holds its level and message_key, never a value (trace.rs). No test found that runs a script reading a secret setting (grep of crates and fork tests)."
     blockers: []
   - id: goal13e_cas_script_tests
     outcome: "Goal 13 slice e (REQ-0041, 'every CAS script has a passing test capsule') - each program in the CAS package (the showcase's compact, kept and running) has a test capsule shipped in the CAS image, and a Rust guard fails, naming the capsule, when a CAS script or program has no test capsule or its test doesn't pass."

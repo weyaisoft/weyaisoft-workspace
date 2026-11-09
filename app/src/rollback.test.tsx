@@ -1,4 +1,4 @@
-// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0034 BRN-0038 BRN-0039 REQ-0045 REQ-0046 TST-0030
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0034 BRN-0038 BRN-0039 REQ-0041 REQ-0045 REQ-0046 TST-0030
 // Goal 7 (REQ-0046): rolling back a chosen set of capsules from the History page (src/history.tsx, src/rollback.tsx),
 // on the real CAS image against the store's fake. Each entry's "Roll back to here…" opens a panel under it listing every
 // capsule whose values the person may change that differ between then and now, each checked, with what changes; a capsule
@@ -441,4 +441,16 @@ test('a setting the labels make confidential is listed without its values', asyn
   expect(box(4, NOTE)).toHaveAccessibleDescription(SECRET.replace('{setting}', 'Opacity'))
   expect(box(4, APP)).toHaveAccessibleDescription('Show status line false → true')
   expect(panel(4).textContent).not.toMatch(/55|100/)
+})
+
+test('a side worked out from a secret stored at another scope stays hidden', async () => {
+  // The shared opacity is a secret 57, then and now; the person's own 60 is new since, so the side then is worked out
+  // from the shared layer.
+  const shared = stored(NOTE, OPACITY, 'shared', 57, { secret: true })
+  await withStore({ revision: 6, history: [logged(4), logged(5), logged(6)],
+    values: [shared, stored(NOTE, OPACITY, 'personal', 60)],
+    reply: { setting_values_as_of: asOfReply(4, [shared], [shared]) } })
+  await open(4)
+  expect(box(4, NOTE)).toHaveAccessibleDescription(SECRET.replace('{setting}', 'Opacity'))
+  expect(panel(4).textContent).not.toMatch(/57|60/)
 })

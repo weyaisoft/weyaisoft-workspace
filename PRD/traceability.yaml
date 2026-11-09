@@ -24586,7 +24586,7 @@ files:
 - path: app/src/rollback.test.tsx
   role: test
   mode: inline
-  reason: Goal 7 - the rollback panel's rows, its change set, unknown and refused cases, Undo, keyboard and redraws.
+  reason: Goal 7 - the rollback panel's rows, its change set, unknown and refused cases, Undo, keyboard and redraws. Goal 13 - a changed secret is listed without its values.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -24657,6 +24657,9 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Mapped for goal 13's secret history (2026-11-09); reviewed against revision 3.
   - id: REQ-0045
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
@@ -24670,7 +24673,7 @@ files:
 - path: app/src/rollback.tsx
   role: implementation
   mode: inline
-  reason: Goal 7 - the History page's rollback panel, listing what differs since a revision and saving the one change set that rolls it back.
+  reason: Goal 7 - the History page's rollback panel, listing what differs since a revision and saving the one change set that rolls it back. Goal 13 - a changed secret is named without its values.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -24741,6 +24744,9 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Mapped for goal 13's secret history (2026-11-09); reviewed against revision 3.
   - id: REQ-0044
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.

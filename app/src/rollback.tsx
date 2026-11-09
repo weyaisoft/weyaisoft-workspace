@@ -1,4 +1,4 @@
-// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0034 BRN-0038 BRN-0039 REQ-0044 REQ-0045 REQ-0046 ARC-0021 IMP-0025
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0034 BRN-0038 BRN-0039 REQ-0041 REQ-0044 REQ-0045 REQ-0046 ARC-0021 IMP-0025
 // Goal 7 (REQ-0046): rolling a chosen set of capsules back to an earlier revision, from the History page (src/history.tsx).
 // The panel under an entry reads the store's values as of that revision (src/store.ts settingValuesAsOf) and lists every
 // capsule whose values the person may change that differ between then and now: their own personal values, and shared
@@ -151,8 +151,11 @@ export function rollbackRows(image: AppImage, locale: string, word: Word, profil
   const shown = (v: unknown) => v === undefined ? said(word, ROLLBACK_WORDS.unset) : typeof v === 'string' ? v
     : typeof v === 'number' || typeof v === 'boolean' ? String(v) : JSON.stringify(v)
   const titled = (id: string) => { try { return capsuleTitle(image, locale, id) } catch { return id } }
-  // A change of a secret, by its stored value or the image's labels, names the setting and never its values.
-  const secret = (c: RollbackChange) => !!c.now?.secret || !!c.then?.secret || !!image.confidential_settings?.includes(c.setting)
+  // A change of a secret names the setting and never its values. As capc labels it (confidentiality.rs global_marks), a
+  // setting is secret when the image lists it or any value of it stored now or then is secret: a side with no stored
+  // value of its own is worked out from the others, which an image emitted before a secret was stored doesn't list yet.
+  const secrets = new Set([...now, ...then, ...asOf.values].filter(v => v.secret).map(v => v.setting))
+  const secret = (c: RollbackChange) => secrets.has(c.setting) || !!image.confidential_settings?.includes(c.setting)
   return [...rows].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([id, r]) => ({ capsule: id, title: titled(id), ...r,
     line: r.changes.map(c => secret(c) ? fill(said(word, ROLLBACK_WORDS.secret), { setting: label(image, locale, c.setting) })
       : fill(said(word, ROLLBACK_WORDS.change), { setting: label(image, locale, c.setting),
