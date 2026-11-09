@@ -131,7 +131,8 @@ test('only a capsule drawing its status or count watches its program, and a step
     watch: (program, notify) => { watched.push(program); notifies.push(notify); return () => {} },
     stamp: program => program === RUNNING ? stamp : 0 }
   const view = draw(image(), watching)
-  expect(new Set(watched)).toEqual(new Set([COMPACT, RUNNING]))
+  // The lifetimes capsule (goal 12d) draws its status line too.
+  expect(new Set(watched)).toEqual(new Set([COMPACT, RUNNING, `${GALLERY}.kept`]))
   const badge = () => view.at(RUNNING).querySelector('[data-part="count_badge"]')?.textContent
   expect(badge()).toBe('1')
   act(() => { value = 2; stamp = 1; notifies[watched.lastIndexOf(RUNNING)]() })

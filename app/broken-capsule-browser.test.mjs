@@ -144,8 +144,10 @@ for (const width of [1440, 375]) for (const { name, apply, holder: holderId, say
       await thickness.waitFor()
       await thickness.focus()
       await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.type('320'); await page.keyboard.press('Enter')
-      await expect.poll(() => fake.changeSets().length).toBe(1)
-      expect(fake.changeSets()[0].set.map(s => [s.value.capsule, s.value.setting, s.value.value]))
+      // Opening the bottom bar also saved its opening counts (goal 12d); the setting's save is the one change set besides.
+      const settings = () => fake.changeSets().filter(change => !String(change.id).startsWith('lasting.'))
+      await expect.poll(() => settings().length).toBe(1)
+      expect(settings()[0].set.map(s => [s.value.capsule, s.value.setting, s.value.value]))
         .toEqual([['cas.navigation', 'layout.thickness', 320]])
       await expect.poll(() => thickness.inputValue()).toBe('320')
       // Its place isn't drawn here, so the app root shows its report once, naming that place.
