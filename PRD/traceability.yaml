@@ -98756,7 +98756,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental labels.
-  reviewed_sha256: c6a436e396081c099c6b982b0ba9fd331a4b566b12f86b34fb65e72b55025086
+  reviewed_sha256: b7d010f4dd7648527e0afbef1247257984a7826a7df1f8bd15af7180607f59c7
 - path: crates/capsule-compiler/src/contrast.rs
   role: implementation
   mode: inline
@@ -99228,7 +99228,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
       trials rebuild it.
-  reviewed_sha256: 8e23f33619e34ef8cddce860c220777b35e6945d515294895687b55803b883f5
+  reviewed_sha256: b51e622ffb45268ed917efc353c00f5ed26dc873fca91eb62524528da3a9d3ef
 - path: crates/capsule-compiler/src/incremental.rs
   role: implementation
   mode: inline
@@ -106400,7 +106400,7 @@ files:
       1 applies the lead''s correction (one transition per event): bar and layout toggle one step with
       the guard true, and the exact-limit case becomes an at-most-one-transition case; adds rule-action
       and shared-write regressions.'
-  reviewed_sha256: 9d82b163975de029bc2aa7b9e02114dd270c777a75d488b5ec1a5d2054501273
+  reviewed_sha256: a6e9fb8bdc8aa10eb0f9c04f6563585b78b846bfc12b26d777e5655d2a1c1ffe
 - path: crates/capsule-runtime/tests/scripts.rs
   role: test
   mode: inline
@@ -130717,7 +130717,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: ed4d32a45cd1f18f1b38d321acc2e15e5fb85127f8763936796108df1fe9caa1
+  reviewed_sha256: b48d15d28ddb64b49f317db639dc37e2bb9b4c0b17b97e167f080c462a228f61
 - path: capsuleer-schemas/examples/app-image/valid/confidential-ports.json
   role: support
   mode: manifest
@@ -130856,7 +130856,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 537c05ceafee66d8b4119dedb482fb6e190e08b2fce357f9e7e7fafcc733f568
+  reviewed_sha256: 34616c5e29c491af7df536ba8aa175c64e71b183bcfe3b0898a27e4ab612fec4
 - path: capsuleer-schemas/examples/app-image/valid/damp-and-loop.json
   role: support
   mode: manifest
@@ -131046,7 +131046,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: d297003e62f1cc6f1311244921298bfb7db01a2fd3bcc7d1dc54b6080bb49ecb
+  reviewed_sha256: c82712414538f7934596f1b3e8c9662ecd812c0243fb40635d477a0dd4911ee8
 - path: capsuleer-schemas/examples/app-image/valid/machines.json
   role: support
   mode: manifest
@@ -131236,7 +131236,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 276f4c9195db3a8ad81d03bf00bfb877e4e30fd80568bafa0fc5cf35e2b51dc0
+  reviewed_sha256: eb1bdcaf1b14a867ccb73294175a06634a4433d34f3fa6da26d5e9dbf4c84b22
 - path: capsuleer-schemas/examples/app-image/valid/package-units.json
   role: support
   mode: manifest
@@ -131304,7 +131304,7 @@ files:
   - id: IMP-0009
     reviewed_revision: 6
     review_note: Reviewed IMP-0009 revision 6 (ticket 2685) - only its evidence moved to tests/app_image.rs; no change needed here.
-  reviewed_sha256: 3da1582f5aabe5e19f478426a430e53ab08e85513b3c17753114094add50ca06
+  reviewed_sha256: 072cd14b687164a46289714fee316c71b728eae2adb0f76020f083f0c1ad9a47
 - path: capsuleer-schemas/schemas/app-image.schema.json
   role: implementation
   mode: manifest

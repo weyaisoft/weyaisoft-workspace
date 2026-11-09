@@ -299,6 +299,11 @@ fn package(w: &World, entry: &Entry, errors: &mut Vec<Diagnostic>) {
             catalogue(errors, "E_PACKAGE_EVENT_SOURCE", "", &format!("{}.events[{i}].raised_by", entry.path),
                 format!("event {} can't be raised by the renderer or engine; only the core lists those events", s(&event["id"])));
         }
+        // Context is what the renderer gives a machine beside an event's payload, so only the core's events declare it.
+        if !list(&event["context"]).is_empty() {
+            catalogue(errors, "E_PACKAGE_EVENT_SOURCE", "", &format!("{}.events[{i}].context", entry.path),
+                format!("event {} can't declare context: only the renderer gives a machine values beside the payload, and only the core lists its events", s(&event["id"])));
+        }
     }
     for (i, t) in list(&p["types"]).iter().enumerate() {
         if !t["renderer"].is_null() && !list(&p["requires"]["renderers"])
@@ -540,5 +545,14 @@ mod tests {
         assert!(errors
             .iter()
             .any(|e| e.code == "E_PACKAGE_RENDERER" && e.nearest == ["chart"]));
+        // Context is the renderer's, so a package event that declares it is refused.
+        let mut with_context = w.clone();
+        with_context.packages[0].value["events"][0]["context"] =
+            json!([{"name": "hint", "value_type": {"kind": "bool"}, "purpose": "A value nobody renders."}]);
+        let errors = catalogue_errors(&with_context);
+        assert!(
+            errors.iter().any(|e| e.code == "E_PACKAGE_EVENT_SOURCE" && e.path.ends_with(".events[0].context")),
+            "{errors:?}"
+        );
     }
 }

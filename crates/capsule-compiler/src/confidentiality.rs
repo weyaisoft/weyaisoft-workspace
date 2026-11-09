@@ -255,7 +255,7 @@ fn global_marks<'a>(w: &'a World, g: &mut impl Sink<'a>) {
         }
     }
 }
-/// Each component's receivers (triggers and waits) and the event each hears, among these capsules.
+/// Each component's receivers (triggers, waits and state machines) and the event each hears, among these capsules.
 type Receivers<'a> = BTreeMap<&'a str, Vec<(&'a str, Option<&'a str>)>>;
 fn receivers<'a>(w: &'a World, capsules: impl Iterator<Item = (&'a String, &'a super::Entry)>) -> Receivers<'a> {
     let mut receivers: Receivers<'a> = BTreeMap::new();
@@ -342,9 +342,13 @@ fn contribute<'a>(w: &'a World, ports: &'a types::Ports, receivers: &Receivers<'
                             let named = |key: &str| list(&event[key]).iter().any(|p| p["name"] == field);
                             named("payload") || machine && named("context")
                         });
-                        if declared {
+                        if let Some(event) = event.filter(|_| declared) {
+                            // As a trigger's copy does, the machine's carries what an emit put in the event and whether
+                            // it fired at all.
                             if machine {
                                 g.connect(capsule(receiver), port(receiver, field));
+                                g.connect(("event", event, ""), port(receiver, field));
+                                g.connect(("fired_event", event, ""), port(receiver, field));
                             }
                             sources.push(port(receiver, field));
                         } else {

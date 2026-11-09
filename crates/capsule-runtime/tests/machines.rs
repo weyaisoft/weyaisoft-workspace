@@ -461,6 +461,19 @@ fn a_machines_event_inputs_are_public_only_when_every_event_it_receives_declares
     assert_eq!(allowed["ports"], json!(["out"]), "a secret machine's context is secret");
 }
 
+/// A machine's copy of an event's payload carries what the emit put in it, as a trigger's does: a secret value emitted
+/// into an event the machine hears keeps the machine's reader of it secret (review of goal 13a). The fixture's script
+/// emits probe.ping with a secret value; machine probe.m's guard and script probe.hear's trigger both read it.
+#[test]
+fn a_secret_emitted_into_an_event_keeps_the_machine_input_that_reads_it_secret() {
+    let mut docs = compiler_support::world(&["state-and-time"]);
+    docs.push(("machine-secret-payload.json".into(), serde_json::from_str(include_str!("fixtures/machine-secret-payload.json")).unwrap()));
+    let bytes = compiler_support::emit(&docs).unwrap_or_else(|r| panic!("invalid fixture: {:?}", compiler_support::reasons(&r)));
+    let image: Json = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(image["capsules"]["probe.hear.start"]["confidential"]["ports"], json!(["value"]), "the trigger's copy is secret");
+    assert_eq!(image["capsules"]["probe.m.got"]["confidential"]["ports"], json!(["out"]), "so is the machine's");
+}
+
 #[test]
 fn a_failing_machine_run_is_traced_to_the_step_that_failed_and_passes_capc() {
     let docs = compiler_support::world(&["state-machines"]);
