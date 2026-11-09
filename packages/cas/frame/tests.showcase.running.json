@@ -1,0 +1,49 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.tests.showcase.running",
+  "type": {
+    "id": "test",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.tests.showcase.running.title",
+    "help_key": "cas.tests.showcase.running.help",
+    "intent": "Check the running program draws its count from the cycle, starting at 0.",
+    "description": "One test run is one evaluation, so the cycle shows its first level: the count badge turns the cycle's 0 into the program's whole-number count. The cycle's stepping over time is the runtime's own test (cycles_step_their_levels_on_the_recorded_clock)."
+  },
+  "test": {
+    "target": {
+      "capsule": "cas.pages.showcase.running",
+      "revision": 1
+    },
+    "mode": "isolated",
+    "inputs": {},
+    "bindings": [],
+    "triggers": [],
+    "expect": {
+      "outputs": {
+        "count": 0
+      }
+    },
+    "effects": {
+      "mode": "stub",
+      "responses": []
+    },
+    "recording": {
+      "at": 1793059200000,
+      "events": []
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794182400000
+  }
+}

@@ -838,3 +838,24 @@
 - Title: Help explains capsules, navigation and how to use the workspace.
 - Intent: Explain the purpose of Help.
 - Description: This base-locale text introduces the workspace guidance page.
+
+### cas.tests.showcase.compact
+
+- Type: test
+- Title: Compact program test
+- Intent: Check the compact program's status line and count badge.
+- Description: The program's two outputs are its rules' constants: the status line reads Two notes are waiting and the badge 2.
+
+### cas.tests.showcase.kept
+
+- Type: test
+- Title: Kept counts test
+- Intent: Check the kept program puts each lifetime's count in its status line.
+- Description: Fixed counts for the bottom bar's session, device, person and world variables (1, 2, 3 and 4) give a status line naming each in its place.
+
+### cas.tests.showcase.running
+
+- Type: test
+- Title: Running count test
+- Intent: Check the running program draws its count from the cycle, starting at 0.
+- Description: One test run is one evaluation, so the cycle shows its first level: the count badge turns the cycle's 0 into the program's whole-number count. The cycle's stepping over time is the runtime's own test (cycles_step_their_levels_on_the_recorded_clock).

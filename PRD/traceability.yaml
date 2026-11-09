@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 1678fd8c23c20396f10ca7e5ab32dee3756d913fae3a391c9fa5ce62fe61c4bc
+  reviewed_sha256: dc8c77717e0bbfe9ffec1c74f97bb6068832f10ff1c46c221de925414b05d28a
 - path: README.md
   role: support
   mode: inline
@@ -10790,7 +10790,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 108feee12067a9d5818236ef5c97656c40ab80077ca9a5b6c1c2f97e578088d3
+  reviewed_sha256: 9587af9c97393b5fb6d062f3bd64ac544eff2b1b66e8933c67463936f5f701fc
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -97548,7 +97548,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: b0e55084e9b66e443944dd554a98c174ba3dbfaae34a00861dd9e783f0093245
+  reviewed_sha256: 02c4affa14e5794955a5b3bbd4e594bfbc0734cc8de94349d31159a8fbf2d541
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -115898,7 +115898,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 068f9fea4ebd9d31b7acf23d4c1677cf786e0f35786f175264161fb28906709a
+  reviewed_sha256: f89e807953c0ca1c2d33bf23a0535ffb65efc72eff9a73aa7da54b1653970c0b
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -125565,7 +125565,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: 6f27a244815ef963e7bd209e4750fb7d642c6765321a3f1e35439c9365389d1d
+  reviewed_sha256: 87d864721e9c8d8f15ae8ed59e880bb4d20b23ed353ee4765cfbb2910bc601a6
 - path: packages/cas/manual.md
   role: support
   mode: generated
@@ -125717,7 +125717,7 @@ files:
   - packages/cas/frame/pages.support.text.json
   - packages/cas/frame/text.en-GB.json
   - packages/cas/frame/pages.settings.layout-lock.json
-  reviewed_sha256: 2afb2af2d159bf3c66e23b58088944e5717d091509edb83fefe9729822e5b312
+  reviewed_sha256: 30016806b40226df095c9c86123c0bdc1c6122b4b2d9852bd3555862962d090f
 - path: patterns.yaml
   role: support
   mode: inline
@@ -139138,3 +139138,387 @@ files:
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
   reviewed_sha256: 39990ec1dac0ea4633daeee1db5b53a8d18239b12ce1737b392eee15b75a9e91
+- path: crates/capsule-runtime/tests/cas_script_tests.rs
+  role: test
+  mode: inline
+  reason: Goal 13 - fails when a script or program in the CAS package has no test capsule in the CAS image, or one of its tests does not pass.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Goal 13 slice e - every CAS script has a passing test capsule; reviewed against revision 3.
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Goal 13 slice e - every CAS script has a passing test capsule; reviewed against revision 5.
+  reviewed_sha256: 9af5cdb35a5e1fdbca5504c7860b53d51593839d2986f470bf230df5045d684a
+- path: packages/cas/frame/tests.showcase.compact.json
+  role: test
+  mode: manifest
+  reason: CAS test capsule for the showcase's compact program; JSON cannot contain trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Goal 13 slice e - every CAS script has a passing test capsule; reviewed against revision 3.
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Goal 13 slice e - every CAS script has a passing test capsule; reviewed against revision 5.
+  reviewed_sha256: ee337f3f6d5b748004121f0f1bc11d104ee609a4fbfa32ec3f6229876304919c
+- path: packages/cas/frame/tests.showcase.kept.json
+  role: test
+  mode: manifest
+  reason: CAS test capsule for the showcase's kept program; JSON cannot contain trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Goal 13 slice e - every CAS script has a passing test capsule; reviewed against revision 3.
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Goal 13 slice e - every CAS script has a passing test capsule; reviewed against revision 5.
+  reviewed_sha256: 7559bd68cb2440a80525b4668eaa1d14a5ffb2c0ba1b54a7c7780af9122fdb9d
+- path: packages/cas/frame/tests.showcase.running.json
+  role: test
+  mode: manifest
+  reason: CAS test capsule for the showcase's running program; JSON cannot contain trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Goal 13 slice e - cited as an origin of REQ-0041 and TST-0026; reviewed against revision 1.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Goal 13 slice e - every CAS script has a passing test capsule; reviewed against revision 3.
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Goal 13 slice e - every CAS script has a passing test capsule; reviewed against revision 5.
+  reviewed_sha256: aac949f1eadbee5bbf06636f0103413d3ef02e7728b5513af288c11f04955e5a
