@@ -12,6 +12,7 @@
   },
   "text": {
     "title_key": "cas.machines.bar_count.allowed.title",
+    "help_key": "cas.machines.bar_count.allowed.help",
     "intent": "Let a press close the bar only on the bar itself.",
     "description": "An input that is true when the press that would close the bar landed on it."
   },

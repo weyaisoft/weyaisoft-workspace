@@ -2687,3 +2687,14 @@ entries:
       - fork/capsule-store/tests/lasting.rs
       - crates/capsule-compiler/tests/lasting_values.rs
       - https://github.com/weyaisoft/Capsuleer/pull/501
+  - date: "2026-11-09"
+    task_id: fix_cas_12d_help
+    summary: "Main's push run went red after PR 501 - 15 of 12d's new frame capsules (cas.machines.bar_count and its parts) had no help text, which scripts/tests/test_cas_help.py requires; they now have it."
+    status: verified
+    changes:
+      - "Branch fix/cas-12d-help - a help_key on each cas.machines.bar_count capsule and its 14 parts, their help text in packages/cas/frame/text.en-GB.json, and app/cas-image.json regenerated. A PRD/triage.md row notes that the local PR gate doesn't run the scripts regression tests."
+    verification:
+      - "Push run on 8faadcca failed test_frame_capsules_have_help on machines.bar_count.add_device.json. After the fix, the scripts regression tests (472, 5 skipped) pass, and the 48 app test files related to app/cas-image.json (1,916 tests) pass."
+    evidence:
+      - scripts/tests/test_cas_help.py
+      - packages/cas/frame/text.en-GB.json

@@ -12,6 +12,7 @@
   },
   "text": {
     "title_key": "cas.machines.bar_count.add_world.title",
+    "help_key": "cas.machines.bar_count.add_world.help",
     "intent": "Add one to the count.",
     "description": "The count so far plus one."
   },

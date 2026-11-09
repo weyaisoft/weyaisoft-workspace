@@ -12,6 +12,7 @@
   },
   "text": {
     "title_key": "cas.machines.bar_count.opened_device.title",
+    "help_key": "cas.machines.bar_count.opened_device.help",
     "intent": "Keep how often the bar has been opened on this device.",
     "description": "A shared count whose lifetime is device, so it lasts exactly as long as that lifetime says."
   },

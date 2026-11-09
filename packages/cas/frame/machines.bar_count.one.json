@@ -12,6 +12,7 @@
   },
   "text": {
     "title_key": "cas.machines.bar_count.one.title",
+    "help_key": "cas.machines.bar_count.one.help",
     "intent": "Supply the one each opening adds.",
     "description": "A constant count of one."
   },

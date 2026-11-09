@@ -12,6 +12,7 @@
   },
   "text": {
     "title_key": "cas.machines.bar_count.opened_world.title",
+    "help_key": "cas.machines.bar_count.opened_world.help",
     "intent": "Keep how often the bar has been opened by everyone.",
     "description": "A shared count whose lifetime is world, so it lasts exactly as long as that lifetime says."
   },

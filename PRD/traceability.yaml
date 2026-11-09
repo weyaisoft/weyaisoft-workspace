@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 017e7dad28d4788e4c209bb76efc8a6910b6b601bc0cb02575bc11bd920905de
+  reviewed_sha256: 7549675026452471496aa6fd2b4954c5d32f6fdd2260252ba49441fa14a44c03
 - path: README.md
   role: support
   mode: inline
@@ -10790,7 +10790,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 77ac0b11344e6ef6c2e185883569e07d0eea28b1977b7e08bbdc22e839171d55
+  reviewed_sha256: 8a0c44062c914c3bf519fa1f61fce5cb4f38aa21bb5938aa01e074977152040a
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -97233,7 +97233,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: defd2dabe05dd6177c6008ea37e110e482548d09fe8f036778a84f82155d0714
+  reviewed_sha256: d3084da66f281ded2ac2c729837da90dd9a1e38362b680ecdb1a8a68bac8fd8a
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -117665,7 +117665,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 9274a9e3ac43e63e8dc1547867dd4cfca43b83ebd0a90f24fb35de838d7f1955
+  reviewed_sha256: 2694f87630a440750e2f249eab2db4ffc4dc62d7977df1e456a57f0d0b563f7a
 - path: packages/cas/frame/machines.bar_count.add_person.json
   role: implementation
   mode: manifest
@@ -117767,7 +117767,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 685a72d0ec55a8f03c66fbb514df17601deadc5f9ceb3cda29730536fb5c216f
+  reviewed_sha256: 224d00d4468d284290062255b7716f1fa7231b3073cb7782d0e02419e9bb4869
 - path: packages/cas/frame/machines.bar_count.add_session.json
   role: implementation
   mode: manifest
@@ -117869,7 +117869,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 5dfe20dc0ab8cd5c9b914be98eced74b6b07142af976260fc1504b504a3f11d7
+  reviewed_sha256: 0f00f8ee19418f95a4ec88340dc89d320760733dcb21d0f51f0f572eec1c7777
 - path: packages/cas/frame/machines.bar_count.add_world.json
   role: implementation
   mode: manifest
@@ -117971,7 +117971,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: cbd609b3c5b1c45fd5f0c81d6a333495b854f493b832c91d11a464ea8be371a5
+  reviewed_sha256: bfbf03bedbb736af8a22fe21ea3621670e94d5c73d9f0b0799050116be625db5
 - path: packages/cas/frame/machines.bar_count.allowed.json
   role: implementation
   mode: manifest
@@ -118073,7 +118073,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 128102972dea553eed81d19d20de3983bcdcd3d250629e0a99f1de2bf0400712
+  reviewed_sha256: ddc767b899a9937e020e4b7e98a8d9a151e28b7c2094cfd909e47ef9e5b5dd63
 - path: packages/cas/frame/machines.bar_count.count_device.json
   role: implementation
   mode: manifest
@@ -118175,7 +118175,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: d4c042a53f4f6185c067b27a6df60b46f263dbfc5370535e65c75aeab4765df3
+  reviewed_sha256: dec1bd6bdea6506043007af89a4d0f37a24207a18784f85cd7c26b5316f0b144
 - path: packages/cas/frame/machines.bar_count.count_person.json
   role: implementation
   mode: manifest
@@ -118277,7 +118277,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 82a1624c9dced71853f9216a881b655b371be3c26ece7b87f6a01096527e364a
+  reviewed_sha256: 8f707b61e01fdf081acd6dd1ec0d473763d8b5d76db6ff19260f32f912a92779
 - path: packages/cas/frame/machines.bar_count.count_session.json
   role: implementation
   mode: manifest
@@ -118379,7 +118379,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 659beaf081418a6a327130502a59ed88b67a8a816daa8d2323b6b8fa234e775a
+  reviewed_sha256: 2cd1651aa21664e948d390b6065a74c05b0d5d51326c1c17630f7fc5df9a2625
 - path: packages/cas/frame/machines.bar_count.count_world.json
   role: implementation
   mode: manifest
@@ -118481,7 +118481,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 10044992648b1ebb043a67393ea866015f9aab2c27971f1033b27589cd4c9e03
+  reviewed_sha256: f71f69af7141a492dfb6a6550cf77adcf70e729dc8989e7d3ee16e7eefd2b3f7
 - path: packages/cas/frame/machines.bar_count.json
   role: implementation
   mode: manifest
@@ -118583,7 +118583,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 75814f6deb70928d526d9467bf71adb2ef574e7a5d0f90ea361af4023a57d36d
+  reviewed_sha256: 77749b174b6b8bde746472519f51bcc1c19ca42f27a5952680945c75e89dc9ac
 - path: packages/cas/frame/machines.bar_count.one.json
   role: implementation
   mode: manifest
@@ -118685,7 +118685,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 9e64cb22cdaf1a50e7b66161fd920308ae39fa1d944051912d46152492da54b3
+  reviewed_sha256: 057678ff07e802df618dc96e6b5ee35f44875dfdcb8793867de2e29198055ea7
 - path: packages/cas/frame/machines.bar_count.opened_device.json
   role: implementation
   mode: manifest
@@ -118787,7 +118787,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 66b8cf8bc60c49cfee0d6ce61533d586933f5345bd7c9eae99a5c157c448a69b
+  reviewed_sha256: c1798620e4dd89bb1c3c8ad6b841cd5e5aa7d36427b2f454bcc7a5cd5238aaf0
 - path: packages/cas/frame/machines.bar_count.opened_person.json
   role: implementation
   mode: manifest
@@ -118889,7 +118889,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 0ac32fd9204561c761526707855d57180147c04c508e53b7799efa873804c425
+  reviewed_sha256: 9699da1776586e27d555a89ea7211ec3f14d7f3b215f02d2f0976ac0f6127e21
 - path: packages/cas/frame/machines.bar_count.opened_session.json
   role: implementation
   mode: manifest
@@ -118991,7 +118991,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 67ac5511157fdf4e2f84e0883f131e29ef7166b9a537c3a3ce063d5e14c3eb94
+  reviewed_sha256: 8f83a2b4c2905c8725a549ce3dc7e84026bf17670173a4a2a78badf8c7818696
 - path: packages/cas/frame/machines.bar_count.opened_world.json
   role: implementation
   mode: manifest
@@ -119093,7 +119093,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 05f0598e33041cef83f3bab90d752be733bbfc7554a9c0b2234c39fbf37118f0
+  reviewed_sha256: da6a6a7ed65ea56b270b1e72f66eedfe2c307a37ee0c718d0655b37fe6fd3d10
 - path: packages/cas/frame/navigation.gallery.json
   role: implementation
   mode: manifest
@@ -125103,7 +125103,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: 7a853838bf2ee54817c862a8a2396bca0cad959f24109689e3c9d3ba6818d5e7
+  reviewed_sha256: 3d3a3342ec30112d8c8ba074700597bf92f3c0e9ef19fb6ea2c32b1ef4d9b16d
 - path: packages/cas/manual.md
   role: support
   mode: generated
