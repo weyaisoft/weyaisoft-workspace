@@ -6945,7 +6945,7 @@ files:
   reason: Mapped from its trace comment (BRN-0002 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012
     BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026
     BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0022
-    REQ-0029 REQ-0033 REQ-0035 REQ-0036 REQ-0047 REQ-0048 REQ-0045 REQ-0046 REQ-0032 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0043 REQ-0044 REQ-0050 REQ-0051).
+    REQ-0029 REQ-0033 REQ-0035 REQ-0036 REQ-0047 REQ-0048 REQ-0045 REQ-0046 REQ-0032 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0043 REQ-0044 REQ-0050 REQ-0051 REQ-0007 REQ-0009 REQ-0010 REQ-0011 REQ-0014 REQ-0023 REQ-0024 REQ-0025 REQ-0027).
   references:
   - id: BRN-0002
     reviewed_revision: 2
@@ -7088,7 +7088,34 @@ files:
   - id: REQ-0051
     reviewed_revision: 1
     review_note: Added as goal 17 on 2026-11-08; reviewed against revision 1.
-  reviewed_sha256: 288cfd45facbfe688cc3bcb2fdfc8daa19011806f0f568af77b8db952d5a3685
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Added for goal 19 and 20 on 2026-11-08; reviewed against revision 2.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Added for goal 19 on 2026-11-08; reviewed against revision 1.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Added for goal 20 on 2026-11-08; reviewed against revision 2.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Added for goal 19 on 2026-11-08; reviewed against revision 1.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Added for goal 19 on 2026-11-08; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Added for goal 27 on 2026-11-08; reviewed against revision 2.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Added for goal 19 and 26 on 2026-11-08; reviewed against revision 3.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Added for goal 26 on 2026-11-08; reviewed against revision 3.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Added for goal 18 on 2026-11-08; reviewed against revision 2.
+  reviewed_sha256: ef19ee56d885966eb2b566ca6f702c969dd2a29e4897a60a117aa97044e37a2e
 - path: PRD/implementation.yaml
   role: planning
   mode: inline
@@ -94928,7 +94955,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 338ff6946218f6d41f198337d4cdad169d4e386191f0d4d21d6bdb0d8720186c
+  reviewed_sha256: 291bd3ed9bc7815dbfda1a57aeb23a1e13387eb8394356e161663a8b5025d59c
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -112400,7 +112427,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: da558beeeb90ebcda014ad6936da2f6cbd0fb580c4329ff90a90fdc755bec102
+  reviewed_sha256: df2f30abfb5ab764cdbf39dace1ec59d9f34397af3d88e650c66ff31bf611f17
 - path: packages/cas/.gitattributes
   role: support
   mode: inline

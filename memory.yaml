@@ -49,6 +49,15 @@ open_questions: []
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
+  - id: remaining_goals
+    outcome: "owner asked (2026-11-08) for one task that gets through every remaining goal in PRD/goals.md - goals 12 to 27, the last being CAS release acceptance - after a gap analysis turned each uncovered brainstorm and PRD criterion into a goal."
+    status: open
+    acceptance_check: "Goals 12 to 27 each merged with their done line met and recorded in changelog.yaml, ending with goal 27 (CAS release acceptance, owner's acceptance recorded)."
+    evidence:
+      - "Gap analysis on main 3c762e75 (2026-11-08) by three internal checkers (roadshow-progress:qa-high), each reading code and tests rather than status fields - foundation requirements (nine met, eight partly, REQ-0042 missing), the requirements behind goals 1 to 17 (goals 1, 3, 5, 6 and 7 leave criteria unbuilt; 16 and 17 mostly built; 12 half; 14 and 15 nearly nothing), and the brainstorm, drafts, TradeSniper schema gaps (41 of 48 open) and parked ideas. PRD/goals.md gained goals 18 to 27, longer done lines for 12 to 17, and a list of items waiting on owner."
+    blockers:
+      - "owner's decision on how to proceed (he asked for the report first)."
+      - "Goal 20 - REQ-0007 says a running app keeps its revisions until restart, but the shell reloads them live (milestone 3, ticket 1741); owner decides which stays."
   - id: stale_task_hook
     outcome: "owner asked (2026-11-08) for a Stop hook that makes the lead close roadshow background-task rows still showing after their task ended."
     status: in_progress
