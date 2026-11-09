@@ -232,7 +232,7 @@ test.each(['http://127.0.0.1:3000', 'https://localhost:3299', 'http://[::1]:3299
   expect(connection.database).toBe(DB)
   expect(connection.queries).toHaveLength(1)
   expect(connection.queries[0].replaceAll('"', '').trim()).toMatch(/^select\s+\*\s+from\s+world_revision(?:\s+where\s+singleton\s*=\s*0)?\s*;?$/i)
-  expect(fake.procedures().every(p => ['app_image', 'setting_values', 'person_state'].includes(p!))).toBe(true)
+  expect(fake.procedures().every(p => ['app_image', 'setting_values', 'person_state', 'lasting'].includes(p!))).toBe(true)
   expect(fake.valueReads()).toEqual([[undefined, PROFILE]])
   expect(fake.stateReads()).toEqual([[PROFILE, undefined]])
 })
@@ -255,7 +255,7 @@ test('Done 2: an image revision rise rereads the image, profile values and perso
   await changed(container, 'New compiled screen')
   expect(at(container, NAV)?.style.width).toBe('280px')
   expect(at(container, NAV)?.querySelector('.fold-toggle')?.getAttribute('aria-expanded')).toBe('false')
-  expect(fake.procedures().slice(baseline).sort()).toEqual(['app_image', 'person_state', 'setting_values'])
+  expect(fake.procedures().slice(baseline).sort()).toEqual(['app_image', 'lasting', 'person_state', 'setting_values'])
   expect(fake.valueReads().at(-1)).toEqual([undefined, PROFILE])
   expect(fake.stateReads().at(-1)).toEqual([PROFILE, undefined])
 })
@@ -316,7 +316,7 @@ test('Done 2: a burst coalesces to one reread of the newest image', async () => 
   act(() => { live.publish(4n, 4n); live.publish(5n, 5n); live.publish(6n, 6n) })
   fake.world.revision = 6
   await changed(container, 'Newest burst'); await settle()
-  expect(fake.procedures().slice(baseline).sort()).toEqual(['app_image', 'person_state', 'setting_values'])
+  expect(fake.procedures().slice(baseline).sort()).toEqual(['app_image', 'lasting', 'person_state', 'setting_values'])
 })
 
 test('Done 2 edge: a newer revision arriving during a read is not lost or applied out of order', async () => {

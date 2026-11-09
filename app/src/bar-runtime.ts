@@ -1,11 +1,18 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0029 REQ-0036 REQ-0040 ARC-0012 ARC-0013 IMP-0012 IMP-0015
 // trace: BRN-0017 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0022 REQ-0025 REQ-0026 ARC-0014 IMP-0010
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { FoldStore } from './fold'
 import { type AppImage } from './image'
+import { LastingHost } from './lasting'
 import { loadRuntime } from './runtime'
+import type { StoredValueError } from './store'
 import { isFloating, isShown, machineBindings, startCapsuleMachines, type CapsuleMachines, type CapsuleStates, type MachineKind,
   type ProgramClock } from './capsule-machines'
 
+// The page's device storage; none where the browser refuses it, so device values last as long as the page.
+function deviceStorage(): Storage | undefined {
+  try { return window.localStorage } catch { return undefined }
+}
 const runtimeUrl = new URL('../../target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm', import.meta.url).href
 
 export interface BarRuntime {
@@ -38,6 +45,8 @@ export interface BarRuntime {
   // machines run or when the machine can't run (its error then shows on the capsule).
   machineState(id: string, kind: 'drag' | 'layout'): string | undefined
   send(id: string, kind: 'drag' | 'layout', event: string, allowed: boolean): { from: string; to: string } | undefined
+  // A person or world value the store refused to keep, under its variable's id (src/lasting.ts).
+  lastingErrors?: StoredValueError[]
 }
 
 // One session per loaded image. React requests redraws; state comes from the capsule's runtime instance.
@@ -46,12 +55,19 @@ export interface BarRuntime {
 // started, and those start from the states the machines on screen had, so an open bar stays open.
 // Timed programs (lifecycle.runs_hidden, src/capsule-machines.ts) keep one clock each across every session of the page.
 // Their steps redraw only the capsules that watch them, never the whole frame.
-export function useBarRuntime(image: AppImage | undefined, locale: string, compiled: AppImage | undefined = image): BarRuntime {
+// Variables that outlast a run keep their values across every session of the page, and beyond it as their lifetimes say
+// (src/lasting.ts): store is where person and world values are kept.
+export function useBarRuntime(image: AppImage | undefined, locale: string, compiled: AppImage | undefined = image, store?: FoldStore): BarRuntime {
   const bindings = useMemo(() => image ? machineBindings(image) : { show: {}, popOut: {} }, [image])
   const [loaded, setLoaded] = useState<{ machines?: CapsuleMachines; error?: string }>({})
   // The machines on screen, which the next session's machines start from and replace.
   const installed = useRef<CapsuleMachines | undefined>(undefined)
   const clocks = useRef(new Map<string, ProgramClock>())
+  const [lastingErrors, setLastingErrors] = useState<StoredValueError[]>([])
+  const lasting = useRef<LastingHost | undefined>(undefined)
+  lasting.current ??= new LastingHost(deviceStorage(), setLastingErrors)
+  // Before a new image's session opens, so it starts from the newest store rows.
+  useEffect(() => { lasting.current!.adopt(store) }, [store])
   const [version, redraw] = useState(0)
   const { machines, error } = loaded
   useEffect(() => {
@@ -69,7 +85,7 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
       try {
         const runtime = await loadRuntime(await fetch(runtimeUrl, { signal: controller.signal }))
         if (cancelled) return
-        opened = startCapsuleMachines(runtime, image, locale, compiled, installed.current?.states(), { clocks: clocks.current })
+        opened = startCapsuleMachines(runtime, image, locale, compiled, installed.current?.states(), { clocks: clocks.current, lasting: lasting.current })
         installed.current = opened; setLoaded({ machines: opened }); opened = undefined
       } catch (cause) {
         opened?.close(); opened = undefined
@@ -116,7 +132,8 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
       run(current => { moved = current.send(id, kind, event, allowed) })
       return moved
     },
-  }), [bindings, bound, machines, error, draw, watch, version])
+    lastingErrors,
+  }), [bindings, bound, machines, error, draw, watch, version, lastingErrors])
 }
 
 declare global { interface Window { capsuleMachines?: () => CapsuleStates } }

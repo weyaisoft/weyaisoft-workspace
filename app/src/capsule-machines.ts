@@ -1,6 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0029 REQ-0036 REQ-0040 ARC-0012 ARC-0013 IMP-0012 IMP-0015
 import { givenImage, object, setting, type AppImage, type Fields } from './image'
-import { type MachineRun, type Runtime, type RuntimeInputs, type RuntimeSnapshot } from './runtime'
+import { type Kept, type Lasting, type MachineRun, type Runtime, type RuntimeInputs, type RuntimeSnapshot } from './runtime'
 
 // Each engine mechanic a machine decides (decisions capsules_name_their_machines, drag_and_layout_machines): the setting
 // that names its machine and the exact states the app reads. capc checks the same table (resolve.rs MACHINE_SETTINGS).
@@ -55,7 +55,10 @@ export function machineBindings(image: AppImage) {
 // points, so a timer due between them (one started at an evaluation, or a longer period that isn't a multiple of the
 // shortest) shows up to one step late.
 export interface ProgramClock { origin: number; paused: number; since?: number }
-export interface HostClock { clocks?: Map<string, ProgramClock>; now?: () => number }
+// What the page keeps of variables that outlast a run (decision variable_lifetimes, src/lasting.ts): the values to give
+// a new session, what each run leaves, and the kept values a session refused, which the page forgets.
+export interface LastingKeeper { kept(): Kept[]; record(lasting: Lasting[]): void; forget(refused: { variable: string; instance: string | null }[]): void }
+export interface HostClock { clocks?: Map<string, ProgramClock>; now?: () => number; lasting?: LastingKeeper }
 const TIMED = new Set(['cycle', 'timer'])
 
 // Each program the app reads with a timed rule, and the shortest duration_ms among its timed rules.
@@ -128,7 +131,7 @@ export interface CapsuleMachines {
 export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?: string, compiled = image,
   from: CapsuleStates = {}, host: HostClock = {}): CapsuleMachines {
   const bindings = machineBindings(image), errors: CapsuleStates = {}
-  const { clocks = new Map<string, ProgramClock>(), now = Date.now } = host
+  const { clocks = new Map<string, ProgramClock>(), now = Date.now, lasting } = host
   // Each timed program's clock, started at its first session; a hidden one whose runs_hidden isn't true stops it.
   const timed = timedPrograms(image), paused = new Set<string>(), wall = now()
   for (const program of timed.keys()) {
@@ -143,7 +146,11 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     }
   }
   const timeOf = (clock: ProgramClock) => (clock.since ?? now()) - clock.paused
-  const session = runtime.open(givenImage(compiled), locale)
+  const session = runtime.open(givenImage(compiled), locale, lasting?.kept())
+  if (session.keptRefused?.length) lasting?.forget(session.keptRefused)
+  // While machines are taken back to the states they had on screen, what their actions leave isn't kept: the page's
+  // values are given back afterwards, so a replayed entry action doesn't count twice.
+  let replaying = false
   const active = new Map<string, Partial<Record<MachineKind, string>>>()
   const started = new Set<string>()
   let snapshot: RuntimeSnapshot | undefined
@@ -151,6 +158,7 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
   const checked = (run: MachineRun, kind: MachineKind) => {
     if (run.failure != null) throw Error(`The capsule machine failed: ${JSON.stringify(run.failure)}`)
     if (!contracts[kind].includes(run.state)) throw Error(`The ${kind} machine returned an invalid state.`)
+    if (run.lasting && !replaying) commit(run.lasting)
   }
   const inputsFor = (machine: string, id: string, allowed = true) => {
     // Host context is provided at declared ports, without naming a machine's guards or actions.
@@ -242,6 +250,16 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
       if (watchers.has(program) && !steps.has(program)) schedule(program)
     }, every - elapsed % every))
   }
+  // A run that changed a value programs may read is kept by the page, and programs that aren't timed are read again.
+  let held: string | undefined
+  const reread = () => { for (const program of [...evaluations.keys()]) if (!timed.has(program)) evaluations.delete(program) }
+  function commit(values: Lasting[]) {
+    const now = JSON.stringify(values)
+    if (now === held) return
+    held = now
+    lasting?.record(values)
+    reread()
+  }
   const output = (program: string, name: string) => {
     if (!evaluations.has(program)) evaluations.set(program, evaluate(program))
     const value = evaluations.get(program)![name] as { state?: string; value?: unknown } | undefined
@@ -255,6 +273,7 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     const value = output(program, 'count')
     return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : undefined
   }
+  replaying = Object.keys(from).length > 0
   for (const [id, had] of Object.entries(from)) {
     draw(id)
     for (const kind of kinds) {
@@ -265,6 +284,15 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
         if (was !== state(id, kind)) event(id, kind, reach[kind](was))
       } catch { /* A refused or failed event leaves the machine where it started. */ }
     }
+  }
+  if (replaying) {
+    replaying = false
+    if (lasting && session.keep) {
+      const given = session.keep(lasting.kept())
+      if (given.keptRefused.length) lasting.forget(given.keptRefused)
+      held = JSON.stringify(given.lasting)
+    }
+    reread()
   }
   return { bindings, errors, leftOut: session.leftOut ?? {}, draw, status, count, state,
     states: () => Object.fromEntries([...active].map(([id, kinds]) => [id,

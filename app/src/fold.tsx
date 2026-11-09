@@ -4,7 +4,7 @@
 import { createContext, useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { object, setting, type AppImage, type Capsule, type Fields } from './image'
 import type { Raised } from './keys'
-import { saveState, type StoreAddress, type StoredState, type StoredValue, type StoredValueError } from './store'
+import { saveState, type StoreAddress, type StoredLasting, type StoredState, type StoredValue, type StoredValueError } from './store'
 
 // A capsule folds when its resolved behaviour.foldable is true, and starts folded when behaviour.folded_default is too.
 export const foldable = (capsule: Capsule | undefined) => capsule !== undefined && setting(capsule, 'behaviour.foldable') === true
@@ -36,9 +36,10 @@ export const FoldContext = createContext<Folds>({ folded: () => false, toggle: (
 // The store the app was started against (ticket 1666): its address, the world revision its image was emitted at and
 // the profile's person-state rows, read at load and again after each live update (src/live-store.ts). refresh reads
 // them again, at least as new as the store's revision when it is called (ticket 1741). values are the stored setting
-// values read with them, with their revisions, which a moved floating capsule's save replaces (ticket 1901).
+// values read with them, with their revisions, which a moved floating capsule's save replaces (ticket 1901). lasting
+// are the world's and the profile's person- and world-lifetime variable values (decision variable_lifetimes).
 export interface FoldStore { address: StoreAddress; revision: number; rows: StoredState[]; values?: StoredValue[]
-  refresh?: () => Promise<FoldStore | undefined> }
+  lasting?: StoredLasting[]; refresh?: () => Promise<FoldStore | undefined> }
 
 // Which capsules are folded. Device folds use localStorage; unavailable storage leaves them in the session. Otherwise
 // a kept capsule starts from the profile's stored row (or behaviour.folded_default without one), and each fold or unfold
