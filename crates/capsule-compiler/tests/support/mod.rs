@@ -65,6 +65,59 @@ pub fn check(docs: &[(String, Value)], inputs: &[(String, Value)]) -> Report {
 pub fn emit(docs: &[(String, Value)]) -> Result<Vec<u8>, Report> {
     session(docs).emit_documents(&[], 0)
 }
+/// The world's image when it may hold a script that triggers itself, for runtime tests of the chain and queue budgets
+/// that stop such a loop in an image capc never checked. capc refuses those scripts (REQ-0040, L_RETRIGGER), so each
+/// trigger a script fires itself through compiles waiting on an unraised copy of what it waits for (an event of the
+/// same payload, or a variable of the same type), and the emitted image gets the trigger's real op back. Any other
+/// refusal, and a loop through other scripts, stands.
+pub fn emit_looping(docs: &[(String, Value)]) -> Result<Vec<u8>, Report> {
+    let mut docs = docs.to_vec();
+    let mut restored: Vec<(String, Value)> = vec![];
+    loop {
+        let report = match emit(&docs) {
+            Ok(bytes) if restored.is_empty() => return Ok(bytes),
+            Ok(bytes) => {
+                let mut image: Value = serde_json::from_slice(&bytes).unwrap();
+                for (id, op) in restored {
+                    image["capsules"][&id]["declaration"]["logic"]["op"] = op.clone();
+                    image["capsules"][&id]["execution"]["op"] = op;
+                }
+                return Ok(serde_json::to_vec(&image).unwrap());
+            }
+            Err(report) => report,
+        };
+        let mut triggers = vec![];
+        for d in &report.refusals {
+            match d.message.strip_prefix("script directly re-triggers itself through ") {
+                Some(trigger) if d.code == "L_RETRIGGER" && !restored.iter().any(|(id, _)| id == trigger) => triggers.push(trigger.to_string()),
+                _ => return Err(report),
+            }
+        }
+        for trigger in triggers {
+            let op = capsule_mut(&mut docs, &trigger)["logic"]["op"].clone();
+            let waited = op["ref"].as_str().unwrap_or_else(|| panic!("{trigger} waits on no ref")).to_string();
+            let unraised = format!("{waited}_unraised");
+            // Triggers waiting on the same thing share one copy.
+            if restored.iter().any(|(_, o)| o["on"] == op["on"] && o["ref"] == op["ref"]) {
+            } else if op["on"] == "event" {
+                let (doc, at) = docs.iter().enumerate()
+                    .find_map(|(i, (_, d))| d["events"].as_array().and_then(|es| es.iter().position(|e| e["id"] == waited.as_str())).map(|j| (i, j)))
+                    .unwrap_or_else(|| panic!("no document declares event {waited}"));
+                let mut event = docs[doc].1["events"][at].clone();
+                event["id"] = unraised.clone().into();
+                docs[doc].1["events"].as_array_mut().unwrap().push(event);
+            } else if op["on"] == "change" && op["source"] == "variable" {
+                let mut variable = capsule_mut(&mut docs, &waited).clone();
+                variable["id"] = unraised.clone().into();
+                docs.push((unraised.clone(), variable));
+            } else {
+                panic!("{trigger}: emit_looping can't stand in for a {} trigger", op["on"]);
+            }
+            capsule_mut(&mut docs, &trigger)["logic"]["op"]["ref"] = unraised.into();
+            restored.push((trigger, op));
+        }
+    }
+}
 /// Each refusal as `code capsule path: message`, for asserting on reasons.
 pub fn reasons(report: &Report) -> Vec<String> {
     report.refusals.iter().map(|d| format!("{} {} {}: {}", d.code, d.capsule, d.path, d.message)).collect()

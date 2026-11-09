@@ -78,7 +78,8 @@ test('with stored values, the bar runtime opens the store\'s compiled image and 
   await waitFor(() => expect(window.capsuleMachines?.()[BOTTOM]?.pop_out).toBe('docked'))
   fireEvent.click(bar)
   // Ticket 2529: a press no longer reaches the pop-out machine (its menu's Pop out and Dock do); the show machine still takes it.
-  expect(runtime.events).toEqual(['machines.bar_show gesture.press'])
+  // Goal 12d: CAS's bottom bar shows through cas.machines.bar_count, which also counts its openings.
+  expect(runtime.events).toEqual(['cas.machines.bar_count gesture.press'])
   await waitFor(() => expect(section(container, BOTTOM)!.dataset.state).toBe('open'))
   // The drawn bar has the stored thickness.
   expect(section(container, BOTTOM)!.style.minHeight).toBe('60px')

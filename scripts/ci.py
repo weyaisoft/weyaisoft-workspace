@@ -3,7 +3,8 @@
 """Run the Traceability workflow's checks locally, in its order, stopping at the first failure.
 
 Usage: python -B scripts/ci.py --event pr|push [--base REF] [--list]
-pr runs the quick gates the workflow runs on a pull request; push runs every step, as on main.
+pr runs the quick gates the workflow runs on a pull request, then the tests the change reaches
+(scripts/impacted_tests.py, local only); push runs every step, as on main.
 The steps and their commands come from .github/workflows/traceability.yml and the selection from
 scripts/ci_paths.py, so neither is copied here. Every child starts hidden; its output is kept and
 only a failed step's last 40 lines are shown.
@@ -20,6 +21,7 @@ import time
 import yaml
 
 import ci_paths
+import impacted_tests
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github/workflows/traceability.yml"
@@ -164,9 +166,15 @@ def main(argv=None):
                 print(f"{number:3}. {step['name']}{where}")
                 for line in step["run"].splitlines():
                     print(f"       {line}")
+            if args.event == "pr":
+                print("then the tests the change reaches:", flush=True)
+                return impacted_tests.main(["--base", args.base, "--list"])
             return 0
         check_builds(chosen)
-        return run(chosen, args.base, args.event)
+        code = run(chosen, args.base, args.event)
+        if code == 0 and args.event == "pr":
+            code = impacted_tests.main(["--base", args.base])
+        return code
     except Refused as error:
         print(f"ci: {error}", file=sys.stderr)
         return 1

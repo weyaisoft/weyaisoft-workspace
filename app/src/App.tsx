@@ -273,7 +273,14 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
   const placed = useMemo(() => withTargets(source, moved.targets), [source, moved.targets])
   // A named layout previewed from the menu (ticket 2580) draws in place of the person's own values; the menu itself keeps
   // reading the person's own image.
-  const layouts = useLayouts(placed, root, locale, store, elements.current)
+  // Goal 12: the drag and layout-switch machines run in the bar runtime beside the bar and pop-out machines.
+  const machines = useMemo(() => barRuntime && {
+    drag: { state: (id: string) => barRuntime.machineState(id, 'drag'),
+      send: (id: string, event: string, allowed: boolean) => barRuntime.send(id, 'drag', event, allowed) },
+    layout: { state: (id: string) => barRuntime.machineState(id, 'layout'),
+      send: (id: string, event: string, allowed: boolean) => barRuntime.send(id, 'layout', event, allowed) },
+  }, [barRuntime])
+  const layouts = useLayouts(placed, root, locale, store, elements.current, machines?.layout)
   const image = layouts.image
   const layout = useMemo(() => scene(image), [image])
   const folds = useFolds(image, root, elements.current, store)
@@ -299,9 +306,12 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
       ...[...layout.notes].map(([id, message]) => ({ capsule: id, setting: '', message })), ...fitted.errors]
   }, [compiled, saved, leftOut, root, layout, image, fitted])
   // A fold or a move the store refused shows on its capsule as a stored-value error does.
-  const given = useMemo(() => folds.errors.length || moved.errors.length || barSizes.errors.length || layouts.errors.length || contained.length
-    ? [...storedErrors, ...contained, ...folds.errors, ...moved.errors, ...barSizes.errors, ...layouts.errors] : storedErrors,
-    [storedErrors, contained, folds.errors, moved.errors, barSizes.errors, layouts.errors])
+  // A person or world value the store refused to keep shows under its variable, so on the root (src/lasting.ts).
+  const lastingErrors = barRuntime?.lastingErrors
+  const given = useMemo(() => folds.errors.length || moved.errors.length || barSizes.errors.length || layouts.errors.length || contained.length ||
+    lastingErrors?.length ? [...storedErrors, ...contained, ...folds.errors, ...moved.errors, ...barSizes.errors, ...layouts.errors,
+      ...lastingErrors ?? []] : storedErrors,
+    [storedErrors, contained, folds.errors, moved.errors, barSizes.errors, layouts.errors, lastingErrors])
   // A stored-value error shows on its capsule while that capsule is drawn. Every capsule the frame doesn't draw now
   // (not shown, on another page, in a folded or closed parent or a form without a body) is unmounted, so its error
   // shows on the app root instead, naming the capsule; no error is lost.
@@ -322,7 +332,7 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
   [pageId, pages, compiled, saved, layout])
   const frame = useFrameState(root, pages, shownPage, barRuntime, barSizes)
   const dock = useDockMoves(image, locale, root, elements.current, moved.moves, drawn,
-    () => framedCapsules(image, layout, root, frame, folds, given))
+    () => framedCapsules(image, layout, root, frame, folds, given), machines?.drag)
   // The drawing components keep their identity while the frame state changes, so choosing a page, tab or bar
   // redraws in place instead of remounting the tree and losing focus.
   const Draw = useMemo(() => drawing(image, layout, locale, registry, contracts, elements.current),
@@ -898,7 +908,7 @@ export function App() {
   const live = useLiveStore(query)
   const view = live.active ? { ...live.view, error: live.error } : loaded
   const locale = query.get('locale') ?? 'en-GB'
-  const barRuntime = useBarRuntime(view.image, locale, view.compiled)
+  const barRuntime = useBarRuntime(view.image, locale, view.compiled, view.store)
   // Once installed, the frame stays up while a live update's new image opens its session.
   const installed = useRef(false)
   if (barRuntime.ready) installed.current = true

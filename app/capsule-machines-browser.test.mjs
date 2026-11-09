@@ -69,7 +69,7 @@ async function pressBar(page, id, key, state) {
   await page.keyboard.press(key)
 }
 
-for (const width of [1440, 375]) test(`CAS's bottom bar opens and closes twice at ${width} px by its own instance of machines.bar_show`, async () => {
+for (const width of [1440, 375]) test(`CAS's bottom bar opens and closes twice at ${width} px by its own instance of its show machine`, async () => {
   const { page, errors, capsule, bar } = await open(cas, width)
   try {
     const both = bar(BOTTOM)

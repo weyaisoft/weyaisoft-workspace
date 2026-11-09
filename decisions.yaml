@@ -755,3 +755,121 @@ decisions:
     decision: During a script or machine run a shared variable reads the value it held when the run started - an earlier run's committed write, else the host's value, else its starting value - and the run's own shared writes apply only when it ends without an error. A local variable is the run's working state, not a value other runs can see, so it reads what the run has set. Wired values are already fixed for a run. Decided by the builder; owner can overturn it.
     consequences:
       - crates/capsule-runtime/src/lib.rs Session::variable.
+
+  - id: trace_ends_at_first_secret
+    date: "2026-11-08"
+    title: A run's trace ends at the first step whose way is secret
+    status: accepted
+    context: REQ-0037 asks for a trace of each script run, and REQ-0040 says a secret must not show in what the run leaves behind. Which steps ran after a step whose outcome or reach is secret, and whether a later step failed, tell what the secret was.
+    decision: The runtime ends the trace at the first step, or the first rule with no output, whose outcome or reached label is true. That step is recorded with its exit and error code as secret and no inputs or outputs (a step only reached through a secret is left out). Steps still open when the trace ends are marked open at the end, and every later step is left out. A public rule's failure is charged to its step's record. A trace is written only against the image the run used. capc marks a timer step as decided by its timer. A secret also carries across runs, through the Session rather than capc's labels. A script or machine run that a secret decided marks what it left behind (op state, earlier values, shared variables it set or failed to set, throttle windows, its machine instance), everything it could have written on a way the secret did not send it (every op state, earlier value and throttle window under its path, and every shared variable it or a script it uses could set) and the runs it started. A later run that reads a marked value is decided by the secret too, so its trace ends at the step that read it. A run that starts with that mark has no steps in its trace. A run that sets a shared variable on public grounds alone clears its mark; op state, earlier values, throttle windows and machine instances stay marked for the rest of the session. ScriptRun and MachineRun report reached_secret. Decided by the builder; owner can overturn it.
+    consequences:
+      - crates/capsule-runtime/src/trace.rs, script.rs, machine.rs, queue.rs, lib.rs; crates/capsule-compiler/src/confidentiality.rs.
+      - A trace shows less of a run that touches a secret, or reads what such a run left; size and budget leaks are on PRD/triage.md.
+      - Program evaluations neither mark nor read the marks (PRD/triage.md). How many runs a chain makes, a failed machine start and the host-facing shared values still show a secret run happened (PRD/triage.md).
+  - id: run_recording_beside_trace
+    date: "2026-11-08"
+    title: Replay reads a recording kept beside the trace, not the trace itself
+    status: accepted
+    context: Goal 9 also asks for a run to be replayed from what was recorded. The trace schema (capsuleer/trace@1) is closed, capc checks it, and it leaves out secret steps, so it cannot hold what a rerun needs.
+    decision: A traced run keeps a recording beside its trace - its trigger, its host inputs (recorded clock, events and effect completions among them) and the session state it could read (shared variables; the op states, values kept from earlier runs and throttle windows under its script's path, since a run reads no other; and a queued run's chain budget so far). Session::replay reruns it in a fresh session and gives the same run and trace. A run that a secret decided (its trace ends at a secret, it read a marked value, or it started marked, all of which end its trace) keeps no recording, since a replay would show what the trace leaves out; replaying it is refused because there is nothing to replay. The recording leaves out every op state, earlier value, shared variable and throttle window an earlier secret-decided run marked - a run that read one would have been decided by the secret, so a recorded run never read them, and leaving them out keeps the replay exact and keeps secret-decided state out of what the run leaves behind. So the recording needs no copy of the session's marks. The recording lives in memory with the run; writing it to disk comes with goal 13's trace logging. The trace schema and capc stay as they are. Decided by the builder; owner can overturn it.
+    consequences:
+      - crates/capsule-runtime/src/script.rs Recording, Session::replay, Session::started; lib.rs Session::marked; queue.rs.
+  - id: layout_switch_fault
+    date: "2026-11-08"
+    title: A store address fault makes a layout switch fail part way, and each store refusal shows its code
+    status: accepted
+    context: Goal 10 asks that a CAS layout switch which fails part way rolls back to the previous layout, and that errors carry their codes. A switch is one change set the store takes whole or refuses whole, so it already rolls back, but nothing could make a real switch fail on demand, and the app kept only each refusal's message, dropping its code.
+    decision: The store address takes &fault=layout-switch (any other fault is refused, as a bad store address is). Under it, every layout apply sends its plan with the last entry naming one revision past the stored one (a reset entry's revision, or failing that a set entry's replaces_revision), so the real store refuses the change set at that entry after the rest have checked, and writes none of it. A query parameter keeps it with the other store address parameters and needs no build switch or cas.py change; it can only make the person's own switch fail. The app leads each store refusal's message with its code and a colon, unless the message already starts with it, as capc's T_CONTRAST wording does. Decided by the builder; owner can overturn it.
+    consequences:
+      - app/src/store.ts storeAddress (fault) and post (refusal codes); app/src/layouts.tsx faulted and the apply.
+      - Every store refusal the app shows now names its code, in the layout, history, rollback, theme and setting alerts.
+  - id: unknown_op_wording
+    date: "2026-11-08"
+    title: capc names an op the schema doesn't list
+    status: accepted
+    context: Goal 11 (REQ-0039) asks that unlisted ops be refused with a coded reason. capc refused them at the shape check as S_ALTERNATIVE "matches 0 of oneOf" (an op object) or S_ENUM listing every op name (an op name), which said neither which name was wrong nor that it was an op.
+    decision: Where the schema lists no op of that name, the shape refusal at the op keeps its code and nearest names and is worded "unknown op NAME". An op the schema lists but the catalogue lacks is unchanged - resolve refuses it as R_UNKNOWN_NAME "unknown op NAME" - and so is an op whose other fields are wrong. Decided by the builder; owner can overturn it.
+    consequences:
+      - crates/capsule-compiler/src/schema.rs suggest_ops; capsuleer-schemas/examples/expect-capc.json pins ops-unknown.json as "unknown op sort_custom".
+  - id: goal_build_order
+    date: "2026-11-09"
+    title: Build goals 18 and 19 first, then 12 to 17, then 20 to 27
+    status: accepted
+    context: The gap analysis of 2026-11-08 added goals 18 to 27 after goals 12 to 17. Goal 18 (REQ-0027) asks that every schema gap or compiler fault be logged as it's found, and goal 19 (REQ-0007, REQ-0024) adds a guard that fails the build for a type, op or refusal code without examples. owner said wwud on the order. Decided by the builder; owner can overturn it.
+    decision: Build goal 18, then goal 19, then goals 12 to 17 in their order, then 20 to 27. Goal numbers stay as they are, so records that cite them stay true.
+    consequences:
+      - "Faults met while building goals 12 to 17 land in packages/cas/failures.yaml as they're found, and their new types, ops and codes can't merge without examples."
+      - PRD/goals.md states the build order under the goal table.
+  - id: type_revisions_until_restart
+    date: "2026-11-09"
+    title: A running app keeps its type revisions until restart; everything else updates live
+    status: accepted
+    context: REQ-0007 says a new type revision reaches capsules at the next compile and a running app keeps the revisions it was built on until it restarts. The shell reloads its image live whenever the store's image revision rises (app/src/live-store.ts, milestone 3), which other requirements need (REQ-0048's preview follows live updates; TST-0021 checks live updates). The gap analysis read this as a conflict. owner said wwud. Decided by the builder; owner can overturn it.
+    decision: Both hold, as REQ-0007 is written - values, layouts and other change sets keep updating a running app live, but the type revisions it started on stay until it restarts, and a newer type revision shows as waiting for a restart. Built in goal 20.
+    consequences:
+      - "PRD/goals.md goal 20's done line says so; REQ-0007 is unchanged."
+  - id: drag_and_layout_machines
+    date: "2026-11-09"
+    title: Drag and the held layout switch run on machines the capsules name, like bar and pop-out
+    status: accepted
+    context: Goal 12 (REQ-0040) asks that CAS's drag and layout switching run on state machines, as showing a bar and popping out already do. Decision capsules_name_their_machines left drag and whole-shell layout switching to get their own machine settings. The app drove both from product code (app/src/drag-move.ts, app/src/layouts.tsx). Decided by the builder; owner can overturn it.
+    decision: >-
+      Two more catalogued ref-to-capsule settings, checked as the first two are.
+      behaviour.drag_machine (states resting, dragging; default machines.drag), one instance per capsule dragged by its grip: gesture.grab takes it to dragging when the capsule has somewhere to go, gesture.drag (let go) back to resting only over an offered place, gesture.cancel (Escape, focus lost, pointer cancelled) back to resting. The app outlines places and follows the pointer only while the machine says dragging, and saves the move only when the let-go took the machine to resting; a let-go it refuses is cancelled.
+      behaviour.layout_machine (states settled, choosing; default machines.layout_switch), one instance on the app root: layout.hold takes it to choosing, layout.apply back to settled only when letting go would apply a layout, layout.cancel back to settled. The held switch previews only while the machine says choosing and applies only when layout.apply took it to settled; choosing a layout from the menu goes layout.hold then layout.apply. Hovering a layout in the menu stays a preview, which writes nothing.
+      Both machines' states last the session - a store refresh keeps them, as it keeps bar and pop-out states, and a restart starts at resting and settled.
+    consequences:
+      - "core.json gains machines.drag, machines.layout_switch and the renderer events gesture.grab, gesture.cancel, layout.hold, layout.apply and layout.cancel; capc and the app share one contract table each."
+      - "Goal 12's other parts land as their own slices - refusing indirect self-triggers, and variables kept for exactly their lifetime across a restart."
+  - id: variable_lifetimes
+    date: "2026-11-09"
+    title: Each variable lifetime is kept where it says, by one runtime rule and the host's storage
+    status: accepted
+    context: Goal 12 (REQ-0040) asks that each lifetime survives exactly the boundaries it names (run end, app restart, device, profile). The runtime reads no lifetime - script locals reset every run, shared variables and machine locals last the runtime Session whatever they declare, and nothing is kept across a restart. The store keeps only person-lifetime state fields, per profile (stored_person_state). Decided by the builder under wwud; owner can overturn it.
+    decision: >-
+      One runtime rule for local and shared variables, script and machine alike - a run reads a variable's last committed
+      value when its lifetime outlasts a run, else its declared value, and its writes commit only when the run ends without
+      an error; a run-lifetime variable never keeps a write past its run, and machine locals stay per instance.
+      Where each value lives - run in the run; session in page memory for as long as the app runs, so a restart loses it; device in this
+      device's storage, one value for every profile on it; person in the store per local profile; world in the store, one value for everyone.
+      Person and world values share one store table of lasting values, keyed by variable, machine instance and profile
+      (none for world), and change sets write them through their own lasting and lasting_reset entries, which capc checks
+      as it checks person state - the variable exists and declares that lifetime, the value fits its type, revisions
+      match. They don't reuse person-state rows, whose short lower-case field and required profile can't name a machine
+      instance (a capsule id such as cas.bar.right) or a world value.
+      The host gives the runtime the session, device, person and world values when it opens a session and reads back what
+      each run committed to them, then keeps them; the runtime keeps no storage of its own. The app opens a new runtime
+      session whenever a store read brings a new image (every save), so it carries session values into the replacement
+      itself, and gives its values back after replaying machines to the states they had on screen, so a replayed entry
+      action doesn't count twice (12d, decided by the lead; owner can overturn it).
+      Two slices - 12c makes the runtime follow the rule and hand lasting values over, proved at each boundary in the
+      runtime's tests; 12d stores them in the app and the store and shows a restart keeping only what should survive.
+    consequences:
+      - "The wasm ABI's open takes the lasting values and each machine and script run reports what it committed to them."
+      - "A stored value the runtime no longer accepts (the image dropped the variable, or changed its type or lifetime) is left out at open and listed in kept_refused, so the host forgets it; a malformed or repeated entry refuses the open (review of PR 499)."
+      - "capc and the store accept person and world variables' values in a change set's lasting and lasting_reset entries, held in their own store table (12d)."
+      - "Whether an instance names a machine that holds the variable is the runtime's check on open (kept_refused); capc refuses an instance only on a shared variable, where none can apply."
+      - "The runtime's open and lasting cover session values too, and the wasm ABI gains keep, which gives values after runs and replaces what those runs left (12d)."
+      - "The app keeps device values in localStorage per store, for every profile, and saves person and world values one change set at a time, as folds save; a refused save shows under the variable and the store's next read puts the value back (12d)."
+      - "Decided by the lead (owner can overturn): the newest write to a person or world value wins, as a fold's does - each save names the newest stored row's revision, so two pages changing one value at once can each save over the other, and two openings counted at once can count as one. An atomic update would be a new change set entry, outside goal 12. Device values are merged per variable on write, so two pages on one device keep each other's other values (review of 12d)."
+      - "The session on screen takes exactly the page's values whenever they change outside its runs (a store read, a reset, a refused save, another page on this device), and after a replay: the runtime's keep puts any value the host no longer gives back to its declared value, so a reset stays reset (review of 12d)."
+  - id: delivery_audit_each_goal
+    date: "2026-11-09"
+    title: Delivery speed is measured at the end of every goal, and the slowdowns it found change how slices are built
+    status: accepted
+    context: >-
+      owner, 2026-11-09 - "can we audit how much the repo has regressed ... the more we progress the slower this seems
+      to be getting". The audit (docs/delivery/README.md) found the time per slice flat at 0.3 to 2.0 h, but main's
+      push run up from 10.5 to 110.7 min, almost all of it the whole app suite, and main red 29% of the time because
+      the local PR gate runs no test suite. In the solo era tests and fix loops took 27.0% of slice time and waiting
+      on sub-agents 31%.
+    decision: >-
+      Decided by the lead (owner can overturn). scripts/delivery reruns at the end of each goal and its numbers are
+      added to docs/delivery/README.md. The local PR gate gains the tests a change touches (vitest related, cargo test
+      for each changed crate, the scripts tests that read a changed path). Before a full suite, the tests are grepped
+      for the ids a change renames, and the app suite's projects run side by side, each stopping at its first failure.
+      A slice's records go in its own pull request. The builder works on the next independent step while a sub-agent
+      runs. Review rounds stop at three, and a re-review reads only the new diff.
+    consequences:
+      - "Pruning tests, dropping fail-fast on the full suite, and speeding up GitHub's push run stay owner's call; the audit brings him the evidence first."
+      - "A finding that recurs becomes a capc, lint or test rule rather than more guidance (Lauren Tan's order: architecture, CI, skill, human)."

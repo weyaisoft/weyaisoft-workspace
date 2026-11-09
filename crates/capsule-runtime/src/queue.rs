@@ -18,12 +18,15 @@ struct Request {
     trigger: String,
     inputs: Inputs,
 }
-struct Chain {
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct Chain {
     max_runs: u64,
     max_steps: u64,
     runs: u64,
     steps: u64,
     exhausted: bool,
+    /// A run in the chain was decided by a secret, so every run after it is too.
+    tainted: bool,
 }
 pub(crate) struct Queue {
     owner: String,
@@ -39,6 +42,12 @@ pub(crate) struct Queue {
     active_chain: usize,
 }
 impl Queue {
+    /// A queue holding only a replayed run's causal chain as it stood when the run started: nothing waits or arrives,
+    /// so the run spends the chain's budget as it did the first time.
+    pub(crate) fn replaying(owner: &str, chain: Chain, now: Option<i64>) -> Self {
+        Self { owner: owner.into(), script: true, capacity: 0, policy: Policy::Refuse, waiting: VecDeque::new(), arrivals: None,
+            overflows: vec![], next_id: 1, now, chains: BTreeMap::from([(0, chain)]), active_chain: 0 }
+    }
     fn offer(&mut self, request: Request) {
         if self.waiting.len() < self.capacity {
             self.waiting.push_back(request);
@@ -170,7 +179,7 @@ impl Session<'_> {
                 queue.policy = policy;
                 queue.now = active.inputs.at;
                 queue.active_chain = active.chain;
-                let chain = queue.chains.entry(active.chain).or_insert(Chain { max_runs, max_steps, runs: 0, steps: 0, exhausted: false });
+                let chain = queue.chains.entry(active.chain).or_insert(Chain { max_runs, max_steps, runs: 0, steps: 0, exhausted: false, tainted: false });
                 if chain.runs == chain.max_runs { chain.exhausted = true; }
                 else { chain.runs += 1; }
                 completed.push((active.id, execute(self, &active.trigger, &active.inputs)?));
@@ -203,8 +212,21 @@ impl Session<'_> {
         chain.steps += 1;
         true
     }
+    /// The active script run's causal chain as far as it has been spent, when the run is queued.
+    pub(crate) fn chain_so_far(&self) -> Option<Chain> {
+        self.queue.as_ref().filter(|q| q.script).map(|q| q.chains[&q.active_chain].clone())
+    }
     pub(crate) fn chain_exhausted(&self) -> bool {
         self.queue.as_ref().is_some_and(|q| q.chains[&q.active_chain].exhausted)
+    }
+    /// Whether a run that a secret decided started the active run, directly or through others.
+    pub(crate) fn chain_tainted(&self) -> bool {
+        self.queue.as_ref().is_some_and(|q| q.chains.get(&q.active_chain).is_some_and(|c| c.tainted))
+    }
+    pub(crate) fn taint_chain(&mut self) {
+        if let Some(chain) = self.queue.as_mut().and_then(|q| q.chains.get_mut(&q.active_chain)) {
+            chain.tainted = true;
+        }
     }
 
     pub(crate) fn queue_time(&mut self, script: bool, inputs: &Inputs, index: usize) {

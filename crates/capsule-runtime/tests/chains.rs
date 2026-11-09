@@ -41,9 +41,14 @@ fn wire(from: &str, output: &str, to: &str, input: &str) -> Json {
     json!({"from":{"capsule":from,"port":output},"to":{"capsule":to,"port":input}})
 }
 fn binding(port: &str) -> Json { json!({"port":port,"source":{"kind":"context","ref":format!("qa.{port}")}}) }
+/// The fixture's image. Its root triggers itself, which capc refuses (REQ-0040); the chain budget is the runtime's
+/// backstop for an image that holds such a loop anyway.
+fn emitted(docs: &[(String, Json)]) -> Json {
+    let bytes = compiler_support::emit_looping(docs).unwrap_or_else(|r| panic!("invalid chain fixture: {:?}",compiler_support::reasons(&r)));
+    serde_json::from_slice(&bytes).unwrap()
+}
 fn compiled(docs: &[(String, Json)]) -> Image {
-    let bytes = compiler_support::emit(docs).unwrap_or_else(|r| panic!("invalid chain fixture: {:?}",compiler_support::reasons(&r)));
-    Image::load(&bytes).unwrap()
+    Image::load(&serde_json::to_vec(&emitted(docs)).unwrap()).unwrap()
 }
 
 /// Adapted from 1148's emitting_script review probe. Without fanout, every run has exactly five flow steps,
@@ -126,6 +131,30 @@ fn a_chain_under_both_limits_succeeds_and_equality_is_allowed() {
     assert_eq!(runs.iter().map(|(_,run)| run.steps.len()).sum::<usize>(),10);
     // Enforcement guard: a permissive scheduler alone must not make this acceptance test green on main.
     stopped(&batch(&image,&input(Some(1),Some(10),false)).0,1);
+}
+
+#[test]
+fn a_run_a_secret_decided_hides_the_runs_it_started() {
+    let labelled = |secret: bool| {
+        let mut json: Json = emitted(&declarations(None));
+        for c in json["capsules"].as_object_mut().unwrap().values_mut() { c.as_object_mut().unwrap().remove("confidential"); }
+        if secret { json["capsules"][RAISE]["confidential"] = json!({"outcome": true}); }
+        Image::load(&serde_json::to_vec(&json).unwrap()).unwrap()
+    };
+    let runs = |image: &Image| batch(image,&input(Some(2),Some(10),false).traced()).0.iter().map(|(_,run)| {
+        let trace = run.trace(image,"qa.trace.chain").unwrap();
+        (run.reached_secret(),trace["steps"].as_array().unwrap().iter().map(|s| s["capsule"].as_str().unwrap().to_string()).collect::<Vec<_>>())
+    }).collect::<Vec<_>>();
+    let open = runs(&labelled(false));
+    assert_eq!(open.len(),2);
+    assert!(open.iter().all(|(crossed,steps)| !crossed && steps.iter().any(|s| s == END)),"{open:?}");
+    // Whether the child raised the event that started the second run is the secret: the second run shows no step.
+    let hidden = runs(&labelled(true));
+    assert_eq!(hidden,vec![(true,vec![GO.to_string(),CHILD_GO.to_string()]),(true,vec![])]);
+    // Neither keeps a recording, the second, which started marked, included.
+    let kept = |image: &Image| batch(image,&input(Some(2),Some(10),false).traced()).0.iter().map(|(_,run)| run.recording().is_ok()).collect::<Vec<_>>();
+    assert_eq!(kept(&labelled(false)),[true,true]);
+    assert_eq!(kept(&labelled(true)),[false,false]);
 }
 
 #[test]
@@ -218,6 +247,20 @@ fn a_later_independent_batch_in_the_same_session_gets_new_budgets() {
     assert_eq!(next.0.len(),1);
     assert_eq!(next.0[0].1.failure,None);
     assert_eq!(next.0[0].1.steps,vec![PASS,END]);
+}
+
+#[test]
+fn a_queued_run_replayed_alone_stops_at_the_same_chain_budget() {
+    // capc marks the fixture's unresolved context bindings secret, and a run that reaches a secret keeps no
+    // recording: take the labels off, as for a world with no secret in it.
+    let mut json: Json = emitted(&declarations(None));
+    for c in json["capsules"].as_object_mut().unwrap().values_mut() { c.as_object_mut().unwrap().remove("confidential"); }
+    let image = Image::load(&serde_json::to_vec(&json).unwrap()).unwrap();
+    let (runs, _) = batch(&image,&input(Some(10),Some(9),false).traced());
+    stopped(&runs,1);
+    let last = &runs.last().unwrap().1;
+    // Replayed in a fresh session, the run starts with the chain's budget as far as it was spent.
+    assert_eq!(&Session::replay(&image,last.recording().unwrap()).unwrap(),last);
 }
 
 #[test]

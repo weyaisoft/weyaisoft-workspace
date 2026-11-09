@@ -1,17 +1,19 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039
 // trace: REQ-0030 ARC-0015 IMP-0017 TST-0014
+// trace: REQ-0038 TST-0023
 // Ticket 2580: named layouts from the default menu. The pure parts first: the name rules, the entries a saved layout
 // records, the save change set (which capc accepts against the CAS world), the apply plan and the preview
 // image. Then the app against a fake store at profile ann: Layouts after Move with Save layout and ann's layouts by
 // name, the lock's reason on them, Save layout's dialog and its one put, a preview on focus or hover that writes nothing,
 // and an apply that writes one change set, or, refused, leaves the shell as it was with the reason on the app. CAS's
 // navigation bar (a left bar whose layout.thickness jsdom draws as its inline width) is the capsule a layout moves.
+// Goal 10 adds the store address's layout-switch fault: an apply the store refuses part way, its code on the app.
 import '@testing-library/jest-dom/vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest'
 import { App, ImageView } from './App'
 import type { AppImage, Fields } from './image'
-import { applyPlan, fittingEntries, heldSwitch, layoutCapsule, layoutEntries, nameReason, ownLayouts, steppedLayout, withLayout, type NamedLayout } from './layouts'
+import { applyPlan, faulted, fittingEntries, heldSwitch, layoutCapsule, layoutEntries, nameReason, ownLayouts, steppedLayout, withLayout, type NamedLayout } from './layouts'
 import { saveLayout, type StoredValue } from './store'
 import { setFixed } from './fixtures/compiled'
 import { DB, STORE, fakeStore, stored, type FakeStore } from './fixtures/store'
@@ -24,9 +26,12 @@ vi.mock('./module_bindings', async original => {
   fake.live.tables = actual.tables
   return { ...actual, DbConnection: fake.DbConnection }
 })
-vi.mock('./bar-runtime', () => ({ useBarRuntime: () => ({ ready: true, hasBindings: false,
+vi.mock('./bar-runtime', async () => {
+  const machines = (await import('./fixtures/machines')).machineStub()
+  return { useBarRuntime: () => ({ ready: true, hasBindings: false,
   has: () => false, draw() {}, isOpen: () => false, setOpen() {}, errorFor: () => undefined,
-  popOut: () => undefined, floating: () => false, hasPopOut: () => false, press() {}, longPress() {} }) }))
+  popOut: () => undefined, floating: () => false, hasPopOut: () => false, press() {}, longPress() {}, ...machines }) }
+})
 
 const ROOT = 'cas.app', BAR = 'cas.navigation', TAB = 'cas.navigation.home', ANN = 'ann'
 const T = 'layout.thickness', ORDER = 'placement.order', OPACITY = 'appearance.opacity'
@@ -60,9 +65,9 @@ afterEach(() => {
   Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal'); Reflect.deleteProperty(HTMLDialogElement.prototype, 'close')
 })
 
-async function start(source: FakeStore) {
+async function start(source: FakeStore, extra = '') {
   const fake = fakeStore(source)
-  history.replaceState(null, '', `/?store=${encodeURIComponent(STORE)}&db=${DB}&profile=${ANN}`)
+  history.replaceState(null, '', `/?store=${encodeURIComponent(STORE)}&db=${DB}&profile=${ANN}${extra}`)
   vi.stubGlobal('fetch', fake.fetch)
   const view = render(<App />)
   await waitFor(() => expect(bar(view.container)).not.toBeNull())
@@ -540,6 +545,41 @@ test('2618 a refused apply on letting go leaves the shell as it was and shows th
   expect(source.values?.map(v => [v.capsule, v.setting, v.value])).toEqual([[BAR, T, 300]])
 })
 
+test('goal 10 faulted names one revision past the store\'s at the plan\'s last entry, a reset before a set', () => {
+  const set = [{ capsule: BAR, setting: T, value: 400, replaces_revision: 2 }, { capsule: TAB, setting: ORDER, value: 1, replaces_revision: null }]
+  const reset = [{ capsule: BAR, setting: OPACITY, revision: 3 }, { capsule: TAB, setting: T, revision: 5 }]
+  expect(faulted({ set, reset })).toEqual({ set, reset: [reset[0], { ...reset[1], revision: 6 }] })
+  expect(faulted({ set, reset: [] })).toEqual({ set: [set[0], { ...set[1], replaces_revision: 1 }], reset: [] })
+  expect(faulted({ set: set.slice(0, 1), reset: [] })).toEqual({ set: [{ ...set[0], replaces_revision: 3 }], reset: [] })
+  expect(faulted({ set: [], reset: [] })).toEqual({ set: [], reset: [] })
+  expect(set[1].replaces_revision).toBeNull()
+  expect(reset[1].revision).toBe(5)
+})
+
+test('goal 10 under the layout-switch fault the store refuses a switch part way: nothing is written, the shell keeps its ' +
+  'layout and the app names the code', async () => {
+  // Morning moves the bar and reorders a tab, so its change set has two entries; the first is right, the last is not.
+  const layout = { ...morning(400), entries: [{ capsule: BAR, setting: T, value: 400 }, { capsule: TAB, setting: ORDER, value: 1 }] }
+  const source: FakeStore = { image: image([layout]), values: [mine(T, 300, BAR, 2), mine(ORDER, 3, TAB, 4), mine(OPACITY, 50)] }
+  const view = await start(source, '&fault=layout-switch')
+  const revision = view.fake.world.revision
+  turn(view.container); turn(view.container)
+  await waitFor(() => expect(width(view.container)).toBe('400px'))
+  letGo()
+  await waitFor(() => expect(alerts(view.container).join()).toContain('The layout Morning was not applied, so the shell keeps the layout it had.'))
+  expect(alerts(view.container).join()).toMatch(
+    /The store refused the change: R_REPLACES_REVISION: .*"cas\.navigation\.home","placement\.order".* replaces revision 5, current revision 4\./)
+  expect(width(view.container)).toBe('300px')
+  // One change set went: the thickness entry names its stored revision, the tab's last entry one past its stored 4. The
+  // store wrote neither, and its world revision is where it was.
+  const sent = view.fake.changeSets() as (Fields & { set: Fields[]; reset: Fields[] })[]
+  expect(sent.map(change => [change.set.map(s => [(s.value as Fields).capsule, (s.value as Fields).setting, s.replaces_revision]), change.reset]))
+    .toEqual([[[[BAR, T, 2], [TAB, ORDER, 5]], []]])
+  expect(source.values?.map(v => [v.capsule, v.setting, v.value, v.revision]).sort())
+    .toEqual([[BAR, OPACITY, 50, 1], [BAR, T, 300, 2], [TAB, ORDER, 3, 4]].sort())
+  expect(view.fake.world.revision).toBe(revision)
+})
+
 test.each([
   ['the layout lock', () => image([morning(400)], { 'layout.locked': true }), 'The layout is locked'],
   ['no saved layouts', () => { const none = image(); delete none.capsules['layouts.ann.evening']; return none },
@@ -601,4 +641,18 @@ test('2658 a layout none of whose entries remain resets the person\'s layout val
   await waitFor(() => expect(width(view.container)).toBe('224px'))
   expect(alerts(view.container)).toEqual([])
   expect(source.values).toEqual([])
+})
+
+test('goal 12 a wheel step that ends one preview and shows the next in the same handler keeps the hold, so letting go applies', async () => {
+  // keys.ts does this when the step lands on another binding or capsule: the deferred cancel must not settle the new hold.
+  const source: FakeStore = { image: image([morning(400)]), values: [mine(T, 300, BAR, 2), mine(ORDER, 3, TAB), mine(OPACITY, 50)] }
+  const view = await start(source)
+  bar(view.container).focus()
+  turn(view.container)
+  await waitFor(() => expect(caption(view.container)).toBe('Layout: Evening. Let go to apply it, or press Escape.'))
+  const preview = (detail: Fields | null) => bar(view.container).dispatchEvent(new CustomEvent('capsule-preview', { detail, bubbles: true }))
+  await act(async () => { preview(null); preview({ target: { kind: 'action', action: 'switch_layout' }, steps: 2 }) })
+  await waitFor(() => expect(caption(view.container)).toBe('Layout: Morning. Let go to apply it, or press Escape.'))
+  letGo()
+  await waitFor(() => expect(view.fake.changeSets(), 'the let-go applies a layout').toHaveLength(1))
 })

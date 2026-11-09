@@ -1,0 +1,211 @@
+// trace: BRN-0007 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0022 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038
+// trace: REQ-0007 REQ-0009 REQ-0011 REQ-0012 REQ-0014 REQ-0024 TST-0007
+//! Goal 19: every refusal code capc can give has a refused example pinned in
+//! capsuleer-schemas/examples/expect-capc.json, or a test that names it. A code is a string literal holding an
+//! upper-case name whose phase prefix has one to three letters (L_FLOW_CYCLE, TXT_INTENT_TITLE) in capc's own source,
+//! outside its `#[cfg(test)]` items; longer prefixes are other names (CARGO_PKG_VERSION). Comments never count, and
+//! a code counts as tested only when a string literal inside a `#[cfg(test)]` item, or a test file, names it (alone
+//! or as a word in a longer expected line). A pin
+//! counts only while its example file is there, so deleting a code's last refused example makes this test name it.
+use std::{collections::BTreeSet, fs, path::Path};
+
+const ROOT: &str = env!("CARGO_MANIFEST_DIR");
+
+fn is_code(word: &str) -> bool {
+    let Some((phase, rest)) = word.split_once('_') else { return false };
+    (1..=3).contains(&phase.len())
+        && phase.chars().all(|c| c.is_ascii_uppercase())
+        && !rest.is_empty()
+        && !rest.ends_with('_')
+        && rest.chars().all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_')
+}
+
+/// The string literals of a Rust source, split into those outside and inside `#[cfg(test)]` items. Comments are
+/// skipped; byte and raw strings (`b"…"`, `r#"…"#`, `br#"…"#`) are read whole. A `#[cfg(test)]` item runs from its
+/// attribute to the brace that closes its body, or to the `;` or `,` that ends it at the attribute's own nesting (a
+/// `use`, a field, a variant), or to the end of the block it sits in.
+fn literals(src: &str) -> (Vec<String>, Vec<String>) {
+    let c: Vec<char> = src.chars().collect();
+    let (mut prod, mut test) = (vec![], vec![]);
+    let (mut i, mut depth) = (0usize, 0usize);
+    let mut nest = 0usize; // open ( and [
+    let mut pending: Option<(usize, usize)> = None; // a #[cfg(test)] item's (depth, nest) until its body opens
+    let mut test_until: Option<usize> = None; // the depth whose closing brace ends the test item
+    let ident = |at: usize| at > 0 && (c[at - 1].is_alphanumeric() || c[at - 1] == '_');
+    let byte = |at: usize| c[at] == 'b' && !ident(at);
+    while i < c.len() {
+        let in_test = pending.is_some() || test_until.is_some();
+        if c[i] == '/' && c.get(i + 1) == Some(&'/') {
+            while i < c.len() && c[i] != '\n' { i += 1; }
+        } else if c[i] == '/' && c.get(i + 1) == Some(&'*') {
+            i += 2;
+            while i + 1 < c.len() && !(c[i] == '*' && c[i + 1] == '/') { i += 1; }
+            i += 2;
+        } else if byte(i) && c.get(i + 1) == Some(&'r') && matches!(c.get(i + 2), Some('"') | Some('#')) {
+            i += 1; // br"…" and br#"…"#: the raw string after the b
+        } else if byte(i) && c.get(i + 1) == Some(&'"') {
+            i += 1; // b"…": the string after the b
+        } else if c[i] == 'r' && (!ident(i) || byte(i - 1)) && matches!(c.get(i + 1), Some('"') | Some('#')) {
+            let mut j = i + 1;
+            let mut hashes = 0;
+            while c.get(j) == Some(&'#') { hashes += 1; j += 1; }
+            if c.get(j) != Some(&'"') { i += 1; continue; }
+            let from = j + 1;
+            let mut k = from;
+            while k < c.len() && !(c[k] == '"' && (0..hashes).all(|h| c.get(k + 1 + h) == Some(&'#'))) { k += 1; }
+            let s: String = c[from..k.min(c.len())].iter().collect();
+            if in_test { test.push(s) } else { prod.push(s) }
+            i = k + 1 + hashes;
+        } else if c[i] == '"' {
+            let mut k = i + 1;
+            let mut s = String::new();
+            while k < c.len() && c[k] != '"' {
+                if c[k] == '\\' { k += 1; }
+                if k < c.len() { s.push(c[k]); }
+                k += 1;
+            }
+            if in_test { test.push(s) } else { prod.push(s) }
+            i = k + 1;
+        } else if c[i] == '\'' {
+            // A char literal ('x', '\n', '{') or a lifetime ('a): only the literal is skipped whole.
+            if c.get(i + 1) == Some(&'\\') {
+                let mut k = i + 2;
+                while k < c.len() && c[k] != '\'' { k += 1; }
+                i = k + 1;
+            } else if c.get(i + 2) == Some(&'\'') {
+                i += 3;
+            } else {
+                i += 1;
+            }
+        } else if src_at(&c, i, "#[cfg(test)]") {
+            if test_until.is_none() { pending = Some((depth, nest)); }
+            i += "#[cfg(test)]".len();
+        } else {
+            match c[i] {
+                '{' => {
+                    if pending.is_some_and(|(_, n)| n == nest) { test_until = Some(depth); pending = None; }
+                    depth += 1;
+                }
+                '}' => {
+                    depth = depth.saturating_sub(1);
+                    if test_until == Some(depth) { test_until = None; }
+                    if pending.is_some_and(|(d, _)| depth < d) { pending = None; }
+                }
+                '(' | '[' => nest += 1,
+                ')' | ']' => nest = nest.saturating_sub(1),
+                ';' | ',' if pending.is_some_and(|(d, n)| d == depth && n == nest) => pending = None,
+                _ => {}
+            }
+            i += 1;
+        }
+    }
+    (prod, test)
+}
+fn src_at(c: &[char], at: usize, word: &str) -> bool {
+    word.chars().enumerate().all(|(k, w)| c.get(at + k) == Some(&w))
+}
+
+fn files(dir: &Path, out: &mut Vec<(String, String)>) {
+    for entry in fs::read_dir(dir).unwrap() {
+        let path = entry.unwrap().path();
+        if path.is_dir() {
+            files(&path, out);
+        } else if let Some(ext) = path.extension().filter(|e| *e == "rs" || *e == "json") {
+            out.push((ext.to_string_lossy().into_owned(), fs::read_to_string(&path).unwrap()));
+        }
+    }
+}
+
+/// The codes a test's string literal names: a test may name one inside a longer expected line ("R_THEME_TWICE  spec…").
+fn words(literal: &str) -> Vec<String> {
+    literal.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_')).filter(|w| is_code(w)).map(str::to_string).collect()
+}
+
+/// The codes capc gives, and the codes its tests name.
+fn given_and_tested() -> (BTreeSet<String>, BTreeSet<String>) {
+    let (mut given, mut tested) = (BTreeSet::new(), BTreeSet::new());
+    let mut sources = Vec::new();
+    files(&Path::new(ROOT).join("src"), &mut sources);
+    for (_, text) in sources.iter().filter(|(ext, _)| ext == "rs") {
+        let (prod, test) = literals(text);
+        given.extend(prod.into_iter().filter(|s| is_code(s)));
+        tested.extend(test.iter().flat_map(|s| words(s)));
+    }
+    let mut tests = Vec::new();
+    files(&Path::new(ROOT).join("tests"), &mut tests);
+    for (ext, text) in &tests {
+        let found = if ext == "rs" {
+            let (prod, test) = literals(text);
+            prod.into_iter().chain(test).collect::<Vec<_>>()
+        } else {
+            text.split('"').skip(1).step_by(2).map(str::to_string).collect()
+        };
+        tested.extend(found.iter().flat_map(|s| words(s)));
+    }
+    (given, tested)
+}
+
+/// The codes pinned for refused examples that exist, leaving out the named files.
+fn pinned(without: &[&str]) -> BTreeSet<String> {
+    let schemas = Path::new(ROOT).join("../../capsuleer-schemas/examples");
+    let pins: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(schemas.join("expect-capc.json")).unwrap()).unwrap();
+    pins.as_object()
+        .unwrap()
+        .iter()
+        .filter(|(file, _)| !without.contains(&file.as_str()) && schemas.join("invalid").join(file).is_file())
+        .map(|(_, pin)| pin["code"].as_str().unwrap().to_string())
+        .collect()
+}
+
+fn uncovered(without: &[&str]) -> Vec<String> {
+    let (given, tested) = given_and_tested();
+    let pinned = pinned(without);
+    given.into_iter().filter(|code| !pinned.contains(code) && !tested.contains(code)).collect()
+}
+
+#[test]
+fn every_refusal_code_has_a_pinned_or_tested_refused_example() {
+    let missing = uncovered(&[]);
+    assert!(missing.is_empty(), "refusal codes with no pinned refused example and no test: {missing:?}");
+}
+
+#[test]
+fn removing_the_only_example_for_a_code_names_that_code() {
+    let (_, tested) = given_and_tested();
+    let schemas = Path::new(ROOT).join("../../capsuleer-schemas/examples");
+    let pins: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(schemas.join("expect-capc.json")).unwrap()).unwrap();
+    let pins = pins.as_object().unwrap();
+    let (file, code) = pins
+        .iter()
+        .map(|(file, pin)| (file.as_str(), pin["code"].as_str().unwrap()))
+        .find(|(_, code)| !tested.contains(*code) && pins.values().filter(|p| p["code"] == *code).count() == 1)
+        .expect("some code is pinned by exactly one example and named by no test");
+    assert!(!uncovered(&[]).contains(&code.to_string()), "{code} is covered while invalid/{file} is there");
+    assert!(uncovered(&[file]).contains(&code.to_string()), "without invalid/{file}, the guard names {code}");
+}
+
+#[test]
+fn only_cfg_test_items_count_as_tests_and_comments_count_as_nothing() {
+    let src = r##"
+#[cfg(test)]
+fn helper() -> &'static str { "A_HELPER" }
+#[cfg(test)]
+use std::fmt;
+fn given() { let brace = '{'; let s = r#"B_RAW"#; issue("C_GIVEN \"quoted\""); } // "D_COMMENT"
+/* "E_BLOCK" */
+#[cfg(test)]
+mod tests { fn t() { let x = json!({"a": {"b": 1}}); check("F_TESTED"); } }
+fn after() { issue("G_AFTER"); }
+#[cfg(test)]
+mod bytes { fn t() { parse(br#"{"x": "\"}"#, b"}"); check("H_TESTED"); } }
+enum E { #[cfg(test)] Probe(&'static str), Shipped }
+fn variant() { issue("I_AFTER_VARIANT"); }
+struct S { #[cfg(test)] probe: [u8; 2], shipped: u8 }
+fn field() { issue("J_AFTER_FIELD"); }
+"##;
+    let (prod, test) = literals(src);
+    assert_eq!(prod, ["B_RAW", "C_GIVEN \"quoted\"", "G_AFTER", "I_AFTER_VARIANT", "J_AFTER_FIELD"]);
+    assert_eq!(test, ["A_HELPER", "a", "b", "F_TESTED", "{\"x\": \"\\\"}", "}", "H_TESTED"]);
+}

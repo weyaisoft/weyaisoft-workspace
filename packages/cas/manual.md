@@ -321,6 +321,111 @@
 - Intent: Name the application in its header.
 - Description: The app title is shared with the root capsule through the base text table.
 
+### cas.machines.bar_count
+
+- Type: state_machine
+- Title: Bar visibility machine that counts openings
+- Intent: Show and hide a bar as the default machine does, and count each opening.
+- Description: The default bar visibility machine's states and transitions, whose visible state's entry adds one to a shared count of each lasting lifetime.
+
+### cas.machines.bar_count.add_device
+
+- Type: rule
+- Title: Next opening count on this device
+- Intent: Add one to the count.
+- Description: The count so far plus one.
+
+### cas.machines.bar_count.add_person
+
+- Type: rule
+- Title: Next opening count by you
+- Intent: Add one to the count.
+- Description: The count so far plus one.
+
+### cas.machines.bar_count.add_session
+
+- Type: rule
+- Title: Next opening count this session
+- Intent: Add one to the count.
+- Description: The count so far plus one.
+
+### cas.machines.bar_count.add_world
+
+- Type: rule
+- Title: Next opening count by everyone
+- Intent: Add one to the count.
+- Description: The count so far plus one.
+
+### cas.machines.bar_count.allowed
+
+- Type: rule
+- Title: Bar target allowed
+- Intent: Let a press close the bar only on the bar itself.
+- Description: An input that is true when the press that would close the bar landed on it.
+
+### cas.machines.bar_count.count_device
+
+- Type: step
+- Title: Count an opening on this device
+- Intent: Set the count to the next one.
+- Description: Sets the shared count when the bar opens.
+
+### cas.machines.bar_count.count_person
+
+- Type: step
+- Title: Count an opening by you
+- Intent: Set the count to the next one.
+- Description: Sets the shared count when the bar opens.
+
+### cas.machines.bar_count.count_session
+
+- Type: step
+- Title: Count an opening this session
+- Intent: Set the count to the next one.
+- Description: Sets the shared count when the bar opens.
+
+### cas.machines.bar_count.count_world
+
+- Type: step
+- Title: Count an opening by everyone
+- Intent: Set the count to the next one.
+- Description: Sets the shared count when the bar opens.
+
+### cas.machines.bar_count.one
+
+- Type: rule
+- Title: One opening
+- Intent: Supply the one each opening adds.
+- Description: A constant count of one.
+
+### cas.machines.bar_count.opened_device
+
+- Type: variable
+- Title: Openings on this device
+- Intent: Keep how often the bar has been opened on this device.
+- Description: A shared count whose lifetime is device, so it lasts exactly as long as that lifetime says.
+
+### cas.machines.bar_count.opened_person
+
+- Type: variable
+- Title: Openings by you
+- Intent: Keep how often the bar has been opened by you.
+- Description: A shared count whose lifetime is person, so it lasts exactly as long as that lifetime says.
+
+### cas.machines.bar_count.opened_session
+
+- Type: variable
+- Title: Openings this session
+- Intent: Keep how often the bar has been opened this session.
+- Description: A shared count whose lifetime is session, so it lasts exactly as long as that lifetime says.
+
+### cas.machines.bar_count.opened_world
+
+- Type: variable
+- Title: Openings by everyone
+- Intent: Keep how often the bar has been opened by everyone.
+- Description: A shared count whose lifetime is world, so it lasts exactly as long as that lifetime says.
+
 ### cas.navigation
 
 - Type: bar
@@ -572,6 +677,27 @@
 - Title: Inline, in the flow of text
 - Intent: Show the inline form.
 - Description: A control drawn inline: its label flows in the text around it.
+
+### cas.pages.showcase.kept
+
+- Type: program
+- Title: Kept between visits
+- Intent: Show how long each lifetime keeps a value.
+- Description: A program drawn compact whose status line gives how often the bottom bar has been opened this session, on this device, by this profile and by everyone, read from the shared counts the bottom bar's machine keeps.
+
+### cas.pages.showcase.kept.counts
+
+- Type: rule
+- Title: Counts
+- Intent: Gather the four counts.
+- Description: A record of the bottom bar's shared opening counts, one per lasting lifetime.
+
+### cas.pages.showcase.kept.status
+
+- Type: rule
+- Title: Status
+- Intent: Put the counts into the status line.
+- Description: Formats the four counts into the program's status line.
 
 ### cas.pages.showcase.line
 

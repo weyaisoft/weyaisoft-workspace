@@ -3,6 +3,7 @@
 // trace: REQ-0030 ARC-0015 IMP-0017
 // trace: REQ-0031 IMP-0016
 // trace: REQ-0044 REQ-0045 REQ-0046 ARC-0021 IMP-0025
+// trace: REQ-0038
 // The capsule store client (ticket 1596). A loopback store's read procedures give the app its image and the stored
 // setting values the active profile resolves with. Later write tickets add their calls here.
 import catalogue from '../../capsuleer-schemas/catalogue/settings.json'
@@ -10,7 +11,7 @@ import { LAYERS, object, opName, readImage, settingEntry, type AppImage, type Fi
 import { fitsSchema } from './keys'
 import { machineStatesFor } from './capsule-machines'
 
-export interface StoreAddress { store: string; db: string; profile: string }
+export interface StoreAddress { store: string; db: string; profile: string; fault?: 'layout-switch' }
 // A stored setting-value document (capsuleer/setting-value@1), as the store keeps it.
 export interface StoredValue {
   schema: 'capsuleer/setting-value@1'; capsule: string; setting: string
@@ -21,7 +22,9 @@ export interface StoredValueError { capsule: string; setting: string; message: s
 
 const LOOPBACK = new Set(['127.0.0.1', 'localhost', '[::1]'])
 // ?store=<url>&db=<database>&profile=<id>. No store parameter means the static image; a store that isn't loopback
-// http(s), or a store without its db and profile, is refused before any request.
+// http(s), or a store without its db and profile, is refused before any request. &fault=layout-switch (goal 10,
+// REQ-0038) makes every layout switch fail part way, so a person can watch the store refuse it whole and the shell keep
+// its layout (src/layouts.tsx); any other fault is refused.
 export function storeAddress(query: URLSearchParams): StoreAddress | undefined {
   if (!query.has('store')) return undefined
   let url: URL
@@ -31,13 +34,17 @@ export function storeAddress(query: URLSearchParams): StoreAddress | undefined {
   const db = query.get('db'), profile = query.get('profile')
   if (!db) throw Error('A store needs its database: add &db=<database>.')
   if (!profile) throw Error('A store needs a profile: add &profile=<local profile id>.')
-  return { store: url.origin + url.pathname.replace(/\/+$/, ''), db, profile }
+  const fault = query.get('fault')
+  if (fault !== null && fault !== 'layout-switch')
+    throw Error(`The app knows no fault ${JSON.stringify(fault)}; the one it has is layout-switch.`)
+  return { store: url.origin + url.pathname.replace(/\/+$/, ''), db, profile, ...(fault ? { fault } : {}) }
 }
 
 type Fetcher =(input: string, init: RequestInit) => Promise<Response>
 // One procedure or reducer over the Fork host's HTTP API, as fork/capsule-store/run-fork.py calls it, giving the reply
 // text. A redirect could lead off loopback, so none is followed: fetch refuses it, and a reply that says it was
-// redirected is refused too. A reducer's refusal (HTTP 530) names the compiler report's refusals.
+// redirected is refused too. A reducer's refusal (HTTP 530) names the compiler report's refusals, each led by its code
+// (goal 10) unless its message already starts with it and a colon.
 async function post(address: StoreAddress, name: string, args: unknown[], fetcher: Fetcher): Promise<string> {
   const url = `${address.store}/v1/database/${encodeURIComponent(address.db)}/call/${name}`
   let response: Response
@@ -51,7 +58,10 @@ async function post(address: StoreAddress, name: string, args: unknown[], fetche
     try {
       const report: unknown = JSON.parse(await response.text())
       if (object(report) && Array.isArray(report.refusals))
-        messages = report.refusals.filter(r => object(r) && typeof r.message === 'string').map(r => String((r as Fields).message))
+        messages = report.refusals.filter(r => object(r) && typeof r.message === 'string').map(r => {
+          const { code, message } = r as { code?: unknown; message: string }
+          return typeof code === 'string' && code !== '' && !message.startsWith(`${code}:`) ? `${code}: ${message}` : message
+        })
     } catch { /* Not a report: the status alone is the reason. */ }
     if (messages.length) throw Error(`The store refused the change: ${messages.join('; ')}.`)
   }
@@ -98,6 +108,16 @@ function personStateRow(value: unknown, profile: string): StoredState {
   let parsed: unknown
   try { parsed = JSON.parse(body) } catch { throw Error(`The stored state of ${capsule}.${field} is not JSON.`) }
   return { capsule, field, revision, value: parsed }
+}
+// LastingValue: id, profile ('' for a world value), variable, instance ('' for none), revision, value (JSON text).
+function lastingRow(value: unknown, profile: string): StoredLasting {
+  if (!Array.isArray(value) || value.length !== 6 || !value.slice(0, 4).every(v => typeof v === 'string') ||
+      !unsigned(value[4], 1) || typeof value[5] !== 'string' || !value[2]) throw Error('A stored lasting value is malformed.')
+  const [, owner, variable, instance, revision, body] = value
+  if (owner !== '' && owner !== profile) throw Error(`The stored value of ${variable} belongs to another profile; the store must not send it.`)
+  let parsed: unknown
+  try { parsed = JSON.parse(body) } catch { throw Error(`The stored value of ${variable} is not JSON.`) }
+  return { variable, ...instance !== '' && { instance }, ...owner !== '' && { profile: owner }, value: parsed, revision }
 }
 // WorldRevision: singleton, world_revision, image_revision (an option; -1 while no image is emitted).
 function worldRevisionRow(value: unknown, message: string): { world: number; image: number } {
@@ -297,6 +317,32 @@ export async function saveState(address: StoreAddress, base: number, entry: { ca
   await post(address, 'apply_change_set', [id, JSON.stringify(change)], fetcher)
 }
 
+// A person- or world-lifetime variable value the store keeps (decision variable_lifetimes): one per variable, machine
+// instance and profile. A world value has no profile and is everyone's; instance names the machine instance whose local
+// it is, when it has one.
+export interface StoredLasting { variable: string; instance?: string; profile?: string; value: unknown; revision: number }
+// The world's lasting values and the profile's own, read through lasting(profile). The store returns no other profile's
+// (REQ-0022), so a row for another profile, or a malformed one, is refused.
+export async function loadLasting(address: StoreAddress, fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<StoredLasting[]> {
+  const rows = await call(address, 'lasting', [some(address.profile)], fetcher)
+  if (!Array.isArray(rows)) throw Error('The store\'s lasting reply is not a list.')
+  return rows.map(entry => lastingRow(entry, address.profile))
+}
+// Saves lasting values for the profile: one change set whose lasting entries name the stored revision each replaces
+// (null for a first write), at the given world revision. A person value is saved as the profile's; a world value has
+// none. It resolves when the store accepted the whole set, and the store writes none of it on a refusal.
+export async function saveLasting(address: StoreAddress, base: number,
+  entries: { variable: string; instance?: string; lifetime: 'person' | 'world'; value: unknown; replaces_revision: number | null }[],
+  intent: string, fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<void> {
+  if (!TOKEN.test(address.profile)) throw Error(`The profile ${address.profile} is not a Token, so the store can't keep its values.`)
+  const id = `lasting.${crypto.randomUUID()}`
+  const change = { schema: 'capsuleer/change-set@1', id, made_by: { kind: 'person', id: address.profile }, intent,
+    base_world_revision: base, check_only: false, put: [], delete: [], text: {},
+    lasting: entries.map(({ variable, instance, lifetime, value, replaces_revision }) => ({ variable,
+      ...instance !== undefined && { instance }, ...lifetime === 'person' && { profile: address.profile }, value, replaces_revision })) }
+  await post(address, 'apply_change_set', [id, JSON.stringify(change)], fetcher)
+}
+
 // Saves personal setting values for the profile (ticket 1901): one change set at the given world revision whose set
 // entries each hold a whole capsuleer/setting-value@1 document and the stored revision it replaces (null when the
 // profile has none yet; the document's revision is then 1, otherwise one more). It resolves when the store accepted
@@ -456,7 +502,7 @@ const definition = (image: AppImage, id: string): Definition | undefined =>
 // A setting field (src/setting-field.tsx) labels and draws its setting from the same definition.
 export { definition as settingDefinition }
 const typeOf = (v: unknown) => v === null ? 'null' : Array.isArray(v) ? 'array' : Number.isInteger(v) ? 'integer' : typeof v
-const canonical = (value: unknown): string => Array.isArray(value) ? `[${value.map(canonical).join(',')}]`
+export const canonical = (value: unknown): string => Array.isArray(value) ? `[${value.map(canonical).join(',')}]`
   : object(value) ? `{${Object.keys(value).sort().map(k => `${JSON.stringify(k)}:${canonical(value[k])}`).join(',')}}` : JSON.stringify(value)
 const decimalInteger = (value: string) => {
   const negative = value.startsWith('-'), [whole, fraction = ''] = (negative ? value.slice(1) : value).split('.')

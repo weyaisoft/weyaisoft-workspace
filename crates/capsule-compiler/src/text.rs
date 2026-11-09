@@ -577,6 +577,12 @@ mod tests {
         check(&w, &mut errors);
         assert!(errors.iter().any(|e| e.code == "TXT_INTENT_TITLE"));
         assert!(errors.iter().any(|e| e.code == "TXT_DESCRIPTION_INTENT"));
+        let c = &mut w.tables.get_mut("capsule").unwrap().get_mut("sample").unwrap().value;
+        c["logic"] = json!({"op":{"name":"log","message_key":"capsule.titlez"}});
+        errors.clear();
+        check(&w, &mut errors);
+        let log = errors.iter().find(|e| e.code == "TXT_LOG_KEY").expect("a log op's unresolved message_key is named");
+        assert_eq!((log.path.as_str(), log.nearest.clone()), ("$.capsule.logic.op.message_key", vec!["capsule.titles".to_string()]));
     }
     #[test]
     fn mirrored_tables_and_placeholder_rules_match_reference() {

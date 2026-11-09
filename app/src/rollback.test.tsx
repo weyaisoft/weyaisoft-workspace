@@ -22,9 +22,12 @@ vi.mock('./module_bindings', async original => {
   fake.live.tables = actual.tables
   return { ...actual, DbConnection: fake.DbConnection }
 })
-vi.mock('./bar-runtime', () => ({ useBarRuntime: () => ({ ready: true, hasBindings: false,
+vi.mock('./bar-runtime', async () => {
+  const machines = (await import('./fixtures/machines')).machineStub()
+  return { useBarRuntime: () => ({ ready: true, hasBindings: false,
   has: () => false, draw() {}, isOpen: () => false, setOpen() {}, errorFor: () => undefined,
-  popOut: () => undefined, floating: () => false, hasPopOut: () => false, press() {}, longPress() {} }) }))
+  popOut: () => undefined, floating: () => false, hasPopOut: () => false, press() {}, longPress() {}, ...machines }) }
+})
 
 beforeEach(() => { live.reset(); vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1440) })
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); window.history.replaceState(null, '', '/') })
@@ -353,7 +356,7 @@ test('a stale base is refused; the read that follows clears the refusal, and a c
   await saveSettings(address, 6, [{ capsule: NAV, setting: THICKNESS, value: 320, replaces_revision: 1 }], 'Elsewhere', fake.fetch)
   save()
   await waitFor(() => expect(within(panel(4)).getByRole('alert')).toHaveTextContent(
-    /^Not rolled back\. The store refused the change: expected world revision 6, current revision 7\.$/))
+    /^Not rolled back\. The store refused the change: R_WORLD_REVISION: expected world revision 6, current revision 7\.$/))
   expect(fake.world.log).toHaveLength(4)
   act(() => live.publish(BigInt(fake.world.revision), 3n))
   await waitFor(() => expect(within(panel(4)).queryByRole('alert')).toBeNull())

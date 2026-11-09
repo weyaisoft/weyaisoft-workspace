@@ -25,9 +25,12 @@ vi.mock('./module_bindings', async original => {
   fake.live.tables = actual.tables
   return { ...actual, DbConnection: fake.DbConnection }
 })
-vi.mock('./bar-runtime', () => ({ useBarRuntime: () => ({ ready: true, hasBindings: false,
+vi.mock('./bar-runtime', async () => {
+  const machines = (await import('./fixtures/machines')).machineStub()
+  return { useBarRuntime: () => ({ ready: true, hasBindings: false,
   has: () => false, draw() {}, isOpen: () => false, setOpen() {}, errorFor: () => undefined,
-  popOut: () => undefined, floating: () => false, hasPopOut: () => false, press() {}, longPress() {} }) }))
+  popOut: () => undefined, floating: () => false, hasPopOut: () => false, press() {}, longPress() {}, ...machines }) }
+})
 
 beforeEach(() => { live.reset(); vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1440) })
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); window.history.replaceState(null, '', '/') })
@@ -165,7 +168,7 @@ test('Undo saves the undo as a new entry at the top, and a refusal shows its rea
   const changes = fake.changeSets().length
   within(row(4)).getByRole('button', { name: 'Undo revision 4' }).click()
   await waitFor(() => expect(within(row(4)).getByRole('alert')).toHaveTextContent(
-    'Not undone. The store refused the change: cas.navigation layout.thickness changed again at revision 6; undo that first.'))
+    'Not undone. The store refused the change: R_UNDO: cas.navigation layout.thickness changed again at revision 6; undo that first.'))
   expect(within(row(5)).queryByRole('alert')).toBeNull()
   expect(fake.changeSets()).toHaveLength(changes)
   expect(fake.world.revision).toBe(6)

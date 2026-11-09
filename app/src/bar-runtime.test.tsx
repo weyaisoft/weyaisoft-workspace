@@ -10,8 +10,9 @@ import cas from '../cas-image.json'
 import { ImageView } from './App'
 import { useBarRuntime, type BarRuntime } from './bar-runtime'
 import { readImage, type AppImage } from './image'
-import { withStoredValues, type StoredValue } from './store'
-import { PROFILE, stored } from './fixtures/store'
+import type { FoldStore } from './fold'
+import { loadLasting, withStoredValues, type StoreAddress, type StoredValue } from './store'
+import { DB, PROFILE, STORE, fakeStore, stored } from './fixtures/store'
 
 const modulePath = '../target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm'
 const BOTTOM = 'cas.bar.bottom', NOTES = 'cas.dock.notes'
@@ -270,4 +271,117 @@ test('a timed program\'s steps never redraw the frame: unwatched nothing is sche
     expect(vi.getTimerCount()).toBe(0)
     hook.unmount()
   } finally { vi.useRealTimers() }
+})
+
+// Decision variable_lifetimes (12d): CAS's bottom bar counts its openings, through its machine, into a shared count of each
+// lasting lifetime, and the showcase's Kept between visits reads them. A refresh replays the open bar without counting it
+// again; a restart keeps the device, person and world counts but not the session's; another profile on this device shares
+// the device and world counts; another device has only the person and world counts.
+// The bottom bar's opening counts (cas.machines.bar_count) on a page over a fake store: each lifetime's count, read from
+// the showcase's status line.
+const KEPT = 'cas.pages.showcase.kept', COUNT = 'cas.machines.bar_count'
+async function barCounts() {
+  vi.stubGlobal('crypto', (await vi.importActual<{ webcrypto: Crypto }>('node:crypto')).webcrypto)
+  const fake = fakeStore({ image: { capsules: {} } })
+  vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => String(url).includes('/v1/database/') ? fake.fetch(url, init!) : new Response(module)))
+  const line = (session: number, device: number, person: number, world: number) =>
+    `Bottom bar opened ${session} this session, ${device} on this device, ${person} by you, ${world} by everyone`
+  const read = (profile = 'ann') => {
+    const address: StoreAddress = { store: STORE, db: DB, profile }
+    const again = async (): Promise<FoldStore> => ({ address, revision: fake.world.revision, rows: [], lasting: await loadLasting(address, fake.fetch), refresh: again })
+    return again()
+  }
+  const page = async (store: FoldStore) => {
+    const hook = renderHook(({ image, from, store }) => useBarRuntime(image, 'en-GB', from, store), { initialProps: { image: compiled, from: compiled, store } })
+    await waitFor(() => expect(hook.result.current.ready).toBe(true))
+    act(() => hook.result.current.draw(BOTTOM))
+    return hook
+  }
+  const press = (hook: { result: { current: BarRuntime } }) => {
+    act(() => hook.result.current.setOpen(BOTTOM, false))
+    act(() => hook.result.current.setOpen(BOTTOM, true))
+  }
+  const kept = (person: number, world: number) => expect.arrayContaining([
+    expect.objectContaining({ variable: `${COUNT}.opened_person`, profile: 'ann', value: String(person) }),
+    expect.objectContaining({ variable: `${COUNT}.opened_world`, profile: '', value: String(world) })])
+  return { fake, line, read, page, press, kept }
+}
+
+test('the bottom bar counts each opening once through a refresh, and each count lasts as its lifetime says', async () => {
+  const { fake, line, read, page, press, kept } = await barCounts()
+  try {
+    const first = await page(await read())
+    expect(first.result.current.status?.(KEPT)).toBe(line(0, 0, 0, 0))
+    press(first)
+    expect(first.result.current.status?.(KEPT)).toBe(line(1, 1, 1, 1))
+    press(first)
+    expect(first.result.current.status?.(KEPT)).toBe(line(2, 2, 2, 2))
+    await waitFor(() => expect(fake.world.lasting).toEqual(kept(2, 2)))
+    // A store refresh brings a new image and session, which takes the open bar back to visible without counting it.
+    first.rerender({ image: refreshed([stored('cas.header.home', 'text.name', 'personal', 'Begin')]), from: compiled, store: await read() })
+    await waitFor(() => expect(window.capsuleMachines?.()[BOTTOM]?.show).toBe('visible'))
+    await act(async () => {})
+    expect(first.result.current.isOpen(BOTTOM)).toBe(true)
+    expect(first.result.current.status?.(KEPT)).toBe(line(2, 2, 2, 2))
+    press(first)
+    expect(first.result.current.status?.(KEPT)).toBe(line(3, 3, 3, 3))
+    await waitFor(() => expect(fake.world.lasting).toEqual(kept(3, 3)))
+    first.unmount()
+    // An app restart on this device: the session count starts again.
+    const restarted = await page(await read())
+    expect(restarted.result.current.status?.(KEPT)).toBe(line(0, 3, 3, 3))
+    press(restarted)
+    expect(restarted.result.current.status?.(KEPT)).toBe(line(1, 4, 4, 4))
+    await waitFor(() => expect(fake.world.lasting).toEqual(kept(4, 4)))
+    restarted.unmount()
+    // Another profile on this device shares the device and world counts, not the person count.
+    const other = await page(await read('bob'))
+    expect(other.result.current.status?.(KEPT)).toBe(line(0, 4, 0, 4))
+    other.unmount()
+    // Another device: the person and world counts come from the store, the device count starts again.
+    window.localStorage.clear()
+    const elsewhere = await page(await read())
+    expect(elsewhere.result.current.status?.(KEPT)).toBe(line(0, 0, 4, 4))
+    elsewhere.unmount()
+  } finally { window.localStorage.clear() }
+})
+
+test('a press through the frame\'s old handle reaches the session that replaced it, and a value reset in the store stays reset', async () => {
+  const { fake, line, read, page, press, kept } = await barCounts()
+  try {
+    const hook = await page(await read())
+    press(hook)
+    press(hook)
+    expect(hook.result.current.status?.(KEPT)).toBe(line(2, 2, 2, 2))
+    await waitFor(() => expect(fake.world.lasting).toEqual(kept(2, 2)))
+    // Until the screen draws a refresh's new session, the frame still holds the old one's handle: Escape through it
+    // must close the bar in the new session, which took the open bar from the old one as it started.
+    const old = hook.result.current
+    hook.rerender({ image: refreshed([stored('cas.header.home', 'text.name', 'personal', 'Begin')]), from: compiled, store: await read() })
+    // The new image draws first with the old session's machines; then its own session is drawn and the old one closed.
+    const drawn = hook.result.current
+    await waitFor(() => expect(hook.result.current).not.toBe(drawn))
+    act(() => old.setOpen(BOTTOM, false))
+    expect(window.capsuleMachines?.()[BOTTOM]?.show).toBe('hidden')
+    expect(hook.result.current.isOpen(BOTTOM)).toBe(false)
+    act(() => hook.result.current.setOpen(BOTTOM, true))
+    expect(hook.result.current.status?.(KEPT)).toBe(line(3, 3, 3, 3))
+    await waitFor(() => expect(fake.world.lasting).toEqual(kept(3, 3)))
+    // A change set resets everyone's count while the bar is open; the refresh's new session replays the open bar, and
+    // the count stays reset rather than taking the replayed opening.
+    fake.world.lasting = fake.world.lasting.filter(row => row.variable !== `${COUNT}.opened_world`)
+    const again = refreshed([stored('cas.header.home', 'text.name', 'personal', 'Again')])
+    hook.rerender({ image: again, from: compiled, store: await read() })
+    await waitFor(() => expect(hook.result.current.status?.(KEPT)).toBe(line(3, 3, 3, 0)))
+    expect(hook.result.current.isOpen(BOTTOM)).toBe(true)
+    // A reset that brings no new image reaches the session on screen too.
+    fake.world.lasting = fake.world.lasting.filter(row => row.variable !== `${COUNT}.opened_person`)
+    hook.rerender({ image: again, from: compiled, store: await read() })
+    await waitFor(() => expect(hook.result.current.status?.(KEPT)).toBe(line(3, 3, 0, 0)))
+    // The next opening counts on from the reset values.
+    press(hook)
+    expect(hook.result.current.status?.(KEPT)).toBe(line(4, 4, 1, 1))
+    await waitFor(() => expect(fake.world.lasting).toEqual(kept(1, 1)))
+    hook.unmount()
+  } finally { window.localStorage.clear() }
 })

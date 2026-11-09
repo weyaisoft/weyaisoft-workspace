@@ -5,7 +5,14 @@ export type RuntimeInputs = Record<string, Record<string, unknown>>
 export interface MachineRun {
   machine: string; event: string | null; state: string; transitions: [string, string][]
   actions: string[]; effects: unknown[]; emits: unknown[]; failure: unknown; variables: Record<string, unknown>
+  // Every value the session holds for a variable that outlasts a run, after this run (decision variable_lifetimes).
+  lasting?: Lasting[]
 }
+// A value for a variable that outlasts a run, which the host keeps where its lifetime says and gives back when it opens a
+// session: session values for the page, device values on this device, person and world values in the store.
+export type Lifetime = 'session' | 'device' | 'person' | 'world'
+export interface Lasting { variable: string; instance: string | null; lifetime: Lifetime; value: unknown }
+export interface Kept { variable: string; instance?: string | null; value: unknown }
 // One interface port's value, as the ABI's Runtime::to_json reports it: known with a value, or unknown/error with a reason.
 export interface RuntimeValue { state: string; value?: unknown; reason?: string }
 // One program's evaluation (the ABI's Evaluation::to_json), including its interface outputs.
@@ -28,12 +35,17 @@ export interface RuntimeSession {
   state(machine: string, instance?: string): string | undefined
   states(instance?: string): Record<string, string>
   snapshot(): RuntimeSnapshot
+  // Gives the session the values the host holds after runs, replacing what those runs left (as after a replay); gives the
+  // entries it refused and every lasting value it then holds.
+  keep?(kept: Kept[]): { keptRefused: NonNullable<RuntimeSession['keptRefused']>; lasting: Lasting[] }
   close(): void
   // Goal 6 (REQ-0036): what loading left out, by capsule id, as "CODE: reason": each malformed capsule, and each
   // program, script or machine that uses one. The rest of the image runs.
   leftOut?: Record<string, string>
+  // Each kept value the session refused (a variable the image no longer has, or a value that no longer fits it).
+  keptRefused?: { variable: string; instance: string | null; code: string; reason: string }[]
 }
-export interface Runtime { open(image: unknown, locale?: string): RuntimeSession }
+export interface Runtime { open(image: unknown, locale?: string, kept?: Kept[]): RuntimeSession }
 
 export class RuntimeRefusal extends Error {
   constructor(public readonly code: string, reason: string) { super(`${code}: ${reason}`); this.name = 'RuntimeRefusal' }
@@ -79,11 +91,13 @@ export async function loadRuntime(source: BufferSource | Response): Promise<Runt
   // The public wrapper uses capsule/port maps; the ABI accepts ordinary JSON port triples.
   const recorded = (inputs: RuntimeInputs = {}) => ({ ports: Object.entries(inputs).flatMap(([capsule, ports]) =>
     Object.entries(ports).map(([port, value]) => [capsule, port, value])) })
-  return { open(image, locale = 'en-GB') {
-    const { session, left_out: leftOut = {} } = call<{ session: number; left_out?: Record<string, { code: string; reason: string }> }>(
-      { op: 'open', image, locale })
+  return { open(image, locale = 'en-GB', kept = []) {
+    const { session, left_out: leftOut = {}, kept_refused: keptRefused = [] } = call<{ session: number;
+      left_out?: Record<string, { code: string; reason: string }>; kept_refused?: RuntimeSession['keptRefused'] }>(
+      { op: 'open', image, locale, kept: kept.map(({ variable, instance, value }) => ({ variable, instance: instance ?? null, value })) })
     let closed = false
     const request = <T>(op: string, fields = {}) => call<T>({ op, session, ...fields })
+    const given = (kept: Kept[]) => kept.map(({ variable, instance, value }) => ({ variable, instance: instance ?? null, value }))
     const snapshot = () => request<{ machines: RuntimeSnapshot }>('inspect').machines
     const states = (instance?: string) => Object.fromEntries(Object.entries(snapshot()).flatMap(([id, machine]) => {
       const state = instance === undefined ? machine.state : machine.instances?.[instance]?.state
@@ -95,8 +109,14 @@ export async function loadRuntime(source: BufferSource | Response): Promise<Runt
       evaluate: (program, inputs, at) => request<Evaluation>('evaluate', { program,
         inputs: { ...recorded(inputs), ...at !== undefined && { at } } }),
       command: (text, stored = []) => request<CommandReply>('command', { text, stored }),
+      keep(kept) {
+        const { kept_refused: keptRefused, lasting } = request<{ kept_refused: NonNullable<RuntimeSession['keptRefused']>; lasting: Lasting[] }>(
+          'keep', { kept: given(kept) })
+        return { keptRefused, lasting }
+      },
       snapshot, states, state: (machine, instance) => states(instance)[machine],
       leftOut: Object.fromEntries(Object.entries(leftOut).map(([id, refusal]) => [id, new RuntimeRefusal(refusal.code, refusal.reason).message])),
+      keptRefused,
       close() { if (!closed) { request('close'); closed = true } },
     }
   } }

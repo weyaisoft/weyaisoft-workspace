@@ -11,7 +11,7 @@ import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import type { AppImage } from './image'
 import type { FoldStore } from './fold'
 import { DbConnection, tables } from './module_bindings'
-import { loadPersonState, loadStore, loadStoredValues, loadWorldRevision, storeAddress, withStoredValues, type StoreAddress,
+import { loadLasting, loadPersonState, loadStore, loadStoredValues, loadWorldRevision, storeAddress, withStoredValues, type StoreAddress,
   type StoredValueError } from './store'
 
 export interface StoreView { image: AppImage; compiled: AppImage; errors: StoredValueError[]; store: FoldStore }
@@ -156,7 +156,7 @@ class Live {
         values = await loadStoredValues(this.address, this.fetcher)
         revision = Number(target!.world)
       }
-      const rows = await loadPersonState(this.address, this.fetcher)
+      const [rows, lasting] = await Promise.all([loadPersonState(this.address, this.fetcher), loadLasting(this.address, this.fetcher)])
       if (this.disposed) return
       const applied = withStoredValues(compiled, values, this.address.profile)
       const loaded = BigInt(revision)
@@ -167,7 +167,7 @@ class Live {
       this.compiled = compiled
       this.failed = undefined
       const world = Number(max(this.applied.world, loaded))
-      const store: FoldStore = { address: this.address, revision: world, rows, values, refresh: this.refresh }
+      const store: FoldStore = { address: this.address, revision: world, rows, values, lasting, refresh: this.refresh }
       this.set({ view: { image: applied.image, compiled, errors: applied.errors, store }, error: undefined, problem: undefined })
       this.release(store, this.applied)
     } catch (error) {

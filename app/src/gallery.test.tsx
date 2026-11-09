@@ -11,6 +11,7 @@ import type { BarRuntime } from './bar-runtime'
 import { countBadge } from './status-line'
 import { setFixed } from './fixtures/compiled'
 import cas from '../cas-image.json'
+import { machineStub } from './fixtures/machines'
 
 afterEach(cleanup)
 
@@ -18,7 +19,7 @@ const GALLERY = 'cas.pages.showcase', COMPACT = `${GALLERY}.compact`, RUNNING = 
 const image = () => structuredClone(cas) as unknown as AppImage
 const runtime = (count: (program: string) => number | undefined): BarRuntime => ({ ready: true, hasBindings: false,
   has: () => false, draw: () => {}, isOpen: () => true, setOpen: () => {}, errorFor: () => undefined, popOut: () => undefined,
-  floating: () => false, hasPopOut: () => false, menuEntry: () => {}, count })
+  floating: () => false, hasPopOut: () => false, menuEntry: () => {}, ...machineStub(), count })
 function draw(source: AppImage, barRuntime?: BarRuntime) {
   const view = render(<ImageView image={source} appId="cas.app" pageId={GALLERY} barRuntime={barRuntime} />)
   return { ...view, at: (id: string) => view.container.querySelector<HTMLElement>(`[data-capsule-id="${id}"]`)! }
@@ -130,7 +131,8 @@ test('only a capsule drawing its status or count watches its program, and a step
     watch: (program, notify) => { watched.push(program); notifies.push(notify); return () => {} },
     stamp: program => program === RUNNING ? stamp : 0 }
   const view = draw(image(), watching)
-  expect(new Set(watched)).toEqual(new Set([COMPACT, RUNNING]))
+  // The lifetimes capsule (goal 12d) draws its status line too.
+  expect(new Set(watched)).toEqual(new Set([COMPACT, RUNNING, `${GALLERY}.kept`]))
   const badge = () => view.at(RUNNING).querySelector('[data-part="count_badge"]')?.textContent
   expect(badge()).toBe('1')
   act(() => { value = 2; stamp = 1; notifies[watched.lastIndexOf(RUNNING)]() })

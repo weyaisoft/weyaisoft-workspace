@@ -507,6 +507,12 @@ pub mod app_image {
         /// What the image was compiled against. The runtime refuses an image whose catalogue or core version differs from its own.
         #[serde(rename = "built_against")]
         pub built_against: AppImageBuiltAgainst,
+        /// The world revision the image was built from, which a trace of a run names. Omitted means 0.
+        #[serde(rename = "world_revision", default, deserialize_with = "crate::present")]
+        pub world_revision: Option<crate::Integer>,
+        /// The settings whose values a trace records redacted, sorted. Omitted when there are none.
+        #[serde(rename = "confidential_settings", default, deserialize_with = "crate::present")]
+        pub confidential_settings: Option<Vec<String>>,
         /// Package-defined settings keyed by setting id, each definition and its default layers carried once. Omitted when there are none. Capsule settings stay sparse: absent entries use this table, or the shipped catalogue for core settings.
         #[serde(rename = "settings", default, deserialize_with = "crate::present")]
         pub settings: Option<std::collections::BTreeMap<String, PackageSetting>>,
@@ -803,6 +809,9 @@ pub mod app_image {
         /// The capsule's capability list (ARC-0022, REQ-0047): the sorted ids of the core catalogue's actions it accepts, those whose every argument has allowed values for it. The allowed values are read from the image's settings and the catalogue, never copied here; a capsule whose type turns every setting off or locks it lists neither set nor reset.
         #[serde(rename = "capabilities")]
         pub capabilities: Vec<super::value_types::DottedId>,
+        /// What a trace of a run must hide about this capsule, as the compiler's confidentiality labels decide it (REQ-0041, REQ-0051). Omitted when nothing is hidden.
+        #[serde(rename = "confidential", default, deserialize_with = "crate::present")]
+        pub confidential: Option<CapsuleConfidential>,
         #[serde(rename = "source")]
         pub source: Source,
     }
@@ -976,6 +985,43 @@ pub mod app_image {
         ClosedByLockClosed = r#""locked""#
     );
 
+    /// What a trace of a run must hide about this capsule, as the compiler's confidentiality labels decide it (REQ-0041, REQ-0051). Omitted when nothing is hidden.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct CapsuleConfidential {
+        /// Its ports whose values a trace records redacted, sorted.
+        #[serde(rename = "ports", default, deserialize_with = "crate::present")]
+        pub ports: Option<Vec<super::value_types::Token>>,
+        /// The way this step goes is secret or derived from a secret: a trace records its exit and error code redacted, and the step at most once.
+        #[serde(rename = "outcome", default, deserialize_with = "crate::present")]
+        pub outcome: Option<CapsuleConfidentialOutcome>,
+        /// This step is reached through a redacted outcome: a trace leaves it out, since its presence would show the way.
+        #[serde(rename = "reached", default, deserialize_with = "crate::present")]
+        pub reached: Option<CapsuleConfidentialReached>,
+        /// For each secret port only one secret capsule can reach: that capsule, which a redacted record names as its handle.
+        #[serde(rename = "handles", default, deserialize_with = "crate::present")]
+        pub handles: Option<Vec<CapsuleConfidentialHandlesItem>>,
+    }
+
+    json_const!(
+        /// The way this step goes is secret or derived from a secret: a trace records its exit and error code redacted, and the step at most once.
+        CapsuleConfidentialOutcome = r#"true"#
+    );
+
+    json_const!(
+        /// This step is reached through a redacted outcome: a trace leaves it out, since its presence would show the way.
+        CapsuleConfidentialReached = r#"true"#
+    );
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct CapsuleConfidentialHandlesItem {
+        #[serde(rename = "port")]
+        pub port: super::value_types::Token,
+        #[serde(rename = "capsule")]
+        pub capsule: CapsuleId,
+    }
+
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct Program {
@@ -1056,6 +1102,8 @@ pub mod app_image {
         /// The cleanup entry every path passes, when the script has one.
         #[serde(rename = "finally", default, deserialize_with = "crate::present")]
         pub finally: Option<ScriptFinally>,
+        #[serde(rename = "access", default, deserialize_with = "crate::present")]
+        pub access: Option<Access>,
         #[serde(rename = "source")]
         pub source: Source,
     }
@@ -1099,6 +1147,9 @@ pub mod app_image {
         pub source: Source,
     }
 
+    /// Every capsule a run of this script or machine could reach, as the compiler's policy works it out: its members, the variables they bind, the capsules wired into them, the capsules a state_get reads and the variables a change trigger watches, sorted. A trace of a run names exactly these.
+    pub type Access = Vec<CapsuleId>;
+
     /// A state machine as declared: on run start the initial state's entry actions run; on an event, the highest priority eligible transition from the current state runs its from-state's exit actions, changes state, then runs its to-state's entry actions, each list in order.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
@@ -1121,6 +1172,8 @@ pub mod app_image {
         /// Sorted by target capsule, then target port.
         #[serde(rename = "wires")]
         pub wires: Vec<Wire>,
+        #[serde(rename = "access", default, deserialize_with = "crate::present")]
+        pub access: Option<Access>,
         #[serde(rename = "source")]
         pub source: Source,
     }
@@ -1441,6 +1494,12 @@ pub mod change_set {
         /// Person-lifetime state to remove for one local profile, named by its capsule, field, profile and stored revision. Resetting removes the stored value so the declared default applies again.
         #[serde(rename = "state_reset", default, deserialize_with = "crate::present")]
         pub state_reset: Option<Vec<ChangeSetStateResetItem>>,
+        /// Person- and world-lifetime variable values to add or replace, which the host gives the runtime when it opens a session. Each variable, instance and profile address may occur only once across lasting and lasting_reset. The checked session assigns revision 1 to a first write, otherwise the replaced revision plus one.
+        #[serde(rename = "lasting", default, deserialize_with = "crate::present")]
+        pub lasting: Option<Vec<ChangeSetLastingItem>>,
+        /// Person- and world-lifetime variable values to remove, named by variable, instance, profile and stored revision. Resetting removes the stored value so the variable's declared value applies again.
+        #[serde(rename = "lasting_reset", default, deserialize_with = "crate::present")]
+        pub lasting_reset: Option<Vec<ChangeSetLastingResetItem>>,
         /// Text entries to add or replace, keyed by locale; applied before checking capsule text references.
         #[serde(rename = "text")]
         pub text: std::collections::BTreeMap<String, super::text::Entries>,
@@ -1578,6 +1637,42 @@ pub mod change_set {
         #[serde(rename = "profile")]
         pub profile: super::value_types::Token,
         /// The stored state revision to remove; a missing value or different revision is refused by the incremental session.
+        #[serde(rename = "revision")]
+        pub revision: crate::Integer,
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct ChangeSetLastingItem {
+        /// The variable capsule whose value this is.
+        #[serde(rename = "variable")]
+        pub variable: String,
+        /// The machine instance whose local this is; left out for a script's local, a shared variable or a machine started without one.
+        #[serde(rename = "instance", default, deserialize_with = "crate::present")]
+        pub instance: Option<String>,
+        /// Token naming the local profile a person-lifetime value belongs to; left out for a world-lifetime value, which is everyone's.
+        #[serde(rename = "profile", default, deserialize_with = "crate::present")]
+        pub profile: Option<super::value_types::Token>,
+        #[serde(rename = "value")]
+        pub value: serde_json::Value,
+        /// Null for a first write at this variable, instance and profile; otherwise the stored revision it replaces.
+        #[serde(rename = "replaces_revision", deserialize_with = "crate::nullable")]
+        pub replaces_revision: Option<crate::Integer>,
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct ChangeSetLastingResetItem {
+        /// The variable capsule whose value is reset.
+        #[serde(rename = "variable")]
+        pub variable: String,
+        /// The machine instance whose local is reset, when the value has one.
+        #[serde(rename = "instance", default, deserialize_with = "crate::present")]
+        pub instance: Option<String>,
+        /// Token naming the local profile whose person-lifetime value is reset; left out for a world-lifetime value.
+        #[serde(rename = "profile", default, deserialize_with = "crate::present")]
+        pub profile: Option<super::value_types::Token>,
+        /// The stored revision to remove; a missing value or different revision is refused by the incremental session.
         #[serde(rename = "revision")]
         pub revision: crate::Integer,
     }

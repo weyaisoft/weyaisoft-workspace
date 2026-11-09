@@ -15,6 +15,7 @@ import { fakeStore, PROFILE, stored, storeQuery, type FakeStore } from './fixtur
 import { live } from './fixtures/live-connection'
 import { schemaDigests } from './schema-digest'
 import cas from '../cas-image.json'
+import { machineStub } from './fixtures/machines'
 
 test('D1 unit waitFor uses shared machine patience', () => {
   expect(getConfig().asyncUtilTimeout).toBe(10000)
@@ -31,7 +32,7 @@ vi.mock('./bar-runtime', () => ({ useBarRuntime: () => ({ ready: true, hasBindin
   popOut: () => undefined, floating: () => false, hasPopOut: () => false, menuEntry() {} }) }))
 const floating = (...ids: string[]): BarRuntime => ({ ready: true, hasBindings: false, has: () => false, draw() {},
   isOpen: () => false, setOpen() {}, errorFor: () => undefined, popOut: id => ids.includes(id) ? 'floating' : undefined,
-  floating: id => ids.includes(id), hasPopOut: () => false, menuEntry() {} })
+  floating: id => ids.includes(id), hasPopOut: () => false, menuEntry() {}, ...machineStub() })
 const at = (container: HTMLElement, id: string) => container.querySelector<HTMLElement>(`[data-capsule-id="${id}"]`)!
 const sequence = (container: HTMLElement, host: string) => [...at(container, host).querySelectorAll<HTMLElement>('[data-capsule-id]')]
   .filter(c => c.parentElement?.closest('[data-capsule-id]') === at(container, host)).map(c => c.dataset.capsuleId!)

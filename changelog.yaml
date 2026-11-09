@@ -2456,15 +2456,300 @@ entries:
       - crates/capsule-runtime/tests/machines.rs
       - crates/capsule-runtime/src/lib.rs
   - date: 2026-11-08
+    task_id: handover_2026_11_08
+    summary: "Records the state of goal 9's two branches and the stale-task hook so a fresh session can carry on from the records alone"
+    status: verified
+    changes:
+      - "Branch records/handover-2026-11-08 - memory.yaml: tasks goal9_run_trace, goal9_run_replay and stale_task_hook (branches, worktrees, pushed commits, findings, next steps) and owner's preference close_finished_background_tasks."
+      - "patterns.yaml - mutate_every_taint_rule, refresh_hashes_before_push, write_python_scripts_with_the_write_tool, keep_tool_output_small; CLAUDE.md points at the last."
+    verification:
+      - "Branch heads, pushes and open PRs checked with git ls-remote, git worktree list and gh pr list at 20:30 GMT; no background tasks or scheduled jobs were running. memory.yaml and patterns.yaml load with yaml.safe_load; the validator and scripts/ci.py --event pr passed before merge."
+    evidence:
+      - memory.yaml
+      - patterns.yaml
+  - date: 2026-11-08
+    task_id: run_trace
+    summary: "Goal 9 (REQ-0037): a traced script run now gives a capsuleer/trace@1 trace that capc accepts, redacted by capc's confidentiality labels and ended at the first step a secret decides or reaches, or that reads what an earlier secret-decided run left"
+    status: verified
+    changes:
+      - "Branch feat/run-trace - capc's emit writes its confidentiality labels (secret ports, secret outcomes, steps reached through a secret, secret handles) and each script's access set into the image; the image schema, Rust and TypeScript types follow, and the CAS and demo images are rebuilt from emit."
+      - "crates/capsule-runtime/src/trace.rs, script.rs - a run asked for a trace (Inputs::traced) records the steps it took, what each read and gave on that visit, and ScriptRun::trace writes the document against the image the run used (R_TRACE otherwise). A secret is written as its handle. The trace ends at the first step, or rule with no output, whose way a secret decides or that a secret reached: that step's exit, error code and inputs are hidden, steps still open are marked open at the end, and every later step is left out. A public rule's failure is charged to its step."
+      - "crates/capsule-compiler/src/confidentiality.rs - an effect's undo step is as hidden as the effect's way, and a timer step is decided by its timer."
+      - "crates/capsule-runtime/src/lib.rs, script.rs, machine.rs, queue.rs - the Session marks what a script or machine run that a secret decided left behind: op state, earlier values, shared variables it set or failed to set, throttle windows, its machine instance, and the runs it started. It also marks what it could have written on a way the secret didn't send it: every op state, earlier value and throttle window under its own path, and every shared variable a set step in it, or in a script it uses, names. A later run that reads a marked value is decided by the secret too: its trace ends at the step that read it, recorded with its way hidden, and a run started by such a run has no steps in its trace. A run that sets a shared variable on public grounds alone clears its mark; op state, earlier values, throttle windows and machine instances stay marked for the rest of the session. ScriptRun and MachineRun report reached_secret."
+      - "decisions.yaml - trace_ends_at_first_secret; decided by the builder, owner can overturn it."
+      - "PRD/triage.md - review notes: capc's labels don't follow a secret into loops' later passes, returns, finally or compensation (the runtime cuts the trace instead); missing catch, double-visit and secret-timer runtime trace tests; a budget error can show part of a trigger secret's size; a shared chain budget can carry a secret path's spend into a later run; program evaluations don't take part in the marks; no host reads reached_secret yet; the corpus labels every CAS machine secret."
+    verification:
+      - "On 1cbff591 and its parent (2026-11-08, from 20:54 GMT) - cargo test --offline --workspace passed (843 tests, before review 6's test additions); the wasm runtime built; vitest related on the runtime's app loaders and the two images ran 69 files, 2,314 tests passed and 1 skipped; screen-check passed on the CAS and demo images. After review 6's fixes, the machines (31), scripts (179) and chains (25) test files passed. scripts/ci.py --event pr --base origin/main passed its 13 steps and the validator passed with --base origin/main."
+      - "Each new check failed with its fix taken out: the secret emit rule's cut (a_secret_emit_rule_ends_the_trace_where_it_is_worked_out) and has_secret's record case. Mutation check on the Session marks, each part taken out alone and its tests run: thirteen of sixteen fail a test - reading, writing and clearing a shared variable's mark, op state, the marks under a run's path, the shared variables a run could set, directly and through a script it uses, the hidden step, the chain mark and chain start, the secret guard, and reading and writing a machine instance's mark (the three later_run tests, a_run_a_secret_decided and the four secret machine tests). Two fail only when taken out with the part they overlap: an earlier value's mark with op state's, and a failed start's instance mark with the marks under its path. One has no test: the mark before a rule's or delayed value's failure is charged to its step (PRD/triage.md)."
+      - "Review 6 (roadshow-progress:review-high, on review 5's fix and this round) - pass, with three non-blocking findings, all fixed: the use arm of could_set had no test (now the go7/go8 case in a_shared_variable_a_secret_decided, which fails with that arm taken out), Session.tainted's comment still listed the path marks, and a machine test's name overclaimed. It ran the machines (31), scripts (179) and chains (25) tests in its own build folder."
+      - "Four internal review rounds before the Session marks; the fourth found that capc's per-capsule labels could not follow every way a secret carries into a later run (earlier values, run counts, failed writes), which the Session marks replace."
+      - "Review 5 found a run that a secret decided marked only what it wrote; it now also marks what it could have written on another way: op state, earlier values and throttle windows under its path, and every shared variable it could set."
+    evidence:
+      - crates/capsule-runtime/src/trace.rs
+      - crates/capsule-runtime/tests/scripts.rs
+      - crates/capsule-runtime/tests/chains.rs
+      - crates/capsule-runtime/tests/machines.rs
+  - date: "2026-11-08"
+    task_id: run_replay
+    summary: "Goal 9 (REQ-0037), last part: a traced script run keeps a recording of what it started from, and Session::replay reruns it and gives the same run and trace, time-outs and budgets included"
+    status: verified
+    changes:
+      - "Branch feat/run-replay - crates/capsule-runtime/src/script.rs: a traced run keeps a Recording (script, trigger, locale, host inputs with the recorded clock, events and effect completions, the shared variables and the op states, earlier values and throttle windows under its script's path, a queued run's chain budget so far, and the image it used). ScriptRun::recording returns it; Session::replay reruns it in a fresh session against the same image (R_REPLAY otherwise). queue.rs gives a replayed queued run its recorded chain budget."
+      - "Secrets: a run that a secret decided keeps no recording (R_REPLAY). The recording leaves out what earlier secret-decided runs marked (lib.rs Session::marked, which peek now uses), so it never carries state a run could only read by crossing, and replay stays exact."
+      - "decisions.yaml - run_recording_beside_trace; decided by the builder, owner can overturn it."
+      - "PRD/triage.md - review 8's note: two tests read the recording's debug text."
+    verification:
+      - "On 29095bec (2026-11-08, from 21:33 GMT) - cargo test --offline --workspace passed (853 tests); the wasm runtime built; vitest related on the runtime's app loaders and the two images ran 69 files, 2,314 tests passed and 1 skipped; screen-check passed on the CAS and demo images."
+      - "Mutation check, each part taken out alone and its test run: the recording's filters for marked op state, earlier values, shared variables and throttle windows, the filter to the script's own path, and replay's recorded locale each fail a test. The recording's separate crossed check never failed one: a run a secret decided always has its trace ended (mark_crossed), so the check was removed."
+      - "Review 7 (roadshow-progress:review-high) - not ready: the recording copied every op state, earlier value and throttle window in the session, so another script's or a program evaluation's (which takes no marks) could reach it; tests missing for the recorded locale and a chained run that started marked; the decision's wording. All fixed."
+      - "Review 8 (roadshow-progress:review-high, on the fix) - ready, two low notes: two tests read the recording's debug text (on PRD/triage.md), and the path filter needs capsule ids without '/', which capsule.schema.json's id pattern guarantees."
+    evidence:
+      - crates/capsule-runtime/src/script.rs
+      - crates/capsule-runtime/tests/scripts.rs
+      - crates/capsule-runtime/tests/chains.rs
+      - crates/capsule-runtime/tests/debounce_throttle.rs
+  - date: "2026-11-08"
+    task_id: logic_failures
+    summary: "Goal 10 (REQ-0038) - every catalogue error code is shown failing uncaught with its code and caught by a catch exit that lists it, and a CAS layout switch can be made to fail part way: the store refuses it whole, the shell keeps its layout and the alert names the store's code."
+    status: verified
+    changes:
+      - "Branch feat/error-code-examples - crates/capsule-runtime/tests/scripts.rs: a test reads core.json's 15 error codes and, for each, runs errorcases.s's fail step uncaught (the run ends with the code, after finally) and caught (the catch exit runs); a second checks error-handling.json keeps a fail rule with each code."
+      - "app/src/store.ts - the store address takes &fault=layout-switch (any other fault is refused); each store refusal the app shows is led by its code unless the message already starts with the code and a colon. app/src/layouts.tsx - under the fault a layout apply's last entry names one revision past the stored one (faulted), so the store refuses the change set there and writes none of it."
+      - "decisions.yaml - layout_switch_fault; decided by the builder, owner can overturn it."
+      - "PRD/triage.md - approval_expired has no raise path of its own (review 1); a refused app address shows on an unstyled page (UI check)."
+    verification:
+      - "Mutation checks, each taken out alone and its test run: catch ignoring codes, catch never taken, an example rule removed or holding the wrong code; the fault ignored or hitting the first entry, the code dropped or doubled, an unknown fault kept - each made its test fail."
+      - "cargo test --offline -p capsule-runtime --test scripts (189 passed); vitest of store, layouts, history, rollback, try-theme and command tests (162 passed); vitest related on store.ts and layouts.tsx (95 files, 2585 passed), the test rules (59 passed) and both layout browser files (24 passed); npx tsc -b clean; validate_traceability and ci.py --event pr passed (13 steps on 0bc6c86e)."
+      - "Live on a copy of owner's store (scripts/cas.py, app port 5274), headless at 1440 and 320 px: under the fault the real store refused the switch with R_REPLACES_REVISION, the world revision stayed put (9 at 1440, 12 at 320), the bar kept its size through a reload and the alert named the code; without the fault the same layout applied (revision up by one). No sideways overflow; the only console error was the refused write's HTTP 530."
+      - "Review 1 (roadshow-progress:review-high, slice 1) - pass; its fix (each example rule's fail code checked) made, its approval_expired note on triage. Review 2 (slice 2) - fail: history and rollback tests still expected refusals without the code, and the part-way test's layout had one entry; fixed, with a two-entry test. Review 3 (on the fixes) - pass, nine more refusal-showing test files run (all passed). UI check (roadshow-progress:qa-high) - pass at 1440, 375 and 320 px by mouse, keyboard only (Shift+F10, arrows, Enter) and the held Ctrl+Alt wheel, plus a refused unknown fault."
+    evidence:
+      - crates/capsule-runtime/tests/scripts.rs
+      - app/src/store.test.ts
+      - app/src/layouts.test.tsx
+  - date: "2026-11-08"
+    task_id: value_examples
+    summary: "Goal 11 (REQ-0039) - an op the capsule schema doesn't list is refused as 'unknown op NAME' with its nearest names, math on two different units is refused, a value type that differs from the canonical example only by key order is accepted while one that really differs is refused, and records and maps written in any key order are equal at run time."
+    status: verified
+    changes:
+      - "Branch feat/value-examples - crates/capsule-compiler/src/schema.rs suggest_ops: an S_ALTERNATIVE or S_ENUM refusal at an op site whose name the schema doesn't list now reads 'unknown op NAME' (it said only that the value matched none of the schema's choices); a listed op keeps its own reasons. Unit tests cover both."
+      - "capsuleer-schemas/examples/invalid - ops-math-units.json (math add of a percent and a millisecond port) and value-types-canonical-differs.json (the canonical example's key orders kept, the output label 41 bytes against 40 in), both refused with T_SHARED_TYPE; ops-unknown.json's pin now reads 'unknown op sort_custom'. interval_math's mixed units were already refused by ops-interval-output-unit.json."
+      - "crates/capsule-runtime/tests/list_uniqueness.rs - records_and_maps_written_in_any_key_order_are_equal."
+      - "crates/capsule-compiler/README.md, decisions.yaml unknown_op_wording (decided by the builder, owner can overturn it), PRD/traceability.yaml for the new files."
+      - "PRD/triage.md - nine identical T_SHARED_TYPE refusals for one mismatch; the example coverage guard checks names only. Its known gaps hold no REQ-0039 type or op."
+    verification:
+      - "Gap analysis on main 0e0b43fc - types, ops, branch, return, loop index, use-each, format through text keys, and zone rules (pinned by crates/capsule-compiler/tests/emit.rs:151) were already built with valid and refused examples; the four items above were missing."
+      - "Mutation checks, each alone: the rename removed, an order-sensitive same(), the rename applied to listed ops - each made its test fail."
+      - "capc corpus - 78 valid documents together, 445 refused examples each with its pin; capsule-compiler tests 388 passed in 35 files; example-coverage test 4 of 4; scripts/ci.py --event pr 13 steps passed; the traceability validator passed."
+      - "Review (roadshow-progress:review-high) - pass, nothing blocking. Its should-fix notes (interval_math credited as new; coverage gaps) are corrected in this entry; the refused example now matches the valid file's layout and the README line is rewrapped. No corpus example pins the S_ENUM wording; the unit test covers it."
+    evidence:
+      - crates/capsule-compiler/src/schema.rs
+      - capsuleer-schemas/examples/invalid/ops-math-units.json
+      - capsuleer-schemas/examples/invalid/value-types-canonical-differs.json
+      - crates/capsule-runtime/tests/list_uniqueness.rs
+  - date: "2026-11-08"
+    task_id: gap_goals
+    summary: "A gap analysis of the brainstorm and PRD against the code added goals 18 to 27 to PRD/goals.md, lengthened goals 12 to 17's done lines to their requirements' full acceptance, and listed what waits on owner; a remaining_goals task now covers goals 12 to 27."
+    status: verified
+    changes:
+      - "Branch records/gap-goals - PRD/goals.md: goals 18 (failure log true), 19 (every type, op and refusal code has examples), 20 (revisions change safely), 21 (loading, empty and stale), 22 (themes follow the device; theme rules), 23 (app map layers and navigation), 24 (history over time; rollback with dependants), 25 (command bar complete), 26 (store audit and client pre-check), 27 (CAS release acceptance); goals 12 to 17 now carry the criteria their lines left out; a 'Waiting on owner's go-ahead' table with a recommendation per item."
+      - "PRD/traceability.yaml - the goals page cites REQ-0007, 0009, 0010, 0011, 0014, 0023, 0024, 0025 and 0027 at their current revisions."
+      - "memory.yaml - task remaining_goals, open, blocked on owner's decision how to proceed and on goal 20's live-reload question."
+      - "Branch records/gap-count - corrected the task's foundation count to the checker's table (twelve met, six partly, REQ-0042 missing); its summary had said nine and eight."
+    verification:
+      - "Three internal checkers (roadshow-progress:qa-high), read-only on main 3c762e75, each judging from code and tests rather than status fields; the builder rechecked the facts the new goals rest on - packages/cas/failures.yaml empty since 2026-10-28, example-coverage.test.mjs's KNOWN list (7 types, 13 ops), REQ-0007's 'until restart' against app/src/live-store.ts, theme token kinds (animation, colour, font, font_size, px, shadow), follow_device only on reduced motion, nothing in app/src reading state.show_empty or state.loading_after_ms, only the bar_show and pop_out machines in core.json, and the store-audit and client pre-check triage rows."
+      - "scripts/validate_traceability.py --base origin/main passed; scripts/ci.py --event pr result in the pull request."
+    evidence:
+      - PRD/goals.md
+  - date: "2026-11-09"
+    task_id: goal_order
+    summary: "Decided the build order of the remaining goals (18 and 19 first, then 12 to 17, then 20 to 27) and that a running app keeps its type revisions until restart while everything else updates live, as REQ-0007 is written."
+    status: verified
+    changes:
+      - "Branch records/goal-order - decisions.yaml goal_build_order and type_revisions_until_restart (decided by the builder after owner said wwud; he can overturn them); PRD/goals.md goal 20's done line and a build order line; memory.yaml remaining_goals in progress with its next steps."
+    verification:
+      - "REQ-0007's full text read (PRD/prd.yaml) - it asks for a type revision at the next compile and a running app keeping its revisions until restart; live updates are milestone 3 and checked by TST-0021. scripts/validate_traceability.py and scripts/ci.py --event pr passed."
+    evidence:
+      - decisions.yaml
+  - date: "2026-11-09"
+    task_id: records_shape_gate
+    summary: "Fixed main's red push run (f9db56d3) - remaining_goals had an empty blockers field, which the docs dashboard refuses - and made the pull-request gate check the records read cleanly, since that check only ran on push."
+    status: verified
+    changes:
+      - "Branch fix/remaining-goals-blockers - memory.yaml remaining_goals blockers set to an empty list; .github/workflows/traceability.yml gains 'Check the records read cleanly' (test_docs_dashboard's real-sources test) on every run, so scripts/ci.py --event pr runs it too."
+    verification:
+      - "Main's push run 42539842993 failed in 'Run regression tests' with test_real_sources_reconcile_without_changing_statuses - 'active_tasks: blockers must be a list'. The new step failed on the branch before the record fix and passed after it."
+    evidence:
+      - .github/workflows/traceability.yml
+  - date: "2026-11-09"
+    task_id: goal18_failure_log
+    summary: "Goal 18 (REQ-0027) - packages/cas/failures.yaml now lists the schema gaps and compiler faults CAS goals 1 to 11 met - 13 closed with their fixing pull request and covering test, 7 open from triage - and the build skill says to log each new one when it's found."
+    status: verified
+    changes:
+      - "Branch feat/failure-log - packages/cas/failures.yaml FAIL-0001 to FAIL-0020; .claude/skills/capsuleer-build/SKILL.md section 4 gains the logging step; PRD/goals.md goal 18's check no longer expects a mixed-units fault (capc refused mixed units before goal 11, pinned by ops-interval-output-unit.json since 5122ab02)."
+    verification:
+      - "scripts/failure_log.py - 20 entries, 13 closed, each naming an existing test. The 13 named tests ran and passed - capc themes, use_each_money, schema.rs and confidentiality.rs unit tests, incremental; capsule-store rebuilt_session, catalogue_revisions (2), setting_values; capsule-runtime scripts; app menu.test.tsx and about.test.tsx."
+      - "A research sub-agent collected candidates from changelog.yaml, merged PRs and PRD/triage.md; each was checked against its PR's files (gh pr view) and source rows. Internal review (roadshow-progress:review-high) said not ready - missed the second PR 467 fault, three trace leaks fixed in PR 480, two goal 2 schema gaps (PR 441), triage rows 73 and 120, FAIL-0002's schema, and the skill's wording; all fixed."
+      - "scripts/ci.py --event pr and scripts/validate_traceability.py --base origin/main passed."
+    evidence:
+      - packages/cas/failures.yaml
+  - date: "2026-11-09"
+    task_id: ci_paths_records_step
+    summary: "Fixed main's red push run at ee6e6d49 - PR 487's new records step used unittest discover, which test_ci_paths required to be push-only; the test now lets that one quick check run on every pull request while the rest of the suite waits for main."
+    status: verified
+    changes:
+      - "Branch fix/ci-paths-step-test - scripts/tests/test_ci_paths.py names the records check (RECORDS_CHECK), requires it to run unconditionally and to be present; patterns.yaml gains pr_gate_skips_the_python_suite and an example on the worktree npm pattern."
+    verification:
+      - "Main's push run for ee6e6d49 failed in Run regression tests with test_workflow_keeps_required_job_and_unconditional_python_gates (None != the push condition). On the branch test_ci_paths passed and the whole scripts suite passed (472 tests, 5 skipped)."
+    evidence:
+      - scripts/tests/test_ci_paths.py
+  - date: "2026-11-09"
+    task_id: goal19_every_example
+    summary: "Goal 19 (REQ-0007, REQ-0009, REQ-0011, REQ-0014, REQ-0024) - every value type and op has a valid and a refused example with no list of exceptions, and a guard fails the build for any capc refusal code with no pinned refused example and no test naming it."
+    status: verified
+    changes:
+      - "Branch feat/every-example (PR 490) - example-coverage.test.mjs drops KNOWN; data-value-types.json gains colour, length, ref, style, keymap, choice and timestamp pairs; refused examples for the 13 ops, the three script refusals and description-repeats-intent; 65 new refused examples pinned in expect-capc.json; crates/capsule-compiler/tests/refusal_codes.rs reads capc's source with a lexer that skips comments and #[cfg(test)] items; unit and command tests in resolve.rs, text.rs, types.rs, emit.rs, matrix.rs, schema.rs, logic.rs, tests/corpus.rs and tests/manual.rs cover the codes the corpus can't reach; L_FLOW_DUPLICATE's message fixed (FAIL-0021); matrix, demo image and CAS image regenerated."
+    verification:
+      - "capc corpus PASS - 78 valid documents, 510 refused examples each with its pinned refusal. node --test example-coverage.test.mjs 3 pass. cargo test --offline -p capsule-compiler all pass. Moving invalid/codes-trace-shape.json away made the guard fail naming T_TRACE_SHAPE."
+      - "scripts/ci.py --event pr (14 steps) and scripts/validate_traceability.py --base origin/main passed; screen-check on cas-image.json and demo-image.json clean."
+      - "Two internal reviews (roadshow-progress:review-high); every finding fixed or logged on PRD/triage.md (the guard and capc corpus run only on push; some examples give a second refusal)."
+    evidence:
+      - crates/capsule-compiler/tests/refusal_codes.rs
+      - capsuleer-schemas/examples/expect-capc.json
+  - date: "2026-11-09"
+    task_id: goal12_drag_layout_machines
+    summary: "Goal 12 (REQ-0040), first slice - dragging a capsule and the held layout switch run on state machines their capsules name (behaviour.drag_machine, behaviour.layout_machine), as bars and pop-outs already did."
+    status: verified
+    changes:
+      - "Branch feat/goal12-machines (PR 492) - the two settings with default machines machines.drag (resting, dragging) and machines.layout_switch (settled, choosing) in core (core version 8, setting catalogue 5 with a no-op migration); capc checks them as it checks show and pop-out; app/src/drag-move.ts and app/src/layouts.tsx grab, drag, outline, save, preview and apply only through the machines' states, with gesture.cancel on Escape, blur and pointer cancel."
+      - "Store tests catalogue_revisions, image_edges and world_revision updated for setting catalogue 5 and goal 9's world_revision; 22 app test fakes take the machine stub in app/src/fixtures/machines.ts."
+    verification:
+      - "capc machine_settings 10 pass; the new drag and layout refusal test failed with the two MACHINE_SETTINGS rows removed, and the new layouts.test.tsx wheel-step test failed with the cancel guard reverted. App related unit tests (97 files), tsc -b, test-scheduling, screen-check and the whole browser project (60 files) pass."
+      - "Live on a copy of owner's store at 1440 and 320 px - drag dragging then resting on Escape with outlines cleared, the held switch choosing then settled, no console errors, no sideways overflow."
+      - "scripts/ci.py --event pr (14 steps) and scripts/validate_traceability.py --base origin/main passed. Two internal reviews (roadshow-progress:review-high) - the first failed on capc's untested drag and layout settings (fixed), the second passed; two design gaps are PRD/triage.md rows."
+    evidence:
+      - crates/capsule-compiler/tests/machine_settings.rs
+      - app/src/layouts.test.tsx
+      - https://github.com/weyaisoft/Capsuleer/pull/492
+  - date: "2026-11-09"
+    task_id: goal12_retrigger_loops
+    summary: "Goal 12 (REQ-0040), second slice - capc refuses a script that re-triggers itself through other scripts, or through a script or program it calls, as it refused one that fires its own trigger."
+    status: verified
+    changes:
+      - "Branch feat/goal12-retrigger (PR 494) - logic.rs script_loops builds the script graph over the whole world from the shared fires, waits_for and raises rules; a script's writes include those of every script or program it calls with use, map, filter, reduce or group; L_RETRIGGER per script on a loop, naming the shortest way round (loop_back), one refusal per script, with its own fix text."
+      - "New refused example examples/invalid/state-chain-self-trigger.json pinned in expect-capc.json; tests/script_loops.rs; README prose."
+    verification:
+      - "tests/script_loops.rs 6 pass; the state.changed test failed with the scan limited to selected capsules, the call and program tests failed without call-following. cargo test --offline -p capsule-compiler all pass."
+      - "Release timing at 50,000 capsules - logic stage 0.075 s of a 0.37 s semantic incremental check. CAS on a copy of owner's store with the new capc - no L_RETRIGGER, 1440 and 320 px clean."
+      - "scripts/ci.py --event pr (14 steps) and scripts/validate_traceability.py --base origin/main passed. Two internal reviews (roadshow-progress:review-high), every finding fixed or logged on PRD/triage.md."
+    evidence:
+      - crates/capsule-compiler/tests/script_loops.rs
+      - capsuleer-schemas/examples/invalid/state-chain-self-trigger.json
+      - https://github.com/weyaisoft/Capsuleer/pull/494
+  - date: "2026-11-09"
+    task_id: fix_chain_fixtures_retrigger
+    summary: "Main fixed - the capsule-runtime chain and script tests, broken by goal 12b's loop refusal, pass again."
+    status: verified
+    changes:
+      - "Branch fix/chain-fixtures-retrigger (PR 497) - crates/capsule-compiler/tests/support/mod.rs gains emit_looping, which compiles a fixture whose scripts re-trigger themselves on purpose by pointing each such trigger at an unraised copy of what it waits for, then restores the real trigger in the emitted image; any other refusal still fails. crates/capsule-runtime/tests/chains.rs and scripts.rs load their looping fixtures through it. No product code changed."
+    verification:
+      - "Before the fix about 28 tests failed on main (chains.rs about 20, scripts.rs 8), capc refusing their images with L_RETRIGGER. After it chains.rs (26) and scripts.rs (189) pass, and cargo test --offline -q --workspace passes."
+      - "scripts/ci.py --event pr (4 steps) and scripts/validate_traceability.py --base origin/main passed."
+    evidence:
+      - crates/capsule-compiler/tests/support/mod.rs
+      - https://github.com/weyaisoft/Capsuleer/pull/497
+  - date: "2026-11-09"
+    task_id: goal12_variable_lifetimes
+    summary: "Goal 12 (REQ-0040), third slice - the runtime keeps every variable for exactly the boundaries its lifetime names, and hands device, person and world values to the host and back."
+    status: verified
+    changes:
+      - "Branch feat/goal12-lifetimes (PR 499) - capsule-runtime Session gains keep, lasting and lifetime; script, called-script, shared and machine-instance values outlasting a run are read from their last commit and committed only when the run succeeds; compensation and replay keep them. capsule-runtime-wasm open takes kept and reports kept_refused; run replies and inspect carry lasting."
+      - "New tests crates/capsule-runtime/tests/lifetimes.rs and crates/capsule-runtime-wasm/tests/lifetimes.rs; abi.rs, instances.rs and harness.mjs expect the lasting field; capsuleer-schemas/README.md's lifetime table says where each value is kept; crates/capsule-runtime-wasm/README.md documents kept, kept_refused and lasting."
+    verification:
+      - "Runtime lifetimes tests 5 pass and ABI lifetimes tests 4 pass; cargo test --offline -q --workspace passes; the Node harness and the 55 app test files related to runtime.ts (2,054 tests) pass."
+      - "scripts/ci.py --event pr (14 steps) and scripts/validate_traceability.py --base origin/main passed. Internal review (roadshow-progress:review-high) - merge; its two P2s fixed in the branch, P3 notes on PRD/triage.md."
+    evidence:
+      - crates/capsule-runtime/tests/lifetimes.rs
+      - crates/capsule-runtime-wasm/tests/lifetimes.rs
+      - https://github.com/weyaisoft/Capsuleer/pull/499
+  - date: "2026-11-09"
+    task_id: goal12_lasting_storage
+    summary: "Goal 12 (REQ-0040), fourth and last slice - device, person and world variable values survive an app restart, kept in this browser's storage or the store as their lifetime says."
+    status: verified
+    changes:
+      - "Branch feat/goal12-storage (PR 501) - capc checks lasting and lasting_reset entries in change sets; the store keeps a table of lasting values returned per profile with the world's; app/src/lasting.ts (LastingHost) seeds every bar and pop-out runtime session with session, device, person and world values and saves what runs commit; the bottom bar runs its own machine cas.machines.bar_count, counting its openings in each lifetime, shown by the Gallery's Kept between visits capsule."
+      - "Older app tests updated for the bar's own machine, the new capsule and the opening's world change set; the CAS manual and images regenerated."
+    verification:
+      - "fork/capsule-store tests/lasting.rs 4 pass; crates/capsule-compiler tests/lasting_values.rs 4 pass; app/src/lasting.test.ts 6 pass; the full app suite (127 files, 3,074 tests, 3 skipped) passes; tsc -b clean; screen-check.mjs passes."
+      - "Live on a copy of owner's store at 1440 and 320 px - a restart keeps device, person and world counts but not session; another profile shares device and world; another device keeps person and world but not device; no console errors or sideways overflow."
+      - "scripts/ci.py --event pr (14 steps) and scripts/validate_traceability.py --base origin/main passed. Two internal reviews (roadshow-progress:review-high) - fix first (its P1 fixed), then merge; notes on PRD/triage.md."
+    evidence:
+      - app/src/lasting.ts
+      - fork/capsule-store/tests/lasting.rs
+      - crates/capsule-compiler/tests/lasting_values.rs
+      - https://github.com/weyaisoft/Capsuleer/pull/501
+  - date: "2026-11-09"
+    task_id: fix_cas_12d_help
+    summary: "Main's push run went red after PR 501 - 15 of 12d's new frame capsules (cas.machines.bar_count and its parts) had no help text, which scripts/tests/test_cas_help.py requires; they now have it."
+    status: verified
+    changes:
+      - "Branch fix/cas-12d-help - a help_key on each cas.machines.bar_count capsule and its 14 parts, their help text in packages/cas/frame/text.en-GB.json, and app/cas-image.json regenerated. A PRD/triage.md row notes that the local PR gate doesn't run the scripts regression tests."
+    verification:
+      - "Push run on 8faadcca failed test_frame_capsules_have_help on machines.bar_count.add_device.json. After the fix, the scripts regression tests (472, 5 skipped) pass, and the 48 app test files related to app/cas-image.json (1,916 tests) pass."
+    evidence:
+      - scripts/tests/test_cas_help.py
+      - packages/cas/frame/text.en-GB.json
+  - date: "2026-11-09"
+    task_id: delivery_audit
+    summary: "An end-to-end audit of how long a slice takes from first commit to merge and what slows it, with how other teams handle it, and a tool that reruns the measurement at the end of each goal."
+    status: verified
+    changes:
+      - "Branch tools/delivery-metrics - docs/delivery/README.md (trend over 27 Oct to 9 Nov, ranked time shares for the solo era, research with sources, what changes and what is owner's call); scripts/delivery (fetch_github, transcripts, records, analyse, paths, ukt) writing to temp/delivery/; scripts/tests/test_delivery.py; decision delivery_audit_each_goal; task pr_gate_impacted_tests opened."
+      - "Findings - time per slice flat at 0.3 to 2.0 h a day; main's green push run 10.5 min (28 Oct) to 110.7 min (8 Nov), mostly the app suite; main red 98.6 of 335.8 h because the PR gate runs no test suite; in the solo era tests and gates took 27.0% of slice time and waiting on build and review sub-agents 31.0%."
+    verification:
+      - "The four scripts reran end to end from scripts/delivery - 493 PRs, 1,439 runs, 253 runs' step timings, 344 transcripts; fetch_github retried a GitHub 502 that ended the first attempt. scripts/tests/test_delivery.py 6 pass, and its UK-time tests fail with BST switched off."
+      - "scripts/ci.py --event pr (4 steps) and scripts/validate_traceability.py --base origin/main passed. One internal review (roadshow-progress:review-high) - fix first, no P1; its findings (three shares off by double rounding, wording, an empty-transcripts guard, the UK day cutoff, a real worktree test) fixed."
+    evidence:
+      - docs/delivery/README.md
+      - scripts/delivery/analyse.py
+      - scripts/tests/test_delivery.py
+  - date: "2026-11-09"
+    task_id: fix_delivery_test_git_env
+    summary: "PR 504's worktree test ran git init with the Git variables it inherited, so under test_git_hooks's hook-environment check it wrote core.worktree into that check's fixture repository and failed it; the test now clears them first."
+    status: verified
+    changes:
+      - "Branch fix/delivery-test-git-env - scripts/tests/test_delivery.py's TranscriptFolder tests call isolate_git_environment (git_test_support) in setUp, as the other fixture-repository tests do."
+    verification:
+      - "Before the fix, test_git_hooks.py failed on its own in two worktrees (the fixture's config gained core.worktree); after it, test_git_hooks.py and test_delivery.py pass."
+    evidence:
+      - scripts/tests/test_delivery.py
+      - scripts/tests/test_git_hooks.py
+  - date: "2026-11-09"
+    task_id: pr_gate_impacted_tests
+    summary: "The local PR gate now runs the tests a change reaches before it merges: the scripts tests whose recorded reads it touches, cargo test for changed crates and their path dependents, and vitest related. A pass is remembered for the same tree and base, and the whole suites still run after merge."
+    status: verified
+    changes:
+      - "Branch tools/pr-gate-impacted-tests - scripts/impacted_tests.py: an audit hook records what each scripts test file (and its Python children) opens and lists, one record per file in the main checkout's temp/impacted-tests/reads/; a record only grows, a failure marks it reached by any change until the file passes again, and a file with no record always runs; saving waits while another process has the record open. A change is the working tree against the base, uncommitted and untracked files included. Each Rust workspace's cargo test runs from its own folder; schema, package, image and tools/worldgen files count as a change to capsule-compiler, and a workspace's lock, manifest, .cargo settings or vendored crates reach all of it. A deleted app file is stood in for by the app files that still name it, or its folder for an index or data file. Fail-fast, every child hidden."
+      - "scripts/ci.py --event pr runs it after the quick gates, and --list shows its plan; test_ci.py and test_impacted_tests.py cover it; scripts/README.md, PRD/README.md and the capsuleer-build skill (impact tests and records in the slice's own pull request) describe it."
+    verification:
+      - "test_impacted_tests.py (29 tests), test_ci.py and test_ci_edges.py pass; the child-reads test failed with the hook not passed on to children, and the 14 tests added for the review's findings failed on the code before the fixes."
+      - "One internal review (roadshow-progress:review-high) - one blocker (the fork's cargo test ran from the root and missed fork/.cargo) and gaps in fork paths, worldgen, child read files, a shared record file, import-time listings, deleted app files and uncommitted changes; all fixed. A second review found a record save failing while another process read it, deleted index and data files not followed, and a failed run shrinking a record; fixed, with five tests that failed before. A third review found a pass removing a real top-level read along with the failure mark; failures now carry their own mark. Four notes went on PRD/triage.md."
+      - "Replaying PR 501 (8faadcca against its first parent) failed on test_cas_help.py after 2 s; main's push run had caught it."
+      - "Recording all 26 scripts test files passed in 442 s."
+    evidence:
+      - scripts/impacted_tests.py
+      - scripts/tests/test_impacted_tests.py
+      - scripts/ci.py
+      - scripts/tests/test_ci.py
+  - date: 2026-11-09
     task_id: stale_task_hook
     summary: "A Stop hook now keeps a turn going while the agents panel may still show a finished background task, and names the ids to close through the roadshow-progress mod"
     status: verified
     changes:
-      - "Branch tools/stale-task-hook - scripts/stale_tasks.py: reads the session's transcript and its sub-agents' transcripts for background shell and Monitor starts and for stops through mcp__roadshow-progress__background; a task whose output file ends with the engine's end line (or is gone) and that no such stop has closed is listed, and the hook blocks with the ids to stop. Running tasks are left alone; it never blocks twice in a row or when it fails."
+      - "scripts/stale_tasks.py: reads the session's transcript and its sub-agents' transcripts for background starts (a Bash, PowerShell or Monitor result, paired with its call, that begins with Claude Code's start wording) and for stops through mcp__roadshow-progress__background. A started task that is no longer on the hook input's background_tasks (Claude Code's list of work in flight) and that no such stop has closed is named, and the hook blocks with the ids to stop. A task still in flight is never named. Without that list (an older Claude Code) a task counts as ended only when its output file ends with the engine's end line. It blocks after most finished tasks, whether or not the panel still shows them, since the panel's state can't be read. It never blocks twice in a row or when it fails."
       - ".claude/settings.json - the hook runs on Stop after records_drift.py. CLAUDE.md names it."
     verification:
-      - "scripts/tests/test_stale_tasks.py passed (9 tests). Each of four rules failed its test when taken out: the end-line check, a sub-agent's stop of all covering only its own tasks, a stop of all covering only earlier tasks, and letting the turn end once it was kept going."
-      - "Run against this session's 529 MB transcript and its sub-agents' transcripts it took about 4 seconds and found nothing stale, after the six finished rows the panel still showed as running (from the round 5 review agent; each output file ended with [exited with code 0]) were closed through the mod."
+      - "scripts/tests/test_stale_tasks.py passed (11 tests): the in-flight list, every start wording, start words quoted in another tool's result or inside a shell result not counting, a request-blob copy counting once, stops by id and of all, sub-agent tasks, the fallback without the list, and the hook blocking and letting the turn end."
+      - "Run against this session's own transcript with one task in flight it took 235 ms, named 188 ended tasks no stop had closed, and named neither the task in flight nor a false id."
     evidence:
       - scripts/tests/test_stale_tasks.py
       - scripts/stale_tasks.py

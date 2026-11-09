@@ -21,6 +21,7 @@
     "host": "contents"
   },
   "values": {
+    "behaviour.show_machine": "cas.machines.bar_count",
     "placement.order": 6,
     "layout.edge": "bottom",
     "layout.edge_order": 3,

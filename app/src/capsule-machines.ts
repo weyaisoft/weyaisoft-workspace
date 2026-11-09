@@ -1,15 +1,32 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0029 REQ-0036 REQ-0040 ARC-0012 ARC-0013 IMP-0012 IMP-0015
 import { givenImage, object, setting, type AppImage, type Fields } from './image'
-import { type MachineRun, type Runtime, type RuntimeInputs, type RuntimeSnapshot } from './runtime'
+import { type Kept, type Lasting, type MachineRun, type Runtime, type RuntimeInputs, type RuntimeSnapshot } from './runtime'
 
-export type MachineKind = 'show' | 'pop_out'
+// Each engine mechanic a machine decides (decisions capsules_name_their_machines, drag_and_layout_machines): the setting
+// that names its machine and the exact states the app reads. capc checks the same table (resolve.rs MACHINE_SETTINGS).
+export type MachineKind = 'show' | 'pop_out' | 'drag' | 'layout'
 export type CapsuleStates = Record<string, Partial<Record<MachineKind, string>>>
 export const isShown = (state?: string) => state === 'visible'
 export const isFloating = (state?: string) => state === 'floating'
+export const isDragging = (state?: string) => state === 'dragging'
+export const isChoosing = (state?: string) => state === 'choosing'
 export const floatingLabel = 'Floating'
-const contracts = { show: ['hidden', 'visible'], pop_out: ['docked', 'floating'] }
-export const machineStatesFor = (setting: string) => setting === 'behaviour.show_machine' ? contracts.show :
-  setting === 'behaviour.pop_out_machine' ? contracts.pop_out : undefined
+const contracts: Record<MachineKind, string[]> = { show: ['hidden', 'visible'], pop_out: ['docked', 'floating'],
+  drag: ['resting', 'dragging'], layout: ['settled', 'choosing'] }
+const settings: Record<MachineKind, string> = { show: 'behaviour.show_machine', pop_out: 'behaviour.pop_out_machine',
+  drag: 'behaviour.drag_machine', layout: 'behaviour.layout_machine' }
+const kinds = Object.keys(contracts) as MachineKind[]
+export const machineStatesFor = (setting: string): string[] | undefined => {
+  const kind = kinds.find(k => settings[k] === setting)
+  return kind && contracts[kind]
+}
+// The event that takes a restored machine to the state it had: bar and pop-out as before, a drag back to dragging or
+// resting, the layout switch back to choosing or settled.
+const reach: Record<MachineKind, (had: string) => string> = {
+  show: () => 'gesture.press', pop_out: had => isFloating(had) ? 'menu.pop_out' : 'menu.dock',
+  drag: had => isDragging(had) ? 'gesture.grab' : 'gesture.cancel',
+  layout: had => isChoosing(had) ? 'layout.hold' : 'layout.cancel',
+}
 
 export function machineBindings(image: AppImage) {
   const show: Record<string, string> = {}, popOut: Record<string, string> = {}
@@ -38,7 +55,10 @@ export function machineBindings(image: AppImage) {
 // points, so a timer due between them (one started at an evaluation, or a longer period that isn't a multiple of the
 // shortest) shows up to one step late.
 export interface ProgramClock { origin: number; paused: number; since?: number }
-export interface HostClock { clocks?: Map<string, ProgramClock>; now?: () => number }
+// What the page keeps of variables that outlast a run (decision variable_lifetimes, src/lasting.ts): the values to give
+// a new session, what each run leaves, and the kept values a session refused, which the page forgets.
+export interface LastingKeeper { kept(): Kept[]; record(lasting: Lasting[]): void; forget(refused: { variable: string; instance: string | null }[]): void }
+export interface HostClock { clocks?: Map<string, ProgramClock>; now?: () => number; lasting?: LastingKeeper }
 const TIMED = new Set(['cycle', 'timer'])
 
 // Each program the app reads with a timed rule, and the shortest duration_ms among its timed rules.
@@ -93,11 +113,18 @@ export interface CapsuleMachines {
   // The capsule menu's Pop out or Dock entry (ticket 2529): menu.pop_out or menu.dock into the capsule's pop-out machine.
   // A long press opens the menu; it no longer reaches the machine.
   menuEntry(id: string, entry: 'pop_out' | 'dock'): void
+  // An event into the capsule's drag machine, or the app root's layout-switch machine, started from the machine its
+  // setting names the first time; allowed is what its guard reads (event.target_matches). Gives the state it left and
+  // the state it is in; a refused event leaves both the same. Throws when the machine can't run.
+  send(id: string, kind: 'drag' | 'layout', event: string, allowed: boolean): { from: string; to: string }
   // While the frame draws a timed program's outputs: evaluates it at each of its steps and calls notify when they change.
   // Gives the function that stops watching. A program that isn't timed, or is paused, is never stepped.
   watch(program: string, notify: () => void): () => void
   // How many times a watched program's outputs have changed in this session, so a drawing can tell it has moved on.
   stamp(program: string): number
+  // The page's kept values changed outside this session's runs (a store read, a reset, a refused save, another page on
+  // this device): the session takes exactly them, so a value the page no longer holds goes back to its declared value.
+  retake(): void
   close(): void
 }
 
@@ -107,7 +134,7 @@ export interface CapsuleMachines {
 export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?: string, compiled = image,
   from: CapsuleStates = {}, host: HostClock = {}): CapsuleMachines {
   const bindings = machineBindings(image), errors: CapsuleStates = {}
-  const { clocks = new Map<string, ProgramClock>(), now = Date.now } = host
+  const { clocks = new Map<string, ProgramClock>(), now = Date.now, lasting } = host
   // Each timed program's clock, started at its first session; a hidden one whose runs_hidden isn't true stops it.
   const timed = timedPrograms(image), paused = new Set<string>(), wall = now()
   for (const program of timed.keys()) {
@@ -122,7 +149,11 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     }
   }
   const timeOf = (clock: ProgramClock) => (clock.since ?? now()) - clock.paused
-  const session = runtime.open(givenImage(compiled), locale)
+  const session = runtime.open(givenImage(compiled), locale, lasting?.kept())
+  if (session.keptRefused?.length) lasting?.forget(session.keptRefused)
+  // While machines are taken back to the states they had on screen, what their actions leave isn't kept: the page's
+  // values are given back afterwards, so a replayed entry action doesn't count twice.
+  let replaying = false
   const active = new Map<string, Partial<Record<MachineKind, string>>>()
   const started = new Set<string>()
   let snapshot: RuntimeSnapshot | undefined
@@ -130,10 +161,11 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
   const checked = (run: MachineRun, kind: MachineKind) => {
     if (run.failure != null) throw Error(`The capsule machine failed: ${JSON.stringify(run.failure)}`)
     if (!contracts[kind].includes(run.state)) throw Error(`The ${kind} machine returned an invalid state.`)
+    if (run.lasting && !replaying) commit(run.lasting)
   }
-  const inputsFor = (machine: string, id: string) => {
+  const inputsFor = (machine: string, id: string, allowed = true) => {
     // Host context is provided at declared ports, without naming a machine's guards or actions.
-    const context: Record<string, unknown> = { 'event.target_matches': true, 'event.capsule': id }
+    const context: Record<string, unknown> = { 'event.target_matches': allowed, 'event.capsule': id }
     const inputs: RuntimeInputs = {}
     for (const node of machines?.[machine]?.nodes ?? []) {
       const declaration = image.capsules[node.capsule]?.declaration as unknown as { bindings?: {
@@ -146,25 +178,31 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     }
     return inputs
   }
+  // Starts the capsule's instance of the machine its setting names; a machine that can't run keeps its error.
+  function begin(id: string, kind: MachineKind, machine: unknown) {
+    snapshot = undefined
+    try {
+      const definition = typeof machine === 'string' ? machines?.[machine] : undefined
+      if (typeof machine !== 'string' || !definition || !object(definition.states) ||
+          Object.keys(definition.states).length !== contracts[kind].length ||
+          !contracts[kind].every(state => Object.hasOwn(definition.states as object, state)))
+        throw Error(`The ${kind} machine must have exactly ${contracts[kind].join('/')} states.`)
+      checked(session.start(machine, inputsFor(machine, id), id), kind)
+      active.set(id, { ...active.get(id), [kind]: machine })
+    } catch (cause) { (errors[id] ??= {})[kind] = (cause as Error).message }
+  }
   function draw(id: string) {
     if (started.has(id) || !(Object.hasOwn(bindings.show, id) || Object.hasOwn(bindings.popOut, id))) return false
     started.add(id)
-    snapshot = undefined
-    for (const kind of ['show', 'pop_out'] as const) {
-      const map = kind === 'show' ? bindings.show : bindings.popOut
-      if (!Object.hasOwn(map, id)) continue
-      const machine = map[id]
-      try {
-        const definition = machines?.[machine]
-        if (typeof machine !== 'string' || !definition || !object(definition.states) ||
-            Object.keys(definition.states).length !== contracts[kind].length ||
-            !contracts[kind].every(state => Object.hasOwn(definition.states as object, state)))
-          throw Error(`The ${kind} machine must have exactly ${contracts[kind].join('/')} states.`)
-        checked(session.start(machine, inputsFor(machine, id), id), kind)
-        active.set(id, { ...active.get(id), [kind]: machine })
-      } catch (cause) { (errors[id] ??= {})[kind] = (cause as Error).message }
-    }
+    if (Object.hasOwn(bindings.show, id)) begin(id, 'show', bindings.show[id])
+    if (Object.hasOwn(bindings.popOut, id)) begin(id, 'pop_out', bindings.popOut[id])
     return true
+  }
+  // A drag or layout-switch machine starts the first time something happens to it.
+  function ready(id: string, kind: 'drag' | 'layout') {
+    if (active.get(id)?.[kind] !== undefined || errors[id]?.[kind] !== undefined) return
+    if (!Object.hasOwn(image.capsules, id)) (errors[id] ??= {})[kind] = `No capsule ${id} for its ${kind} machine.`
+    else begin(id, kind, setting(image.capsules[id], settings[kind]))
   }
   const state = (id: string, kind: MachineKind) => {
     const machine = active.get(id)?.[kind]
@@ -172,13 +210,13 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     snapshot ??= session.snapshot()
     return snapshot[machine]?.instances?.[id]?.state
   }
-  function event(id: string, kind: MachineKind, event: string) {
+  function event(id: string, kind: MachineKind, event: string, allowed = true) {
     const machine = active.get(id)?.[kind]
     if (errors[id]?.[kind]) throw Error(errors[id][kind])
     if (machine === undefined) throw Error(`No ${kind} machine is bound to ${id}.`)
     // Refusals and failed runs preserve runtime state and leave the working capsule on screen.
     snapshot = undefined
-    checked(session.event(machine, event, inputsFor(machine, id), id), kind)
+    checked(session.event(machine, event, inputsFor(machine, id, allowed), id), kind)
   }
   // A program's own interface outputs, evaluated once for this session, or a timed program's once a tick. The app draws
   // the one named status as the capsule's status line and the one named count as its count badge (src/status-line.ts).
@@ -215,6 +253,16 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
       if (watchers.has(program) && !steps.has(program)) schedule(program)
     }, every - elapsed % every))
   }
+  // A run that changed a value programs may read is kept by the page, and programs that aren't timed are read again.
+  let held: string | undefined
+  const reread = () => { for (const program of [...evaluations.keys()]) if (!timed.has(program)) evaluations.delete(program) }
+  function commit(values: Lasting[]) {
+    const now = JSON.stringify(values)
+    if (now === held) return
+    held = now
+    lasting?.record(values)
+    reread()
+  }
   const output = (program: string, name: string) => {
     if (!evaluations.has(program)) evaluations.set(program, evaluate(program))
     const value = evaluations.get(program)![name] as { state?: string; value?: unknown } | undefined
@@ -228,21 +276,43 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     const value = output(program, 'count')
     return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : undefined
   }
-  for (const [id, kinds] of Object.entries(from)) {
-    if (!draw(id)) continue
-    for (const kind of ['show', 'pop_out'] as const) {
-      const had = kinds[kind]
+  replaying = Object.keys(from).length > 0
+  for (const [id, had] of Object.entries(from)) {
+    draw(id)
+    for (const kind of kinds) {
+      const was = had[kind]
+      if (was === undefined) continue
+      if (kind === 'drag' || kind === 'layout') ready(id, kind)
       try {
-        if (had !== undefined && had !== state(id, kind))
-          event(id, kind, kind === 'show' ? 'gesture.press' : isFloating(had) ? 'menu.pop_out' : 'menu.dock')
+        if (was !== state(id, kind)) event(id, kind, reach[kind](was))
       } catch { /* A refused or failed event leaves the machine where it started. */ }
     }
   }
-  return { bindings, errors, leftOut: session.leftOut ?? {}, draw, status, count, state,
+  // The session takes exactly the page's values: after a replay, what the replayed actions left is replaced, and a value
+  // the page doesn't hold (reset in the store, or refused) goes back to its declared value.
+  const retake = () => {
+    if (lasting && session.keep) {
+      const given = session.keep(lasting.kept())
+      if (given.keptRefused.length) lasting.forget(given.keptRefused)
+      held = JSON.stringify(given.lasting)
+    }
+    reread()
+  }
+  if (replaying) {
+    replaying = false
+    retake()
+  }
+  return { bindings, errors, leftOut: session.leftOut ?? {}, draw, status, count, state, retake,
     states: () => Object.fromEntries([...active].map(([id, kinds]) => [id,
       Object.fromEntries(Object.keys(kinds).map(kind => [kind, state(id, kind as MachineKind)]))])),
     press: (id, kind) => event(id, kind, 'gesture.press'),
     menuEntry: (id, entry) => event(id, 'pop_out', `menu.${entry}`),
+    send(id, kind, name, allowed) {
+      ready(id, kind)
+      const from = state(id, kind)
+      event(id, kind, name, allowed)
+      return { from: from!, to: state(id, kind)! }
+    },
     watch(program, notify) {
       if (!timed.has(program) || closed) return () => {}
       let watching = watchers.get(program)

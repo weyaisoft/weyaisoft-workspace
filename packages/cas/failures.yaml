@@ -2,4 +2,158 @@
 # Schema gaps and compiler faults found while building CAS. scripts/failure_log.py checks this file against
 # templates/schemas/failure-log.schema.json; PRD/README.md says how to add an entry.
 schema_version: 1
-failures: []
+failures:
+  - id: FAIL-0001
+    date: '2026-11-07'
+    kind: compiler_fault
+    what_failed: 'When a theme fails a contrast pair, capc''s refusal points at the pair''s frame_pairs row in core.json, not at the theme it refused.'
+    concerns: {schema: capsuleer-schemas/schemas/theme.schema.json}
+    status: open
+  - id: FAIL-0002
+    date: '2026-11-08'
+    kind: schema_gap
+    what_failed: 'A menu had no Layouts item, so the app put Layouts in a menu by checking the capsule''s id.'
+    concerns: {schema: capsuleer-schemas/schemas/menu.schema.json}
+    status: closed
+    fix: PR 441
+    test: {file: app/src/menu.test.tsx, name: 'goal 2: any menu that lists a layouts item draws Layouts there, in a submenu too, with Save layout inside'}
+  - id: FAIL-0003
+    date: '2026-11-08'
+    kind: schema_gap
+    what_failed: 'The bar renderer took no props, so the app made a bar''s title the app''s brand by checking the capsule''s id.'
+    concerns: {schema: capsuleer-schemas/schemas/renderer-contracts.json}
+    status: closed
+    fix: PR 441
+    test: {file: app/src/about.test.tsx, name: 'D1 only the header with the brand gets one: other bars'' titles stay plain text'}
+  - id: FAIL-0004
+    date: '2026-11-08'
+    kind: schema_gap
+    what_failed: 'A ref value couldn''t name a theme, so the theme setting (appearance.theme) stayed a choice of dark or light and a theme a person added could be saved but never picked.'
+    concerns: {schema: capsuleer-schemas/schemas/value-types.schema.json}
+    status: closed
+    fix: PR 447
+    test: {file: crates/capsule-compiler/tests/themes.rs, name: 'appearance_theme_names_a_theme_the_world_holds'}
+  - id: FAIL-0005
+    date: '2026-11-08'
+    kind: compiler_fault
+    what_failed: 'capc accepted a batch use (a use with each) of a script that can move money with no batch approval, though a loop doing the same needed one.'
+    concerns: {schema: capsuleer-schemas/schemas/capsule.schema.json}
+    status: closed
+    fix: PR 464
+    test: {file: crates/capsule-compiler/tests/use_each_money.rs, name: 'a_use_each_of_a_money_moving_script_with_neither_is_refused'}
+  - id: FAIL-0006
+    date: '2026-11-08'
+    kind: compiler_fault
+    what_failed: 'capc panicked (index out of bounds at incremental.rs:152) on the first setting reset in a store session rebuilt after a restart, because its check summary kept stored values by list position.'
+    concerns: {schema: capsuleer-schemas/schemas/setting-value.schema.json}
+    status: closed
+    fix: PR 467
+    test: {file: fork/capsule-store/tests/rebuilt_session.rs, name: 'a_session_rebuilt_from_rows_resets_and_undoes_as_a_warm_one_does'}
+  - id: FAIL-0007
+    date: '2026-11-08'
+    kind: compiler_fault
+    what_failed: 'A warm store session''s check accepted a put that a just-saved or moved stored value refuses (A_VALUE_POLICY), which a session rebuilt from rows refuses.'
+    concerns: {schema: capsuleer-schemas/schemas/setting-value.schema.json}
+    status: closed
+    fix: PR 467
+    test: {file: crates/capsule-compiler/tests/incremental.rs, name: 'saved_and_moved_setting_values_decide_later_puts_as_a_rebuilt_world'}
+  - id: FAIL-0008
+    date: '2026-11-08'
+    kind: compiler_fault
+    what_failed: 'capc''s dry run accepted a theme whose name has no en-GB text, which the save refuses.'
+    concerns: {schema: capsuleer-schemas/schemas/theme.schema.json}
+    status: closed
+    fix: PR 472
+    test: {file: fork/capsule-store/tests/catalogue_revisions.rs, name: 'a_dry_run_refuses_a_theme_whose_name_has_no_base_locale_text_as_the_save_does'}
+  - id: FAIL-0009
+    date: '2026-11-08'
+    kind: compiler_fault
+    what_failed: 'capc didn''t check a stored value''s text keys when a change set set it, so the store kept a value naming a key with no en-GB text that the full check refuses.'
+    concerns: {schema: capsuleer-schemas/schemas/setting-value.schema.json}
+    status: closed
+    fix: PR 473
+    test: {file: fork/capsule-store/tests/setting_values.rs, name: 'a_stored_values_text_keys_are_checked_when_it_is_set'}
+  - id: FAIL-0010
+    date: '2026-11-08'
+    kind: compiler_fault
+    what_failed: 'capc''s dry run accepted a carried migration whose values name a text key with no en-GB text, which the save refuses.'
+    concerns: {schema: capsuleer-schemas/schemas/migration.schema.json}
+    status: closed
+    fix: PR 474
+    test: {file: fork/capsule-store/tests/catalogue_revisions.rs, name: 'a_carried_migrations_text_keys_are_checked_by_the_dry_run_as_by_the_save'}
+  - id: FAIL-0011
+    date: '2026-11-08'
+    kind: compiler_fault
+    what_failed: 'capc didn''t link an effect''s outcome to its undo step, so a compensating step in a trace showed whether a hidden effect had completed.'
+    concerns: {schema: capsuleer-schemas/schemas/trace.schema.json}
+    status: closed
+    fix: PR 480
+    test: {file: crates/capsule-compiler/src/confidentiality.rs, name: 'a_compensating_step_is_reached_through_its_effect'}
+  - id: FAIL-0012
+    date: '2026-11-08'
+    kind: compiler_fault
+    what_failed: 'capc didn''t mark a timer step as decided by its timer, so a timer step''s exit in a trace could show a secret that fed the timer.'
+    concerns: {schema: capsuleer-schemas/schemas/trace.schema.json}
+    status: closed
+    fix: PR 480
+    test: {file: crates/capsule-compiler/src/confidentiality.rs, name: 'a_timer_step_is_decided_by_its_timer'}
+  - id: FAIL-0013
+    date: '2026-11-08'
+    kind: compiler_fault
+    what_failed: 'capc didn''t hide a stateful rule or timer that a step on a secret way works out or drives, so a trace could show it.'
+    concerns: {schema: capsuleer-schemas/schemas/trace.schema.json}
+    status: closed
+    fix: PR 480
+    test: {file: crates/capsule-runtime/tests/scripts.rs, name: 'a_secret_emit_rule_ends_the_trace_where_it_is_worked_out'}
+  - id: FAIL-0014
+    date: '2026-11-08'
+    kind: schema_gap
+    what_failed: 'A setting migration can''t insert one item into a capsule''s list; its only value step replaces a whole value, so migration 3 adds Layouts only to an exact copy of the old default menu and misses edited copies.'
+    concerns: {schema: capsuleer-schemas/schemas/migration.schema.json}
+    status: open
+  - id: FAIL-0015
+    date: '2026-11-08'
+    kind: schema_gap
+    what_failed: 'Once a person holds a tried theme, a release that adds a token to the shipped themes is refused at emit, so themes can''t gain a token while a tried theme is held.'
+    concerns: {schema: capsuleer-schemas/schemas/theme.schema.json}
+    status: open
+  - id: FAIL-0016
+    date: '2026-11-08'
+    kind: compiler_fault
+    what_failed: 'capc accepts a use of a script inside a program, which the runtime refuses when the call runs.'
+    concerns: {schema: capsuleer-schemas/schemas/capsule.schema.json}
+    status: open
+  - id: FAIL-0017
+    date: '2026-11-08'
+    kind: compiler_fault
+    what_failed: 'capc''s confidentiality labels stop after a secret decision: a public loop''s later passes, a call''s return, a run''s finally and compensation, and a catch handler aren''t marked, so capc accepts a trace that shows which way a secret went.'
+    concerns: {schema: capsuleer-schemas/schemas/trace.schema.json}
+    status: open
+  - id: FAIL-0018
+    date: '2026-11-08'
+    kind: compiler_fault
+    what_failed: 'capc doesn''t mark a run''s trigger as secret when a confidential value enters there, so a budget error shown in a public step''s trace can give away part of that value''s size.'
+    concerns: {schema: capsuleer-schemas/schemas/trace.schema.json}
+    status: open
+  - id: FAIL-0019
+    date: '2026-11-08'
+    kind: compiler_fault
+    what_failed: 'An op name the schema doesn''t list was refused only as matching none of the op shapes, or with every op''s reasons, without naming the op (now pinned by examples/invalid/ops-unknown.json too).'
+    concerns: {schema: capsuleer-schemas/schemas/capsule.schema.json}
+    status: closed
+    fix: PR 483
+    test: {file: crates/capsule-compiler/src/schema.rs, name: 'shipped_valid_documents_satisfy_the_native_schema_subset'}
+  - id: FAIL-0020
+    date: '2026-11-08'
+    kind: compiler_fault
+    what_failed: 'capc prints the same T_SHARED_TYPE refusal nine times for one port in some cache examples (value-types-canonical-differs.json, cache-type-mismatch.json).'
+    concerns: {schema: capsuleer-schemas/schemas/value-types.schema.json}
+    status: open
+  - id: FAIL-0021
+    date: '2026-11-09'
+    kind: compiler_fault
+    what_failed: 'capc refused a script that lists the same flow twice as "exit leads to more than one step", though the exit leads to one step; it now says the same flow is listed twice (pinned by examples/invalid/script-flow-duplicate.json).'
+    concerns: {schema: capsuleer-schemas/schemas/capsule.schema.json}
+    status: closed
+    fix: PR 490
+    test: {file: crates/capsule-compiler/tests/corpus.rs, name: 'every_example_passes_or_gives_its_pinned_refusal'}

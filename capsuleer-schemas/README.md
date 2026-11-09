@@ -247,8 +247,11 @@ menu stays usable.
 
 `behaviour.show_machine` defaults to `machines.bar_show`, whose states must be exactly `hidden` and `visible`.
 `behaviour.pop_out_machine` defaults to `machines.pop_out`, whose states must be exactly `docked` and `floating`.
-Both settings accept a capsule reference at shared or personal scope. The engine runs one instance of the named
-machine per capsule that uses it. A missing capsule, a non-machine, or a machine with different states is refused.
+`behaviour.drag_machine` defaults to `machines.drag`, whose states must be exactly `resting` and `dragging`.
+`behaviour.layout_machine` defaults to `machines.layout_switch`, whose states must be exactly `settled` and `choosing`;
+the app reads it on its root capsule. Each setting accepts a capsule reference at shared or personal scope. The engine
+runs one instance of the named machine per capsule that uses it. A missing capsule, a non-machine, or a machine with
+different states is refused.
 
 | Example | What it checks |
 |---|---|
@@ -464,18 +467,28 @@ local/shared meaning: local variables live inside a program, script or state mac
 variables may be read by permitted components through a variable binding. All set steps for one
 variable belong to one writing script or state machine. CAS machine variables declare session lifetimes.
 
-| Lifetime | Value lasts |
-|---|---|
-| `run` | Until the run ends; a new run starts from the declared value/default |
-| `session` | Until the app closes or restarts |
-| `device` | On this device until cleared |
-| `person` | With the person's local profile |
-| `world` | In the store |
+| Lifetime | Value lasts | Kept by |
+|---|---|---|
+| `run` | Until the run ends; a new run starts from the declared value/default | The run |
+| `session` | Until the app closes or restarts | The runtime Session |
+| `device` | On this device until cleared, one value for every profile on it | The host's device storage |
+| `person` | With the person's local profile | The store, per profile |
+| `world` | For everyone | The store |
+
+The runtime applies one rule to local and shared variables, in scripts, programs and state machines alike
+(decision `variable_lifetimes`): a run reads the last committed value of a variable that outlasts a run, else
+its declared value; its writes commit only when it ends without an error; a run variable never keeps a write past
+its run; and a machine's locals belong to each instance. A called script keeps its lasting locals from one call to
+the next, in the same run or a later one. A Session holds session, device, person and world values only through the host:
+the host gives the values it kept when it opens the Session (`Session::keep`; the wasm ABI's `open` takes them as
+`kept`), and reads back what the Session then holds after each machine or script run (`Session::lasting`; each run's
+reply and `inspect` carry them as `lasting`). The host carries session values into the Session that replaces one while the app runs (when
+the image changes); after an app restart only device, person and world values come back, and a different device or
+profile starts from what its own storage holds.
 
 Person state belongs to the active local profile (REQ-0022, decision `plan_audit_choices`); no sign-in
 or global person id is required. Audience controls which components can see a value. It does not let
-one profile read another profile's personal state. The runtime supplies the run, session, device and
-profile identity; these schemas declare the contract and do not implement storage or retention.
+one profile read another profile's personal state.
 
 Every capsule instance can declare typed state with defaults, for example:
 
@@ -532,8 +545,13 @@ raise engine events. Unrelated trigger parameters and unknown kinds, events, var
 
 A script is refused if its own emit names an event that triggers it, or its own set/state_set writes
 the variable or field that triggers it. A generic event trigger on state.changed also conflicts with
-the script's own writes. This check covers direct self-triggering; causal-chain limits continue to
-bound other event chains. `examples/valid/state-and-time.json` covers the declarations and all new ops;
+the script's own writes. A script is also refused when it re-triggers itself through other scripts:
+its writes fire another script's trigger by the same rules, and so on back to it. Every script on
+such a loop is refused, naming the shortest way round (`examples/invalid/state-chain-self-trigger.json`).
+A script's writes include those of every script or program it calls with `use` or a list op (`map`,
+`filter`, `reduce`, `group`), since a call runs in the caller's run. A script refused for firing itself
+directly is not refused again for a longer loop.
+Causal-chain limits continue to bound event chains that don't loop. `examples/valid/state-and-time.json` covers the declarations and all new ops;
 the state-*.json refused examples and their expect-capc.json pins cover invalid contracts. Executing timers,
 keeping values across the named boundaries and proving actual timing remain IMP-0011's work.
 

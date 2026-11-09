@@ -313,6 +313,14 @@ export namespace app_image {
      */
     built_against: AppImageBuiltAgainst;
     /**
+     * The world revision the image was built from, which a trace of a run names. Omitted means 0.
+     */
+    world_revision?: number;
+    /**
+     * The settings whose values a trace records redacted, sorted. Omitted when there are none.
+     */
+    confidential_settings?: Array<string>;
+    /**
      * Package-defined settings keyed by setting id, each definition and its default layers carried once. Omitted when there are none. Capsule settings stay sparse: absent entries use this table, or the shipped catalogue for core settings.
      */
     settings?: Record<string, PackageSetting>;
@@ -535,6 +543,10 @@ export namespace app_image {
      * The capsule's capability list (ARC-0022, REQ-0047): the sorted ids of the core catalogue's actions it accepts, those whose every argument has allowed values for it. The allowed values are read from the image's settings and the catalogue, never copied here; a capsule whose type turns every setting off or locks it lists neither set nor reset.
      */
     capabilities: Array<value_types.DottedId>;
+    /**
+     * What a trace of a run must hide about this capsule, as the compiler's confidentiality labels decide it (REQ-0041, REQ-0051). Omitted when nothing is hidden.
+     */
+    confidential?: CapsuleConfidential;
     source: Source;
   }
 
@@ -641,6 +653,43 @@ export namespace app_image {
 
   export type ClosedByLockClosed = "locked";
 
+  /**
+   * What a trace of a run must hide about this capsule, as the compiler's confidentiality labels decide it (REQ-0041, REQ-0051). Omitted when nothing is hidden.
+   */
+  export interface CapsuleConfidential {
+    /**
+     * Its ports whose values a trace records redacted, sorted.
+     */
+    ports?: Array<value_types.Token>;
+    /**
+     * The way this step goes is secret or derived from a secret: a trace records its exit and error code redacted, and the step at most once.
+     */
+    outcome?: CapsuleConfidentialOutcome;
+    /**
+     * This step is reached through a redacted outcome: a trace leaves it out, since its presence would show the way.
+     */
+    reached?: CapsuleConfidentialReached;
+    /**
+     * For each secret port only one secret capsule can reach: that capsule, which a redacted record names as its handle.
+     */
+    handles?: Array<CapsuleConfidentialHandlesItem>;
+  }
+
+  /**
+   * The way this step goes is secret or derived from a secret: a trace records its exit and error code redacted, and the step at most once.
+   */
+  export type CapsuleConfidentialOutcome = true;
+
+  /**
+   * This step is reached through a redacted outcome: a trace leaves it out, since its presence would show the way.
+   */
+  export type CapsuleConfidentialReached = true;
+
+  export interface CapsuleConfidentialHandlesItem {
+    port: value_types.Token;
+    capsule: CapsuleId;
+  }
+
   export interface Program {
     revision: number;
     /**
@@ -698,6 +747,7 @@ export namespace app_image {
      * The cleanup entry every path passes, when the script has one.
      */
     finally?: ScriptFinally;
+    access?: Access;
     source: Source;
   }
 
@@ -728,6 +778,11 @@ export namespace app_image {
   }
 
   /**
+   * Every capsule a run of this script or machine could reach, as the compiler's policy works it out: its members, the variables they bind, the capsules wired into them, the capsules a state_get reads and the variables a change trigger watches, sorted. A trace of a run names exactly these.
+   */
+  export type Access = Array<CapsuleId>;
+
+  /**
    * A state machine as declared: on run start the initial state's entry actions run; on an event, the highest priority eligible transition from the current state runs its from-state's exit actions, changes state, then runs its to-state's entry actions, each list in order.
    */
   export interface Machine {
@@ -750,6 +805,7 @@ export namespace app_image {
      * Sorted by target capsule, then target port.
      */
     wires: Array<Wire>;
+    access?: Access;
     source: Source;
   }
 
@@ -1109,6 +1165,14 @@ export namespace change_set {
      */
     state_reset?: Array<ChangeSetStateResetItem>;
     /**
+     * Person- and world-lifetime variable values to add or replace, which the host gives the runtime when it opens a session. Each variable, instance and profile address may occur only once across lasting and lasting_reset. The checked session assigns revision 1 to a first write, otherwise the replaced revision plus one.
+     */
+    lasting?: Array<ChangeSetLastingItem>;
+    /**
+     * Person- and world-lifetime variable values to remove, named by variable, instance, profile and stored revision. Resetting removes the stored value so the variable's declared value applies again.
+     */
+    lasting_reset?: Array<ChangeSetLastingResetItem>;
+    /**
      * Text entries to add or replace, keyed by locale; applied before checking capsule text references.
      */
     text: Record<string, text.Entries>;
@@ -1223,6 +1287,45 @@ export namespace change_set {
     profile: value_types.Token;
     /**
      * The stored state revision to remove; a missing value or different revision is refused by the incremental session.
+     */
+    revision: number;
+  }
+
+  export interface ChangeSetLastingItem {
+    /**
+     * The variable capsule whose value this is.
+     */
+    variable: string;
+    /**
+     * The machine instance whose local this is; left out for a script's local, a shared variable or a machine started without one.
+     */
+    instance?: string;
+    /**
+     * Token naming the local profile a person-lifetime value belongs to; left out for a world-lifetime value, which is everyone's.
+     */
+    profile?: value_types.Token;
+    value: unknown;
+    /**
+     * Null for a first write at this variable, instance and profile; otherwise the stored revision it replaces.
+     */
+    replaces_revision: number | null;
+  }
+
+  export interface ChangeSetLastingResetItem {
+    /**
+     * The variable capsule whose value is reset.
+     */
+    variable: string;
+    /**
+     * The machine instance whose local is reset, when the value has one.
+     */
+    instance?: string;
+    /**
+     * Token naming the local profile whose person-lifetime value is reset; left out for a world-lifetime value.
+     */
+    profile?: value_types.Token;
+    /**
+     * The stored revision to remove; a missing value or different revision is refused by the incremental session.
      */
     revision: number;
   }

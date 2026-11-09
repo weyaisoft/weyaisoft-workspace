@@ -68,7 +68,8 @@ test('jsdom storage is available on the global and window', () => {
 test('Done 1: every foldable CAS capsule declares the person-lifetime bool state field folded', () => {
   const foldables = Object.entries((cas as unknown as AppImage).capsules).filter(([id, capsule]) => {
     const entry = capsule.settings['behaviour.foldable']
-    return id.startsWith('cas.') && entry?.policy !== 'off'
+    // Machine capsules carry no behaviour.foldable: they are never drawn.
+    return id.startsWith('cas.') && entry !== undefined && entry.policy !== 'off'
   })
   expect(foldables.length).toBeGreaterThan(0)
   for (const [id, capsule] of foldables) {

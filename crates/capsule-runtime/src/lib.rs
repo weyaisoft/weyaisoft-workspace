@@ -95,6 +95,7 @@ mod queue;
 mod script;
 mod test;
 mod time;
+mod trace;
 pub mod value;
 
 use ops::{Ctx, Effects, Ins, Node, Outs, State};
@@ -102,7 +103,7 @@ use serde_json::{json, Value as Json};
 use std::collections::{BTreeMap, BTreeSet};
 pub use command::{CommandRefusal, Step};
 pub use machine::MachineRun;
-pub use script::{Effect, ScriptRun};
+pub use script::{Effect, Recording, ScriptRun};
 pub use queue::QueueBatch;
 pub use value::{Date, Decimal, Interval, Rounding, Runtime, Value};
 
@@ -189,6 +190,8 @@ pub struct Image {
     settings: std::sync::Arc<BTreeMap<String, Json>>,
     /// What loading left out, by capsule id (or text or settings entry path), and why ([`Image::left_out`]).
     left_out: BTreeMap<String, Refusal>,
+    /// Which load this is, so a run's trace is written against the image the run used and no other.
+    pub(crate) loaded: u64,
 }
 
 /// The image's tables keyed by capsule id, with the app-image schema definition each entry has.
@@ -540,7 +543,9 @@ impl Image {
             }
         }
         let actions = list(&core["effects"]).iter().map(|a| (s(&a["id"]).to_string(), (s(&a["handler"]).to_string(), a["needs_approval"] == true))).collect();
-        Ok(Self { json, capsules, programs, scripts, machines, actions, units, zones, settings: settings.clone(), left_out })
+        static LOADS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let loaded = LOADS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        Ok(Self { json, capsules, programs, scripts, machines, actions, units, zones, settings: settings.clone(), left_out, loaded })
     }
 
     /// What loading left out, by capsule id, and why: each malformed capsule or program, script or machine entry
@@ -694,14 +699,14 @@ pub trait Stores {
 }
 
 /// A value the host gives: written JSON, read by the port's type, or a run-time value, checked against it.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum Input {
     Json(Json),
     Value(Runtime),
 }
 
 /// Everything a host gives one evaluation.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Inputs {
     at: Option<i64>,
     clock: Vec<i64>,
@@ -710,10 +715,17 @@ pub struct Inputs {
     ports: BTreeMap<PortKey, Input>,
     state: BTreeMap<PortKey, Json>,
     stored: BTreeMap<(String, String, String), Json>,
+    trace: bool,
 }
 impl Inputs {
     pub fn new() -> Self {
         Self::default()
+    }
+    /// Keep each step the run takes, so its trace can be written ([`ScriptRun::trace`]). Off unless asked, since a
+    /// trace copies every value a step reads and gives.
+    pub fn traced(mut self) -> Self {
+        self.trace = true;
+        self
     }
     /// The run's recorded time, in ms since 1970; without one, clock and the time-keeping ops give unknown.
     pub fn at(mut self, ms: i64) -> Self {
@@ -954,12 +966,34 @@ fn checked_outputs(c: &Capsule, id: &str, outs: &Outs) -> Outs {
     }).collect()
 }
 
-/// The variables a script run has set: each running script's locals (the innermost call last) and the shared ones,
-/// which reach the Session only when the run ends without an error.
+/// The variables a script run has set: each running script's locals (the innermost call last), the shared ones, and
+/// the locals that outlast a run which calls that already returned set. Shared and outlasting values reach the Session
+/// only when the run ends without an error.
 #[derive(Default)]
 struct Writes {
     locals: Vec<BTreeMap<String, Runtime>>,
     shared: BTreeMap<String, Runtime>,
+    kept: BTreeMap<String, Runtime>,
+}
+
+/// The lifetimes whose values the host keeps outside a Session (decision variable_lifetimes): session values for as long
+/// as the app runs, which it carries into the Session that replaces one on the same page, and device, person and world
+/// values across an app restart.
+pub const LASTING: [&str; 4] = ["session", "device", "person", "world"];
+
+/// Whether `id` is a variable whose value outlasts the run that set it: any lifetime but run (REQ-0040).
+pub(crate) fn outlasts_run(image: &Image, id: &str) -> bool {
+    image.capsules.get(id).is_some_and(|c| c.op["name"] == "variable" && c.op["lifetime"] != "run")
+}
+
+/// A value the Session holds for a session, device, person or world variable, for the host to store where its lifetime says.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Lasting<'s> {
+    pub variable: &'s str,
+    /// The machine instance a machine's local belongs to; None for a default instance and for every other variable.
+    pub instance: Option<&'s str>,
+    pub lifetime: &'s str,
+    pub value: &'s Value,
 }
 
 /// Logical value ownership, independent of Rust clones and allocator layouts. Undo snapshots share these charges.
@@ -1094,6 +1128,11 @@ mod byte_budget_tests {
     }
 }
 
+/// A Session's key for what a run wrote: its kind (state, previous, shared, throttle, machine) and its own key.
+pub(crate) fn taint_key(kind: &str, key: &str) -> String {
+    format!("{kind}:{key}")
+}
+
 /// Evaluates programs and runs scripts of one image; stateful ops and stateful destinations keep their values between
 /// evaluations, and shared variables the values script runs set.
 pub struct Session<'a> {
@@ -1102,6 +1141,12 @@ pub struct Session<'a> {
     state: BTreeMap<String, State>,
     previous: BTreeMap<String, Runtime>,
     shared: BTreeMap<String, Runtime>,
+    /// Script and program locals that outlast a run (machines' instances keep their own): what the last run that set
+    /// each one left, else the host's value for a session, device, person or world one.
+    kept: BTreeMap<String, Runtime>,
+    /// The host's values for machines' session, device, person and world locals, by variable and instance: an instance starts
+    /// from them.
+    seeded: BTreeMap<(String, Option<String>), Runtime>,
     writes: Option<Writes>,
     queue: Option<queue::Queue>,
     bytes: Option<ByteBudget>,
@@ -1109,10 +1154,104 @@ pub struct Session<'a> {
     machines: BTreeMap<(String, Option<String>), machine::Current>,
     throttle_windows: BTreeMap<String, i64>,
     test: Option<Box<test::Test>>,
+    /// The shared variables and machine instances that script and machine runs a secret decided left behind or could
+    /// have written (REQ-0037), by taint_key. A run that reads one is decided by it too. (Op state, earlier values and
+    /// throttle windows are marked by path, in tainted_under.)
+    tainted: BTreeSet<String>,
+    /// Paths under which a run that a secret decided may have written, by taint_key of kind and path: every op state,
+    /// earlier value and throttle window below one is tainted for the rest of the Session, since a secret can decide
+    /// what a run doesn't write as much as what it does.
+    tainted_under: BTreeSet<String>,
+    /// What the run in progress has written, by taint_key.
+    wrote: BTreeSet<String>,
+    /// Whether the run in progress passed a step or rule a secret decides or reached, or read something tainted.
+    crossed: std::cell::Cell<bool>,
 }
 impl<'a> Session<'a> {
     pub fn new(image: &'a Image, locale: &str) -> Self {
-        Self { image, locale: locale.into(), state: BTreeMap::new(), previous: BTreeMap::new(), shared: BTreeMap::new(), writes: None, queue: None, bytes: None, machines: BTreeMap::new(), throttle_windows: BTreeMap::new(), test: None }
+        Self { image, locale: locale.into(), state: BTreeMap::new(), previous: BTreeMap::new(), shared: BTreeMap::new(), kept: BTreeMap::new(), seeded: BTreeMap::new(), writes: None, queue: None, bytes: None, machines: BTreeMap::new(), throttle_windows: BTreeMap::new(), test: None,
+            tainted: BTreeSet::new(), tainted_under: BTreeSet::new(), wrote: BTreeSet::new(), crossed: std::cell::Cell::new(false) }
+    }
+
+    /// The run in progress reads `key` of `kind`: when a run that a secret decided left it, so is this one.
+    fn peek(&self, kind: &str, key: &str) {
+        if self.marked(kind, key) {
+            self.crossed.set(true);
+        }
+    }
+    /// Whether a run that a secret decided left `key` of `kind` behind, or may have written it.
+    pub(crate) fn marked(&self, kind: &str, key: &str) -> bool {
+        if self.tainted.is_empty() && self.tainted_under.is_empty() { return false; }
+        let key = taint_key(kind, key);
+        self.tainted.contains(&key) || self.under(&key)
+    }
+    /// Whether a key lies below a path a run that a secret decided may have written under.
+    fn under(&self, key: &str) -> bool {
+        self.tainted_under.iter().any(|path| key.starts_with(path.as_str()))
+    }
+    /// What a run of `owner` could set that a later run reads, by taint_key: the shared variables, and the locals that
+    /// outlast a run, of a set step in it or in a script it uses, at any depth.
+    fn could_set(&self, owner: &str) -> BTreeSet<String> {
+        let (mut found, mut seen, mut next) = (BTreeSet::new(), BTreeSet::new(), vec![owner.to_string()]);
+        while let Some(owner) = next.pop() {
+            if !seen.insert(owner.clone()) || !(self.image.scripts.contains_key(&owner) || self.image.machines.contains_key(&owner)) { continue; }
+            for id in &self.image.body(&owner).members {
+                let Some(c) = self.image.capsules.get(id) else { continue };
+                match c.op["name"].as_str() {
+                    Some("set") => {
+                        let variable = c.op["variable"].as_str().unwrap_or_default();
+                        if self.image.capsules.get(variable).is_some_and(|v| v.op["audience"] == "shared") { found.insert(taint_key("shared", variable)); }
+                        else if outlasts_run(self.image, variable) { found.insert(taint_key("kept", variable)); }
+                    }
+                    Some("use") => next.push(c.op["component"].as_str().unwrap_or_default().to_string()),
+                    _ => {}
+                }
+            }
+        }
+        found
+    }
+    /// The run in progress writes `key` of `kind`: a shared variable or a machine instance. (Op state, earlier values
+    /// and throttle windows are marked by the run's path instead: see `settle`.)
+    fn touch(&mut self, kind: &str, key: &str) {
+        self.wrote.insert(taint_key(kind, key));
+    }
+    /// A script or machine run starts with nothing written. It is decided by a secret from the start when a run that a
+    /// secret decided started it, directly or through others (its causal chain).
+    pub(crate) fn start_taint(&mut self) {
+        self.wrote.clear();
+        self.crossed.set(self.chain_tainted());
+    }
+    /// A script or machine run of `owner` ends; `root` is its frame path. One that a secret decided taints what it
+    /// wrote, what it would have written had it ended another way (`unwritten`: a machine instance it didn't start),
+    /// everything it could have written on a way the secret didn't send it (each op state, earlier value and throttle
+    /// window below `root`, and each shared variable `owner` could set, which covers a shared write it didn't commit)
+    /// and the runs it started. Any other run's writes rest on public values alone, so they are public again. Gives
+    /// whether a secret decided the run.
+    pub(crate) fn settle(&mut self, unwritten: Vec<String>, root: &str, owner: &str) -> bool {
+        let wrote = std::mem::take(&mut self.wrote);
+        let crossed = self.crossed.get();
+        if crossed {
+            self.tainted.extend(wrote);
+            self.tainted.extend(unwritten);
+            for kind in ["state", "previous", "throttle"] {
+                self.tainted_under.insert(taint_key(kind, root));
+            }
+            let could = self.could_set(owner);
+            self.tainted.extend(could);
+            self.taint_chain();
+        } else {
+            for key in &wrote {
+                self.tainted.remove(key);
+            }
+        }
+        crossed
+    }
+    /// A program node reads a source's earlier value when the node is a stateful destination or the source has no
+    /// value in this evaluation.
+    fn peek_previous(&self, path: &str, program: &str, run: &Run, from: &PortKey, delayed: bool) {
+        if from.0 != program && (delayed || !run.ports.contains_key(from)) {
+            self.peek("previous", &format!("{path}{}#{}", from.0, from.1));
+        }
     }
 
     fn byte_values(&mut self, path: &str, id: &str, outs: &Outs) -> Result<(), (String,String)> {
@@ -1157,6 +1296,68 @@ impl<'a> Session<'a> {
         Ok(Some((value,held)))
     }
     fn clear_byte_failure(&mut self) { if let Some(budget) = &mut self.bytes { budget.failure = None; } }
+
+    /// A variable's declared lifetime (run, session, device, person or world); None for a capsule that isn't one.
+    pub fn lifetime(&self, variable: &str) -> Option<&str> {
+        self.image.capsules.get(variable).filter(|c| c.op["name"] == "variable").and_then(|c| c.op["lifetime"].as_str())
+    }
+
+    /// Gives a session, device, person or world variable the value the host kept for it, before the runs that read it
+    /// (decision variable_lifetimes), or after runs, whose values for it it then replaces. A machine's local takes its instance (None, the default one); no other variable
+    /// takes one. A capsule that isn't such a variable, an instance where none belongs, or a value its type refuses is
+    /// refused.
+    pub fn keep(&mut self, variable: &str, instance: Option<&str>, value: &Json) -> Result<(), Refusal> {
+        let refuse = |reason: String| Refusal::new("R_KEPT", format!("kept value for {variable}: {reason}"));
+        let c = self.image.capsules.get(variable).filter(|c| c.op["name"] == "variable")
+            .ok_or_else(|| refuse("not a variable in the image".into()))?;
+        let lifetime = c.op["lifetime"].as_str().unwrap_or_default();
+        if !LASTING.contains(&lifetime) {
+            return Err(refuse(format!("its lifetime is {lifetime}, and the host keeps only session, device, person and world values")));
+        }
+        let value = Runtime::Known(Value::parse(&c.op["value_type"], value).map_err(refuse)?);
+        let shared = c.op["audience"] == "shared";
+        let machine = if shared { None } else {
+            self.image.machines.iter().find(|(_, m)| m.body.members.iter().any(|n| n == variable)).map(|(id, _)| id.clone())
+        };
+        match machine {
+            Some(machine) => {
+                let instance = instance.map(str::to_string);
+                if let Some(current) = self.machines.get_mut(&(machine, instance.clone())) {
+                    current.locals.insert(variable.into(), value.clone());
+                }
+                self.seeded.insert((variable.into(), instance), value);
+            }
+            None if instance.is_some() => return Err(refuse("only a machine's local belongs to an instance".into())),
+            None if shared => { self.shared.insert(variable.into(), value); }
+            None => { self.kept.insert(variable.into(), value); }
+        }
+        Ok(())
+    }
+
+    /// Puts a session, device, person or world variable (a machine's local, in that instance) back to its declared value:
+    /// the host holds none for it, because a reset removed it or the store refused it.
+    pub fn forget_lasting(&mut self, variable: &str, instance: Option<&str>) {
+        let instance = instance.map(str::to_string);
+        self.seeded.remove(&(variable.to_string(), instance.clone()));
+        if instance.is_none() { self.shared.remove(variable); self.kept.remove(variable); }
+        for ((_, i), current) in self.machines.iter_mut() { if *i == instance { current.locals.remove(variable); } }
+    }
+
+    /// Every known value this Session holds for a session, device, person or world variable, for the host to keep where its
+    /// lifetime says: what runs committed, else what the host kept. Sorted by variable, then instance.
+    pub fn lasting(&self) -> Vec<Lasting<'_>> {
+        let mut found: BTreeMap<(&str, Option<&str>), Lasting> = BTreeMap::new();
+        let held = self.seeded.iter().map(|((v, i), value)| (v.as_str(), i.as_deref(), value))
+            .chain(self.shared.iter().chain(&self.kept).map(|(v, value)| (v.as_str(), None, value)))
+            .chain(self.machines.iter().flat_map(|((_, i), current)| current.locals.iter().map(move |(v, value)| (v.as_str(), i.as_deref(), value))));
+        for (variable, instance, value) in held {
+            let Runtime::Known(value) = value else { continue };
+            if let Some(lifetime) = self.lifetime(variable).filter(|l| LASTING.contains(l)) {
+                found.insert((variable, instance), Lasting { variable, instance, lifetime, value });
+            }
+        }
+        found.into_values().collect()
+    }
 
     /// The value a script run of this Session last set on a shared variable.
     pub fn shared(&self, variable: &str) -> Option<&Runtime> {
@@ -1222,6 +1423,7 @@ impl<'a> Session<'a> {
                 for w in p.wires.iter().filter(|w| w.to.0 == *id && w.to.1 == port.name) {
                     stats.wires += 1;
                     let value = read(&run, &self.previous, &w.from, c.stateful);
+                    self.peek_previous(path, program, &run, &w.from, c.stateful);
                     let held = if w.from.0 == program {
                         self.read_interface(interface,interface_bytes,&w.from.1).map(|(_,held)| held)
                     } else {
@@ -1267,7 +1469,10 @@ impl<'a> Session<'a> {
             stats.wires += 1;
             let mut r = match &run.failure {
                 Some((code, reason)) => Runtime::error(code, reason.clone()),
-                None => read(&run, &self.previous, &w.from, false),
+                None => {
+                    self.peek_previous(path, program, &run, &w.from, false);
+                    read(&run, &self.previous, &w.from, false)
+                }
             };
             if run.failure.is_none() {
                 let held = if w.from.0 == program {
@@ -1286,7 +1491,8 @@ impl<'a> Session<'a> {
 
     fn remember(&mut self, path: &str, ports: &BTreeMap<PortKey, Runtime>) {
         for ((c, port), v) in ports {
-            self.previous.insert(format!("{path}{c}#{port}"), v.clone());
+            let key = format!("{path}{c}#{port}");
+            self.previous.insert(key, v.clone());
         }
     }
 
@@ -1325,10 +1531,12 @@ impl<'a> Session<'a> {
             "program" | "script" | "state_machine" => c.ports.iter().filter(|p| !p.input).map(|port| (port.name.clone(), Runtime::unknown(format!("a {name} runs only through a use")))).collect(),
             _ => {
                 let cx = Ctx { image, locale: &self.locale, at: inputs.at };
-                let mut state = self.state.remove(&format!("{path}{id}"));
+                let key = format!("{path}{id}");
+                self.peek("state", &key);
+                let mut state = self.state.remove(&key);
                 let outs = ops::apply(&node, ins, &mut state, &cx, &mut fx);
                 if let Some(state) = state {
-                    self.state.insert(format!("{path}{id}"), state);
+                    self.state.insert(key, state);
                 }
                 outs
             }
@@ -1404,16 +1612,28 @@ impl<'a> Session<'a> {
 
     /// A variable's current value. In a script run a local variable holds what the run has set, else its starting value.
     /// A shared one reads the snapshot taken when the run started, never the run's own writes, which apply when it ends
-    /// (REQ-0037): what an earlier run of this Session set, else the host's value, else its starting value. Outside a
-    /// script run a local one is the host's, else its starting value.
+    /// (REQ-0037): what an earlier run of this Session set, else the host's value, else its starting value. A local one
+    /// that outlasts a run reads what this run set, else what an earlier run (or the host, for a session, device, person or world
+    /// one) left, else its starting value (REQ-0040). Outside a script run a run-lifetime local one is the host's, else
+    /// its starting value.
     fn variable(&self, id: &str, inputs: &Inputs) -> Runtime {
         let Some(c) = self.image.capsules.get(id).filter(|c| c.op["name"] == "variable") else {
             return Runtime::error(value::REFUSED, format!("{id} is not a variable in the image"));
         };
         let starting = || Value::parse(&c.op["value_type"], &c.op["value"]).map_or_else(|e| Runtime::error(value::PARSE_FAILED, e), Runtime::Known);
         let shared = c.op["audience"] == "shared";
+        let outlasts = !shared && outlasts_run(self.image, id);
+        let kept = || { self.peek("kept", id); self.kept.get(id).cloned() };
         if let Some(writes) = self.writes.as_ref().filter(|_| !shared) {
-            return writes.locals.last().and_then(|l| l.get(id)).cloned().unwrap_or_else(starting);
+            return writes.locals.last().and_then(|l| l.get(id)).cloned()
+                .or_else(|| if outlasts { writes.kept.get(id).cloned().or_else(kept) } else { None })
+                .unwrap_or_else(starting);
+        }
+        if let Some(v) = if outlasts { kept() } else { None } {
+            return v;
+        }
+        if shared {
+            self.peek("shared", id);
         }
         if let Some(v) = self.shared.get(id).filter(|_| shared) {
             return v.clone();

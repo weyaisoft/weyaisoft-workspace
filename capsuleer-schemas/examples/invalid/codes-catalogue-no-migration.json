@@ -1,0 +1,43 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "release.refuse_catalogue_no_migration",
+  "made_by": {
+    "kind": "system",
+    "id": "release"
+  },
+  "intent": "Refuse a setting catalogue step with no migration.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [],
+  "delete": [],
+  "text": {
+    "en-GB": {
+      "setting.appearance.probe.label": "Probe",
+      "setting.appearance.probe.help": "Whether the probe shows."
+    }
+  },
+  "catalogues": [
+    {
+      "catalogue": "setting_catalogue",
+      "replaces_version": 5,
+      "version": 6,
+      "add": [
+        {
+          "id": "appearance.probe",
+          "group": "appearance",
+          "value_type": {
+            "kind": "bool"
+          },
+          "default": false,
+          "scopes": [
+            "shared"
+          ],
+          "label_key": "setting.appearance.probe.label",
+          "since": 6,
+          "help_key": "setting.appearance.probe.help"
+        }
+      ],
+      "revise": []
+    }
+  ]
+}

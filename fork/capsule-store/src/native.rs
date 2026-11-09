@@ -115,6 +115,7 @@ pub struct MemoryStore {
     pub text: BTreeMap<String,TextEntry>,
     pub settings: BTreeMap<String,SettingValue>,
     pub states: BTreeMap<String,PersonState>,
+    pub lasting: BTreeMap<String,LastingValue>,
     pub metadata: World,
     pub fail_after: Option<usize>,
     pub checked: Option<CheckedState>,
@@ -154,6 +155,8 @@ impl Backend for MemoryStore {
     fn settings(&self) -> Vec<SettingValue> { self.settings.values().cloned().collect() }
     fn person_rows(&self) -> Vec<PersonState> { self.states.values().cloned().collect() }
     fn profile_rows(&self, profile: &str) -> Vec<PersonState> { self.states.values().filter(|r| r.profile == profile).cloned().collect() }
+    fn lasting_rows(&self) -> Vec<LastingValue> { self.lasting.values().cloned().collect() }
+    fn profile_lasting(&self, profile: &str) -> Vec<LastingValue> { self.lasting.values().filter(|r| r.profile == profile).cloned().collect() }
     fn document_named(&self, name: &str) -> bool { self.documents.values().any(|d| d.active && d.name == name) }
     fn named_document(&self, name: &str) -> Option<Document> { self.documents.values().find(|d| d.active && d.name == name).cloned() }
     fn ships_catalogue_version(&self) -> u64 { self.ships_catalogue.unwrap_or_else(shipped_catalogue_version) }
@@ -211,6 +214,8 @@ impl Backend for MemoryStore {
         for v in patch.rows.settings { self.settings.insert(v.id.clone(),v); wrote!(); }
         for id in patch.delete_states { self.states.remove(&id); wrote!(); }
         for r in patch.states { self.states.insert(r.id.clone(),r); wrote!(); }
+        for id in patch.delete_lasting { self.lasting.remove(&id); wrote!(); }
+        for r in patch.lasting { self.lasting.insert(r.id.clone(),r); wrote!(); }
         if let Some(state) = patch.checkpoint { self.checked = Some(state); wrote!(); }
         if let Some(image) = patch.image { self.image = Some(image); wrote!(); }
         if let Some(row) = patch.log { self.log.insert(row.revision,row); wrote!(); }

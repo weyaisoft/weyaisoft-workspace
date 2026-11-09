@@ -102,10 +102,14 @@ impl CheckCache {
         let slot = slot.parse().ok()?;
         self.source_documents.contains_key(document).then(|| (document.to_string(), Some(slot)))
     }
-    /// A cache rebuilt by a full check of saved documents holds no person state, which isn't a document; it takes the
-    /// accepted trial's rows, as a session rebuilt from documents is seeded with the store's (ticket 2608).
+    /// A cache rebuilt by a full check of saved documents holds no person state or lasting values, which aren't
+    /// documents; it takes the accepted trial's rows, as a session rebuilt from documents is seeded with the store's
+    /// (ticket 2608).
     pub(crate) fn adopt_person_state(&mut self, accepted: &Accepted) {
-        if let Some((_, world)) = self.held.as_mut() { world.person_state = accepted.world.person_state.clone(); }
+        if let Some((_, world)) = self.held.as_mut() {
+            world.person_state = accepted.world.person_state.clone();
+            world.lasting = accepted.world.lasting.clone();
+        }
     }
     pub(crate) fn index_sources<'a>(&mut self, documents: impl IntoIterator<Item = &'a (String, Value)>) {
         let documents: Vec<_> = documents.into_iter().collect();
@@ -365,6 +369,8 @@ struct World {
     component_children: Option<BTreeMap<String, Vec<String>>>,
     values: Vec<Entry>,
     person_state: Arc<BTreeMap<String, Entry>>,
+    // Stored person and world variable values (decision variable_lifetimes), keyed by variable, instance and profile.
+    lasting: Arc<BTreeMap<String, Entry>>,
     migrations: Vec<Entry>,
     changes: Vec<Entry>,
     traces: Vec<Entry>,
@@ -386,17 +392,30 @@ struct World {
 impl Codec for World {
     fn encode(&self, out: &mut dyn Sink) {
         self.tables.encode(out); self.component_children.encode(out);
-        self.values.encode(out); self.person_state.encode(out); self.migrations.encode(out); self.changes.encode(out); self.traces.encode(out);
+        self.values.encode(out); self.person_state.encode(out); self.lasting.encode(out); self.migrations.encode(out); self.changes.encode(out); self.traces.encode(out);
         self.themes.encode(out); self.frame_pairs.encode(out); self.revision.encode(out); self.text.encode(out);
         self.catalogues.encode(out); self.ledger.encode(out); self.packages.encode(out);
     }
     fn decode(input: &mut Reader<'_>) -> Result<Self, String> {
         Ok(Self { tables: Codec::decode(input)?, component_children: Codec::decode(input)?,
-            values: Codec::decode(input)?, person_state: Codec::decode(input)?, migrations: Codec::decode(input)?, changes: Codec::decode(input)?, traces: Codec::decode(input)?,
+            values: Codec::decode(input)?, person_state: Codec::decode(input)?, lasting: Codec::decode(input)?, migrations: Codec::decode(input)?, changes: Codec::decode(input)?, traces: Codec::decode(input)?,
             themes: Codec::decode(input)?, frame_pairs: Codec::decode(input)?, revision: Codec::decode(input)?, text: Codec::decode(input)?,
             catalogues: Codec::decode(input)?, ledger: Codec::decode(input)?, packages: Codec::decode(input)?, ..Self::default() })
     }
 }
+
+/// Each engine mechanic a machine decides (decisions capsules_name_their_machines, drag_and_layout_machines): the
+/// ref-to-capsule setting that names the machine and the exact states the engine reads, in sorted order.
+pub const MACHINE_SETTINGS: [(&str, [&str; 2]); 4] = [
+    ("behaviour.show_machine", ["hidden", "visible"]),
+    ("behaviour.pop_out_machine", ["docked", "floating"]),
+    ("behaviour.drag_machine", ["dragging", "resting"]),
+    ("behaviour.layout_machine", ["choosing", "settled"]),
+];
+fn machine_contract(setting: &str) -> Option<[&'static str; 2]> {
+    MACHINE_SETTINGS.iter().find(|(name, _)| *name == setting).map(|(_, states)| *states)
+}
+
 impl World {
     /// Notes a capsule read while recording (every capsule lookup notes itself; ports and provenance reads call this).
     fn note(&self, id: &str) {
@@ -513,11 +532,7 @@ impl World {
         }
     }
     fn machine_setting(&self, setting: &str, value: &Value, cap: &str, path: &str, errors: &mut Vec<Diagnostic>) {
-        let expected = match setting {
-            "behaviour.show_machine" => ["hidden", "visible"],
-            "behaviour.pop_out_machine" => ["docked", "floating"],
-            _ => return,
-        };
+        let Some(expected) = machine_contract(setting) else { return; };
         let Some(name) = value.as_str() else { return; };
         if !matches!(crate::pattern::matches("^[a-z][a-z0-9_-]*(\\.[a-z0-9_-]+)*$", name), Ok(true)) { return; }
         let message = match self.get("capsule", name) {
@@ -802,7 +817,7 @@ impl World {
         }
         for e in self.table("setting").values() {
             let d = &e.value;
-            if ["behaviour.show_machine", "behaviour.pop_out_machine"].contains(&s(&d["id"])) {
+            if machine_contract(s(&d["id"])).is_some() {
                 self.machine_setting(s(&d["id"]), &d["default"], "", &format!("{}.default", e.path), errors);
             } else { self.value_refs(
                 &d["value_type"],
@@ -886,7 +901,7 @@ impl World {
                     &format!("{}.defaults.{k}", e.path),
                 );
                 if let Some(d) = self.get("setting", k) {
-                    if ["behaviour.show_machine", "behaviour.pop_out_machine"].contains(&k.as_str()) {
+                    if machine_contract(k).is_some() {
                         self.machine_setting(k, v, "", &format!("{}.defaults.{k}", e.path), errors);
                     } else { self.value_refs(
                         &d["value_type"],
@@ -1059,7 +1074,7 @@ impl World {
             for (k, v) in entries(&c["values"]) {
                 self.need(errors, "setting", k, id, &format!("{path}.values.{k}"));
                 if let Some(d) = self.get("setting", k) {
-                    if ["behaviour.show_machine", "behaviour.pop_out_machine"].contains(&k.as_str()) {
+                    if machine_contract(k).is_some() {
                         self.machine_setting(k, v, id, &format!("{path}.values.{k}"), errors);
                     } else { self.value_refs(
                         &d["value_type"],
@@ -1283,7 +1298,7 @@ impl World {
                     );
                 }
             }
-            for setting in ["behaviour.show_machine", "behaviour.pop_out_machine"] {
+            for (setting, _) in MACHINE_SETTINGS {
                 if policy(t, setting) != "off" && c["values"].get(setting).is_none() {
                     if let Some(v) = t["defaults"].get(setting).or_else(|| self.get("setting", setting).and_then(|d| d.get("default"))) {
                         self.machine_setting(setting, v, id, &format!("{path}.values.{setting}"), errors);
@@ -1352,7 +1367,7 @@ impl World {
                 );
             }
             if let Some(d) = self.get("setting", s(&v["setting"])) {
-                if ["behaviour.show_machine", "behaviour.pop_out_machine"].contains(&s(&v["setting"])) {
+                if machine_contract(s(&v["setting"])).is_some() {
                     self.machine_setting(s(&v["setting"]), &v["value"], s(&v["capsule"]), &format!("{}.value", e.path), errors);
                 } else { self.value_refs(
                     &d["value_type"],
@@ -1858,6 +1873,8 @@ pub fn check(
         // State has no file document: a full audit at this revision still reads the session's held rows.
         person_state: cache.held.as_ref().filter(|(r,_)| *r == revision)
             .map(|(_,w)| w.person_state.clone()).unwrap_or_default(),
+        lasting: cache.held.as_ref().filter(|(r,_)| *r == revision)
+            .map(|(_,w)| w.lasting.clone()).unwrap_or_default(),
         ..World::default()
     }};
     if !reused {
@@ -2124,6 +2141,8 @@ pub fn check(
         settings(d, path, &sound, &w, &mut trial, &mut errors);
         person_state(d, path, &sound, &w, &mut trial, schemas,
             cache.capture_trial || !w.person_state.is_empty(), &mut errors, &mut type_errors);
+        held_rows(&LASTING, d, path, &sound, &w, &mut trial, schemas,
+            cache.capture_trial || !w.lasting.is_empty(), &mut errors, &mut type_errors);
         trial.prepare_components();
         if !loading { trial.text.apply(d, &sound, path, &touched); }
         let mut resolve_profile = Some(crate::Profile::new("trial.resolve"));
@@ -2697,9 +2716,98 @@ fn person_state_field<'a>(world: &'a World, row: &Value, path: &str, errors: &mu
     }
     Some(declaration)
 }
+/// A lasting value's variable, as person_state_field is a state row's declaration: it exists, declares person or world
+/// lifetime, names a profile exactly when it is a person value, and names an instance only when it isn't shared.
+/// Whether an instance names a machine holding the variable is the runtime's check when the host opens a session.
+fn lasting_variable<'a>(world: &'a World, row: &Value, path: &str, errors: &mut Vec<Diagnostic>) -> Option<&'a Value> {
+    let (id, name) = (s(&row["variable"]), lasting_name(row));
+    let Some(op) = world.get("capsule", id).map(|c| &c["logic"]["op"]).filter(|op| op["name"] == "variable") else {
+        issue(errors, "R_LASTING_VARIABLE", id, path, format!("lasting value {name}: {id} is not a variable"),
+            "Name a variable that exists after the change set, or reset its held value in this change set.");
+        return None;
+    };
+    let lifetime = s(&op["lifetime"]);
+    let person = !row["profile"].is_null();
+    let refusal = match lifetime {
+        "person" if !person => Some(("R_LASTING_PROFILE", "a person value names the profile it belongs to".to_string(),
+            "Name the local profile, or reset this held value.")),
+        "world" if person => Some(("R_LASTING_PROFILE", "a world value is everyone's and names no profile".to_string(),
+            "Leave out the profile, or reset this held value.")),
+        "person" | "world" => None,
+        _ => Some(("R_LASTING_LIFETIME", format!("{id}'s lifetime is {lifetime}, and the store keeps only person and world values"),
+            "Keep device values on the device and session or run values in the runtime, or reset this held value.")),
+    }.or_else(|| (!row["instance"].is_null() && op["audience"] == "shared").then(|| ("R_LASTING_INSTANCE",
+        "a shared variable belongs to no machine instance".to_string(), "Leave out the instance, or reset this held value.")));
+    if let Some((code, message, fix)) = refusal {
+        issue(errors, code, id, path, format!("lasting value {name}: {message}"), fix);
+        return None;
+    }
+    Some(op)
+}
+fn lasting_name(row: &Value) -> String {
+    let on = row["instance"].as_str().map(|i| format!(" on {i}")).unwrap_or_default();
+    let of = row["profile"].as_str().map_or(" for everyone".to_string(), |p| format!(" for {p}"));
+    format!("{}{on}{of}", s(&row["variable"]))
+}
+/// Rows a session holds outside documents, which change sets write and reset: person state, and lasting variable values.
+/// Both follow one check - the address is written once, its declaration accepts the value, revisions match - and both
+/// are rechecked when the capsule that declares them changes.
+struct HeldRows {
+    set: &'static str,
+    reset: &'static str,
+    noun: &'static str,
+    address_words: &'static str,
+    stored_revision: &'static str,
+    missing_fix: &'static str,
+    reset_revision_fix: &'static str,
+    owner: fn(&Value) -> &str,
+    address: fn(&Value) -> String,
+    name: fn(&Value) -> String,
+    declaration: for<'a> fn(&'a World, &Value, &str, &mut Vec<Diagnostic>) -> Option<&'a Value>,
+    rows: fn(&World) -> &Arc<BTreeMap<String, Entry>>,
+    rows_mut: fn(&mut World) -> &mut Arc<BTreeMap<String, Entry>>,
+    // Seeding a session rebuilt from documents with the host's stored rows.
+    seeded: &'static str,
+    seed_shape: fn(&Value) -> bool,
+    seed_message: &'static str,
+    seed_fix: &'static str,
+}
+impl HeldRows {
+    fn set_seed_path(&self) -> &'static str { if self.set == "state" { "person_state" } else { self.set } }
+}
+const PERSON_STATE: HeldRows = HeldRows { set: "state", reset: "state_reset", noun: "state",
+    address_words: "capsule, field and profile", stored_revision: "the stored state revision",
+    missing_fix: "Reset only state that is stored for this profile.", reset_revision_fix: "Use the stored state revision for this profile.",
+    owner: |e| s(&e["capsule"]),
+    address: |e| json!([e["capsule"], e["field"], e["profile"]]).to_string(),
+    name: |e| format!("{}/{}/{}", s(&e["capsule"]), s(&e["field"]), s(&e["profile"])),
+    declaration: person_state_field, rows: |w| &w.person_state, rows_mut: |w| &mut w.person_state,
+    seeded: "person state",
+    seed_shape: |row| row.as_object().is_some_and(|o| o.len() == 5 && o.contains_key("value"))
+        && ["capsule", "field", "profile"].iter().all(|f| row[f].as_str().is_some_and(|v| !v.is_empty())),
+    seed_message: "a held person-state row needs exactly capsule, field, profile, value and a revision of at least 1",
+    seed_fix: "Seed each stored row as {capsule, field, profile, value, revision}." };
+const LASTING: HeldRows = HeldRows { set: "lasting", reset: "lasting_reset", noun: "lasting value",
+    address_words: "variable, instance and profile", stored_revision: "the stored value's revision",
+    missing_fix: "Reset only a value that is stored.", reset_revision_fix: "Use the stored value's revision.",
+    owner: |e| s(&e["variable"]),
+    address: |e| json!([e["variable"], e["instance"], e["profile"]]).to_string(),
+    name: lasting_name,
+    declaration: lasting_variable, rows: |w| &w.lasting, rows_mut: |w| &mut w.lasting,
+    seeded: "lasting values",
+    seed_shape: |row| row.as_object().is_some_and(|o| o.contains_key("value")
+        && o.keys().all(|k| ["variable", "instance", "profile", "value", "revision"].contains(&k.as_str())))
+        && row["variable"].as_str().is_some_and(|v| !v.is_empty())
+        && ["instance", "profile"].iter().all(|f| row.get(*f).is_none_or(|v| v.as_str().is_some_and(|v| !v.is_empty()))),
+    seed_message: "a held lasting value needs a variable, a value and a revision of at least 1, and may name an instance and a profile",
+    seed_fix: "Seed each stored row as {variable, instance?, profile?, value, revision}." };
 /// Person state uses the setting-value trial/advance boundary. File worlds have no state-row documents;
 /// revision checks require the explicit incremental session, whose held world owns these rows.
 fn person_state(d: &Value, path: &str, sound: &[(usize, &Value)], w: &World, trial: &mut World,
+    schemas: &Schemas, revisions: bool, errors: &mut Vec<Diagnostic>, type_errors: &mut Vec<Diagnostic>) {
+    held_rows(&PERSON_STATE, d, path, sound, w, trial, schemas, revisions, errors, type_errors);
+}
+fn held_rows(rows: &HeldRows, d: &Value, path: &str, sound: &[(usize, &Value)], w: &World, trial: &mut World,
     schemas: &Schemas, revisions: bool, errors: &mut Vec<Diagnostic>, type_errors: &mut Vec<Diagnostic>) {
     let refused: BTreeSet<&str> = list(&d["put"]).iter().enumerate()
         .filter(|(i, _)| !sound.iter().any(|(j, _)| j == i))
@@ -2707,16 +2815,17 @@ fn person_state(d: &Value, path: &str, sound: &[(usize, &Value)], w: &World, tri
     let mut addressed = BTreeSet::new();
     let mut removed = BTreeSet::new();
     let mut values = types::ValueCache::new();
-    let address = |entry: &Value| json!([entry["capsule"], entry["field"], entry["profile"]]).to_string();
+    let address = rows.address;
+    let noun = rows.noun;
     let mut counts = BTreeMap::<String, usize>::new();
-    for kind in ["state", "state_reset"] {
+    for kind in [rows.set, rows.reset] {
         for entry in list(&d[kind]) { *counts.entry(address(entry)).or_default() += 1; }
     }
-    for kind in ["state", "state_reset"] {
+    for kind in [rows.set, rows.reset] {
         for (i, entry) in list(&d[kind]).iter().enumerate() {
             let p = format!("{path}.{kind}[{i}]");
-            let (id, field, profile) = (s(&entry["capsule"]), s(&entry["field"]), s(&entry["profile"]));
-            let name = format!("{id}/{field}/{profile}");
+            let id = (rows.owner)(entry);
+            let name = (rows.name)(entry);
             if refused.contains(id) {
                 issue(errors, "R_UNCHECKED", id, &p, format!("unchecked: the put of capsule {id} was refused"),
                     "Correct that capsule's put; this entry is checked once it passes.");
@@ -2727,43 +2836,43 @@ fn person_state(d: &Value, path: &str, sound: &[(usize, &Value)], w: &World, tri
             let revisions = revisions && counts[&key] == 1;
             if !addressed.insert(key.clone()) {
                 issue(errors, "R_DUPLICATE_STATE", id, &p,
-                    format!("state {name} occurs more than once in state/state_reset"),
-                    "Write or reset each capsule, field and profile once per change set.");
+                    format!("{noun} {name} occurs more than once in {}/{}", rows.set, rows.reset),
+                    &format!("Write or reset each {} once per change set.", rows.address_words));
             }
-            let current = w.person_state.get(&key).map(|e| e.value["revision"].clone()).unwrap_or(Value::Null);
+            let current = (rows.rows)(w).get(&key).map(|e| e.value["revision"].clone()).unwrap_or(Value::Null);
             // A held row authorises its reset even if this change removes its capsule or field declaration.
-            if kind == "state" || current.is_null() {
-                let Some(declaration) = person_state_field(trial, entry, &p, errors) else { continue; };
-                if kind == "state" {
+            if kind == rows.set || current.is_null() {
+                let Some(declaration) = (rows.declaration)(trial, entry, &p, errors) else { continue; };
+                if kind == rows.set {
                     types::value(trial, schemas, &declaration["value_type"], &entry["value"], id,
                         &format!("{p}.value"), type_errors, &mut values);
                     trial.value_refs(&declaration["value_type"], &entry["value"], id, &format!("{p}.value"), schemas, errors);
                 }
             }
-            if kind == "state" {
+            if kind == rows.set {
                 if revisions && !revision_equal(&entry["replaces_revision"], &current) {
                     issue(errors, "R_REPLACES_REVISION", id, &format!("{p}.replaces_revision"),
-                        format!("state {name} replaces revision {}, current revision {current}", entry["replaces_revision"]),
-                        "Use the stored state revision, or null for a first write.");
+                        format!("{noun} {name} replaces revision {}, current revision {current}", entry["replaces_revision"]),
+                        &format!("Use {}, or null for a first write.", rows.stored_revision));
                 }
                 let mut stored = entry.clone();
                 stored.as_object_mut().unwrap().remove("replaces_revision");
                 stored["revision"] = json!(integer(&entry["replaces_revision"]).unwrap_or(0.0) + 1.0);
-                Arc::make_mut(&mut trial.person_state).insert(key, Entry { value: stored, path: p });
+                Arc::make_mut((rows.rows_mut)(trial)).insert(key, Entry { value: stored, path: p });
             } else {
                 if revisions {
                     if current.is_null() {
-                        issue(errors, "R_RESET_MISSING", id, &p, format!("state {name} has no stored value to reset"),
-                            "Reset only state that is stored for this profile.");
+                        issue(errors, "R_RESET_MISSING", id, &p, format!("{noun} {name} has no stored value to reset"),
+                            rows.missing_fix);
                     } else if !revision_equal(&entry["revision"], &current) {
                         issue(errors, "R_RESET_REVISION", id, &format!("{p}.revision"),
-                            format!("state {name} resets revision {}, current revision {current}", entry["revision"]),
-                            "Use the stored state revision for this profile.");
+                            format!("{noun} {name} resets revision {}, current revision {current}", entry["revision"]),
+                            rows.reset_revision_fix);
                     } else {
                         removed.insert(key.clone());
                     }
                 }
-                Arc::make_mut(&mut trial.person_state).remove(&key);
+                Arc::make_mut((rows.rows_mut)(trial)).remove(&key);
             }
         }
     }
@@ -2773,17 +2882,17 @@ fn person_state(d: &Value, path: &str, sound: &[(usize, &Value)], w: &World, tri
         .chain(list(&d["delete"]).iter().enumerate().map(|(i, entry)| (s(&entry["id"]), format!("{path}.delete[{i}]"))));
     for (id, p) in touched {
         let prefix = format!("[{},", json!(id));
-        for (key, held) in w.person_state.range(prefix.clone()..).take_while(|(key,_)| key.starts_with(&prefix)) {
+        for (key, held) in (rows.rows)(w).range(prefix.clone()..).take_while(|(key,_)| key.starts_with(&prefix)) {
             if removed.contains(key) { continue; }
             let row = &held.value;
-            let Some(declaration) = person_state_field(trial, row, &p, errors) else { continue; };
-            let name = format!("{}/{}/{}", s(&row["capsule"]), s(&row["field"]), s(&row["profile"]));
+            let Some(declaration) = (rows.declaration)(trial, row, &p, errors) else { continue; };
+            let name = (rows.name)(row);
             let mut invalid_types = vec![];
             let mut invalid_refs = vec![];
             types::value(trial, schemas, &declaration["value_type"], &row["value"], id,
                 &format!("{p}.value"), &mut invalid_types, &mut values);
             trial.value_refs(&declaration["value_type"], &row["value"], id, &format!("{p}.value"), schemas, &mut invalid_refs);
-            for e in invalid_types.iter_mut().chain(&mut invalid_refs) { e.message.push_str(&format!(" (state {name})")); }
+            for e in invalid_types.iter_mut().chain(&mut invalid_refs) { e.message.push_str(&format!(" ({noun} {name})")); }
             type_errors.extend(invalid_types);
             errors.extend(invalid_refs);
         }
@@ -2797,43 +2906,48 @@ impl CheckCache {
     /// row is checked as a held row is when its capsule changes (capsule exists, field declared, lifetime person,
     /// value fits). Any refusal refuses the whole seed and holds nothing.
     pub(crate) fn seed_person_state(&mut self, rows: &[Value], revision: u64, schemas: &Schemas) -> Vec<Diagnostic> {
+        self.seed_held(&PERSON_STATE, rows, revision, schemas)
+    }
+    /// Decision variable_lifetimes: hold a store's person and world variable values the same way, each checked as a
+    /// held value is when its variable changes.
+    pub(crate) fn seed_lasting(&mut self, rows: &[Value], revision: u64, schemas: &Schemas) -> Vec<Diagnostic> {
+        self.seed_held(&LASTING, rows, revision, schemas)
+    }
+    fn seed_held(&mut self, kind: &HeldRows, rows: &[Value], revision: u64, schemas: &Schemas) -> Vec<Diagnostic> {
         let mut errors = vec![];
+        let what = kind.seeded;
         let Some((held, world)) = self.held.as_ref() else {
             issue(&mut errors, "R_WORLD_REVISION", "", "", "no checked world to seed; run a full check first",
-                "Check the world's documents before seeding its person state.");
+                &format!("Check the world's documents before seeding its {what}."));
             return errors;
         };
         if *held != revision {
             issue(&mut errors, "R_WORLD_REVISION", "", "", "checked session is bound to another world revision",
-                "Seed person state at the session's world revision.");
+                &format!("Seed {what} at the session's world revision."));
             return errors;
         }
-        if !world.person_state.is_empty() {
-            issue(&mut errors, "R_STATE_SEED", "", "", "the session already holds person state",
-                "Seed person state once, after building the session from documents and before checking a change set.");
+        if !(kind.rows)(world).is_empty() {
+            issue(&mut errors, "R_STATE_SEED", "", "", format!("the session already holds {what}"),
+                &format!("Seed {what} once, after building the session from documents and before checking a change set."));
             return errors;
         }
         let (mut seeded, mut type_errors, mut values) = (BTreeMap::new(), vec![], types::ValueCache::new());
         for (i, row) in rows.iter().enumerate() {
-            let p = format!("person_state[{i}]");
-            let id = s(&row["capsule"]);
-            let text = |field: &str| row[field].as_str().is_some_and(|v| !v.is_empty());
+            let p = format!("{}[{i}]", kind.set_seed_path());
+            let id = (kind.owner)(row);
             let revision = integer(&row["revision"]).filter(|n| *n >= 1.0);
-            let shape = row.as_object().is_some_and(|o| o.len() == 5 && o.contains_key("value"));
-            if !shape || !["capsule", "field", "profile"].iter().all(|f| text(f)) || revision.is_none() {
-                issue(&mut errors, "R_STATE_SEED", id, &p,
-                    "a held person-state row needs exactly capsule, field, profile, value and a revision of at least 1",
-                    "Seed each stored row as {capsule, field, profile, value, revision}.");
+            if !(kind.seed_shape)(row) || revision.is_none() {
+                issue(&mut errors, "R_STATE_SEED", id, &p, kind.seed_message, kind.seed_fix);
                 continue;
             }
-            let key = json!([row["capsule"], row["field"], row["profile"]]).to_string();
-            let name = format!("{id}/{}/{}", s(&row["field"]), s(&row["profile"]));
+            let key = (kind.address)(row);
+            let name = (kind.name)(row);
             if seeded.contains_key(&key) {
-                issue(&mut errors, "R_DUPLICATE_STATE", id, &p, format!("state {name} occurs more than once in the seed"),
-                    "Seed one row per capsule, field and profile.");
+                issue(&mut errors, "R_DUPLICATE_STATE", id, &p, format!("{} {name} occurs more than once in the seed", kind.noun),
+                    &format!("Seed one row per {}.", kind.address_words));
                 continue;
             }
-            let Some(declaration) = person_state_field(world, row, &p, &mut errors) else { continue; };
+            let Some(declaration) = (kind.declaration)(world, row, &p, &mut errors) else { continue; };
             types::value(world, schemas, &declaration["value_type"], &row["value"], id, &format!("{p}.value"), &mut type_errors, &mut values);
             world.value_refs(&declaration["value_type"], &row["value"], id, &format!("{p}.value"), schemas, &mut errors);
             let mut stored = row.clone();
@@ -2841,7 +2955,7 @@ impl CheckCache {
             seeded.insert(key, Entry { value: stored, path: p });
         }
         errors.extend(type_errors);
-        if errors.is_empty() { self.held.as_mut().unwrap().1.person_state = Arc::new(seeded); }
+        if errors.is_empty() { *(kind.rows_mut)(&mut self.held.as_mut().unwrap().1) = Arc::new(seeded); }
         errors
     }
 }
@@ -2849,6 +2963,51 @@ impl CheckCache {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn adopting_a_version_a_stored_document_fails_is_refused() {
+        // Only version 1 of each schema ships, so this builds a text@2 that the stored text@1 document fails.
+        let mut schemas = Schemas::default();
+        schemas.docs.insert("urn:capsuleer:text:2".into(),
+            json!({"$id":"urn:capsuleer:text:2","type":"object","required":["directions"]}));
+        let w = World::default();
+        let mut trial = w.clone();
+        trial.adopted.insert("text".into(), 2);
+        let stored = ("text.en-GB.json".to_string(), json!({"schema":"capsuleer/text@1","locale":"en-GB","entries":{}}));
+        let mut errors = vec![];
+        stored_adopted(&[("text".into(), "edit.json.schemas[0]".into())], &[&stored], &BTreeSet::new(), &w, &trial,
+            &schemas, &mut errors);
+        assert_eq!(errors.first().map(|e| (e.code, e.message.as_str())),
+            Some(("R_SCHEMA_STORED", "stored document text.en-GB.json fails urn:capsuleer:text:2")), "{errors:?}");
+    }
+    #[test]
+    fn entries_behind_a_refused_put_and_bad_seeds_are_named() {
+        // A set, reset or state entry whose capsule's put was refused waits for that put: R_UNCHECKED.
+        let w = World::default();
+        let d = json!({"put":[{"capsule":{"id":"probe.room"}}],
+            "set":[{"value":{"capsule":"probe.room","setting":"size","scope":"global","value":1,"revision":1},"replaces_revision":null}],
+            "state":[{"capsule":"probe.room","field":"folded","profile":"ann","value":true,"replaces_revision":null}]});
+        let (mut trial, mut errors, mut types) = (w.clone(), vec![], vec![]);
+        settings(&d, "edit.json", &[], &w, &mut trial, &mut errors);
+        person_state(&d, "edit.json", &[], &w, &mut trial, &Schemas::default(), true, &mut errors, &mut types);
+        let codes: Vec<&str> = errors.iter().map(|e| e.code).collect();
+        assert_eq!(codes, ["R_UNCHECKED", "R_UNCHECKED"], "{errors:?}");
+        // Seeding person state needs a checked world at that revision, once, with well-formed rows.
+        let seed = |cache: &mut CheckCache, rows: &[Value], revision: u64| -> Vec<&str> {
+            cache.seed_person_state(rows, revision, &Schemas::default()).into_iter().map(|e| e.code).collect()
+        };
+        let mut cache = CheckCache::default();
+        assert_eq!(seed(&mut cache, &[], 1), ["R_WORLD_REVISION"], "no checked world yet");
+        cache.held = Some((1, World::default()));
+        assert_eq!(seed(&mut cache, &[], 2), ["R_WORLD_REVISION"], "another revision");
+        assert_eq!(seed(&mut cache, &[json!({"capsule":"probe.room"})], 1), ["R_STATE_SEED"], "a row missing its fields");
+        let row = json!({"capsule":"probe.room","field":"folded","profile":"ann","value":true,"revision":1});
+        Arc::make_mut(&mut cache.held.as_mut().unwrap().1.person_state)
+            .insert(json!(["probe.room","folded","ann"]).to_string(), Entry { value: row.clone(), path: "held".into() });
+        assert_eq!(seed(&mut cache, &[row], 1), ["R_STATE_SEED"], "state already held");
+        // An image needs the checked snapshot a full check retains.
+        let refused = CheckCache::default().image(&Schemas::default()).unwrap_err();
+        assert_eq!(refused.iter().map(|e| e.code).collect::<Vec<_>>(), ["E_EMIT_SNAPSHOT"]);
+    }
     #[test]
     fn held_state_checks_only_the_touched_capsule_range() {
         let mut w = World::default();

@@ -620,8 +620,10 @@ fn binding(port: &str) -> Json {
 fn probe(docs: &[(String, Json)], ty: &str, id: &str, op: Json, home: Option<&str>) -> Json {
     compiler_support::probe_capsule(docs, ty, id, Some(op), home.map(|h| json!({"capsule":h,"host":if h == "qa.program" {"nodes"} else {"steps"}})))
 }
+/// A fixture's image; one whose script triggers itself, which capc refuses (REQ-0040), still loads, for the runtime
+/// budgets that stop such a loop.
 fn compiled(docs: &[(String, Json)]) -> Image {
-    let bytes = compiler_support::emit(docs).unwrap_or_else(|r| panic!("{:?}", compiler_support::reasons(&r)));
+    let bytes = compiler_support::emit_looping(docs).unwrap_or_else(|r| panic!("{:?}", compiler_support::reasons(&r)));
     Image::load(&bytes).unwrap()
 }
 
@@ -814,6 +816,9 @@ fn a_feedback_value_through_a_stateful_op_reads_alike_twice_in_a_run_and_moves_o
 /// raising state-and-time.json's lifetimes.finished, its when and value given by the host. The compiler counts the emit
 /// against max_effects too: four.
 fn emitter() -> Image {
+    compiled(&emitter_docs())
+}
+fn emitter_docs() -> Vec<(String, Json)> {
     let mut docs = compiler_support::world(&["state-and-time"]);
     let mut script = probe(&docs,"script","qa.emitter",json!({"name":"script","max_effects":4}),None);
     script["flow"] = json!([edge("qa.emitter.go","qa.emitter.each"),{"from":"qa.emitter.each","exit":"body","to":"qa.emitter.tell"}]);
@@ -827,7 +832,250 @@ fn emitter() -> Image {
         caps.push(c);
     }
     docs.extend(caps.into_iter().map(|c| (c["id"].as_str().unwrap().to_string(),c)));
-    compiled(&docs)
+    docs
+}
+
+#[test]
+fn a_secret_emit_rule_ends_the_trace_where_it_is_worked_out() {
+    // The emitter with no labels but, when asked, a secret way for its emit rule, which has no output.
+    let labelled = |secret: bool| {
+        let mut json: Json = serde_json::from_slice(&compiler_support::emit(&emitter_docs()).unwrap()).unwrap();
+        for c in json["capsules"].as_object_mut().unwrap().values_mut() { c.as_object_mut().unwrap().remove("confidential"); }
+        if secret { json["capsules"]["qa.emitter.raise"]["confidential"] = json!({"outcome": true}); }
+        Image::load(&serde_json::to_vec(&json).unwrap()).unwrap()
+    };
+    let inputs = Inputs::new().at(AT).json("qa.emitter.each","until",json!(false)).json("qa.emitter.tell","to",json!("ann"))
+        .json("qa.emitter.tell","message",json!("notice")).json("qa.emitter.raise","value",json!(true))
+        .json("qa.emitter.raise","when",json!(true)).traced();
+    let traced = |image: &Image| {
+        let run = Session::new(image,"en-GB").run("qa.emitter","qa.emitter.go",&inputs).unwrap();
+        assert_eq!((run.failure.clone(),run.effects.len(),run.emits.len()),(None,3,1));
+        let trace = run.trace(image,"qa.trace.emit").unwrap();
+        trace["steps"].as_array().unwrap().iter().map(|s| s["capsule"].as_str().unwrap().to_string()).collect::<Vec<_>>()
+    };
+    let open = traced(&labelled(false));
+    assert!(open.iter().any(|s| s == "qa.emitter.tell"),"{open:?}");
+    // The rule is due once go is taken, as it reads no step: the trace ends there, and the run itself is the same.
+    assert_eq!(traced(&labelled(true)),vec!["qa.emitter.go".to_string()]);
+}
+
+/// A script whose call triggers each leave or read something a run keeps in the Session. go: b decides whether keep
+/// sets qa.mark and count and note work out the cache seen and the plain rule plain. go2: r1 reads qa.mark. go3: s1
+/// reads seen's state. go4: s2 reads the cache prior, which reads plain's earlier value. go5: like go, but the run fails
+/// after keep2's set. go6: keep3 sets qa.mark with no branch before it. go7: b3 decides whether the run uses qa.marker,
+/// which sets qa.mark2. go8: r2 reads qa.mark2. go9: th throttles gesture.press, opening a window.
+fn taint_docs() -> Vec<(String, Json)> {
+    let mut docs = compiler_support::base();
+    let count = json!({"kind":"decimal","unit":"count"});
+    let mut script = probe(&docs,"script","qa.taint",json!({"name":"script","max_effects":0}),None);
+    let t = |id: &str| format!("qa.taint.{id}");
+    let exit = |from: &str, exit: &str, to: &str| json!({"from":t(from),"exit":exit,"to":t(to)});
+    script["flow"] = json!([exit("go","next","b"),exit("b","then","keep"),exit("b","else","end"),exit("keep","next","count"),
+        exit("count","next","note"),exit("note","next","end"),exit("go2","next","r1"),exit("r1","then","end"),exit("r1","else","end"),
+        exit("go3","next","s1"),exit("s1","next","end"),exit("go4","next","s2"),exit("s2","next","end"),
+        exit("go5","next","b2"),exit("b2","then","keep2"),exit("b2","else","end"),exit("keep2","next","boom"),
+        exit("go6","next","keep3"),exit("keep3","next","end"),
+        exit("go7","next","b3"),exit("b3","then","mark"),exit("b3","else","end"),exit("mark","next","end"),
+        exit("go8","next","r2"),exit("r2","then","end"),exit("r2","else","end"),
+        exit("go9","next","th"),exit("th","next","end")]);
+    script["wires"] = json!([wire(&t("seen"),"out",&t("count"),"value"),wire(&t("plain"),"out",&t("note"),"value"),
+        wire(&t("seen"),"out",&t("s1"),"value"),wire(&t("plain"),"out",&t("prior"),"value"),wire(&t("prior"),"out",&t("s2"),"value")]);
+    let mut caps = vec![script];
+    for go in ["go","go2","go3","go4","go5","go6","go7","go8","go9"] {
+        caps.push(probe(&docs,"step",&t(go),json!({"name":"trigger","on":"call"}),Some("qa.taint")));
+    }
+    for (id,op,bound) in [("b",json!({"name":"branch"}),Some("when")),("b2",json!({"name":"branch"}),Some("when")),
+        ("b3",json!({"name":"branch"}),Some("when")),
+        ("keep",json!({"name":"set","variable":"qa.mark"}),Some("value")),("keep2",json!({"name":"set","variable":"qa.mark"}),Some("value")),
+        ("keep3",json!({"name":"set","variable":"qa.mark"}),Some("value")),("count",json!({"name":"set","variable":"qa.n1"}),None),
+        ("note",json!({"name":"set","variable":"qa.n2"}),None),("r1",json!({"name":"branch"}),None),
+        ("r2",json!({"name":"branch"}),None),
+        ("th",json!({"name":"throttle","event":"gesture.press","duration_ms":100,"edge":"leading","timeout_ms":1000}),None),
+        ("s1",json!({"name":"set","variable":"qa.n3"}),None),("s2",json!({"name":"set","variable":"qa.n4"}),None),
+        ("boom",json!({"name":"fail","code":"refused","reason_key":"capsule.menus.default.title"}),None),
+        ("end",json!({"name":"return"}),None)] {
+        let mut c = probe(&docs,"step",&t(id),op,Some("qa.taint"));
+        if let Some(port) = bound { c["bindings"] = json!([binding(port)]); }
+        if id == "r1" { c["bindings"] = json!([{"port":"when","source":{"kind":"variable","ref":"qa.mark"}}]); }
+        if id == "r2" { c["bindings"] = json!([{"port":"when","source":{"kind":"variable","ref":"qa.mark2"}}]); }
+        caps.push(c);
+    }
+    for (id,op) in [("seen",json!({"name":"cache","max_age_ms":1000})),("prior",json!({"name":"cache","max_age_ms":1000})),
+        ("plain",json!({"name":"const","value_type":count,"value":"1"}))] {
+        let mut c = probe(&docs,"rule",&t(id),op,Some("qa.taint"));
+        if id != "plain" { c["ports"] = json!([port("value","in",count.clone()),port("out","out",count.clone())]); }
+        if id == "seen" { c["bindings"] = json!([binding("value")]); }
+        caps.push(c);
+    }
+    caps.push(probe(&docs,"use",&t("mark"),json!({"name":"use","component":"qa.marker","revision":1}),Some("qa.taint")));
+    let mut marker = probe(&docs,"script","qa.marker",json!({"name":"script","max_effects":0}),None);
+    marker["flow"] = json!([edge("qa.marker.go","qa.marker.set"),edge("qa.marker.set","qa.marker.end")]);
+    caps.push(marker);
+    caps.push(probe(&docs,"step","qa.marker.go",json!({"name":"trigger","on":"call"}),Some("qa.marker")));
+    let mut set = probe(&docs,"step","qa.marker.set",json!({"name":"set","variable":"qa.mark2"}),Some("qa.marker"));
+    set["bindings"] = json!([binding("value")]);
+    caps.push(set);
+    caps.push(probe(&docs,"step","qa.marker.end",json!({"name":"return"}),Some("qa.marker")));
+    let mut variable = |id: &str, ty: Json, value: Json| {
+        let mut v = probe(&docs,"variable",id,json!({"name":"variable","value_type":ty,"value":value,"audience":"shared","lifetime":"session"}),None);
+        v["ports"] = json!([]);
+        v
+    };
+    caps.push(variable("qa.mark",json!({"kind":"bool"}),json!(false)));
+    caps.push(variable("qa.mark2",json!({"kind":"bool"}),json!(false)));
+    for n in ["qa.n1","qa.n2","qa.n3","qa.n4"] { caps.push(variable(n,count.clone(),json!("0"))); }
+    docs.extend(caps.into_iter().map(|c| (c["id"].as_str().unwrap().to_string(),c)));
+    docs
+}
+/// The taint script with no labels, but a secret way for the steps named.
+fn taint_image(secret: &[&str]) -> Image {
+    let mut json: Json = serde_json::from_slice(&compiler_support::emit(&taint_docs()).unwrap()).unwrap();
+    for c in json["capsules"].as_object_mut().unwrap().values_mut() { c.as_object_mut().unwrap().remove("confidential"); }
+    for id in secret { json["capsules"][format!("qa.taint.{id}")]["confidential"] = json!({"outcome": true}); }
+    Image::load(&serde_json::to_vec(&json).unwrap()).unwrap()
+}
+fn taint_inputs() -> Inputs { taint_inputs_when(true) }
+/// The taint script's inputs, with the branches b and b2 going `when`'s way.
+fn taint_inputs_when(when: bool) -> Inputs {
+    let mut inputs = Inputs::new().at(AT).value("qa.taint.seen","value",count("1"));
+    for id in ["b","b2","b3"] { inputs = inputs.json(&format!("qa.taint.{id}"),"when",json!(when)); }
+    for id in ["keep","keep2","keep3"] { inputs = inputs.json(&format!("qa.taint.{id}"),"value",json!(true)); }
+    inputs.json("qa.marker.set","value",json!(true)).traced()
+}
+/// Each step of a run's trace, with its exit.
+fn traced_exits(image: &Image, run: &capsule_runtime::ScriptRun) -> Vec<(String, Json)> {
+    let trace = run.trace(image,"qa.trace.taint").unwrap();
+    trace["steps"].as_array().unwrap().iter().map(|s| (s["capsule"].as_str().unwrap().to_string(),s["exit"].clone())).collect()
+}
+/// Runs the writers' triggers in a fresh session, then the reader's: whether a secret decided each writer, and the
+/// reader's trace.
+fn after(image: &Image, writers: &[&str], reader: &str) -> (Vec<bool>, Vec<(String, Json)>) {
+    let (crossed, exits, failure) = after_when(image, writers, reader, true);
+    assert_eq!(failure,None);
+    (crossed,exits)
+}
+/// `after`, with the writers' branches going `when`'s way (what a secret sent a run not to write is its secret too),
+/// and the reader's failure.
+fn after_when(image: &Image, writers: &[&str], reader: &str, when: bool) -> (Vec<bool>, Vec<(String, Json)>, Option<Runtime>) {
+    let mut session = Session::new(image,"en-GB");
+    let crossed = writers.iter().map(|go| session.run("qa.taint",&format!("qa.taint.{go}"),&taint_inputs_when(when)).unwrap().reached_secret()).collect();
+    let run = session.run("qa.taint",&format!("qa.taint.{reader}"),&taint_inputs()).unwrap();
+    let failure = run.failure.clone();
+    (crossed,traced_exits(image,&run),failure)
+}
+fn step_exit(id: &str, exit: Json) -> (String, Json) {
+    (format!("qa.taint.{id}"),exit)
+}
+
+#[test]
+fn a_shared_variable_a_secret_decided_hides_the_step_that_reads_it_in_a_later_run() {
+    let open = taint_image(&[]);
+    assert_eq!(after(&open,&["go"],"go2"),(vec![false],vec![step_exit("go2",json!("next")),step_exit("r1",json!("then")),step_exit("end",Json::Null)]));
+    let labelled = taint_image(&["b","b2"]);
+    let hidden = vec![step_exit("go2",json!("next")),step_exit("r1",json!({"secret":true}))];
+    // Whether keep set qa.mark is b's secret: r1, which reads it, goes the secret's way.
+    assert_eq!(after(&labelled,&["go"],"go2"),(vec![true],hidden.clone()));
+    // When b sends the run past keep, that qa.mark kept its value is b's secret just the same.
+    assert_eq!(after_when(&labelled,&["go"],"go2",false),(vec![true],hidden.clone(),None));
+    assert_eq!(after_when(&open,&["go"],"go2",false).0,vec![false]);
+    // A run that fails never writes qa.mark, but that it didn't is b2's secret too.
+    assert_eq!(after(&labelled,&["go5"],"go2"),(vec![true],hidden));
+    // So it is when b3 sends the run past the script it uses, which would have set qa.mark2.
+    let used = taint_image(&["b3"]);
+    let hidden = vec![step_exit("go8",json!("next")),step_exit("r2",json!({"secret":true}))];
+    assert_eq!(after_when(&used,&["go7"],"go8",false),(vec![true],hidden.clone(),None));
+    assert_eq!(after_when(&used,&["go7"],"go8",true),(vec![true],hidden,None));
+    assert_eq!(after_when(&open,&["go7"],"go8",false),(vec![false],vec![step_exit("go8",json!("next")),step_exit("r2",json!("else")),step_exit("end",Json::Null)],None));
+    // A later run that sets qa.mark on public values alone makes it public again.
+    assert_eq!(after(&labelled,&["go","go6"],"go2"),(vec![true,false],vec![step_exit("go2",json!("next")),step_exit("r1",json!("then")),step_exit("end",Json::Null)]));
+}
+
+#[test]
+fn a_stateful_rule_a_secret_decided_to_work_out_hides_the_step_that_reads_it_in_a_later_run() {
+    let next = vec![step_exit("go3",json!("next")),step_exit("s1",json!("next")),step_exit("end",Json::Null)];
+    assert_eq!(after(&taint_image(&[]),&["go"],"go3").1,next);
+    assert_eq!(after(&taint_image(&["b"]),&["go"],"go3").1,vec![step_exit("go3",json!("next")),step_exit("s1",json!({"secret":true}))]);
+    // When b sends the run past count, that the cache was never worked out is b's secret too.
+    assert_eq!(after_when(&taint_image(&[]),&["go"],"go3",false).1,next);
+    assert_eq!(after_when(&taint_image(&["b"]),&["go"],"go3",false).1,vec![step_exit("go3",json!("next")),step_exit("s1",json!({"secret":true}))]);
+    // With no earlier run the cache holds nothing anyone left.
+    assert_eq!(after(&taint_image(&["b"]),&[],"go3").1,next);
+}
+
+#[test]
+fn a_plain_rules_earlier_value_a_secret_decided_hides_the_stateful_reader_in_a_later_run() {
+    assert_eq!(after(&taint_image(&[]),&["go"],"go4").1,vec![step_exit("go4",json!("next")),step_exit("s2",json!("next")),step_exit("end",Json::Null)]);
+    assert_eq!(after(&taint_image(&["b"]),&["go"],"go4").1,vec![step_exit("go4",json!("next")),step_exit("s2",json!({"secret":true}))]);
+    // When b sends the run past note, that plain left no earlier value is b's secret too: openly the reader fails at
+    // s2 for want of one, and with b secret that failure's step is hidden.
+    let open = after_when(&taint_image(&[]),&["go"],"go4",false);
+    assert!(matches!(&open.2, Some(Runtime::Error { code, .. }) if code == "unknown_input"),"{:?}",open.2);
+    assert_ne!(open.1[1],step_exit("s2",json!({"secret":true})));
+    assert_eq!(after_when(&taint_image(&["b"]),&["go"],"go4",false).1,vec![step_exit("go4",json!("next")),step_exit("s2",json!({"secret":true}))]);
+}
+
+#[test]
+fn a_recording_leaves_out_what_a_secret_decided_run_left_behind() {
+    // go9 opens th's throttle window; go writes qa.mark, the cache seen and plain's earlier value, and marks the
+    // window as one it could have written; go6 then sets qa.mark without reading any of them.
+    let window = taint_inputs().clock(vec![AT,AT+100,AT+1000]).recorded_event("gesture.press",AT+110,json!({"capsule":"qa.taint.end"}));
+    let recorded = |image: &Image| {
+        let mut session = Session::new(image,"en-GB");
+        assert_eq!(session.run("qa.taint","qa.taint.go9",&window).unwrap().failure,None);
+        let first = session.run("qa.taint","qa.taint.go",&taint_inputs()).unwrap();
+        let second = session.run("qa.taint","qa.taint.go6",&taint_inputs()).unwrap();
+        assert!(!second.reached_secret());
+        let recording = second.recording().unwrap().clone();
+        assert_eq!(Session::replay(image,&recording).unwrap(),second);
+        // What the session held, after the host inputs (which name seen too).
+        let held = format!("{recording:?}").split_once("trace: true }, ").unwrap().1.to_string();
+        (first.reached_secret(),held)
+    };
+    let (open_crossed,open) = recorded(&taint_image(&[]));
+    let (crossed,hidden) = recorded(&taint_image(&["b"]));
+    assert!(!open_crossed && crossed);
+    // Openly the recording holds what go left; once b decided go, none of it.
+    for left in ["\"qa.mark\"","qa.taint.seen","qa.taint.plain","qa.taint.th"] {
+        assert!(open.contains(left),"{left} missing from {open}");
+        assert!(!hidden.contains(left),"{left} kept in {hidden}");
+    }
+    // A run that read what go left keeps no recording.
+    let labelled = taint_image(&["b"]);
+    let mut session = Session::new(&labelled,"en-GB");
+    session.run("qa.taint","qa.taint.go",&taint_inputs()).unwrap();
+    let reader = session.run("qa.taint","qa.taint.go3",&taint_inputs()).unwrap();
+    assert!(reader.reached_secret());
+    assert_eq!(reader.recording().unwrap_err().code,"R_REPLAY");
+}
+
+#[test]
+fn a_recording_keeps_only_its_own_scripts_state() {
+    // go leaves the cache seen's state and plain's earlier value under qa.taint/; qa.marker reads neither.
+    let image = taint_image(&[]);
+    let mut session = Session::new(&image,"en-GB");
+    session.run("qa.taint","qa.taint.go",&taint_inputs()).unwrap();
+    let marker = session.run("qa.marker","qa.marker.go",&taint_inputs()).unwrap();
+    let recording = marker.recording().unwrap();
+    let held = format!("{recording:?}").split_once("trace: true }, ").unwrap().1.to_string();
+    for left in ["qa.taint.seen","qa.taint.plain"] { assert!(!held.contains(left),"{left} kept in {held}"); }
+    // qa.mark is a shared variable, which any run may read.
+    assert!(held.contains("\"qa.mark\""),"{held}");
+    assert_eq!(Session::replay(&image,recording).unwrap(),marker);
+    // A later qa.taint run keeps them.
+    let again = session.run("qa.taint","qa.taint.go6",&taint_inputs()).unwrap();
+    let held = format!("{:?}",again.recording().unwrap()).split_once("trace: true }, ").unwrap().1.to_string();
+    for left in ["qa.taint.seen","qa.taint.plain"] { assert!(held.contains(left),"{left} missing from {held}"); }
+}
+
+#[test]
+fn a_replay_runs_in_the_recorded_locale() {
+    // boom fails with a reason text in the session's locale; a locale the image has no text for shows the key.
+    let image = taint_image(&[]);
+    let reason = |run: &capsule_runtime::ScriptRun| format!("{:?}",run.failure);
+    let english = Session::new(&image,"en-GB").run("qa.taint","qa.taint.go5",&taint_inputs()).unwrap();
+    let other = Session::new(&image,"xx-XX").run("qa.taint","qa.taint.go5",&taint_inputs()).unwrap();
+    assert_ne!(reason(&english),reason(&other));
+    assert_eq!(Session::replay(&image,other.recording().unwrap()).unwrap(),other);
 }
 
 #[test]
@@ -1225,6 +1473,23 @@ mod timeouts {
     }
 
     #[test]
+    fn a_replayed_wait_times_out_at_the_same_step() {
+        let mut docs = declarations(Kind::Wait,Some(10),None,None,None,false);
+        repeat_twice(&mut docs);
+        // capc marks the fixture's unresolved context bindings secret, and a run that reaches a secret keeps no
+        // recording: take the labels off, as for a world with no secret in it.
+        let mut json: Json = serde_json::from_slice(&compiler_support::emit(&docs).unwrap()).unwrap();
+        for c in json["capsules"].as_object_mut().unwrap().values_mut() { c.as_object_mut().unwrap().remove("confidential"); }
+        let image = Image::load(&serde_json::to_vec(&json).unwrap()).unwrap();
+        let input = Inputs::new().at(AT).clock([AT,AT+100,AT+100,AT+109,AT+120])
+            .json("qa.timeout.loop","until",json!(false))
+            .recorded_event("gesture.press",AT+109,json!({"capsule":GO})).traced();
+        let result = run(&image,&input);
+        assert_eq!(error_code(&result),"timeout");
+        assert_eq!(Session::replay(&image,result.recording().unwrap()).unwrap(),result);
+    }
+
+    #[test]
     fn a_wait_cannot_consume_the_same_recorded_event_twice() {
         let mut docs = declarations(Kind::Wait,Some(10),None,None,None,false);
         repeat_twice(&mut docs);
@@ -1556,6 +1821,63 @@ fn a_code_no_catch_exit_of_its_step_lists_ends_the_run_with_it_after_finally() {
     let run = Session::new(&image, "en-GB").run(S, GO, &branch(true)).unwrap();
     assert_eq!(error_code(&run), "not_approved");
     assert_eq!(run.steps, steps(&[GO, BRANCH, FAIL, CLEANUP]));
+}
+
+/// The catalogue's error codes, in core.json's order.
+fn catalogue_codes() -> Vec<String> {
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../capsuleer-schemas/catalogue/core.json");
+    let core: Json = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+    core["errors"].as_array().unwrap().iter().map(|e| e["id"].as_str().unwrap().to_string()).collect()
+}
+
+#[test]
+fn every_catalogue_error_code_ends_an_uncaught_run_with_it_and_takes_a_catch_exit_that_lists_it() {
+    let codes = catalogue_codes();
+    assert_eq!(codes.len(), 15, "{codes:?}");
+    for code in &codes {
+        let other = if code == "refused" { "cancelled" } else { "refused" };
+        let uncaught = error_handling(|json| {
+            op(json, FAIL)["code"] = json!(code);
+            fail_catch(json)["codes"] = json!([other]);
+        });
+        let run = Session::new(&uncaught, "en-GB").run(S, GO, &branch(true)).unwrap();
+        assert_eq!(error_code(&run), code.as_str());
+        assert_eq!(run.steps, steps(&[GO, BRANCH, FAIL, CLEANUP]), "{code}");
+        let caught = error_handling(|json| {
+            op(json, FAIL)["code"] = json!(code);
+            fail_catch(json)["codes"] = json!([code]);
+        });
+        // A fail step's code is caught like any other, chain_budget too: only a chain really out of budget stops
+        // whatever catches it lists.
+        let run = Session::new(&caught, "en-GB").run(S, GO, &branch(true)).unwrap();
+        assert_eq!(run.failure, None, "{code}");
+        assert_eq!(run.steps, steps(&[GO, BRANCH, FAIL, RECOVER, CLEANUP]), "{code}");
+    }
+}
+
+#[test]
+fn the_error_handling_example_keeps_a_failure_rule_for_every_catalogue_code() {
+    // Every object with an id, by id: the example's capsules.
+    fn capsules<'a>(json: &'a Json, out: &mut Vec<(&'a str, &'a Json)>) {
+        match json {
+            Json::Object(map) => {
+                if let Some(Json::String(id)) = map.get("id") { out.push((id, json)); }
+                map.values().for_each(|v| capsules(v, out));
+            }
+            Json::Array(items) => items.iter().for_each(|v| capsules(v, out)),
+            _ => {}
+        }
+    }
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../capsuleer-schemas/examples/valid/error-handling.json");
+    let example: Json = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+    let mut found = vec![];
+    capsules(&example, &mut found);
+    for code in catalogue_codes() {
+        let id = format!("errorcases.failure.{code}");
+        let rule = found.iter().find(|(found, _)| *found == id).map(|(_, rule)| *rule);
+        let op = &rule.unwrap_or_else(|| panic!("error-handling.json has no failure rule for {code}"))["logic"]["op"];
+        assert_eq!((op["name"].as_str(), op["code"].as_str()), (Some("fail"), Some(code.as_str())), "{id}");
+    }
 }
 
 #[test]
@@ -2015,6 +2337,47 @@ mod compensation {
             assert_eq!(step,target);
             assert!(matches!(error,Runtime::Error { code: actual,reason } if actual == code && !reason.is_empty()),"{error:?}");
         }
+    }
+
+    #[test]
+    fn a_compensated_run_is_traced_up_to_its_first_secret_step_and_passes_capc() {
+        let docs = declarations(false,false,true,"refused");
+        let image = compiled(&docs);
+        let run = Session::new(&image,"en-GB").run(SCRIPT,GO,&inputs().traced()).unwrap();
+        let trace = run.trace(&image,"qa.trace.compensated").unwrap();
+        let verdict = compiler_support::check(&docs,&[("compensated.json".into(),trace.clone())]);
+        assert_eq!(compiler_support::reasons(&verdict),Vec::<String>::new());
+        let json: Json = serde_json::from_slice(&compiler_support::emit(&docs).unwrap()).unwrap();
+        let labels = |id: &str| json["capsules"][id]["confidential"].clone();
+        let recorded: Vec<&str> = trace["steps"].as_array().unwrap().iter().map(|s| s["capsule"].as_str().unwrap()).collect();
+        // The flat script opens no loop or call, so the trace is every step up to the first a secret decides or
+        // reaches, that step included unless a secret reached it.
+        let secret = |id: &str| labels(id)["outcome"] == true || labels(id)["reached"] == true;
+        let cut = run.steps.iter().position(|id| secret(id)).map_or(run.steps.len(), |i| i + 1);
+        let expected: Vec<&str> = run.steps[..cut].iter().map(String::as_str).filter(|id| labels(id)["reached"] != true).collect();
+        assert_eq!(recorded,expected);
+        // An undo is never more open than the effect it undoes: hidden when that effect's way is.
+        for (undo,effect) in [(UNDO_A,A),(UNDO_B,B)] {
+            assert!(labels(effect)["outcome"] != true || labels(undo)["reached"] == true,"{undo}: {}",labels(undo));
+        }
+        assert!(expected.contains(&GO));
+    }
+
+    #[test]
+    fn a_trace_ends_at_a_secret_failure_before_finally_and_compensation() {
+        // The effects made public and the failing step decided by a secret: whether finally and the undos ran, and in
+        // what order, would show which way it went.
+        let docs = declarations(false,false,true,"refused");
+        let mut json: Json = serde_json::from_slice(&compiler_support::emit(&docs).unwrap()).unwrap();
+        for id in [GO,A,B,CLEANUP,UNDO_A,UNDO_B] { json["capsules"][id].as_object_mut().unwrap().remove("confidential"); }
+        json["capsules"][FINISH]["confidential"] = json!({"outcome": true});
+        let image = Image::load(&serde_json::to_vec(&json).unwrap()).unwrap();
+        let run = Session::new(&image,"en-GB").run(SCRIPT,GO,&inputs().traced()).unwrap();
+        assert_eq!(run.steps,steps(&[GO,A,B,FINISH,CLEANUP,UNDO_B,UNDO_A]));
+        let trace = run.trace(&image,"qa.trace.undone").unwrap();
+        let recorded: Vec<&str> = trace["steps"].as_array().unwrap().iter().map(|s| s["capsule"].as_str().unwrap()).collect();
+        assert_eq!(recorded,[GO,A,B,FINISH]);
+        assert_eq!(trace["steps"][3]["error_code"],json!({"secret": true}));
     }
 
     #[test]
@@ -3622,5 +3985,207 @@ mod branch_arms {
         assert_eq!(run("typeops.ranges",Some(json!("0"))),"typeops.ranges.positive");
         assert_eq!(run("typeops.ranges",Some(json!("-0.01"))),"typeops.ranges.negative");
         assert_eq!(run("typeops.ranges",None),"typeops.ranges.default");
+    }
+}
+
+/// REQ-0037 and REQ-0041: a run's trace is a capsuleer/trace@1 document capc accepts against the world its image was
+/// built from, redacted by the labels emit wrote into the image.
+mod trace_acceptance {
+    use super::*;
+
+    /// capc's verdict on these traces added to the valid corpus, the world the corpus image was built from.
+    fn refusals(traces: &[(String, Json)]) -> Vec<String> {
+        compiler_support::reasons(&compiler_support::check(&compiler_support::corpus(), traces))
+    }
+    fn traced(script: &str, trigger: &str, inputs: &Inputs, run_id: &str) -> (capsule_runtime::ScriptRun, Json) {
+        let run = Session::new(image(), "en-GB").run(script, trigger, &inputs.clone().traced()).unwrap();
+        let trace = run.trace(image(), run_id).unwrap();
+        (run, trace)
+    }
+
+    #[test]
+    fn traces_of_corpus_runs_pass_capc_as_written() {
+        let runs = [
+            traced(ON_ALERT, START, &alert(&["ann", "bo"]), "qa.trace.alert"),
+            traced("loopboth.script", "loopboth.script.go", &loopboth(false), "qa.trace.loop"),
+            traced("loopboth.script", "loopboth.script.go", &loopboth(true), "qa.trace.done"),
+            // Over its step budget: the run ends with the code at the step it couldn't take.
+            traced(ON_ALERT, START, &alert(&["ann", "bo"]).stored("override", ON_ALERT, "logic.step_budget", json!(3)), "qa.trace.budget"),
+        ];
+        let docs: Vec<(String, Json)> = runs.iter().map(|(_, t)| (format!("{}.json", t["run_id"].as_str().unwrap()), t.clone())).collect();
+        assert_eq!(refusals(&docs), Vec::<String>::new());
+        let json: Json = serde_json::from_slice(emitted()).unwrap();
+        let labels = |id: &str| json["capsules"][id]["confidential"].clone();
+        for (i, (run, trace)) in runs.iter().enumerate() {
+            let recorded: Vec<&str> = trace["steps"].as_array().unwrap().iter().map(|s| s["capsule"].as_str().unwrap()).collect();
+            // The budget run's refused step was never taken, but is recorded with its code: it is the step the same
+            // run without a budget took next.
+            let mut taken: Vec<&str> = run.steps.iter().map(String::as_str).collect();
+            if i == 3 {
+                taken.push(runs[0].0.steps[taken.len()].as_str());
+            }
+            // Every step up to the first a secret decides or reaches, in order, that step included unless a secret
+            // reached it. The corpus scripts open no loop or call around such a step.
+            let secret = |id: &str| labels(id)["outcome"] == true || labels(id)["reached"] == true;
+            let cut = taken.iter().position(|id| secret(id)).map_or(taken.len(), |i| i + 1);
+            let expected: Vec<&str> = taken[..cut].iter().copied().filter(|id| labels(id)["reached"] != true).collect();
+            assert_eq!(recorded, expected, "{} {:?}", trace["run_id"], run.steps);
+        }
+        // The steps of a script a use step calls are recorded with the caller's.
+        let alert: Vec<&str> = runs[0].1["steps"].as_array().unwrap().iter().map(|s| s["capsule"].as_str().unwrap()).collect();
+        assert!(alert.contains(&"alerts.log.start") && alert.contains(&"alerts.log.end"), "{alert:?}");
+        // The loop decides on an unresolved context input, which is confidential: its way is redacted and the steps
+        // it reaches are left out.
+        assert_eq!(labels("loopboth.script.each")["outcome"], true, "{}", labels("loopboth.script.each"));
+        let each = runs[1].1["steps"].as_array().unwrap().iter().find(|s| s["capsule"] == "loopboth.script.each").unwrap();
+        assert_eq!(each["exit"], json!({"secret": true}));
+        let (budget, trace) = &runs[3];
+        let code = budget.failure.as_ref().and_then(|f| match f { Runtime::Error { code, .. } => Some(code.clone()), _ => None });
+        assert_eq!(code.as_deref(), Some("step_budget"));
+        assert_eq!(trace["steps"].as_array().unwrap().last().unwrap()["error_code"], "step_budget");
+        // A step's wired inputs and outputs carry their values and sources.
+        let alert = runs[0].1["steps"].as_array().unwrap();
+        let at = |id: &str| alert.iter().find(|s| s["capsule"] == id).unwrap();
+        assert_eq!(at("alerts.on_alert.big")["inputs"]["when"], json!({"secret": false, "source": {"kind": "port", "capsule": "alerts.on_alert.over", "port": "out"}, "value": false}));
+        assert_eq!(at("alerts.on_alert.start")["outputs"]["who"]["value"], json!(["ann", "bo"]));
+    }
+
+    #[test]
+    fn a_secret_is_traced_as_its_handle_and_the_way_it_decided_is_hidden() {
+        // A package's action doesn't run in this runtime yet, so the post is refused once it has read its token.
+        let (run, trace) = traced("vault.report", "vault.report.start", &Inputs::new().at(AT), "qa.trace.vault");
+        assert_eq!(run.steps, ["vault.report.start", "vault.report.post"]);
+        assert_eq!(refusals(&[("vault.json".into(), trace.clone())]), Vec::<String>::new());
+        let text = serde_json::to_string(&trace).unwrap();
+        assert!(!text.contains("vault.status_token"), "the secret's key-store handle never appears: {text}");
+        let steps = trace["steps"].as_array().unwrap();
+        let post = steps.iter().find(|s| s["capsule"] == "vault.report.post").expect("the effect step is recorded");
+        // How the post ended is the token's business: its exit and error code are redacted together, and what it
+        // read and gave is left out, since whether it read or gave anything depends on how it went.
+        assert_eq!((&post["exit"], &post["error_code"]), (&json!({"secret": true}), &json!({"secret": true})));
+        assert_eq!((&post["inputs"], &post["outputs"]), (&json!({}), &json!({})));
+        // A step whose own way is public records the secret it reads as its handle, never its value.
+        let open = changed(|json| {
+            json["capsules"]["vault.report.post"]["confidential"].as_object_mut().unwrap().remove("outcome");
+        });
+        let run = Session::new(&open, "en-GB").run("vault.report", "vault.report.start", &Inputs::new().at(AT).traced()).unwrap();
+        let trace = run.trace(&open, "qa.trace.vault_open").unwrap();
+        let post = trace["steps"].as_array().unwrap().iter().find(|s| s["capsule"] == "vault.report.post").unwrap();
+        assert_eq!(post["inputs"]["token"], json!({"secret": true, "handle": {"capsule": "vault.report.token", "revision": 1}, "source": {"kind": "port", "capsule": "vault.report.post", "port": "token"}}));
+        assert!(!serde_json::to_string(&trace).unwrap().contains("vault.status_token"));
+    }
+
+    #[test]
+    fn a_trace_ends_at_a_secret_decision_inside_a_public_loop() {
+        // The loop's own way made public, its body's step decided by a secret: each pass after the first, and the
+        // loop's exit and index, would show where that decision stopped it.
+        let (go, each, tell) = ("loopboth.script.go", "loopboth.script.each", "loopboth.script.tell");
+        let image = changed(|json| {
+            json["capsules"][each].as_object_mut().unwrap().remove("confidential");
+            json["capsules"][tell]["confidential"] = json!({"outcome": true});
+        });
+        let run = Session::new(&image, "en-GB").run("loopboth.script", go, &loopboth(false).traced()).unwrap();
+        assert_eq!(run.steps, steps(&[go, each, tell, tell, tell, tell]));
+        let trace = run.trace(&image, "qa.trace.loop").unwrap();
+        let recorded: Vec<&str> = trace["steps"].as_array().unwrap().iter().map(|s| s["capsule"].as_str().unwrap()).collect();
+        // The loop was still open when its body's secret step began, so it is left out with every later step.
+        assert_eq!(recorded, [go, tell]);
+        let last = &trace["steps"][1];
+        assert_eq!((&last["exit"], &last["error_code"], &last["outputs"]), (&json!({"secret": true}), &json!({"secret": true}), &json!({})));
+    }
+
+    #[test]
+    fn without_its_labels_a_secret_is_still_redacted() {
+        let unlabelled = changed(|json| {
+            for c in json["capsules"].as_object_mut().unwrap().values_mut() {
+                c.as_object_mut().unwrap().remove("confidential");
+            }
+        });
+        let run = Session::new(&unlabelled, "en-GB").run("vault.report", "vault.report.start", &Inputs::new().at(AT).traced()).unwrap();
+        let trace = run.trace(&unlabelled, "qa.trace.unlabelled").unwrap();
+        let post = trace["steps"].as_array().unwrap().iter().find(|s| s["capsule"] == "vault.report.post").unwrap();
+        assert_eq!(post["inputs"]["token"]["secret"], true, "{post}");
+        assert!(post["inputs"]["token"].get("value").is_none(), "{post}");
+        assert!(!serde_json::to_string(&trace).unwrap().contains("vault.status_token"));
+    }
+
+    #[test]
+    fn a_trace_is_refused_for_an_untraced_run_a_malformed_id_another_image_or_one_without_access_sets() {
+        let session = || Session::new(image(), "en-GB");
+        let untraced = session().run(ON_ALERT, START, &alert(&["ann"])).unwrap();
+        let refusal = untraced.trace(image(), "qa.trace.untraced").unwrap_err();
+        assert_eq!(refusal.code, "R_TRACE");
+        assert!(refusal.message.contains("traced"), "{}", refusal.message);
+        let run = session().run(ON_ALERT, START, &alert(&["ann"]).traced()).unwrap();
+        assert_eq!(run.trace(image(), "Not An Id").unwrap_err().code, "R_TRACE");
+        // The same image loaded again is another: its labels may differ from those the run's steps were cut by.
+        let again = Image::load(emitted()).unwrap();
+        let refusal = run.trace(&again, "qa.trace.again").unwrap_err();
+        assert_eq!(refusal.code, "R_TRACE");
+        assert!(refusal.message.contains("image its run used"), "{}", refusal.message);
+        let bare = changed(|json| {
+            json["scripts"][ON_ALERT].as_object_mut().unwrap().remove("access");
+        });
+        let run = Session::new(&bare, "en-GB").run(ON_ALERT, START, &alert(&["ann"]).traced()).unwrap();
+        let refusal = run.trace(&bare, "qa.trace.bare").unwrap_err();
+        assert_eq!(refusal.code, "R_TRACE");
+        assert!(refusal.message.contains("access set"), "{}", refusal.message);
+    }
+}
+
+/// REQ-0037: a traced run keeps what it started from, and replaying that in a fresh session gives the same run and
+/// trace, a budget failure included.
+mod run_replay {
+    use super::*;
+    use capsule_runtime::ScriptRun;
+
+    fn same(image: &Image, run: &ScriptRun, run_id: &str) {
+        let replayed = Session::replay(image, run.recording().unwrap()).unwrap();
+        assert_eq!(&replayed, run);
+        assert_eq!(replayed.trace(image, run_id).unwrap(), run.trace(image, run_id).unwrap());
+    }
+
+    #[test]
+    fn a_replay_starts_from_the_shared_values_the_run_read() {
+        let mut session = Session::new(image(), "en-GB");
+        session.run(ON_ALERT, START, &alert(&["ann"])).unwrap();
+        let second = session.run(ON_ALERT, START, &alert(&["ann"]).traced()).unwrap();
+        assert_eq!(second.value("alerts.on_alert.add", "out"), Some(&count("2")));
+        same(image(), &second, "qa.replay.second");
+    }
+
+    #[test]
+    fn a_replay_starts_from_the_op_state_and_kept_values_the_run_read() {
+        let image = compiled(&feedback_case(true));
+        let mut session = Session::new(&image, "en-GB");
+        for _ in 0..2 {
+            session.run("qa.feedback", "qa.feedback.go", &Inputs::new().at(AT)).unwrap();
+        }
+        let third = session.run("qa.feedback", "qa.feedback.go", &Inputs::new().at(AT).traced()).unwrap();
+        assert_eq!(third.outputs["out"], count("2"));
+        same(&image, &third, "qa.replay.feedback");
+    }
+
+    #[test]
+    fn a_run_over_its_step_or_time_budget_replays_to_the_same_failure() {
+        let over_steps = Session::new(image(), "en-GB")
+            .run(ON_ALERT, START, &alert(&["ann"]).stored("override", ON_ALERT, "logic.step_budget", json!(3)).traced()).unwrap();
+        assert_eq!(error_code(&over_steps), "step_budget");
+        same(image(), &over_steps, "qa.replay.steps");
+        let over_time = Session::new(image(), "en-GB").run(ON_ALERT, START, &alert(&["ann"]).clock([AT, AT + 400, AT + 1001]).traced()).unwrap();
+        assert_eq!(error_code(&over_time), "time_budget");
+        same(image(), &over_time, "qa.replay.time");
+    }
+
+    #[test]
+    fn a_recording_is_refused_for_an_untraced_run_after_a_secret_or_against_another_image() {
+        let untraced = Session::new(image(), "en-GB").run(ON_ALERT, START, &alert(&["ann"])).unwrap();
+        assert_eq!(untraced.recording().unwrap_err().code, "R_REPLAY");
+        // The vault post's way is secret, so its trace ends there: a replay would show what the trace leaves out.
+        let secret = Session::new(image(), "en-GB").run("vault.report", "vault.report.start", &Inputs::new().at(AT).traced()).unwrap();
+        assert_eq!(secret.recording().unwrap_err().code, "R_REPLAY");
+        let run = Session::new(image(), "en-GB").run(ON_ALERT, START, &alert(&["ann"]).traced()).unwrap();
+        let reloaded = Image::load(emitted()).unwrap();
+        assert_eq!(Session::replay(&reloaded, run.recording().unwrap()).unwrap_err().code, "R_REPLAY");
     }
 }

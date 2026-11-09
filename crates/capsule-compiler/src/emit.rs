@@ -3,7 +3,7 @@
 // trace: ARC-0009 ARC-0012 BRN-0023
 // trace: REQ-0047 REQ-0048 REQ-0050 ARC-0022 IMP-0026 BRN-0017 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036
 //! The app image is derived from one checked snapshot; no runtime settings cache or secret values are stored here.
-use super::{policy, types, World};
+use super::{access, confidentiality, policy, types, World};
 use crate::{
     canonical::{json as canonical, sha256, text_order},
     entries, integer, list, s,
@@ -579,10 +579,14 @@ fn build_inner(
         }
     }
     let mut errors = vec![];
-    let ports = types::check(w, schemas, &mut errors);
+    let typed_world = types::typed(w, schemas, &mut errors);
     if let Some(e) = errors.into_iter().next() {
         return Err(error("E_EMIT_PORTS", &e.capsule, &e.path, e.message));
     }
+    let ports = &typed_world.ports;
+    // What a trace of a run must hide (REQ-0041, REQ-0051): the checker's own confidentiality labels, so a runtime
+    // trace redacts exactly what capc's trace check asks of it.
+    let labels = confidentiality::labels(w, ports);
     // The image carries every theme the world holds; `theme` is appearance.theme's default, so readers of one theme keep
     // working. Each theme a person can pick must be one the image carries: appearance.theme refers to a held theme,
     // which the value check holds to the world, so only its default is checked here (and a choice list's values).
@@ -696,6 +700,34 @@ fn build_inner(
             text_order(s(&a["direction"]), s(&b["direction"]))
                 .then_with(|| text_order(s(&a["name"]), s(&b["name"])))
         });
+        let mut confidential = json!({});
+        let hidden: BTreeSet<&str> = resolved.iter().map(|p| s(&p["name"])).filter(|name| labels.port(id, name)).collect();
+        let mut hidden: Vec<&str> = hidden.into_iter().collect();
+        hidden.sort_by(|a, b| text_order(a, b));
+        if !hidden.is_empty() {
+            confidential["ports"] = json!(hidden);
+        }
+        for (field, on) in [("outcome", labels.outcome(id)), ("reached", labels.reached(id))] {
+            if on {
+                confidential[field] = json!(true);
+            }
+        }
+        // A secret port that only one secret capsule can reach names it as a redacted record's handle; where more
+        // could arrive, the record names none (types::secret_record).
+        // A list of pairs, not a map keyed by port: a port named token beside a capsule id reads as a credential.
+        let mut handles = vec![];
+        for p in resolved.iter().filter(|p| p["value_type"]["kind"] == "secret") {
+            let arriving = typed_world.flow.get(&(id.clone(), s(&p["name"]).to_string()));
+            if let Some(only) = arriving.filter(|a| a.len() == 1).and_then(|a| a.iter().next()) {
+                handles.push(json!({"port": p["name"], "capsule": only}));
+            }
+        }
+        if !handles.is_empty() {
+            confidential["handles"] = json!(handles);
+        }
+        if !confidential.as_object().unwrap().is_empty() {
+            out["confidential"] = confidential;
+        }
         out["ports"] = json!(resolved);
         // Bulk collection packs the sorted setting map instead of keeping the
         // half-filled B-tree nodes produced by repeated sorted insertion.
@@ -772,8 +804,23 @@ fn build_inner(
             "state_machine" => image["machines"][id] = machine(w, c)?,
             _ => {}
         }
+        // Everything a run started here could reach, which a trace of it names as its access (policy's A_ACCESS_*).
+        let table = match s(&w.op(c)["name"]) { "script" => "scripts", "state_machine" => "machines", _ => "" };
+        if !table.is_empty() {
+            let mut reach: Vec<String> = access::access(w, id).into_iter().collect();
+            reach.sort_by(|a, b| text_order(a, b));
+            image[table][id]["access"] = json!(reach);
+        }
     }
     image["capsules"] = Value::Object(capsules.into_iter().collect());
+    let mut hidden_settings: Vec<&String> = w.table("setting").keys().filter(|id| labels.setting(id)).collect();
+    if !hidden_settings.is_empty() {
+        hidden_settings.sort_by(|a, b| text_order(a, b));
+        image["confidential_settings"] = json!(hidden_settings);
+    }
+    if w.revision > 0 {
+        image["world_revision"] = json!(w.revision);
+    }
     // The package units the image references; core units come with the core version the runtime ships.
     let unit_kinds: BTreeSet<String> = entries(&schemas.docs["urn:capsuleer:value-types:1"]["$defs"])
         .filter(|(_, d)| d["properties"]["unit"].is_object())
@@ -1305,5 +1352,46 @@ mod tests {
         let expected = crate::schema::reference()["value_schemas"].clone();
         let actual = json!({"menu":[value_schema("menu").unwrap()],"keymap":[value_schema("keymap").unwrap()],"style":[value_schema("style").unwrap()]});
         assert_eq!(expected, actual);
+    }
+
+    /// The image builder's own refusals guard what the checker has already passed, so no refused example reaches them:
+    /// each case breaks a checked world the way the guard names and asserts the builder refuses it with that code.
+    #[test]
+    fn image_builder_refuses_a_world_the_checker_would_not_pass() {
+        let docs = documents(&["program-damp", "rule-gate", "rule-minimum", "cell-family", "cell-humidity", "text.en-GB"]);
+        let schemas = schemas();
+        let code = |w: &World, docs: &[(String, Value)]| build(w, docs, &schemas).unwrap_err()[0].code;
+        fn capsule<'a>(w: &'a mut World, id: &str) -> &'a mut Value {
+            &mut w.tables.get_mut("capsule").unwrap().get_mut(id).unwrap().value
+        }
+        let shipped = world(&docs);
+        assert!(build(&shipped, &docs, &schemas).is_ok(), "the unbroken world builds");
+
+        assert_eq!(pin(&shipped, "nowhere").unwrap_err().code, "E_EMIT_PIN");
+
+        let mut w = world(&docs);
+        capsule(&mut w, "monitor.damp.gate")["family"] = json!({"of": "monitor.damp.gate"});
+        let c = w.get("capsule", "monitor.damp.gate").unwrap();
+        assert_eq!(expanded_text(&w, c, &mut BTreeSet::new()).unwrap_err().code, "E_EMIT_FAMILY", "a family cycle");
+        capsule(&mut w, "monitor.damp.gate")["family"] = json!({"of": "nowhere"});
+        let c = w.get("capsule", "monitor.damp.gate").unwrap();
+        assert_eq!(expanded_text(&w, c, &mut BTreeSet::new()).unwrap_err().code, "E_EMIT_FAMILY", "a missing family");
+
+        let mut w = world(&docs);
+        let back = json!({"from": {"capsule": "monitor.damp.gate", "port": "out"}, "to": {"capsule": "monitor.damp.minimum", "port": "a"}});
+        capsule(&mut w, "monitor.damp")["wires"].as_array_mut().unwrap().push(back);
+        let c = w.get("capsule", "monitor.damp").unwrap();
+        assert_eq!(program(&w, c).unwrap_err().code, "E_EMIT_ORDER");
+
+        let mut w = world(&docs);
+        capsule(&mut w, "monitor.damp.gate")["ports"] = json!([{"name": "out", "direction": "in", "value_type": {"kind": "boolean"}}]);
+        assert_eq!(code(&w, &docs), "E_EMIT_PORTS");
+
+        let mut w = world(&docs);
+        capsule(&mut w, "monitor.damp.gate")["type"]["id"] = json!("nowhere");
+        assert_eq!(code(&w, &docs), "E_EMIT_TYPE");
+
+        let without_settings = docs.iter().filter(|(p, _)| !p.ends_with("settings.json")).cloned().collect::<Vec<_>>();
+        assert_eq!(code(&shipped, &without_settings), "E_EMIT_SOURCE");
     }
 }

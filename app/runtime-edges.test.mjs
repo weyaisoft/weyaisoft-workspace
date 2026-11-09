@@ -73,12 +73,12 @@ test('window blur closes the machine, restores focus, and the next press still o
   } finally { await page.close() }
 })
 
-// Ticket 1548: the missing machine is the one the bar's behaviour.show_machine resolves to (the catalogue default). A
+// Ticket 1548: the missing machine is the one the bar's behaviour.show_machine resolves to (its own since goal 12d). A
 // whole-runtime failure leaves no machine running; a missing bar machine is that bar's alone.
 for (const [failure, image, wasm, whole] of [
   ['network failure', () => cas, route => route.abort(), true],
   ['missing ABI', () => cas, route => route.fulfill({ contentType: 'application/wasm', body: Buffer.from([0, 97, 115, 109, 1, 0, 0, 0]) }), true],
-  ['missing machine', () => { const image = structuredClone(cas); delete image.machines['machines.bar_show']; return image }, undefined, false],
+  ['missing machine', () => { const image = structuredClone(cas); delete image.machines[setting(cas.capsules['cas.bar.bottom'], 'behaviour.show_machine')]; return image }, undefined, false],
 ]) for (const width of whole ? [1440, 375] : [1440]) test(whole ? `${failure} shows one app-level alert at ${width}px` : `${failure} stays inside the bar and cannot open it through view state`, async () => {
   const { page, bar, errors } = await open(image(), wasm, width)
   try {

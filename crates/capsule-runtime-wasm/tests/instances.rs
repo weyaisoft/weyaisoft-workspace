@@ -58,14 +58,21 @@ fn effects(effects: &[Effect]) -> Json {
 fn emits(emits: &[Emit]) -> Json {
     json!(emits.iter().map(|e| json!({"capsule":e.capsule,"event":e.event,"payload":outs(&e.payload)})).collect::<Vec<_>>())
 }
-/// Today's MachineRun JSON, as abi.rs builds it from the native run.
+/// Today's MachineRun JSON, as abi.rs builds it from the native run, without the lasting values: those cover every
+/// instance the session holds (tests/lifetimes.rs checks them per instance).
 fn machine(run: &MachineRun) -> Json {
     json!({"machine":run.machine,"event":run.event,"state":run.state,"transitions":run.transitions,
         "actions":run.actions,"effects":effects(&run.effects),"emits":emits(&run.emits),
         "failure":run.failure.as_ref().map(Runtime::to_json),"variables":outs(&run.variables)})
 }
-/// A named instance's result, without the instance field it may add.
-fn run(mut result: Json) -> Json {
+/// A result without the session-wide lasting values.
+fn bare(mut result: Json) -> Json {
+    result.as_object_mut().unwrap().remove("lasting");
+    result
+}
+/// A named instance's result, without the instance field it may add or the session-wide lasting values.
+fn run(result: Json) -> Json {
+    let mut result = bare(result);
     result.as_object_mut().unwrap().remove("instance");
     result
 }
@@ -123,10 +130,10 @@ fn the_default_instance_keeps_todays_requests_results_and_inspect_shape() {
     let id = open();
     let image = Image::load(&serde_json::to_vec(&image_json()).unwrap()).unwrap();
     let mut native = Session::new(&image, "en-GB");
-    assert_eq!(ok(start(id, None)), machine(&native.start_machine(BAR, &Inputs::new().at(AT)).unwrap()));
+    assert_eq!(bare(ok(start(id, None))), machine(&native.start_machine(BAR, &Inputs::new().at(AT)).unwrap()));
     let pressed = native.machine_event(BAR, "gesture.press",
         &Inputs::new().at(AT).json("casmachines.bar.allowed", "out", json!(true))).unwrap();
-    assert_eq!(ok(press(id, None, true)), machine(&pressed), "a default-instance result has exactly today's fields");
+    assert_eq!(bare(ok(press(id, None, true))), machine(&pressed), "a default-instance result has exactly today's fields");
     let alone = inspect(id);
     assert_eq!(alone["machines"][BAR], json!({"state":"visible","variables":outs(&pressed.variables)}), "today's shape");
     ok(start(id, Some("cas.bar.right")));

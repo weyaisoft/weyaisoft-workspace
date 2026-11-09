@@ -43,10 +43,109 @@ context:
 preferences:
   - id: uk_display
     description: Use GBP for selected UK display values and 24-hour Europe/London times where applicable. Preserve source currency and UTC timestamps in exports; label conversions and timezone boundaries.
+  - id: close_finished_background_tasks
+    description: "owner (2026-11-08) - close each of my own background tasks as soon as it ends, by calling mcp__roadshow-progress__background with action stop and its ids, so the roadshow agents panel never shows finished tasks as running. Never use all true while an agent of mine is running. He asked for a Stop hook to enforce this (task stale_task_hook)."
 open_questions: []
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
+  - id: goal18_failure_log
+    outcome: "Goal 18 (REQ-0027) - packages/cas/failures.yaml holds every schema gap and compiler fault met while building CAS goals 1 to 11, each closed with its fixing pull request and the test that proves it, and the build method logs each new one as it's found."
+    status: done
+    acceptance_check: "feat/failure-log merged with - one entry per real schema gap or compiler fault met in goals 1 to 11 (built from 2026-11-04), each checked by scripts/failure_log.py (its named test exists); the capsuleer-build skill telling the builder to log a schema gap or compiler fault when it's found; goal 11's unknown-op wording among the entries; reviewed."
+    evidence:
+      - "Root cause - no skill or AGENTS.md line mentions packages/cas/failures.yaml (searched .claude/skills/*/SKILL.md and AGENTS.md on f9db56d3), so nothing prompted logging after the seat pipeline ended; the file is unchanged since 46bf9083 (2026-10-28)."
+      - "packages/cas/failures.yaml holds 20 entries (13 closed, 7 open); scripts/failure_log.py passes; the 13 named tests pass (7 capc, 4 capsule-store, 2 app). Internal review (roadshow-progress:review-high) found 6 missed faults and wording fixes, all taken."
+      - "The capsuleer-build skill's section 4 says to log a schema gap or compiler fault when found, and close it in the fixing pull request."
+    blockers: []
+  - id: goal12_drag_layout_machines
+    outcome: "Goal 12 (REQ-0040), first slice - drag and the held layout switch run on machines their capsules name (decision drag_and_layout_machines), as bar and pop-out do."
+    status: done
+    acceptance_check: "feat/goal12-machines merged with - behaviour.drag_machine and behaviour.layout_machine in the catalogue with default machines in core and contracts checked by capc and the app; a grip drag that moves, outlines and saves only through machines.drag's states, and Escape cancelling it through gesture.cancel; the held switch previewing and applying only through machines.layout_switch; a machine whose let-go or apply is refused changes nothing; tests for each, and a live run at 1440 and 320 px on a store copy; reviewed."
+    evidence:
+      - "On origin/main the drag (app/src/drag-move.ts) and the held switch (app/src/layouts.tsx) ran from product code with no machine; capc's machine contract table named two settings in six places (crates/capsule-compiler/src/resolve.rs)."
+      - "Merged through PR 492 (2026-11-09 03:56 GMT). capc machine_settings 10 pass, each new test failing without its fix; app related unit tests (97 files), tsc, test-scheduling, screen-check and the browser project (60 files) pass; live at 1440 and 320 px on a store copy - drag dragging then resting on Escape, the held switch choosing then settled, no console errors or overflow."
+      - "Two internal reviews (roadshow-progress:review-high) - the first found capc's drag and layout settings untested (fixed), the second passed; the grip shown before the runtime starts and grab/hold always sending allowed true are PRD/triage.md rows."
+    blockers: []
+  - id: goal12_lasting_storage
+    outcome: "Goal 12 (REQ-0040), fourth slice (12d) - device, person and world variable values survive an app restart in the app and the store, and only where their lifetime says (decision variable_lifetimes)."
+    status: done
+    acceptance_check: "feat/goal12-storage merged with - change sets carrying lasting and lasting_reset entries that capc checks (unknown variable, wrong lifetime, profile on a world value or none on a person value, instance on a shared variable, wrong value type, duplicate address and stale revisions refused, held rows rechecked when their variable changes) and the store keeps in a table of lasting values returned per profile with the world's; the app seeding every runtime session with this device's values and the profile's person and world values, and storing what runs commit; a capsule owner can open whose session, device, person and world counters behave on a restart of a copy of his store as their lifetimes say (a run counter reads its declared value again after every run, so the screen would always show it unchanged; crates/capsule-runtime/tests/lifetimes.rs proves the run lifetime); reviewed."
+    evidence:
+      - "On origin/main cec05d58 the app opens runtime sessions with no kept values (capsule-machines.ts, bar-runtime.ts, command.tsx) and stores nothing a run commits; the store has only stored_person_state, keyed by capsule, a Token field and a required profile."
+      - "Built on feat/goal12-storage - capc checks lasting and lasting_reset entries in change sets (unknown variable, wrong lifetime, profile rules for person and world values, instance on a shared variable, wrong type, duplicate address, stale revision; held rows rechecked when their variable changes); the store keeps a table of lasting values returned per profile with the world's; app/src/lasting.ts seeds every bar and pop-out session with session values from memory, device values from this browser's storage and person and world values from the store, and saves what runs commit; the bottom bar runs its own machine cas.machines.bar_count, and the Gallery's Kept between visits capsule shows its four counts."
+      - "fork/capsule-store tests/lasting.rs 4 pass; crates/capsule-compiler tests/lasting_values.rs 4 pass; app/src/lasting.test.ts 6 pass; the full app suite (127 files, 3,074 tests, 3 skipped) passes; tsc -b clean; screen-check.mjs with its fault injections caught; the validator passes."
+      - "Live on a copy of owner's store (temp/cas-12d) at 1440 and 320 px, 2026-11-09 - one opening counts once in each lifetime; a restart keeps device, person and world but not session; another profile shares device and world; another device keeps person and world but not device; no console errors or sideways overflow."
+      - "Two internal reviews (roadshow-progress:review-high) - the first said fix first (P1 - a save that read the store didn't hand the running session what changed there; fixed with the LastingHost's taken callback and retake), the second said merge. Notes logged on PRD/triage.md (the bar opening's world change set and redraw, person-profile checks, command sessions, per-instance errors, full device storage)."
+      - "Merged through PR 501 (2026-11-09 09:19 GMT, merge commit 8faadcca). Goal 12's four slices are all merged."
+    blockers: []
+  - id: goal12_variable_lifetimes
+    outcome: "Goal 12 (REQ-0040), third slice (12c) - the runtime keeps every variable for exactly its declared lifetime (decision variable_lifetimes) and hands device, person and world values to the host, which seeds them on open."
+    status: done
+    acceptance_check: "feat/goal12-lifetimes merged with - runtime tests showing a run variable back at its declared value after each run, a session variable kept across runs but gone in a new Session (an app restart), device, person and world variables kept across a new Session only when the host seeds them, so a different device or profile starts from what its own storage holds; script locals, shared variables and machine locals alike; the wasm ABI's open taking lasting values and each run reporting what it committed to them; README and IMP-0011 text say so."
+    evidence:
+      - "On origin/main 0c934a1d no file in crates/capsule-runtime or crates/capsule-runtime-wasm reads a variable's lifetime; script locals reset every run (script.rs Writes.locals), shared variables and machine locals last the Session (lib.rs Session.shared, machine.rs Current.locals); the CAS image declares run, session, device, person and world variables (the lifetimes.run script's locals among them)."
+      - "Merged through PR 499 (2026-11-09 06:01 GMT). Session gains keep (refusing a non-variable, a run or session lifetime, a wrong type, or an instance on a variable that isn't a machine's) and lasting; runs read and commit outlasting values only on success, compensation and replay keep them. The wasm open takes kept and reports refused entries in kept_refused; run replies and inspect carry lasting."
+      - "crates/capsule-runtime/tests/lifetimes.rs 5 pass (run, session, restart, reseeded, other profile, other device, for script, called-script, shared and machine-instance values; a failed run commits none); crates/capsule-runtime-wasm/tests/lifetimes.rs 4 pass. cargo test --offline -q --workspace, the Node harness and the 55 app test files related to runtime.ts (2,054 tests) pass."
+      - "IMP-0011 keeps revision 4 - its description already names variable lifetimes, and raising it would have made 57 mapped files' reviews stale with no change in meaning; capsuleer-schemas/README.md and crates/capsule-runtime-wasm/README.md carry the detail."
+      - "scripts/ci.py --event pr (14 steps) and the validator passed after merging main. Internal review (roadshow-progress:review-high) - verdict merge; its two P2s fixed before merging, P3 notes logged on PRD/triage.md."
+    blockers: []
+  - id: goal12_retrigger_loops
+    outcome: "Goal 12 (REQ-0040), second slice - capc refuses a script that re-triggers itself through other scripts (its writes fire another script's trigger, and so on back to it), as it already refuses one that fires its own trigger."
+    status: done
+    acceptance_check: "feat/goal12-retrigger merged with - an L_RETRIGGER refusal naming the loop for each script on it, from a graph built over the whole world so an incremental check still catches a loop through a script it didn't select; a pinned refused example (state-chain-self-trigger.json); tests for the full and incremental checks; the README no longer saying only direct self-triggering is checked; reviewed."
+    evidence:
+      - "On origin/main 397ae939 capc check accepts examples/invalid/state-chain-self-trigger.json's logic (lifetimes.watch_event sets lifetimes.person, firing lifetimes.watch_variable, which emits lifetimes.input, firing watch_event); capsuleer-schemas/README.md says the check covers direct self-triggering only."
+      - "Merged through PR 494 (2026-11-09 05:05 GMT). capc builds one graph of scripts over the whole world (table capsule, never the incremental selection) - a script's writes, including every script or program it calls with use or a list op, fire another script's trigger by the shared fires rule; the direct case moved into the same pass. Each script on a loop gets L_RETRIGGER naming the shortest way round, one refusal per script, with its own fix text."
+      - "tests/script_loops.rs 6 pass - incremental equals full for a loop through an unselected script and through state.changed (that test failed with the scan limited to selected capsules), a semantic change touching no script, a script firing itself through a script it calls and through a program it uses or maps over (both failed without call-following). cargo test --offline -p capsule-compiler all pass; corpus and the four direct-case pins unchanged."
+      - "Release timing held_baseline_phase_timings - at 50,000 capsules the whole logic stage takes 0.075 s of a 0.37 s semantic incremental check (the first version's loop pass alone took about 0.30 s). CAS loaded a copy of owner's store with the new capc - no L_RETRIGGER, app opened at 1440 and 320 px, no console errors or sideways overflow."
+      - "scripts/ci.py --event pr (14 steps) and the validator passed after merging main. Two internal reviews (roadshow-progress:review-high) - the first failed (an untested skip path, called scripts not followed), the second found called programs not followed (fixed), then passed; notes logged on PRD/triage.md."
+    blockers: []
+  - id: goal19_every_example
+    outcome: "Goal 19 (REQ-0007, REQ-0009, REQ-0011, REQ-0014, REQ-0024) - every value type, op and capc refusal code has its examples: the coverage guard keeps no list of exceptions, and a guard fails the build for a refusal code with no pinned or tested refused example."
+    status: done
+    acceptance_check: "feat/every-example merged with - example-coverage.test.mjs's KNOWN list gone (colour, length, ref, style and keymap valid examples; choice, colour, length, timestamp, ref, style and keymap refused ones; refused examples for the 13 ops); refused examples for no trigger, an exit leading to two steps, a duplicate flow and description-repeats-intent; crates/capsule-compiler/tests/refusal_codes.rs failing for any capc code with no pinned or tested refused example, and naming the code when its only example is removed; capc corpus and the coverage test passing; reviewed."
+    evidence:
+      - "On origin/main 18a581d4 the coverage guard listed 5 types with no valid example, 7 with no refused one and 13 ops with no refused one; no check covered refusal codes."
+      - "Merged through PR 490 (2026-11-09 02:10 GMT). capc corpus - 78 valid documents, 510 refused examples each with its pinned refusal; example-coverage.test.mjs 3 pass with KNOWN removed; cargo test -p capsule-compiler all pass; moving invalid/codes-trace-shape.json away made refusal_codes.rs fail naming T_TRACE_SHAPE."
+      - "Two internal reviews (roadshow-progress:review-high). The first found the guard counted comments and test-only literals; the second found it misread br#...# in lib.rs and missed production code after it (a probe code in read_json now fails the guard). Both fixed; the other notes are PRD/triage.md rows."
+    blockers: []
+  - id: remaining_goals
+    outcome: "owner asked (2026-11-08) for one task that gets through every remaining goal in PRD/goals.md - goals 12 to 27, the last being CAS release acceptance - after a gap analysis turned each uncovered brainstorm and PRD criterion into a goal."
+    status: in_progress
+    acceptance_check: "Goals 12 to 27 each merged with their done line met and recorded in changelog.yaml, ending with goal 27 (CAS release acceptance, owner's acceptance recorded)."
+    evidence:
+      - "Gap analysis on main 3c762e75 (2026-11-08) by three internal checkers (roadshow-progress:qa-high), each reading code and tests rather than status fields - foundation requirements (twelve met, two of them lacking examples; six partly met; REQ-0042 missing), the requirements behind goals 1 to 17 (goals 1, 3, 5, 6 and 7 leave criteria unbuilt; 16 and 17 mostly built; 12 half; 14 and 15 nearly nothing), and the brainstorm, drafts, TradeSniper schema gaps (41 of 48 open) and parked ideas. PRD/goals.md gained goals 18 to 27, longer done lines for 12 to 17, and a list of items waiting on owner."
+      - "owner said wwud (2026-11-09) on the order, goal 20's revision question and the waiting list - the builder decided goal_build_order and type_revisions_until_restart; accepting waiting items stays his (product direction, and the TradeSniper gaps were parked by him)."
+      - "Next, in order - goal 18 (failure log), goal 19 (examples), then goals 12 to 17, then 20 to 27."
+      - "Goal 12 done (PR 501, 2026-11-09). Next is goal 13 (REQ-0041), starting with goal 9's unmerged run-trace branch, since a failing step and reason can only show once runs are traced."
+    blockers: []
+  - id: stale_task_hook
+    outcome: "owner asked (2026-11-08) for a Stop hook that makes the lead close roadshow background-task rows still showing after their task ended."
+    status: in_progress
+    acceptance_check: "tools/stale-task-hook merged with scripts/stale_tasks.py wired as a second Stop hook, its tests passing, and no false block naming a live task."
+    evidence:
+      - "Branch tools/stale-task-hook, worktree D:/Projects/Capsuleer-taskhook, merged with origin/main on 2026-11-09. scripts/stale_tasks.py, scripts/tests/test_stale_tasks.py, a second Stop hook in .claude/settings.json, notes in CLAUDE.md and changelog.yaml. Not live until merged."
+      - "All six findings of the first internal review (roadshow-progress:review-high) fixed on 2026-11-09 - starts are read from tool_result text paired with a Bash, PowerShell or Monitor call, so sub-agent starts count; only a result that begins with a start wording counts; api-request-blob lines are skipped; the hook input's background_tasks is the in-flight list and no id on it is named; the missing-file rule is gone; CLAUDE.md and the changelog say it blocks after most finished tasks; the settings.json mapping names the Stop hooks. 11 tests pass. On this session's transcript with one task in flight it took 235 ms, named 188 ended tasks no stop had closed, and named neither the task in flight nor a false id."
+      - "Why rows stick is in the roadshow-progress mod (another project, not ours to change) - its background rows live in memory and close when it finds the end line in a task's output file; it probably looks in the old Temp/claude/D--Projects-Capsuleer folder while tasks now write under Temp/claude/ea7b2019403937e7/SESSION/tasks, or skips files over its 4 MB read limit (unverified). Tell owner; its owner fixes it."
+    blockers: []
+  - id: delivery_audit
+    outcome: "owner asked (2026-11-09) for an end-to-end audit of how long a slice takes from start to merge, what slows it as the codebase grows, how real teams manage it, and a way to keep measuring it."
+    status: done
+    acceptance_check: "docs/delivery/README.md ranks the slowdowns from measured data with research sources, and scripts/delivery reruns the measurement from any checkout, with its helper tests passing."
+    evidence:
+      - "Branch tools/delivery-metrics - docs/delivery/README.md, scripts/delivery (fetch_github, transcripts, records, analyse, paths, ukt), scripts/tests/test_delivery.py, decision delivery_audit_each_goal."
+    blockers: []
+  - id: pr_gate_impacted_tests
+    outcome: "The local PR gate runs the tests a change touches, so a break is caught before the merge, not when main's roughly 100-minute push run ends (decision delivery_audit_each_goal)."
+    status: done
+    acceptance_check: "scripts/ci.py --event pr runs vitest related for changed app files, cargo test for each changed crate and the scripts tests that read a changed path; replaying PR 501's diff through it fails on test_cas_help.py."
+    evidence:
+      - "Branch tools/pr-gate-impacted-tests - scripts/impacted_tests.py, run by scripts/ci.py --event pr after the quick gates; scripts/tests/test_impacted_tests.py; test_ci.py covers the call; scripts/README.md, PRD/README.md and the capsuleer-build skill describe it."
+      - "Replay on 2026-11-09: a worktree at PR 501's merge (8faadcca) against its first parent planned 11 scripts test files, cargo test for both workspaces and vitest related for 52 files, and failed on test_cas_help.py (test_frame_capsules_have_help) after 2 s, the failure main's push run reported."
+      - "The first full record of the 26 scripts test files' reads took 442 s; with it, a records-only change selects 4 files (about 70 s by the per-file timings) and a docs-only change none."
+      - "After the review fixes, the records were rebuilt into temp/impacted-tests/reads/ - 26 files, all passing (test_git_hooks 218.7 s, test_merge_trace_map 55.0 s the longest)."
+    blockers: []
   - id: parked_proposals_2026_10_28
     outcome: Ideas owner raised on 2026-10-28 and the lead's proposals for them, parked so the team stays on the path to CAS (owner - "make a note of all this but lets stay on track for now"). Each needs owner's OK before planning items or work.
     status: open

@@ -1,8 +1,8 @@
 # trace: BRN-0004 REQ-0004 ARC-0004 IMP-0004 TST-0004
 """Tests for scripts/stale_tasks.py, the Stop hook that has finished background tasks closed in the agents panel.
 
-Each test writes a transcript in Claude Code's JSONL shape (a shell's result with backgroundTaskId and its output
-path, a Monitor's with taskId and timeoutMs, the mod's stop calls) and real output files in a temp folder."""
+Each test writes a transcript in Claude Code's JSONL shape (a Bash, PowerShell or Monitor call and its result's text,
+the mod's stop calls), as main sessions and sub-agents write them, and the output files in a temp folder."""
 import io
 import json
 import sys
@@ -39,29 +39,38 @@ class Session:
     def agent(self, name):
         return self.root / "session" / "subagents" / f"{name}.jsonl"
 
-    def shell(self, task, output=None, where=None):
+    def call(self, tool, text, where=None, blob=False):
+        """A tool call and its result's text, as a sub-agent's transcript holds them (no toolUseResult)."""
+        where = where or self.main
+        use = f"use{self.clock}"
+        self._add(where, {"type": "assistant", "timestamp": self._at(), "message": {"content": [
+            {"type": "tool_use", "id": use, "name": tool, "input": {}}]}})
+        result = {"type": "user", "timestamp": self._at(), "message": {"content": [
+            {"type": "tool_result", "tool_use_id": use, "content": [{"type": "text", "text": text}]}]}}
+        self._add(where, result)
+        if blob:  # the request copy Claude Code also writes, which holds the same text
+            self._add(where, {"type": "api-request-blob", "message": result["message"]})
+
+    def shell(self, task, output=None, where=None, tool="Bash", blob=False):
         """A background shell start; output is its file's text (None: still running, no end line)."""
         path = self.tasks / f"{task}.output"
         path.write_text("working\n" if output is None else output, encoding="utf-8")
-        text = f"Command running in background with ID: {task}. Output is being written to: {path}. You will be notified."
-        self._add(where or self.main, {"type": "user", "timestamp": self._at(), "toolUseResult": {"backgroundTaskId": task},
-                                       "message": {"content": [{"type": "tool_result", "tool_use_id": "x", "content": text}]}})
-
-    def monitor(self, task, output):
-        (self.tasks / f"{task}.output").write_text(output, encoding="utf-8")
-        self._add(self.main, {"type": "user", "timestamp": self._at(), "toolUseResult": {"taskId": task, "timeoutMs": 1000},
-                              "message": {"content": [{"type": "tool_result", "tool_use_id": "y", "content": "Monitor started"}]}})
+        self.call(tool, f"Command running in background with ID: {task}. Output is being written to: {path}. "
+                  "You will be notified.", where, blob)
 
     def stop(self, ids=None, every=False, where=None):
         given = {"action": "stop", **({"ids": ids} if ids else {}), **({"all": True} if every else {})}
         self._add(where or self.main, {"type": "assistant", "timestamp": self._at(), "message": {"content": [
             {"type": "tool_use", "id": "z", "name": "mcp__roadshow-progress__background", "input": given}]}})
 
-    def stale(self):
+    def write(self):
         for path, entries in self.lines.items():
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("".join(json.dumps(e) + "\n" for e in entries), encoding="utf-8")
-        return stale_tasks.stale(str(self.main))
+
+    def stale(self, live=None):
+        self.write()
+        return stale_tasks.stale(str(self.main), live)
 
 
 class StaleTasks(unittest.TestCase):
@@ -72,46 +81,65 @@ class StaleTasks(unittest.TestCase):
     def tearDown(self):
         self.dir.cleanup()
 
-    def test_an_ended_task_nobody_closed_is_listed_and_a_running_one_is_not(self):
+    def test_a_started_task_not_in_flight_has_ended_and_one_in_flight_is_never_named(self):
+        self.s.shell("bdone", DONE)
+        self.s.shell("brun", DONE)  # its file says it ended, but Claude Code still lists it: it is left alone
+        self.s.shell("bquiet")
+        self.assertEqual(self.s.stale(live={"brun"}), ["bdone", "bquiet"])
+
+    def test_every_start_wording_counts_from_the_result_text_alone(self):
+        self.s.shell("bbash")
+        self.s.shell("bpower", tool="mcp__x__PowerShell")
+        self.s.call("Bash", "Command did not complete within its 120s timeout and was moved to the background (ID: bmoved).")
+        self.s.call("Bash", "Command was moved to the background (ID: bheard) so that a message can reach you.")
+        self.s.call("Monitor", "Monitor started (task bwatch, timeout 300000ms). You will be notified.")
+        self.assertEqual(self.s.stale(live=set()), ["bbash", "bpower", "bmoved", "bheard", "bwatch"])
+
+    def test_start_words_in_another_tools_result_or_inside_a_shown_file_are_not_a_start(self):
+        self.s.call("Read", "Command running in background with ID: bquoted. Output is being written to: x.output")
+        self.s.call("Bash", 'notes: ids taken from "Command running in background with ID: X" and "Monitor started (task Y"')
+        self.assertEqual(self.s.stale(live=set()), [])
+
+    def test_a_request_blob_copy_counts_once_and_is_not_read(self):
+        self.s.shell("bonce", blob=True)
+        self.assertEqual(self.s.stale(live=set()), ["bonce"])
+        self.s.lines[self.s.main] = [e for e in self.s.lines[self.s.main] if e["type"] == "api-request-blob"]
+        self.assertEqual(self.s.stale(live=set()), [])
+
+    def test_a_stop_through_the_mod_by_id_closes_the_task(self):
+        self.s.shell("ba")
+        self.s.shell("bb")
+        self.s.stop(ids=["ba"])
+        self.assertEqual(self.s.stale(live=set()), ["bb"])
+
+    def test_a_stop_of_all_closes_only_tasks_started_before_it(self):
+        self.s.shell("bbefore")
+        self.s.stop(every=True)
+        self.s.shell("bafter")
+        self.assertEqual(self.s.stale(live=set()), ["bafter"])
+
+    def test_sub_agents_tasks_count_monitors_too_and_their_stop_of_all_covers_only_their_own(self):
+        agent = self.s.agent("agent-a1")
+        self.s.shell("bmain")
+        self.s.shell("bagent", where=agent)
+        self.s.call("Monitor", "Monitor started (task bagentwatch, timeout 1000ms).", where=agent)
+        self.assertEqual(self.s.stale(live=set()), ["bmain", "bagent", "bagentwatch"])
+        self.s.stop(every=True, where=agent)
+        self.assertEqual(self.s.stale(live=set()), ["bmain"])
+
+    def test_the_main_sessions_stop_of_all_covers_sub_agents_tasks(self):
+        self.s.shell("bagent", where=self.s.agent("agent-a1"))
+        self.s.stop(every=True)
+        self.assertEqual(self.s.stale(live=set()), [])
+
+    def test_without_a_live_list_only_an_output_file_with_the_end_line_has_ended(self):
         self.s.shell("bdone", DONE)
         self.s.shell("bkill", KILLED)
         self.s.shell("brun")
-        self.assertEqual(self.s.stale(), ["bdone", "bkill"])
-
-    def test_a_task_whose_output_file_is_gone_has_ended(self):
         self.s.shell("bgone", DONE)
         (self.s.tasks / "bgone.output").unlink()
-        self.assertEqual(self.s.stale(), ["bgone"])
-
-    def test_a_stop_through_the_mod_by_id_closes_the_task(self):
-        self.s.shell("ba", DONE)
-        self.s.shell("bb", DONE)
-        self.s.stop(ids=["ba"])
-        self.assertEqual(self.s.stale(), ["bb"])
-
-    def test_a_stop_of_all_closes_only_tasks_started_before_it(self):
-        self.s.shell("bbefore", DONE)
-        self.s.stop(every=True)
-        self.s.shell("bafter", DONE)
-        self.assertEqual(self.s.stale(), ["bafter"])
-
-    def test_a_monitor_writes_beside_the_shells_files(self):
-        self.s.shell("bshell", "running\n")
-        self.s.monitor("bwatch", KILLED)
-        self.assertEqual(self.s.stale(), ["bwatch"])
-
-    def test_sub_agents_tasks_count_and_their_stop_of_all_covers_only_their_own(self):
-        agent = self.s.agent("agent-a1")
-        self.s.shell("bmain", DONE)
-        self.s.shell("bagent", DONE, where=agent)
-        self.s.shell("bagent2", DONE, where=agent)
-        self.s.stop(every=True, where=agent)
-        self.assertEqual(self.s.stale(), ["bmain"])
-
-    def test_the_main_sessions_stop_of_all_covers_sub_agents_tasks(self):
-        self.s.shell("bagent", DONE, where=self.s.agent("agent-a1"))
-        self.s.stop(every=True)
-        self.assertEqual(self.s.stale(), [])
+        self.s.call("Monitor", "Monitor started (task bwatch, timeout 1000ms).")
+        self.assertEqual(self.s.stale(), ["bdone", "bkill"])
 
     def run_hook(self, given):
         out = io.StringIO()
@@ -119,23 +147,26 @@ class StaleTasks(unittest.TestCase):
             self.assertEqual(stale_tasks.main(), 0)
         return out.getvalue()
 
-    def test_the_hook_blocks_with_the_ids_to_stop(self):
-        self.s.shell("bdone", DONE)
-        self.s.stale()
-        said = json.loads(self.run_hook(json.dumps({"transcript_path": str(self.s.main)})))
+    def test_the_hook_blocks_with_the_ids_to_stop_and_reads_background_tasks(self):
+        self.s.shell("bdone")
+        self.s.shell("brun")
+        self.s.write()
+        live = [{"id": "brun", "type": "shell", "status": "running", "description": "a build"}]
+        said = json.loads(self.run_hook(json.dumps({"transcript_path": str(self.s.main), "background_tasks": live})))
         self.assertEqual(said["decision"], "block")
         self.assertIn('["bdone"]', said["reason"])
         self.assertIn("mcp__roadshow-progress__background", said["reason"])
 
     def test_the_hook_lets_the_turn_end_when_nothing_is_stale_already_kept_going_or_broken(self):
         self.s.shell("brun")
-        self.s.stale()
-        self.assertEqual(self.run_hook(json.dumps({"transcript_path": str(self.s.main)})), "")
-        self.s.shell("bdone", DONE)
-        self.s.stale()
-        self.assertEqual(self.run_hook(json.dumps({"transcript_path": str(self.s.main), "stop_hook_active": True})), "")
+        self.s.write()
+        live = [{"id": "brun", "type": "shell", "status": "running", "description": "a build"}]
+        self.assertEqual(self.run_hook(json.dumps({"transcript_path": str(self.s.main), "background_tasks": live})), "")
+        self.assertEqual(self.run_hook(json.dumps({"transcript_path": str(self.s.main), "background_tasks": [],
+                                                   "stop_hook_active": True})), "")
         self.assertEqual(self.run_hook("not json"), "")
-        self.assertEqual(self.run_hook(json.dumps({"transcript_path": str(self.s.root / "missing.jsonl")})), "")
+        self.assertEqual(self.run_hook(json.dumps({"transcript_path": str(self.s.root / "missing.jsonl"),
+                                                   "background_tasks": []})), "")
 
 
 if __name__ == "__main__":
