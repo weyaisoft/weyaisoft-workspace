@@ -149,7 +149,7 @@ impl Session<'_> {
             return Err(Refusal::new("R_MACHINE", format!("machine {machine} has already started")));
         }
         self.check_recordings(inputs)?;
-        // An instance starts from the host's values for its device, person and world locals.
+        // An instance starts from the host's values for its session, device, person and world locals.
         let locals = self.seeded.iter().filter(|((_, i), _)| i.as_deref() == instance)
             .filter(|((v, _), _)| m.body.members.contains(v)).map(|((v, _), value)| (v.clone(), value.clone())).collect();
         self.machine_run(machine, instance, None, Current { state: m.initial.clone(), locals }, inputs)

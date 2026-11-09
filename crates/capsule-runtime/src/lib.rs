@@ -976,15 +976,17 @@ struct Writes {
     kept: BTreeMap<String, Runtime>,
 }
 
-/// The lifetimes the host keeps across an app restart (decision variable_lifetimes).
-pub const LASTING: [&str; 3] = ["device", "person", "world"];
+/// The lifetimes whose values the host keeps outside a Session (decision variable_lifetimes): session values for as long
+/// as the app runs, which it carries into the Session that replaces one on the same page, and device, person and world
+/// values across an app restart.
+pub const LASTING: [&str; 4] = ["session", "device", "person", "world"];
 
 /// Whether `id` is a variable whose value outlasts the run that set it: any lifetime but run (REQ-0040).
 pub(crate) fn outlasts_run(image: &Image, id: &str) -> bool {
     image.capsules.get(id).is_some_and(|c| c.op["name"] == "variable" && c.op["lifetime"] != "run")
 }
 
-/// A value the Session holds for a device, person or world variable, for the host to store where its lifetime says.
+/// A value the Session holds for a session, device, person or world variable, for the host to store where its lifetime says.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Lasting<'s> {
     pub variable: &'s str,
@@ -1140,9 +1142,9 @@ pub struct Session<'a> {
     previous: BTreeMap<String, Runtime>,
     shared: BTreeMap<String, Runtime>,
     /// Script and program locals that outlast a run (machines' instances keep their own): what the last run that set
-    /// each one left, else the host's value for a device, person or world one.
+    /// each one left, else the host's value for a session, device, person or world one.
     kept: BTreeMap<String, Runtime>,
-    /// The host's values for machines' device, person and world locals, by variable and instance: an instance starts
+    /// The host's values for machines' session, device, person and world locals, by variable and instance: an instance starts
     /// from them.
     seeded: BTreeMap<(String, Option<String>), Runtime>,
     writes: Option<Writes>,
@@ -1300,8 +1302,8 @@ impl<'a> Session<'a> {
         self.image.capsules.get(variable).filter(|c| c.op["name"] == "variable").and_then(|c| c.op["lifetime"].as_str())
     }
 
-    /// Gives a device, person or world variable the value the host kept for it, before the runs that read it
-    /// (decision variable_lifetimes). A machine's local takes its instance (None, the default one); no other variable
+    /// Gives a session, device, person or world variable the value the host kept for it, before the runs that read it
+    /// (decision variable_lifetimes), or after runs, whose values for it it then replaces. A machine's local takes its instance (None, the default one); no other variable
     /// takes one. A capsule that isn't such a variable, an instance where none belongs, or a value its type refuses is
     /// refused.
     pub fn keep(&mut self, variable: &str, instance: Option<&str>, value: &Json) -> Result<(), Refusal> {
@@ -1310,7 +1312,7 @@ impl<'a> Session<'a> {
             .ok_or_else(|| refuse("not a variable in the image".into()))?;
         let lifetime = c.op["lifetime"].as_str().unwrap_or_default();
         if !LASTING.contains(&lifetime) {
-            return Err(refuse(format!("its lifetime is {lifetime}, and the host keeps only device, person and world values")));
+            return Err(refuse(format!("its lifetime is {lifetime}, and the host keeps only session, device, person and world values")));
         }
         let value = Runtime::Known(Value::parse(&c.op["value_type"], value).map_err(refuse)?);
         let shared = c.op["audience"] == "shared";
@@ -1332,7 +1334,7 @@ impl<'a> Session<'a> {
         Ok(())
     }
 
-    /// Every known value this Session holds for a device, person or world variable, for the host to store where its
+    /// Every known value this Session holds for a session, device, person or world variable, for the host to keep where its
     /// lifetime says: what runs committed, else what the host kept. Sorted by variable, then instance.
     pub fn lasting(&self) -> Vec<Lasting<'_>> {
         let mut found: BTreeMap<(&str, Option<&str>), Lasting> = BTreeMap::new();
@@ -1602,7 +1604,7 @@ impl<'a> Session<'a> {
     /// A variable's current value. In a script run a local variable holds what the run has set, else its starting value.
     /// A shared one reads the snapshot taken when the run started, never the run's own writes, which apply when it ends
     /// (REQ-0037): what an earlier run of this Session set, else the host's value, else its starting value. A local one
-    /// that outlasts a run reads what this run set, else what an earlier run (or the host, for a device, person or world
+    /// that outlasts a run reads what this run set, else what an earlier run (or the host, for a session, device, person or world
     /// one) left, else its starting value (REQ-0040). Outside a script run a run-lifetime local one is the host's, else
     /// its starting value.
     fn variable(&self, id: &str, inputs: &Inputs) -> Runtime {

@@ -138,7 +138,7 @@ fn inputs(v: Option<&Json>, image: &Image) -> Result<Inputs, Error> {
     Ok(inputs)
 }
 
-/// The device, person and world values a Session holds, for the host to store where each lifetime says (decision
+/// The session, device, person and world values a Session holds, for the host to store where each lifetime says (decision
 /// variable_lifetimes): `[{variable, instance, lifetime, value}]`, instance null for all but a machine's named instance.
 fn lasting(session: &Session) -> Json {
     Json::Array(session.lasting().iter().map(|l| json!({"variable":l.variable,"instance":l.instance,"lifetime":l.lifetime,"value":l.value.to_json()})).collect())
@@ -166,6 +166,24 @@ fn script(run: ScriptRun) -> Json {
         "compensation_failures":run.compensation_failures.iter().map(|(id,v)| json!([id,v.to_json()])).collect::<Vec<_>>()})
 }
 
+/// Gives the Session the values the host kept, each `{variable, instance?, value}`. A malformed or repeated entry is the
+/// host's mistake and refuses the request before any is given. One the runtime refuses (the image dropped the variable,
+/// or changed its type or lifetime) is left out and returned, so the host can forget it.
+fn keep(session: &mut Session, v: &Json) -> Result<Vec<Json>, Error> {
+    let mut seen = std::collections::BTreeSet::new();
+    let mut entries = Vec::new();
+    for entry in array(v,"kept")? {
+        fields(entry,&["variable","instance","value"])?;
+        let variable = text(entry,"variable")?;
+        let instance = entry.get("instance").filter(|i| !i.is_null()).map(|_| text(entry,"instance")).transpose()?;
+        let value = entry.get("value").ok_or_else(|| bad("a kept entry needs a value"))?;
+        if !seen.insert((variable,instance)) { return Err(bad("each variable and instance is kept once")); }
+        entries.push((variable,instance,value));
+    }
+    Ok(entries.into_iter().filter_map(|(variable,instance,value)| session.keep(variable,instance,value).err()
+        .map(|r| json!({"variable":variable,"instance":instance,"code":r.code,"reason":r.message}))).collect())
+}
+
 fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
     let v: Json = serde_json::from_slice(bytes).map_err(|e| bad(format!("request isn't JSON: {e}")))?;
     let op = text(&v,"op")?;
@@ -176,6 +194,7 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
         "run" => &["op","session","script","trigger","inputs"],
         "evaluate" => &["op","session","program","inputs"],
         "command" => &["op","session","text","stored"],
+        "keep" => &["op","session","kept"],
         "inspect" | "close" => &["op","session"],
         _ => return Err(bad("unknown op")),
     };
@@ -188,22 +207,9 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
         // and reason (goal 6).
         let left_out: serde_json::Map<String,Json> = image.left_out().iter()
             .map(|(id,r)| (id.clone(),json!({"code":r.code,"reason":r.message}))).collect();
-        // The device, person and world values the host kept, each `{variable, instance?, value}`, given before any run.
-        // A malformed or repeated entry is the host's mistake and refuses the open. One the runtime refuses (the image
-        // dropped the variable, or changed its type or lifetime) is left out and reported, so the host can forget it.
+        // The session, device, person and world values the host kept, given before any run.
         let mut hosted = Hosted::new(image,locale);
-        let mut seen = std::collections::BTreeSet::new();
-        let mut kept_refused = Vec::new();
-        for entry in array(&v,"kept")? {
-            fields(entry,&["variable","instance","value"])?;
-            let variable = text(entry,"variable")?;
-            let instance = entry.get("instance").filter(|i| !i.is_null()).map(|_| text(entry,"instance")).transpose()?;
-            let value = entry.get("value").ok_or_else(|| bad("a kept entry needs a value"))?;
-            if !seen.insert((variable,instance)) { return Err(bad("each variable and instance is kept once")); }
-            if let Err(r) = hosted.session.keep(variable,instance,value) {
-                kept_refused.push(json!({"variable":variable,"instance":instance,"code":r.code,"reason":r.message}));
-            }
-        }
+        let kept_refused = keep(&mut hosted.session,&v)?;
         return SESSIONS.with(|sessions| {
             let mut sessions = sessions.borrow_mut();
             let next = sessions.next + 1;
@@ -249,6 +255,9 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
                 .map(|mut r| { r["lasting"] = lasting(session); r }),
             "evaluate" => session.evaluate(name,&inputs).map(|e| e.to_json()).map_err(refused),
             "command" => Ok(capsule_runtime::command::reply(&session.command(name,&inputs))),
+            // Values given after runs replace what those runs left: a host that replayed machines to the states they
+            // had on screen gives back the values it holds, so the replay's actions don't count twice.
+            "keep" => keep(session,&v).map(|refused| json!({"kept_refused":refused,"lasting":lasting(session)})),
             "inspect" => {
                 let mut machines = serde_json::Map::new();
                 for (id,instance,state,locals) in session.machine_instances() {

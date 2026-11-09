@@ -54,10 +54,10 @@ Replace `{}` with the complete app image; an empty image is refused. Success ret
 names each capsule loading left out (a malformed capsule, or a program, script or machine that uses one) with why;
 the rest of the image runs.
 
-`open` also takes an optional `kept` list: the device, person and world values the host stored from an earlier
+`open` also takes an optional `kept` list: the session, device, person and world values the host kept from an earlier
 session, as `[{variable, instance?, value}]` (decision `variable_lifetimes`). `instance` names a machine instance
 for a machine's own variable and is left out, or null, otherwise; `value` is the raw value. The runtime refuses an
-entry for a capsule that isn't a variable, a variable whose lifetime is run or session, a value of the wrong type, or
+entry for a capsule that isn't a variable, a variable whose lifetime is run, a value of the wrong type, or
 an instance on a variable that isn't a machine's. Such an entry is usually stale (a newer image dropped the
 variable or changed its type or lifetime), so the session opens without it and the reply's `kept_refused` lists it as
 `{variable, instance, code, reason}` for the host to forget. A malformed entry, or a second entry for the same
@@ -69,6 +69,7 @@ variable and instance, is the host's mistake and refuses the whole `open`. Later
 | `machine_event` | `machine`, `event`, optional string `instance`, optional `inputs` | `MachineRun` |
 | `run` | `script`, `trigger`, optional `inputs` | `ScriptRun` |
 | `evaluate` | `program`, optional `inputs` | `Evaluation::to_json()` |
+| `keep` | `kept`, as `open` takes it | `{kept_refused, lasting}`: the values replace what earlier runs left, as after the host replays machines to the states they had on screen |
 | `inspect` | none | `{shared: {id: Runtime}, machines: {id: {state?, variables?, instances?: {instance: {state, variables}}}}, lasting}` |
 | `close` | none | `{closed: id}` |
 
@@ -77,10 +78,11 @@ failures. Runtime values use `Runtime::to_json()`. Port values use `capsule#port
 results do. Script compensation failures are `[step, Runtime]` pairs. Inspection includes only
 started machines and committed shared variables. Machines' local variables stay with their instance.
 
-Machine and script results, and `inspect`, also carry `lasting`: every device, person and world value the session now
+Machine and script results, and `inspect`, also carry `lasting`: every session, device, person and world value the session now
 holds, as `[{variable, instance, lifetime, value}]` sorted by variable then instance, with `instance` null outside a
-machine. A host stores these by lifetime (device values on the device, person values per profile, world values for
-everyone) and passes them back in `kept` when it next opens a session. A run that fails commits none, and a
+machine. A host keeps these by lifetime (session values in page memory, for the session
+that replaces this one while the app runs; device values on the device, person values per profile, world values
+for everyone) and passes them back in `kept` when it next opens a session. A run that fails commits none, and a
 write to a run-lifetime shared variable is dropped when the run ends, so it raises no `state.changed`.
 
 Omitting `instance` selects the machine's default instance and preserves the original result and inspection
