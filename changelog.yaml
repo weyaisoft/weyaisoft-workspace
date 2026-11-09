@@ -2645,3 +2645,15 @@ entries:
       - crates/capsule-compiler/tests/script_loops.rs
       - capsuleer-schemas/examples/invalid/state-chain-self-trigger.json
       - https://github.com/weyaisoft/Capsuleer/pull/494
+  - date: "2026-11-09"
+    task_id: fix_chain_fixtures_retrigger
+    summary: "Main fixed - the capsule-runtime chain and script tests, broken by goal 12b's loop refusal, pass again."
+    status: verified
+    changes:
+      - "Branch fix/chain-fixtures-retrigger (PR 497) - crates/capsule-compiler/tests/support/mod.rs gains emit_looping, which compiles a fixture whose scripts re-trigger themselves on purpose by pointing each such trigger at an unraised copy of what it waits for, then restores the real trigger in the emitted image; any other refusal still fails. crates/capsule-runtime/tests/chains.rs and scripts.rs load their looping fixtures through it. No product code changed."
+    verification:
+      - "Before the fix about 28 tests failed on main (chains.rs about 20, scripts.rs 8), capc refusing their images with L_RETRIGGER. After it chains.rs (26) and scripts.rs (189) pass, and cargo test --offline -q --workspace passes."
+      - "scripts/ci.py --event pr (4 steps) and scripts/validate_traceability.py --base origin/main passed."
+    evidence:
+      - crates/capsule-compiler/tests/support/mod.rs
+      - https://github.com/weyaisoft/Capsuleer/pull/497
