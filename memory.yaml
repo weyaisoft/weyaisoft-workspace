@@ -60,10 +60,19 @@ active_tasks:
     blockers: []
   - id: goal12_drag_layout_machines
     outcome: "Goal 12 (REQ-0040), first slice - drag and the held layout switch run on machines their capsules name (decision drag_and_layout_machines), as bar and pop-out do."
-    status: in_progress
+    status: done
     acceptance_check: "feat/goal12-machines merged with - behaviour.drag_machine and behaviour.layout_machine in the catalogue with default machines in core and contracts checked by capc and the app; a grip drag that moves, outlines and saves only through machines.drag's states, and Escape cancelling it through gesture.cancel; the held switch previewing and applying only through machines.layout_switch; a machine whose let-go or apply is refused changes nothing; tests for each, and a live run at 1440 and 320 px on a store copy; reviewed."
     evidence:
       - "On origin/main the drag (app/src/drag-move.ts) and the held switch (app/src/layouts.tsx) ran from product code with no machine; capc's machine contract table named two settings in six places (crates/capsule-compiler/src/resolve.rs)."
+      - "Merged through PR 492 (2026-11-09 03:56 GMT). capc machine_settings 10 pass, each new test failing without its fix; app related unit tests (97 files), tsc, test-scheduling, screen-check and the browser project (60 files) pass; live at 1440 and 320 px on a store copy - drag dragging then resting on Escape, the held switch choosing then settled, no console errors or overflow."
+      - "Two internal reviews (roadshow-progress:review-high) - the first found capc's drag and layout settings untested (fixed), the second passed; the grip shown before the runtime starts and grab/hold always sending allowed true are PRD/triage.md rows."
+    blockers: []
+  - id: goal12_retrigger_loops
+    outcome: "Goal 12 (REQ-0040), second slice - capc refuses a script that re-triggers itself through other scripts (its writes fire another script's trigger, and so on back to it), as it already refuses one that fires its own trigger."
+    status: in_progress
+    acceptance_check: "feat/goal12-retrigger merged with - an L_RETRIGGER refusal naming the loop for each script on it, from a graph built over the whole world so an incremental check still catches a loop through a script it didn't select; a pinned refused example (state-chain-self-trigger.json); tests for the full and incremental checks; the README no longer saying only direct self-triggering is checked; reviewed."
+    evidence:
+      - "On origin/main 397ae939 capc check accepts examples/invalid/state-chain-self-trigger.json's logic (lifetimes.watch_event sets lifetimes.person, firing lifetimes.watch_variable, which emits lifetimes.input, firing watch_event); capsuleer-schemas/README.md says the check covers direct self-triggering only."
     blockers: []
   - id: goal19_every_example
     outcome: "Goal 19 (REQ-0007, REQ-0009, REQ-0011, REQ-0014, REQ-0024) - every value type, op and capc refusal code has its examples: the coverage guard keeps no list of exceptions, and a guard fails the build for a refusal code with no pinned or tested refused example."
