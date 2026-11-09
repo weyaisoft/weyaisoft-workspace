@@ -630,7 +630,12 @@ impl LabelBase {
         }
         let marks = global.iter().copied().chain(contributions.values().flat_map(|c| c.marks.iter().copied()));
         let hidden = reach(successors.len(), |n, visit| successors[n as usize].iter().for_each(|&to| visit(to)), marks.collect::<Vec<_>>());
-        let receivers = all.into_iter().map(|(owner, list)| (owner.to_string(), list.into_iter().map(|(r, _)| r.to_string()).collect())).collect();
+        // A machine is listed once per transition it receives; the summary holds each receiver once, as advance keeps it.
+        let receivers = all.into_iter().map(|(owner, list)| {
+            let mut ids: Vec<String> = list.into_iter().map(|(r, _)| r.to_string()).collect();
+            ids.dedup();
+            (owner.to_string(), ids)
+        }).collect();
         let mut base = LabelBase { index: interner.own, keys: interner.keys, global, contributions, readers, receivers, successors, hidden,
             unit_reads: BTreeMap::new(), receiver_owners: BTreeMap::new(), marks: BTreeMap::new(), ordered: true, node_uses: vec![], free: vec![] };
         base.index_updates(); base
