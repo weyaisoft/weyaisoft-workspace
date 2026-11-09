@@ -1951,7 +1951,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 3
     review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
-  reviewed_sha256: 925ea9c358462028be0e539d2ff93279bc51b4cc298935b3cbd32145ec595f16
+  reviewed_sha256: 1b76ad9963e49244f3db09a8f370e9eada3816f134fb05a2ea4fb42353cc4c84
 - path: .claude/skills/capsuleer-records/SKILL.md
   role: implementation
   mode: inline
@@ -1970,7 +1970,7 @@ files:
     reviewed_revision: 2
     review_note: 'Reviewed IMP-0004 revision 2: adds the brief script, its tests, the hook and skill read
       points; this file still fits.'
-  reviewed_sha256: d6131d19e5fae3e3a0b4f74ee8ebaeef930c05ea57ea16c681d40a4fbc39a386
+  reviewed_sha256: 4a96d0c72708252451bfc9c42da2850e34ebf9738f21838ff62355bd2d2ff5b7
 - path: .claude/skills/capsuleer-records/evals/add-planning-items/case.yaml
   role: test
   mode: inline
@@ -97548,7 +97548,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 8fbb78908d63030848b52ea5621dcd9de4ac14389f2b7042bdc48912b4378a5d
+  reviewed_sha256: b0e55084e9b66e443944dd554a98c174ba3dbfaae34a00861dd9e783f0093245
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -125735,7 +125735,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 29303331d88692a03d5fe4386630b0fd89e05a4ef83e30059e58166c03702a11
+  reviewed_sha256: abd808c03c46aeaa8983a4379915b5b623f883ba85777ad97f8fe54da88025b3
 - path: scripts/README.md
   role: support
   mode: inline
@@ -126652,7 +126652,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 56507ffa8dcaba156943bed67a87313f052dced80502b299d5c39af4c0a3cd65
+  reviewed_sha256: adf026f19e46c2b2d10b3fa2c630d913fb30b503601a44c168d84ff9585034ef
 - path: scripts/map_new_files.py
   role: implementation
   mode: inline

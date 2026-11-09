@@ -115,7 +115,8 @@ runs the same comparison at the end of every turn and won't let one end while a 
 1. `PY scripts/map_new_files.py` if files were added, then deal with anything it reports.
 2. `PY scripts/update_trace_hashes.py`.
 3. `git fetch`, then `PY scripts/validate_traceability.py --base origin/main`. It must pass.
-4. If `scripts/` or `templates/schemas/` changed: `PY -m unittest discover -s scripts/tests -f`.
+4. `PY scripts/ci.py --event pr --base origin/main`. It runs the scripts tests that read a changed path, so a
+   change to `scripts/`, `templates/schemas/` or the records' shape is covered without the whole scripts suite.
 5. Read the diff before committing: records are read by people.
 
 ## Work efficiently

@@ -107,13 +107,12 @@ says. While a review runs, start on the next slice.
    reads committed records only, accepts a merge whose diff carries `changelog.yaml`, and refuses to end a turn
    while a merge, a finished task or a work branch is unrecorded.
 3. Run the local gates: `python -B scripts/ci.py --event pr --base origin/main` (quick gates, then the impacted
-   tests) and the validator. GitHub's `Traceability` check is information only (decision `github_gate_retired`);
-   look at it, but don't wait on it.
+   tests) and the validator. These are the whole gate. GitHub runs only the pull-request gates, and nothing runs a
+   whole suite after a merge (decision `no_github_push_run`), so there is no post-merge run to watch or chase.
+   Don't add whole-suite runs on top of the gate: owner has had to switch them off more than once.
 4. Push, open the pull request (`gh pr create`: problem, resulting behaviour, validation, limits; end with the
    attribution line), and merge it once the local gates pass. Don't ask first, never force-push.
-5. Check main's push run when GitHub runs it (`gh run list --workflow traceability.yml --event push --limit 1`).
-   A red main is fixed before anything else.
-6. Clean up the worktree, branch and store copy (skill `housekeeping`).
+5. Clean up the worktree, branch and store copy (skill `housekeeping`).
 
 ## 8. Report
 

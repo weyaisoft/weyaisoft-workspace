@@ -2917,6 +2917,7 @@ entries:
     status: verified
     changes:
       - ".github/workflows/traceability.yml - the push trigger is removed; the push steps stay for scripts/ci.py --event push. scripts/tests/test_ci_paths.py pinned the push trigger and now checks the workflow runs on pull requests only."
+      - ".claude/skills/capsuleer-build (step 5 no longer checks main's push run; the local gates are the whole gate), .claude/skills/capsuleer-records (step 4 runs the gate's impacted scripts tests instead of the whole scripts suite), patterns.yaml (suites_after_merge_need_watching, check_mains_push_run_after_merging and pr_gate_skips_the_python_suite superseded) and the scripts/impacted_tests.py docstring - so no instruction sends a session to a whole-suite run or a post-merge run."
       - "decisions.yaml - no_github_push_run (owner). HANDOVER.md drops the instruction to treat the push run's failure as a red main. PRD/triage.md logs the timing tests' heap growth."
       - "Push runs 42669632069 (PR 515), 42679792325 (PR 517) and 42681300107 (PR 518) were cancelled."
     verification:
