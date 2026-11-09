@@ -21,23 +21,31 @@ fn is_code(word: &str) -> bool {
 }
 
 /// The string literals of a Rust source, split into those outside and inside `#[cfg(test)]` items. Comments are
-/// skipped; a `#[cfg(test)]` item runs from its attribute to the brace that closes its body (or to its `;`).
+/// skipped; byte and raw strings (`b"…"`, `r#"…"#`, `br#"…"#`) are read whole. A `#[cfg(test)]` item runs from its
+/// attribute to the brace that closes its body, or to the `;` or `,` that ends it at the attribute's own nesting (a
+/// `use`, a field, a variant), or to the end of the block it sits in.
 fn literals(src: &str) -> (Vec<String>, Vec<String>) {
     let c: Vec<char> = src.chars().collect();
     let (mut prod, mut test) = (vec![], vec![]);
     let (mut i, mut depth) = (0usize, 0usize);
-    let mut pending = false; // a #[cfg(test)] item has started but its body hasn't opened
+    let mut nest = 0usize; // open ( and [
+    let mut pending: Option<(usize, usize)> = None; // a #[cfg(test)] item's (depth, nest) until its body opens
     let mut test_until: Option<usize> = None; // the depth whose closing brace ends the test item
     let ident = |at: usize| at > 0 && (c[at - 1].is_alphanumeric() || c[at - 1] == '_');
+    let byte = |at: usize| c[at] == 'b' && !ident(at);
     while i < c.len() {
-        let in_test = pending || test_until.is_some();
+        let in_test = pending.is_some() || test_until.is_some();
         if c[i] == '/' && c.get(i + 1) == Some(&'/') {
             while i < c.len() && c[i] != '\n' { i += 1; }
         } else if c[i] == '/' && c.get(i + 1) == Some(&'*') {
             i += 2;
             while i + 1 < c.len() && !(c[i] == '*' && c[i + 1] == '/') { i += 1; }
             i += 2;
-        } else if c[i] == 'r' && !ident(i) && matches!(c.get(i + 1), Some('"') | Some('#')) {
+        } else if byte(i) && c.get(i + 1) == Some(&'r') && matches!(c.get(i + 2), Some('"') | Some('#')) {
+            i += 1; // br"…" and br#"…"#: the raw string after the b
+        } else if byte(i) && c.get(i + 1) == Some(&'"') {
+            i += 1; // b"…": the string after the b
+        } else if c[i] == 'r' && (!ident(i) || byte(i - 1)) && matches!(c.get(i + 1), Some('"') | Some('#')) {
             let mut j = i + 1;
             let mut hashes = 0;
             while c.get(j) == Some(&'#') { hashes += 1; j += 1; }
@@ -70,19 +78,22 @@ fn literals(src: &str) -> (Vec<String>, Vec<String>) {
                 i += 1;
             }
         } else if src_at(&c, i, "#[cfg(test)]") {
-            pending = true;
+            if test_until.is_none() { pending = Some((depth, nest)); }
             i += "#[cfg(test)]".len();
         } else {
             match c[i] {
                 '{' => {
-                    if pending && test_until.is_none() { test_until = Some(depth); pending = false; }
+                    if pending.is_some_and(|(_, n)| n == nest) { test_until = Some(depth); pending = None; }
                     depth += 1;
                 }
                 '}' => {
                     depth = depth.saturating_sub(1);
                     if test_until == Some(depth) { test_until = None; }
+                    if pending.is_some_and(|(d, _)| depth < d) { pending = None; }
                 }
-                ';' if pending && test_until.is_none() => pending = false,
+                '(' | '[' => nest += 1,
+                ')' | ']' => nest = nest.saturating_sub(1),
+                ';' | ',' if pending.is_some_and(|(d, n)| d == depth && n == nest) => pending = None,
                 _ => {}
             }
             i += 1;
@@ -187,8 +198,14 @@ fn given() { let brace = '{'; let s = r#"B_RAW"#; issue("C_GIVEN \"quoted\""); }
 #[cfg(test)]
 mod tests { fn t() { let x = json!({"a": {"b": 1}}); check("F_TESTED"); } }
 fn after() { issue("G_AFTER"); }
+#[cfg(test)]
+mod bytes { fn t() { parse(br#"{"x": "\"}"#, b"}"); check("H_TESTED"); } }
+enum E { #[cfg(test)] Probe(&'static str), Shipped }
+fn variant() { issue("I_AFTER_VARIANT"); }
+struct S { #[cfg(test)] probe: [u8; 2], shipped: u8 }
+fn field() { issue("J_AFTER_FIELD"); }
 "##;
     let (prod, test) = literals(src);
-    assert_eq!(prod, ["B_RAW", "C_GIVEN \"quoted\"", "G_AFTER"]);
-    assert_eq!(test, ["A_HELPER", "a", "b", "F_TESTED"]);
+    assert_eq!(prod, ["B_RAW", "C_GIVEN \"quoted\"", "G_AFTER", "I_AFTER_VARIANT", "J_AFTER_FIELD"]);
+    assert_eq!(test, ["A_HELPER", "a", "b", "F_TESTED", "{\"x\": \"\\\"}", "}", "H_TESTED"]);
 }
