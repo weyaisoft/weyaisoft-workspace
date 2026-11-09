@@ -50,11 +50,14 @@ function LateImage({ initial, gate }: { initial: AppImage; gate: { draw?: (image
   return <ImageView image={image} />
 }
 
-// moved: the capsule stays in its parent, so the image redrawn in place (App.tsx's drawing) moves its element rather than
-// replacing it; a capsule given a new parent is drawn anew there.
-const moves: { name: string; values: [string, Session][]; shelf: string[]; dest: string[]; moved?: true }[] = [
+// kept: the capsule stays in its parent, so the image redrawn in place (App.tsx's drawing) keeps its element rather than
+// replacing it (reorder Later moves that element itself; jsdom keeps focus on a moved element where a browser drops it,
+// so reorder-browser.test.mjs's D4 proves focus follows it); a capsule given a new parent is drawn anew there.
+const moves: { name: string; values: [string, Session][]; shelf: string[]; dest: string[]; kept?: true }[] = [
   { name: 'reorder Earlier', values: [['alpha', { order: 1 }], ['beta', { order: 0 }]],
-    shelf: ['beta', 'alpha', 'gamma'], dest: ['outsider'], moved: true },
+    shelf: ['beta', 'alpha', 'gamma'], dest: ['outsider'], kept: true },
+  { name: 'reorder Later', values: [['beta', { order: 2 }], ['gamma', { order: 1 }]],
+    shelf: ['alpha', 'gamma', 'beta'], dest: ['outsider'], kept: true },
   { name: 'Swap with', values: [['beta', { target: 'dest/members', order: 0 }], ['outsider', { target: 'shelf/members', order: 1 }]],
     shelf: ['alpha', 'outsider', 'gamma'], dest: ['beta'] },
   { name: 'Place-in', values: [['beta', { target: 'dest/members' }]],
@@ -76,7 +79,7 @@ test.each(moves)('D1 $name: focus survives a replacement or move committed after
   expect(at(view.container, 'beta')).toBe(original)
   // Commit two: only the drawing child updates. Even an effect on every Keeper render cannot handle this case.
   act(() => gate.draw!(after))
-  if (move.moved) expect(at(view.container, 'beta'), 'the same element, moved').toBe(original)
+  if (move.kept) expect(at(view.container, 'beta'), 'the same element').toBe(original)
   else {
     expect(original.isConnected).toBe(false)
     expect(at(view.container, 'beta')).not.toBe(original)

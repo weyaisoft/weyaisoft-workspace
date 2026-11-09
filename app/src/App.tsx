@@ -84,16 +84,14 @@ class CapsuleBoundary extends Component<{ children: ReactNode; after?: ReactNode
   componentDidUpdate(_: unknown, previous: Readonly<Tried>) { if (previous.error && !this.state.error) this.props.failed(false) }
   render() {
     return this.state.error ? <><p role="alert" className="capsule-error">{this.state.error.message}</p>
-      {this.props.after !== undefined && <QuietBoundary reset={this.props.reset}>{this.props.after}</QuietBoundary>}</>
-      : this.props.children
+      {this.props.after !== undefined && <QuietBoundary>{this.props.after}</QuietBoundary>}</> : this.props.children
   }
 }
 // Draws nothing in place of what failed below it: a failed capsule's alert already says why.
-class QuietBoundary extends Component<{ children: ReactNode; reset: unknown }, Tried> {
-  state: Tried = { reset: untried }
-  static getDerivedStateFromProps = retried
-  static getDerivedStateFromError = caught
-  render() { return this.state.error ? null : this.props.children }
+class QuietBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  render() { return this.state.failed ? null : this.props.children }
 }
 // Around a child a failed container draws below its alert (Children): one that fails before its own boundary is drawn
 // shows its error in its slot, naming it, and takes no sibling with it. It tries again once the child's entry changes.
