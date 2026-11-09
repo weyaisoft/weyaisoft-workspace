@@ -454,3 +454,14 @@ test('a side worked out from a secret stored at another scope stays hidden', asy
   expect(box(4, NOTE)).toHaveAccessibleDescription(SECRET.replace('{setting}', 'Opacity'))
   expect(panel(4).textContent).not.toMatch(/57|60/)
 })
+
+test('a secret stored then and removed since still hides the setting', async () => {
+  // As of revision 4 the shared opacity was a secret 57; it has been removed since and the person stored 60.
+  const shared = stored(NOTE, OPACITY, 'shared', 57, { secret: true })
+  await withStore({ revision: 6, history: [logged(4), logged(5), logged(6)],
+    values: [stored(NOTE, OPACITY, 'personal', 60)],
+    reply: { setting_values_as_of: asOfReply(4, [shared], [shared]) } })
+  await open(4)
+  expect(box(4, NOTE)).toHaveAccessibleDescription(expect.stringContaining(SECRET.replace('{setting}', 'Opacity')))
+  expect(panel(4).textContent).not.toMatch(/57|60/)
+})
