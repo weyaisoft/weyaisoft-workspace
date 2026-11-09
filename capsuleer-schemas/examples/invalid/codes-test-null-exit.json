@@ -1,0 +1,109 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "batchpay.refuse_test_null_exit",
+  "made_by": {
+    "kind": "package",
+    "id": "batchpay"
+  },
+  "intent": "Refuse a capsule whose test expects no exit from a step that has one.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "batchpay.test",
+        "type": {
+          "id": "test",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "batchpay"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "batchpay"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.batchpay.test.title",
+          "intent": "Pins a test snapshot for batchpay.script.",
+          "description": "Declares fixed bindings, a trigger and an expected exit with every reachable effect stubbed. The schema checker does not execute this test."
+        },
+        "test": {
+          "target": {
+            "capsule": "batchpay.script",
+            "revision": 1
+          },
+          "mode": "isolated",
+          "inputs": {},
+          "bindings": [
+            {
+              "capsule": "batchpay.script.pay",
+              "port": "to",
+              "value": "x"
+            },
+            {
+              "capsule": "batchpay.script.pay",
+              "port": "message",
+              "value": "type.trace"
+            },
+            {
+              "capsule": "batchpay.script.tell",
+              "port": "to",
+              "value": "x"
+            },
+            {
+              "capsule": "batchpay.script.tell",
+              "port": "message",
+              "value": "type.trace"
+            },
+            {
+              "capsule": "batchpay.script.each",
+              "port": "until",
+              "value": false
+            }
+          ],
+          "triggers": [
+            {
+              "capsule": "batchpay.script.go",
+              "payload": {}
+            }
+          ],
+          "expect": {
+            "exits": [
+              {
+                "capsule": "batchpay.script.go",
+                "exit": null
+              }
+            ]
+          },
+          "effects": {
+            "mode": "stub",
+            "responses": [
+              {
+                "capsule": "batchpay.script.pay",
+                "outputs": {},
+                "exit": "next",
+                "error_code": null
+              },
+              {
+                "capsule": "batchpay.script.tell",
+                "outputs": {},
+                "exit": "next",
+                "error_code": null
+              }
+            ]
+          }
+        }
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

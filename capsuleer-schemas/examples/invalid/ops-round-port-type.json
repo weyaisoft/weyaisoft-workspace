@@ -1,0 +1,80 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "matrixports.refuse_round",
+  "made_by": {
+    "kind": "package",
+    "id": "matrixports"
+  },
+  "intent": "Refuse a round rule whose value input has the wrong type.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "matrixports.round",
+        "type": {
+          "id": "rule",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "matrixports"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "matrixports"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.matrixports.round.title",
+          "intent": "Supplies a checked round port witness for schema discovery.",
+          "description": "A concrete signature instance checked by the schema validator, used to illustrate compatible ports without treating type parameters as concrete types."
+        },
+        "home": {
+          "capsule": "matrixports.program",
+          "host": "nodes"
+        },
+        "logic": {
+          "op": {
+            "name": "round",
+            "quantum": "1",
+            "mode": "half_even"
+          }
+        },
+        "ports": [
+          {
+            "name": "value",
+            "direction": "in",
+            "value_type": {
+              "kind": "bool"
+            }
+          },
+          {
+            "name": "out",
+            "direction": "out",
+            "value_type": {
+              "kind": "decimal",
+              "unit": "percent"
+            }
+          }
+        ],
+        "bindings": [
+          {
+            "port": "value",
+            "source": {
+              "kind": "context",
+              "ref": "matrix.input"
+            }
+          }
+        ]
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

@@ -8,9 +8,8 @@
 //   Ticket 2717: the pin read here moved from validate.mjs's examples/invalid/expect.json, deleted with that checker.
 // - every value type and every op the catalogue declares keeps a valid and a refused example (TST-0024). A type is
 //   used where an object with that kind sits under a type-like key (value_type, of, key, items...), an op where an object
-//   has op "name" or op.name; a valid example must use it, a refused one must too. Today's gaps are listed below as KNOWN,
-//   so the guard passes on the present catalogue and examples but fails, naming the type or op, for anything added
-//   without both examples; a KNOWN entry that gains both examples must be removed from the list.
+//   has op "name" or op.name; a valid example must use it, a refused one must too. Goal 19 closed the last gaps, so there is no
+//   list of exceptions: the guard fails, naming the type or op, for anything without both examples.
 // Expected red on the base commit: no refused example writes at scope override.
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
@@ -41,23 +40,16 @@ const usage = examples => {
 }
 const typeKinds = schema => Object.entries(schema.$defs).filter(([name, def]) => /Type$/.test(name) && def.properties?.kind)
   .map(([, def]) => def.properties.kind.const ?? def.properties.kind.enum?.[0])
-// The names with no valid or no refused example when this ticket was specified; a new catalogue entry is never listed here.
-const KNOWN = {
-  types: { valid: ['colour', 'length', 'ref', 'style', 'keymap'],
-    refused: ['choice', 'colour', 'length', 'timestamp', 'ref', 'style', 'keymap'] },
-  ops: { valid: [], refused: ['state_machine', 'disabled', 'clock', 'range', 'member', 'clamp', 'round', 'any', 'cycle', 'latch',
-    'sample', 'peak', 'fallback'] },
-}
-// What the guard reports: every catalogue name missing a valid or a refused example and not in KNOWN.
+// What the guard reports: every catalogue name missing a valid or a refused example.
 function uncovered(core, valueTypes, valid, invalid) {
   const v = usage(valid), i = usage(invalid), problems = []
   for (const kind of typeKinds(valueTypes)) {
-    if (!v.types.has(kind) && !KNOWN.types.valid.includes(kind)) problems.push(`value type ${kind} has no valid example`)
-    if (!i.types.has(kind) && !KNOWN.types.refused.includes(kind)) problems.push(`value type ${kind} has no refused example`)
+    if (!v.types.has(kind)) problems.push(`value type ${kind} has no valid example`)
+    if (!i.types.has(kind)) problems.push(`value type ${kind} has no refused example`)
   }
   for (const { name } of core.ops) {
-    if (!v.ops.has(name) && !KNOWN.ops.valid.includes(name)) problems.push(`op ${name} has no valid example`)
-    if (!i.ops.has(name) && !KNOWN.ops.refused.includes(name)) problems.push(`op ${name} has no refused example`)
+    if (!v.ops.has(name)) problems.push(`op ${name} has no valid example`)
+    if (!i.ops.has(name)) problems.push(`op ${name} has no refused example`)
   }
   return problems
 }
@@ -79,7 +71,7 @@ test('a refused change-set example writes a setting at scope override, pinned in
   }
 })
 
-test('every value type and op the catalogue declares has a valid and a refused example, apart from the known gaps', () => {
+test('every value type and op the catalogue declares has a valid and a refused example', () => {
   assert.deepEqual(uncovered(core(), valueTypes(), files('examples/valid'), files('examples/invalid')), [])
 })
 
@@ -92,12 +84,4 @@ test('a scratch catalogue entry with no examples fails the guard, naming it', ()
   for (const name of ['op scratch_op_with_no_examples', 'value type scratch_type_with_no_examples'])
     for (const side of ['valid', 'refused'])
       assert.ok(problems.includes(`${name} has no ${side} example`), `${name} lacks a ${side} example and is named`)
-})
-
-test('the known gaps are real: none of them has both examples, so the list shrinks as examples arrive', () => {
-  const v = usage(files('examples/valid')), i = usage(files('examples/invalid'))
-  for (const kind of KNOWN.types.valid) assert.ok(!v.types.has(kind), `value type ${kind} now has a valid example: remove it from KNOWN`)
-  for (const kind of KNOWN.types.refused) assert.ok(!i.types.has(kind), `value type ${kind} now has a refused example: remove it from KNOWN`)
-  for (const name of KNOWN.ops.valid) assert.ok(!v.ops.has(name), `op ${name} now has a valid example: remove it from KNOWN`)
-  for (const name of KNOWN.ops.refused) assert.ok(!i.ops.has(name), `op ${name} now has a refused example: remove it from KNOWN`)
 })

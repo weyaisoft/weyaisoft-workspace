@@ -63,3 +63,25 @@ fn corpus_takes_no_inputs() {
     let run = capc(&["corpus", "capsuleer-schemas/examples/valid/rule-gate.json"]);
     assert_eq!(run.status.code(), Some(2));
 }
+
+/// A trace of a run from an earlier world must name each secret at a revision that world held it at. The checked corpus
+/// can't hold such a trace (a change set can't store an older one), so this checks one at world revision 2.
+#[test]
+fn an_older_trace_naming_a_secret_revision_it_never_had_is_refused() {
+    let schemas = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../capsuleer-schemas");
+    let mut trace: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(schemas.join("examples/valid/secret-trace.json")).unwrap()).unwrap();
+    trace["run_id"] = "vault.report.later_revision".into();
+    let post = trace["steps"].as_array_mut().unwrap().iter_mut().find(|s| s["capsule"] == "vault.report.post").unwrap();
+    let input = post["inputs"].as_object_mut().unwrap().values_mut().find(|r| r.get("handle").is_some()).unwrap();
+    input["handle"]["revision"] = 999.into();
+    let dir = Copy(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target").join(format!("older-trace-{}", std::process::id())));
+    fs::create_dir_all(&dir.0).unwrap();
+    let file = dir.0.join("older-trace.json");
+    fs::write(&file, serde_json::to_string_pretty(&trace).unwrap()).unwrap();
+    let run = capc(&["check", "--schemas", schemas.to_str().unwrap(), "--world-revision", "2", file.to_str().unwrap()]);
+    let stdout = String::from_utf8_lossy(&run.stdout);
+    let first: serde_json::Value = serde_json::from_str(stdout.lines().next().unwrap_or("{}")).unwrap();
+    assert_eq!(first["code"], "C_SECRET_RECORD", "{stdout}");
+    assert_eq!(first["message"], "trace names a revision of secret vault.report.token it isn't at");
+}

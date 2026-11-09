@@ -927,6 +927,24 @@ mod tests {
     use serde_json::json;
     use std::fs;
 
+    /// Goal 19: the subset's refusals no example document reaches (no shipped schema is `false`, and each shipped `not`
+    /// sits in a oneOf or anyOf branch, whose failure is reported for the branch), and the loader's own, each named by
+    /// its code.
+    #[test]
+    fn every_subset_refusal_is_named_by_its_code() {
+        let codes = |sc: Value, value: Value| {
+            Schemas::default().check(&sc, &value, "$", &sc, "").into_iter().map(|e| e.code).collect::<Vec<_>>()
+        };
+        assert_eq!(codes(json!({"properties": {"x": false}}), json!({"x": 1})), ["S_FORBIDDEN"]);
+        assert_eq!(codes(json!({"not": {"required": ["a"]}}), json!({"a": 1})), ["S_NOT"]);
+        let (mut schemas, mut errors) = (Schemas::default(), vec![]);
+        schemas.add("none.json".into(), json!({"type": "object"}), &mut errors);
+        schemas.add("one.json".into(), json!({"$id": "urn:scratch:1"}), &mut errors);
+        schemas.add("two.json".into(), json!({"$id": "urn:scratch:1"}), &mut errors);
+        let loaded: Vec<_> = errors.iter().map(|e| (e.code, e.message.as_str())).collect();
+        assert_eq!(loaded, [("S_ID", "schema has no $id"), ("S_ID", "duplicate schema id")]);
+    }
+
     #[test]
     fn prepared_patterns_keep_refusals_paths_and_changed_rules() {
         let mut schemas = Schemas::default();

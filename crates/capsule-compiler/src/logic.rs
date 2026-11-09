@@ -897,6 +897,7 @@ impl<'a> Logic<'a> {
         let cleanup = c["finally"].as_str();
         let mut graph = Graph::new();
         let mut used = BTreeSet::new();
+        let mut listed = BTreeSet::new();
         let mut caught: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
         if cleanup.is_some_and(|s| !steps.contains(s)) {
             issue(
@@ -963,13 +964,18 @@ impl<'a> Logic<'a> {
                         "codes are only allowed on a catch exit",
                     );
                 }
+                let repeat = !listed.insert((from, exit, to));
                 if !used.insert((from.to_string(), exit.to_string())) {
                     issue(
                         errors,
                         "L_FLOW_DUPLICATE",
                         id,
                         &at,
-                        "exit leads to more than one step",
+                        if repeat {
+                            "the same flow is listed twice"
+                        } else {
+                            "exit leads to more than one step"
+                        },
                     );
                 }
             }
@@ -1951,6 +1957,50 @@ mod tests {
         assert!(errors
             .iter()
             .any(|e| e.code == "L_EFFECT_BUDGET" && e.capsule == "loopboth.script"));
+    }
+    /// Goal 19: refusals no example document can reach, because the schema or the host check refuses it first (a
+    /// script with no max_effects on itself or its type, a step or local variable homed outside its component, a step typed as a rule),
+    /// or because the catalogue always holds what they look for (the timeout settings, logic switched on).
+    #[test]
+    fn refusals_behind_earlier_checks() {
+        let codes = |edit: &dyn Fn(&mut World), id: &str| {
+            let (mut w, schemas) = world();
+            edit(&mut w);
+            let mut errors = vec![];
+            check(&w, &schemas, &mut errors);
+            errors.iter().filter(|e| e.capsule == id).map(|e| e.code).collect::<Vec<_>>()
+        };
+        fn capsule<'a>(w: &'a mut World, id: &str) -> &'a mut Value {
+            &mut w.tables.get_mut("capsule").unwrap().get_mut(id).unwrap().value
+        }
+        let cases: [(&str, &str, &dyn Fn(&mut World)); 6] = [
+            ("L_EFFECT_DECLARATION", "loopboth.script", &|w| {
+                capsule(w, "loopboth.script").as_object_mut().unwrap().remove("logic");
+                let script = &mut w.tables.get_mut("type").unwrap().get_mut("script").unwrap().value;
+                script["logic"].as_object_mut().unwrap().remove("max_effects");
+            }),
+            ("L_VARIABLE_OWNER", "customshow.machine.value", &|w| {
+                capsule(w, "customshow.machine.value")["home"]["capsule"] = json!("datatypes.p.date");
+            }),
+            ("L_STEP_OWNER", "errorcases.uncaught.wait", &|w| {
+                capsule(w, "errorcases.uncaught.wait")["home"]["capsule"] = json!("datatypes.p");
+            }),
+            ("L_STEP_TYPE", "errorcases.uncaught.wait", &|w| {
+                capsule(w, "errorcases.uncaught.wait")["type"]["id"] = json!("rule");
+            }),
+            ("L_TIMEOUT_SETTING", "errorcases.uncaught.wait", &|w| {
+                w.tables.get_mut("setting").unwrap().remove("logic.wait_timeout_ms");
+            }),
+            ("L_LOGIC_POLICY", "datatypes.p.date", &|w| {
+                w.tables.get_mut("type").unwrap().get_mut("rule").unwrap().value["policy"]["logic.bypassed"] =
+                    json!("off");
+            }),
+        ];
+        for (code, id, edit) in cases {
+            assert!(!codes(&|_| {}, id).contains(&code), "{id} is not refused {code} as shipped");
+            let got = codes(edit, id);
+            assert!(got.contains(&code), "{id}: wanted {code}, got {got:?}");
+        }
     }
     #[test]
     fn system_limits_use_latest_records_and_combine_targets() {

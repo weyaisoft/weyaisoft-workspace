@@ -149,3 +149,11 @@ failures:
     what_failed: 'capc prints the same T_SHARED_TYPE refusal nine times for one port in some cache examples (value-types-canonical-differs.json, cache-type-mismatch.json).'
     concerns: {schema: capsuleer-schemas/schemas/value-types.schema.json}
     status: open
+  - id: FAIL-0021
+    date: '2026-11-09'
+    kind: compiler_fault
+    what_failed: 'capc refused a script that lists the same flow twice as "exit leads to more than one step", though the exit leads to one step; it now says the same flow is listed twice (pinned by examples/invalid/script-flow-duplicate.json).'
+    concerns: {schema: capsuleer-schemas/schemas/capsule.schema.json}
+    status: closed
+    fix: PR 490
+    test: {file: crates/capsule-compiler/tests/corpus.rs, name: 'every_example_passes_or_gives_its_pinned_refusal'}

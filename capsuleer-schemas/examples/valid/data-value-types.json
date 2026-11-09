@@ -172,6 +172,76 @@
             "capsule": "datatypes.p.zone_cache",
             "port": "value"
           }
+        },
+        {
+          "from": {
+            "capsule": "datatypes.p.kind_choice",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "datatypes.p.kind_choice_cache",
+            "port": "value"
+          }
+        },
+        {
+          "from": {
+            "capsule": "datatypes.p.kind_colour",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "datatypes.p.kind_colour_cache",
+            "port": "value"
+          }
+        },
+        {
+          "from": {
+            "capsule": "datatypes.p.kind_length",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "datatypes.p.kind_length_cache",
+            "port": "value"
+          }
+        },
+        {
+          "from": {
+            "capsule": "datatypes.p.kind_timestamp",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "datatypes.p.kind_timestamp_cache",
+            "port": "value"
+          }
+        },
+        {
+          "from": {
+            "capsule": "datatypes.p.kind_ref",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "datatypes.p.kind_ref_cache",
+            "port": "value"
+          }
+        },
+        {
+          "from": {
+            "capsule": "datatypes.p.kind_style",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "datatypes.p.kind_style_cache",
+            "port": "value"
+          }
+        },
+        {
+          "from": {
+            "capsule": "datatypes.p.kind_keymap",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "datatypes.p.kind_keymap_cache",
+            "port": "value"
+          }
         }
       ]
     },
@@ -1744,6 +1814,602 @@
           }
         }
       ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "datatypes.p.kind_choice",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "datatypes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "datatypes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.datatypes.p.kind_choice.title",
+        "intent": "Carries the declared data type for p.kind_choice.",
+        "description": "An existing const or cache carries structured data through a typed wire; no new computing operations are introduced."
+      },
+      "logic": {
+        "op": {
+          "name": "const",
+          "value_type": {
+            "kind": "choice",
+            "values": [
+              "low",
+              "high"
+            ]
+          },
+          "value": "high"
+        }
+      },
+      "home": {
+        "capsule": "datatypes.p",
+        "host": "nodes"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "datatypes.p.kind_choice_cache",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "datatypes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "datatypes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.datatypes.p.kind_choice_cache.title",
+        "intent": "Carries the declared data type for p.kind_choice_cache.",
+        "description": "An existing const or cache carries structured data through a typed wire; no new computing operations are introduced."
+      },
+      "logic": {
+        "op": {
+          "name": "cache",
+          "max_age_ms": 1000
+        }
+      },
+      "home": {
+        "capsule": "datatypes.p",
+        "host": "nodes"
+      },
+      "ports": [
+        {
+          "name": "out",
+          "direction": "out",
+          "value_type": {
+            "kind": "choice",
+            "values": [
+              "low",
+              "high"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "datatypes.p.kind_colour",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "datatypes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "datatypes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.datatypes.p.kind_colour.title",
+        "intent": "Carries the declared data type for p.kind_colour.",
+        "description": "An existing const or cache carries structured data through a typed wire; no new computing operations are introduced."
+      },
+      "logic": {
+        "op": {
+          "name": "const",
+          "value_type": {
+            "kind": "colour"
+          },
+          "value": "#336699"
+        }
+      },
+      "home": {
+        "capsule": "datatypes.p",
+        "host": "nodes"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "datatypes.p.kind_colour_cache",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "datatypes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "datatypes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.datatypes.p.kind_colour_cache.title",
+        "intent": "Carries the declared data type for p.kind_colour_cache.",
+        "description": "An existing const or cache carries structured data through a typed wire; no new computing operations are introduced."
+      },
+      "logic": {
+        "op": {
+          "name": "cache",
+          "max_age_ms": 1000
+        }
+      },
+      "home": {
+        "capsule": "datatypes.p",
+        "host": "nodes"
+      },
+      "ports": [
+        {
+          "name": "out",
+          "direction": "out",
+          "value_type": {
+            "kind": "colour"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "datatypes.p.kind_length",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "datatypes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "datatypes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.datatypes.p.kind_length.title",
+        "intent": "Carries the declared data type for p.kind_length.",
+        "description": "An existing const or cache carries structured data through a typed wire; no new computing operations are introduced."
+      },
+      "logic": {
+        "op": {
+          "name": "const",
+          "value_type": {
+            "kind": "length",
+            "units": [
+              "px",
+              "percent"
+            ]
+          },
+          "value": "12px"
+        }
+      },
+      "home": {
+        "capsule": "datatypes.p",
+        "host": "nodes"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "datatypes.p.kind_length_cache",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "datatypes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "datatypes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.datatypes.p.kind_length_cache.title",
+        "intent": "Carries the declared data type for p.kind_length_cache.",
+        "description": "An existing const or cache carries structured data through a typed wire; no new computing operations are introduced."
+      },
+      "logic": {
+        "op": {
+          "name": "cache",
+          "max_age_ms": 1000
+        }
+      },
+      "home": {
+        "capsule": "datatypes.p",
+        "host": "nodes"
+      },
+      "ports": [
+        {
+          "name": "out",
+          "direction": "out",
+          "value_type": {
+            "kind": "length",
+            "units": [
+              "px",
+              "percent"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "datatypes.p.kind_timestamp",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "datatypes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "datatypes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.datatypes.p.kind_timestamp.title",
+        "intent": "Carries the declared data type for p.kind_timestamp.",
+        "description": "An existing const or cache carries structured data through a typed wire; no new computing operations are introduced."
+      },
+      "logic": {
+        "op": {
+          "name": "const",
+          "value_type": {
+            "kind": "timestamp"
+          },
+          "value": 1793059200000
+        }
+      },
+      "home": {
+        "capsule": "datatypes.p",
+        "host": "nodes"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "datatypes.p.kind_timestamp_cache",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "datatypes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "datatypes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.datatypes.p.kind_timestamp_cache.title",
+        "intent": "Carries the declared data type for p.kind_timestamp_cache.",
+        "description": "An existing const or cache carries structured data through a typed wire; no new computing operations are introduced."
+      },
+      "logic": {
+        "op": {
+          "name": "cache",
+          "max_age_ms": 1000
+        }
+      },
+      "home": {
+        "capsule": "datatypes.p",
+        "host": "nodes"
+      },
+      "ports": [
+        {
+          "name": "out",
+          "direction": "out",
+          "value_type": {
+            "kind": "timestamp"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "datatypes.p.kind_ref",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "datatypes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "datatypes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.datatypes.p.kind_ref.title",
+        "intent": "Carries the declared data type for p.kind_ref.",
+        "description": "An existing const or cache carries structured data through a typed wire; no new computing operations are introduced."
+      },
+      "logic": {
+        "op": {
+          "name": "const",
+          "value_type": {
+            "kind": "ref",
+            "to": "capsule"
+          },
+          "value": "datatypes.p"
+        }
+      },
+      "home": {
+        "capsule": "datatypes.p",
+        "host": "nodes"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "datatypes.p.kind_ref_cache",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "datatypes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "datatypes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.datatypes.p.kind_ref_cache.title",
+        "intent": "Carries the declared data type for p.kind_ref_cache.",
+        "description": "An existing const or cache carries structured data through a typed wire; no new computing operations are introduced."
+      },
+      "logic": {
+        "op": {
+          "name": "cache",
+          "max_age_ms": 1000
+        }
+      },
+      "home": {
+        "capsule": "datatypes.p",
+        "host": "nodes"
+      },
+      "ports": [
+        {
+          "name": "out",
+          "direction": "out",
+          "value_type": {
+            "kind": "ref",
+            "to": "capsule"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "datatypes.p.kind_style",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "datatypes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "datatypes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.datatypes.p.kind_style.title",
+        "intent": "Carries the declared data type for p.kind_style.",
+        "description": "An existing const or cache carries structured data through a typed wire; no new computing operations are introduced."
+      },
+      "logic": {
+        "op": {
+          "name": "const",
+          "value_type": {
+            "kind": "style"
+          },
+          "value": {
+            "base": {}
+          }
+        }
+      },
+      "home": {
+        "capsule": "datatypes.p",
+        "host": "nodes"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "datatypes.p.kind_style_cache",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "datatypes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "datatypes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.datatypes.p.kind_style_cache.title",
+        "intent": "Carries the declared data type for p.kind_style_cache.",
+        "description": "An existing const or cache carries structured data through a typed wire; no new computing operations are introduced."
+      },
+      "logic": {
+        "op": {
+          "name": "cache",
+          "max_age_ms": 1000
+        }
+      },
+      "home": {
+        "capsule": "datatypes.p",
+        "host": "nodes"
+      },
+      "ports": [
+        {
+          "name": "out",
+          "direction": "out",
+          "value_type": {
+            "kind": "style"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "datatypes.p.kind_keymap",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "datatypes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "datatypes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.datatypes.p.kind_keymap.title",
+        "intent": "Carries the declared data type for p.kind_keymap.",
+        "description": "An existing const or cache carries structured data through a typed wire; no new computing operations are introduced."
+      },
+      "logic": {
+        "op": {
+          "name": "const",
+          "value_type": {
+            "kind": "keymap"
+          },
+          "value": {
+            "bindings": []
+          }
+        }
+      },
+      "home": {
+        "capsule": "datatypes.p",
+        "host": "nodes"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "datatypes.p.kind_keymap_cache",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "datatypes"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "datatypes"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.datatypes.p.kind_keymap_cache.title",
+        "intent": "Carries the declared data type for p.kind_keymap_cache.",
+        "description": "An existing const or cache carries structured data through a typed wire; no new computing operations are introduced."
+      },
+      "logic": {
+        "op": {
+          "name": "cache",
+          "max_age_ms": 1000
+        }
+      },
+      "home": {
+        "capsule": "datatypes.p",
+        "host": "nodes"
+      },
+      "ports": [
+        {
+          "name": "out",
+          "direction": "out",
+          "value_type": {
+            "kind": "keymap"
+          }
+        }
+      ]
     }
   ],
   "text": {
@@ -1775,6 +2441,20 @@
     "capsule.datatypes.p.time.title": "p time",
     "capsule.datatypes.p.time_cache.title": "p time cache",
     "capsule.datatypes.p.zone.title": "p zone",
-    "capsule.datatypes.p.zone_cache.title": "p zone cache"
+    "capsule.datatypes.p.zone_cache.title": "p zone cache",
+    "capsule.datatypes.p.kind_choice.title": "p kind choice",
+    "capsule.datatypes.p.kind_choice_cache.title": "p kind choice cache",
+    "capsule.datatypes.p.kind_colour.title": "p kind colour",
+    "capsule.datatypes.p.kind_colour_cache.title": "p kind colour cache",
+    "capsule.datatypes.p.kind_length.title": "p kind length",
+    "capsule.datatypes.p.kind_length_cache.title": "p kind length cache",
+    "capsule.datatypes.p.kind_timestamp.title": "p kind timestamp",
+    "capsule.datatypes.p.kind_timestamp_cache.title": "p kind timestamp cache",
+    "capsule.datatypes.p.kind_ref.title": "p kind ref",
+    "capsule.datatypes.p.kind_ref_cache.title": "p kind ref cache",
+    "capsule.datatypes.p.kind_style.title": "p kind style",
+    "capsule.datatypes.p.kind_style_cache.title": "p kind style cache",
+    "capsule.datatypes.p.kind_keymap.title": "p kind keymap",
+    "capsule.datatypes.p.kind_keymap_cache.title": "p kind keymap cache"
   }
 }

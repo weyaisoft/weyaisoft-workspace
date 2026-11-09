@@ -1353,4 +1353,45 @@ mod tests {
         let actual = json!({"menu":[value_schema("menu").unwrap()],"keymap":[value_schema("keymap").unwrap()],"style":[value_schema("style").unwrap()]});
         assert_eq!(expected, actual);
     }
+
+    /// The image builder's own refusals guard what the checker has already passed, so no refused example reaches them:
+    /// each case breaks a checked world the way the guard names and asserts the builder refuses it with that code.
+    #[test]
+    fn image_builder_refuses_a_world_the_checker_would_not_pass() {
+        let docs = documents(&["program-damp", "rule-gate", "rule-minimum", "cell-family", "cell-humidity", "text.en-GB"]);
+        let schemas = schemas();
+        let code = |w: &World, docs: &[(String, Value)]| build(w, docs, &schemas).unwrap_err()[0].code;
+        fn capsule<'a>(w: &'a mut World, id: &str) -> &'a mut Value {
+            &mut w.tables.get_mut("capsule").unwrap().get_mut(id).unwrap().value
+        }
+        let shipped = world(&docs);
+        assert!(build(&shipped, &docs, &schemas).is_ok(), "the unbroken world builds");
+
+        assert_eq!(pin(&shipped, "nowhere").unwrap_err().code, "E_EMIT_PIN");
+
+        let mut w = world(&docs);
+        capsule(&mut w, "monitor.damp.gate")["family"] = json!({"of": "monitor.damp.gate"});
+        let c = w.get("capsule", "monitor.damp.gate").unwrap();
+        assert_eq!(expanded_text(&w, c, &mut BTreeSet::new()).unwrap_err().code, "E_EMIT_FAMILY", "a family cycle");
+        capsule(&mut w, "monitor.damp.gate")["family"] = json!({"of": "nowhere"});
+        let c = w.get("capsule", "monitor.damp.gate").unwrap();
+        assert_eq!(expanded_text(&w, c, &mut BTreeSet::new()).unwrap_err().code, "E_EMIT_FAMILY", "a missing family");
+
+        let mut w = world(&docs);
+        let back = json!({"from": {"capsule": "monitor.damp.gate", "port": "out"}, "to": {"capsule": "monitor.damp.minimum", "port": "a"}});
+        capsule(&mut w, "monitor.damp")["wires"].as_array_mut().unwrap().push(back);
+        let c = w.get("capsule", "monitor.damp").unwrap();
+        assert_eq!(program(&w, c).unwrap_err().code, "E_EMIT_ORDER");
+
+        let mut w = world(&docs);
+        capsule(&mut w, "monitor.damp.gate")["ports"] = json!([{"name": "out", "direction": "in", "value_type": {"kind": "boolean"}}]);
+        assert_eq!(code(&w, &docs), "E_EMIT_PORTS");
+
+        let mut w = world(&docs);
+        capsule(&mut w, "monitor.damp.gate")["type"]["id"] = json!("nowhere");
+        assert_eq!(code(&w, &docs), "E_EMIT_TYPE");
+
+        let without_settings = docs.iter().filter(|(p, _)| !p.ends_with("settings.json")).cloned().collect::<Vec<_>>();
+        assert_eq!(code(&shipped, &without_settings), "E_EMIT_SOURCE");
+    }
 }
