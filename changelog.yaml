@@ -2671,3 +2671,19 @@ entries:
       - crates/capsule-runtime/tests/lifetimes.rs
       - crates/capsule-runtime-wasm/tests/lifetimes.rs
       - https://github.com/weyaisoft/Capsuleer/pull/499
+  - date: "2026-11-09"
+    task_id: goal12_lasting_storage
+    summary: "Goal 12 (REQ-0040), fourth and last slice - device, person and world variable values survive an app restart, kept in this browser's storage or the store as their lifetime says."
+    status: verified
+    changes:
+      - "Branch feat/goal12-storage (PR 501) - capc checks lasting and lasting_reset entries in change sets; the store keeps a table of lasting values returned per profile with the world's; app/src/lasting.ts (LastingHost) seeds every bar and pop-out runtime session with session, device, person and world values and saves what runs commit; the bottom bar runs its own machine cas.machines.bar_count, counting its openings in each lifetime, shown by the Gallery's Kept between visits capsule."
+      - "Older app tests updated for the bar's own machine, the new capsule and the opening's world change set; the CAS manual and images regenerated."
+    verification:
+      - "fork/capsule-store tests/lasting.rs 4 pass; crates/capsule-compiler tests/lasting_values.rs 4 pass; app/src/lasting.test.ts 6 pass; the full app suite (127 files, 3,074 tests, 3 skipped) passes; tsc -b clean; screen-check.mjs passes."
+      - "Live on a copy of owner's store at 1440 and 320 px - a restart keeps device, person and world counts but not session; another profile shares device and world; another device keeps person and world but not device; no console errors or sideways overflow."
+      - "scripts/ci.py --event pr (14 steps) and scripts/validate_traceability.py --base origin/main passed. Two internal reviews (roadshow-progress:review-high) - fix first (its P1 fixed), then merge; notes on PRD/triage.md."
+    evidence:
+      - app/src/lasting.ts
+      - fork/capsule-store/tests/lasting.rs
+      - crates/capsule-compiler/tests/lasting_values.rs
+      - https://github.com/weyaisoft/Capsuleer/pull/501
