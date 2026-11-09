@@ -4,7 +4,7 @@ PRD/triage.md. Read-only git plumbing on the clone. Rerun: python -I records.py 
 import json, re, subprocess, os, pathlib, datetime as dt, sys
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from ukt import ukstr
+from ukt import ukday, ukstr
 from paths import REPO_ROOT, RAW
 REPO = str(REPO_ROOT)
 FLAGS = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
@@ -44,14 +44,14 @@ def main():
     head = git("rev-parse", "origin/main").strip()
     log = [l.split(" ", 1) for l in git("log", "--first-parent", "--format=%H %cI", head).splitlines()]
     log.reverse()
-    first = dt.datetime.fromisoformat(log[0][1]).date(); last = dt.datetime.fromisoformat(log[-1][1]).date()
+    day = lambda c: dt.date.fromisoformat(ukday(dt.datetime.fromisoformat(c).timestamp()))
+    first = day(log[0][1]); last = day(log[-1][1])
     snaps = []
     d = first
     while d <= last:
-        cutoff = dt.datetime.combine(d, dt.time(23, 59, 59), dt.timezone.utc)  # all data falls in GMT
         sha = None
-        for h, c in log:
-            if dt.datetime.fromisoformat(c) <= cutoff: sha = h
+        for h, c in log:   # the last commit made on or before this UK day
+            if ukday(dt.datetime.fromisoformat(c).timestamp()) <= d.isoformat(): sha = h
         if sha:
             snaps.append({"day": d.isoformat(), "sha": sha[:10], **snapshot(sha)})
         d += dt.timedelta(days=1)

@@ -290,6 +290,8 @@ def build(path, calls, results, notes, reqs, compacts, api_errors, humans, stops
 def main():
     ROOT = transcripts_dir()
     files = sorted(ROOT.glob("*.jsonl")) + sorted(ROOT.glob("*/subagents/*.jsonl"))
+    if not files:
+        raise SystemExit(f"no Claude Code transcripts in {ROOT}; the time shares need them")
     out = [analyse(f) for f in files]
     (RAW / "transcripts.json").write_text(json.dumps(out), encoding="utf-8")
     print("sessions", len(out))

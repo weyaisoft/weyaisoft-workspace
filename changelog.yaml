@@ -2698,3 +2698,17 @@ entries:
     evidence:
       - scripts/tests/test_cas_help.py
       - packages/cas/frame/text.en-GB.json
+  - date: "2026-11-09"
+    task_id: delivery_audit
+    summary: "An end-to-end audit of how long a slice takes from first commit to merge and what slows it, with how other teams handle it, and a tool that reruns the measurement at the end of each goal."
+    status: verified
+    changes:
+      - "Branch tools/delivery-metrics - docs/delivery/README.md (trend over 27 Oct to 9 Nov, ranked time shares for the solo era, research with sources, what changes and what is owner's call); scripts/delivery (fetch_github, transcripts, records, analyse, paths, ukt) writing to temp/delivery/; scripts/tests/test_delivery.py; decision delivery_audit_each_goal; task pr_gate_impacted_tests opened."
+      - "Findings - time per slice flat at 0.3 to 2.0 h a day; main's green push run 10.5 min (28 Oct) to 110.7 min (8 Nov), mostly the app suite; main red 98.6 of 335.8 h because the PR gate runs no test suite; in the solo era tests and gates took 27.0% of slice time and waiting on build and review sub-agents 31.0%."
+    verification:
+      - "The four scripts reran end to end from scripts/delivery - 493 PRs, 1,439 runs, 253 runs' step timings, 344 transcripts; fetch_github retried a GitHub 502 that ended the first attempt. scripts/tests/test_delivery.py 6 pass, and its UK-time tests fail with BST switched off."
+      - "scripts/ci.py --event pr (4 steps) and scripts/validate_traceability.py --base origin/main passed. One internal review (roadshow-progress:review-high) - fix first, no P1; its findings (three shares off by double rounding, wording, an empty-transcripts guard, the UK day cutoff, a real worktree test) fixed."
+    evidence:
+      - docs/delivery/README.md
+      - scripts/delivery/analyse.py
+      - scripts/tests/test_delivery.py

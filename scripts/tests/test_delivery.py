@@ -3,7 +3,9 @@
 keeps a checkout's transcripts."""
 import calendar
 import pathlib
+import subprocess
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "delivery"))
@@ -38,10 +40,16 @@ class TranscriptFolder(unittest.TestCase):
         self.assertEqual(paths.claude_project_dir(r"D:\Projects\Capsuleer").name, "D--Projects-Capsuleer")
         self.assertEqual(paths.claude_project_dir("D:/Projects/Capsuleer-g13").name, "D--Projects-Capsuleer-g13")
 
-    def test_transcripts_come_from_the_main_checkout(self):
-        main = paths.main_checkout()
-        self.assertTrue((main / ".git").is_dir())
-        self.assertEqual(paths.transcripts_dir(), paths.claude_project_dir(main))
+    def test_a_worktree_resolves_to_its_main_checkout(self):
+        with tempfile.TemporaryDirectory() as temp:
+            main, tree = pathlib.Path(temp, "main"), pathlib.Path(temp, "main-tree")
+            git = lambda *a: subprocess.run(["git", *a], check=True, capture_output=True,
+                                            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            git("init", "-q", str(main))
+            git("-C", str(main), "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "x")
+            git("-C", str(main), "worktree", "add", "-q", str(tree))
+            self.assertEqual(paths.main_checkout(tree), main.resolve())
+            self.assertEqual(paths.main_checkout(main), main.resolve())
 
     def test_output_stays_in_temp(self):
         self.assertEqual(paths.OUT.relative_to(paths.REPO_ROOT).as_posix(), "temp/delivery")

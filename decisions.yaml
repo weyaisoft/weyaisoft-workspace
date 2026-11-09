@@ -861,7 +861,7 @@ decisions:
       owner, 2026-11-09 - "can we audit how much the repo has regressed ... the more we progress the slower this seems
       to be getting". The audit (docs/delivery/README.md) found the time per slice flat at 0.3 to 2.0 h, but main's
       push run up from 10.5 to 110.7 min, almost all of it the whole app suite, and main red 29% of the time because
-      the local PR gate runs no test suite. In the solo era tests and fix loops took 27.1% of slice time and waiting
+      the local PR gate runs no test suite. In the solo era tests and fix loops took 27.0% of slice time and waiting
       on sub-agents 31%.
     decision: >-
       Decided by the lead (owner can overturn). scripts/delivery reruns at the end of each goal and its numbers are

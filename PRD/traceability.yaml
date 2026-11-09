@@ -97233,7 +97233,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: d3084da66f281ded2ac2c729837da90dd9a1e38362b680ecdb1a8a68bac8fd8a
+  reviewed_sha256: 5294d2c0c09e0be93cd627e724a222014ad3de472580ec5eb7f6b2054c21ed56
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -110403,7 +110403,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 8c4d0e1e3bd5ce16dc7d418196a67c747d1622087aea5abf49a891f8f0db891c
+  reviewed_sha256: 15f6fbba34399178c78833f56b867457b33d6937feb3cf6b35cbf1cecb777fe6
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -110519,7 +110519,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: ffdc2206bca41522fc947d6b7487b6a99ab2f85d980c83354800288593d6cb13
+  reviewed_sha256: 6ba5fc4c3010cde38adcc09d3b289a1b4cfb0ac1d9bc4e8502f723b0a02aea00
 - path: docs/manual/README.md
   role: support
   mode: inline
@@ -125737,7 +125737,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 1fb44205581bcc5c8bef4f8b64c258760795d99aa23fa330311ddf19377bb6fc
+  reviewed_sha256: 62a799d3bace8f2616867420feebdfe902daa0033b186638c011db3d300614d1
 - path: scripts/delivery/paths.py
   role: implementation
   mode: inline
@@ -125755,7 +125755,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: eda5afc7da8a53b0c09077eea15f78ff010b0bc827335a3a3ae5ccf0cad6c2bc
+  reviewed_sha256: 63211919f7f3ca52424a673f00f79900a80aac01eff7890e950fc0167541ee56
 - path: scripts/delivery/records.py
   role: implementation
   mode: inline
@@ -125773,7 +125773,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 34cf73bfcfadd4d987a9cf5cda38608ce020313b182479e5fafa366a03133392
+  reviewed_sha256: 73cd260d6fcd5fb54edc76c78b2c3538f5373b36fb038fc5489d468244c9cf5c
 - path: scripts/delivery/transcripts.py
   role: implementation
   mode: inline
@@ -125791,7 +125791,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 3a1eeb9979ad1812108830840695d59dfd0cdfdb05cde37db9b927f192d9d71f
+  reviewed_sha256: bd732e1c7480c86cbae411349fafa0439cd8f5d58698509a3abf38bc3817c2ae
 - path: scripts/delivery/ukt.py
   role: implementation
   mode: inline
@@ -127003,7 +127003,7 @@ files:
   - id: TST-0002
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 6223b7a3d5b0a2d590c491eb56f152bd7ccbc54ad86f212a95aedb776b0c2fdb
+  reviewed_sha256: 3d3860665be78542cddb92f5c02798f18a3acf78e0188145fe3a45a689033bf9
 - path: scripts/tests/test_dev_store.py
   role: test
   mode: inline

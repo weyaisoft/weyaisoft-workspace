@@ -11,12 +11,13 @@ the end.
 - **Time per slice hasn't grown.** The median time from first commit to merge was 0.3 to 2.0 h on every day from
   27 Oct to 9 Nov.
 - **The checks after a merge have grown about tenfold.** The median green run on main took 10.5 min on 28 Oct and
-  110.7 min on 8 Nov. Almost all of that is the whole app suite: 1.1 min on 29 Oct, 85.1 min on 8 Nov. Over the same
-  period app test files grew from 13 to 127, and Rust tests from 196 to 898.
-- **Main is red 29% of the time.** 139 of 469 runs on main failed, in 26 red spells totalling 98.6 h. The PR gate
+  110.7 min on 8 Nov. Most of that is the whole app suite: 1.1 min on 29 Oct, 85.1 min on 8 Nov. Over the same
+  period app test files grew from 13 to 126, and Rust tests from 196 to 858.
+- **Main is red 29% of the time.** It was red for 98.6 of the 335.8 h since its first run, in 26 spells, and 139 of
+  469 runs on main failed. The PR gate
   runs none of the test suites; they run only after a merge, so a break shows up about 100 min later. In the solo era,
   5 of 48 slices existed only to turn main green again.
-- **Fewer slices merge per day.** It was 29 to 45 a day up to 2 Nov, and 6 to 12 a day from 3 to 6 Nov. The team
+- **Fewer slices merge per day.** It was 29 to 45 a day from 27 Oct to 2 Nov, and 6 to 12 a day from 3 to 6 Nov. The team
   changed on 7 Nov, so codebase growth isn't the only cause.
 
 ## Trend
@@ -36,7 +37,7 @@ the end.
 | 6 Nov | 10 | 6 | 0.9 / 2.7 | 92.7 | 0/10 | 112 | 746 |
 | 7 Nov | 15 | 7 | 0.3 / 1.1 | no green run | 15/15 | 116 | 768 |
 | 8 Nov | 45 | 32 | 0.7 / 3.1 | 110.7 | 30/45 | 126 | 858 |
-| 9 Nov (to 09:22) | 19 | 9 | 0.4 / 1.4 | 98.4 | 11/19 | 127 | 898 |
+| 9 Nov (to 09:22; test counts at 09:48) | 19 | 9 | 0.4 / 1.4 | 98.4 | 11/19 | 127 | 898 |
 
 Notes on the table:
 
@@ -49,15 +50,15 @@ Notes on the table:
 
 | Rank | What | Share | Evidence |
 |---|---|---|---|
-| 1 | Tests and local gates | 27.1% | Up to 71% of test time was reruns within an hour of a failed run of the same kind. vitest failed 77 of 232 runs, cargo test 126 of 273. That 71% is an upper bound, since the method shows each new test failing first. |
+| 1 | Tests and local gates | 27.0% | Up to 71% of test time was reruns within an hour of a failed run of the same kind. vitest failed 77 of 232 runs, cargo test 126 of 273. That 71% is an upper bound, since the method shows each new test failing first. |
 | 2 | The builder's own model time | 25.5% | Thinking, writing code, records and PR text. |
 | 3 | Waiting on build sub-agents | 22.5% | 27 agents, median 24 min, p90 67.5 min; the builder sat idle for 8.0 h of their run time. |
 | 4 | Waiting on review sub-agents | 8.5% | 80 reviews for 48 slices (1.7 each), 23 of them second or later rounds; median 6.1 min. |
-| 5 | Red main | 9.1% repair slices, plus 6.3% watching CI | Repair PRs 442, 454, 466, 487 and 497. A red main shows only when the roughly 100-minute push run ends. |
-| 6 | Reading in the shell | 2.4% | git, grep, sed, inline Python. |
+| 5 | Red main | 9.1% repair slices, plus 6.2% watching CI | Repair PRs 442, 454, 466, 487 and 497. The 9.1% is a different cut: those slices' time is also counted in ranks 1 to 4. A red main shows only when the roughly 100-minute push run ends. |
+| 6 | Reading in the shell | 2.3% | git, grep, sed, inline Python. |
 | 7 | Polling and sleep loops | 2.1% | |
 | 8 | Context compaction | 1.8% | 22 compactions, 21.4 min. Re-reading afterwards isn't measured. |
-| 9 | Live checks on a store copy | 1.4% | |
+| 9 | Live checks on a store copy | 1.5% | |
 | 10 | Records and landing tools | 1.2% | Records PRs are 37% of PRs in the solo era (29 of 79), against 13% before. |
 
 Small: regenerating files (0.3%), builds (0.3%), worktree setup (0.1%). A finished background task reaches the

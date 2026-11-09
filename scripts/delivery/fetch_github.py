@@ -11,10 +11,10 @@ REPO = "weyaisoft/Capsuleer"
 FLAGS = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
 
 def run_gh(args):
-    """Run gh hidden, retrying GitHub's transient 5xx answers (a 502 mid-pagination ended a run on 2026-11-09)."""
+    """Run gh hidden, retrying GitHub's transient 5xx and GraphQL timeout answers (a 502 mid-pagination ended a run on 2026-11-09)."""
     for wait in (5, 20, 60, None):
         r = subprocess.run(["gh", *args], capture_output=True, text=True, encoding="utf-8", creationflags=FLAGS)
-        if not r.returncode or wait is None or not re.search(r"HTTP 5\d\d", r.stderr):
+        if not r.returncode or wait is None or not re.search(r"HTTP 5\d\d|Something went wrong", r.stderr):
             return r
         print(f"gh {args[0]}: {r.stderr.strip()[:80]}; retrying in {wait} s", flush=True)
         time.sleep(wait)

@@ -14,8 +14,9 @@ def claude_project_dir(checkout):
     return pathlib.Path.home() / ".claude" / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(checkout))
 
 
-def main_checkout():
-    common = subprocess.run(["git", "-C", str(REPO_ROOT), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+def main_checkout(root=REPO_ROOT):
+    """The checkout that owns root's Git folder: root itself, or the main checkout when root is a worktree."""
+    common = subprocess.run(["git", "-C", str(root), "rev-parse", "--path-format=absolute", "--git-common-dir"],
                             capture_output=True, text=True, check=True, creationflags=FLAGS).stdout.strip()
     return pathlib.Path(common).resolve().parent
 
