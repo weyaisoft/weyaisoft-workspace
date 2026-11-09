@@ -324,6 +324,9 @@
     "cas.pages.showcase.kept.counts.help": "This rule reads the bottom bar's four opening counts.",
     "cas.pages.gallery.kept.status.title": "Status",
     "cas.pages.showcase.kept.status.help": "This rule writes the four counts into the status line.",
+    "cas.tests.showcase.compact.title": "Compact program test",
+    "cas.tests.showcase.kept.title": "Kept counts test",
+    "cas.tests.showcase.running.title": "Running count test",
     "cas.pages.showcase.kept.line": "Bottom bar opened {session} this session, {device} on this device, {person} by you, {world} by everyone"
   }
 }

@@ -1,0 +1,51 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.tests.showcase.running",
+  "type": {
+    "id": "test",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.tests.showcase.running.title",
+    "intent": "Check the running program counts up once a second.",
+    "description": "With the clock 2.5 seconds after the run starts, the cycle has stepped twice, so the count badge shows 2."
+  },
+  "test": {
+    "target": {
+      "capsule": "cas.pages.showcase.running",
+      "revision": 1
+    },
+    "mode": "isolated",
+    "inputs": {},
+    "bindings": [],
+    "triggers": [],
+    "expect": {
+      "outputs": {
+        "count": 2
+      }
+    },
+    "effects": {
+      "mode": "stub",
+      "responses": []
+    },
+    "recording": {
+      "at": 1793059200000,
+      "clock": [
+        1793059202500
+      ],
+      "events": []
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794182400000
+  }
+}

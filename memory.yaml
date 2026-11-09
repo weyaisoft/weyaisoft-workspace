@@ -129,6 +129,15 @@ active_tasks:
       - "Branch fix/redraw-in-place - drawing() keeps its components across images; they read image, scene and locale from DrawnContext. keyboard-reach 14 and rollback 4 passed; the new check failed on main's old App.tsx."
       - "The whole app suite then found the error boundaries cleared an error in the commit that caught it (bar-icon-browser's error fallback); fixed with getDerivedStateFromProps. Whole app suite: 128 files, 3090 passed, 3 skipped. Internal review: four rounds, the last a pass; all must-fix and should-fix items fixed, notes on PRD/triage.md."
     blockers: []
+  - id: goal13e_cas_script_tests
+    outcome: "Goal 13 slice e (REQ-0041, 'every CAS script has a passing test capsule') - each program in the CAS package (the showcase's compact, kept and running) has a test capsule shipped in the CAS image, and a Rust guard fails, naming the capsule, when a CAS script or program has no test capsule or its test doesn't pass."
+    status: in_progress
+    acceptance_check: "crates/capsule-runtime/tests/cas_script_tests.rs reads the CAS package's scripts and programs from packages/cas/frame, runs every test capsule in app/cas-image.json that targets one with Session::run_test, and passes only when each has at least one test and every test reports pass; it fails with a test capsule taken out and with an expected output changed."
+    evidence:
+      - "Branch feat/cas-script-tests from origin/main after PR 515."
+      - "Decision (builder, wwud) - a CAS script is a script or program in packages/cas/frame. The CAS image also carries the schema library's 26 example scripts and programs (typeops, runrules and others, from the compiler's baseline of examples/valid); they are the examples' fixtures and stay out of the guard."
+      - "Paused 2026-11-09 (owner moving to T3 Code) at commit on this branch - test capsules cas.tests.showcase.compact, .kept and .running in packages/cas/frame (title keys in text.en-GB.json), app/cas-image.json rebuilt, guard crates/capsule-runtime/tests/cas_script_tests.rs. compact and kept pass. running fails - expected count 2 with recording at 1793059200000 and clock [1793059202500], actual 0, no steps; run_test passes the clock readings to the run's inputs (src/test.rs:145-149) but the cycle rule in cas.pages.showcase.running.count did not advance. Next - read how a cycle rule takes its time in a program run, then fix the test capsule (or the runtime if a cycle can't be tested at all), and show the guard failing with a test removed and with an expectation changed."
+    blockers: []
   - id: goal13d_effect_handlers
     outcome: "Goal 13 slice d (REQ-0041, 'declared effects run through their fixed handlers') - CAS runs the effects a state machine run hands it: a navigate effect (open_capsule) shows the page or focuses the capsule it names, and a notice effect (notify) shows its text in the app's notice area. A request effect, which needs an approval CAS has no screen for yet, shows a notice saying it is waiting instead of being dropped."
     status: done

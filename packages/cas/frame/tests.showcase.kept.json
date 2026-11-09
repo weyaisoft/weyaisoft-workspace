@@ -1,0 +1,65 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.tests.showcase.kept",
+  "type": {
+    "id": "test",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.tests.showcase.kept.title",
+    "intent": "Check the kept program puts each lifetime's count in its status line.",
+    "description": "Fixed counts for the bottom bar's session, device, person and world variables (1, 2, 3 and 4) give a status line naming each in its place."
+  },
+  "test": {
+    "target": {
+      "capsule": "cas.pages.showcase.kept",
+      "revision": 1
+    },
+    "mode": "isolated",
+    "inputs": {},
+    "bindings": [
+      {
+        "capsule": "cas.pages.showcase.kept.counts",
+        "port": "session",
+        "value": "1"
+      },
+      {
+        "capsule": "cas.pages.showcase.kept.counts",
+        "port": "device",
+        "value": "2"
+      },
+      {
+        "capsule": "cas.pages.showcase.kept.counts",
+        "port": "person",
+        "value": "3"
+      },
+      {
+        "capsule": "cas.pages.showcase.kept.counts",
+        "port": "world",
+        "value": "4"
+      }
+    ],
+    "triggers": [],
+    "expect": {
+      "outputs": {
+        "status": "Bottom bar opened 1 this session, 2 on this device, 3 by you, 4 by everyone"
+      }
+    },
+    "effects": {
+      "mode": "stub",
+      "responses": []
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794182400000
+  }
+}
