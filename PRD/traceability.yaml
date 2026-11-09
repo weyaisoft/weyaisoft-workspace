@@ -1951,7 +1951,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 3
     review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
-  reviewed_sha256: fc06a20337e3b27cd4e9bba03f20a99ffa452c51df56688eb3525b8dd1945c44
+  reviewed_sha256: 5d9a22f7478d929cb07cff91a05b9d6cbf7a9bc9e7d668463c5d4afc22029c74
 - path: .claude/skills/capsuleer-records/SKILL.md
   role: implementation
   mode: inline
@@ -112427,7 +112427,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 9e4b50ac9f3a8a4139850aa609dcd9376347ed59f6660cfd67190c22cb3a0670
+  reviewed_sha256: 1e6a8c3ecadf95078c01e2fd541e315db0c9ce87d404cd19d060798d0826d989
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -112820,7 +112820,7 @@ files:
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 4. Revision 5 records status
       and evidence; the mapped coverage is unchanged.
-  reviewed_sha256: 6bf00b0b63bf8608730512d1a1a68c43efe8aeaa22fdee2eda99545c48e5bdaa
+  reviewed_sha256: 5f6cc41cdd99417fec613d2bef5724a0684dcf88240d05d0eab04dc492570541
 - path: packages/cas/frame/app.json
   role: implementation
   mode: manifest
