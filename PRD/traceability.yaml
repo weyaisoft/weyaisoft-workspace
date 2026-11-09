@@ -19437,12 +19437,12 @@ files:
     review_note: Mapped when the file was added; reviewed against revision 5.
   reviewed_sha256: a8d8a52dd403bcbc0234cc8bc8dbc65b362d912d6f050a37387d5f5a712e9692
 - path: app/src/effect-handlers.test.tsx
-  role: implementation
+  role: test
   mode: inline
   reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013
-    BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028
-    BRN-0030 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039
-    REQ-0040 REQ-0041 ARC-0013 IMP-0011).
+    BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026
+    BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0041
+    TST-0026).
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -19471,6 +19471,9 @@ files:
   - id: BRN-0016
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
   - id: BRN-0019
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
@@ -19492,6 +19495,9 @@ files:
   - id: BRN-0025
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
   - id: BRN-0027
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
@@ -19501,49 +19507,34 @@ files:
   - id: BRN-0030
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
   - id: BRN-0038
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: REQ-0008
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: REQ-0009
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: REQ-0010
-    reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
-  - id: REQ-0015
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: REQ-0024
-    reviewed_revision: 3
-    review_note: Mapped when the file was added; reviewed against revision 3.
-  - id: REQ-0037
-    reviewed_revision: 3
-    review_note: Mapped when the file was added; reviewed against revision 3.
-  - id: REQ-0038
-    reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
-  - id: REQ-0039
-    reviewed_revision: 2
-    review_note: Mapped when the file was added; reviewed against revision 2.
-  - id: REQ-0040
-    reviewed_revision: 3
-    review_note: Mapped when the file was added; reviewed against revision 3.
   - id: REQ-0041
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  - id: ARC-0013
-    reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
-  - id: IMP-0011
-    reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: eedc460eba1512437becff9506a2ff2cea81650aae822c7f257a61e353bbeebe
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Mapped when the file was added; reviewed against revision 5.
+  reviewed_sha256: 6abba9be366a11cee916d773d535f702bef77d9fe7067d3fa496ae480231acdd
 - path: app/src/effect-handlers.tsx
   role: implementation
   mode: inline
