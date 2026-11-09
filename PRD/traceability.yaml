@@ -17466,9 +17466,72 @@ files:
 - path: app/spatial-runtime.test.mjs
   role: test
   mode: inline
-  reason: Mapped from its trace comment (BRN-0033 REQ-0043 ARC-0020 IMP-0024 TST-0028).
+  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0038 BRN-0039 REQ-0043 ARC-0020 IMP-0024 TST-0028).
   references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
   - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: REQ-0043
@@ -17483,7 +17546,7 @@ files:
   - id: TST-0028
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 8bdcf5e60a2a94483fe2aa08991d943209237ea4c891d04ec56eb8769759045a
+  reviewed_sha256: 96af09bdb05c326eea31c848f4d0f15056e3c431be1e7b88ebea7400ff5b6734
 - path: app/src/App.test.tsx
   role: test
   mode: inline
@@ -24787,9 +24850,72 @@ files:
 - path: app/src/spatial-hook.test.tsx
   role: test
   mode: inline
-  reason: Mapped from its trace comment (BRN-0033 REQ-0043 ARC-0020 IMP-0024 TST-0028).
+  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0038 BRN-0039 REQ-0043 ARC-0020 IMP-0024 TST-0028).
   references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
   - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: REQ-0043
@@ -24804,13 +24930,76 @@ files:
   - id: TST-0028
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 481a7994a7fec22c740a7c9db63ebb538317f624ed97b93e87175956d34db2c8
+  reviewed_sha256: c9223b6a1ddf8b134c1c23d9854efb10d4dabcb51890e4f40230dcdd51dad547
 - path: app/src/spatial.test.ts
   role: test
   mode: inline
-  reason: Mapped from its trace comment (BRN-0033 REQ-0043 ARC-0020 IMP-0024 TST-0028).
+  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0038 BRN-0039 REQ-0043 ARC-0020 IMP-0024 TST-0028).
   references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
   - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: REQ-0043
@@ -24825,13 +25014,76 @@ files:
   - id: TST-0028
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 700c017381425c0bf3fccff38cf06e79b2c669032ccb6e7fb7f6b3ef742da918
+  reviewed_sha256: 9f0e5be8f82add3e363f1f7e554ff3873d0ddceade6fd45f3248f06971a6a770
 - path: app/src/spatial.ts
   role: implementation
   mode: inline
-  reason: Mapped from its trace comment (BRN-0033 REQ-0043 ARC-0020 IMP-0024 TST-0028).
+  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0038 BRN-0039 REQ-0043 ARC-0020 IMP-0024 TST-0028).
   references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
   - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: REQ-0043
@@ -24846,7 +25098,7 @@ files:
   - id: TST-0028
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: c3b967703ba6d0d2be58868ae1e313c49fdf6818463cfe5fa6ca1449127594fe
+  reviewed_sha256: a6cf0371df11441f082d1894a5ea0fa9c3d3749d1916eed7f93624e571e1a513
 - path: app/src/text-keys.test.tsx
   role: test
   mode: inline
@@ -35792,7 +36044,70 @@ files:
   reason: JSON can't hold a trace comment; the setting catalogue exactly as released at version 5, kept
     so a store behind steps through it to the shipped version 6 (goal 14)
   references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
   - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: REQ-0043
@@ -36075,7 +36390,70 @@ files:
     setting), keeping stored dark and light, shipped beside the catalogue and found by name wherever its
     files load'
   references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
   - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: REQ-0043

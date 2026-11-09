@@ -1,4 +1,4 @@
-// trace: BRN-0033 REQ-0043 ARC-0020 IMP-0024 TST-0028
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0038 BRN-0039 REQ-0043 ARC-0020 IMP-0024 TST-0028
 // Goal 14 (REQ-0043): the layout.box payload the renderer builds for a capsule whose behaviour.spatial is on, from the
 // box map's measured boxes (src/spatial.ts). Values are exact decimal strings in px, fractions of the viewport, and
 // relations only to the capsules it is connected to or names.
