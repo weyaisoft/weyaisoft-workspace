@@ -437,8 +437,8 @@ function TryTheme({ v, field, why, refusal }: { v: RendererView; field: BoundSet
 }
 
 // Round 2 review: the setting fields' two live regions, drawn once beside the capsules (App.tsx), never inside them. A
-// store update builds a new image and redraws every capsule, which would re-insert a region drawn in a field, and a
-// re-inserted alert is spoken again; these stay, so each speaks only when its text changes. Read by screen readers
+// store update builds a new image and redraws every capsule; one drawn anew would re-insert a region drawn in its field,
+// and a re-inserted alert is spoken again; these stay, so each speaks only when its text changes. Read by screen readers
 // only: the field shows the same refusal, and an accepted theme shows as the new choice. Each turn toggles a trailing
 // no-break space, so the same words said again still change the text. The Settings… dialog draws a second copy inside
 // itself (settings-dialog.tsx), since a modal dialog makes the page's copy inert; each copy speaks only turns newer than

@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: b8cc3068e30feeb34f7216149da9eb7e87111aa33fb6d851ee0e435c476ee79c
+  reviewed_sha256: cb873e2ed03f900707a8fb33c205199f7950ef698b0aad04ffdf933dd2475389
 - path: README.md
   role: support
   mode: inline
@@ -17883,7 +17883,7 @@ files:
   - id: IMP-0021
     reviewed_revision: 5
     review_note: Ticket 2707 - first slice of the app map, the structure view with search; passes its rows to the renderer.
-  reviewed_sha256: e219a0718b1e614ab7026dca7a5764dd90d8dbf4eaac1c14bad4e4d51912bce3
+  reviewed_sha256: 4cc78dc90270580567c703008703985cdcb1bcb62c2a9e98aa1b7e45f379d14f
 - path: app/src/app-map.test.ts
   role: test
   mode: inline
@@ -18096,7 +18096,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 2707 - first slice of the app map, the structure view with search. Ticket 2745 - second
       slice, the Hidden mark and Restore.
-  reviewed_sha256: 08938024334138dcd95a9b8f6a0ba148d00cf5111bac07dcff4bb21fc91dd911
+  reviewed_sha256: 65d8d8b8f6a107023a02698b24bdd82ead519eeab71f026184816c1d9df589df
 - path: app/src/as-of.test.ts
   role: test
   mode: inline
@@ -19346,7 +19346,7 @@ files:
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
-  reviewed_sha256: 2af2315e28a9c1b6671203f2d4007602bf7adfe6f9917bdf666d9d7dc4b5d38e
+  reviewed_sha256: 2c51dab176562a056ccbda481be1f6f08d028756ce2a64bb015d11ae8a68249b
 - path: app/src/contain-fuzz.test.tsx
   role: test
   mode: inline
@@ -21303,7 +21303,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2003 round 8 - control the 600 ms clock in all early-save checks, including live redraws and pointer takeover; preserve every assertion.
-  reviewed_sha256: dff5bcc489a49f50465114bc1d40f79affba174ee5f9561085492a6ed6d8ae20
+  reviewed_sha256: 9b6bb153066541e538789678bf9c660b8f80a7b132a0959975c25b623e8f7965
 - path: app/src/float-resize-edges.test.tsx
   role: test
   mode: inline
@@ -24666,7 +24666,7 @@ files:
   - id: TST-0030
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 16eca150fedcdcdd84ecab9f615f4f7be1647ee90480d4477aec9fd6bc742aff
+  reviewed_sha256: 0fb3bd73bbc5cc067b43340b0114175e338f22101f5626c45bbaab3c60420899
 - path: app/src/rollback.tsx
   role: implementation
   mode: inline
@@ -24756,7 +24756,7 @@ files:
   - id: IMP-0025
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: b2e758134c0887e93eedd4afa19a282316b6b21225b6853e581ea299d55ff9fe
+  reviewed_sha256: 8f308eafda4cd6d97b780c0050a95a8b524866d63c423f5c2c23a7d9f9731868
 - path: app/src/text-keys.test.tsx
   role: test
   mode: inline
@@ -24969,7 +24969,7 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: e41bd63387dafaf6984429665dd966cf2914bfd9c50be6fe16d6118a3f97b002
+  reviewed_sha256: d45b5d8759e03a2929a558fb29900aa63c4a2d4214aa6ea0d2a6b2d7b26664a8
 - path: app/text-keys-screen.test.mjs
   role: test
   mode: inline
@@ -25384,7 +25384,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 9e2191f354d740cdc779fbc47a680935bd15235b0c5cea074dcc8e5f95f51731
+  reviewed_sha256: 11c68106a65cf51282e539e76f3f45818f3e6622306c080eb69af7260f8cd48d
 - path: app/src/image.ts
   role: implementation
   mode: inline
@@ -25798,7 +25798,7 @@ files:
   - id: TST-0014
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 312f531c584e038f5235a82fe6eee6bb995e582e7900f4069a1c8298fab37f6b
+  reviewed_sha256: 163ece8526ba36073bcf945c389221b833ba68b43866a6db66b93217a47d16d4
 - path: app/src/keys.test.tsx
   role: test
   mode: inline
@@ -31100,7 +31100,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2224 - exercise both menu keys and focus entry and return for Close and native Escape cancellation.
-  reviewed_sha256: 93641ac75edeae873783a8f05fb8a26f6d2913d8767368650f5f46aab163feca
+  reviewed_sha256: 780465c3df78c753164e78f68c3edc39e1d9485dfea283b31eed808cd6e5a409
 - path: app/src/setting-field-words.test.tsx
   role: test
   mode: inline
@@ -31421,7 +31421,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1877 - setting-field capsules over the six layers and type locks, with per-field
       refusal display; reset and saving are deferred.
-  reviewed_sha256: 9a40a787137907b9897143da63265fc082b16d83e028b475bb5bc6a9718a4a40
+  reviewed_sha256: a3cc2a329a27f6320d34780e5fa9bc92811b9a5e925651a9806c2724d4f1396a
 - path: app/src/settings-dialog.tsx
   role: implementation
   mode: inline
@@ -31640,7 +31640,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: d451e280722299f10493af56ab7e0b113ed56a4c0b32bb9b8a47cfb8acd2812c
+  reviewed_sha256: 489df7cde5357e9b4ad57503a37468ce8b97941150ddb8d497717049318f8c22
 - path: app/src/shown.ts
   role: implementation
   mode: inline
@@ -97548,7 +97548,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: fa6d0e0b42d9b8f96cb9ae3b31d37b03af0f959993656336eeb9748fce1d8ed2
+  reviewed_sha256: 82fc82c21ef62462c2931aa8a3826cf1c2bcf5cbe14832b13b0b456da8365c85
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -115898,7 +115898,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 6aebc8c97758aafbdb49ee68d987408e7edb3262959846354811075c3a26c750
+  reviewed_sha256: b8dd05c0281db7621bf8241f9ca651b5ca62d51951c7a22690d48f5e450fc576
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -138036,7 +138036,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2287 spec - the browser acceptance test for every opening route, keyboard reach, Escape layering and a cancelled move.
-  reviewed_sha256: b8d1b0427222152de9bd6fab127ff3d014277c71d8d9ba80a1aff5f2038c581b
+  reviewed_sha256: 3b3a642edbf2b1bd5798ee1400910baf4a7fd4e31a7940d6085b9ff86d67911f
 - path: app/status-line-browser.test.mjs
   role: test
   mode: inline

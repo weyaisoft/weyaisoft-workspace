@@ -264,17 +264,17 @@ test('with nothing to roll back the panel says so and offers no save', async () 
   expect(within(panel(6)).queryByRole('button', { name: word('cas.history.rollback.save') })).toBeNull()
 })
 
-test('a store update from elsewhere draws the page anew and keeps the open panel, its choices and focus', async () => {
+test('a store update from elsewhere redraws the page in place and keeps the open panel, its choices and focus', async () => {
   const fake = await withStore({}, threeSaves)
   await open(4)
   act(() => box(4, APP).click())
   act(() => box(4, NOTE).focus())
   const section = list().closest('[data-capsule-id]')
-  // Someone else saves the thickness; the live store reads it, which draws every capsule anew.
+  // Someone else saves the thickness; the live store reads it, which redraws every capsule in place (App.tsx's drawing).
   await saveSettings(address, 6, [{ capsule: NAV, setting: THICKNESS, value: 320, replaces_revision: 1 }], 'Set thickness elsewhere', fake.fetch)
   act(() => live.publish(BigInt(fake.world.revision), 3n))
   await waitFor(() => expect(list().querySelectorAll('li.history-entry')).toHaveLength(4))
-  expect(list().closest('[data-capsule-id]')).not.toBe(section)
+  expect(list().closest('[data-capsule-id]')).toBe(section)
   // The thickness now differs from revision 4 too; the person's unchecked status line stays unchecked.
   await waitFor(() => expect(within(panel(4)).getAllByRole('checkbox').map(r => r.closest('li')!.dataset.capsule)).toEqual([APP, NOTE, NAV]))
   expect(box(4, APP)).not.toBeChecked()
@@ -379,8 +379,8 @@ test("focus the person moved away isn't pulled back by a later redraw", async ()
   const section = list().closest('[data-capsule-id]')
   await saveSettings(address, 6, [{ capsule: NAV, setting: THICKNESS, value: 320, replaces_revision: 1 }], 'Elsewhere', fake.fetch)
   act(() => live.publish(BigInt(fake.world.revision), 3n))
-  await waitFor(() => expect(list().closest('[data-capsule-id]')).not.toBe(section))
   await waitFor(() => expect(within(panel(4)).getAllByRole('checkbox')).toHaveLength(3))
+  expect(list().closest('[data-capsule-id]'), 'redrawn in place').toBe(section)
   expect(document.activeElement).not.toBe(box(4, NOTE))
   expect(panel(4).contains(document.activeElement)).toBe(false)
 })

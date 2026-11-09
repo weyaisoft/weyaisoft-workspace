@@ -158,23 +158,31 @@ export function mapZoom(image: AppImage, id: string): MapZoom {
   return { id, path, nodes: [...nodes.values()], wires, self }
 }
 
-// A Restore the store kept brings a new image, and the engine draws every capsule anew for it (App.tsx's drawing), so
-// the Map's search text and the restored row carry over to its next draw, by the Map capsule's id; the row takes focus
-// again when it had it.
-const carried = new Map<string, { query: string; row: string; focus: boolean }>()
-
 export function AppMap({ view }: { view: RendererView }) {
   const rows = view.map ?? []
-  const owner = view.part('tree')['data-part-of']
-  const [carry] = useState(() => carried.get(owner))
-  const [query, setQuery] = useState(carry?.query ?? '')
-  const [active, setActive] = useState(carry?.row)
+  const [query, setQuery] = useState('')
+  const [active, setActive] = useState<string>()
   const tree = useRef<HTMLUListElement>(null)
+  // A Restore the store kept brings a new image, which redraws the Map in place (App.tsx's drawing); the restored row
+  // takes focus back once that image shows it, when focus was in the Map and is still on that row or its Restore (or
+  // fell to the page when Restore went); focus the person has moved anywhere else, the search box included, stays.
+  const refocus = useRef<string>()
+  const latest = useRef(rows)
   useLayoutEffect(() => {
-    if (!carry || carried.get(owner) !== carry) return
-    carried.delete(owner)
-    if (carry.focus) tree.current?.querySelector<HTMLElement>(`[data-map-row="${CSS.escape(carry.row)}"]`)?.focus()
-  }, [carry, owner])
+    latest.current = rows
+    const id = refocus.current
+    if (!id) return
+    const target = tree.current?.querySelector<HTMLElement>(`[data-map-row="${CSS.escape(id)}"]`)
+    const here = document.activeElement
+    if (here && here !== document.body && !target?.contains(here)) {
+      refocus.current = undefined
+      return
+    }
+    if (rows.find(each => each.id === id)?.hidden !== true && target) {
+      refocus.current = undefined
+      target.focus()
+    }
+  }, [rows])
   const kept = useMemo(() => mapMatches(rows, query), [rows, query])
   const shown = rows.filter(row => kept.has(row.id))
   // The row Tab reaches: the last one focused while it's shown, or the first shown row.
@@ -237,18 +245,26 @@ export function AppMap({ view }: { view: RendererView }) {
   // One Restore at a time; a refused one shows on its row until that row's next Restore.
   const restoring = useRef(false)
   const [failures, setFailures] = useState<ReadonlyMap<string, string>>(new Map())
+  // A refusal goes once its row is no longer hidden, however it was restored (another page, a command), and one that
+  // comes back after the row was restored that way isn't shown.
+  useEffect(() => {
+    const hidden = new Set(rows.filter(row => row.hidden).map(row => row.id))
+    setFailures(previous => [...previous.keys()].every(id => hidden.has(id)) ? previous
+      : new Map([...previous].filter(([id]) => hidden.has(id))))
+  }, [rows])
   const restore = async (id: string) => {
     if (restoring.current || !store) return
     restoring.current = true
     setFailures(previous => { const next = new Map(previous); next.delete(id); return next })
     // The row stays and loses its mark; focus in the Map goes back to it.
-    const focus = !!tree.current?.closest('[data-capsule-id]')?.contains(document.activeElement)
-    carried.set(owner, { query, row: id, focus })
+    if (tree.current?.closest('[data-capsule-id]')?.contains(document.activeElement)) refocus.current = id
+    setActive(id)
     try {
       await saveShown(store, id, true)
     } catch (error) {
-      carried.delete(owner)
-      setFailures(previous => new Map(previous).set(id, `The capsule was not restored. ${(error as Error).message}`))
+      refocus.current = undefined
+      if (latest.current.find(row => row.id === id)?.hidden)
+        setFailures(previous => new Map(previous).set(id, `The capsule was not restored. ${(error as Error).message}`))
     } finally { restoring.current = false }
   }
   const escape = (event: KeyboardEvent<HTMLDivElement>) => {

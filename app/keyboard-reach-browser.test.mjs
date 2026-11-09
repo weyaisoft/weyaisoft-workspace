@@ -479,9 +479,8 @@ for (const width of [1440, 375]) test(`at ${width} px Tab and Shift+Tab reach ev
       await expect.poll(() => shownPages(page)).toEqual([surface.page])
       // The bottom bar opens by Enter on its closed strip; its command line is then drawn.
       const bar = page.locator('[data-capsule-id="cas.bar.bottom"]')
-      // Opening it saves its opening count (goal 12d), and the store's live update of that save redraws the app as a new
-      // tree; the lap waits for it, since a redraw mid-lap replaces the very controls it is counting. Once a store read
-      // updates the app in place (PRD/triage.md, keyboard-reach fix row), this wait for a redraw goes.
+      // Opening it saves its opening count (goal 12d) and the page reads the store back; that read redraws the app in place,
+      // so the controls the laps count are the ones already drawn (a new tree mid-lap replaced them, failing main twice).
       if (await bar.getAttribute('data-state') !== 'open') {
         const saves = fake.changeSets().length
         await page.evaluate(() => { window.__drawnApp = document.querySelector('[data-capsule-id="cas.app"]') })
@@ -489,7 +488,8 @@ for (const width of [1440, 375]) test(`at ${width} px Tab and Shift+Tab reach ev
         await page.keyboard.press('Enter')
         await expect.poll(() => bar.getAttribute('data-state')).toBe('open')
         await expect.poll(() => fake.changeSets().length, `${surface.page}: opening the bottom bar saves its count`).toBeGreaterThan(saves)
-        await expect.poll(() => page.evaluate(() => !window.__drawnApp.isConnected), `${surface.page}: the save's live update has redrawn the app`).toBe(true)
+        await expect.poll(() => fake.procedures().lastIndexOf('setting_values') > fake.procedures().lastIndexOf('apply_change_set'),
+          `${surface.page}: the page reads the store back after the save`).toBe(true)
         await expect.poll(() => bar.getAttribute('data-state')).toBe('open')
       }
       if (surface.search) {
@@ -513,6 +513,7 @@ for (const width of [1440, 375]) test(`at ${width} px Tab and Shift+Tab reach ev
       const forward = await lap(page, 'Tab', limit)
       const backward = await lap(page, 'Shift+Tab', limit)
       expect(await page.evaluate(() => window.__lapApp.isConnected), `${surface.page}: nothing redrew the app during the laps`).toBe(true)
+      expect(await page.evaluate(() => window.__drawnApp.isConnected), `${surface.page}: the bar's save and its read redrew the app in place`).toBe(true)
       // Tab alone reaches every tab stop the DOM draws on its lap, and Shift+Tab alone reaches every stop it draws on its
       // own, the same as Tab backwards. A hidden bar's zone opens the bar when focus reaches it and hands focus into it
       // (src/frame.tsx): going forward to the bar itself, going backward to the bar's last control. So the zone is

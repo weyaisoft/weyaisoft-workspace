@@ -296,8 +296,8 @@ test('the Map marks a hidden capsule Hidden; Restore saves placement.shown = tru
   await waitFor(() => expect(row(NOTE).querySelector('.app-map-hidden')).toBeNull())
   expect(restoreOf(NOTE)).toBeNull()
   expect(screen.queryAllByRole('alert')).toEqual([])
-  // The Map drawn anew for the store's new image keeps the search text, and focus is back on the row.
-  expect(row(NOTE)).not.toBe(before)
+  // The Map redrawn in place for the store's new image keeps the search text, and focus is back on the row.
+  expect(row(NOTE)).toBe(before)
   expect(screen.getByRole('searchbox', { name: word('cas.map.search') })).toHaveValue('note')
   await waitFor(() => expect(document.activeElement).toBe(row(NOTE)))
   expect(source.values?.map(v => [v.capsule, v.setting, v.scope, v.value, v.revision])).toEqual([[NOTE, SHOWN, 'personal', true, 2]])
@@ -620,4 +620,68 @@ test('a capsule whose removable resolves false is never transient: hidden by a s
   expect(isFinal(image, image.capsules[NOTE])).toBe(false)
   expect(mapRows(image, 'en-GB').find(r => r.id === NOTE)).toMatchObject({ hidden: true })
   expect(mapRows(image, 'en-GB').find(r => r.id === NOTE)).not.toHaveProperty('final')
+})
+
+// The Map is redrawn in place for each new image (App.tsx's drawing), so what it holds after a Restore must follow the
+// image: a refusal goes once the capsule is restored some other way, and focus the person took elsewhere stays there.
+test('a refused Restore\'s message goes once the capsule is restored elsewhere', async () => {
+  const { fake } = await withStore(undefined, { values: [stored(NOTE, SHOWN, 'personal', false)] }, MAP)
+  await waitFor(() => expect(restoreOf(NOTE)).not.toBeNull())
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => String(input).endsWith('/apply_change_set')
+    ? new Response(JSON.stringify({ refusals: [{ code: 'R_REPLACES_REVISION', path: 'settings', message: 'Refused.' }] }), { status: 530 })
+    : fake.fetch(input, init)))
+  fireEvent.click(restoreOf(NOTE)!)
+  await waitFor(() => expect(within(row(NOTE)).getByRole('alert')).toBeInTheDocument())
+  fake.writeValue(stored(NOTE, SHOWN, 'personal', true, { revision: 2 }))
+  act(() => live.publish(BigInt(fake.world.revision), BigInt(fake.world.revision)))
+  await waitFor(() => expect(row(NOTE).querySelector('.app-map-hidden')).toBeNull())
+  expect(within(row(NOTE)).queryByRole('alert'), 'the refusal went with the Hidden mark').toBeNull()
+})
+
+// The save is held until land() lets it through, so the person can act before the Restore lands.
+const holdSaves = (fake: ReturnType<typeof fakeStore>, reply?: () => Response) => {
+  let land!: () => void
+  const held = new Promise<void>(resolve => { land = resolve })
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    if (!String(input).endsWith('/apply_change_set')) return fake.fetch(input, init)
+    await held
+    return reply ? reply() : fake.fetch(input, init)
+  }))
+  return () => land()
+}
+
+test("a refusal that comes back after the capsule was restored elsewhere isn't shown", async () => {
+  const { fake } = await withStore(undefined, { values: [stored(NOTE, SHOWN, 'personal', false)] }, MAP)
+  await waitFor(() => expect(restoreOf(NOTE)).not.toBeNull())
+  const land = holdSaves(fake, () => new Response(JSON.stringify({ refusals: [{ code: 'R_REPLACES_REVISION', path: 'settings',
+    message: 'Refused.' }] }), { status: 530 }))
+  fireEvent.click(restoreOf(NOTE)!)
+  fake.writeValue(stored(NOTE, SHOWN, 'personal', true, { revision: 2 }))
+  act(() => live.publish(BigInt(fake.world.revision), BigInt(fake.world.revision)))
+  await waitFor(() => expect(row(NOTE).querySelector('.app-map-hidden')).toBeNull())
+  land()
+  await act(async () => { await new Promise(resolve => setTimeout(resolve, 30)) })
+  expect(within(row(NOTE)).queryByRole('alert'), 'no refusal on a row that is no longer hidden').toBeNull()
+})
+
+test.each([
+  ['a button outside the Map', () => {
+    const map = row(NOTE).closest('[data-capsule-id]')!
+    return [...document.querySelectorAll<HTMLElement>('button')].find(each => !map.contains(each))!
+  }],
+  ["the Map's search box", () => screen.getByRole('searchbox', { name: word('cas.map.search') })],
+] as const)('focus the person moves to %s before a Restore lands stays there', async (_, away) => {
+  const { fake } = await withStore(undefined, { values: [stored(NOTE, SHOWN, 'personal', false)] }, MAP)
+  await waitFor(() => expect(restoreOf(NOTE)).not.toBeNull())
+  const land = holdSaves(fake)
+  const button = restoreOf(NOTE)!
+  button.focus()
+  fireEvent.click(button)
+  const there = away()
+  act(() => there.focus())
+  expect(document.activeElement).toBe(there)
+  land()
+  await waitFor(() => expect(row(NOTE).querySelector('.app-map-hidden')).toBeNull())
+  await act(async () => { await new Promise(resolve => setTimeout(resolve, 30)) })
+  expect(document.activeElement, 'focus stays where the person put it').toBe(there)
 })

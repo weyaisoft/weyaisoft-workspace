@@ -50,9 +50,14 @@ function LateImage({ initial, gate }: { initial: AppImage; gate: { draw?: (image
   return <ImageView image={image} />
 }
 
-const moves: { name: string; values: [string, Session][]; shelf: string[]; dest: string[] }[] = [
+// kept: the capsule stays in its parent, so the image redrawn in place (App.tsx's drawing) keeps its element rather than
+// replacing it (reorder Later moves that element itself; jsdom keeps focus on a moved element where a browser drops it,
+// so reorder-browser.test.mjs's D4 proves focus follows it); a capsule given a new parent is drawn anew there.
+const moves: { name: string; values: [string, Session][]; shelf: string[]; dest: string[]; kept?: true }[] = [
   { name: 'reorder Earlier', values: [['alpha', { order: 1 }], ['beta', { order: 0 }]],
-    shelf: ['beta', 'alpha', 'gamma'], dest: ['outsider'] },
+    shelf: ['beta', 'alpha', 'gamma'], dest: ['outsider'], kept: true },
+  { name: 'reorder Later', values: [['beta', { order: 2 }], ['gamma', { order: 1 }]],
+    shelf: ['alpha', 'gamma', 'beta'], dest: ['outsider'], kept: true },
   { name: 'Swap with', values: [['beta', { target: 'dest/members', order: 0 }], ['outsider', { target: 'shelf/members', order: 1 }]],
     shelf: ['alpha', 'outsider', 'gamma'], dest: ['beta'] },
   { name: 'Place-in', values: [['beta', { target: 'dest/members' }]],
@@ -60,7 +65,7 @@ const moves: { name: string; values: [string, Session][]; shelf: string[]; dest:
   { name: 'drag drop', values: [['beta', { target: 'dest/members', order: 0 }], ['outsider', { order: 1 }]],
     shelf: ['alpha', 'gamma'], dest: ['beta', 'outsider'] },
 ]
-test.each(moves)('D1 $name: focus survives a replacement committed after the view update', async move => {
+test.each(moves)('D1 $name: focus survives a replacement or move committed after the view update', async move => {
   const before = fixture(), after = withTargets(before, new Map(move.values)), gate: { draw?: (image: AppImage) => void } = {}
   const drawing = <LateImage initial={before} gate={gate} />
   const view = render(<Keeper view={before}>{drawing}</Keeper>)
@@ -74,8 +79,11 @@ test.each(moves)('D1 $name: focus survives a replacement committed after the vie
   expect(at(view.container, 'beta')).toBe(original)
   // Commit two: only the drawing child updates. Even an effect on every Keeper render cannot handle this case.
   act(() => gate.draw!(after))
-  expect(original.isConnected).toBe(false)
-  expect(at(view.container, 'beta')).not.toBe(original)
+  if (move.kept) expect(at(view.container, 'beta'), 'the same element').toBe(original)
+  else {
+    expect(original.isConnected).toBe(false)
+    expect(at(view.container, 'beta')).not.toBe(original)
+  }
   expect(childrenOf(view.container, 'shelf')).toEqual(move.shelf)
   expect(childrenOf(view.container, 'dest')).toEqual(move.dest)
   expect(view.container.querySelectorAll('[role="alert"]')).toHaveLength(0)

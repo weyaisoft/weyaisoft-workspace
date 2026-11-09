@@ -65,16 +65,23 @@ export function measureCapsules(elements: ReadonlyMap<string, HTMLElement>): Cap
   })
 }
 
+// A boundary tries again when its reset prop changes. The image is redrawn in place (drawing), so the update that
+// brings a new reset can also be the one that fails: the error is cleared before that render, never after it, and an
+// error the new reset's own render throws stays shown.
+interface Tried { error?: Error; reset: unknown }
+const untried = Symbol('untried')
+const retried = (props: { reset: unknown }, state: Tried) => props.reset === state.reset ? null : { reset: props.reset, error: undefined }
+const caught = (error: unknown) => ({ error: error instanceof Error ? error : new Error(String(error)) })
+
 // failed tells the capsule's outer element whether the boundary is showing an error, so it can draw in a form the
 // alert fits. Below the alert it draws its after prop, the capsule's children (goal 6), in a boundary of their own, so
 // a child that can't draw there takes nothing else with it.
-class CapsuleBoundary extends Component<{ children: ReactNode; after?: ReactNode; reset: unknown; failed: (failed: boolean) => void }, { error?: Error }> {
-  state: { error?: Error } = {}
-  static getDerivedStateFromError(error: unknown) { return { error: error instanceof Error ? error : new Error(String(error)) } }
+class CapsuleBoundary extends Component<{ children: ReactNode; after?: ReactNode; reset: unknown; failed: (failed: boolean) => void }, Tried> {
+  state: Tried = { reset: untried }
+  static getDerivedStateFromProps = retried
+  static getDerivedStateFromError = caught
   componentDidCatch() { this.props.failed(true) }
-  componentDidUpdate(previous: Readonly<{ children: ReactNode; reset: unknown }>) {
-    if (previous.reset !== this.props.reset && this.state.error) { this.setState({ error: undefined }); this.props.failed(false) }
-  }
+  componentDidUpdate(_: unknown, previous: Readonly<Tried>) { if (previous.error && !this.state.error) this.props.failed(false) }
   render() {
     return this.state.error ? <><p role="alert" className="capsule-error">{this.state.error.message}</p>
       {this.props.after !== undefined && <QuietBoundary>{this.props.after}</QuietBoundary>}</> : this.props.children
@@ -88,12 +95,10 @@ class QuietBoundary extends Component<{ children: ReactNode }, { failed: boolean
 }
 // Around a child a failed container draws below its alert (Children): one that fails before its own boundary is drawn
 // shows its error in its slot, naming it, and takes no sibling with it. It tries again once the child's entry changes.
-class ChildBoundary extends Component<{ id: string; reset: unknown; children: ReactNode }, { error?: Error }> {
-  state: { error?: Error } = {}
-  static getDerivedStateFromError(error: unknown) { return { error: error instanceof Error ? error : new Error(String(error)) } }
-  componentDidUpdate(previous: Readonly<{ reset: unknown }>) {
-    if (previous.reset !== this.props.reset && this.state.error) this.setState({ error: undefined })
-  }
+class ChildBoundary extends Component<{ id: string; reset: unknown; children: ReactNode }, Tried> {
+  state: Tried = { reset: untried }
+  static getDerivedStateFromProps = retried
+  static getDerivedStateFromError = caught
   render() {
     return this.state.error ? <p role="alert" className="capsule-error">{`${this.props.id}: ${this.state.error.message}`}</p>
       : this.props.children
@@ -271,7 +276,7 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
   const root = appId ?? roots[0]
   const moved = useFloatMoves(source, root, elements.current, store)
   // Where the person put capsules from their menus this session (ticket 2019) stands in for the stored placement.target,
-  // as a new image, so everything redraws and re-attaches as it does for a live update.
+  // as a new image, so everything redraws in place as it does for a live update.
   const placed = useMemo(() => withTargets(source, moved.targets), [source, moved.targets])
   // A named layout previewed from the menu (ticket 2580) draws in place of the person's own values; the menu itself keeps
   // reading the person's own image.
@@ -338,10 +343,13 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
   const shownNotices = effectNotices ? <>{notices}{effectNotices}</> : notices
   const dock = useDockMoves(image, locale, root, elements.current, moved.moves, drawn,
     () => framedCapsules(image, layout, root, frame, folds, given), machines?.drag)
-  // The drawing components keep their identity while the frame state changes, so choosing a page, tab or bar
-  // redraws in place instead of remounting the tree and losing focus.
-  const Draw = useMemo(() => drawing(image, layout, locale, registry, contracts, elements.current),
-    [image, layout, locale, registry, contracts])
+  // The drawing components keep their identity while the frame state or the image changes, so choosing a page, tab or
+  // bar, or a store read after a save, redraws in place instead of remounting the tree and losing focus and state.
+  const Draw = useMemo(() => drawing(registry, contracts, elements.current), [registry, contracts])
+  const floatRanks = useMemo(() => floatingPriorities(image), [image])
+  // An app_map draws every capsule in this image (src/app-map.tsx); its rows are worked out once per image.
+  const map = useMemo(() => { let mapped: MapRow[] | undefined; return () => mapped ??= mapRows(image, locale) }, [image, locale])
+  const drawnNow = useMemo(() => ({ image, layout, locale, floatRanks, map }), [image, layout, locale, floatRanks, map])
   useLayoutEffect(() => {
     const element = elements.current.get(root)
     if (element) return keepStacking(image, element, elements.current)
@@ -378,7 +386,8 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
   return <FrameContext.Provider value={frame}><FoldContext.Provider value={folds}><MoveContext.Provider value={moved.moves}>
     <StoredContext.Provider value={stored}><SettingEditContext.Provider value={edits}><DockMoveContext.Provider value={dock}>
     <LayoutContext.Provider value={layouts}><NoticeContext.Provider value={shownNotices}><CommandLineContext.Provider value={commands}>
-    <HistoryContext.Provider value={history}><Draw id={root} ancestors={[]} style={theme.style} /></HistoryContext.Provider></CommandLineContext.Provider></NoticeContext.Provider>
+    <HistoryContext.Provider value={history}><DrawnContext.Provider value={drawnNow}><Draw id={root} ancestors={[]} style={theme.style} />
+    </DrawnContext.Provider></HistoryContext.Provider></CommandLineContext.Provider></NoticeContext.Provider>
     {/* Beside the capsules, so a redraw of them (a new image) never re-inserts what's already been spoken. */}
     <SettingAnnouncer />
     {menu.open && <MenuLayer key={menu.open.serial} image={placed} locale={locale} open={menu.open} style={theme.style}
@@ -604,13 +613,14 @@ function SpacingHost({ owner, host, gap, structure, image, sequence, framed = fa
     data-spacing-columns={layout.columns > 1 ? layout.columns : undefined} style={{ gap }}>{children(layout, flows, gave)}</div>
 }
 
-function drawing(image: AppImage, layout: Scene, locale: string, registry: Record<string, Renderer>,
-  contracts: Record<string, Contract>, elements: Map<string, HTMLElement>) {
-  const floatRanks = floatingPriorities(image)
-  // An app_map draws every capsule in this image (src/app-map.tsx); its rows are worked out once per drawing.
-  let mapped: MapRow[] | undefined
-  const map = () => mapped ??= mapRows(image, locale)
+// What the drawing components draw from: the image, its scene and locale, and what is worked out once per image. They
+// read it from context, so a new image (a store read, a live update, a Move) redraws the tree in place.
+interface Drawn { image: AppImage; layout: Scene; locale: string; floatRanks: ReturnType<typeof floatingPriorities>; map: () => MapRow[] }
+const DrawnContext = createContext<Drawn | undefined>(undefined)
+
+function drawing(registry: Record<string, Renderer>, contracts: Record<string, Contract>, elements: Map<string, HTMLElement>) {
   function Content({ id, ancestors, form, problem }: { id: string; ancestors: string[]; form: Form; problem?: string }) {
+    const { image, layout, locale, map } = useContext(DrawnContext)!
     const frame = useFrame(), folds = useContext(FoldContext), stored = useContext(StoredContext)
     const capsule = image.capsules[id]
     // lifecycle.runs_hidden: while this capsule draws its program's status or count, a timed program's steps redraw this
@@ -764,6 +774,7 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
   // arrange() refuses (its error is the alert), a child already drawn above it and a folded capsule's children are left
   // out.
   function Children({ id, ancestors, form }: { id: string; ancestors: string[]; form: Form }) {
+    const { image, layout, locale, floatRanks } = useContext(DrawnContext)!
     const frame = useFrame(), folds = useContext(FoldContext)
     if (form === 'full' && foldable(image.capsules[id]) && folds.folded(id)) return null
     return [...layout.children.get(id) ?? []].map(([host, ids]) => {
@@ -778,6 +789,7 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
   }
   function Draw({ id, ancestors, parent, form = 'full', gaveWay = false, style }: { id: string; ancestors: string[]; parent?: string; form?: Form;
     gaveWay?: boolean; style?: CSSProperties }) {
+    const { image, layout, locale, floatRanks } = useContext(DrawnContext)!
     const frame = useFrame(), context = useContext(StoredContext), { mark } = context
     // Ticket 2618: while Ctrl+Alt is held over the wheel, the app root names the layout being previewed, or why none is.
     const caption = useContext(LayoutContext)?.caption, notices = useContext(NoticeContext)
