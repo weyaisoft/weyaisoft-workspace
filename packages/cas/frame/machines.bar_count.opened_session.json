@@ -12,6 +12,7 @@
   },
   "text": {
     "title_key": "cas.machines.bar_count.opened_session.title",
+    "help_key": "cas.machines.bar_count.opened_session.help",
     "intent": "Keep how often the bar has been opened this session.",
     "description": "A shared count whose lifetime is session, so it lasts exactly as long as that lifetime says."
   },

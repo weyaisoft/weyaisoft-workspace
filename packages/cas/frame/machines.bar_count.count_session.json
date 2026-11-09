@@ -12,6 +12,7 @@
   },
   "text": {
     "title_key": "cas.machines.bar_count.count_session.title",
+    "help_key": "cas.machines.bar_count.count_session.help",
     "intent": "Set the count to the next one.",
     "description": "Sets the shared count when the bar opens."
   },

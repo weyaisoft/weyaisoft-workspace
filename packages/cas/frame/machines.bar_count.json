@@ -12,6 +12,7 @@
   },
   "text": {
     "title_key": "cas.machines.bar_count.title",
+    "help_key": "cas.machines.bar_count.help",
     "intent": "Show and hide a bar as the default machine does, and count each opening.",
     "description": "The default bar visibility machine's states and transitions, whose visible state's entry adds one to a shared count of each lasting lifetime."
   },
