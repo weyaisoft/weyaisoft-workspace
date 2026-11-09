@@ -46,7 +46,8 @@ fn generated(size:usize)->PathBuf {
         .map(|v| if v["schema"] == "capsuleer/capsule@1" { 1 } else { v["capsules"].as_array().map_or(0,Vec::len) }).sum();
     let out=Path::new(env!("CARGO_MANIFEST_DIR")).join("target").join(format!("s4-world-{size}-baseline-{baseline}"));
     // The tests run in parallel and share the world: one generates it while the rest wait, and it is written beside
-    // its place and moved in whole, so no test reads a half-written world and a run that stopped mid-way leaves none.
+    // its place and moved in whole, so no test reads a half-written world. A run stopped mid-way can leave a
+    // `.partial-<pid>` scratch folder, which later runs ignore since their process id differs.
     static GENERATING: Mutex<()> = Mutex::new(());
     let _one = GENERATING.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
     if !out.exists() {
@@ -57,8 +58,10 @@ fn generated(size:usize)->PathBuf {
         #[cfg(windows)] { use std::os::windows::process::CommandExt; command.creation_flags(0x08000000); }
         assert!(command.status().unwrap().success());
         // Another test process may have moved its own copy in first; that one is as good.
-        if fs::rename(&partial, &out).is_err() && out.exists() { let _ = fs::remove_dir_all(&partial); }
-        assert!(out.exists(), "the generated world {} is missing", out.display());
+        if let Err(error) = fs::rename(&partial, &out) {
+            let _ = fs::remove_dir_all(&partial);
+            assert!(out.exists(), "could not move the generated world into {}: {error}", out.display());
+        }
     }
     out
 }
