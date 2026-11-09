@@ -18,6 +18,7 @@ temp/, so landing doesn't rerun what already passed on the same code (decision d
 stopped merges on 2026-10-30 when a pull request waited on checks already run). Every child starts hidden.
 """
 import argparse
+import functools
 import json
 import os
 from pathlib import Path
@@ -46,6 +47,7 @@ RUNTIME_PACKAGE = "capsule-runtime-wasm"
 RUNTIME_MARK = "capsule_runtime_wasm"
 APP_INPUTS = ("app/", "packages/", "capsuleer-schemas/")
 TAIL = 40
+CODE = (".ts", ".tsx", ".mjs", ".js")
 
 
 class Refused(Exception):
@@ -160,7 +162,7 @@ def _capsuleer_trace(root, out):
             local.busy = False
     def dump():
         with open(out, "w", encoding="utf-8") as handle:
-            json.dump(sorted(seen), handle)
+            json.dump(sorted(list(seen)), handle)   # a copy: another thread may still be adding reads
     sys.addaudithook(hook)
     atexit.register(dump)
     return seen
@@ -196,6 +198,7 @@ sys.exit(0 if result.wasSuccessful() else 1)
 '''
 
 
+@functools.cache
 def reads_dir():
     """One record per test file, shared by every worktree: the main checkout's temp/, found from Git's common
     folder."""
@@ -232,28 +235,41 @@ def scripts_tests(changed):
     return steps
 
 
-def save_reads(name, path):
-    """Add what a traced test file read to its record; with no path, forget the record.
+def save_reads(name, path, passed=True):
+    """Add what a traced test file read (the JSON list at `path`, if any) to its record.
 
     A record only grows: another worktree's branch, or a run that skipped tests on this machine, may read less,
-    and a missing read would let a change through untested. Each write replaces the file whole, so a run in
-    another worktree never sees half of it."""
+    and a missing read would let a change through untested. A failed run may have stopped before reading
+    everything, so it also adds "/", which any change reaches; the next pass takes "/" out again. Each write
+    replaces the file whole, so a run in another worktree never sees half of it."""
     store = reads_dir() / f"{name}.json"
-    if path is None:
-        store.unlink(missing_ok=True)
-        return
-    reads = (recorded(name) or set()) | set(json.loads(Path(path).read_text(encoding="utf-8")))
+    new = set(json.loads(Path(path).read_text(encoding="utf-8"))) if path else set()
+    reads = ((recorded(name) or set()) - {"/"}) | new if passed else (recorded(name) or set()) | new | {"/"}
     store.parent.mkdir(parents=True, exist_ok=True)
     partial = store.with_name(f"{store.name}.{os.getpid()}.part")
     partial.write_text(json.dumps(sorted(reads), indent=1), encoding="utf-8")
-    os.replace(partial, store)
+    replace(partial, store)
+
+
+def replace(partial, store, wait=0.05, tries=200):
+    """os.replace, waiting while another process has the record open: Windows refuses to replace an open file
+    (WinError 5), and a reader holds it only for one read, so 10 s is far beyond any real hold."""
+    for attempt in range(tries):
+        try:
+            os.replace(partial, store)
+            return
+        except PermissionError:
+            if attempt == tries - 1:
+                partial.unlink(missing_ok=True)
+                raise
+            time.sleep(wait)
 
 
 def app_code_naming(marks):
     """The app's code files whose text contains any of the marks."""
     found = []
     for path in git("ls-files", "app").splitlines():
-        if path.startswith("app/node_modules/") or not path.endswith((".ts", ".tsx", ".mjs", ".js")):
+        if path.startswith("app/node_modules/") or not path.endswith(CODE):
             continue
         try:
             text = (ROOT / path).read_text(encoding="utf-8")
@@ -271,8 +287,15 @@ def runtime_loaders():
 
 def importers(deleted):
     """App files that still name a deleted file in a path (`./x`, `../src/x`). vitest related can't follow imports
-    of a file that is gone, so its importers stand in for it."""
-    return app_code_naming(["/" + Path(path).stem for path in deleted]) if deleted else []
+    of a file that is gone, so its importers stand in for it. An index file is imported by its folder's name, and a
+    data file is usually loaded by a pattern over its folder (`import.meta.glob('.../frame/*.json')`), so for those
+    the folder's name counts too."""
+    marks = set()
+    for path in map(Path, deleted):
+        marks.add("/" + path.stem)
+        if path.stem == "index" or path.suffix not in CODE:
+            marks.add("/" + path.parent.name)
+    return app_code_naming(sorted(marks)) if marks else []
 
 
 def app_tests(changed, crates):
@@ -313,7 +336,7 @@ def plan(base):
 def stamp_key(base):
     """HEAD's tree and the base commit, or None while the working tree has changes or new files the tests would
     also see."""
-    if git("status", "--porcelain"):
+    if git("status", "--porcelain", "--untracked-files=all"):
         return None
     return {"tree": git("rev-parse", "HEAD^{tree}"), "base": git("rev-parse", base)}
 
@@ -335,8 +358,7 @@ def run(steps):
             result = subprocess.run(command, cwd=step["cwd"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                     text=True, encoding="utf-8", errors="replace", creationflags=HIDDEN)
             if step.get("traced"):
-                # A failed run may stop before it reads everything, so its record goes and the file runs next time.
-                save_reads(step["traced"], reads if result.returncode == 0 and reads.is_file() else None)
+                save_reads(step["traced"], reads if reads.is_file() else None, passed=result.returncode == 0)
         seconds = time.monotonic() - started
         total += seconds
         if result.returncode:

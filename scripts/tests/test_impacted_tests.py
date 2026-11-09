@@ -114,21 +114,42 @@ class ScriptsSelection(unittest.TestCase):
         (self.store / "test_ci.py.json").write_text("{half", encoding="utf-8")
         self.assertEqual(self.selected(["memory.yaml"]), ["test_ci.py"])
 
-    def test_a_record_only_grows_and_forgetting_removes_it(self):
+    def test_a_record_only_grows_and_a_failure_makes_any_change_reach_it_until_the_next_pass(self):
         impacted_tests.save_reads("test_a.py", self.saved(["scripts/cas.py"]))
         impacted_tests.save_reads("test_a.py", self.saved(["docs/x.md"]))
         self.assertEqual(impacted_tests.recorded("test_a.py"), {"scripts/cas.py", "docs/x.md"})
         self.assertEqual([path.name for path in self.store.iterdir()], ["test_a.py.json"])
-        impacted_tests.save_reads("test_a.py", None)
-        self.assertIsNone(impacted_tests.recorded("test_a.py"))
+        # Another worktree's failing run keeps what this branch's pass recorded.
+        impacted_tests.save_reads("test_a.py", self.saved(["docs/partial.md"]), passed=False)
+        self.assertEqual(impacted_tests.recorded("test_a.py"), {"scripts/cas.py", "docs/x.md", "docs/partial.md", "/"})
+        impacted_tests.save_reads("test_a.py", self.saved(["docs/x.md"]))
+        self.assertEqual(impacted_tests.recorded("test_a.py"), {"scripts/cas.py", "docs/x.md", "docs/partial.md"})
 
-    def test_a_failed_traced_file_loses_its_record_so_it_runs_next_time(self):
+    def test_a_failed_traced_file_is_reached_by_any_change_so_it_runs_next_time(self):
         self.record("test_x.py", ["docs/x.md"])
         step = {"name": "scripts test test_x.py", "traced": "test_x.py", "cwd": ROOT,
                 "run": [sys.executable, "-c", "import json, sys; json.dump([], open(sys.argv[1], 'w')); sys.exit(1)"]}
         with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(impacted_tests.run([step]), 1)
-        self.assertIsNone(impacted_tests.recorded("test_x.py"))
+        self.assertEqual(impacted_tests.recorded("test_x.py"), {"docs/x.md", "/"})
+
+    def test_saving_waits_while_a_reader_has_the_record_open(self):
+        real, calls = os.replace, []
+
+        def busy(source, target):
+            calls.append(target)
+            if len(calls) < 3:
+                raise PermissionError(13, "in use")
+            real(source, target)
+
+        with mock.patch.object(impacted_tests.os, "replace", busy), mock.patch.object(impacted_tests.time, "sleep"):
+            impacted_tests.save_reads("test_a.py", self.saved(["docs/x.md"]))
+        self.assertEqual(len(calls), 3)
+        self.assertEqual(impacted_tests.recorded("test_a.py"), {"docs/x.md"})
+        with mock.patch.object(impacted_tests.os, "replace", side_effect=PermissionError(13, "in use")), \
+                mock.patch.object(impacted_tests.time, "sleep"), self.assertRaises(PermissionError):
+            impacted_tests.save_reads("test_a.py", self.saved(["docs/y.md"]))
+        self.assertEqual([path.name for path in self.store.iterdir()], ["test_a.py.json"])
 
 
 class AppSelection(unittest.TestCase):
@@ -189,9 +210,24 @@ class WorkingTree(unittest.TestCase):
         self.assertEqual(impacted_tests.changed_paths("main"), ["committed.txt", "edited.txt", "new file.txt"])
         self.assertIsNone(impacted_tests.stamp_key("main"))
 
-    def test_an_untracked_file_alone_stops_the_pass_being_remembered(self):
+    def test_an_untracked_file_alone_stops_the_pass_being_remembered_even_if_git_status_hides_them(self):
+        self.git("config", "status.showUntrackedFiles", "no")
         (self.root / "new.txt").write_text("c", encoding="utf-8")
         self.assertIsNone(impacted_tests.stamp_key("main"))
+
+    def test_a_deleted_index_or_data_file_is_stood_in_for_by_the_files_naming_its_folder(self):
+        src = self.root / "app/src"
+        (src / "bindings").mkdir(parents=True)
+        files = {"uses-index.ts": "import { x } from './bindings'\n",
+                 "globs-frame.ts": "const f = import.meta.glob('../../packages/cas/frame/*.json')\n",
+                 "uses-helper.ts": "import { y } from './helper'\n",
+                 "unrelated.ts": "export const z = 1\n"}
+        for name, text in files.items():
+            (src / name).write_text(text, encoding="utf-8")
+        self.git("add", ".")
+        self.assertEqual(impacted_tests.importers(["app/src/bindings/index.ts"]), ["app/src/uses-index.ts"])
+        self.assertEqual(impacted_tests.importers(["packages/cas/frame/gone.json"]), ["app/src/globs-frame.ts"])
+        self.assertEqual(impacted_tests.importers(["app/src/helper.ts"]), ["app/src/uses-helper.ts"])
 
 
 class TracedReads(unittest.TestCase):

@@ -20,7 +20,7 @@ commits, uncommitted edits and new untracked files.
 
 - each scripts test file whose recorded reads include a changed path, and any file with no record yet. An audit
   hook in the test process and its Python children records what the file opened and listed, one record per file in
-  `temp/impacted-tests/reads/` in the main checkout. A pass adds to the record and a failure deletes it; a child
+  `temp/impacted-tests/reads/` in the main checkout. A record only grows; a failure also marks it reached by any change until the file passes again; a child
   that isn't Python is seen only by the paths it is started on;
 - `cargo test` for each changed crate and every crate that depends on it by path, run from the workspace's own
   folder so cargo reads its settings. Schema, package, image and `tools/worldgen` files count as a change to
