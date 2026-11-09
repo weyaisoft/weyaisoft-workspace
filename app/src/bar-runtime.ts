@@ -65,13 +65,14 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
   const clocks = useRef(new Map<string, ProgramClock>())
   const [lastingErrors, setLastingErrors] = useState<StoredValueError[]>([])
   const lasting = useRef<LastingHost | undefined>(undefined)
-  lasting.current ??= new LastingHost(deviceStorage(), setLastingErrors)
   const [version, redraw] = useState(0)
+  lasting.current ??= new LastingHost(deviceStorage(), setLastingErrors, () => {
+    if (installed.current) { installed.current.retake(); redraw(previous => previous + 1) }
+  })
   // Before a new image's session opens, so it starts from the newest store rows. When the rows change the page's values
-  // without a new image (a reset, a refused save, another page's write), the session on screen takes them.
-  useEffect(() => {
-    if (lasting.current!.adopt(store) && installed.current) { installed.current.retake(); redraw(previous => previous + 1) }
-  }, [store])
+  // without a new image (a reset, a refused save, another page's write), the session on screen takes them, as it does
+  // when a save reads the store first (src/lasting.ts taken).
+  useEffect(() => { lasting.current!.adopt(store) }, [store])
   const { machines, error } = loaded
   useEffect(() => {
     const read = () => installed.current?.states() ?? {}

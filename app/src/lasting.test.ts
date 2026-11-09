@@ -48,11 +48,12 @@ test('session values last as long as the page and device values outlast it on th
   const device = new LastingHost(undefined)
   device.adopt(store)
   expect(device.kept()).toEqual([])
-  // A kept value a session refused is forgotten here and on the device.
+  // A kept value a session refused is forgotten by this page; the device keeps it for a page whose image still declares it.
   restarted.forget([{ variable: 'demo.bar', instance: 'cas.bar.right' }])
+  expect(restarted.kept()).toEqual([{ variable: 'demo.device', instance: null, value: 5 }])
   const again = new LastingHost(window.localStorage)
   again.adopt(store)
-  expect(again.kept()).toEqual([{ variable: 'demo.device', instance: null, value: 5 }])
+  expect(again.kept()).toHaveLength(2)
 })
 
 test('person and world values are saved to the store and come back after a restart', async () => {
@@ -135,9 +136,38 @@ test('two pages on one device keep each other\'s device values, and a read that 
   expect(second.kept()).toEqual(expect.arrayContaining([{ variable: 'demo.first', instance: null, value: 3 }]))
   expect(second.adopt(store)).toBe(false)
   expect(second.adopt(await read())).toBe(false)
-  // A value forgotten on one page goes from the device without taking the other page's.
+  // A value one page's image refuses is forgotten by that page only; the device and the other page keep it.
   first.forget([{ variable: 'demo.first', instance: null }])
+  expect(first.kept()).toEqual(expect.not.arrayContaining([expect.objectContaining({ variable: 'demo.first' })]))
   const again = new LastingHost(window.localStorage)
   again.adopt(await read())
-  expect(again.kept()).toEqual([{ variable: 'demo.second', instance: null, value: 2 }])
+  expect(again.kept()).toHaveLength(2)
+})
+
+test('a save that reads the store first hands the session on screen what changed there', async () => {
+  const { fake, read } = connect()
+  const taken = vi.fn()
+  const page = new LastingHost(window.localStorage, undefined, taken)
+  page.adopt(await read())
+  expect(taken).not.toHaveBeenCalled()
+  page.record([value('demo.person', 'person', 1), value('demo.world', 'world', 1)])
+  await settled(page)
+  // Another page resets the world value; nothing hands this page that read before its next save reads the store itself.
+  fake.world.lasting = fake.world.lasting.filter(row => row.variable !== 'demo.world'); fake.world.revision += 1
+  page.record([value('demo.person', 'person', 2)])
+  await settled(page)
+  expect(taken).toHaveBeenCalledTimes(1)
+  expect(page.kept()).toEqual([{ variable: 'demo.person', instance: null, value: 2 }])
+  expect(sent(fake)[1]).toEqual([{ variable: 'demo.person', profile: 'ann', value: 2, replaces_revision: 1 }])
+})
+
+test('a device value the storage could not take stays for as long as the page, through later store reads', async () => {
+  const { read } = connect()
+  const full: Storage = Object.assign(Object.create(window.localStorage) as Storage, {
+    getItem: (key: string) => window.localStorage.getItem(key), setItem: () => { throw new DOMException('full', 'QuotaExceededError') } })
+  const page = new LastingHost(full)
+  page.adopt(await read())
+  page.record([value('demo.device', 'device', 7)])
+  expect(page.adopt(await read())).toBe(false)
+  expect(page.kept()).toEqual([{ variable: 'demo.device', instance: null, value: 7 }])
 })

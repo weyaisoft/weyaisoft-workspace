@@ -25,19 +25,24 @@ export class LastingHost implements LastingKeeper {
   // A save settled since the newest snapshot was read, so the next save reads the store first.
   private stale = false
   private errors: StoredValueError[] = []
+  // The device storage text this page last read or wrote, so a read that finds the same text leaves the page's device
+  // values as they are (one it couldn't write, storage being full, stays for as long as the page).
+  private seen?: { key: string; text: string | null }
 
-  constructor(private readonly storage: Storage | undefined, private readonly changed: (errors: StoredValueError[]) => void = () => {}) {}
+  // taken: the page's values changed outside a run (a store snapshot, read by the app or by a save here), so the session
+  // on screen takes them before its next run writes its old ones back.
+  constructor(private readonly storage: Storage | undefined, private readonly changed: (errors: StoredValueError[]) => void = () => {},
+    private readonly taken: () => void = () => {}) {}
 
   // A store snapshot (each read and live update): person and world values follow its rows again, except one still being
   // saved; a value whose row is gone (reset, or a refused first save) goes back to its declared value. Device values are
-  // read again too, so what another page on this device kept shows here. Returns whether the page's values changed, so
-  // the session on screen can take them.
+  // read again too, so what another page on this device kept shows here. When the page's values change, taken() says so.
   adopt(store?: FoldStore): boolean {
     if (this.adopted && store === this.snapshot) return false
     const before = this.fingerprint()
     this.adopted = true
     this.snapshot = store
-    const device = this.device()
+    const device = this.device(true)
     if (device) {
       for (const [key, value] of this.held) if (value.lifetime === 'device') this.held.delete(key)
       for (const { variable, instance, value } of device) this.held.set(address(variable, instance),
@@ -50,7 +55,9 @@ export class LastingHost implements LastingKeeper {
       for (const [key, row] of rows) if (!this.pending.get(key))
         this.held.set(key, { variable: row.variable, instance: row.instance ?? null, lifetime: row.profile ? 'person' : 'world', value: row.value })
     }
-    return this.fingerprint() !== before
+    const changed = this.fingerprint() !== before
+    if (changed) this.taken()
+    return changed
   }
   private fingerprint() { return canonical([...this.held].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)) }
 
@@ -73,16 +80,11 @@ export class LastingHost implements LastingKeeper {
     if (saving.length) this.save(saving)
   }
 
-  // Kept values a session refused (the image dropped the variable, or changed its type or lifetime) are forgotten here
-  // and on this device; a stored row stays until a change set resets it.
+  // Kept values a session refused (the image dropped the variable, or changed its type or lifetime) are forgotten by this
+  // page. The device keeps them, since another page on it may run an image that still declares them, and a stored row
+  // stays until a change set resets it.
   forget(refused: { variable: string; instance: string | null }[]) {
-    const device: string[] = []
-    for (const { variable, instance } of refused) {
-      const key = address(variable, instance)
-      if (this.held.get(key)?.lifetime === 'device') device.push(key)
-      this.held.delete(key)
-    }
-    if (device.length) this.keepDevice(device)
+    for (const { variable, instance } of refused) this.held.delete(address(variable, instance))
   }
 
   private deviceKey() {
@@ -90,11 +92,14 @@ export class LastingHost implements LastingKeeper {
     return DEVICE + JSON.stringify(store ? [store.store, store.db] : [])
   }
   // This device's values; storage that holds anything malformed gives none. Without storage, or with storage that can't
-  // be read, there is nothing to read and the page's own device values stand, lasting as long as the page.
-  private device(): Kept[] | undefined {
+  // be read, there is nothing to read and the page's own device values stand, lasting as long as the page; so they do when
+  // fresh is asked for and the storage holds the text this page last saw.
+  private device(fresh = false): Kept[] | undefined {
     if (!this.storage) return undefined
     try {
-      const text = this.storage.getItem(this.deviceKey())
+      const key = this.deviceKey(), text = this.storage.getItem(key)
+      if (fresh && this.seen?.key === key && this.seen.text === text) return undefined
+      if (fresh) this.seen = { key, text }
       if (!text) return []
       const values: unknown = JSON.parse(text)
       if (!Array.isArray(values)) return []
@@ -111,7 +116,11 @@ export class LastingHost implements LastingKeeper {
       if (value?.lifetime === 'device') values.set(key, { variable: value.variable, instance: value.instance, value: value.value })
       else values.delete(key)
     }
-    try { this.storage?.setItem(this.deviceKey(), JSON.stringify([...values.values()])) } catch { /* The values last as long as the page. */ }
+    try {
+      const key = this.deviceKey(), text = JSON.stringify([...values.values()])
+      this.storage?.setItem(key, text)
+      this.seen = { key, text }
+    } catch { /* The values last as long as the page. */ }
   }
 
   // One change set at a time, as folds save (src/fold.tsx): each names the row and world revisions of the newest store
