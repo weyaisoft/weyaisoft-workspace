@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: da7c612d1647e921e895cdbc42df33cd63bb66920cd0c4b0febf60f8870b39e3
+  reviewed_sha256: a19a6e7695d0d227ca93a340e0fb323fd5b54a2e88d4d90ced7f9b26fca5f19a
 - path: README.md
   role: support
   mode: inline
@@ -18485,7 +18485,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2299 - the bar runtime exposes a program's status output to the status line.
-  reviewed_sha256: 254200e3530d2e2b5857032a5517cc764668477d87ff4a1d5fa32a5759091b68
+  reviewed_sha256: 1ad3e9ede973b382f77250d1eeb1d4f3cc90bc1b3333c7524aad4c8fa3a4d76d
 - path: app/command-browser.test.mjs
   role: test
   mode: inline
@@ -18953,7 +18953,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2299 - a capsule program's status output is evaluated once per session for its status line.
-  reviewed_sha256: c701b924bc450524336e39aadb3e0b47c7da1861f7caa7e437c7203697c77901
+  reviewed_sha256: b3ef24bddd5da9e176827bfc994d34bc5198d4fc053a8d754a6ae54e33513f3e
 - path: app/src/collapse-order.test.tsx
   role: test
   mode: inline
@@ -24804,7 +24804,7 @@ files:
   - id: TST-0028
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: null
+  reviewed_sha256: 25f172409b55c4be7535533f5e7d404018967c915de37de425491fe973903e8c
 - path: app/src/spatial.test.ts
   role: test
   mode: inline
@@ -24825,7 +24825,7 @@ files:
   - id: TST-0028
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: d9e46a41afb87e6d15b5589a8fb43b2a30ea18010dcab874fc14db2b22a65248
+  reviewed_sha256: 700c017381425c0bf3fccff38cf06e79b2c669032ccb6e7fb7f6b3ef742da918
 - path: app/src/spatial.ts
   role: implementation
   mode: inline
@@ -24846,7 +24846,7 @@ files:
   - id: TST-0028
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: dac379b229131a020052398cadbb0971e85e8030a6175017329f3f6926f6c9bb
+  reviewed_sha256: 9b496b113aabb83a336336619596f3d9add66c04ae7c7201b842ee7384543035
 - path: app/src/text-keys.test.tsx
   role: test
   mode: inline
@@ -30813,7 +30813,7 @@ files:
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
-  reviewed_sha256: cde3a6cec70992ec519ca1e9149af4ff4c4b8c5e7292bf6735e3bb51c5c5bd5b
+  reviewed_sha256: 1018f5d8ef2a42f7b74edb9844474790466026dae2618cc97421683a7a3b8558
 - path: app/src/schema-digest.test.ts
   role: test
   mode: inline
