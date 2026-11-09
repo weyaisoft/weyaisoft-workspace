@@ -10790,7 +10790,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 108feee12067a9d5818236ef5c97656c40ab80077ca9a5b6c1c2f97e578088d3
+  reviewed_sha256: 20432bfdca7cf3698d954885003447a4e4eaba3e3c1caa4ff64fb1fc93d93d69
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -20757,7 +20757,7 @@ files:
   - id: TST-0030
     reviewed_revision: 3
     review_note: Ticket 2759 - the first content-history slice of TST-0030.
-  reviewed_sha256: ed2c5a718d39b6660f338f4885e8e1ef7ae28f735ccee9af50907587c06835d3
+  reviewed_sha256: 6ca504a387115b2697fddccdcb6550e8ad97264afe170784521853ae979140d2
 - path: app/src/fixtures/swap.ts
   role: test
   mode: inline
@@ -24669,7 +24669,7 @@ files:
   - id: TST-0030
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 0fb3bd73bbc5cc067b43340b0114175e338f22101f5626c45bbaab3c60420899
+  reviewed_sha256: 0f2335abb91fc80511efae1254e223943a5c83963854d7d33d5134297f1b4a0f
 - path: app/src/rollback.tsx
   role: implementation
   mode: inline
@@ -24762,7 +24762,7 @@ files:
   - id: IMP-0025
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 8f308eafda4cd6d97b780c0050a95a8b524866d63c423f5c2c23a7d9f9731868
+  reviewed_sha256: 84af232558ac449097aec523198ad94c86d9b444099163050bfc9becbacdb279
 - path: app/src/text-keys.test.tsx
   role: test
   mode: inline
@@ -25578,7 +25578,7 @@ files:
   - id: IMP-0016
     reviewed_revision: 5
     review_note: Ticket 1877 - provenance follows the same six-layer order setting() resolves in.
-  reviewed_sha256: e97a18f69d663e56c0590d7db7dd33fc2975276af9c7b30879e7b1dde768f334
+  reviewed_sha256: 8d4a1deac6de6df26cd502ae5f680e8253a0887dbe44f60e385785bccefd023f
 - path: app/src/keep-focus-edges.test.tsx
   role: test
   mode: inline
@@ -32407,7 +32407,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 19966d8be98f4641b6c265585e35c8a2abf4220672c57eb839e63e94fadbaa6c
+  reviewed_sha256: fac8dfc719556f3e6592141aeaa94fa006e3976bf63526cea8b77d74f94cff17
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline
@@ -97554,7 +97554,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: b0e55084e9b66e443944dd554a98c174ba3dbfaae34a00861dd9e783f0093245
+  reviewed_sha256: ac8bf4a9e32a29c05b053d9f65bb1f21d772594c80f9fe5bccdedd8eb9bd7fe3
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -115904,7 +115904,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 068f9fea4ebd9d31b7acf23d4c1677cf786e0f35786f175264161fb28906709a
+  reviewed_sha256: 1062629d8bb56e660bb4506af55aa23c7069ea408be58ec8329b13f2673ebf3f
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -125571,7 +125571,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: 6f27a244815ef963e7bd209e4750fb7d642c6765321a3f1e35439c9365389d1d
+  reviewed_sha256: 1d4e9e5dd239a3c202e1cf77aac21c15a84b52f9625f3672296921875db548cd
 - path: packages/cas/manual.md
   role: support
   mode: generated
