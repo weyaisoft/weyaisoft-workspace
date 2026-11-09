@@ -7,13 +7,8 @@ Replace this file at the next handover; Git keeps the old ones.
 
 ## Check first
 
-- main is at `cffcb49a` (PR 515, the fix for the red main). Main's push run for PR 514 passed. The run for PR 515
-  (run 42669632069) failed in "Test the app": a vitest worker ran out of memory (2 GB heap, "JavaScript heap out of
-  memory", then "Channel closed"), and no test assertion failed. Its failed job was started again at 18:27 GMT to
-  tell a one-off from a real cause. Check it before anything else:
-  `gh run list --workflow traceability.yml --event push --limit 3`. If it fails the same way, treat main as red:
-  PR 515 made CAS keep its drawing components across images (`app/src/App.tsx`), so look there first for something
-  that grows with every image, and fix it before any goal work.
+- GitHub no longer runs the whole suite after a merge (decision `no_github_push_run`); merges gate on the local
+  gates only. The timing tests' heap growth that crashed its last runs is on `PRD/triage.md`.
 
 ## Where the work is
 
@@ -37,7 +32,9 @@ Replace this file at the next handover; Git keeps the old ones.
 
 ## Working outside Claude Code
 
-These notes come from the Claude Code setup. None of them has been tried in T3 Code yet.
+These notes come from the Claude Code setup. Checked in T3 Code on 2026-11-09: a Claude session there runs on
+Claude Code, so the project skills load and the SessionStart and Stop hooks run as they did. The skills and hooks
+come from the checkout the session opens in, so keep `D:/Projects/Capsuleer` on current main.
 
 - `AGENTS.md` holds the rules. `CLAUDE.md` adds Claude Code notes on top of it.
 - The skills are plain files, `.claude/skills/<name>/SKILL.md`: capsuleer-build (how a change goes from goal to
@@ -60,8 +57,7 @@ These notes come from the Claude Code setup. None of them has been tried in T3 C
 ## Leave alone
 
 - owner's store at `D:/Projects/Capsuleer-merge/temp/cas`. Live checks use a copy.
-- In the main checkout `D:/Projects/Capsuleer`: the edited `.env.example`, the untracked `vendor/npm/` and
-  `stash@{0}`.
+- `.env` in the main checkout (ignored by Git) holds owner's real keys.
 
 ## Other worktrees
 

@@ -1870,7 +1870,7 @@ entries:
     changes:
       - "Branch feat/map-wires (savvy-medium agent, then the builder after review) - app/src/app-map.tsx mapZoom and the Through line; cas.map.self_wire in packages/cas/frame/text.en-GB.json; app/cas-image.json rebuilt; a wire two capsules both declare is drawn once."
     verification:
-      - "app/src/map-zoom.test.ts and app-map.test.ts, map-zoom-browser and map-browser - 4 files, 31 tests passed; the every-wire test covers all 80 wires of the CAS image; the climate.guard test and the browser Through-line test (relayuse.pass at 1440 and 375 px) fail on the old code; vitest related on app-map.tsx 1226 tests passed; screen-check and scripts/ci.py --event pr passed."
+      - "app/src/map-zoom.test.ts and app-map.test.ts, map-zoom-browser and map-browser - 4 files, 31 tests passed; the every-wire test covers all 80 wires of the CAS image; the climate.guard test and the browser Through-line test (relayuse.pass at 1440 and 375 px) fail on the old code; vitest related on app-map.tsx 1226 tests passed; screen-check and scripts/ci.py --event pr passed; the CI script tests (53) pass."
       - "Live run by the builder on a fresh copy of owner's store at 1440x900 and 320x700 - climate.guard's zoom lists four wires including climate.guard.pick.out to climate.guard.check.b; no console or page errors, no overflow; screenshot checked."
       - "Review (Opus, review-high) - fail on one gap (the Through line was never drawn by a test), fixed by the builder with a browser test; a duplicate-wire guard and two test fixes added; one design gap logged on PRD/triage.md."
     evidence:
@@ -1894,7 +1894,7 @@ entries:
       - "Branch feat/removable-restorable (savvy-medium agent, then the builder after review) - removable false disables Hide with its reason (after Protected); restorable false makes Hide's question say the Map can't bring it back and the Map show Hidden with no Restore and the reason; a protected capsule keeps its Restore whatever its restorable says; app/src/shown.ts, menu.tsx, hide-confirm.tsx, app-map.tsx; capsules pages.showcase.unremovable and pages.showcase.final with their words; image and manual rebuilt."
       - "Pages already refused Hide (their types lock placement); they now give the clearer reason, This capsule can't be removed."
     verification:
-      - "app/src/shown.test.tsx 42 passed (the new unit tests fail on the old code, including the protected one against the first commit), hide-restore-browser 8 passed with the new test at 1440 and 375 px; the review ran shown, menu, app-map (77) and hide-restore and gallery browser tests (16); vitest related 1422; screen-check and scripts/ci.py --event pr passed."
+      - "app/src/shown.test.tsx 42 passed (the new unit tests fail on the old code, including the protected one against the first commit), hide-restore-browser 8 passed with the new test at 1440 and 375 px; the review ran shown, menu, app-map (77) and hide-restore and gallery browser tests (16); vitest related 1422; screen-check and scripts/ci.py --event pr passed; the CI script tests (53) pass."
       - "Live run by the builder on a fresh copy of owner's store at 320x700 - Can't be removed: Hide disabled with This capsule can't be removed; Hides for good: the question warns, Enter hides it, the Map row shows Hidden and Can't be brought back with no Restore; no errors, no overflow. The 1440 live run was cut short by a stale port-3299 listener and a copied store with no login on another port; the 1440 browser test covers that width."
       - "Review (Opus, review-high) - pass; its four notes fixed by the builder (protected keeps Restore, honest wording, a stored-value test, the test's capsule name)."
     evidence:
@@ -1941,7 +1941,7 @@ entries:
     changes:
       - "Branch feat/contrast-pairs (savvy-careful agent, return round 1, then the builder) - capsuleer-schemas/catalogue/core.json frame_pairs at core version 6 (text 4.5:1, non_text 3:1; line_2 border rows left out as decorative, decision frame_pairs_line_2); crates/capsule-compiler/src/contrast.rs and resolve.rs check every theme against them; capsuleer-schemas/themes/dark.json version 2 with loss #e85243; fork/capsule-store/src/lib.rs core adoption replaces held themes older than the shipped ones in the same commit, then checks the world; frame_pairs optional in core.schema.json so older cores read; app/src/theme.test.tsx reads the pairs from core."
     verification:
-      - "cargo test capsule-compiler 371 (themes 9); fork/capsule-store core_adoption 6 and catalogue_revisions 11 (the old-dark-theme adoption test failed before the fix); core version test 8; theme.test.tsx 18 and theme-browser; vitest related 1124; screen-check and scripts/ci.py --event pr passed."
+      - "cargo test capsule-compiler 371 (themes 9); fork/capsule-store core_adoption 6 and catalogue_revisions 11 (the old-dark-theme adoption test failed before the fix); core version test 8; theme.test.tsx 18 and theme-browser; vitest related 1124; screen-check and scripts/ci.py --event pr passed; the CI script tests (53) pass."
       - "Live refresh of a fresh copy of owner's store - first run refused (couldn't adopt core 6 over the store's 1: T_CONTRAST dark loss on surface_2 4.33:1), fixed in return round 1; then CAS refresh adopted the shipped core catalogue, version 1 to 6, with no refusal; a command refusal drawn in the new dark red checked by the builder in a screenshot."
       - "Review (Opus, review-high) - first review stopped once the live run found the adoption bug; fresh review fail on one row (accent on surface is drawn as text, so it needs 4.5:1), fixed by the builder, core 6 hash re-recorded (core 6 not yet on main)."
     evidence:
@@ -2010,7 +2010,7 @@ entries:
       - "app/command-browser.test.mjs proves goal 5's last line (a two-step command, one History entry, Undo takes back both changes); app/broken-capsule-browser.test.mjs builds with production NODE_ENV."
       - "Skill capsuleer-build lists npx tsc -b (ci.py doesn't type-check the app)."
     verification:
-      - "capsule-runtime all 15 test binaries and capsule-runtime-wasm pass (left_out.rs and edges.rs cases failed first); app tsc -b, 8 files 214 tests (App, bar-runtime, schema-digest, runtime, command, shown, theme, test-scheduling), broken-capsule, command and capsule-machines browser tests 27 at 1440 and 375 px, all after merging main; screen-check and scripts/ci.py --event pr passed."
+      - "capsule-runtime all 15 test binaries and capsule-runtime-wasm pass (left_out.rs and edges.rs cases failed first); app tsc -b, 8 files 214 tests (App, bar-runtime, schema-digest, runtime, command, shown, theme, test-scheduling), broken-capsule, command and capsule-machines browser tests 27 at 1440 and 375 px, all after merging main; screen-check and scripts/ci.py --event pr passed; the CI script tests (53) pass."
       - "Live check by the builder on a fresh copy of owner's store at 1440x900 and 320x700 - 19 and 18 machines running, the bottom bar opens, no alerts, no page errors."
       - "Reviews (Opus, review-high) - three rounds; the third reviewer's probes (626 per-entry breaks on the built runtime) found no trap or whole-image refusal, but found two app-side paths (a wrong home hides a capsule silently, a crafted setting value blanks the page); re-planned as the next slice, feat/contain-placement, so goal 6 stays open."
     evidence:
@@ -2047,7 +2047,7 @@ entries:
       - "Branch feat/try-theme (savvy-careful agent over two return rounds, a savvy-medium agent for the dialog announcer, then the builder) - app/src/setting-field.tsx Try a theme control (file picker, check-only then save, held ids refused, label_key must be theme.<id>), names from label_key, SettingAnnouncer regions for refusals and acceptances (also inside the Settings dialog); value-types.schema.json ref target theme; capsuleer-schemas/catalogue/settings.json version 4 with releases/settings-3.json and setting-migration-4.json; fixtures app/fixtures/themes/low-contrast.json and mint.json."
       - "Hidden announce regions are drawn outside any capsule; frame.test and screen-check exempt only childless, 1x1, overflow-hidden elements marked data-setting-announce (decision announce_regions_outside_capsules)."
     verification:
-      - "fork/capsule-store catalogue_revisions 12 and as_of 6; catalogue version test; app tsc -b and 7 files 215 tests (try-theme, theme, setting-field-edit, App, test-scheduling, try-theme and theme browser tests at 1440 and 375 px) after merging main; screen-check with the new visible-announce fault; scripts/ci.py --event pr passed."
+      - "fork/capsule-store catalogue_revisions 12 and as_of 6; catalogue version test; app tsc -b and 7 files 215 tests (try-theme, theme, setting-field-edit, App, test-scheduling, try-theme and theme browser tests at 1440 and 375 px) after merging main; screen-check with the new visible-announce fault; scripts/ci.py --event pr passed; the CI script tests (53) pass."
       - "Live refresh of a copy of owner's store (agent) - core 1 to 6, setting catalogue 1 to 2 to 3 to 4, no refusal; in headless Chrome by keyboard the low-contrast theme was refused with T_CONTRAST text_2 on surface_2 4.26:1 and mint was added, announced and restyled the shell at 1440 and 375 px; screenshots checked by the builder."
       - "Reviews (Opus, review-high) - four rounds: a held-id override (security) and unannounced refusals fixed; round 1's role=alert re-announced on redraws, replaced by stable live regions; the dialog's inert announcer fixed; final review pass."
     evidence:
@@ -2094,7 +2094,7 @@ entries:
     changes:
       - "Branch feat/goal-proofs-2 (savvy-medium agent) - app/theme-browser.test.mjs goal 1 test (each colour checked against the two theme files, no allow-list); app/keyboard-reach-browser.test.mjs goal 8 test (every tab stop on the page reached by a round of Tab, menus by Shift+F10, no pointer events)."
     verification:
-      - "Both files 21 passed at 1440 and 375 px (Home 20, Settings 24, Help 19, Gallery 42, Map 19, History 19 capsules restyled; 57, 36 and 33 tab stops at 1440 px); each test shown to fail when a page colour is pinned or a focus marker removed; tsc -b, test-scheduling, screen-check and scripts/ci.py --event pr passed."
+      - "Both files 21 passed at 1440 and 375 px (Home 20, Settings 24, Help 19, Gallery 42, Map 19, History 19 capsules restyled; 57, 36 and 33 tab stops at 1440 px); each test shown to fail when a page colour is pinned or a focus marker removed; tsc -b, test-scheduling, screen-check and scripts/ci.py --event pr passed; the CI script tests (53) pass."
       - "Found: at 1440 px Shift+Tab can't reach the right-hand bar's six controls (the bar closes as focus leaves backwards); Tab reaches them. Fixed next on fix/right-bar-shift-tab."
     evidence:
       - app/theme-browser.test.mjs
@@ -2126,7 +2126,7 @@ entries:
     changes:
       - "Branch fix/main-browser-tests (savvy-careful agent) - app/src/style.css pins .setting-announce at top 0, left 0, so it takes no space in the page; a failed top or bottom bar's alert takes a row of its own; app/try-theme-browser.test.mjs checks both regions sit at the page's top-left corner."
     verification:
-      - "hide-restore-browser and forms-browser failed on main bf296556 and pass with the fix (30 passed, 1 skipped); the whole browser project in two shards - 385 passed, then 317 passed and 3 skipped; tsc -b, test-scheduling, screen-check and scripts/ci.py --event pr passed."
+      - "hide-restore-browser and forms-browser failed on main bf296556 and pass with the fix (30 passed, 1 skipped); the whole browser project in two shards - 385 passed, then 317 passed and 3 skipped; tsc -b, test-scheduling, screen-check and scripts/ci.py --event pr passed; the CI script tests (53) pass."
     evidence:
       - app/src/style.css
       - app/try-theme-browser.test.mjs
@@ -2137,7 +2137,7 @@ entries:
     changes:
       - "Branch fix/right-bar-shift-tab (savvy-careful agent, then the builder after review) - app/src/frame.tsx notes a Shift+Tab (without Ctrl, Alt or Meta; cleared on key-up, pointer-down and window blur) and opens a zone, a strip or a rail that opens on focus at its last stop; app/src/keys.ts exports the Tab-stop rule unchanged; app/keyboard-reach-browser.test.mjs now needs Tab and Shift+Tab each to reach every stop."
     verification:
-      - "The stricter goal 8 test failed at 1440 px on Gallery, Map and History before the fix; frame.test (new cases fail first), keys, keyboard-reach, motion and frame browser tests 204 passed; after merging main 63cdbc6a the whole browser project passed (385, then 317 and 3 skipped); tsc -b, test-scheduling, screen-check and scripts/ci.py --event pr passed."
+      - "The stricter goal 8 test failed at 1440 px on Gallery, Map and History before the fix; frame.test (new cases fail first), keys, keyboard-reach, motion and frame browser tests 204 passed; after merging main 63cdbc6a the whole browser project passed (385, then 317 and 3 skipped); tsc -b, test-scheduling, screen-check and scripts/ci.py --event pr passed; the CI script tests (53) pass."
       - "Review (Opus, review-high) - pass; three small findings (rail children, window blur, modifiers) fixed by the builder with tests; the rest on PRD/triage.md."
     evidence:
       - app/src/frame.test.tsx
@@ -2160,7 +2160,7 @@ entries:
     changes:
       - "Branch feat/rollback (savvy-careful agent, return round 1) - app/src/rollback.tsx panel and change set; app/src/history.tsx Roll back to here... on each entry and Roll back to before revision N... after the last, HistoryContext keeping the panel and focus across store rebuilds; app/src/store.ts saveRollback; fork/capsule-store/src/lib.rs as-of gives each value carried forward through later catalogue steps (forward), and accepts the revision before the oldest entry; app/src/keys.ts focuses a pressed capsule with preventScroll."
     verification:
-      - "fork/capsule-store as_of 8 and undo 11; app rollback 16, history 14, as-of 4, test-scheduling 59; rollback and history browser tests at 1440 and 375 px; the whole browser project after merging main (381, then 325 and 3 skipped); grip, rollback and history tests again after merging the phone-grip fix (135); tsc -b, screen-check and scripts/ci.py --event pr passed."
+      - "fork/capsule-store as_of 8 and undo 11; app rollback 16, history 14, as-of 4, test-scheduling 59; rollback and history browser tests at 1440 and 375 px; the whole browser project after merging main (381, then 325 and 3 skipped); grip, rollback and history tests again after merging the phone-grip fix (135); tsc -b, screen-check and scripts/ci.py --event pr passed; the CI script tests (53) pass."
       - "Live runs on fresh copies of owner's store (agent) - owner's check: three changes, Roll back with only Floating note ticked restored only it (revision 10 by owner, with Undo); a rollback to before the catalogue steps listed only the two capsules owner changed; screenshots checked by the builder."
       - "Reviews (Opus, review-high) - first fail (a rollback across a catalogue step wrote old-form values; a merge conflict), fixed in return round 1; re-review pass; its notes on PRD/triage.md."
     evidence:
@@ -2221,7 +2221,7 @@ entries:
     changes:
       - "Branch fix/store-trust (complex-coding agent, then the builder) - fork/capsule-store/build.rs embeds catalogue/releases as embedded::RELEASES; fork/capsule-store/src/lib.rs checks each step against the release (R_CATALOGUE_RELEASED, naming what differs; a held setting keeps its since) and each theme against the shipped ones (R_THEME_SHIPPED), before the check-only return, as a report the app shows; native.rs plays_release for tests only; capsuleer-schemas/README.md and change-set.schema.json describe both rules."
     verification:
-      - "fork/capsule-store catalogue_revisions 17, core_adoption 7, as_of 8 passed; the new refusal tests failed before the fix; the whole store suite passed (spike.rs alone after a first-run race, on PRD/triage.md); cargo check for wasm32; test_dev_store and test_dev_store_refresh 117 OK; validator and scripts/ci.py --event pr passed."
+      - "fork/capsule-store catalogue_revisions 17, core_adoption 7, as_of 8 passed; the new refusal tests failed before the fix; the whole store suite passed (spike.rs alone after a first-run race, on PRD/triage.md); cargo check for wasm32; test_dev_store and test_dev_store_refresh 117 OK; validator and scripts/ci.py --event pr passed; the CI script tests (53) pass."
       - "Live runs on fresh copies of owner's store by the builder - CAS refresh adopted core 1 to 6 and stepped the catalogue 1 to 2 to 3 to 4 with light added, and a second refresh changed nothing; trying mint from Settings was accepted and offered; the app's set rewritten to dark at version 3 was refused in the Theme field with \"theme dark ships with CAS and every person shares it...\" and nothing saved (screenshot checked)."
       - "Review (Opus, review-high) - pass; the docs, wording and a real first-step test fixed by the builder; a theme squatting a future release's id on PRD/triage.md."
     evidence:
@@ -2234,7 +2234,7 @@ entries:
     changes:
       - "Branch fix/shipped-theme-repair (complex-coding agent, then the builder) - fork/capsule-store/src/lib.rs adopt_shipped_core replaces any active theme with a shipped id whose parsed content differs, also when the core is current, in its own row with a system history entry, and writes nothing when nothing differs; its outcome names the themes it brought back; scripts/dev_store.py theme_repair decides when adoption is due and theme_step sends only themes a change set can raise, so a held version of any spelling (3.0, 1e3) goes to adoption instead of stopping the refresh; capsuleer-schemas/README.md describes the repair."
     verification:
-      - "fork/capsule-store core_adoption 11 and catalogue_revisions 17 passed (the four new adoption tests failed before the fix); test_dev_store and test_dev_store_refresh 123 OK (the new refresh tests failed on the old dev_store.py, the float-version test at 3.0); cargo check for wasm32; validator and scripts/ci.py --event pr passed."
+      - "fork/capsule-store core_adoption 11 and catalogue_revisions 17 passed (the four new adoption tests failed before the fix); test_dev_store and test_dev_store_refresh 123 OK (the new refresh tests failed on the old dev_store.py, the float-version test at 3.0); cargo check for wasm32; validator and scripts/ci.py --event pr passed; the CI script tests (53) pass."
       - "Live runs on a fresh copy of owner's store by the builder - the refresh adopted core 1 to 6 and stepped the catalogue 1 to 4; a second refresh changed nothing and adopted nothing."
       - "Reviews (Opus, review-high) - first fail (the refresh refused a held theme at a whole-number float version, skipping the repair), fixed by the builder; re-review pass, its notes (repeated theme ids, comments) fixed by the builder."
     evidence:
@@ -2248,7 +2248,7 @@ entries:
       - "Branch records/close-open-tasks - PRD/implementation.yaml IMP-0022 revision 5 (implemented, capc named as the checker) and TST-0024 revision 5 (verified), with evidence and the eight dependent reviews advanced; PRD/research/imp-0022-audit.md re-audit 2026-11-08; .github/workflows/traceability.yml runs capsuleer-schemas/example-coverage.test.mjs."
     verification:
       - "Re-audit by a QA sub-agent (Opus, qa-high) on main dbfeefc5 - capc corpus (76 valid, 441 refused, each pinned), renderer_props 4 and renderer_props_checkers 5, capsule-runtime evaluate 44, schema_adoption 5, example-coverage 4; every 2026-11-02 gap closed."
-      - "validate_traceability.py --base origin/main and scripts/ci.py --event pr passed."
+      - "validate_traceability.py --base origin/main and scripts/ci.py --event pr passed; the CI script tests (53) pass."
     remaining_work:
       - "A use with each of a script that moves money isn't held to batch_approval; the builder builds that check next."
     evidence:
@@ -2282,7 +2282,7 @@ entries:
     changes:
       - "Branch records/close-store-incremental - PRD/architecture.yaml ARC-0014 revision 5 (accepted, with evidence) and DOC-0003 revision 31, with ARC-0014's dependent item and file reviews advanced; PRD/triage.md rows for the two unbuilt parts."
     verification:
-      - "cargo test --offline -p capsule-compiler --test incremental - 22 passed, including generated_change_sets_match_full_reports_in_order; the live probe on main 462beb1 (Fork build 97, 2026-10-30) loaded 50,000 capsules three times with every request HTTP 200 and an accepted change set in about 0.12 s (fork/capsule-store/live-probes/build97-main-462beb1-50000.json); validator and scripts/ci.py --event pr passed."
+      - "cargo test --offline -p capsule-compiler --test incremental - 22 passed, including generated_change_sets_match_full_reports_in_order; the live probe on main 462beb1 (Fork build 97, 2026-10-30) loaded 50,000 capsules three times with every request HTTP 200 and an accepted change set in about 0.12 s (fork/capsule-store/live-probes/build97-main-462beb1-50000.json); validator and scripts/ci.py --event pr passed; the CI script tests (53) pass."
     evidence:
       - PRD/architecture.yaml
   - date: "2026-11-08"
@@ -2435,7 +2435,7 @@ entries:
       - "Branch records/goals-9-17 - PRD/goals.md: goals 9 to 17 (REQ-0037, REQ-0038, REQ-0039, REQ-0040, REQ-0041, REQ-0043, REQ-0044, REQ-0050, REQ-0051), in the order the PRD lists them, each with its acceptance and a check; the paragraph that held them back is replaced by a note that the lead added them and owner can reorder or drop them."
       - "PRD/traceability.yaml - the goals page's map entry references the nine requirements at their current revisions."
     verification:
-      - "scripts/validate_traceability.py --base origin/main and scripts/ci.py --event pr passed."
+      - "scripts/validate_traceability.py --base origin/main and scripts/ci.py --event pr passed; the CI script tests (53) pass."
     evidence:
       - PRD/goals.md
   - date: 2026-11-08
@@ -2567,7 +2567,7 @@ entries:
     changes:
       - "Branch records/goal-order - decisions.yaml goal_build_order and type_revisions_until_restart (decided by the builder after owner said wwud; he can overturn them); PRD/goals.md goal 20's done line and a build order line; memory.yaml remaining_goals in progress with its next steps."
     verification:
-      - "REQ-0007's full text read (PRD/prd.yaml) - it asks for a type revision at the next compile and a running app keeping its revisions until restart; live updates are milestone 3 and checked by TST-0021. scripts/validate_traceability.py and scripts/ci.py --event pr passed."
+      - "REQ-0007's full text read (PRD/prd.yaml) - it asks for a type revision at the next compile and a running app keeping its revisions until restart; live updates are milestone 3 and checked by TST-0021. scripts/validate_traceability.py and scripts/ci.py --event pr passed; the CI script tests (53) pass."
     evidence:
       - decisions.yaml
   - date: "2026-11-09"
@@ -2884,6 +2884,48 @@ entries:
     evidence:
       - HANDOVER.md
       - memory.yaml
+  - date: "2026-11-09"
+    task_id: t3_handover_notes
+    summary: Records after the move to T3 Code (branch records/t3-handover-notes)
+    status: verified
+    changes:
+      - "HANDOVER.md - a T3 Code Claude session runs on Claude Code, so the project skills load and the SessionStart and Stop hooks run; they come from the checkout the session opens in, so D:/Projects/Capsuleer stays on current main."
+      - "PRD/triage.md - the offline npm cache vendor/npm holds no packages, so the offline npm ci that scripts/cas.py names fails; the records call D:/Projects/Capsuleer-merge/temp/cas 'owner's store' though owner has never run CAS (the wording is in his AGENTS.md rule, so it is his call)."
+    verification:
+      - "This T3 Code session listed the seven project skills and ran both hooks. D:/Projects/Capsuleer was detached at 931785a5, 192 commits behind main, and was moved to origin/main 2d11ffdd."
+      - "npm ci --offline --cache vendor/npm failed with ENOTCACHED (yallist 3.1.1); a plain npm ci passed. scripts/cas.py then started CAS on a fresh store, and headless Chrome at 1440 and 320 px showed Home with no console errors or sideways overflow."
+      - "scripts/validate_traceability.py --base origin/main passed; scripts/ci.py --event pr passed (5 impacted steps)."
+    evidence:
+      - HANDOVER.md
+      - PRD/triage.md
+  - date: "2026-11-09"
+    task_id: t3_handover_notes
+    summary: Clean the main checkout and correct the npm cache note (branch records/cleanup-main-checkout)
+    status: verified
+    changes:
+      - "Main checkout D:/Projects/Capsuleer - owner asked to clean what isn't needed. Discarded the .env.example edit (one empty DEEPINFRA_API_KEY line; nothing in Capsuleer reads it, and the DeepInfra agents were retired, decision of 2026-11-02), dropped stash@{0} (an older copy of the same empty placeholders, commit 4246f064) and deleted the untracked root vendor/npm (npm logs only). .env, which holds the real keys, is untouched."
+      - "PRD/triage.md - removed the row saying the offline npm cache is empty. The cache is app/vendor/npm (353 tracked files); the failed offline install had pointed at the root folder by mistake. This corrects the previous entry."
+      - "HANDOVER.md - the 'leave alone' list drops the three cleaned items and names .env."
+    verification:
+      - "Value lengths of .env.example in the working copy and in the stash were all 0; git grep on origin/main found DEEPINFRA_API_KEY only in .env.example; git ls-files app/vendor/npm listed 353 files."
+    evidence:
+      - HANDOVER.md
+      - PRD/triage.md
+  - date: "2026-11-09"
+    task_id: t3_handover_notes
+    summary: GitHub runs only the pull-request gates; its whole-suite push run is off (branch ci/drop-push-run)
+    status: verified
+    changes:
+      - ".github/workflows/traceability.yml - the push trigger is removed; the push steps stay for scripts/ci.py --event push. scripts/tests/test_ci_paths.py pinned the push trigger and now checks the workflow runs on pull requests only."
+      - ".claude/skills/capsuleer-build (step 5 no longer checks main's push run; the local gates are the whole gate), .claude/skills/capsuleer-records (step 4 runs the gate's impacted scripts tests instead of the whole scripts suite), patterns.yaml (suites_after_merge_need_watching, check_mains_push_run_after_merging and pr_gate_skips_the_python_suite superseded) and the scripts/impacted_tests.py docstring - so no instruction sends a session to a whole-suite run or a post-merge run."
+      - "decisions.yaml - no_github_push_run (owner). HANDOVER.md drops the instruction to treat the push run's failure as a red main. PRD/triage.md logs the timing tests' heap growth."
+      - "Push runs 42669632069 (PR 515), 42679792325 (PR 517) and 42681300107 (PR 518) were cancelled."
+    verification:
+      - "Local run of the timers project at 3f108247 with a 2 GB heap: 13 files, all passed; heap 631 MB after the first file and 2018 MB at the twelfth."
+      - "scripts/validate_traceability.py --base origin/main passed; scripts/ci.py --event pr passed; the CI script tests (53) pass."
+    evidence:
+      - .github/workflows/traceability.yml
+      - decisions.yaml
   - date: "2026-11-09"
     task_id: goal13e_cas_script_tests
     summary: Every CAS script has a passing test capsule, and a guard fails when one hasn't (goal 13, REQ-0041; branch feat/cas-script-tests)

@@ -1951,7 +1951,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 3
     review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
-  reviewed_sha256: 925ea9c358462028be0e539d2ff93279bc51b4cc298935b3cbd32145ec595f16
+  reviewed_sha256: 1b76ad9963e49244f3db09a8f370e9eada3816f134fb05a2ea4fb42353cc4c84
 - path: .claude/skills/capsuleer-records/SKILL.md
   role: implementation
   mode: inline
@@ -1970,7 +1970,7 @@ files:
     reviewed_revision: 2
     review_note: 'Reviewed IMP-0004 revision 2: adds the brief script, its tests, the hook and skill read
       points; this file still fits.'
-  reviewed_sha256: d6131d19e5fae3e3a0b4f74ee8ebaeef930c05ea57ea16c681d40a4fbc39a386
+  reviewed_sha256: 4a96d0c72708252451bfc9c42da2850e34ebf9738f21838ff62355bd2d2ff5b7
 - path: .claude/skills/capsuleer-records/evals/add-planning-items/case.yaml
   role: test
   mode: inline
@@ -5718,7 +5718,7 @@ files:
   - id: TST-0024
     reviewed_revision: 5
     review_note: The workflow runs capsuleer-schemas/example-coverage.test.mjs, which keeps a valid and a refused example for every value type and op.
-  reviewed_sha256: b1577a71553d8ce5869b792f7d39383e24537fc39546efeaca71c77f1e2794bf
+  reviewed_sha256: 80a7529bdb5dc0039bfa40d376c1ceac00bb55d2ec4aff4d89d5d23dcbaba9e0
 - path: .gitignore
   role: support
   mode: inline
@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 48d2d0bfaa097c580db73718295d79c6853a2a5cb69dc051176ca39d4cb2d276
+  reviewed_sha256: null
 - path: README.md
   role: support
   mode: inline
@@ -97548,7 +97548,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 68c4406a9c8eaaa3cabd27f8449942d041311b19f2fd83c5cfb558c7e2981608
+  reviewed_sha256: null
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -110847,7 +110847,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 6d2c5dc5d1acc09b973cd1d1ce109e98e98d136f292f81db7be7371b6e0c0dfc
+  reviewed_sha256: b3ee6f46441545706ca139bf6d202cb3250d2782fcd545463d1313b5f18e2ea6
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -125735,7 +125735,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 29303331d88692a03d5fe4386630b0fd89e05a4ef83e30059e58166c03702a11
+  reviewed_sha256: abd808c03c46aeaa8983a4379915b5b623f883ba85777ad97f8fe54da88025b3
 - path: scripts/README.md
   role: support
   mode: inline
@@ -126652,7 +126652,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 56507ffa8dcaba156943bed67a87313f052dced80502b299d5c39af4c0a3cd65
+  reviewed_sha256: adf026f19e46c2b2d10b3fa2c630d913fb30b503601a44c168d84ff9585034ef
 - path: scripts/map_new_files.py
   role: implementation
   mode: inline
@@ -127464,7 +127464,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1144 - the CAS image the renderer draws is checked current in CI, as the demo
       image is.
-  reviewed_sha256: acbd14c5842d5079d9666369312737da48459c553442ff05f5ea1aebcec81db8
+  reviewed_sha256: 095be2ccd961e29fa15529df0ffcac49d876b0d4e2f14175977d7286a1081494
 - path: scripts/tests/test_delivery.py
   role: test
   mode: inline
@@ -139137,7 +139137,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 33f36e66c8fe8bf3f53ec7655a8f08fa73240d3d3a08355196bfee5a3db9144d
+  reviewed_sha256: 39990ec1dac0ea4633daeee1db5b53a8d18239b12ce1737b392eee15b75a9e91
 - path: crates/capsule-runtime/tests/cas_script_tests.rs
   role: test
   mode: inline

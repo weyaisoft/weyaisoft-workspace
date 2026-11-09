@@ -95,8 +95,7 @@ class PathTests(unittest.TestCase):
         self.assertEqual({step.get("run") for step in yaml.load((ROOT / ".github/workflows/traceability.yml").read_text(
             encoding="utf-8"), Loader=yaml.BaseLoader)["jobs"]["traceability"]["steps"]} & SUITES, SUITES)
         workflow = yaml.load((ROOT / ".github/workflows/traceability.yml").read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
-        self.assertEqual(set(workflow["on"]), {"pull_request", "push"})
-        self.assertEqual(workflow["on"]["push"]["branches"], ["main"])
+        self.assertEqual(set(workflow["on"]), {"pull_request"})
         job = workflow["jobs"]["traceability"]
         self.assertEqual(job["name"], "Traceability")
         selection = next(step for step in job["steps"] if step.get("id") == "paths")

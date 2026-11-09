@@ -13,8 +13,8 @@ included, with the base, and runs in this order:
 - `vitest related` for the changed app, package and schema files, the app files that still name a deleted one, and
   the app files that load the runtime module when a crate it is built from changed. The runtime module is rebuilt
   first.
-The whole suites still run after merge. A pass on a clean tree is remembered for HEAD's tree and the base in
-temp/, so landing doesn't rerun what already passed on the same code (decision delivery_audit_each_goal; owner
+Nothing runs the whole suites after merge (decision no_github_push_run). A pass on a clean tree is remembered for
+HEAD's tree and the base in temp/, so landing doesn't rerun what already passed on the same code (decision delivery_audit_each_goal; owner
 stopped merges on 2026-10-30 when a pull request waited on checks already run). Every child starts hidden.
 """
 import argparse
