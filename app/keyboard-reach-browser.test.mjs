@@ -480,7 +480,8 @@ for (const width of [1440, 375]) test(`at ${width} px Tab and Shift+Tab reach ev
       // The bottom bar opens by Enter on its closed strip; its command line is then drawn.
       const bar = page.locator('[data-capsule-id="cas.bar.bottom"]')
       // Opening it saves its opening count (goal 12d), and the store's live update of that save redraws the app as a new
-      // tree; the lap waits for it, since a redraw mid-lap replaces the very controls it is counting.
+      // tree; the lap waits for it, since a redraw mid-lap replaces the very controls it is counting. Once a store read
+      // updates the app in place (PRD/triage.md, keyboard-reach fix row), this wait for a redraw goes.
       if (await bar.getAttribute('data-state') !== 'open') {
         const saves = fake.changeSets().length
         await page.evaluate(() => { window.__drawnApp = document.querySelector('[data-capsule-id="cas.app"]') })

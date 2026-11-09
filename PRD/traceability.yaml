@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: be458145c325ea612f7ede8ecba37d3ca956f0d9984aa8af2727292487efdba7
+  reviewed_sha256: 122379f141bdb492379cf07620ef0446a85e6c1b04a9c22ccb70e059143b8419
 - path: README.md
   role: support
   mode: inline
@@ -137829,7 +137829,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2287 spec - the browser acceptance test for every opening route, keyboard reach, Escape layering and a cancelled move.
-  reviewed_sha256: 17fceee0b31e86bdd641fadf4ceef31bdb5efc70cca93fb34968cf620cf3e61e
+  reviewed_sha256: b8d1b0427222152de9bd6fab127ff3d014277c71d8d9ba80a1aff5f2038c581b
 - path: app/status-line-browser.test.mjs
   role: test
   mode: inline
