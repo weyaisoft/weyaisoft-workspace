@@ -185,10 +185,13 @@ test('a refusal is spoken once, and a store update that redraws the capsules doe
   const changes: MutationRecord[] = []
   const watch = new MutationObserver(records => changes.push(...records))
   watch.observe(region, { childList: true, characterData: true, subtree: true })
-  // Another person's save reaches the store: a new image revision, which this view reads and redraws.
+  // Another person's save reaches the store: a new image revision, which this view reads and redraws in place.
+  const lasting = () => view.fake.procedures().filter(name => name === 'lasting').length, before = lasting()
   view.fake.writeValue(stored('cas.navigation', 'layout.thickness', 'personal', 300))
   await act(async () => live.publish(BigInt(view.fake.world.revision), BigInt(view.fake.world.revision)))
-  await waitFor(() => expect(view.field()).not.toBe(field))
+  await waitFor(() => expect(lasting(), 'the live store read the new image').toBeGreaterThan(before))
+  await act(() => new Promise(resolve => setTimeout(resolve, 30)))
+  expect(view.field(), 'the field is redrawn in place').toBe(field)
   watch.disconnect()
   expect(view.region('refusal'), 'the live region isn\'t re-mounted').toBe(region)
   expect(view.region('refusal').firstChild, 'it keeps the same text node').toBe(text)
