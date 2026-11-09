@@ -2580,3 +2580,15 @@ entries:
       - "Main's push run 42539842993 failed in 'Run regression tests' with test_real_sources_reconcile_without_changing_statuses - 'active_tasks: blockers must be a list'. The new step failed on the branch before the record fix and passed after it."
     evidence:
       - .github/workflows/traceability.yml
+  - date: "2026-11-09"
+    task_id: goal18_failure_log
+    summary: "Goal 18 (REQ-0027) - packages/cas/failures.yaml now lists the schema gaps and compiler faults CAS goals 1 to 11 met - 13 closed with their fixing pull request and covering test, 7 open from triage - and the build skill says to log each new one when it's found."
+    status: verified
+    changes:
+      - "Branch feat/failure-log - packages/cas/failures.yaml FAIL-0001 to FAIL-0020; .claude/skills/capsuleer-build/SKILL.md section 4 gains the logging step; PRD/goals.md goal 18's check no longer expects a mixed-units fault (capc refused mixed units before goal 11, pinned by ops-interval-output-unit.json since 5122ab02)."
+    verification:
+      - "scripts/failure_log.py - 20 entries, 13 closed, each naming an existing test. The 13 named tests ran and passed - capc themes, use_each_money, schema.rs and confidentiality.rs unit tests, incremental; capsule-store rebuilt_session, catalogue_revisions (2), setting_values; capsule-runtime scripts; app menu.test.tsx and about.test.tsx."
+      - "A research sub-agent collected candidates from changelog.yaml, merged PRs and PRD/triage.md; each was checked against its PR's files (gh pr view) and source rows. Internal review (roadshow-progress:review-high) said not ready - missed the second PR 467 fault, three trace leaks fixed in PR 480, two goal 2 schema gaps (PR 441), triage rows 73 and 120, FAIL-0002's schema, and the skill's wording; all fixed."
+      - "scripts/ci.py --event pr and scripts/validate_traceability.py --base origin/main passed."
+    evidence:
+      - packages/cas/failures.yaml
