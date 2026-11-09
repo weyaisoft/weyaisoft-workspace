@@ -75,6 +75,22 @@ pub struct PersonState {
     pub revision: u64,
     pub value: String,
 }
+/// One stored person- or world-lifetime variable value (decision variable_lifetimes), per variable, machine instance and
+/// profile, written only from an accepted change set's `lasting` entries and removed by its `lasting_reset` entries. The
+/// id is the address as the compiler keys it; instance and profile are empty when the value has none (a world value has
+/// no profile); value is the value's JSON text. The host gives these to the runtime when it opens a session.
+#[table(accessor = stored_lasting)]
+#[derive(Clone, Debug, PartialEq)]
+pub struct LastingValue {
+    #[primary_key]
+    pub id: String,
+    #[index(btree)]
+    pub profile: String,
+    pub variable: String,
+    pub instance: String,
+    pub revision: u64,
+    pub value: String,
+}
 /// Content history (REQ-0045, ticket 2759): every accepted change set and every core adoption, kept whole with its maker
 /// (made_by's JSON text) at the world revision it made and the time it was saved, in the same transaction as its rows.
 /// Never rewritten or deleted. Clients read it only through `history`, which never returns a change set's text.
@@ -180,6 +196,8 @@ pub struct Patch {
     pub delete_settings: Vec<String>,
     pub states: Vec<PersonState>,
     pub delete_states: Vec<String>,
+    pub lasting: Vec<LastingValue>,
+    pub delete_lasting: Vec<String>,
     pub world: World,
     pub checkpoint: Option<CheckedState>,
     pub image: Option<AppImage>,
@@ -200,6 +218,10 @@ pub trait Backend {
     fn person_rows(&self) -> Vec<PersonState>;
     /// One profile's stored person-state rows.
     fn profile_rows(&self, profile: &str) -> Vec<PersonState>;
+    /// Every stored lasting value, for seeding a rebuilt session; never a read path.
+    fn lasting_rows(&self) -> Vec<LastingValue>;
+    /// The stored lasting values with this profile; the empty profile holds the world's.
+    fn profile_lasting(&self, profile: &str) -> Vec<LastingValue>;
     /// Whether an active source document has this name.
     fn document_named(&self, name: &str) -> bool;
     /// The active source document with this name, for a type a change set revises in place (ticket 2608).
@@ -390,6 +412,34 @@ pub fn person_states(store: &impl Backend, profile: Option<&str>, capsule: Optio
     rows.sort_by(|a,b| a.id.cmp(&b.id));
     rows
 }
+/// A lasting value's address, keyed as the compiler's held values key it. Works for a lasting and a lasting_reset entry.
+pub fn lasting_id(entry: &Value) -> String { json!([entry["variable"], entry["instance"], entry["profile"]]).to_string() }
+/// The read path for lasting values: the world's, and the given profile's own when one is named; never another
+/// profile's (REQ-0022).
+pub fn lasting_values(store: &impl Backend, profile: Option<&str>) -> Vec<LastingValue> {
+    let mut rows = store.profile_lasting("");
+    if let Some(profile) = profile.filter(|p| !p.is_empty()) { rows.extend(store.profile_lasting(profile)); }
+    rows.retain(|row| row.profile.is_empty() || Some(row.profile.as_str()) == profile);
+    rows.sort_by(|a,b| a.id.cmp(&b.id));
+    rows
+}
+/// The stored lasting values in the form Session::seed_lasting takes.
+fn seed_lasting_rows(store: &impl Backend) -> Result<Vec<Value>,String> {
+    store.lasting_rows().into_iter().map(|row| {
+        let value: Value = serde_json::from_str(&row.value).map_err(|e| format!("lasting value {} has no JSON value: {e}", row.id))?;
+        let mut seed = json!({"variable":row.variable,"value":value,"revision":row.revision});
+        if !row.instance.is_empty() { seed["instance"] = json!(row.instance); }
+        if !row.profile.is_empty() { seed["profile"] = json!(row.profile); }
+        Ok(seed)
+    }).collect()
+}
+/// Hold the store's person state and lasting values in a session just rebuilt from documents.
+fn seed_held(session: &mut Session, store: &impl Backend, revision: u64) -> Result<(),String> {
+    let seeded = session.seed_person_state(&seed_rows(store)?, revision);
+    if !seeded.accepted() { return Err(report(&seeded)); }
+    let seeded = session.seed_lasting(&seed_lasting_rows(store)?, revision);
+    if seeded.accepted() { Ok(()) } else { Err(report(&seeded)) }
+}
 /// The stored rows in the form Session::seed_person_state takes.
 fn seed_rows(store: &impl Backend) -> Result<Vec<Value>,String> {
     store.person_rows().into_iter().map(|row| {
@@ -417,13 +467,14 @@ pub fn history(store: &impl Backend, limit: u32) -> Result<Vec<HistoryEntry>,Str
         Ok(HistoryEntry { revision:row.revision, name:row.name, made_by:Maker { kind:kind.into(), id:id.into() }, saved_ms:row.saved_ms,
             intent:change["intent"].as_str().unwrap_or("").into(),
             counts:ChangeCounts { put:count("put"), delete:count("delete"), set:count("set"), reset:count("reset"), text,
-                state:count("state") + count("state_reset"), themes:count("themes"), catalogues:count("catalogues"), types:count("types") } })
+                state:count("state") + count("state_reset") + count("lasting") + count("lasting_reset"), themes:count("themes"), catalogues:count("catalogues"), types:count("types") } })
     }).collect()
 }
 
 /// What an undo can't hold yet (ticket 2782), by the change set field and as its refusal names it.
-const UNDO_REFUSES: [(&str, &str); 8] = [("put","capsules put"), ("delete","capsules deleted"), ("text","text"), ("state","person state"),
-    ("state_reset","person state"), ("themes","themes"), ("catalogues","setting catalogues"), ("types","types")];
+const UNDO_REFUSES: [(&str, &str); 10] = [("put","capsules put"), ("delete","capsules deleted"), ("text","text"), ("state","person state"),
+    ("state_reset","person state"), ("lasting","lasting values"), ("lasting_reset","lasting values"), ("themes","themes"),
+    ("catalogues","setting catalogues"), ("types","types")];
 fn text_keys(change: &Value) -> usize { change["text"].as_object().map_or(0, |locales| locales.values().filter_map(Value::as_object).map(|keys| keys.len()).sum()) }
 fn logged(row: &ChangeSetLog) -> Option<Value> { serde_json::from_str(&row.change_set).ok().filter(Value::is_object) }
 fn stored_revision(v: &Value) -> Option<u64> { v.as_f64().filter(|r| *r >= 1.0 && r.fract() == 0.0).map(|r| r as u64) }
@@ -1060,12 +1111,20 @@ fn prepare(store: &impl Backend, session: &Session, name: &str, change: &Value) 
             revision:replaces + 1, value:entry["value"].to_string() });
     }
     for entry in list(&change["state_reset"]) { patch.delete_states.push(person_state_id(entry)); }
+    // Lasting values are rows the same way, keyed as the compiler holds them.
+    for entry in list(&change["lasting"]) {
+        let text = |field: &str| entry[field].as_str().unwrap_or("").to_string();
+        let replaces = entry["replaces_revision"].as_f64().map_or(0, |r| r as u64);
+        patch.lasting.push(LastingValue { id:lasting_id(entry), profile:text("profile"), variable:text("variable"),
+            instance:text("instance"), revision:replaces + 1, value:entry["value"].to_string() });
+    }
+    for entry in list(&change["lasting_reset"]) { patch.delete_lasting.push(lasting_id(entry)); }
     patch.world.documents += patch.rows.documents.len() as u64;
     patch.world.documents -= patch.delete_documents.len() as u64;
     patch.world.revision += 1;
     Ok(patch)
 }
-/// set, reset, state and state_reset are optional in a change set.
+/// set, reset, state, state_reset, lasting and lasting_reset are optional in a change set.
 fn list(v: &Value) -> &[Value] { v.as_array().map(Vec::as_slice).unwrap_or(&[]) }
 /// Check first, then write one prepared transaction. No compiler rules are reimplemented here.
 pub fn apply_change_set(store: &mut impl Backend, name: &str, text: &str, meter: &mut impl Meter) -> Result<String,String> {
@@ -1088,9 +1147,8 @@ fn ensure_cached(store: &mut impl Backend, meter: &mut impl Meter, cache: &mut S
                 let mut session = Session::from_documents(embedded::SCHEMAS, embedded::INDEX, &borrowed(&docs));
                 let checked = session.check_documents(&[], world.revision);
                 if !checked.accepted() { return Err(report(&checked)); }
-                // Documents carry no person state; hold the stored rows before any change set is checked.
-                let seeded = session.seed_person_state(&seed_rows(store)?, world.revision);
-                if seeded.accepted() { Ok(session) } else { Err(report(&seeded)) }
+                // Documents carry no person state or lasting values; hold the stored rows before any change set is checked.
+                seed_held(&mut session, store, world.revision).map(|_| session)
             }),
         };
         meter.end();
@@ -1264,8 +1322,7 @@ pub fn adopt_shipped_core(store: &mut impl Backend) -> Result<String,String> {
     let mut session = Session::from_documents(embedded::SCHEMAS, embedded::INDEX, &borrowed(&documents));
     let checked = session.check_documents(&[], revision);
     if !checked.accepted() { return Err(report(&checked)); }
-    let seeded = session.seed_person_state(&seed_rows(store)?, revision);
-    if !seeded.accepted() { return Err(report(&seeded)); }
+    seed_held(&mut session, store, revision)?;
     world.revision = revision;
     world.catalogues = session.state_binding(revision).catalogues;
     world.checkpoint_pending = false;
