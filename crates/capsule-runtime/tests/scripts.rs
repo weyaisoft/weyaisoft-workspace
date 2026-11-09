@@ -4202,6 +4202,7 @@ mod trace_acceptance {
         let secret = traced(true);
         assert_eq!(steps(&secret), [("qa.stored_secret.go".into(), json!("next")), ("qa.stored_secret.read".into(), json!({"secret": true}))]);
         assert_eq!(secret["steps"][1]["error_code"], json!({"secret": true}));
+        assert_eq!((&secret["steps"][1]["inputs"], &secret["steps"][1]["outputs"]), (&json!({}), &json!({})));
         let text = serde_json::to_string(&secret).unwrap();
         assert!(!text.contains("\"else\"") && !text.contains("\"then\""), "{text}");
     }
