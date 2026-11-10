@@ -157,7 +157,7 @@ test('a time before the log, after now or not a real UK time is refused with why
   await withStore({}, threeSaves)
   await compare('2026-11-10T08:59:59', '2026-11-10T09:25:00')
   const alert = await within(form()).findByRole('alert')
-  expect(alert).toHaveTextContent(`Not compared. The store can't give the values at 2026-11-10T08:59:59.000Z: Time ${T0 - 1000} is before the log began; the log covers saved times ${T0} to ${T0 + 3_600_000}`)
+  expect(alert).toHaveTextContent(`Not compared. The store can't give the values at 2026-11-10T08:59:59.000Z: Time ${T0 - 1000} is before your history began; your history covers saved times ${T0} to ${T0 + 3_600_000}`)
   expect(form().querySelector('.compare-result')).toBeNull()
   await compare('2026-11-10T09:05:00', '2026-11-10T11:00:00')
   await waitFor(() => expect(within(form()).getByRole('alert')).toHaveTextContent(`Time ${T0 + 7_200_000} is after now`))
