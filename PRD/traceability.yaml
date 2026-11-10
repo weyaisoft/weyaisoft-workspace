@@ -1951,7 +1951,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 3
     review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
-  reviewed_sha256: 400dcc39fbe26cbb23a5f44a2343d2809abd824710eb79415065dee2ca1e6752
+  reviewed_sha256: ea3866ff9e4912f8a680bbfa2aadd7e4cad32fe3ed89cba163237b67ffb9feaf
 - path: .claude/skills/capsuleer-records/SKILL.md
   role: implementation
   mode: inline
@@ -2362,7 +2362,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 3
     review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
-  reviewed_sha256: 28ffb9a2771c7be766e9c6a1d086c2ccfd6b7532f776ebe386ac8abdf3758eba
+  reviewed_sha256: 2adcc9492547dd3807dcb61679e0e2589e27a6d6f5557880028698c9a4060922
 - path: .claude/skills/housekeeping/SKILL.md
   role: implementation
   mode: inline
@@ -5782,7 +5782,7 @@ files:
   - id: IMP-0006
     reviewed_revision: 1
     review_note: Reviewed against the delivered hooks, script and tests.
-  reviewed_sha256: 2449a164ada36e6e1da53567962da759b739bdf5f18cd161de5b17574ee05fd0
+  reviewed_sha256: 0a59ca8a02b15c39abda8b2f2654e3b1dfb85c6ab6bf438419d3caaff9f92f2e
 - path: CLAUDE.md
   role: support
   mode: inline
@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 0a70567e262e03d7ec420ad5d1bedc867d056aa96173d7fc3f9aadb823cfdc45
+  reviewed_sha256: e7586e2ee04ccf685774901ccdd3d80c188dd0745cd7afee99aeaafef8a74942
 - path: README.md
   role: support
   mode: inline
@@ -10790,7 +10790,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 9712b0f28d1ba4f4811ec423ff899c7e2da9291a6e44cd097b28f118a0c7c538
+  reviewed_sha256: af86e3095e28f2e51b02684b5b51b82758cbc49061db3770bb4170672b2803ed
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -21231,7 +21231,7 @@ files:
   - id: TST-0030
     reviewed_revision: 3
     review_note: Ticket 2759 - the first content-history slice of TST-0030.
-  reviewed_sha256: 762f62ebf1c3ff5a8e615089181f9716dc1076ec4e8a6f5a18b6d84601f0501a
+  reviewed_sha256: c0488b5861b679565be86d1bca879a5b136c859e20f5efdb7d91c0a7988a1594
 - path: app/src/fixtures/swap.ts
   role: test
   mode: inline
@@ -25103,7 +25103,7 @@ files:
   - id: TST-0030
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: c68a5162cbec9dc48f9d2b33722df55a995338d4fa7b8d7b1aba0c81b4c25b19
+  reviewed_sha256: fb15ae145d3785dff7d0ff216371ca2817bb7b073131928cd27cbcbad6858953
 - path: app/src/live-history.tsx
   role: implementation
   mode: inline
@@ -25195,7 +25195,7 @@ files:
   - id: IMP-0025
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: ecafb3bb55dbe07dc5cbdcb711d119b95006a95efcea04000ccadc17d7ff469c
+  reviewed_sha256: b9f4c06fd2709d1319c16938f38c629d95ff0e429dd268f14b5cc861358342c5
 - path: app/src/locate.tsx
   role: implementation
   mode: inline
@@ -30206,7 +30206,7 @@ files:
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 7a372ff9e0605b7b36ff2989b7700563e0fb2b37cc98dac2835175afae55f2a9
+  reviewed_sha256: df3d483ca464119228a6ee8287a7ebf04f02d00563c60c2beff4998d7f975cdb
 - path: app/src/module_bindings/index.ts
   role: implementation
   mode: generated
@@ -35557,7 +35557,7 @@ files:
   - id: IMP-0025
     reviewed_revision: 3
     review_note: Ticket 2759 - the first slice of content-history lookup from kept change sets.
-  reviewed_sha256: d635376fe486e435071aee7d8bf6286bfb8036ec5d27ddfebc9f72a6e0831ca1
+  reviewed_sha256: dceb37ce95305bee2d4de05365e112ba29166d3074299ab83e1e06e627111a40
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline
@@ -116245,7 +116245,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 595ee81484822a0446806090b6ffbb0b1bf953d041d22c23650a75e57ccd8046
+  reviewed_sha256: 0f0bb3f69d0c045fa83861a8c47677d9bb2da254ce60f71605337c258648655d
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -119095,7 +119095,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 2a5947b5bb6d31db7e86c5f5a8a9bd4cacbbb74abf2a698249e1297851f70958
+  reviewed_sha256: 2bacaa4c866e567214623a82c868193cbb057bba8f361f08e579c59164dc49ac
 - path: app/test-fonts/DejaVuSans.ttf
   role: support
   mode: manifest
@@ -119393,7 +119393,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 4c72851cf8a07636bd041639ed760b72803fc222a4730d80ccfd05e252c220f1
+  reviewed_sha256: 080e4c3e8afc8ec042ee2d25081e7bc9ee9a3a7fca07baa0216cd44f29574f26
 - path: fork/capsule-store/src/native.rs
   role: implementation
   mode: inline
@@ -120484,7 +120484,7 @@ files:
   - id: TST-0030
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 21fb3f768547e74bb2a390484f409a6379f2291c756c7aa9beb300e2aaec5394
+  reviewed_sha256: 88c36ce169ba93994a32f2814c6b580092340690d9445928f08e692564e61c04
 - path: fork/capsule-store/tests/person_state.rs
   role: test
   mode: inline
@@ -136975,7 +136975,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: 48b95ab34a14321dcbb5f2e8241846f6b7d18389f51d5cff62ca75e1f989cf5e
+  reviewed_sha256: 03b8e103e2595f890b7e8e83741913f5dfc01012f618a862f225523904b9a1a3
 - path: packages/cas/manual.md
   role: support
   mode: generated
@@ -150655,7 +150655,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: c10af7a34ea9cce982af92a46a96969225f0df05eede256e431af86ce2d63d92
+  reviewed_sha256: a466931fe12e6e0fe26baf5ad1c0c40d95503857f0c27c6be9ce3d71172e724e
 - path: crates/capsule-runtime/tests/cas_script_tests.rs
   role: test
   mode: inline
