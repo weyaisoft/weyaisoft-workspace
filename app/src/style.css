@@ -303,6 +303,7 @@ body { margin: 0; }
 .app-map-types summary { min-height: 24px; cursor: pointer; border-radius: var(--theme-radius); }
 .app-map-types summary:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 1px; }
 .app-map-types details > p { padding-inline-start: 16px; }
+.app-map-drives > section + section { margin-top: 12px; }
 /* The history (src/history.tsx, ticket 2759): one row per saved change set, its revision, time, maker, intent and
    counts wrapping onto more lines on a narrow screen rather than overflowing it. */
 .history-list { list-style: none; margin: 0; padding: 0; }

@@ -794,6 +794,74 @@ export function MapTypes({ view, load = loadTypeRows }: { view: RendererView; lo
     </details></li>)}</ul>
 }
 
+// Goal 23 (REQ-0035, REQ-0050, decision map_drives): an app_map whose view input is drives draws the matrix's drives file
+// (capsuleer-schemas/matrix/drives.json): each event with what raises it, the capsule types that can, the scripts it
+// starts, the script types that can take it and what it carries; each op (what a step does) with what it takes and gives,
+// its settings and whether it keeps state; each effect with its handler, ports, approval and money; and each value type
+// that joins ports, with the op ports that give it and the ones that take it. Each is a closed row in its section, which
+// opens to its lines. It loads in its own chunk, as the Types view does.
+interface ValueType { kind: string; of?: unknown; item?: unknown; fields?: Record<string, unknown>; values?: unknown; cases?: Record<string, unknown> }
+interface MatrixDrives {
+  events: { id: string; payload: { name: string }[]; producer_types: string[]; raised_by: string[]; receivers: string[]; script_types: string[] }[]
+  ops: { name: string; purpose: string; stateful: boolean; params: Record<string, string>; ports: { direction: string; name: string; many?: boolean; type: ValueType }[] }[]
+  effects: { id: string; purpose: string; handler: string; needs_approval: boolean; moves_money: boolean; ports: { name: string; value_type: ValueType }[] }[]
+  port_groups: { value_type: ValueType; inputs: { op: string; port: string }[]; outputs: { op: string; port: string }[] }[]
+}
+export interface DriveRow { id: string; purpose?: string; lines: [key: string, list: string[]][] }
+export interface DriveSection { key: 'events' | 'ops' | 'effects' | 'values'; rows: DriveRow[] }
+// A value type in short words: its kind, what it holds (a list's item, an optional's value), or the names it is made of
+// (an object's fields, a union's cases, a choice's values).
+export function kindWords(say: Say, type: ValueType): string {
+  const inner = type.of ?? type.item
+  if (inner && typeof inner === 'object') return say('cas.map.drive_kind_of', { kind: type.kind, of: kindWords(say, inner as ValueType) })
+  const names = type.fields ? Object.keys(type.fields) : type.cases ? Object.keys(type.cases) : Array.isArray(type.values) ? type.values.map(String) : []
+  return names.length > 0 ? say('cas.map.drive_kind_names', { kind: type.kind, list: names.join(', ') }) : type.kind
+}
+export function driveSections(drives: MatrixDrives, say: Say): DriveSection[] {
+  const yes = (on: boolean) => [say(on ? 'cas.map.drive_yes' : 'cas.map.drive_no')]
+  const port = (name: string, type: ValueType, many = false) => say(many ? 'cas.map.drive_port_many' : 'cas.map.drive_port', { name, kind: kindWords(say, type) })
+  const ends = (list: { op: string; port: string }[]) => [...new Set(list.map(end => `${end.op}.${end.port}`))]
+  return [
+    { key: 'events', rows: drives.events.map(event => ({ id: event.id, lines: [['cas.map.drive_raised_by', event.raised_by],
+      ['cas.map.drive_producers', event.producer_types], ['cas.map.drive_receivers', event.receivers],
+      ['cas.map.drive_script_types', event.script_types], ['cas.map.drive_payload', event.payload.map(each => each.name)]] })) },
+    { key: 'ops', rows: drives.ops.map(op => ({ id: op.name, purpose: op.purpose, lines: [
+      ['cas.map.drive_takes', op.ports.filter(each => each.direction === 'in').map(each => port(each.name, each.type, each.many))],
+      ['cas.map.drive_gives', op.ports.filter(each => each.direction === 'out').map(each => port(each.name, each.type, each.many))],
+      ['cas.map.drive_params', Object.keys(op.params)], ['cas.map.drive_stateful', yes(op.stateful)]] })) },
+    { key: 'effects', rows: drives.effects.map(effect => ({ id: effect.id, purpose: effect.purpose, lines: [
+      ['cas.map.drive_handler', [effect.handler]], ['cas.map.drive_ports', effect.ports.map(each => port(each.name, each.value_type))],
+      ['cas.map.drive_approval', yes(effect.needs_approval)], ['cas.map.drive_money', yes(effect.moves_money)]] })) },
+    { key: 'values', rows: drives.port_groups.map(group => ({ id: kindWords(say, group.value_type), lines: [
+      ['cas.map.drive_from', ends(group.outputs)], ['cas.map.drive_into', ends(group.inputs)]] })) },
+  ]
+}
+export const loadDrives = () => import('../../capsuleer-schemas/matrix/drives.json').then(drives => drives.default as unknown as MatrixDrives)
+
+export function MapDrives({ view, load = loadDrives }: { view: RendererView; load?: () => Promise<MatrixDrives> }) {
+  const [drives, setDrives] = useState<MatrixDrives>()
+  const [failed, setFailed] = useState<string>()
+  const say = useMemo(() => mapSay(view.word), [view.word])
+  useEffect(() => {
+    let live = true
+    load().then(found => { if (live) setDrives(found) }, (error: Error) => { if (live) setFailed(error.message) })
+    return () => { live = false }
+  }, [load])
+  const sections = useMemo(() => drives && driveSections(drives, say), [drives, say])
+  if (failed !== undefined) return <p role="alert" className="capsule-error">{`${view.word('cas.map.types_failed')} ${failed}`}</p>
+  if (!sections) return <p role="status" className="app-map-none">{view.word('cas.map.types_loading')}</p>
+  const none = view.word('cas.map.type_none')
+  return <div className="app-map-drives">{sections.map(section => <section key={section.key} aria-label={say(`cas.map.drive_${section.key}`)}
+    data-map-drives={section.key}>
+    <p className="app-map-wires-title">{say(`cas.map.drive_${section.key}`)}</p>
+    <ul className="app-map-types">{section.rows.map((row, at) => <li key={`${at}:${row.id}`} data-map-drive={row.id}>
+      <details><summary data-focus-stop=""><code>{row.id}</code></summary>
+        {row.purpose && <p className="app-map-ports">{row.purpose}</p>}
+        {row.lines.map(([key, list]) => <p key={key} className="app-map-ports">{say(key, { list: list.length > 0 ? list.join(', ') : none })}</p>)}
+      </details></li>)}</ul>
+  </section>)}</div>
+}
+
 // The map's words for a key with its gaps filled. An image built before goal 23's words existed shows the key itself
 // rather than failing the whole map.
 export function mapSay(word: RendererView['word']): Say {

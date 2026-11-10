@@ -1,0 +1,95 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0035 REQ-0043 ARC-0016 ARC-0020 IMP-0021 IMP-0024 TST-0019 TST-0028 REQ-0050 ARC-0023 IMP-0028 TST-0035
+// Goal 23 (REQ-0035, REQ-0050, decision map_drives): the app map's drives view (src/app-map.tsx MapDrives) draws every
+// event, op, effect and port group in capsuleer-schemas/matrix/drives.json, each a closed row that opens to its lines.
+import '@testing-library/jest-dom/vitest'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, expect, test } from 'vitest'
+import drives from '../../capsuleer-schemas/matrix/drives.json'
+import { driveSections, kindWords, loadDrives, mapSay, MapDrives } from './app-map'
+import type { RendererView } from './renderers'
+import cas from '../cas-image.json'
+
+afterEach(cleanup)
+const words = cas.text['en-GB'] as Record<string, { text: string }>
+const view = { title: 'What drives what', word: (key: string) => words[key].text } as unknown as RendererView
+const say = mapSay(view.word)
+type Drives = Parameters<typeof driveSections>[0]
+const matrix = drives as unknown as Drives
+
+test('every event, op, effect and port group in the matrix is one row, in the matrix order', async () => {
+  const sections = driveSections(matrix, say)
+  expect(sections.map(section => section.key)).toEqual(['events', 'ops', 'effects', 'values'])
+  const [events, ops, effects, values] = sections
+  expect(events.rows.map(row => row.id)).toEqual(matrix.events.map(each => each.id))
+  expect(ops.rows.map(row => row.id)).toEqual(matrix.ops.map(each => each.name))
+  expect(effects.rows.map(row => row.id)).toEqual(matrix.effects.map(each => each.id))
+  expect(values.rows).toHaveLength(matrix.port_groups.length)
+  for (const [at, event] of matrix.events.entries()) expect(events.rows[at].lines).toEqual([
+    ['cas.map.drive_raised_by', event.raised_by], ['cas.map.drive_producers', event.producer_types],
+    ['cas.map.drive_receivers', event.receivers], ['cas.map.drive_script_types', event.script_types],
+    ['cas.map.drive_payload', event.payload.map(each => each.name)]])
+  for (const [at, op] of matrix.ops.entries()) {
+    const lines = Object.fromEntries(ops.rows[at].lines)
+    expect(ops.rows[at].purpose).toBe(op.purpose)
+    expect(lines['cas.map.drive_takes']).toHaveLength(op.ports.filter(each => each.direction === 'in').length)
+    expect(lines['cas.map.drive_gives']).toHaveLength(op.ports.filter(each => each.direction === 'out').length)
+    expect(lines['cas.map.drive_params']).toEqual(Object.keys(op.params))
+    expect(lines['cas.map.drive_stateful']).toEqual([op.stateful ? 'yes' : 'no'])
+  }
+  for (const [at, effect] of matrix.effects.entries()) expect(Object.fromEntries(effects.rows[at].lines)).toMatchObject({
+    'cas.map.drive_handler': [effect.handler], 'cas.map.drive_approval': [effect.needs_approval ? 'yes' : 'no'],
+    'cas.map.drive_money': [effect.moves_money ? 'yes' : 'no'] })
+  for (const [at, group] of matrix.port_groups.entries()) expect(values.rows[at]).toEqual({ id: kindWords(say, group.value_type), lines: [
+    ['cas.map.drive_from', [...new Set(group.outputs.map(end => `${end.op}.${end.port}`))]],
+    ['cas.map.drive_into', [...new Set(group.inputs.map(end => `${end.op}.${end.port}`))]]] })
+  // The real matrix has an op taking any number of wires, a stateful op, and an event that starts nothing.
+  expect(Object.fromEntries(ops.rows.find(row => row.id === 'all')!.lines)['cas.map.drive_takes']).toEqual(['in (bool, any number)'])
+  expect(Object.fromEntries(ops.rows.find(row => row.id === 'cache')!.lines)['cas.map.drive_stateful']).toEqual(['yes'])
+  expect(events.rows.find(row => row.id === 'gesture.long_press')!.lines[2]).toEqual(['cas.map.drive_receivers', []])
+  expect(await loadDrives()).toEqual(drives)
+})
+
+test('a value type reads as its kind, what it holds, or the names it is made of', () => {
+  expect(kindWords(say, { kind: 'bool' })).toBe('bool')
+  expect(kindWords(say, { kind: 'list', item: { kind: 'optional', of: { kind: 'text' } } })).toBe('list of optional of text')
+  expect(kindWords(say, { kind: 'object', fields: { at: {}, value: {} } })).toBe('object (at, value)')
+  expect(kindWords(say, { kind: 'union', cases: { none: {}, ready: {} } })).toBe('union (none, ready)')
+  expect(kindWords(say, { kind: 'choice', values: ['low', 'high'] })).toBe('choice (low, high)')
+})
+
+test('the view says it is loading, then draws a section each, its rows closed, opening to their lines; empty lists say none', async () => {
+  let give!: (found: Drives) => void
+  const planted: Drives = {
+    events: [{ id: 'signal.moved', payload: [{ name: 'capsule' }], producer_types: ['panel'], raised_by: ['shell'], receivers: [], script_types: ['script'] }],
+    ops: [{ name: 'all', purpose: 'True when every wire is true.', stateful: false, params: {},
+      ports: [{ direction: 'in', name: 'in', many: true, type: { kind: 'bool' } }, { direction: 'out', name: 'out', type: { kind: 'bool' } }] }],
+    effects: [{ id: 'notify', purpose: 'Shows a notice.', handler: 'notice', needs_approval: true, moves_money: false,
+      ports: [{ name: 'to', value_type: { kind: 'text' } }] }],
+    port_groups: [{ value_type: { kind: 'list', item: { kind: 'text' } }, outputs: [{ op: 'const', port: 'out' }, { op: 'const', port: 'out' }], inputs: [] }],
+  }
+  render(<MapDrives view={view} load={() => new Promise<Drives>(resolve => { give = resolve })} />)
+  expect(screen.getByRole('status')).toHaveTextContent(words['cas.map.types_loading'].text)
+  give(planted)
+  const sections = await screen.findAllByRole('region')
+  expect(sections.map(section => section.getAttribute('aria-label'))).toEqual(
+    ['cas.map.drive_events', 'cas.map.drive_ops', 'cas.map.drive_effects', 'cas.map.drive_values'].map(key => words[key].text))
+  const lines = (at: number) => {
+    const details = sections[at].querySelector('details')!
+    expect(details.open).toBe(false)
+    expect(details.querySelector('summary')).toHaveAttribute('data-focus-stop')
+    fireEvent.click(details.querySelector('summary')!)
+    return [details.querySelector('summary')!.textContent, ...[...details.querySelectorAll('p')].map(line => line.textContent)]
+  }
+  expect(lines(0)).toEqual(['signal.moved', 'Raised by: shell', 'Capsule types that raise it: panel', 'Starts: none',
+    'Script types that can take it: script', 'Carries: capsule'])
+  expect(lines(1)).toEqual(['all', 'True when every wire is true.', 'Takes: in (bool, any number)', 'Gives: out (bool)', 'Settings: none',
+    'Keeps state between runs: no'])
+  expect(lines(2)).toEqual(['notify', 'Shows a notice.', 'Handled by: notice', 'Ports: to (text)', 'Needs approval: yes', 'Moves money: no'])
+  expect(lines(3)).toEqual(['list of text', 'Given by: const.out', 'Taken by: none'])
+  expect(within(sections[0]).getAllByRole('listitem').map(item => item.dataset.mapDrive)).toEqual(['signal.moved'])
+})
+
+test('a matrix that fails to load shows why', async () => {
+  render(<MapDrives view={view} load={() => Promise.reject(Error('offline'))} />)
+  expect(await screen.findByRole('alert')).toHaveTextContent(`${words['cas.map.types_failed'].text} offline`)
+})
