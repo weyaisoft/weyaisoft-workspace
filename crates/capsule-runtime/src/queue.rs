@@ -1,6 +1,7 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 IMP-0011 TST-0022
 //! Recorded arrivals for one capsule. Only the active request executes; waiting requests never enter recursively.
 use crate::{admit, natural, recorded_time, s, Emit, Evaluation, Inputs, Refusal, Resolved, Runtime, ScriptRun, Session};
+use serde_json::{json, Value as Json};
 use std::collections::{BTreeMap, VecDeque};
 
 pub(crate) const CHAIN_BUDGET: &str = "chain_budget";
@@ -18,8 +19,11 @@ struct Request {
     trigger: String,
     inputs: Inputs,
 }
+/// A causal chain's budget as far as it has been spent: its run and step limits, from its independent root's settings,
+/// and what its runs have used. A host that starts a run another run caused hands it the chain that run gave back
+/// ([`Session::run_in_chain`], decision host_raised_chains).
 #[derive(Clone, Debug, PartialEq)]
-pub(crate) struct Chain {
+pub struct Chain {
     max_runs: u64,
     max_steps: u64,
     runs: u64,
@@ -41,6 +45,39 @@ pub(crate) struct Queue {
     chains: BTreeMap<usize, Chain>,
     active_chain: usize,
 }
+// The most runs and steps a chain may allow: logic.chain_length's and logic.chain_steps' ceilings.
+const MAX_CHAIN_RUNS: u64 = 1024;
+const MAX_CHAIN_STEPS: u64 = 10_000_000;
+impl Chain {
+    fn fresh(max_runs: u64, max_steps: u64) -> Self {
+        Self { max_runs, max_steps, runs: 0, steps: 0, exhausted: false, tainted: false }
+    }
+    /// One more run starts in the chain; one past its run limit exhausts it instead, so the run ends before its first step.
+    fn start_run(&mut self) {
+        if self.runs == self.max_runs { self.exhausted = true; } else { self.runs += 1; }
+    }
+    pub fn to_json(&self) -> Json {
+        json!({"max_runs":self.max_runs,"max_steps":self.max_steps,"runs":self.runs,"steps":self.steps,
+            "exhausted":self.exhausted,"tainted":self.tainted})
+    }
+    /// A chain a host hands back, as to_json wrote it: every field, whole numbers within the language's ceilings and
+    /// counts within their limits. Anything else is refused, never guessed.
+    pub fn from_json(v: &Json) -> Result<Self, Refusal> {
+        let bad = |why: &str| Refusal::new("R_CHAIN", format!("the chain given is malformed: {why}"));
+        let fields = v.as_object().ok_or_else(|| bad("it is not an object"))?;
+        const KEYS: [&str; 6] = ["max_runs", "max_steps", "runs", "steps", "exhausted", "tainted"];
+        if let Some(extra) = fields.keys().find(|k| !KEYS.contains(&k.as_str())) { return Err(bad(&format!("{extra} is not a chain field"))); }
+        let count = |k: &str, max: u64| fields.get(k).and_then(Json::as_u64).filter(|n| *n <= max)
+            .ok_or_else(|| bad(&format!("{k} must be a whole number from 0 to {max}")));
+        let flag = |k: &str| fields.get(k).and_then(Json::as_bool).ok_or_else(|| bad(&format!("{k} must be true or false")));
+        let chain = Self { max_runs: count("max_runs", MAX_CHAIN_RUNS)?, max_steps: count("max_steps", MAX_CHAIN_STEPS)?,
+            runs: count("runs", MAX_CHAIN_RUNS)?, steps: count("steps", MAX_CHAIN_STEPS)?, exhausted: flag("exhausted")?, tainted: flag("tainted")? };
+        if chain.max_runs == 0 || chain.max_steps == 0 { return Err(bad("its limits must be at least 1")); }
+        if chain.runs > chain.max_runs || chain.steps > chain.max_steps { return Err(bad("it has spent more than its limits")); }
+        Ok(chain)
+    }
+}
+
 impl Queue {
     /// A queue holding only a replayed run's causal chain as it stood when the run started: nothing waits or arrives,
     /// so the run spends the chain's budget as it did the first time.
@@ -71,6 +108,31 @@ impl Queue {
 }
 
 impl Session<'_> {
+    /// Runs a script from a trigger the host raised, as `run` does, within a causal chain (decision host_raised_chains):
+    /// the chain a run it caused gave back, which this run continues - one more run, sharing the step budget, and a
+    /// chain already at its run limit ends the run with chain_budget before its first step - or, given none, a fresh
+    /// chain from the script's settings. Gives back the chain as spent, or none when the run changed nothing (no shared
+    /// or kept write committed, no effect, no emit), since such a run can't have caused anything.
+    pub fn run_in_chain(&mut self, script: &str, trigger: &str, inputs: &Inputs, chain: Option<Chain>) -> Result<(ScriptRun, Option<Chain>), Refusal> {
+        if self.queue.is_some() {
+            return Err(Refusal::new("R_QUEUE", "a scheduled run cannot enter another scheduler"));
+        }
+        if !self.image.scripts.contains_key(script) {
+            return Err(self.image.absent(script, "R_SCRIPT", "script"));
+        }
+        let mut chain = match chain {
+            Some(chain) => chain,
+            None => { let (runs, steps) = self.chain_settings(script, inputs)?; Chain::fresh(runs, steps) }
+        };
+        chain.start_run();
+        self.queue = Some(Queue::replaying(script, chain, inputs.at));
+        let run = self.run(script, trigger, inputs);
+        let spent = self.queue.take().map(|queue| queue.chains[&0].clone());
+        let run = run?;
+        let changed = run.committed || !run.effects.is_empty() || !run.emits.is_empty();
+        Ok((run, spent.filter(|_| changed)))
+    }
+
     /// Executes request 0 and admits all recorded host arrivals just after its `after_step`th executed step
     /// (callee steps count too). While busy, queue settings are resolved from the active request's input snapshot;
     /// each surviving request runs with its own inputs and becomes the next settings snapshot. Matching event
@@ -125,7 +187,7 @@ impl Session<'_> {
             natural(&value).filter(|n| (1..=max).contains(n))
                 .ok_or_else(|| Refusal::new("R_SETTING", format!("{id} must be a whole number from 1 to {max}")))
         };
-        Ok((limit("logic.chain_length", 1024)?, limit("logic.chain_steps", 10000000)?))
+        Ok((limit("logic.chain_length", MAX_CHAIN_RUNS)?, limit("logic.chain_steps", MAX_CHAIN_STEPS)?))
     }
 
     // Validate even requests a full queue will drop, before any execution mutates the Session. Existing run-time
@@ -179,9 +241,7 @@ impl Session<'_> {
                 queue.policy = policy;
                 queue.now = active.inputs.at;
                 queue.active_chain = active.chain;
-                let chain = queue.chains.entry(active.chain).or_insert(Chain { max_runs, max_steps, runs: 0, steps: 0, exhausted: false, tainted: false });
-                if chain.runs == chain.max_runs { chain.exhausted = true; }
-                else { chain.runs += 1; }
+                queue.chains.entry(active.chain).or_insert(Chain::fresh(max_runs, max_steps)).start_run();
                 completed.push((active.id, execute(self, &active.trigger, &active.inputs)?));
                 let queue = self.queue.as_mut().unwrap();
                 if queue.chains[&active.chain].exhausted {

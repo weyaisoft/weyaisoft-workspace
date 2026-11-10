@@ -239,6 +239,7 @@ body { margin: 0; }
 .app-map-tree { list-style: none; margin: 0; padding: 0; }
 .app-map-tree > li { min-height: 24px; padding-block: 2px; overflow-wrap: anywhere; border-radius: var(--theme-radius); }
 .app-map-id { margin-left: 8px; font-size: 0.85em; color: var(--theme-text_2); }
+.app-map-box { display: block; font-size: 0.85em; color: var(--theme-text_2); overflow-wrap: anywhere; }
 .app-map-search > input:focus-visible, .app-map-tree > li:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 1px; }
 /* Ticket 2745: a hidden capsule's row says Hidden, then offers Restore, at least 24 px high; a refused Restore keeps its
    place and says why beside it. */

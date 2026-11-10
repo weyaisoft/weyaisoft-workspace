@@ -1,0 +1,56 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.tests.showcase.where",
+  "type": {
+    "id": "test",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.tests.showcase.where.title",
+    "help_key": "cas.tests.showcase.where.help",
+    "intent": "Check the where-it-is program puts the box in its status line.",
+    "description": "A fixed box (12.5, 40, 300 by 48 px) gives a status line naming each value in its place."
+  },
+  "test": {
+    "target": {
+      "capsule": "cas.pages.showcase.where",
+      "revision": 1
+    },
+    "mode": "isolated",
+    "inputs": {},
+    "bindings": [
+      {
+        "capsule": "cas.pages.showcase.where.status",
+        "port": "args",
+        "value": {
+          "x": "12.5",
+          "y": "40",
+          "width": "300",
+          "height": "48"
+        }
+      }
+    ],
+    "triggers": [],
+    "expect": {
+      "outputs": {
+        "status": "At 12.5, 40 px, 300 × 48 px"
+      }
+    },
+    "effects": {
+      "mode": "stub",
+      "responses": []
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794787200000
+  }
+}

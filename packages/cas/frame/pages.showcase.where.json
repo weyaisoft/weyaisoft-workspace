@@ -1,0 +1,70 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.where",
+  "type": {
+    "id": "program",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.gallery.where.title",
+    "help_key": "cas.pages.showcase.where.help",
+    "intent": "Show the box layout.box reports for this capsule.",
+    "description": "A program drawn compact with spatial awareness on; its script stores the box each layout.box event reports for it, and its status line gives that box."
+  },
+  "home": {
+    "capsule": "cas.pages.showcase",
+    "host": "main"
+  },
+  "ports": [
+    {
+      "name": "status",
+      "direction": "out",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 16384,
+        "format": "plain"
+      }
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.where.status",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.where",
+        "port": "status"
+      }
+    }
+  ],
+  "values": {
+    "placement.order": 19,
+    "placement.display": "compact",
+    "behaviour.spatial": true,
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794787200000
+  }
+}

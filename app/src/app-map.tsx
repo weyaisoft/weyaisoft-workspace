@@ -1,4 +1,4 @@
-// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0035 ARC-0016 IMP-0021
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0035 REQ-0043 ARC-0016 ARC-0020 IMP-0021 IMP-0024
 // Ticket 2707: the app_map renderer's structure view (ARC-0016). It draws the image's compiled capsules, not a host:
 // one row for every capsule in the image, as a tree by its home, each with its title (from its text key, or its id
 // when it has none) and its id. Its search field keeps the rows whose title or id contains the typed text, ignoring
@@ -17,6 +17,9 @@
 // Goal 3: every wire shows in some zoom. A wire whose ends lie in two different children, at any depth below them, is
 // drawn in the zoom between those children, wherever it is declared; a capsule's own pass-through wire (both ends on its
 // own ports) is a self-wire on its node in its parent's zoom, and in its own zoom, so a capsule with no home shows it too.
+// Goal 14: the focused row of a capsule drawn on screen gives its box (cas.map.box), from the measure agents read
+// (window.capsuleBoxes) and layout.box reports, in the same decimals. It reads that one box each frame while it shows,
+// so it equals what an agent reads at that moment, whatever moved the capsule.
 import { useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { object, setting, type AppImage, type Fields } from './image'
@@ -25,6 +28,7 @@ import { moveReason } from './place-in'
 import type { RendererView } from './renderers'
 import { SettingEditContext } from './setting-field'
 import { isFinal, isTransient, saveShown, SHOWN, shownReason } from './shown'
+import { decimal } from './spatial'
 import { MoveContext } from './stacking'
 
 // hidden is set where the capsule resolves placement.shown to false, with refused when that setting can't take the
@@ -192,6 +196,23 @@ export function AppMap({ view }: { view: RendererView }) {
   const [zoom, setZoom] = useState<string>()
   const zoomed = useMemo(() => image && zoom !== undefined && Object.hasOwn(image.capsules, zoom) ? mapZoom(image, zoom) : undefined,
     [image, zoom])
+  // The current row's box while its capsule is drawn and the tree shows (not zoomed in): one box read each frame,
+  // redrawn only when its words change.
+  const [box, setBox] = useState<string>()
+  const { boxes, word } = view
+  const zoomedIn = zoomed !== undefined
+  useLayoutEffect(() => {
+    if (current === undefined || !boxes || zoomedIn) return setBox(undefined)
+    const words = boxTemplate(word)
+    let frame = 0
+    const read = () => {
+      const found = boxes(current)
+      setBox(found && boxWords(words, found))
+      frame = requestAnimationFrame(read)
+    }
+    read()
+    return () => cancelAnimationFrame(frame)
+  }, [current, boxes, word, zoomedIn])
   const titles = useMemo(() => new Map(rows.map(row => [row.id, row.title])), [rows])
   const body = useRef<HTMLDivElement>(null)
   // Zooming moves focus to the breadcrumb of where it went; back on the tree, to the row of the capsule it left.
@@ -288,6 +309,7 @@ export function AppMap({ view }: { view: RendererView }) {
           reason={shownReason(view.word, store, locked, row.refused)} restore={() => { void restore(row.id) }} />}
         {row.id === current && image && <> <button type="button" className="app-map-zoom" data-focus-stop=""
           onClick={() => zoomTo(row.id)}>{view.word('cas.map.zoom_in')}</button></>}
+        {row.id === current && box && <> <span className="app-map-box" data-map-box="">{box}</span></>}
         {failures.has(row.id) && <p role="alert" className="capsule-error">{failures.get(row.id)}</p>}
       </li>)}
     </ul></>}
@@ -328,6 +350,18 @@ function Zoom({ view, zoom, title, go }: { view: RendererView; zoom: MapZoom; ti
         {fill('cas.map.wire', { from: name(wire.from), to: name(wire.to) })}</li>)}</ul>
     </section>}
   </>
+}
+
+// The map's words for a box, from its text table; an image built before the word existed keeps the English.
+export function boxTemplate(word: RendererView['word']) {
+  try { const found = word('cas.map.box'); if (found.trim()) return found } catch { /* The image predates the key. */ }
+  return 'At {x}, {y} px, {width} × {height} px'
+}
+
+// A box in those words, each value as layout.box gives it.
+export function boxWords(words: string, box: { x: number; y: number; width: number; height: number }) {
+  return words.replaceAll('{x}', () => decimal(box.x)).replaceAll('{y}', () => decimal(box.y))
+    .replaceAll('{width}', () => decimal(box.width)).replaceAll('{height}', () => decimal(box.height))
 }
 
 // A hidden row's mark and its Restore button. A refused Restore stays focusable and says why, as a menu entry does. A

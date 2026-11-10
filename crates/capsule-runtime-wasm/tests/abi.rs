@@ -89,6 +89,11 @@ fn script(run: &ScriptRun) -> Json {
         "failure":run.failure.as_ref().map(Runtime::to_json),
         "compensation_failures":run.compensation_failures.iter().map(|(id,v)| json!([id,v.to_json()])).collect::<Vec<_>>()})
 }
+/// A script run's reply with the chain the run gave back (decision host_raised_chains), as the boundary adds it.
+fn chained(mut reply: Json, chain: &Option<capsule_runtime::Chain>) -> Json {
+    reply["chain"] = chain.as_ref().map_or(Json::Null, |c| c.to_json());
+    reply
+}
 /// A run's reply with what the native Session then holds for variables that outlast a run, as the boundary adds it.
 fn held(mut reply: Json, native: &Session) -> Json {
     reply["lasting"] = json!(native.lasting().iter().map(|l| json!({"variable":l.variable,"instance":l.instance,
@@ -169,9 +174,9 @@ fn script_results_and_shared_writes_match_native() {
     let _serial = serial(); let id = open("en-GB"); let image = image(); let mut native = Session::new(&image,"en-GB");
     let (inputs, rust) = alert();
     for _ in 0..2 {
-        let expected = native.run("alerts.on_alert","alerts.on_alert.start",&rust).unwrap();
+        let (expected, chain) = native.run_in_chain("alerts.on_alert","alerts.on_alert.start",&rust,None).unwrap();
         assert!(expected.failure.is_none()); assert!(!expected.effects.is_empty(), "fixture must reach notify");
-        assert_eq!(ok(json!({"op":"run","session":id,"script":"alerts.on_alert","trigger":"alerts.on_alert.start","inputs":inputs})),held(script(&expected),&native));
+        assert_eq!(ok(json!({"op":"run","session":id,"script":"alerts.on_alert","trigger":"alerts.on_alert.start","inputs":inputs})),chained(held(script(&expected),&native),&chain));
         assert_eq!(snapshot(id)["shared"]["alerts.count"],native.shared("alerts.count").unwrap().to_json());
     }
 }
@@ -197,20 +202,20 @@ fn recorded_inputs_reach_waits_effect_completions_and_run_budgets() {
     let _serial = serial(); let id = open("en-GB"); let image = image(); let mut native = Session::new(&image,"en-GB");
     let payload = json!({"capsule":"errorcases.uncaught"});
     let rust = Inputs::new().at(AT).clock([AT,AT+1]).recorded_event("gesture.press",AT+10,payload.clone());
-    let expected = native.run("errorcases.uncaught","errorcases.uncaught.go",&rust).unwrap();
+    let (expected, chain) = native.run_in_chain("errorcases.uncaught","errorcases.uncaught.go",&rust,None).unwrap();
     assert!(expected.steps.iter().any(|s| s == "errorcases.uncaught.fail"), "fixture must get past wait");
     assert_eq!(ok(json!({"op":"run","session":id,"script":"errorcases.uncaught","trigger":"errorcases.uncaught.go",
-        "inputs":{"at":AT,"clock":[AT,AT+1],"events":[{"event":"gesture.press","at":AT+10,"payload":payload}]}})),held(script(&expected),&native));
+        "inputs":{"at":AT,"clock":[AT,AT+1],"events":[{"event":"gesture.press","at":AT+10,"payload":payload}]}})),chained(held(script(&expected),&native),&chain));
     let (mut inputs, rust) = alert();
     inputs["stored"] = json!([["override","alerts.on_alert","logic.time_budget_ms",1]]);
     inputs["completions"] = json!([{"step":"alerts.on_alert.tell","at":AT+5,"outputs":{}}]);
     let rust = rust.stored("override","alerts.on_alert","logic.time_budget_ms",json!(1))
         .effect_completed("alerts.on_alert.tell",AT+5,json!({}));
     let before = snapshot(id)["shared"].clone();
-    let expected = native.run("alerts.on_alert","alerts.on_alert.start",&rust).unwrap();
+    let (expected, chain) = native.run_in_chain("alerts.on_alert","alerts.on_alert.start",&rust,None).unwrap();
     assert!(matches!(&expected.failure,Some(Runtime::Error {code,..}) if code == "time_budget"));
     let result = ok(json!({"op":"run","session":id,"script":"alerts.on_alert","trigger":"alerts.on_alert.start","inputs":inputs}));
-    assert_eq!(result,held(script(&expected),&native)); assert_eq!(snapshot(id)["shared"],before);
+    assert_eq!(result,chained(held(script(&expected),&native),&chain)); assert_eq!(snapshot(id)["shared"],before);
 }
 
 /// Done 2/edge: refusals preserve the live session, and a failed image load does not replace it.
@@ -225,6 +230,28 @@ fn refusals_are_data_and_do_not_destroy_existing_sessions() {
         json!({"op":"inspect","session":9_007_199_254_740_991u64})] { error(1,&call(request)); }
     assert_eq!(snapshot(id),json!({"shared":{},"machines":{},"lasting":[]}));
     assert!(ok(json!({"op":"run","session":id,"script":"alerts.log","trigger":"alerts.log.start"}))["failure"].is_null());
+}
+
+/// Goal 14 (decision host_raised_chains): a chain handed to the run op continues as the native run_in_chain continues it;
+/// a malformed one is refused with R_CHAIN before the session is touched.
+#[test]
+fn a_chain_handed_across_the_boundary_continues_and_a_malformed_one_is_refused() {
+    let _serial = serial(); let id = open("en-GB"); let image = image(); let mut native = Session::new(&image,"en-GB");
+    let (inputs, rust) = alert();
+    let run = |chain: Json| ok(json!({"op":"run","session":id,"script":"alerts.on_alert","trigger":"alerts.on_alert.start","inputs":inputs,"chain":chain}));
+    let (_, first) = native.run_in_chain("alerts.on_alert","alerts.on_alert.start",&rust,None).unwrap();
+    let given = first.unwrap();
+    assert_eq!(run(Json::Null)["chain"], given.to_json(), "a run given no chain starts one from its settings");
+    let (expected, next) = native.run_in_chain("alerts.on_alert","alerts.on_alert.start",&rust,Some(given.clone())).unwrap();
+    assert_eq!(run(given.to_json()), chained(held(script(&expected),&native),&next));
+    assert_eq!(next.unwrap().to_json()["runs"], 2);
+    let before = snapshot(id);
+    let mut bad = given.to_json(); bad["runs"] = json!(65);
+    let refused = call(json!({"op":"run","session":id,"script":"alerts.on_alert","trigger":"alerts.on_alert.start","inputs":inputs,"chain":bad}));
+    error(1,&refused); assert_eq!(refused.1["code"],"R_CHAIN");
+    let refused = call(json!({"op":"run","session":id,"script":"alerts.on_alert","trigger":"alerts.on_alert.start","inputs":inputs,"chain":"64"}));
+    error(1,&refused); assert_eq!(refused.1["code"],"R_CHAIN");
+    assert_eq!(snapshot(id), before, "a refused chain leaves the session as it was");
 }
 
 /// Edge: sessions keep independent machine/shared state; opening one cannot reset another.

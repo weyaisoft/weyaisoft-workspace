@@ -3033,3 +3033,24 @@ entries:
       - app/spatial-runtime.test.mjs
       - capsuleer-schemas/catalogue/releases/settings-5.json
       - capsuleer-schemas/catalogue/setting-migration-6.json
+  - date: "2026-11-10"
+    task_id: goal14c_spatial_checks
+    summary: Goal 14 finished - a capsule that moves itself on every layout event stops at its chain budget, the showcase has a capsule whose status line gives the box layout.box reports for it, and the app map's focused row gives its capsule's box from the box map agents read (goal 14 slice c, REQ-0043; branch feat/spatial-chains).
+    status: verified
+    changes:
+      - "Decision host_raised_chains - the runtime's run op takes the chain a host-raised run continues and hands back the spent chain, or none when the run changed nothing; crates/capsule-runtime (queue.rs, abi.rs) and capsule-runtime-wasm carry it; app/src/runtime.ts and capsule-machines.ts keep a chain per capsule and script, a window resize starts the pass's chains fresh and a person's machine event clears them all."
+      - "packages/cas/frame/pages.showcase.where*.json - the Gallery's Where it is program: spatial awareness on, a script on layout.box that keeps the box when the event is about its capsule, a status line that gives the box; three CAS test capsules and 27 texts; app/cas-image.json and packages/cas/manual.md rebuilt."
+      - "app/src/app-map.tsx, App.tsx, renderers.tsx, style.css - the Map's focused row of a drawn capsule gives its box (cas.map.box, no-break spaces keeping each unit with its number) on its own line, by the box map's own measure (measureCapsule, shared with window.capsuleBoxes and layout.box) and layout.box's decimals, read each frame while it shows and not while zoomed in."
+      - "PRD/triage.md - a resize ends only the raised capsules' chains (review round 1); a status line cut off at 320 px by long decimals (UI check 1)."
+    verification:
+      - "Rust - host_chains 6, abi 10, chains 26, scripts 191 and cas_script_tests passed; the chain budget test ends with chain_budget on the capsule's script failures and no chain handed back."
+      - "From app/ - spatial-runtime.test.mjs 10 (each raised run continues the chain, a chain at its budget stops, a malformed chain is refused, the Where it is status follows its payload and ignores another capsule's), src/app-map.test.ts 6, related unit set 40 files / 1635 tests, browser map-browser 10, map-zoom, hide-restore, keyboard-pass, keyboard-reach and gallery-browser 64 in all; npx tsc -b clean. The map box test failed with a resize-only refresh and with a single read (mutation runs)."
+      - "Review round 1 (internal review-high, chains): pass, points taken (633854c8). Round 2 (demo): fail - six file-map entries missing origins, fixed by merging feat/spatial-events; three small points taken (d1c6597c). Round 3 (map readout, 07e15c58): pass. Round 4 (readout rework): pass; zoom and per-frame lookup points taken (0074e6a2); its point to add a space in cas.place.float was not taken - main has it without one (git show origin/main:packages/cas/frame/text.en-GB.json line 35)."
+      - "UI checks (internal qa-high, headless, store copy): 1 fail - the readout missed a header wrapping a frame after a resize to 320 px; 2 fail - a move that left the page size alone (transform, sibling width); 3 fail only on px wrapping alone, which came from the store copy holding the old text - after refreshing it the readout breaks between position and size at 375 and 320 px. Check 3 otherwise passed: 276 resize checks and 18 of 18 layout changes matched window.capsuleBoxes(), keyboard path, no overflow, no console errors; leaving the Map stops the frame reading."
+      - "Live check on a copy of owner's store (temp/cas-14c, store port 3399) - at 1440, 375 and 320 px the Where it is status line and the Map row's box equal window.capsuleBoxes(), no sideways overflow, no console errors (screenshots in temp/live-14c, not kept)."
+    evidence:
+      - app/spatial-runtime.test.mjs
+      - app/map-browser.test.mjs
+      - app/src/app-map.test.ts
+      - crates/capsule-runtime/tests/host_chains.rs
+      - packages/cas/frame/pages.showcase.where.json

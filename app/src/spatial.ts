@@ -115,37 +115,44 @@ export function deliver(sent: Map<string, string>, payloads: LayoutBox[], raise:
 // Raises layout.box for each spatial capsule whose payload changed, at most once a frame: after each commit of the view
 // that draws image, after a window resize, and when the document's size changes. With no spatial capsule it does nothing.
 export function useLayoutBoxes(image: AppImage, measure: () => CapsuleBox[],
-  raise?: (event: string, payload: LayoutBox & Record<string, unknown>) => boolean) {
+  raise?: (event: string, payload: LayoutBox & Record<string, unknown>, fresh?: boolean) => boolean) {
   const spatial = useMemo(() => spatialCapsules(image).length > 0, [image])
   // What each capsule was last told, and the raise (one per session) it was told through.
   const sent = useRef<{ raise?: unknown; boxes: Map<string, string> }>({ boxes: new Map() }), pending = useRef<number | undefined>(undefined)
+  // A window resize since the last pass: an input no raised run caused, so the pass's runs start fresh chains
+  // (decision host_raised_chains). A change in the document's size can come from a run, so it doesn't count.
+  const resized = useRef(false)
   const latest = useRef({ image, measure, raise })
   latest.current = { image, measure, raise }
-  const schedule = useRef(() => {
+  const schedule = useRef((resize = false) => {
+    if (resize) resized.current = true
     if (pending.current !== undefined) return
     pending.current = requestAnimationFrame(() => {
       pending.current = undefined
       const { image, measure, raise } = latest.current
       if (!raise) return
+      const fresh = resized.current
+      resized.current = false
       // A new raise is a new session (a store refresh's image), which hasn't been told anything yet.
       if (sent.current.raise !== raise) sent.current = { raise, boxes: new Map() }
       const screen = { width: window.innerWidth, height: window.innerHeight }
-      deliver(sent.current.boxes, layoutBoxes(image, measure(), screen), payload => raise('layout.box', payload as LayoutBox & Record<string, unknown>))
+      deliver(sent.current.boxes, layoutBoxes(image, measure(), screen), payload => raise('layout.box', payload as LayoutBox & Record<string, unknown>, fresh))
     })
   }).current
   useLayoutEffect(() => { if (spatial && raise) schedule() })
+  const onResize = useRef(() => schedule(true)).current, onDocument = useRef(() => schedule()).current
   useEffect(() => {
     if (!spatial || !raise) return
-    window.addEventListener('resize', schedule)
-    const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(schedule)
+    window.addEventListener('resize', onResize)
+    const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(onDocument)
     observer?.observe(document.documentElement)
     // A pass the layout effect asked for before this setup may have been cancelled by the cleanup before it.
     schedule()
     return () => {
-      window.removeEventListener('resize', schedule)
+      window.removeEventListener('resize', onResize)
       observer?.disconnect()
       if (pending.current !== undefined) cancelAnimationFrame(pending.current)
       pending.current = undefined
     }
-  }, [spatial, raise, schedule])
+  }, [spatial, raise, schedule, onResize, onDocument])
 }
