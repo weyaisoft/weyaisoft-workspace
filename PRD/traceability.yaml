@@ -18090,7 +18090,7 @@ files:
   - id: TST-0028
     reviewed_revision: 3
     review_note: Cited when goal 14 gave the map its coordinates; reviewed against revision 3.
-  reviewed_sha256: ac80e91d63ce97b336ad82d9d535e85ee1e9c702769ad6ce26608a522a33c68b
+  reviewed_sha256: bbdf01a71d255478f9720a4cc41cc371a7f7b7e7341b0e51e3a3ba012631838b
 - path: app/src/app-map.tsx
   role: implementation
   mode: inline
@@ -18204,7 +18204,7 @@ files:
   - id: IMP-0024
     reviewed_revision: 3
     review_note: Cited when goal 14 gave the map its coordinates; reviewed against revision 3.
-  reviewed_sha256: fb1461a6c50c9f14e7226df50e7a67a95b57fd752d78288f81593e52df0f38e9
+  reviewed_sha256: 16153b5b10103cedc74191cd2c6eac8e1cc57d08ba5aac4fcfd1d9587aa3d5c4
 - path: app/src/as-of.test.ts
   role: test
   mode: inline
