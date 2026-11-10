@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 8d2ed962a5fd522e00eff6d499c1d34c29a359478540dd32f361a3deac87c05a
+  reviewed_sha256: df7be8cac7467994f8e093503be28fe68489e9afaef0e73d64e9d2064745c893
 - path: README.md
   role: support
   mode: inline
@@ -18469,7 +18469,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 71ad2807508c2dc86f7ac37d5faccde8c51250cd2de9079c85ba222dbad8f5e4
+  reviewed_sha256: b9dffa655d04fb5f763702331524148f98dc5739fc0f827f4716e8f9745bbabf
 - path: app/src/bar-runtime.test.tsx
   role: test
   mode: inline
@@ -21231,7 +21231,7 @@ files:
   - id: TST-0030
     reviewed_revision: 3
     review_note: Ticket 2759 - the first content-history slice of TST-0030.
-  reviewed_sha256: 29c2c590b1c53a5a934d9a20b991d71db377b2110b9805e7ba91d05bdfb67d6d
+  reviewed_sha256: 9c572f0029f1d4dabe07b13bdbcb4a188bbc56eb6a26cdb82e510dc64246833a
 - path: app/src/fixtures/swap.ts
   role: test
   mode: inline
@@ -34430,7 +34430,7 @@ files:
   - id: IMP-0025
     reviewed_revision: 3
     review_note: Ticket 2759 - the first slice of content-history lookup from kept change sets.
-  reviewed_sha256: 11dc99cc30dddee2f7d35ea4dafe9f06a96ffb69797291ce45ce29206b3bfec0
+  reviewed_sha256: 0169e8aadf30f100624cdd14062a7054ea3022b68f05f2b738d181b4d20163d1
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline
@@ -101097,7 +101097,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 02e89f7b25a8d210f14af9a089bcea7b3cf849c12fb63d610cd7fcf633c17f43
+  reviewed_sha256: c093f31645ef0a9ae3618b8cc70108ceaaf250ac4a5e60ce7dec959d2a966949
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -117762,7 +117762,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 99340ef26b76624dc2bbe8368e58783feddbb437890593690a63d2df290f4db6
+  reviewed_sha256: 3273f9e6c903d8ff8da9e7965cde8caf76325bf9e2991940a6444db1d98b422f
 - path: app/test-fonts/DejaVuSans.ttf
   role: support
   mode: manifest
@@ -118060,7 +118060,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 0f18c4b27e4bb4110cb0c8a22a2dd543c655b5597654f1799937f96bd19fc137
+  reviewed_sha256: 4661ccea157aff29451d1c00f0e78a400527f90309ea63214bf56436960616b3
 - path: fork/capsule-store/src/native.rs
   role: implementation
   mode: inline
@@ -118474,7 +118474,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 6a78c38c59e3b4530c3f7720e6c3001392b449cfbb88b0687e9d721585d5b47b
+  reviewed_sha256: 837a7a11a6f5bd204d96ee1efd12931cc29819d645221fad1bb674762fe7075f
 - path: fork/capsule-store/tests/catalogue_revisions.rs
   role: test
   mode: inline
@@ -118842,7 +118842,7 @@ files:
   - id: TST-0030
     reviewed_revision: 3
     review_note: Ticket 2759 - the first content-history slice of TST-0030; reviewed against revision 3.
-  reviewed_sha256: e643f2f3db5cac74325402da2d882608347949dd43e4ecef704effd26f2d7c4d
+  reviewed_sha256: 9a1a2d29dfc8bed9e3f9a3254ee44cf1fd98879b7ff9c747ea21be027faefe4e
 - path: fork/capsule-store/tests/image_edges.rs
   role: test
   mode: inline
@@ -120050,7 +120050,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: null
+  reviewed_sha256: 7f1d1990b3f65beb6d1f93c4a49456024779978d7ce1575ba555fc057c3639fc
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
