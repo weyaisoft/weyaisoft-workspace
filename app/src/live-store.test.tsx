@@ -334,12 +334,15 @@ test('Done 2 edge: a newer revision arriving during a read is not lost or applie
   }))
   source.image = image('Intermediate screen'); publish(fake, 4n, 4n)
   await waitFor(() => expect(captured).toBe(true))
+  // Goal 21: a read lasting longer than state.loading_after_ms (300 ms by default) marks the capsules it draws loading.
+  await waitFor(() => expect(at(container, HEADER)?.dataset.capsuleState).toBe('loading'), { timeout: 3000 })
   source.image = image('Newest in-flight screen')
   act(() => { live.publish(5n, 5n); live.publish(6n, 6n); live.publish(7n, 7n) })
   fake.world.revision = 7
   release()
   await changed(container, 'Newest in-flight screen'); await settle()
   expect(count(fake, 'app_image')).toBe(3) // startup, in-flight read, one catch-up
+  expect(at(container, HEADER)?.dataset.capsuleState).toBeUndefined()
 })
 
 test('Done 3: rereading preserves the chosen page, open menu and its keyboard focus', async () => {
@@ -418,8 +421,11 @@ test('Done 3: a failed reread keeps the last good screen, reports one error and 
   await waitFor(() => expect(screen.getAllByRole('alert')).toHaveLength(1))
   expect(at(container, HEADER)?.textContent).toContain('Before live update')
   expect(screen.getByRole('alert').textContent).toMatch(/503|store|read/i)
+  // Goal 21: the last good screen is stale until a read succeeds.
+  expect(at(container, HEADER)?.dataset.capsuleState).toBe('stale')
   source.reply = undefined; source.image = image('Recovered screen'); publish(fake, 5n, 5n)
   await changed(container, 'Recovered screen'); expect(screen.queryAllByRole('alert')).toEqual([])
+  expect(at(container, HEADER)?.dataset.capsuleState).toBeUndefined()
 })
 
 test('Done 3 edge: malformed person state fails the reread atomically and never publishes its new image', async () => {
@@ -441,6 +447,7 @@ test('Done 4: connection loss shows a non-modal status, backs off and catches a 
   act(() => live.connections[0].lose())
   expect(screen.getByRole('status').textContent).toMatch(/connect|offline|retry/i)
   expect(screen.queryByRole('dialog')).toBeNull(); expect(at(container, HEADER)).not.toBeNull()
+  expect(at(container, HEADER)?.dataset.capsuleState).toBe('stale') // goal 21: stale while disconnected
   expect(live.connections).toHaveLength(1) // no immediate reconnect loop
   source.image = image('Changed while offline'); publish(fake, 8n, 8n)
   await act(async () => { await vi.advanceTimersByTimeAsync(60_000) })
@@ -448,6 +455,7 @@ test('Done 4: connection loss shows a non-modal status, backs off and catches a 
   vi.useRealTimers()
   await changed(container, 'Changed while offline')
   expect(screen.queryByRole('status')).toBeNull()
+  expect(at(container, HEADER)?.dataset.capsuleState).toBeUndefined()
   for (const connection of live.connections) {
     expect(new URL(connection.uri.replace(/^ws/, 'http')).origin).toBe(STORE)
     expect(connection.queries).toHaveLength(1)

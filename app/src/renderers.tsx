@@ -13,6 +13,7 @@ import type { BoxOf } from './App'
 import type { AppImage, Fields } from './image'
 import type { Form } from './frame'
 import { drawsBody, Icon } from './forms'
+import { STATE_WORDS } from './capsule-state'
 import { FoldToggle } from './fold'
 import { SettingField, type BoundSetting } from './setting-field'
 import { aboutBrandName } from './about'
@@ -45,6 +46,11 @@ export interface RendererView {
   // Its count badge's number, when it declares an int output named count with a value and its type has a count_badge
   // part (src/status-line.ts). Surface draws it in the heading, or beside the icon; plain draws no heading.
   count?: number
+  // Its state other than ready and error (goal 21, src/capsule-state.ts): Surface draws Loading or Stale after the title
+  // in a form with a heading, and an empty capsule's words in its body while state.show_empty is on.
+  state?: 'loading' | 'empty' | 'stale'
+  // The id the Loading or Stale word takes, which the capsule's frame names as its description.
+  stateId?: string
   // An app_map's rows: every capsule in the image, in tree order by its home, resolved by the engine (src/app-map.tsx).
   map?: readonly MapRow[]
   // An app_map's box map: a drawn capsule's box by the measure window.capsuleBoxes gives agents and layout.box reports
@@ -94,6 +100,11 @@ function Surface({ view, head, title, brand, children }: { view: RendererView; h
   const hideTitle = (view.form === 'plain' || view.readSetting('appearance.show_title') === false) && !replacesTitle
   // The app's brand is the title of a bar whose document sets the bar renderer's about input (goal 2: CAS's header,
   // packages/cas/frame/header.json); the other bars keep their ordinary title text.
+  const word = (key: 'loading' | 'stale' | 'empty') => { try { return view.word(`cas.state.${key}`) } catch { return STATE_WORDS[key] } }
+  const mark = (view.state === 'loading' || view.state === 'stale') && (view.form === 'full' || view.form === 'compact' || view.form === 'line')
+    ? <span className="capsule-state" id={view.stateId} data-state-word="">{word(view.state)}</span> : undefined
+  const empty = view.state === 'empty' && view.readSetting('state.show_empty') !== false && drawsBody(view.form) && !folded
+    ? <p className="capsule-empty" data-empty="">{word('empty')}</p> : undefined
   const label = brand ? <button type="button" data-focus-stop="" data-about-brand=""
     aria-label={aboutBrandName(view.word, view.title)}
     style={{ font: 'inherit', color: 'inherit', background: 'none', border: 0, padding: 0, textAlign: 'inherit', cursor: 'pointer' }}
@@ -101,9 +112,9 @@ function Surface({ view, head, title, brand, children }: { view: RendererView; h
   return <><header className="capsule-heading" hidden={hideTitle} style={hideTitle ? { display: 'none' } : undefined}
     {...(head && view.part(head))} {...(folds && { 'data-folds': '' })}>
     {replacesTitle ? status : title ? <span {...view.part(title)}>{label}</span> : label}
-    {badge}
+    {mark}{badge}
     {name !== undefined && <FoldToggle name={name} folded={folded} toggle={view.fold!} part={view.part('fold_toggle')} />}
-  </header>{view.form === 'compact' && status}{drawsBody(view.form) && !folded && children}{view.form === 'full' && status}</>
+  </header>{view.form === 'compact' && status}{drawsBody(view.form) && !folded && children}{empty}{view.form === 'full' && status}</>
 }
 function AppRenderer(v: RendererView) { return <Surface view={v}>{v.hosts.contents}</Surface> }
 function PageRenderer(v: RendererView) { return <Surface view={v}>{v.hosts.main}</Surface> }

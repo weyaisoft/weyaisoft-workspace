@@ -233,6 +233,12 @@ body { margin: 0; }
 /* A capsule's count badge (src/renderers.tsx): its number after the title, or in the icon's top corner. */
 .capsule-count-badge { display: inline-block; min-width: 1.6em; margin-left: 6px; padding: 0 6px; border: 1px solid var(--theme-accent); border-radius: 999px; color: var(--theme-text); background: var(--theme-surface); font-size: 0.85em; line-height: 1.4; text-align: center; }
 [data-form="icon"]:has(> .capsule-count-badge) { position: relative; }
+/* Goal 21: a loading or stale capsule names its state after its title, in words; an empty one says so in its body. */
+/* Beside a fold toggle the heading spaces its children apart; the state word and count badge stay by the title and
+   the toggle sits at the end. */
+.capsule-heading:has(> .fold-toggle) > .fold-toggle { margin-left: auto; }
+.capsule-state { display: inline-block; margin-left: 6px; padding: 0 6px; border: 1px dashed currentColor; border-radius: 4px; font-size: 0.85em; font-weight: normal; line-height: 1.4; white-space: nowrap; }
+.capsule-empty { margin: 0; font-style: italic; opacity: 0.8; }
 [data-form="icon"] > .capsule-count-badge { position: absolute; top: 0; right: 0; min-width: 0; margin: 0; padding: 0 3px; font-size: 0.65em; }
 /* The app map (src/app-map.tsx, ticket 2707): its labelled search field, then one row per capsule, indented under its
    home. A long id wraps rather than widen the page at 375 px; each row is at least 24 px high to point at. */

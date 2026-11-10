@@ -31,6 +31,8 @@ export interface LiveStore {
   problem?: string
   // The connection is down and being retried.
   offline?: boolean
+  // When (performance.now) the read under way started; undefined while none is (goal 21's loading state).
+  reading?: number
   // Newer type versions the store holds, which the app takes when it restarts.
   waiting?: WaitingType[]
 }
@@ -231,6 +233,7 @@ class Live {
     this.forced = false
     const image = first || !this.applied || !this.compiled || (target !== undefined && target.image > this.applied.image)
     this.reading = true
+    this.set({ reading: performance.now() })
     try {
       let compiled = this.compiled!, values, revision: number, kept: Awaited<ReturnType<typeof keptTypes>> | undefined
       if (image) {
@@ -265,7 +268,7 @@ class Live {
       this.release(undefined)
     } finally {
       this.reading = false
-      if (!this.disposed) this.schedule()
+      if (!this.disposed) { this.set({ reading: undefined }); this.schedule() }
     }
   }
 }

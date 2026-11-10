@@ -26,12 +26,18 @@ test('late frames cannot make a stalled sample pass', async () => {
   assert.throws(() => checkFrameResult(result), /only 199/)
 })
 
-test('a test suite on GitHub reports a low frame count instead of failing, and still refuses a broken sample', () => {
+test('a low frame count fails the check wherever it runs, whatever the environment says, as does a broken sample', () => {
   const low = { frames: 141, start: 0, end: 5000 }
-  assert.throws(() => checkFrameResult(low), /only 141/)
-  assert.throws(() => checkFrameResult(low, 'enforce'), /only 141/)
-  assert.doesNotThrow(() => checkFrameResult(low, 'report'))
-  assert.throws(() => checkFrameResult({ frames: Number.NaN, start: 0, end: 5000 }, 'report'), /only NaN/)
+  const before = { github: process.env.GITHUB_ACTIONS, floor: process.env.CAPSULEER_SCREEN_FRAME_FLOOR }
+  process.env.GITHUB_ACTIONS = 'true'; process.env.CAPSULEER_SCREEN_FRAME_FLOOR = 'report'
+  try {
+    assert.throws(() => checkFrameResult(low), /only 141/)
+    assert.throws(() => checkFrameResult(low, 'report'), /only 141/)
+    assert.throws(() => checkFrameResult({ frames: Number.NaN, start: 0, end: 5000 }), /only NaN/)
+  } finally {
+    for (const [key, name] of [['github', 'GITHUB_ACTIONS'], ['floor', 'CAPSULEER_SCREEN_FRAME_FLOOR']])
+      if (before[key] === undefined) delete process.env[name]; else process.env[name] = before[key]
+  }
 })
 
 test('200 callbacks inside the window pass', async () => {
