@@ -1101,12 +1101,16 @@ decisions:
       other ports come from, its exits, its settings, whether it can be a script step, whether it keeps state), effects
       (purpose, handler, ports, approval, money, how long a request waits) and the kinds of value that join ports (the op
       ports that give and take each, named by the value type in short words: its kind, what it holds, its field, case or
-      choice names, and its unit, format, target, bounds, size limits, uniqueness and best). A type variable names the
-      kinds it may be, a kind a setting names says which setting, and a shape the view doesn't know says so rather than
-      guess, so no two value rows read alike. Every entry is a closed disclosure row, as in Types, and each row is one
+      choice names, and its unit, format, target, bounds, size limits, uniqueness and best, each detail by the kind it
+      belongs to). A type variable names the kinds it may be, the settings that limit them (kinds_when) and its unit; a
+      {from} type says the rule core.schema.json gives for working it out (what its value_type holds, the state field's
+      type, and so on), never a setting the op doesn't have; a port that exists only for some settings says which; a
+      request lifetime reads in hours, minutes or seconds. A shape or rule the view doesn't know says so rather than guess,
+      and a drives file without its four lists is refused with a reason. On the matrix at this commit no two value rows
+      read alike; that rests on the data, and src/map-drives.test.tsx asserts it on the real file. Every entry is a closed disclosure row, as in Types, and each row is one
       Tab stop while the capsule is unfolded; drives.json loads in its own chunk. The tree moves to placement.order 3.
     consequences:
-      - "capsuleer-schemas/schemas/renderer-contracts.json lists drives among app_map's views; packages/cas/frame/pages.map.drives.json sets it; app/src/app-map.tsx MapDrives draws it with 53 CAS words."
+      - "capsuleer-schemas/schemas/renderer-contracts.json lists drives among app_map's views; packages/cas/frame/pages.map.drives.json sets it; app/src/app-map.tsx MapDrives draws it with 74 CAS words."
       - "app/src/map-drives.test.tsx proves every entry of drives.json is drawn with its lines; app/map-types-browser.test.mjs proves the capsule's place, folding and keyboard path at 1440, 375 and 320 px."
       - "The witnesses drives.json lists for each port group (the test capsules that prove a pairing) are not drawn; they are evidence for the checker, not something a person looks up."
   - id: matrix_in_app_map

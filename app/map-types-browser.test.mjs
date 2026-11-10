@@ -129,9 +129,13 @@ for (const width of [1440, 375, 320]) {
       await expect.poll(() => first.locator('details').evaluate(details => details.open)).toBe(true)
       const event = drives.events[0]
       const list = (key, items) => word(key).replace('{list}', items.length ? items.join(', ') : word('cas.map.type_none'))
-      expect(await first.locator('p').allTextContents()).toEqual([list('cas.map.drive_raised_by', event.raised_by),
+      const lines = await first.locator('p').allTextContents()
+      expect(lines.slice(0, 4)).toEqual([list('cas.map.drive_raised_by', event.raised_by),
         list('cas.map.drive_producers', event.producer_types), list('cas.map.drive_receivers', event.receivers),
-        list('cas.map.drive_script_types', event.script_types), list('cas.map.drive_payload', event.payload.map(each => each.name))])
+        list('cas.map.drive_script_types', event.script_types)])
+      // What it carries names each payload entry with its kind (the kind words are proven in src/map-drives.test.tsx).
+      expect(lines[4].startsWith(word('cas.map.drive_payload').replace('{list}', ''))).toBe(true)
+      for (const each of event.payload) expect(lines[4]).toContain(`${each.name} (`)
       // An effect, opened by click, says its handler, approval and money.
       const effect = drives.effects[0]
       const row = capsule.locator(`[data-map-drives="effects"] [data-map-drive="${effect.id}"]`)

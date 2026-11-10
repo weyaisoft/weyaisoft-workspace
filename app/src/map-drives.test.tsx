@@ -42,7 +42,7 @@ test('every event, op, effect and port group in the matrix is one row, in the ma
   for (const [at, effect] of matrix.effects.entries()) expect(Object.fromEntries(effects.rows[at].lines)).toMatchObject({
     'cas.map.drive_handler': [effect.handler], 'cas.map.drive_approval': [effect.needs_approval ? 'yes' : 'no'],
     'cas.map.drive_money': [effect.moves_money ? 'yes' : 'no'],
-    ...(effect.request_lifetime_ms === undefined ? {} : { 'cas.map.drive_lifetime': [String(effect.request_lifetime_ms)] }) })
+    ...(effect.request_lifetime_ms === undefined ? {} : { 'cas.map.drive_lifetime': [expect.stringMatching(/^\d+ (h|min|s|ms)$/)] }) })
   // Every type in the real matrix reads in words: none says it can't be read, and no two value rows read alike.
   const said = sections.flatMap(section => section.rows.flatMap(row => [row.id, ...row.lines.flatMap(([, list]) => list)]))
   expect(said.filter(each => each.includes(words['cas.map.drive_kind_unknown'].text) || /undefined|cas\.map\./.test(each))).toEqual([])
@@ -61,6 +61,15 @@ test('every event, op, effect and port group in the matrix is one row, in the ma
   expect(op('program')['cas.map.drive_ports_from']).toEqual(['interface'])
   expect(op('branch')['cas.map.drive_exits']).toEqual(['then', 'else', 'catch', 'finally', 'default'])
   expect(op('branch')['cas.map.drive_step']).toEqual(['yes'])
+  // A {from} type says the rule that works it out, not a setting it doesn't have; a condition on a type variable's kinds
+  // says when it holds; a unit on one is named; a port that exists only for some settings says which.
+  expect(op('optional_read')['cas.map.drive_gives']).toEqual(['present (bool)', 'out (what its value_type holds)'])
+  expect(op('state_get')['cas.map.drive_gives']).toEqual(['out (the type of the state field it names)'])
+  expect(op('compare')['cas.map.drive_takes'][0]).toBe('a (T, any kind; one of int, decimal, duration, timestamp when cmp is lt, le, gt, ge)')
+  expect(op('date_add')['cas.map.drive_takes'][1]).toBe('days (Days, one of int (in count))')
+  expect(op('branch')['cas.map.drive_takes']).toEqual(['when (bool), only when kind is boolean',
+    'value (as its value_type setting gives), only when kind is union', 'value (as its value_type setting gives), only when kind is ranges'])
+  expect(Object.fromEntries(effects.rows.find(row => row.id === 'notify')!.lines)['cas.map.drive_lifetime']).toEqual(['1 h'])
   expect(await loadDrives()).toEqual(drives)
 })
 
@@ -69,6 +78,10 @@ test('a value type reads as its kind, what it holds, the names it is made of and
   expect(kindWords(say, { kind: 'list', item: { kind: 'optional', of: { kind: 'text' } } })).toBe('list of optional of text')
   expect(kindWords(say, { kind: 'object', fields: { at: { kind: 'int' }, value: { kind: 'int' } } })).toBe('object (at, value; each int)')
   expect(kindWords(say, { kind: 'object', fields: { at: { kind: 'timestamp' }, value: { kind: 'text' } } })).toBe('object (at: timestamp, value: text)')
+  expect(kindWords(say, { kind: 'object', fields: { out: { kind: 'bool' } } })).toBe('object (out: bool)')
+  // Each detail sits by the kind it belongs to: a list's size before what it holds, the item's own after.
+  expect(kindWords(say, { kind: 'list', max_items: 16, item: { kind: 'text', format: 'token', max_bytes: 64 } }))
+    .toBe('list (up to 16 items) of text (format token; up to 64 bytes)')
   expect(kindWords(say, { kind: 'union', cases: { none: {}, ready: {} } })).toBe('union (none, ready)')
   expect(kindWords(say, { kind: 'choice', values: ['low', 'high'] })).toBe('choice (low, high)')
   expect(kindWords(say, { kind: 'decimal', unit: 'GBP', min: '0', max: 10 })).toBe('decimal (in GBP; at least 0; at most 10)')
@@ -76,12 +89,14 @@ test('a value type reads as its kind, what it holds, the names it is made of and
   expect(kindWords(say, { kind: 'ref', to: 'capsule' })).toBe('ref (to a capsule)')
   // A type variable says the kinds it may be, or that it may be any; a list of one, and a kind a setting names, say so.
   expect(kindWords(say, 'T', { T: { kinds: ['int', 'decimal'] } })).toBe('T, one of int, decimal')
-  expect(kindWords(say, 'T', { T: { kinds_when: { kinds: ['int'] } } })).toBe('T, one of int')
+  expect(kindWords(say, 'T', { T: { kinds_when: { kinds: ['int'], param: 'cmp', values: ['lt', 'gt'] } } })).toBe('T, any kind; one of int when cmp is lt, gt')
   expect(kindWords(say, 'T', { T: {} })).toBe('T, any kind')
+  expect(kindWords(say, 'T', { T: { kinds: ['decimal'], unit_param: 'unit' } })).toBe('T, one of decimal (in the unit its unit setting names)')
   expect(kindWords(say, { list_of: 'T' }, { T: {} })).toBe('list of T, any kind')
-  expect(kindWords(say, { from: 'shape' })).toBe('as its shape setting gives')
-  // A shape it doesn't know says so rather than guess, and a bound that isn't a number is left out.
-  for (const odd of [undefined, null, 7, {}, { kind: 3 }]) expect(kindWords(say, odd)).toBe(words['cas.map.drive_kind_unknown'].text)
+  expect(kindWords(say, { from: 'inner' })).toBe('what its value_type holds')
+  expect(kindWords(say, { from: 'optional_inner' })).toBe('optional of what its value_type holds')
+  // A shape or rule it doesn't know says so rather than guess, and a bound that isn't a number is left out.
+  for (const odd of [undefined, null, 7, {}, { kind: 3 }, { from: 'shape' }, { from: 3 }]) expect(kindWords(say, odd)).toBe(words['cas.map.drive_kind_unknown'].text)
   expect(kindWords(say, { kind: 'int', min: 'lots' })).toBe('int')
 })
 
@@ -120,4 +135,13 @@ test('the view says it is loading, then draws a section each, its rows closed, o
 test('a matrix that fails to load shows why', async () => {
   render(<MapDrives view={view} load={() => Promise.reject(Error('offline'))} />)
   expect(await screen.findByRole('alert')).toHaveTextContent(`${words['cas.map.types_failed'].text} offline`)
+})
+
+test('a drives file without its four lists is refused with a reason, not drawn', async () => {
+  for (const odd of [null, {}, { events: [], ops: [], effects: [] }, { events: [], ops: {}, effects: [], port_groups: [] }]) {
+    render(<MapDrives view={view} load={() => Promise.resolve(odd as unknown as Drives)} />)
+    expect(await screen.findByRole('alert')).toHaveTextContent(`${words['cas.map.types_failed'].text} ${words['cas.map.drive_shape'].text}`)
+    expect(screen.queryAllByRole('region')).toEqual([])
+    cleanup()
+  }
 })
