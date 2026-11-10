@@ -15841,7 +15841,7 @@ files:
   - id: TST-0030
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 177d63853f6e7f9c4a83c991c1466aa0c02b62907906d68f1f4c4d83edc16aeb
+  reviewed_sha256: a055e48a80e3a95065b38a21390fe1010b738d5daaf555ae51e3f9f8f88f78ec
 - path: app/rounded-corners-screen.test.mjs
   role: test
   mode: inline
