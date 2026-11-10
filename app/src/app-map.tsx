@@ -1,4 +1,4 @@
-// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0035 ARC-0016 IMP-0021
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0035 REQ-0043 ARC-0016 ARC-0020 IMP-0021 IMP-0024
 // Ticket 2707: the app_map renderer's structure view (ARC-0016). It draws the image's compiled capsules, not a host:
 // one row for every capsule in the image, as a tree by its home, each with its title (from its text key, or its id
 // when it has none) and its id. Its search field keeps the rows whose title or id contains the typed text, ignoring
@@ -17,7 +17,9 @@
 // Goal 3: every wire shows in some zoom. A wire whose ends lie in two different children, at any depth below them, is
 // drawn in the zoom between those children, wherever it is declared; a capsule's own pass-through wire (both ends on its
 // own ports) is a self-wire on its node in its parent's zoom, and in its own zoom, so a capsule with no home shows it too.
-import { useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+// Goal 14: the focused row of a capsule drawn on screen gives its box (cas.map.box), from the measure agents read
+// (window.capsuleBoxes) and layout.box reports, in the same decimals, and follows a resize.
+import { useContext, useEffect, useId, useLayoutEffect, useMemo, useReducer, useRef, useState, type KeyboardEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { object, setting, type AppImage, type Fields } from './image'
 import { LayoutContext } from './layouts'
@@ -25,6 +27,7 @@ import { moveReason } from './place-in'
 import type { RendererView } from './renderers'
 import { SettingEditContext } from './setting-field'
 import { isFinal, isTransient, saveShown, SHOWN, shownReason } from './shown'
+import { decimal } from './spatial'
 import { MoveContext } from './stacking'
 
 // hidden is set where the capsule resolves placement.shown to false, with refused when that setting can't take the
@@ -187,6 +190,15 @@ export function AppMap({ view }: { view: RendererView }) {
   const shown = rows.filter(row => kept.has(row.id))
   // The row Tab reaches: the last one focused while it's shown, or the first shown row.
   const current = shown.some(row => row.id === active) ? active : shown[0]?.id
+  // The current row's box, measured after each commit and each resize, while its capsule is drawn.
+  const [box, setBox] = useState<string>()
+  const [resized, resize] = useReducer((n: number) => n + 1, 0)
+  useEffect(() => { addEventListener('resize', resize); return () => removeEventListener('resize', resize) }, [])
+  useLayoutEffect(() => {
+    const found = current === undefined ? undefined : view.boxes?.().find(each => each.id === current)?.box
+    setBox(found && boxWords(view.word, found))
+  })
+  void resized
   // The zoomed capsule, drawn from the image the engine draws (the layout context's), while the image holds it.
   const image = useContext(LayoutContext)?.image
   const [zoom, setZoom] = useState<string>()
@@ -288,6 +300,7 @@ export function AppMap({ view }: { view: RendererView }) {
           reason={shownReason(view.word, store, locked, row.refused)} restore={() => { void restore(row.id) }} />}
         {row.id === current && image && <> <button type="button" className="app-map-zoom" data-focus-stop=""
           onClick={() => zoomTo(row.id)}>{view.word('cas.map.zoom_in')}</button></>}
+        {row.id === current && box && <> <span className="app-map-box" data-map-box="">{box}</span></>}
         {failures.has(row.id) && <p role="alert" className="capsule-error">{failures.get(row.id)}</p>}
       </li>)}
     </ul></>}
@@ -328,6 +341,14 @@ function Zoom({ view, zoom, title, go }: { view: RendererView; zoom: MapZoom; ti
         {fill('cas.map.wire', { from: name(wire.from), to: name(wire.to) })}</li>)}</ul>
     </section>}
   </>
+}
+
+// A box in the map's words, each value as layout.box gives it. An image built before the word existed keeps the English.
+function boxWords(word: RendererView['word'], box: { x: number; y: number; width: number; height: number }) {
+  let words = 'At {x}, {y} px, {width} × {height} px'
+  try { const found = word('cas.map.box'); if (found.trim()) words = found } catch { /* The image predates the key. */ }
+  return words.replaceAll('{x}', () => decimal(box.x)).replaceAll('{y}', () => decimal(box.y))
+    .replaceAll('{width}', () => decimal(box.width)).replaceAll('{height}', () => decimal(box.height))
 }
 
 // A hidden row's mark and its Restore button. A refused Restore stays focusable and says why, as a menu entry does. A

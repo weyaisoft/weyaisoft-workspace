@@ -9,6 +9,7 @@
 // trace: REQ-0047 ARC-0022 IMP-0026
 // trace: REQ-0048 REQ-0050
 import type { ComponentType, ReactNode } from 'react'
+import type { CapsuleBox } from './App'
 import type { AppImage, Fields } from './image'
 import type { Form } from './frame'
 import { drawsBody, Icon } from './forms'
@@ -46,6 +47,9 @@ export interface RendererView {
   count?: number
   // An app_map's rows: every capsule in the image, in tree order by its home, resolved by the engine (src/app-map.tsx).
   map?: readonly MapRow[]
+  // An app_map's measure of every drawn capsule's box: the one window.capsuleBoxes gives agents and layout.box
+  // reports (goal 14), so the map and agents use the same coordinates.
+  boxes?: () => readonly CapsuleBox[]
   // A history's drawn image and locale, which its rollback panel reads capsule titles, setting labels and layers from
   // (src/rollback.tsx).
   world?: { image: AppImage; locale: string }

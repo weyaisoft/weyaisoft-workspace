@@ -13170,10 +13170,7 @@ files:
 - path: app/map-browser.test.mjs
   role: test
   mode: inline
-  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013
-    BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026
-    BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0035
-    ARC-0016 IMP-0021 TST-0019).
+  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0035 REQ-0043 ARC-0016 ARC-0020 IMP-0021 IMP-0024 TST-0019 TST-0028).
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -13262,15 +13259,27 @@ files:
   - id: REQ-0035
     reviewed_revision: 2
     review_note: Ticket 2707 - rows equal the image's capsules; search finds the floating note by name and a capsule by id, and clears.
+  - id: REQ-0043
+    reviewed_revision: 2
+    review_note: Cited when goal 14 gave the map its coordinates; reviewed against revision 2.
   - id: ARC-0016
     reviewed_revision: 3
     review_note: Ticket 2707 - the map is a CAS page of capsules whose structure view is drawn from the image.
+  - id: ARC-0020
+    reviewed_revision: 3
+    review_note: Cited when goal 14 gave the map its coordinates; reviewed against revision 3.
   - id: IMP-0021
     reviewed_revision: 5
     review_note: Ticket 2707 - tests the first slice of the app map at 1440 and 375 px, keyboard included.
+  - id: IMP-0024
+    reviewed_revision: 3
+    review_note: Cited when goal 14 gave the map its coordinates; reviewed against revision 3.
   - id: TST-0019
     reviewed_revision: 5
     review_note: Ticket 2707 - the app map shows every capsule and search finds any by name or id.
+  - id: TST-0028
+    reviewed_revision: 3
+    review_note: Cited when goal 14 gave the map its coordinates; reviewed against revision 3.
   reviewed_sha256: e644e64c127445e2646b0408c100c6ed3601eee355206e7fa5f526216647e859
 - path: app/map-zoom-browser.test.mjs
   role: test
@@ -18013,10 +18022,7 @@ files:
 - path: app/src/app-map.tsx
   role: implementation
   mode: inline
-  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013
-    BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026
-    BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0035
-    ARC-0016 IMP-0021).
+  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0035 REQ-0043 ARC-0016 ARC-0020 IMP-0021 IMP-0024).
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -18109,14 +18115,23 @@ files:
     reviewed_revision: 2
     review_note: Ticket 2707 - one row for every compiled capsule; search keeps matches by title or id and their
       ancestors. Ticket 2745 - restoring from the map brings a hidden capsule back.
+  - id: REQ-0043
+    reviewed_revision: 2
+    review_note: Cited when goal 14 gave the map its coordinates; reviewed against revision 2.
   - id: ARC-0016
     reviewed_revision: 3
     review_note: Ticket 2707 - the structure view draws the capsule tree from the image; search reads the image.
       Ticket 2745 - restore writes the person's placement.shown through the store.
+  - id: ARC-0020
+    reviewed_revision: 3
+    review_note: Cited when goal 14 gave the map its coordinates; reviewed against revision 3.
   - id: IMP-0021
     reviewed_revision: 5
     review_note: Ticket 2707 - first slice of the app map, the structure view with search. Ticket 2745 - second
       slice, the Hidden mark and Restore.
+  - id: IMP-0024
+    reviewed_revision: 3
+    review_note: Cited when goal 14 gave the map its coordinates; reviewed against revision 3.
   reviewed_sha256: 65d8d8b8f6a107023a02698b24bdd82ead519eeab71f026184816c1d9df589df
 - path: app/src/as-of.test.ts
   role: test

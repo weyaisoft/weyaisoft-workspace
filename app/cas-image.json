@@ -8196,6 +8196,7 @@
    "cas.machines.bar_count.opened_world.title": {"source":{"path":"/entries/cas.machines.bar_count.opened_world.title","text":"en-GB"},"text":"Openings by everyone"},
    "cas.machines.bar_count.title": {"source":{"path":"/entries/cas.machines.bar_count.title","text":"en-GB"},"text":"Bar visibility machine that counts openings"},
    "cas.map.all": {"source":{"path":"/entries/cas.map.all","text":"en-GB"},"text":"Map"},
+   "cas.map.box": {"source":{"path":"/entries/cas.map.box","text":"en-GB"},"text":"At {x}, {y} px, {width} × {height} px"},
    "cas.map.final": {"source":{"path":"/entries/cas.map.final","text":"en-GB"},"text":"Can't be brought back"},
    "cas.map.hidden": {"source":{"path":"/entries/cas.map.hidden","text":"en-GB"},"text":"Hidden"},
    "cas.map.in": {"source":{"path":"/entries/cas.map.in","text":"en-GB"},"text":"In: {ports}"},
