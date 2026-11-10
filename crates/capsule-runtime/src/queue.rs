@@ -112,8 +112,12 @@ impl Session<'_> {
     /// the chain a run it caused gave back, which this run continues - one more run, sharing the step budget, and a
     /// chain already at its run limit ends the run with chain_budget before its first step - or, given none, a fresh
     /// chain from the script's settings. Gives back the chain as spent, or none when the run changed nothing (no shared
-    /// or kept write committed, no effect, no emit), since such a run can't have caused anything.
-    pub fn run_in_chain(&mut self, script: &str, trigger: &str, inputs: &Inputs, chain: Option<Chain>) -> Result<(ScriptRun, Option<Chain>), Refusal> {
+    /// or kept write committed, no effect, no emit, no failure), since such a run can't have caused anything. A failure
+    /// counts as a change because the host shows it (a capsule's status signal turns error, decision capsule_signals),
+    /// and so does a success when failed_before says the host shows this script's last failure, since the success
+    /// clears it; so a capsule reacting to its own status still stops at its chain budget.
+    pub fn run_in_chain(&mut self, script: &str, trigger: &str, inputs: &Inputs, chain: Option<Chain>, failed_before: bool)
+        -> Result<(ScriptRun, Option<Chain>), Refusal> {
         if self.queue.is_some() {
             return Err(Refusal::new("R_QUEUE", "a scheduled run cannot enter another scheduler"));
         }
@@ -129,7 +133,7 @@ impl Session<'_> {
         let run = self.run(script, trigger, inputs);
         let spent = self.queue.take().map(|queue| queue.chains[&0].clone());
         let run = run?;
-        let changed = run.committed || !run.effects.is_empty() || !run.emits.is_empty();
+        let changed = run.committed || !run.effects.is_empty() || !run.emits.is_empty() || run.failure.is_some() || failed_before;
         Ok((run, spent.filter(|_| changed)))
     }
 

@@ -97,10 +97,10 @@ function chaining(back) {
   const handed = []
   return { handed, open(...args) {
     const session = runtime.open(...args), run = session.run
-    session.run = (script, trigger, inputs, chain) => {
-      if (script !== SCRIPT) return run(script, trigger, inputs, chain)
+    session.run = (script, trigger, inputs, chain, failedBefore) => {
+      if (script !== SCRIPT) return run(script, trigger, inputs, chain, failedBefore)
       handed.push(chain)
-      const reply = run(script, trigger, inputs, chain)
+      const reply = run(script, trigger, inputs, chain, failedBefore)
       return { ...reply, chain: reply.failure ? reply.chain : back(handed.length) }
     }
     return session
@@ -133,7 +133,7 @@ test("each raised run continues the chain its script last gave back for the caps
     ])
   } finally { machines.close() }
 })
-test('a chain at its run limit stops the next raised run in the runtime before its first step, and gives back no chain, so the loop ends', () => {
+test('a chain at its run limit stops the next raised run in the runtime before its first step, and the runs it causes, until a fresh input', () => {
   const host = chaining(() => ({ max_runs: 2, max_steps: 100000, runs: 2, steps: 3, exhausted: false, tainted: false }))
   const machines = startCapsuleMachines(host, cas)
   try {
@@ -142,9 +142,44 @@ test('a chain at its run limit stops the next raised run in the runtime before i
     expect(machines.scriptFailures).toEqual({})
     machines.raise('layout.box', built)
     expect(machines.scriptFailures[built.capsule][SCRIPT]).toMatch(/chain_budget/)
+    // The refused run is a failure the app shows (the capsule's status turns error), so it gives back its chain,
+    // exhausted, and a run it causes is refused too (decision capsule_signals).
     machines.raise('layout.box', built)
-    expect(host.handed[2], 'a refused run gives back no chain, so the loop has ended').toBeUndefined()
+    expect(host.handed[2]).toMatchObject({ runs: 2, exhausted: true })
+    expect(machines.scriptFailures[built.capsule][SCRIPT]).toMatch(/chain_budget/)
+    machines.raise('layout.box', built, true)
+    expect(host.handed[3], 'a fresh input starts afresh').toBeUndefined()
     expect(machines.scriptFailures).toEqual({})
+  } finally { machines.close() }
+})
+// Goal 15 (decision capsule_signals): a failure, or a success that clears one, changes the capsule's status signal, so
+// the run that follows a failure the app shows is told so, and its success keeps the chain going though it changed
+// nothing else; a capsule flipping its own status between error and ready therefore stops at its chain budget.
+test('the run after a failure the app shows is told so, and its success keeps the chain going', () => {
+  const told = [], handed = []
+  const host = { open(...args) {
+    const session = runtime.open(...args), run = session.run
+    session.run = (script, trigger, inputs, chain, failedBefore) => {
+      if (script !== SCRIPT) return run(script, trigger, inputs, chain, failedBefore)
+      told.push(failedBefore ?? false)
+      handed.push(chain)
+      // The first run is handed a malformed chain, so it fails.
+      return run(script, trigger, inputs, told.length === 1 ? { runs: 'one' } : chain, failedBefore)
+    }
+    return session
+  } }
+  const machines = startCapsuleMachines(host, cas)
+  try {
+    const built = payload()
+    machines.raise('layout.box', built)
+    expect(machines.scriptFailures[built.capsule][SCRIPT]).toMatch(/R_CHAIN/)
+    machines.raise('layout.box', built)
+    expect(machines.scriptFailures).toEqual({})
+    machines.raise('layout.box', built)
+    machines.raise('layout.box', built)
+    expect(told).toEqual([false, true, false, false])
+    expect(handed[2], 'the success that cleared the failure gave back its chain').toMatchObject({ runs: 1 })
+    expect(handed[3], 'a success that changed nothing, after one, gives back none').toBeUndefined()
   } finally { machines.close() }
 })
 test('a malformed chain is refused by the runtime and said on the capsule', () => {

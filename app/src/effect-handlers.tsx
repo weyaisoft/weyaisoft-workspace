@@ -33,7 +33,7 @@ export function useEffectHandlers(runtime: BarRuntime | undefined, image: AppIma
     } else if (effect.handler === 'notice') notice(message === undefined ? `${word('cas.effect.no_value')} ${effect.action}` : word(message))
     else if (effect.handler === 'request') notice(`${word('cas.effect.awaits_approval')} ${effect.action}`)
     else if (effect.handler === 'signals' && (effect.action === 'reset_signals' || effect.action === 'retokenise') && now.current.signals) {
-      if (target === undefined || !now.current.image.capsules[target]) notice(`${word('cas.effect.no_value')} ${effect.action}`)
+      if (target === undefined || !Object.hasOwn(now.current.image.capsules, target)) notice(`${word('cas.effect.no_value')} ${effect.action}`)
       else if (effect.action === 'reset_signals') now.current.signals.reset(target)
       else now.current.signals.retokenise(target)
     } else notice(`${word('cas.effect.cannot_run')} ${effect.action}`)

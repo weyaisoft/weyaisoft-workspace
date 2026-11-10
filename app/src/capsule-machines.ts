@@ -338,7 +338,9 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     if (fresh) chains.delete(id)
     for (const [script, trigger] of scripts) {
       let said: string | undefined, run: ScriptRun | undefined
-      try { run = session.run(script, trigger, { [trigger]: payload }, chains.get(id)?.get(script)) }
+      // A failure, or a success clearing one the app shows, changes the capsule's status signal, so either keeps the
+      // chain going (decision capsule_signals).
+      try { run = session.run(script, trigger, { [trigger]: payload }, chains.get(id)?.get(script), scriptFailures[id]?.[script] !== undefined) }
       catch (cause) { said = `The script ${script} could not run on ${event}: ${(cause as Error).message}` }
       if (run?.chain && typeof run.chain === 'object') (chains.get(id) ?? chains.set(id, new Map()).get(id)!).set(script, run.chain)
       else chains.get(id)?.delete(script)

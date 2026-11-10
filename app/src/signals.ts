@@ -174,7 +174,7 @@ export function useSignals(image: AppImage, sense: Sense,
     pending.current = undefined
   }, [])
   return useRef<SignalControls>({
-    reset(capsule) { tracked.current.delete(capsule); schedule() },
+    reset(capsule) { if (tracked.current.delete(capsule) && latest.current.raise) schedule() },
     retokenise(capsule) { tokens.current.held.delete(capsule); schedule() },
   }).current
 }

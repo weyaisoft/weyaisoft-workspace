@@ -11,7 +11,9 @@
 //! image refuses. It saves nothing.
 //! run may name the chain an earlier run's reply gave back, {"op":"run",...,"chain":{...}}, to continue that run's
 //! causal chain (decision host_raised_chains); its reply's "chain" is the chain as spent, or null when the run changed
-//! nothing. A malformed chain is refused (R_CHAIN) before the session is touched.
+//! nothing. A failed run counts as a change, and so does a success when the run says "failed_before": true (the host
+//! shows this script's last failure, which the success clears). A malformed chain is refused (R_CHAIN) before the
+//! session is touched.
 //! token (goal 15, decision capsule_signals) works out the tokens of the capsules named, against the session's image and
 //! the stored values given: {"op":"token","session":N,"capsules":[id],"stored":[[store,capsule,setting,JSON]]} replies
 //! {"tokens":{id:hex},"refused":{id:{code,reason}}}. It keeps nothing.
@@ -197,7 +199,7 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
         "open" => &["op","image","locale","kept"],
         "start_machine" => &["op","session","machine","instance","inputs","trace"],
         "machine_event" => &["op","session","machine","instance","event","inputs","trace"],
-        "run" => &["op","session","script","trigger","inputs","chain"],
+        "run" => &["op","session","script","trigger","inputs","chain","failed_before"],
         "evaluate" => &["op","session","program","inputs"],
         "command" => &["op","session","text","stored"],
         "token" => &["op","session","capsules","stored"],
@@ -250,6 +252,8 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
     let trace = v.get("trace").map(|_| text(&v,"trace")).transpose()?;
     // The causal chain a run continues: the one an earlier run's reply gave back (decision host_raised_chains).
     let chain = match v.get("chain") { None | Some(Json::Null) => None, Some(given) => Some(Chain::from_json(given).map_err(refused)?) };
+    // The host shows this script's last failure, so a success that clears it changes what the host shows.
+    let failed_before = match v.get("failed_before") { None => false, Some(Json::Bool(b)) => *b, Some(_) => return Err(bad("failed_before must be true or false")) };
     SESSIONS.with(|sessions| {
         let mut sessions = sessions.borrow_mut();
         if op == "close" {
@@ -283,7 +287,7 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
                 if asked { r["secret"] = json!(secret); }
                 Ok(r)
             }
-            "run" => session.run_in_chain(name,argument,&inputs,chain).map_err(refused)
+            "run" => session.run_in_chain(name,argument,&inputs,chain,failed_before).map_err(refused)
                 .map(|(run,chain)| { let mut r = script(run); r["lasting"] = lasting(session); r["chain"] = chain.map_or(Json::Null,|c| c.to_json()); r }),
             "evaluate" => session.evaluate(name,&inputs).map(|e| e.to_json()).map_err(refused),
             "command" => Ok(capsule_runtime::command::reply(&session.command(name,&inputs))),
