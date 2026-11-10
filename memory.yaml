@@ -51,6 +51,13 @@ open_questions: []
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
+  - id: goal17_secret_capsules
+    outcome: "Goal 17 (REQ-0051) - a secret is a capsule logic can pass on but never read: every leak path is refused by name, a secret wired to an effect that declares it is valid, and traces, tokens, histories and the matrix show only its handle."
+    status: in_progress
+    acceptance_check: "A refused, pinned example for each leak path (read, format, compare, convert, log, text, undeclared effect), the text one refused as L_SECRET_WIRE; secrets.json valid; a trace of a run using a secret shows only its handle; a token can't tell a confidential setting's values apart; history and rollback hide secret values; the matrix names no secret's handle; a copy of owner's store refuses a change set wiring a secret into text."
+    evidence:
+      - "Branch feat/secret-wiring (worktree D:/Projects/Capsuleer-g17), stacked on feat/matrix-actions. Gap scan - read, format, compare, convert, log and undeclared-effect refusals, the valid example, trace redaction and history hiding were already built and tested; missing were a named refusal for a secret wired into text, the token, and a matrix guard."
+    blockers: []
   - id: goal16_capability_matrix
     outcome: "Goal 16 (REQ-0050) - the capability matrix lists each type's actions, the app map shows the matrix, and the command bar's suggestions come from the same source."
     status: done

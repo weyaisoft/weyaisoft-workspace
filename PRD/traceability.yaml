@@ -78593,6 +78593,19 @@ files:
     reviewed_revision: 1
     review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
   reviewed_sha256: 2f930ec0561489da48bf063f27447ac9ca8ade692a488c170ecd38704db52642
+- path: capsuleer-schemas/examples/invalid/secret-wired-text.json
+  role: test
+  mode: manifest
+  reason: JSON can't hold a trace comment; refused leak path - a secret capsule wired into a script's
+    text output (L_SECRET_WIRE).
+  references:
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0036
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: null
 - path: capsuleer-schemas/examples/invalid/select-missing-input.json
   role: test
   mode: manifest

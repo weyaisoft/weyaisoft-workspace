@@ -662,7 +662,9 @@ impl Image {
     /// That is its compiled content (its entry with the settings table aside, and the program, script and machine it
     /// owns) and every setting it has after all layers: those it lists, the image's package settings and the shipped
     /// catalogue's. So a value under a higher layer that holds one leaves the token alone, and a setting that can't be
-    /// resolved counts as its refusal. Nothing is kept: the running app holds the token.
+    /// resolved counts as its refusal. A confidential setting (the image's confidential_settings) counts as hidden,
+    /// as a trace records it, so no value of it reaches the token and equal tokens can't tell its values apart
+    /// (goal 17, REQ-0051). Nothing is kept: the running app holds the token.
     pub fn token(&self, capsule: &str, stores: &dyn Stores) -> Result<String, Refusal> {
         let entry = self.json["capsules"].get(capsule).ok_or_else(|| self.absent(capsule, "R_CAPSULE", "capsule"))?;
         let mut content = entry.clone();
@@ -672,7 +674,11 @@ impl Image {
         let mut ids: BTreeSet<&str> = self.settings.keys().map(String::as_str).collect();
         ids.extend(entries(&self.json["settings"]).map(|(k, _)| k.as_str()));
         ids.extend(entries(&entry["settings"]).map(|(k, _)| k.as_str()));
+        let hidden = |id: &str| self.json["confidential_settings"].as_array().is_some_and(|ids| ids.iter().any(|h| h == id));
         let settings: serde_json::Map<String, Json> = ids.into_iter().map(|id| {
+            if hidden(id) {
+                return (id.to_string(), json!({"secret": true}));
+            }
             let resolved = match self.setting(capsule, id, stores) {
                 Ok(Resolved::Off) => json!({"off": true}),
                 Ok(Resolved::Value { value, .. }) => json!({"value": value}),

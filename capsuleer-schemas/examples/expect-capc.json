@@ -2064,6 +2064,11 @@
   "path": ".capsules[8].logic.op.action",
   "message": "secret relaycross.report.key_a reaches effect action relaycross.post_b (token), which isn't among the effects it lists"
  },
+ "secret-wired-text.json": {
+  "code": "L_SECRET_WIRE",
+  "path": ".capsules[0].wires[1]",
+  "message": "wire leaknote.report.token -> leaknote.report.end would put a status_api secret into a text value"
+ },
  "select-missing-input.json": {
   "code": "L_INPUT_REQUIRED",
   "path": ".capsules[0].ports[1]",

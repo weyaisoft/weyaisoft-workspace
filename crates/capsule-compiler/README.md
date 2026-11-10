@@ -165,7 +165,9 @@ wiring, is refused (`T_SECRET_UNRESOLVED`), and the trace must be rewritten or d
 record falls under the redacted older-trace relaxation, checked by acceptance.
 
 Logic checks wire endpoints, directions, types and units, required inputs, competing
-writers and cycles without a stateful break. It validates script membership, exits,
+writers and cycles without a stateful break. A wire with a secret on one side and a
+readable value or another purpose's secret on the other is `L_SECRET_WIRE`, not a type
+mismatch: it would put a secret into text or a number, or pass a value off as a secret. It validates script membership, exits,
 catch overlap, reachability, cycles, finally coverage, loop-index scope and timer-start
 dominance. Programs and scripts account for nested calls, loops, joined paths and
 compensation effects. State machines check guards, actions, reachability, unguarded
