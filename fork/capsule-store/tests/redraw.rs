@@ -1,4 +1,4 @@
-// trace: BRN-0011 BRN-0013 BRN-0022 BRN-0024 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0034 REQ-0045 IMP-0025
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0034 BRN-0038 BRN-0039 REQ-0045 TST-0030
 //! Goal 24d (REQ-0045): the store redraws the app image as the world stood right after a revision - each capsule and
 //! text entry a later change set touched as it was then, checked and emitted as the store's own image is - and refuses
 //! what the log can't give, naming it, rather than guessing. Reading writes nothing.
