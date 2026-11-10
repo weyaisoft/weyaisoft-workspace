@@ -1,4 +1,4 @@
-// trace: REQ-0007 REQ-0010
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0015 TST-0034
 //! Goal 20 (REQ-0010, decision use_revision_latest): saving a change set that raises a component past an exact use's
 //! pin writes the pinned revision as a held-revision document row, which the next image runs for that use; saving one
 //! that moves the last pin up removes the row. A store rebuilt from its rows after a restart saves the same way.

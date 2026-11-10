@@ -3055,6 +3055,30 @@ entries:
       - crates/capsule-runtime/tests/host_chains.rs
       - packages/cas/frame/pages.showcase.where.json
   - date: "2026-11-10"
+    task_id: goal15_capsule_signals
+    summary: Goal 15 finished - a capsule can switch on, one by one, signals for whether it has changed, moved, is visible, has focus and its status, each raising its event when it flips, with a token for its resolved state that retokenise refreshes; all off by default. The Gallery shows them in its signals showcase.
+    status: verified
+    changes:
+      - "Decision capsule_signals. Core catalogue 11 and settings catalogue 7 - five signal events, the retokenise and reset_signals effects and five behaviour.signal_* switches (15a, 987ae809)."
+      - "The renderer raises moved, visible and focused, and reset_signals clears them (15b, 1a7cb2f7); the runtime keeps the token and raises changed and status, with retokenise (15c, bac29b0a); a capsule whose own runs flip its status keeps its chain, so it stops at its chain budget (4dfd509e, and b9ea2935 for a run the runtime refuses)."
+      - "packages/cas/frame/pages.showcase.signals*.json - the Gallery's signals showcase, with its home in the Gallery (e277d568); app/screen-check.mjs follows a status line's wires back to its text (ebb9ba6c)."
+      - "Decision status_line_wraps - a status line in full or compact form wraps at its part's width instead of ending in an ellipsis; line form stays one line (d5d1651c, app/src/style.css)."
+      - "app/src/gallery.test.tsx counts the signals showcase among the Gallery's watched capsules, which the PR gate caught after related-test runs missed it (92a5478c)."
+      - "PRD/triage.md - capc accepts an order without a home; signalseen.t reacts to every capsule; the mechanical true/false wording; moved stays true on a phone after the showcase's line first wraps."
+    verification:
+      - "Rust - capsule-compiler, capsule-runtime and capsule-runtime-wasm, 905 tests passed; the nearest-name cases follow the new effects."
+      - "From app/ - spatial-runtime.test.mjs (every Gallery entry has its home; a capsule flipping its own status stops after 2 x its chain budget + 1 passes), signals-hook and effect-handlers unit tests, 93 related unit tests; status-line-browser 10 of 10 (the wrap test fails without the CSS); 96 status-line browser tests and the screen-check files pass (rounded-corners-screen hit ERR_NO_BUFFER_SPACE under load once and passed 16 of 16 alone)."
+      - "Reviews (internal review-high): 15a and 15b points fixed (a9fc4552, bac29b0a); 15c fail on a status loop, fixed, re-review pass; 15d fail (the showcase had no home, the committed image was stale), fixed, re-review pass with three non-blocking points taken or triaged."
+      - "UI checks (internal qa-high, headless, on a copy of owner's store at temp/cas-15d, store port 3399): round 1 fail (showcase never drawn); round 2 fail (status line cut off at 375 and 320 px); round 3 pass at 1440, 375 and 320 px and by keyboard - visible, focused and moved flip with the real state, no flip loop, no sideways overflow, no console errors (screenshots in temp/live-15d/round3)."
+      - "Local gate - scripts/ci.py --event pr against origin/main passed; scripts/validate_traceability.py passed."
+    evidence:
+      - app/spatial-runtime.test.mjs
+      - app/status-line-browser.test.mjs
+      - app/gallery-browser.test.mjs
+      - app/src/signals-hook.test.tsx
+      - app/src/gallery.test.tsx
+      - packages/cas/frame/pages.showcase.signals.json
+  - date: "2026-11-10"
     task_id: goal16_capability_matrix
     summary: Goal 16 finished - the capability matrix lists each type's actions from the rule the image's capabilities use, the Map page's Types capsule shows every type's forms, contents, events and actions, and the command bar offers exactly a type's matrix actions.
     status: verified
@@ -3068,6 +3092,7 @@ entries:
       - "From app/ - map-types unit 4, shown and command-line timers 52, map-types-browser 3 at 1440, 375 and 320 px, and a related browser run 45 of 45."
       - "Reviews (internal review-high): 16a pass; 16b-c fail (shown.test.tsx counted four protected capsules; it runs in the timers project), fixed, re-review pass with two test points taken (4c33576b)."
       - "UI check (internal qa-high, headless, on a copy of owner's store at temp/cas-16, store port 3402): pass at 1440, 375 and 320 px and by keyboard; all 33 type rows matched types.json and contains.json; tree search, Zoom in and Escape still work; no console errors."
+      - "Gate - scripts/ci.py --event pr --base origin/main: 15 impacted steps passed in 2989.8s (cargo test 401.4s and capsule-store 644.5s, vitest related on 28 changed files 1615.9s); the traceability validator passed."
     evidence:
       - app/src/map-types.test.tsx
       - app/map-types-browser.test.mjs
@@ -3087,6 +3112,7 @@ entries:
       - "Rust - capsule-compiler suite passed after the binding fix (35 test binaries, no failures); capsule-runtime token and scripts tests passed (191 + 5); corpus passed after the review fixes."
       - "Live check on a fresh copy of owner's store (temp/cas-17): a check-only change set wiring a secret capsule into a script's text output was refused by the store - HTTP 530 with L_SECRET_WIRE 'wire qa.leak.token -> qa.leak.end would put a status_api secret into a text value'; world revision 9 before and after, nothing stored."
       - "Reviews (internal review-high): round 1 fail - a secret could reach a text port through a context binding; fixed with T_SECRET_BINDING and three new pinned examples. Round 2 pass; its non-blocking points taken (the binding's fix text, dead text keys in two examples, a line reference in triage), except that secret-wired-other-purpose.json keeps two keys and uses where one would do, which shows the refusal both ways."
+      - "Gates - scripts/ci.py --event pr --base origin/main passed (14 steps, then 10 impacted-test steps in 1541.2 s, including vitest related on 19 changed files); scripts/validate_traceability.py --base origin/main passed."
     evidence:
       - crates/capsule-compiler/src/logic.rs
       - crates/capsule-compiler/src/types.rs
@@ -3096,3 +3122,26 @@ entries:
       - capsuleer-schemas/examples/invalid/secret-bound-text.json
       - capsuleer-schemas/examples/invalid/text-wired-secret.json
       - capsuleer-schemas/examples/invalid/secret-wired-other-purpose.json
+  - date: "2026-11-10"
+    task_id: goal20_component_type_revisions
+    summary: Goal 20 slices a and b - a use pins an exact component revision or follows the latest; a changed type default reaches every capsule without its own value; an exact use behind its component keeps running the revision it pins, held, and its Map row offers the newer revision with Move up.
+    status: verified
+    changes:
+      - "20a - a use revision is an exact number or latest (capsuleer-schemas/schemas/capsule.schema.json, catalogue/core.json); a follower is pinned to its component's newest revision at each compile; a changed type default reaches a capsule without its own value while an own value wins (fff25377)."
+      - "20b - a change set raising a component past an exact pin holds the pinned revision as a capsuleer/held-revision@1 document (schemas/held-revision.schema.json), stored as its own row and dropped when the last pin moves up; capc refuses R_COMPONENT_UNHELD, R_HELD_UNPINNED, R_HELD_SHAPE and R_HELD_REFERENCE; the image files held copies under {capsule}@{component}@{revision} with the use's offer; the runtime runs the held copy for that use; the app leaves held copies out of what it draws and the Map row says which revision is available, with Move up saving the use pinning it (bcbded8a, d1a878c7)."
+      - "UI check fix - a refused Move up keeps its own message on its row through other live updates until Move up is pressed again or the offer goes; the offer doesn't wrap mid-phrase and its words are spaced (27c3f7d8)."
+      - "Gate fixes - catalogue/core.json steps to version 12 for the use revision word (its sha256 recorded in scripts/tests/test_setting_catalogue_versions.py); a capsule homed in the component it pins pins nothing for the unraised-component rule, since the interface check already refuses that cycle (crates/capsule-compiler/src/resolve.rs, components_raised), which the corpus's pinned refusals had caught."
+      - "PRD/triage.md - the untested delete or re-home raise and incremental no-hold paths; no test of a map, filter, reduce or group pin; a held document's order assumption; the delete refusal not naming the use."
+    verification:
+      - "Rust - capsule-compiler use_revisions 9 and refusal_codes 3, capsule-runtime held_revisions 2, capsule-store held_revisions 1 passed (re-review's runs)."
+      - "From app/ - move-up.test.tsx 5 passed (the refusal test fails without the fix: no alert after a live update); related app tests 1631 passed, the one failure gallery.test.tsx, fixed on main (92a5478c)."
+      - "Reviews (internal review-high): round 1 fail - a capsule of today could name a held copy, and older worlds might refuse to load; fixed with R_HELD_REFERENCE and a load check of a fresh copy of owner's store. Round 2 pass; its three non-blocking points are on triage."
+      - "UI checks (internal qa-high, headless, store copy temp/cas-20, store port 3420): round 1 fail - a Move up refusal vanished on the next store update; fixed. Round 2 pass at 1440, 375 and 320 px and by keyboard: a real R_WORLD_REVISION refusal and a simulated one stayed through other updates, the layout lock blocks with its reason, no sideways overflow, no console errors (screenshots in temp/qa-20b, not kept)."
+      - "Live check on that copy: adding the use-component example and raising lib.min_level held revision 1 (three held copies); lib.check.minlevel's row read 'Revision 2 available' with Move up at 1440 and 320 px; Move up by keyboard at 320 px saved pin 2, the held copies left the image, focus stayed on the row, no browser errors."
+      - "Local gate: scripts/ci.py --event pr --base origin/main exit 0; scripts/validate_traceability.py --base origin/main passed."
+    evidence:
+      - crates/capsule-compiler/tests/use_revisions.rs
+      - crates/capsule-runtime/tests/held_revisions.rs
+      - fork/capsule-store/tests/held_revisions.rs
+      - app/src/move-up.test.tsx
+      - capsuleer-schemas/schemas/held-revision.schema.json
