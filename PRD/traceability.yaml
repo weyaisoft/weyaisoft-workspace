@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: null
+  reviewed_sha256: 3231d98f29138dd186a9bb4ba075f6a0c7c9b2fc34265b992787e984a4ed6cc9
 - path: README.md
   role: support
   mode: inline
@@ -19310,7 +19310,7 @@ files:
   - id: TST-0020
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 7620bc3156b6ea7115ba68d1f2b0ee276b007b6069270a4e0875bf7bc921a23c
+  reviewed_sha256: 2671824ed8fd63e67320f990077e1e73443d6c19e1367bbe5d269b8cc71151b5
 - path: app/src/capsule-state.ts
   role: implementation
   mode: inline
@@ -27982,7 +27982,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: null
+  reviewed_sha256: e2a173029200447987b5b1e5fd3bcbff2085d374338b6135224d544e6698f2b1
 - path: app/src/menu.test.tsx
   role: test
   mode: inline
@@ -31360,7 +31360,7 @@ files:
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
-  reviewed_sha256: 7c03d39f3b32257ba18c6686d3207354b009b76f823bb3fff3592b578bba50d8
+  reviewed_sha256: 34fb2ae20d1a42b3a5f5146be36ce062349c504cd41a9aea81cb1ef98d32108b
 - path: app/src/reset-all.test.tsx
   role: test
   mode: inline
@@ -100103,7 +100103,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: cf791cfa7b86d4ba36ff00eda6862a46feb22b97486da3fd452a5b57649dcc6b
+  reviewed_sha256: 2c1a3fe44ed5314e9d6676bdcdf58d19cc7530f0543f13c2236dfdfb66e9dd62
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -113918,7 +113918,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: null
+  reviewed_sha256: 5860e045ab36317685df7cbfb52eda09a5390fa0b5385ae11766a6958fd50b35
 - path: docs/dashboard/README.md
   role: support
   mode: inline
