@@ -3364,6 +3364,7 @@ entries:
       - "Code review (internal review-high): round 1 fail - an empty map that comes or goes unreported, and the out-of-range refusal in UTC with raw milliseconds; both fixed (8acb824f). Round 2 pass with four small points: the first hour of 1970 (fixed), the refusal reading tested (fixed), the regex's tie and both-outside reporting (triage)."
       - "UI check (internal qa-high, headless, store copy, 1440, 375 and 320 px, dark and light, keyboard): round 1 fail on the raw store refusal; fixed. Round 2 pass; the field at fault now styled, the rest to triage."
       - "Live check on a copy of owner's store (temp/cas-24b, store port 3428) - Opacity (yours): 61 → 62 between two saves and nothing across both; a 2020 time refused in UK time with the covered range; the skipped hour refused; Tab From, To, Compare; no sideways overflow at 1440, 375 and 320 px; no console errors."
+      - "Local gate on f297640a - scripts/ci.py --event pr --base origin/main: 13 steps passed in 3192.5 s, ci: gate passed (cargo test capsule-store 678.9 s, vitest related to 25 changed files 1730.2 s)."
     evidence:
       - app/src/history-diff.tsx
       - app/src/history-diff.test.tsx
