@@ -635,3 +635,9 @@ patterns:
     approach: "When a change adds or changes a packages/cas/frame capsule, grep app/ for tests naming a sibling capsule id (the same page or showcase) and run them in their own vitest project; when it changes a file under capsuleer-schemas/schemas, run the whole capsule-compiler test suite."
     examples:
       - "2026-11-10 - goal 16's Types capsule broke shown.test.tsx (caught by review) and its view purpose broke renderer_props (caught on goal 17's branch); goal 15's signals showcase broke gallery.test.tsx (caught by the PR gate)."
+  - id: restart_the_store_in_live_checks
+    name: "A live check that deletes capsules restarts the store copy and saves again"
+    context: "2026-11-10 - goal 24c's live check passed in round 1, but after the store copy restarted, every change set that put a capsule crashed it: a full check that deleted capsules had saved a checked state that couldn't be restored. Nothing before the restart showed it, because the running module kept its own memory."
+    approach: "After a live check's change sets (deletes and value changes above all), stop and start the store copy with scripts/cas.py and save or check one more change set; a crash or HTTP 500/530 is a blocking bug, found by a native test that persists the checked state and clones the MemoryStore (a clone has no module memory)."
+    examples:
+      - "2026-11-10 - goal 24c - tests/rollback.rs a_store_restarted_after_a_full_check_deleted_capsules_takes_the_next_change reproduces it; resolve.rs's full check now counts deleted capsules as changed."

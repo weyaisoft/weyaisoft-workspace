@@ -269,6 +269,31 @@ fn a_gap_in_the_log_refuses_a_rollback_on_either_side_of_it() {
 }
 
 #[test]
+fn a_store_restarted_after_a_full_check_deleted_capsules_takes_the_next_change() {
+    let mut store = loaded();
+    let start = store.metadata.revision;
+    let (room, child) = pair(&store);
+    save(&mut store, json!([{"capsule":room.clone(),"replaces_revision":null}]), json!([]));
+    save(&mut store, json!([{"capsule":child,"replaces_revision":null}]), json!([]));
+    // The rollback carries a value too, so the store checks it in full rather than incrementally.
+    let width = json!([{"value":{"schema":"capsuleer/setting-value@1","capsule":"rooms.main","setting":"layout.width","scope":"personal",
+        "person":"mia","value":321,"revision":1,"changed_ms":SAVED_MS,"changed_by":"mia"},"replaces_revision":null}]);
+    let text = values(&store, width);
+    rollback(&mut store, start, &["spec.room".into()], &text, false, &mut NoMeter).unwrap_or_else(|e| panic!("rolled back: {e}"));
+    assert!(body(&store, "spec.room").is_none() && body(&store, "spec.child").is_none());
+    // A restarted store (no module memory) saves the next change, and the checked state saved after the delete restores
+    // as it is (a state that couldn't would be rebuilt from the rows instead).
+    persist_checked_state(&mut store).unwrap();
+    let mut restarted = store.clone();
+    save(&mut restarted, json!([{"capsule":room,"replaces_revision":null}]), json!([]));
+    assert!(body(&restarted, "spec.room").is_some());
+    let mut binding = capsule_compiler::Session::from_documents(embedded::SCHEMAS, embedded::INDEX, embedded::BASELINE)
+        .state_binding(store.metadata.revision);
+    binding.catalogues = store.metadata.catalogues.clone();
+    capsule_compiler::Session::restore_state(&store.checked.as_ref().unwrap().bytes, &binding).unwrap_or_else(|e| panic!("restored: {e}"));
+}
+
+#[test]
 fn a_store_with_no_log_rolls_nothing_back() {
     let mut store = loaded();
     let now = store.metadata.revision;

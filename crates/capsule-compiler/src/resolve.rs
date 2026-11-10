@@ -172,7 +172,7 @@ impl CheckCache {
         if world.revision != revision { return Err("saved world revision differs from its binding".into()); }
         let typed: Arc<types::Typed> = Codec::decode(input)?; let dependencies = Codec::decode(input)?; let mut summary: Option<incremental::Summary> = Codec::decode(input)?;
         if summary.as_ref().is_some_and(|s| s.revision != revision) { return Err("saved summary revision differs".into()); }
-        if let Some(summary) = &mut summary { summary.index_labels(&world, &typed); }
+        if let Some(summary) = &mut summary { summary.index_labels(&world, &typed)?; }
         Ok(Self::accepted(world, typed, dependencies, summary))
     }
     pub(crate) fn advance(&mut self, mut accepted: Accepted, documents: &[(String, Value)], schemas: &Schemas, delta: &crate::checkpoint::Advance) -> u64 {
@@ -2342,7 +2342,9 @@ pub fn check(
                     *cache.shortcuts.entry(way).or_default() += 1;
                 }
                 if cache.capture_trial && [&errors, &type_errors, &logic_errors, &text_errors, &family_errors, &catalogue_errors, &policy_errors, &acceptance_errors, &confidentiality_errors].iter().all(|e| e.is_empty()) {
-                    let changed = changed.unwrap_or_else(|| trial.table("capsule").keys().cloned().collect());
+                    // Checked in full, every capsule counts as changed, those the change set deleted too: the summary
+                    // drops what it held for a capsule that's gone only when its id is among them.
+                    let changed = changed.unwrap_or_else(|| trial.table("capsule").keys().chain(w.table("capsule").keys()).cloned().collect());
                     cache.pending = Some(Accepted { world: trial, typed, changed, prose: same_semantics });
                 }
             }
