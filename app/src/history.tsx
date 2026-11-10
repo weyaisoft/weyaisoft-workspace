@@ -16,11 +16,14 @@
 // (src/rollback.tsx), and after the last entry "Roll back to before revision <last>…" opens it as of the revision before,
 // so the oldest change listed can be rolled back too. What the page has read, the open panel and where focus was are kept with the image view
 // (HistoryContext), so a store update keeps them, and focus goes back where it was, even where it draws a part anew.
+// Goal 24b (REQ-0045): above the list, "Compare two times" lists what changed between two times, field by field
+// (src/history-diff.tsx); its times start at the oldest and newest saves listed.
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { RendererView } from './renderers'
 import { SettingEditContext } from './setting-field'
 import { HISTORY_COUNTS, loadHistory, settingValuesAsOf, undoChangeSet, type HistoryEntry } from './store'
 import { ROLLBACK_WORDS, RollbackPanel, undoHideRefusal, type RollbackState } from './rollback'
+import { CompareTimes, type CompareState } from './history-diff'
 
 // The page shows this many of the newest entries; older ones stay in the store for the rollback slice.
 export const HISTORY_LIMIT = 100
@@ -69,7 +72,7 @@ export const offersUndo = (entry: HistoryEntry, profile: string) => entry.made_b
 
 // A History capsule's state that outlives a redraw: its last read, its rollback panel, and the element that had focus (by its
 // data-history-focus key), with whether focus should move there now.
-interface HistoryState extends RollbackState { read?: { at: string; entries?: HistoryEntry[]; error?: string } }
+interface HistoryState extends RollbackState { read?: { at: string; entries?: HistoryEntry[]; error?: string }; compare?: CompareState }
 interface HistoryFocus { current?: string; move?: boolean }
 export interface HistoryMemory {
   states: ReadonlyMap<string, HistoryState>
@@ -179,7 +182,11 @@ export function History({ view }: { view: RendererView }) {
     close={() => close(revision)} saved={() => { close(revision); setUndone(n => n + 1) }} />
   // The revision before the last entry listed: rolling back to it undoes that entry too.
   const last = rows[rows.length - 1].revision
-  return <div ref={list} className="history"><ol className="history-list" aria-label={view.title}>
+  return <div ref={list} className="history">
+  <CompareTimes id={`${prefix}-compare`} address={store.address} world={view.world} word={view.word}
+    oldest={read.entries![read.entries!.length - 1].saved_ms} newest={read.entries![0].saved_ms} state={state.compare ?? {}}
+    set={patch => update(previous => ({ compare: patch(previous.compare ?? {}) }))} />
+  <ol className="history-list" aria-label={view.title}>
     {rows.map((row, n) => {
       const refusal = undoing.get(row.revision)?.error
       return <li key={row.revision} className="history-entry" data-revision={row.revision}>
