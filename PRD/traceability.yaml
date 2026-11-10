@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: ab0daa8d4e633c46a7391a9b4fa5392d22dc08b533f3142ec57f5c9fdc0c68f3
+  reviewed_sha256: 5ec142cd6215a46a1055a238f660951f183a549e85452cfe75bb0b6c5ebd3fe8
 - path: README.md
   role: support
   mode: inline
@@ -19310,7 +19310,7 @@ files:
   - id: TST-0020
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 851d1c413f923ced6957e2bfa68727b2b9ed1e096429dbe95047899d0b2f4d0c
+  reviewed_sha256: 7620bc3156b6ea7115ba68d1f2b0ee276b007b6069270a4e0875bf7bc921a23c
 - path: app/src/capsule-state.ts
   role: implementation
   mode: inline
