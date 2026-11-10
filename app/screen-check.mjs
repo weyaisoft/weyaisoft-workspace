@@ -553,17 +553,31 @@ try {
     } catch (error) { throw Error(`${label}: ${error.message}`) }
   }
   for (const file of images) {
-    const image = JSON.parse(await readFile(file, 'utf8'))
-    const expected = JSON.stringify({ image, defaults, core, drawable: drawable(image) })
+    // Goal 24f: a snapshot file ({image, values, profile}, as the store-backed app's window.capsuleSnapshot gives it) is
+    // drawn as that app draws it, the image as the store emitted it with the profile's stored values fitted in; what each
+    // capsule should show is read from the image the app drew (window.capsuleImage).
+    const file_ = JSON.parse(await readFile(file, 'utf8'))
+    const snapshot = file_ && typeof file_ === 'object' && !Object.hasOwn(file_, 'capsules') && Object.hasOwn(file_, 'image') ? file_ : undefined
+    if (snapshot && !(Array.isArray(snapshot.values) && typeof snapshot.profile === 'string' && snapshot.profile))
+      throw Error(`${file}: a snapshot is {image, values, profile}: the image, a list of stored values and their profile`)
+    if (snapshot && faults) throw Error(`${file}: --faults runs on an image file, not a snapshot`)
+    const given = snapshot ? snapshot.image : file_
+    const expectedOf = image => JSON.stringify({ image, defaults, core, drawable: drawable(image) })
     // Each width owns its page/context, routes and fault mutations. Preserve width order for reports and failures.
     const reports = [[1440, 900], [375, 812]].map(async ([width, height]) => {
       const report = []
       const { page, errors } = await open(width, height)
-      let servedImage = image
+      let image = given, expected = snapshot ? undefined : expectedOf(given), servedImage = given
       await page.route(`${origin}/__screen_image__.json`, route => route.fulfill({ json: servedImage }))
       await page.route(`${origin}/__screen_expected__.json`, route => route.fulfill({ contentType: 'application/json', body: expected }))
-      await page.goto(`${origin}/?image=/__screen_image__.json`)
+      if (snapshot) await page.route(`${origin}/__screen_values__.json`, route => route.fulfill({ json: snapshot.values }))
+      await page.goto(`${origin}/?image=/__screen_image__.json${snapshot ? `&values=/__screen_values__.json&profile=${encodeURIComponent(snapshot.profile)}` : ''}`)
       await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+      if (snapshot) {
+        await page.waitForFunction(() => typeof window.capsuleImage === 'function')
+        image = await page.evaluate(() => window.capsuleImage())
+        expected = expectedOf(image)
+      }
       await inspect(page, image, width, errors)
       report.push(`${file}: ${width}px passed`)
       const forward = await keyboard(page, image, width, `${file} initial page`)
