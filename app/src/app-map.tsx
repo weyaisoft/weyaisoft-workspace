@@ -26,6 +26,9 @@
 // Goal 23 (decision map_layers): a Layer choice above the search keeps the rows of one layer (mapLayer) with their lines,
 // and the focused row's Locate shows its capsule in the shell (the engine's locate, src/locate.tsx) or says on the row why
 // it can't.
+// Goal 23 (decision map_wires): a zoom also draws its children as a diagram (aria-hidden; the words below it say the
+// same), its value wires thin and a script's order thick, and lists the order in words. Each stub is a button that zooms
+// to where its other end is drawn, its parent's zoom, and focuses that end's node there.
 import { Fragment, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { LAYERS, object, resolve, resolvedSetting, setting, type AppImage, type Capsule, type Fields } from './image'
@@ -176,8 +179,12 @@ export interface MapStub { direction: 'in' | 'out'; inside: MapEnd; outside: Map
 // A capsule's own pass-through wire, by its two port names.
 export interface MapSelf { from: string; to: string }
 export interface MapNode { id: string; ports: { in: string[]; out: string[] }; stubs: MapStub[]; self: MapSelf[] }
+// One step of a script's order to the next, on its exit, by the steps' capsule ids.
+export interface MapOrder { from: string; to: string; exit: string }
+// A line the zoom's diagram draws between two of its children: thin for value wires, thick for a script's order.
+export interface MapLine { from: string; to: string; kind: 'value' | 'order' }
 // path runs from the zoomed capsule's root down to it; self holds the zoomed capsule's own pass-through wires.
-export interface MapZoom { id: string; path: string[]; nodes: MapNode[]; wires: MapWire[]; self: MapSelf[] }
+export interface MapZoom { id: string; path: string[]; nodes: MapNode[]; wires: MapWire[]; self: MapSelf[]; order: MapOrder[]; lines: MapLine[] }
 
 const end = (value: unknown): value is MapEnd => object(value) && typeof value.capsule === 'string' && typeof value.port === 'string'
 // A capsule's declared wires; an entry that isn't a wire between two ports draws nothing.
@@ -185,12 +192,19 @@ const wiresOf = (image: AppImage, id: string): MapWire[] => {
   const wires = (image.capsules[id].declaration as Fields).wires
   return Array.isArray(wires) ? wires.filter((wire): wire is MapWire => object(wire) && end(wire.from) && end(wire.to)) : []
 }
+// A script's order edges; an entry that isn't an edge between two steps on an exit draws nothing.
+const edgesOf = (entry: { edges?: unknown }): MapOrder[] => (Array.isArray(entry.edges) ? entry.edges : []).flatMap(edge =>
+  object(edge) && object(edge.from) && object(edge.to) && typeof edge.from.capsule === 'string' &&
+    typeof edge.to.capsule === 'string' && typeof edge.exit === 'string'
+    ? [{ from: edge.from.capsule, to: edge.to.capsule, exit: edge.exit }] : [])
 
 // What a zoom into the capsule draws, from the image alone: its direct children by id, each with its port names, in and
 // out, by name; every wire declared anywhere in the image whose two ends are in, or held by, two different children; one
 // stub for every wire with exactly one end in the capsule's descendants, on the child that is or holds that end; and each
 // child's and the capsule's own pass-through wires. The capsule's own ports count as outside it, so a wire from one of
 // them to a child is a stub on that child. Wires keep the order of their declaring capsules by id, then declaration.
+// order is every script edge whose two steps are in, or held by, two different children, by script id then edge; lines
+// joins those children once per kind, for the diagram.
 export function mapZoom(image: AppImage, id: string): MapZoom {
   const parentOf = parentIn(image)
   const path = [id]
@@ -234,7 +248,21 @@ export function mapZoom(image: AppImage, id: string): MapZoom {
     if (wire.from.capsule === id) self.push(passes)
     else nodes.get(wire.from.capsule)?.self.push(passes)
   }
-  return { id, path, nodes: [...nodes.values()], wires, self }
+  const order: MapOrder[] = [], lines: MapLine[] = [], seenLines = new Set<string>()
+  const line = (from: string | undefined, to: string | undefined, kind: MapLine['kind']) => {
+    if (from === undefined || to === undefined || from === to || seenLines.has(`${kind}:${from}>${to}`)) return
+    seenLines.add(`${kind}:${from}>${to}`)
+    lines.push({ from, to, kind })
+  }
+  for (const wire of wires) line(holder(wire.from.capsule), holder(wire.to.capsule), 'value')
+  for (const [, entry] of Object.entries(image.scripts ?? {}).sort(([a], [b]) => compare(a, b))) for (const edge of edgesOf(entry)) {
+    if (inGone(edge.from) || inGone(edge.to)) continue
+    const from = holder(edge.from), to = holder(edge.to)
+    if (from === undefined || to === undefined || from === to) continue
+    order.push(edge)
+    line(from, to, 'order')
+  }
+  return { id, path, nodes: [...nodes.values()], wires, self, order, lines }
 }
 
 export function AppMap({ view }: { view: RendererView }) {
@@ -300,19 +328,31 @@ export function AppMap({ view }: { view: RendererView }) {
   }, [current, boxes, word, zoomedIn])
   const titles = useMemo(() => new Map(rows.map(row => [row.id, row.title])), [rows])
   const body = useRef<HTMLDivElement>(null)
-  // Zooming moves focus to the breadcrumb of where it went; back on the tree, to the row of the capsule it left.
+  // Zooming moves focus to the breadcrumb of where it went, or to the node a stub arrived at; back on the tree, to the
+  // row of the capsule it left.
   const focusAfter = useRef(false)
-  const zoomTo = (id: string | undefined) => {
-    if (id === zoom) return
+  const [arrived, setArrived] = useState<string>()
+  const zoomTo = (id: string | undefined, arrive?: string) => {
+    if (id === zoom && arrive === arrived) return
     focusAfter.current = true
     if (id === undefined && zoom !== undefined) setActive(zoom)
+    setArrived(arrive)
     setZoom(id)
+  }
+  // A stub's other end is drawn as a node in its parent's zoom; a capsule with no parent is drawn by its own zoom, so a
+  // stub to the zoomed capsule's own port, when it has no parent, goes nowhere and is no button.
+  const reach = (capsule: string) => {
+    if (!image || !Object.hasOwn(image.capsules, capsule)) return undefined
+    const parent = parentIn(image)(capsule)
+    if (parent === undefined && capsule === zoom) return undefined
+    return () => zoomTo(parent ?? capsule, parent === undefined ? undefined : capsule)
   }
   useLayoutEffect(() => {
     if (!focusAfter.current) return
     focusAfter.current = false
-    body.current?.querySelector<HTMLElement>(zoom === undefined ? '[data-map-row][tabindex="0"]' : '[aria-current="location"]')?.focus()
-  }, [zoom])
+    body.current?.querySelector<HTMLElement>(zoom === undefined ? '[data-map-row][tabindex="0"]'
+      : arrived !== undefined ? '[data-map-arrived]' : '[aria-current="location"]')?.focus()
+  }, [zoom, arrived])
   const zoomOut = () => { if (zoomed) zoomTo(zoomed.path.at(-2)) }
   // Escape zooms out one level: the keymap's close action, raised on the Map for the key it consumed, or the key itself
   // when no keymap took it.
@@ -401,7 +441,7 @@ export function AppMap({ view }: { view: RendererView }) {
     zoomOut()
   }
   return <div ref={body} className="app-map" onKeyDown={escape}>{zoomed
-    ? <Zoom view={view} zoom={zoomed} title={id => titles.get(id) ?? id} go={zoomTo} />
+    ? <Zoom view={view} zoom={zoomed} title={id => titles.get(id) ?? id} go={zoomTo} reach={reach} arrived={arrived} />
     : <>
     {image && <label className="app-map-layer">{say('cas.map.layer')}{' '}
       <select value={layer} data-focus-stop="" data-map-layer="" onChange={event => setLayer(event.currentTarget.value as MapLayer)}>
@@ -442,7 +482,8 @@ export function AppMap({ view }: { view: RendererView }) {
 // A zoom level: the breadcrumbs from the whole tree down to the zoomed capsule, then its children, each a box with its
 // title, id, ports and stubs, then the wires between them. Each line of words is one text-table word, so ids and port
 // names fill its gaps.
-function Zoom({ view, zoom, title, go }: { view: RendererView; zoom: MapZoom; title: (id: string) => string; go: (id: string | undefined) => void }) {
+function Zoom({ view, zoom, title, go, reach, arrived }: { view: RendererView; zoom: MapZoom; title: (id: string) => string
+  go: (id: string | undefined) => void; reach: (capsule: string) => (() => void) | undefined; arrived?: string }) {
   const name = (at: MapEnd) => `${at.capsule}.${at.port}`
   const fill = (key: string, gaps: Record<string, string>) =>
     Object.entries(gaps).reduce((words, [gap, value]) => words.replaceAll(`{${gap}}`, value), view.word(key))
@@ -459,20 +500,73 @@ function Zoom({ view, zoom, title, go }: { view: RendererView; zoom: MapZoom; ti
     </ol></nav>
     {zoom.self.map(passes)}
     {zoom.nodes.length === 0 ? <p className="app-map-none">{view.word('cas.map.no_children')}</p>
-      : <ul className="app-map-nodes" aria-label={title(zoom.id)}>{zoom.nodes.map(node => <li key={node.id} className="app-map-node" data-map-node={node.id}>
+      : <>{zoom.lines.length > 0 && <Diagram zoom={zoom} title={title} />}
+      <ul className="app-map-nodes" aria-label={title(zoom.id)}>{zoom.nodes.map(node => <li key={node.id} className="app-map-node" data-map-node={node.id}
+        {...(node.id === arrived && { tabIndex: -1, 'data-focus-stop': '', 'data-map-arrived': '', 'aria-label': title(node.id) })}>
         <span className="app-map-title">{title(node.id)}</span> <code className="app-map-id">{node.id}</code>
         {node.ports.in.length > 0 && <p className="app-map-ports">{fill('cas.map.in', { ports: node.ports.in.join(', ') })}</p>}
         {node.ports.out.length > 0 && <p className="app-map-ports">{fill('cas.map.out', { ports: node.ports.out.join(', ') })}</p>}
         {node.self.map(passes)}
-        {node.stubs.length > 0 && <ul className="app-map-stubs">{node.stubs.map((stub, index) => <li key={index} data-map-stub={stub.direction}>
-          {fill(stub.direction === 'in' ? 'cas.map.stub_in' : 'cas.map.stub_out', { port: name(stub.inside), end: name(stub.outside) })}</li>)}</ul>}
-      </li>)}</ul>}
+        {node.stubs.length > 0 && <ul className="app-map-stubs">{node.stubs.map((stub, index) => {
+          const words = fill(stub.direction === 'in' ? 'cas.map.stub_in' : 'cas.map.stub_out', { port: name(stub.inside), end: name(stub.outside) })
+          const there = reach(stub.outside.capsule)
+          return <li key={index} data-map-stub={stub.direction}>{there
+            ? <button type="button" className="app-map-stub" data-focus-stop="" data-map-stub-go="" onClick={there}>{words}</button> : words}</li>
+        })}</ul>}
+      </li>)}</ul></>}
     {zoom.wires.length > 0 && <section className="app-map-wires" aria-label={view.word('cas.map.wires')}>
       <p className="app-map-wires-title">{view.word('cas.map.wires')}</p>
       <ul>{zoom.wires.map((wire, index) => <li key={index} data-map-wire="">
         {fill('cas.map.wire', { from: name(wire.from), to: name(wire.to) })}</li>)}</ul>
     </section>}
+    {zoom.order.length > 0 && <section className="app-map-wires" aria-label={view.word('cas.map.order')}>
+      <p className="app-map-wires-title">{view.word('cas.map.order')}</p>
+      <ul>{zoom.order.map((edge, index) => <li key={index} data-map-order="">
+        {fill('cas.map.order_edge', { from: edge.from, to: edge.to, exit: edge.exit })}</li>)}</ul>
+    </section>}
   </>
+}
+
+// The zoom's children as boxes in columns, each a column further along its wires and order than the ones it follows (a
+// line back keeps its column), joined by thin value lines and thick order lines, each ending in an arrow at its target.
+// It is a picture for the eye only: the node list, wires and order around it say the same in words.
+const BOX = { height: 36, gapX: 56, gapY: 16, pad: 8, char: 7 }
+function Diagram({ zoom, title }: { zoom: MapZoom; title: (id: string) => string }) {
+  const marker = useId().replace(/[^a-zA-Z0-9_-]/g, '')
+  const ids = zoom.nodes.map(node => node.id), rank = new Map(ids.map(id => [id, 0]))
+  for (let pass = 0; pass < ids.length; pass++) {
+    let changed = false
+    for (const line of zoom.lines) {
+      const next = rank.get(line.from)! + 1
+      if (next > rank.get(line.to)! && next < ids.length) { rank.set(line.to, next); changed = true }
+    }
+    if (!changed) break
+  }
+  const width = Math.max(96, ...ids.map(id => title(id).length * BOX.char + 16))
+  const rows = new Map<number, number>(), at = new Map<string, { x: number; y: number }>()
+  for (const id of ids) {
+    const column = rank.get(id)!, row = rows.get(column) ?? 0
+    rows.set(column, row + 1)
+    at.set(id, { x: BOX.pad + column * (width + BOX.gapX), y: BOX.pad + row * (BOX.height + BOX.gapY) })
+  }
+  const columns = Math.max(...rank.values()) + 1, most = Math.max(...rows.values())
+  const total = { x: BOX.pad * 2 + columns * width + (columns - 1) * BOX.gapX, y: BOX.pad * 2 + most * BOX.height + (most - 1) * BOX.gapY }
+  const path = (line: MapLine) => {
+    const a = at.get(line.from)!, b = at.get(line.to)!, x1 = a.x + width, y1 = a.y + BOX.height / 2, x2 = b.x, y2 = b.y + BOX.height / 2
+    const bend = Math.max(24, Math.abs(x2 - x1) / 2)
+    return `M ${x1} ${y1} C ${x1 + bend} ${y1}, ${x2 - bend} ${y2}, ${x2} ${y2}`
+  }
+  return <svg className="app-map-diagram" viewBox={`0 0 ${total.x} ${total.y}`} width={total.x} aria-hidden="true" focusable="false" data-map-diagram="">
+    <defs>{(['value', 'order'] as const).map(kind => <marker key={kind} id={`${marker}-${kind}`} viewBox="0 0 10 10" refX="10" refY="5"
+      markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" className={`app-map-arrow-${kind}`} /></marker>)}</defs>
+    {zoom.lines.map(line => <path key={`${line.kind}:${line.from}>${line.to}`} d={path(line)} className={`app-map-line-${line.kind}`}
+      data-map-line={line.kind} markerEnd={`url(#${marker}-${line.kind})`} />)}
+    {ids.map(id => <g key={id}>
+      <rect x={at.get(id)!.x} y={at.get(id)!.y} width={width} height={BOX.height} rx="4" />
+      <text x={at.get(id)!.x + 8} y={at.get(id)!.y + BOX.height / 2} dominantBaseline="central">{title(id)}</text>
+    </g>)}
+  </svg>
 }
 
 // Goal 16 (REQ-0050, decision matrix_in_app_map): an app_map whose view input is types draws the capability matrix

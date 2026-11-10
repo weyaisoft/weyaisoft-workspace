@@ -172,6 +172,14 @@ active_tasks:
       - "Branch fix/redraw-in-place - drawing() keeps its components across images; they read image, scene and locale from DrawnContext. keyboard-reach 14 and rollback 4 passed; the new check failed on main's old App.tsx."
       - "The whole app suite then found the error boundaries cleared an error in the commit that caught it (bar-icon-browser's error fallback); fixed with getDerivedStateFromProps. Whole app suite: 128 files, 3090 passed, 3 skipped. Internal review: four rounds, the last a pass; all must-fix and should-fix items fixed, notes on PRD/triage.md."
     blockers: []
+  - id: goal23b_map_wires
+    outcome: "Goal 23 slice b (REQ-0035) - a zoom draws its children as a diagram, thin lines for value wires and thick ones for a script's order, lists the order in words, and each stub zooms to where its other end is drawn."
+    status: in_progress
+    acceptance_check: "On the Map a script's zoom draws a thin value line and a thick order line with its order in words; a stub, by keyboard, zooms to its other end's parent and focuses that end's node; review and UI check pass; a live check on a copy of owner's store; the local gate and the validator pass."
+    evidence:
+      - "Decision (builder, wwud) - map_wires."
+      - "Branch feat/map-wires from feat/map-layers - src/app-map.tsx mapZoom order and lines, Diagram, stub buttons; 2 CAS words. src/map-zoom.test.ts, src/map-wires.test.tsx and src/map-layers.test.tsx 20 passed; tsc clean."
+    blockers: []
   - id: goal23a_map_layers
     outcome: "Goal 23 slice a (REQ-0035) - the app map shows one layer at a time (structure, logic and wires, data bindings, settings), with each layer item's lines and the image's own settings, and the focused row's Locate shows its capsule in the shell."
     status: in_progress

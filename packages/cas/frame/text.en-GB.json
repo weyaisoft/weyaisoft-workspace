@@ -104,6 +104,8 @@
     "cas.map.out": "Out: {ports}",
     "cas.map.wires": "Wires",
     "cas.map.wire": "{from} to {to}",
+    "cas.map.order": "Order",
+    "cas.map.order_edge": "{from} then {to}, on {exit}",
     "cas.map.stub_in": "{port} from outside: {end}",
     "cas.map.stub_out": "{port} to outside: {end}",
     "cas.map.self_wire": "Through: {from} to {to}",

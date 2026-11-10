@@ -33,6 +33,8 @@ export interface AppImage {
   capsules: Record<string, Capsule>
   // Each machine by its capsule id, as capc compiles it; the app map's logic layer names its states.
   machines?: Record<string, { states?: unknown }>
+  // Each script's run order by its capsule id, as capc compiles it: each edge runs from one step to the next on an exit.
+  scripts?: Record<string, { edges?: unknown }>
   text: Record<string, Record<string, { text: string }>>
   // The settings the labels make confidential (capc emit): a history says they changed, never their values.
   confidential_settings?: string[]

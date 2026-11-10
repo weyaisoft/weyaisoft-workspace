@@ -5,6 +5,8 @@
 // ports, the wires between them and a stub on a child for each wire crossing its edge. A breadcrumb zooms back there,
 // Map returns to the tree with its search text, and Escape zooms out one level. Every control is reached by keyboard,
 // shows its focus, and nothing is wider than the page.
+// Goal 23 (decision map_wires): a stub is a button, reached by Tab, that zooms to where its other end is drawn and
+// focuses that end's node; a script's zoom draws its steps as a diagram with thin value lines and thick order lines.
 // Goal 3: climate.guard's zoom draws the wire it declares from its child pick into climate.guard.check, a child of its
 // child checks, as a wire between pick and checks.
 import { afterAll, beforeAll, expect, test } from 'vitest'
@@ -52,6 +54,8 @@ const focused = page => page.evaluate(() => {
   return element?.dataset.mapRow !== undefined ? `row:${element.dataset.mapRow}` : element?.hasAttribute('data-map-search') ? 'search' : element?.hasAttribute('data-map-layer') ? 'layer'
     : element?.classList.contains('app-map-locate') ? `locate:${element.closest('[data-map-row]').dataset.mapRow}`
     : element?.classList.contains('app-map-zoom') ? `zoom:${element.closest('[data-map-row]').dataset.mapRow}`
+    : element?.hasAttribute('data-map-stub-go') ? `stub:${element.closest('[data-map-node]').dataset.mapNode}`
+    : element?.hasAttribute('data-map-arrived') ? `arrived:${element.dataset.mapNode}`
     : element?.closest('.app-map-path') ? `crumb:${element.dataset.mapCrumb ?? 'all'}` : element?.dataset.capsuleId ?? element?.tagName
 })
 // The focused element draws a visible outline.
@@ -202,6 +206,41 @@ for (const width of [1440, 375]) {
       await expect.poll(focused.bind(null, page)).toBe('crumb:relayuse.pass')
       expect(await drawn(page)).toMatchObject({ self: [fill('cas.map.self_wire', { from: 'key', to: 'passed' })], nodes: [], wires: [],
         none: word('cas.map.no_children') })
+      expect(await fits(page)).toBe(true)
+      expect(errors).toEqual([])
+    } finally { await page.close() }
+  })
+
+  test(`at ${width} px a stub zooms to its other end by keyboard, and a script draws thin value and thick order lines`, async () => {
+    const { page, errors } = await open(width)
+    try {
+      await page.getByLabel(word('cas.map.search')).fill('climate.guard.checks')
+      await page.locator('[data-map-row="climate.guard.checks"]').focus()
+      await page.locator('[data-map-row="climate.guard.checks"] .app-map-zoom').click()
+      await expect.poll(focused.bind(null, page)).toBe('crumb:climate.guard.checks')
+      await page.keyboard.press('Tab')
+      expect(await focused(page)).toBe('stub:climate.guard.check')
+      expect(await outlined(page)).toBe(true)
+      expect((await page.locator('[data-map-stub-go]').boundingBox()).height).toBeGreaterThanOrEqual(24)
+      await page.keyboard.press('Enter')
+      await expect.poll(focused.bind(null, page)).toBe('arrived:climate.guard.pick')
+      expect(await outlined(page)).toBe(true)
+      expect(await page.locator('[aria-current="location"]').innerText()).toBe(titleOf('climate.guard'))
+      expect(await page.locator('[data-map-diagram] [data-map-line="value"]').count()).toBe(4)
+      expect(await fits(page)).toBe(true)
+      // A script's steps: a thin value line and a thick order line, the diagram no wider than the page.
+      await page.locator('.app-map-path button').first().click()
+      await page.getByLabel(word('cas.map.search')).fill('alerts.log')
+      await page.locator('[data-map-row="alerts.log"]').focus()
+      await page.locator('[data-map-row="alerts.log"] .app-map-zoom').click()
+      await expect.poll(focused.bind(null, page)).toBe('crumb:alerts.log')
+      const widths = await page.evaluate(() => [...document.querySelectorAll('[data-map-diagram] [data-map-line]')]
+        .map(line => [line.dataset.mapLine, parseFloat(getComputedStyle(line).strokeWidth)]))
+      expect(widths).toEqual([['value', 1.5], ['order', 4]])
+      const box = await page.locator('[data-map-diagram]').boundingBox()
+      expect(box.width).toBeGreaterThan(0)
+      expect(box.x + box.width).toBeLessThanOrEqual(width)
+      expect(await page.locator('[data-map-order]').innerText()).toBe(fill('cas.map.order_edge', { from: 'alerts.log.start', to: 'alerts.log.end', exit: 'next' }))
       expect(await fits(page)).toBe(true)
       expect(errors).toEqual([])
     } finally { await page.close() }
