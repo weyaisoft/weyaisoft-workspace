@@ -10790,7 +10790,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 77c6b43231030db6d79dacedb46d830278f6e952457ddc7e6a316f6013e06525
+  reviewed_sha256: bb8c4d16fec461b9bda4a86c17720af4cd5aa1662836ce98fc9072f362b35afd
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -12981,7 +12981,7 @@ files:
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Mapped when the file was added; reviewed against revision 6.
-  reviewed_sha256: b990e307ffc1ca1a70c29bd5759493529d8e16ce08f8ba2228047cf77547933b
+  reviewed_sha256: 05e0aa58e2af32530b438221da9a85afc71a9c101573dd1ce34ba2f0e444fe3c
 - path: app/grip-overlap-browser.test.mjs
   role: test
   mode: inline
@@ -13280,7 +13280,7 @@ files:
   - id: TST-0028
     reviewed_revision: 3
     review_note: Cited when goal 14 gave the map its coordinates; reviewed against revision 3.
-  reviewed_sha256: e644e64c127445e2646b0408c100c6ed3601eee355206e7fa5f526216647e859
+  reviewed_sha256: 2f99332b06dc3510cfa8860df36800ad1488448c1bf8df24333e7c87fa56523c
 - path: app/map-zoom-browser.test.mjs
   role: test
   mode: inline
@@ -17976,7 +17976,7 @@ files:
   - id: IMP-0021
     reviewed_revision: 5
     review_note: Ticket 2707 - first slice of the app map, the structure view with search; passes its rows to the renderer.
-  reviewed_sha256: cb3c952a2e8e3f534baa3110b32ec18c017913ab4af34d7d253cd3e69cee33b1
+  reviewed_sha256: a994868d56d568ba35d8cae30645adbf3501f3848a88bedcd071bda490207199
 - path: app/src/app-map.test.ts
   role: test
   mode: inline
@@ -18195,7 +18195,7 @@ files:
   - id: IMP-0024
     reviewed_revision: 3
     review_note: Cited when goal 14 gave the map its coordinates; reviewed against revision 3.
-  reviewed_sha256: 65d8d8b8f6a107023a02698b24bdd82ead519eeab71f026184816c1d9df589df
+  reviewed_sha256: 5b04e859a08597f2aae0cb3336e77e03793d840ce226c7ba48cabb0b3a5b01fe
 - path: app/src/as-of.test.ts
   role: test
   mode: inline
@@ -30493,7 +30493,7 @@ files:
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
-  reviewed_sha256: 0a015632f1474b23c7358ed5b1d87c053181a1576f992b6ed3abc33446bef7d0
+  reviewed_sha256: eca7abb05b541f593b449fe14a0bf15d86dd9ee7f3d5d8fb868487df04b4f6fa
 - path: app/src/reset-all.test.tsx
   role: test
   mode: inline
@@ -33274,7 +33274,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 46a7a756f30f007da4d44c18ad5f5f332680823447faaa2fbf1537e96176d910
+  reviewed_sha256: c7c15b8c194659f7f2ae5b483347a53b7b3f9c492fb8ae3363d8a4a4bd1fe7b3
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
@@ -127544,7 +127544,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: f9fced9bb7209aa8e417e1cfdca9bafb4c9845d51e04fc27ba5c9089904a6a19
+  reviewed_sha256: c9c42fa677b70ebfabb1ff1aee9e0685bdc901366d287a515f28028afc909133
 - path: packages/cas/manual.md
   role: support
   mode: generated
