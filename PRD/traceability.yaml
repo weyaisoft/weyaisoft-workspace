@@ -13514,7 +13514,7 @@ files:
   - id: TST-0019
     reviewed_revision: 5
     review_note: Ticket 2763 - the app map zooms into a capsule and back.
-  reviewed_sha256: 036860fd67b858fd363eceeddfe0d4bb22648436c8038086ad24e987caefcb56
+  reviewed_sha256: 845b5c9f6ba4caa46f2ca600e1bc3e791cbed4412745ca3d9c8d47fc4256144f
 - path: app/help-browser.test.mjs
   role: test
   mode: inline
@@ -18366,7 +18366,7 @@ files:
   - id: IMP-0024
     reviewed_revision: 3
     review_note: Cited when goal 14 gave the map its coordinates; reviewed against revision 3.
-  reviewed_sha256: 85529d891e23a5052101e67b488f398857ae496092c19d2bb07b08fbdfef8b50
+  reviewed_sha256: 5f1bfe4b83ea11d0b1bad9d087b00f3618c13fe2f3c7c17200dedb93cb3ed8fe
 - path: app/src/as-of.test.ts
   role: test
   mode: inline
@@ -25269,7 +25269,7 @@ files:
   - id: TST-0019
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: null
+  reviewed_sha256: 51127fa90acf170a2887689b7f205b3733818887d22189ad435fed87c2c9031a
 - path: app/src/map-types.test.tsx
   role: test
   mode: inline
@@ -34573,7 +34573,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 6966bff45192c89a33e5d0d39ced16b35beda93938a870508e74a18a1c4bf8fb
+  reviewed_sha256: 5f6067049855e9d18cbeaa143b92056bed3d1bddd4f43fc0dff51cd450726aaf
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
@@ -114335,7 +114335,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: cff61041abcece2b9c6c812f3fbc7dbf35c95552da8a1325a18329f5c30273a7
+  reviewed_sha256: eb5e79120c935d5053638d4cd72d06e54e5f5c824c5f4c5e4e9a9ff85ba8ff57
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -119473,7 +119473,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: e6bbbc72d5a41b3ead382d0e502a1131ec122c127ccb7ad9c1280c62ebe2b4a5
+  reviewed_sha256: e8583a0e7585fd410471d1de9ca37267f6382f546808cf18891b98090839916b
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
