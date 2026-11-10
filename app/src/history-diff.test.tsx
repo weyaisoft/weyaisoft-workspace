@@ -88,6 +88,8 @@ test('UK wall-clock times: GMT and BST, a skipped hour refused, a repeated hour 
   for (const text of ['', '2026-11-10', '2026-11-10 09:00', '10/11/2026T09:00', '2026-11-10T09:00:00Z', '2026-11-10T09:00.5',
     '2026-11-10T09:00:00.1234', '2026-11-10T09:00:00.']) expect(ukTime(text)).toBe('no_time')
   for (const text of ['2026-02-30T09:00', '2026-13-01T09:00', '2026-11-10T24:00', '2026-11-10T09:60']) expect(ukTime(text)).toBe('no_date')
+  for (const text of ['0050-01-01T00:00', '1969-12-31T23:59:59']) expect(ukTime(text)).toBe('early')
+  expect(ukTime('1970-01-01T01:00')).toBe(0)
   expect(ukWall(Date.UTC(2026, 6, 1, 13, 5, 7))).toBe('2026-07-01T14:05:07')
   expect(ukTime(ukWall(T0 + 1234_000))).toBe(T0 + 1234_000)
 })
@@ -102,6 +104,12 @@ test('every changed field is named: objects field by field, a missing side as no
   expect(fieldChanges([1, 2], [1, 3])).toEqual([{ path: [], from: [1, 2], to: [1, 3] }])
   expect(fieldChanges({ a: 1 }, 'flat')).toEqual([{ path: [], from: { a: 1 }, to: 'flat' }])
   expect(fieldChanges({ a: 1 }, null)).toEqual([{ path: [], from: { a: 1 }, to: null }])
+  // An empty object is a value: set where there was none, gone where there was one, or an empty entry added or removed.
+  expect(fieldChanges(undefined, {})).toEqual([{ path: [], to: {} }])
+  expect(fieldChanges({}, undefined)).toEqual([{ path: [], from: {} }])
+  expect(fieldChanges({ a: {} }, {})).toEqual([{ path: ['a'], from: {} }])
+  expect(fieldChanges({ s: 1 }, { s: 1, b: {} })).toEqual([{ path: ['b'], to: {} }])
+  expect(fieldChanges({}, {})).toEqual([])
 })
 
 const value = (capsule: string, setting: string, v: unknown, extra: Partial<StoredValue> = {}): StoredValue =>
@@ -125,6 +133,14 @@ test('diff rows: one per capsule in id order, scopes named, secrets hidden, and 
   expect(note.lines).toContain('appearance.secret_thing changed (a secret; its values stay hidden)')
   expect(note.lines.join(' ')).not.toMatch(/\ba\b → |→ b\b/)
   expect(diffRows(image, 'en-GB', word, before, before)).toEqual([])
+  // Strings in quotes; an override switched on or off says which.
+  const strings = diffRows(image, 'en-GB', word, asOf(1, [value(NAV, THICKNESS, '')]), asOf(2, [value(NAV, THICKNESS, 'not set')]))
+  expect(strings[0].lines).toEqual([`${label(THICKNESS)}: "" → "not set"`])
+  const override = (enabled: boolean) => value(NAV, THICKNESS, 300, { scope: 'override', enabled })
+  expect(diffRows(image, 'en-GB', word, asOf(1, [override(false)]), asOf(2, [override(true)]))[0].lines)
+    .toEqual([`${label(THICKNESS)} (override) switched on`])
+  expect(diffRows(image, 'en-GB', word, asOf(1, [override(true)]), asOf(2, [override(false)]))[0].lines)
+    .toEqual([`${label(THICKNESS)} (override) switched off`])
 })
 
 test('compare two times on the History page: the fields changed between them, with both times and revisions', async () => {
@@ -156,11 +172,23 @@ test('another profile\'s personal values never show in the comparison', async ()
 test('a time before the log, after now or not a real UK time is refused with why, and nothing is listed', async () => {
   await withStore({}, threeSaves)
   await compare('2026-11-10T08:59:59', '2026-11-10T09:25:00')
+  // The store's range is worded in UK time, on the field at fault.
   const alert = await within(form()).findByRole('alert')
-  expect(alert).toHaveTextContent(`Not compared. The store can't give the values at 2026-11-10T08:59:59.000Z: Time ${T0 - 1000} is before your history began; your history covers saved times ${T0} to ${T0 + 3_600_000}`)
+  const before = `${word('cas.history.compare.from')}: 10 Nov 2026, 08:59:59 GMT is before your history, which covers 10 Nov 2026, 09:00:00 GMT to 10 Nov 2026, 10:00:00 GMT.`
+  expect(alert).toHaveTextContent(before)
+  expect(alert).not.toHaveTextContent(/\d{13}|Z\b/)
+  expect(field('from')).toHaveAccessibleDescription(before)
+  expect(field('from')).toHaveAttribute('aria-invalid', 'true')
+  expect(field('to')).not.toHaveAttribute('aria-describedby')
   expect(form().querySelector('.compare-result')).toBeNull()
+  // The same refusal again is a new alert, so it is announced again.
+  await compare('2026-11-10T08:59:59', '2026-11-10T09:25:00')
+  await waitFor(() => expect(within(form()).getByRole('alert')).not.toBe(alert))
   await compare('2026-11-10T09:05:00', '2026-11-10T11:00:00')
-  await waitFor(() => expect(within(form()).getByRole('alert')).toHaveTextContent(`Time ${T0 + 7_200_000} is after now`))
+  await waitFor(() => expect(within(form()).getByRole('alert')).toHaveTextContent(
+    `${word('cas.history.compare.to')}: 10 Nov 2026, 11:00:00 GMT is after now; your history covers 10 Nov 2026, 09:00:00 GMT to 10 Nov 2026, 10:00:00 GMT.`))
+  expect(field('to')).toHaveAttribute('aria-invalid', 'true')
+  expect(field('from')).not.toHaveAttribute('aria-invalid')
   await compare('2026-03-29T01:30:00', '2026-11-10T09:25:00')
   await waitFor(() => expect(within(form()).getByRole('alert')).toHaveTextContent(
     `${word('cas.history.compare.from')}: ${word('cas.history.compare.skipped')}`))
