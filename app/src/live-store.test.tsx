@@ -543,3 +543,32 @@ test('Done 5: local-store documentation explains live revisions, static mode, re
   expect(section).toMatch(/without.*store|static/i)
   expect(section.replace(/\s+/g, ' ')).toContain('spacetimedb-cli generate --lang typescript --out-dir app/src/module_bindings --bin-path <capsule_store.wasm>')
 })
+
+// Goal 20 (REQ-0010): a running app keeps the type versions it started on until it restarts. A new image whose
+// capsules are pinned to a newer version of their type keeps those capsules as drawn, says the type is waiting for a
+// restart, and still takes every other change and the stored values live; a restart takes the new type.
+test('a newer type version waits for a restart while values and other changes still arrive live', async () => {
+  const { container, source, fake } = await start()
+  const width = at(container, NAV)?.style.width
+  const bumped = image('Other changes arrive')
+  // A type revision re-puts every capsule of that type at the new version.
+  const bar = bumped.capsules[NAV].declaration.type.id
+  for (const entry of Object.values(bumped.capsules))
+    if (entry.declaration.type.id === bar) entry.declaration.type = { ...entry.declaration.type, version: 2 }
+  setFixed(bumped.capsules[NAV], 'layout.thickness', 300)
+  source.image = bumped
+  publish(fake, 4n, 4n)
+  await changed(container, 'Other changes arrive')
+  expect(at(container, NAV)?.style.width).toBe(width)
+  expect(container.querySelector('.live-waiting')?.textContent).toBe('A newer type is waiting for a restart: bar revision 2. Reload the app to use it.')
+  // A stored value still reaches the kept capsule.
+  source.values = [stored(NAV, 'layout.thickness', 'personal', 320, { person: PROFILE })]
+  publish(fake, 5n, 4n)
+  await waitFor(() => expect(at(container, NAV)?.style.width).toBe('320px'))
+  // A restart takes the new type: its own value draws, and nothing waits.
+  cleanup()
+  source.values = []
+  const restarted = render(<App />)
+  await waitFor(() => expect(at(restarted.container, NAV)?.style.width).toBe('300px'))
+  expect(restarted.container.querySelector('.live-waiting')).toBeNull()
+})

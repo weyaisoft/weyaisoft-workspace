@@ -7,8 +7,11 @@
 // its world_revision rises, the stored values and the person state. Rises in quick succession, or during a read, end in
 // one read of the newest revision. A failed read keeps the last good view and reports one error; the next rise retries.
 // A lost connection shows a status note and reconnects with a backoff.
+// Goal 20 (REQ-0010): a running app keeps the type versions it started on until it restarts. A later image whose
+// capsule is pinned to a newer version of its type keeps that capsule as it was drawn, while stored values, layouts and
+// every other change still arrive live, and the newer type versions are listed as waiting for a restart (keptTypes).
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
-import type { AppImage } from './image'
+import { givenImage, readImage, type AppImage } from './image'
 import type { FoldStore } from './fold'
 import { DbConnection, tables } from './module_bindings'
 import { loadLasting, loadPersonState, loadStore, loadStoredValues, loadWorldRevision, storeAddress, withStoredValues, type StoreAddress,
@@ -25,6 +28,38 @@ export interface LiveStore {
   problem?: string
   // The connection is down and being retried.
   offline?: boolean
+  // Newer type versions the store holds, which the app takes when it restarts.
+  waiting?: WaitingType[]
+}
+export interface WaitingType { type: string; version: number }
+
+// The image to draw from the store's next image, keeping the type versions the app started on: each type's version is
+// the newest in the first image read, or for a type new since then the newest it first came with (started records it).
+// A capsule pinned to a newer version of its type keeps its entry from the image before, when that one is on the started
+// version; a capsule new to the app is drawn as it comes. The waiting list
+// names each type the store holds at a newer version, with the newest. The runtime gets the image as given with the
+// kept entries in place.
+export async function keptTypes(started: Map<string, number>, previous: AppImage | undefined, next: AppImage):
+  Promise<{ compiled: AppImage; waiting: WaitingType[] }> {
+  const waiting = new Map<string, number>(), keep: string[] = [], fresh = new Map<string, number>()
+  for (const entry of Object.values(next.capsules)) {
+    const { id: type, version } = entry.declaration.type
+    if (!previous || !started.has(type)) fresh.set(type, Math.max(version, fresh.get(type) ?? 0))
+  }
+  for (const [type, version] of fresh) started.set(type, version)
+  for (const [id, entry] of Object.entries(next.capsules)) {
+    const { id: type, version } = entry.declaration.type
+    const at = started.get(type)!
+    if (version <= at) continue
+    waiting.set(type, Math.max(version, waiting.get(type) ?? 0))
+    if (previous?.capsules[id]?.declaration.type.version === at) keep.push(id)
+  }
+  const list = [...waiting].map(([type, version]) => ({ type, version })).sort((a, b) => a.type < b.type ? -1 : 1)
+  if (keep.length === 0) return { compiled: next, waiting: list }
+  const given = givenImage(next) as { capsules: Record<string, unknown> }, before = givenImage(previous!) as { capsules: Record<string, unknown> }
+  const merged = { ...given, capsules: { ...given.capsules } }
+  for (const id of keep) merged.capsules[id] = before.capsules[id]
+  return { compiled: await readImage(merged), waiting: list }
 }
 interface Revision { world: bigint; image: bigint }
 interface Row { worldRevision: bigint; imageRevision?: bigint }
@@ -49,6 +84,8 @@ class Live {
   private latest?: Revision
   private applied?: Revision
   private compiled?: AppImage
+  private readonly started = new Map<string, number>()
+  private waiting: WaitingType[] = []
   // refresh() callers, each waiting for a read that reaches the revision the store reported when it was asked.
   private waiters: { target: Revision; resolve: (store?: FoldStore) => void }[] = []
   private forced = false
@@ -151,7 +188,9 @@ class Live {
       let compiled = this.compiled!, values, revision: number
       if (image) {
         const loaded = await loadStore(this.address, this.fetcher)
-        compiled = loaded.image; values = loaded.values; revision = loaded.revision
+        const kept = await keptTypes(this.started, this.compiled, loaded.image)
+        compiled = kept.compiled; values = loaded.values; revision = loaded.revision
+        this.waiting = kept.waiting
       } else {
         values = await loadStoredValues(this.address, this.fetcher)
         revision = Number(target!.world)
@@ -168,7 +207,8 @@ class Live {
       this.failed = undefined
       const world = Number(max(this.applied.world, loaded))
       const store: FoldStore = { address: this.address, revision: world, rows, values, lasting, refresh: this.refresh }
-      this.set({ view: { image: applied.image, compiled, errors: applied.errors, store }, error: undefined, problem: undefined })
+      this.set({ view: { image: applied.image, compiled, errors: applied.errors, store }, error: undefined, problem: undefined,
+        waiting: this.waiting.length ? this.waiting : undefined })
       this.release(store, this.applied)
     } catch (error) {
       if (this.disposed) return
