@@ -1961,12 +1961,15 @@ export namespace capsule {
   export type OpVariableName = "variable";
 
   /**
-   * Runs a program or script by reference, pinned to the revision it was built against. Its ports are exactly that component's interface ports.
+   * Runs a program or script by reference, either pinned to an exact revision or following the component's latest. Its ports are exactly that component's interface ports.
    */
   export interface OpUse {
     name: OpUseName;
     component: string;
-    revision: number;
+    /**
+     * An exact revision, which moves only by a change set, or latest, which takes the component's newest revision at each compile.
+     */
+    revision: OpUseRevision;
     /**
      * Script calls only; defaults to logic.call_timeout_ms.
      */
@@ -1983,6 +1986,13 @@ export namespace capsule {
   }
 
   export type OpUseName = "use";
+
+  /**
+   * An exact revision, which moves only by a change set, or latest, which takes the component's newest revision at each compile.
+   */
+  export type OpUseRevision = number | OpUseRevisionLatest;
+
+  export type OpUseRevisionLatest = "latest";
 
   /**
    * Lift every interface port to a list and apply the component once per position. Input lengths must agree at runtime.

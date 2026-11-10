@@ -192,7 +192,7 @@
 
 - Version: 1
 - Label: Use
-- Purpose: A program or script used by reference, pinned to a revision, with exactly its interface ports.
+- Purpose: A program or script used by reference, pinned to an exact revision or following its latest, with exactly its interface ports.
 
 ### variable
 

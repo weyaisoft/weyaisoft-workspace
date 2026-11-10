@@ -2519,6 +2519,11 @@
   "path": ".capsules[5].logic.op.max_items",
   "message": "outside maximum 1024"
  },
+ "use-revision-word.json": {
+  "code": "S_ALTERNATIVE",
+  "path": ".capsules[4].logic.op.revision",
+  "message": "matches 0 of oneOf"
+ },
  "value-types-canonical-differs.json": {
   "code": "T_SHARED_TYPE",
   "path": ".capsules[0].ports[1].value_type",

@@ -2947,7 +2947,7 @@ pub mod capsule {
         OpVariableName = r#""variable""#
     );
 
-    /// Runs a program or script by reference, pinned to the revision it was built against. Its ports are exactly that component's interface ports.
+    /// Runs a program or script by reference, either pinned to an exact revision or following the component's latest. Its ports are exactly that component's interface ports.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct OpUse {
@@ -2955,8 +2955,9 @@ pub mod capsule {
         pub name: OpUseName,
         #[serde(rename = "component")]
         pub component: String,
+        /// An exact revision, which moves only by a change set, or latest, which takes the component's newest revision at each compile.
         #[serde(rename = "revision")]
-        pub revision: crate::Integer,
+        pub revision: OpUseRevision,
         /// Script calls only; defaults to logic.call_timeout_ms.
         #[serde(rename = "timeout_ms", default, deserialize_with = "crate::present")]
         pub timeout_ms: Option<crate::Integer>,
@@ -2972,6 +2973,18 @@ pub mod capsule {
 
     json_const!(
         OpUseName = r#""use""#
+    );
+
+    /// An exact revision, which moves only by a change set, or latest, which takes the component's newest revision at each compile.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(untagged)]
+    pub enum OpUseRevision {
+        Integer(crate::Integer),
+        Latest(OpUseRevisionLatest),
+    }
+
+    json_const!(
+        OpUseRevisionLatest = r#""latest""#
     );
 
     json_const!(

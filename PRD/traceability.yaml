@@ -89090,6 +89090,19 @@ files:
     review_note: Reviewed REQ-0010 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here.
   reviewed_sha256: d054cdc7f6f2a26e0daf20627f45e4eb5429c3cd224e6047459a7177cbafc34e
+- path: capsuleer-schemas/examples/invalid/use-revision-word.json
+  role: test
+  mode: manifest
+  reason: JSON can't hold a trace comment; refused example - a use revision that is neither an exact revision
+    nor latest (S_ALTERNATIVE).
+  references:
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: null
 - path: capsuleer-schemas/examples/invalid/value-types-canonical-differs.json
   role: test
   mode: manifest
@@ -91535,6 +91548,19 @@ files:
     review_note: Reviewed REQ-0010 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here.
   reviewed_sha256: 70d3d350e7701e46a11aa870153600349f7cbc1b11b2b8b113c6edaa371401fd
+- path: capsuleer-schemas/examples/valid/logic-use-latest.json
+  role: test
+  mode: manifest
+  reason: JSON can't hold a trace comment; valid example - a use following its component's latest revision,
+    pinned to that revision at each compile.
+  references:
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: null
 - path: capsuleer-schemas/examples/valid/logic-variables-select.json
   role: support
   mode: manifest
@@ -106650,6 +106676,18 @@ files:
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
   reviewed_sha256: 08f36a31d2b61a1194e38454df0eda2bb21e5d9cb3b288be670ee49cb445c360
+- path: crates/capsule-compiler/tests/use_revisions.rs
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (REQ-0007 REQ-0010).
+  references:
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: null
 - path: crates/capsule-runtime-wasm/tests/lifetimes.rs
   role: implementation
   mode: inline

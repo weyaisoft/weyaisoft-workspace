@@ -51,6 +51,13 @@ open_questions: []
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
+  - id: goal20_component_type_revisions
+    outcome: "Goal 20 (REQ-0007, REQ-0010) - components and types change revision safely: a use pins an exact revision or follows latest; a new component revision offers a change set to each exact consumer; a type default change reaches every capsule with no own value; a running app keeps its type revisions until restart and shows a new one as waiting."
+    status: in_progress
+    acceptance_check: "Change a type default in a store copy: capsules without their own value follow, those with one don't; a pinned use shows an offer to move up; a running app keeps its starting type revisions while values, layouts and other change sets update live, and shows a new type revision as waiting for a restart."
+    evidence:
+      - "Slice 20a, branch feat/use-revisions (worktree D:/Projects/Capsuleer-g20), stacked on feat/secret-wiring: a use revision is an exact number or latest (capsule.schema.json, catalogue/core.json); logic-use-latest.json valid and use-revision-word.json refused (S_ALTERNATIVE); crates/capsule-compiler/tests/use_revisions.rs proves a follower is pinned to the component's newest revision at each compile and a changed type default reaches a capsule without its own value while an own value wins (3 passed)."
+    blockers: []
   - id: goal17_secret_capsules
     outcome: "Goal 17 (REQ-0051) - a secret is a capsule logic can pass on but never read: every leak path is refused by name, a secret wired to an effect that declares it is valid, and traces, tokens, histories and the matrix show only its handle."
     status: in_progress
