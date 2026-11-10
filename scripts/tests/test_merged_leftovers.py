@@ -280,6 +280,7 @@ class Sweep(unittest.TestCase):
         removed, left, waiting = merged_leftovers.sweep(self.repo.root)
         self.assertTrue(aside.exists())
         self.assertTrue(again.exists(), "a worktree whose aside name is taken stays whole")
+        self.assertEqual(waiting, [], "a taken aside name is not a busy worktree")
         self.assertEqual(len(left), 1, (removed, left))
         self.assertIn(f"what is left of a merged worktree in {aside} could not be removed", left[0])
         self.doCleanups()
@@ -294,10 +295,13 @@ class Sweep(unittest.TestCase):
         git(inner, "add", "-A")
         git(inner, "commit", "-qm", "inner")
         self.repo.merge("feat/inner")
-        removed, left, waiting = merged_leftovers.sweep(self.repo.root)
-        self.assertFalse(inner.exists(), (removed, left))
+        with patch.object(merged_leftovers, "remove_tree", side_effect=OSError("held")):
+            removed, left, waiting = merged_leftovers.sweep(self.repo.root)
         self.assertEqual([p for p in (self.repo.root / "wt").iterdir()], [], "the aside goes beside the repository")
-        self.assertEqual(left, [])
+        self.assertTrue((self.top / ".proj-removing-inner").exists(), (removed, left))
+        removed, left, waiting = merged_leftovers.sweep(self.repo.root)
+        self.assertFalse((self.top / ".proj-removing-inner").exists(), (removed, left))
+        self.assertFalse(inner.exists(), (removed, left))
 
 
 class Main(unittest.TestCase):
