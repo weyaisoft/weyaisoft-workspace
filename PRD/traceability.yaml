@@ -18469,7 +18469,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: ae1b1edaf721a3f152cde905b1872fde1ce073a1cdab9ba921857eb22ce38d58
+  reviewed_sha256: 71ad2807508c2dc86f7ac37d5faccde8c51250cd2de9079c85ba222dbad8f5e4
 - path: app/src/bar-runtime.test.tsx
   role: test
   mode: inline
@@ -21231,7 +21231,7 @@ files:
   - id: TST-0030
     reviewed_revision: 3
     review_note: Ticket 2759 - the first content-history slice of TST-0030.
-  reviewed_sha256: 3791adee5254a1d6395a146182550583af41a29260050a6e266f083713e4b045
+  reviewed_sha256: 29c2c590b1c53a5a934d9a20b991d71db377b2110b9805e7ba91d05bdfb67d6d
 - path: app/src/fixtures/swap.ts
   role: test
   mode: inline
@@ -26830,7 +26830,7 @@ files:
   - id: TST-0030
     reviewed_revision: 3
     review_note: Ticket 2759 - the first content-history slice of TST-0030; reviewed against revision 3.
-  reviewed_sha256: 1d4203f1c628198b6c8b2bcae426038d1d98886ad5ae792accd8deed52cecde7
+  reviewed_sha256: 4c474adaaab88b4a98a727b156b31bdc593d3b065bd290649ce95de8eb5589b0
 - path: app/src/history.tsx
   role: implementation
   mode: inline
@@ -29089,7 +29089,7 @@ files:
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 4222edf6bcd5642538f5f5c82f7f7ae8225d86861f5440e153c4028fe47dca02
+  reviewed_sha256: 67efe7941ed17c503d2d288b1cc63bacdfc246511e9a25f4118678300866d717
 - path: app/src/module_bindings/index.ts
   role: implementation
   mode: generated
@@ -29211,7 +29211,7 @@ files:
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 968fd55bc113e91ff79f6cefdc8423acdf17a9ce197ca09b918e6f3c78d8ec4d
+  reviewed_sha256: cac99250dd0ab6dbc896b63c0ca3a887ff7151f58814c116e1567c79a1cf3ecc
 - path: app/src/module_bindings/lasting_procedure.ts
   role: implementation
   mode: generated
@@ -29333,7 +29333,7 @@ files:
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 4222edf6bcd5642538f5f5c82f7f7ae8225d86861f5440e153c4028fe47dca02
+  reviewed_sha256: 3d55eb21f0526e1779b0eff613ff0a93aea1db3f3800d4dbff6e32e3c4409d45
 - path: app/src/module_bindings/load_world_batch_reducer.ts
   role: implementation
   mode: generated
@@ -29943,7 +29943,7 @@ files:
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 4222edf6bcd5642538f5f5c82f7f7ae8225d86861f5440e153c4028fe47dca02
+  reviewed_sha256: 92ee634ad34b11e78f5b15876d162843fef6f5027f1eade7a42694b716e1321a
 - path: app/src/module_bindings/setting_values_procedure.ts
   role: implementation
   mode: generated
@@ -30187,7 +30187,7 @@ files:
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 64829f9939f887316d6588722d9b896b7c7021d071f2010b895a1ca9049992ea
+  reviewed_sha256: cc2840a4c2dcacaa58e6c65d72424018d25a3e27864f1fdf74725f8c5bbc26f1
 - path: app/src/module_bindings/types/procedures.ts
   role: implementation
   mode: generated
@@ -30309,7 +30309,7 @@ files:
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 109fdf21108a085e2f61b11065a0782f3eb68966d4bc180622beb68f6fde5ab2
+  reviewed_sha256: c06b645af1e2e036e446d6913e588005dcf75375560804ab3cbc936544638e26
 - path: app/src/module_bindings/types/reducers.ts
   role: implementation
   mode: generated
@@ -34196,7 +34196,7 @@ files:
   - id: IMP-0025
     reviewed_revision: 3
     review_note: Ticket 2759 - the first slice of content-history lookup from kept change sets.
-  reviewed_sha256: 0d26c34bd688601fde91de7ffe15fe4d17752931573c09557da41f95b34b86b8
+  reviewed_sha256: 11dc99cc30dddee2f7d35ea4dafe9f06a96ffb69797291ce45ce29206b3bfec0
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline
@@ -114678,7 +114678,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 5aa6c529e604a3659b40525be71b405d835a5adf151f5354636fa6061e21f556
+  reviewed_sha256: 3a557a409f6ef02b087fc015c025b3a5c92c9e97c534097e9c34f30ef9bb90ba
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -117528,7 +117528,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: af7412ab4ee292e1a7be2f5ad0968b5f251dccc75144133bd5bcda5f7289283a
+  reviewed_sha256: 99340ef26b76624dc2bbe8368e58783feddbb437890593690a63d2df290f4db6
 - path: app/test-fonts/DejaVuSans.ttf
   role: support
   mode: manifest
@@ -117826,7 +117826,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: c75d4457329a293af6a13e3e263c2cc5739c54caa0c7d7244443010f68c0dd54
+  reviewed_sha256: 0f18c4b27e4bb4110cb0c8a22a2dd543c655b5597654f1799937f96bd19fc137
 - path: fork/capsule-store/src/native.rs
   role: implementation
   mode: inline
@@ -118240,7 +118240,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: e7ebf122c48ca75e94d14b4771ae6fe701ce34b1bf3a3f85af8f7b889449dc5c
+  reviewed_sha256: 6a78c38c59e3b4530c3f7720e6c3001392b449cfbb88b0687e9d721585d5b47b
 - path: fork/capsule-store/tests/catalogue_revisions.rs
   role: test
   mode: inline
@@ -118439,7 +118439,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 98fb29a15d0f5c1fc39da59423c421e85fc7f2d7a848fd13871b5fa4a88f9f36
+  reviewed_sha256: fa4cdadacee17e6d697f6da3d66f11079daf54c10f1501342cb7b726942e07de
 - path: fork/capsule-store/tests/held_revisions.rs
   role: test
   mode: inline
@@ -118608,7 +118608,7 @@ files:
   - id: TST-0030
     reviewed_revision: 3
     review_note: Ticket 2759 - the first content-history slice of TST-0030; reviewed against revision 3.
-  reviewed_sha256: 70848f6f60708b4b6131fc516246b5c93cfbdc87633a5598002e5ec7d60d0ae8
+  reviewed_sha256: e643f2f3db5cac74325402da2d882608347949dd43e4ecef704effd26f2d7c4d
 - path: fork/capsule-store/tests/image_edges.rs
   role: test
   mode: inline
@@ -119488,7 +119488,7 @@ files:
   - id: TST-0030
     reviewed_revision: 3
     review_note: Ticket 2782 - the undo slice beside TST-0030's content-history tests; reviewed against revision 3.
-  reviewed_sha256: 9ebf28bdb4cc84c984b9151bc75c564a0bcff2b3a0543e7e1bf85f44e0fd4bb0
+  reviewed_sha256: 806f02d976f5f3730e9a345adee04cf95c0e96ad8050bc42707fd7e6550b72a6
 - path: fork/capsule-store/tests/world_revision.rs
   role: test
   mode: inline
@@ -119816,7 +119816,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 3676f77c64683edd1a5c9da74b778fc3c755a6a13be1086289088ef84204d243
+  reviewed_sha256: c9213ed34afeba37f2752582aefebdf5d0ae6428be7e529b7d91f40dae4cd74d
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
