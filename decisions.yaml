@@ -1137,4 +1137,7 @@ decisions:
       default theme's tokens, and each is read under its own name (a token named otherwise is refused): a theme without
       one draws no wallpaper, at comfortable density, in the rounded shape, so the shipped themes and any theme a store
       already holds keep working unchanged. A wallpaper is fixed behind the app and its pages; a frameless capsule keeps
-      its content's corners.
+      its content's corners. The app and its pages fill the window and are never shaped. A clipped shape cuts everything
+      inside a capsule, so it frames only a capsule that hosts no others, drawn in full and not floating; any other
+      draws rounded (square and squircle, which cut nothing, frame any capsule), so no hosted or floating capsule, icon
+      badge, marker or grip is cut away (goal 22b review).
