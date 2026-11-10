@@ -13837,7 +13837,7 @@ files:
   - id: TST-0030
     reviewed_revision: 3
     review_note: Ticket 2759 - the first content-history slice of TST-0030; reviewed against revision 3.
-  reviewed_sha256: 6b006b6472b1f2696297314e28805e37b7f4f7aa97ba0555f3829841cb1cbb6e
+  reviewed_sha256: 56ca99930f79f382f056c5b18bcf488290562248289938eb141e9a3324d9776d
 - path: app/index.html
   role: implementation
   mode: inline
