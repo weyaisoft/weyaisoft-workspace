@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 2c553c9f6a1b8a25826dcce70e1230c07fe87c77303b19188d241d99bf3b33c7
+  reviewed_sha256: d2809c3067992d02aa49ab7ef217c2788c4e2be53411e0f773de6c0374cf106b
 - path: README.md
   role: support
   mode: inline
@@ -99251,7 +99251,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: d7b6953eced7a0e16182376aeafbbc22dd20174120e5f7dfe7c9325d37da9de7
+  reviewed_sha256: 0c2b27153b80798f7a21b7c56773c87932528c6f52ed7a455e73d0cafda46f0a
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -112489,7 +112489,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: cd9bbf0137ac32bb5e8a7aa46ee4fbd9965d2ed286222975d2bea031458505a4
+  reviewed_sha256: 8ef72e99c897742e2412d71c480763c02cb9780d07b12cd172b99601e92b61f3
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -112874,7 +112874,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 992160474035b299161b380dae8c41e26b778edef16c83c170b330a552eba531
+  reviewed_sha256: 17be61d78a67b5a55e95d8760decbb6bda5fa862740018391c9f4807caf69700
 - path: decisions.yaml
   role: support
   mode: inline
@@ -117943,7 +117943,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 14a3996847b7f29a2ad3a83642dae15bb98e78ab955ab771555a1f1b7a9779a0
+  reviewed_sha256: f5d69e724e65d38825b7269a48a9f9684e57d97a03c8bbb8c6a818b3216d786d
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -136411,7 +136411,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 5
     review_note: Reviewed IMP-0022 revision 5 - only its status (implemented) and its checker's name (capc) changed; this file's role is unchanged.
-  reviewed_sha256: 977ff2fd3a6ed62653f2170ce3506f728fc57c295cdcdc8ccdb73e4d3c713ef4
+  reviewed_sha256: 5b7150307f20e35c82cca3284dc26f3ca764ab91297fda5aef003c2ef04e2ef1
 - path: capsuleer-schemas/schemas/renderer-props.schema.json
   role: implementation
   mode: manifest
