@@ -18366,7 +18366,7 @@ files:
   - id: IMP-0024
     reviewed_revision: 3
     review_note: Cited when goal 14 gave the map its coordinates; reviewed against revision 3.
-  reviewed_sha256: c837a10cc2a5b4d7c2a3f69add08ba31877220b8d308efd5ce00700ba3c68d1e
+  reviewed_sha256: 0c37397a3360df884c23ce97e6f838b7aece9a4db41886f3fd9797f2c646a3da
 - path: app/src/as-of.test.ts
   role: test
   mode: inline
@@ -24939,7 +24939,7 @@ files:
   - id: REQ-0010
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: ef860b5a9a55bd84fd1a45f2b6317f89cab98f0564b19bf1e13e18050635573d
+  reviewed_sha256: a8798a4999cccd4e211ac81762491efbc982df3ac68b160c07ce3cb6cb530bd9
 - path: app/src/no-id-keys.test.ts
   role: test
   mode: inline
@@ -33922,7 +33922,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 04aa2729b855ca03bad10d988312b3616ea4bb40d1f12bb95071a47dbce69451
+  reviewed_sha256: e2627a3b8f8063d26137be3460252fe6662b38ff4f1b01f45d16d43840875eb4
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
@@ -99644,7 +99644,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 564ead5b6fe3bbf2a7dd728814ed0ca4cab2d4e02881c0f030a3c124c3e498f5
+  reviewed_sha256: ffddb584dbdc15dce80c8d694ebebe3eae4a753cb73561db695a90a9f39c3463
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
