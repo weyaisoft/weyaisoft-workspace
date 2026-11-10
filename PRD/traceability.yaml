@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 5d60dd61d26dcba65eb47673506f3cdc3551ba47e4985c3ee48402ad4c94a627
+  reviewed_sha256: d5c0d4c767f9550a8e0ee6fce29d188a2dc4c83c766e397c8d4b5199f3766459
 - path: README.md
   role: support
   mode: inline
@@ -97358,7 +97358,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: null
+  reviewed_sha256: fe3fef8854641837bf897b7fed1501caf0c1acc24ca82a0f52f6ec0fd65f5689
 - path: capsuleer-schemas/matrix/types.json
   role: support
   mode: generated
