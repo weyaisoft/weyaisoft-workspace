@@ -3098,3 +3098,23 @@ entries:
       - app/map-types-browser.test.mjs
       - crates/capsule-runtime/tests/command.rs
       - packages/cas/frame/pages.map.types.json
+  - date: "2026-11-10"
+    task_id: goal21_capsule_states
+    summary: Goal 21 finished - a capsule shows Loading, Stale and empty in words in its own frame, from the store's state, state.loading_after_ms and state.show_empty, and signal.status follows each state.
+    status: verified
+    changes:
+      - "Decision capsule_states (63b2e10a, amended) - one state at a time (error, stale, loading, empty, ready); a text capsule is never empty."
+      - "app/src/capsule-state.ts, App.tsx, renderers.tsx, style.css - the frame's state as data-capsule-state and aria-busy, the Loading or Stale word after the title, the empty words in the body, signal.status raised as states change; three CAS text keys (ac47f487)."
+      - "A loading timer that fires a little early is set again; the frame's state is data-capsule-state, since bars use data-state for their own open state (91996888)."
+      - "Beside a fold toggle the toggle sits at the end, so the word and any count badge stay by the title; the frame names the word as its aria-describedby while loading or stale, only once the word is on the page (9720a2f6, 4754e3d8, 46809ba7)."
+      - "PRD/triage.md - a capsule with its title hidden shows no word on screen; signal.status says ready while a stored-value error shows (predates goal 21); every capsule marked when the store drops, a taste call for owner with a recommendation."
+    verification:
+      - "From app/ - src/capsule-state.test.tsx 10 passed (the early timer, the text-table words and their English fallback, stale and loading naming their word, a capsule with no word naming none, the empty table with state.show_empty on and off, signal.status through stale, empty and ready); with live-store and gallery 56 passed; tsc clean. The describedby check failed with the fix taken out."
+      - "Code review round 1 (internal review-high): fail - a loading timer that fired early never set itself again; fixed with a test (91996888). The live-store test then showed the data-state clash with bars, fixed by the rename. Re-review: pass, two non-blocking points on triage (d3252029)."
+      - "UI check (internal qa-high, headless, store copy, 1440, 375 and 320 px and by keyboard): pass with three non-blocking points - the word mid-heading beside a fold toggle and the state missing from Tab focus, both fixed; every capsule marked, logged on triage for owner."
+      - "Follow-up review (internal review-high) of the fixes: pass with three non-blocking points, all taken - the toggle rule in place of the word's margin, a Loading describedby check, the triage row's wording (46809ba7)."
+      - "Live check on a copy of owner's store (temp/cas-21, store port 3422) - 20 capsules drawn at 1440 and 320 px; with the store stopped all 20 show Stale, 19 name their word as their description and the one that draws no word names none; with the store back all marks go; a table with no rows added to the copy shows Nothing here yet, marked empty, at both widths; no sideways overflow; the only console errors are the failed reconnects while the store was down."
+    evidence:
+      - app/src/capsule-state.test.tsx
+      - app/src/live-store.test.tsx
+      - app/src/capsule-state.ts
