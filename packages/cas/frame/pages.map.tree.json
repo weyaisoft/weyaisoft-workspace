@@ -8,7 +8,7 @@
     "title_key": "cas.pages.map.tree.title",
     "help_key": "cas.pages.map.tree.help",
     "intent": "Draw the shell's capsules as a tree and find one by name or id.",
-    "description": "The app map's structure view: one row for each compiled capsule in the image, under its home, with a search field that keeps the matching rows and their ancestors."
+    "description": "The app map's structure view: one row for each compiled capsule in the image, under its home, with a search field that keeps the matching rows and their ancestors, and a minimap above it that marks the current row and the rows on screen and jumps to a row on a click."
   },
   "home": { "capsule": "cas.pages.map", "host": "main" },
   "values": { "behaviour.foldable": false, "behaviour.pop_out": false, "lifecycle.protected": true, "placement.order": 2 },

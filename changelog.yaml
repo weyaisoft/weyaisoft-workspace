@@ -3271,3 +3271,22 @@ entries:
       - app/src/map-wires.test.tsx
       - app/map-zoom-browser.test.mjs
       - app/screen-check.mjs
+  - date: "2026-11-10"
+    task_id: goal23c_map_minimap
+    summary: Goal 23 slice c - a minimap strip above the app map's tree draws each shown row as a bar, marks the current row and outlines the rows on screen, stays at the top of the window as the page scrolls, and a click there focuses and shows the row under it.
+    status: verified
+    changes:
+      - "Decision map_minimap (builder, wwud). app/src/app-map.tsx Minimap - drawn from the rows the search and Layer choice keep, hidden below two rows and in a zoom; the current row a wide full-height bar with a mark above it, the rows on screen an outlined box, not colour alone; a click picks the row under the pointer, centres it and focuses it (b1963cd5, 5385263c)."
+      - "app/src/style.css - the strip sticks to the top of the window with no z-index, so floating bars paint above it; rows and their buttons keep a 56 px scroll margin, so arrow keys, Home, End and Tab never leave focus under it (5385263c, c74c8400)."
+      - "packages/cas/frame/pages.map.tree.json and text.en-GB.json - the tree's description and help name the strip."
+      - "app/map-browser.test.mjs - reaches the Theme row past 22b's theme-follow-device row, which broke main after goal 23a merged (87c19900)."
+      - "PRD/triage.md - end rows' mark cut off at the strip's edge, a scroll-shading test, and Tab from Locate to the Capsules section."
+    verification:
+      - "From app/ - src/map-minimap.test.tsx with src/app-map.test.ts, src/map-layers.test.tsx and src/map-wires.test.tsx: 30 passed; browser map-zoom-browser.test.mjs and map-browser.test.mjs: 26 passed; tsc clean."
+      - "Earlier review and UI-check rounds asked for the stuck strip, on-screen outline, picked-row placement and focus clearance (5385263c, c74c8400). Final code review (internal review-high): pass, three non-blocking points (two on triage; the floating-bar check proves the stacking rule, confirmed in stacking.tsx and frame.tsx). Final UI check (internal qa-high, store copy, 1440, 375 and 320 px, by keyboard): pass, two non-blocking points on triage; floating bars not seen live, as the store has none."
+      - "Live check on a copy of owner's store (temp/cas-23c, store port 3425), restarted first because it served an image from before main was merged - 581 rows; a click at 75% focused row 435 clear of the strip (1440 and 320 px); a wheel scroll kept the strip at the top and moved its shading; search climate kept 9 rows and the Logic layer 493, each redrawing it; no sideways overflow; one page load; no console errors."
+    evidence:
+      - app/src/app-map.tsx
+      - app/src/map-minimap.test.tsx
+      - app/map-zoom-browser.test.mjs
+      - app/src/style.css
