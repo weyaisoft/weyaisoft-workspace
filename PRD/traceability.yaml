@@ -10790,7 +10790,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: ddaa631ee8f8a99f36e0290a672e0fc30d7965576f60c8cdd219b0681e1efb02
+  reviewed_sha256: c37b53108e4c184298e4c4aa002c1ba310f248fbeff3703a94c35d7ec426feca
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -18366,7 +18366,7 @@ files:
   - id: IMP-0024
     reviewed_revision: 3
     review_note: Cited when goal 14 gave the map its coordinates; reviewed against revision 3.
-  reviewed_sha256: 16ddfe34daa87323dac62fb724ae7b1946b7ecb3b33afc74e123cca4c13db29e
+  reviewed_sha256: dba36c986e0b5b84e3babea3e46f419e7392d837d682f549ba36f6ae8630d38a
 - path: app/src/as-of.test.ts
   role: test
   mode: inline
@@ -32636,7 +32636,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: 489df7cde5357e9b4ad57503a37468ce8b97941150ddb8d497717049318f8c22
+  reviewed_sha256: 4fece8abe58c3ed692ffb57918624ab12b8eef88d9ed7ddd5dc2a1254f3f6da5
 - path: app/src/shown.ts
   role: implementation
   mode: inline
@@ -132109,7 +132109,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: caa1d0a5189f3c405c610efe90d84cec0edc9eaad6ebc48438537690c83834e3
+  reviewed_sha256: 419f7f3b0cc64b13ecf87d079ce6fbabb654f6fc11cf5d6f8349b820466df894
 - path: packages/cas/manual.md
   role: support
   mode: generated
