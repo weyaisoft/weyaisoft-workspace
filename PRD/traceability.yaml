@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: null
+  reviewed_sha256: 671443da9472d735b0d386268e74f7c63f980839fb5e48e780293cd3eededa4c
 - path: README.md
   role: support
   mode: inline
@@ -18138,7 +18138,7 @@ files:
   - id: TST-0018
     reviewed_revision: 6
     review_note: Ticket 2095 - About opens from the brand and shows loaded app facts with keyed labels and English fallbacks.
-  reviewed_sha256: null
+  reviewed_sha256: 4219b391745ee2a359e3791767be372234c12498e8bfa690263848cda3d306d1
 - path: app/src/app-map.test.ts
   role: test
   mode: inline
@@ -97865,7 +97865,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: null
+  reviewed_sha256: 54669bc5bf6af444a017bda809ebabd42096618d877abd562e2e3e50eec5314b
 - path: capsuleer-schemas/matrix/types.json
   role: support
   mode: generated
@@ -100307,7 +100307,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: null
+  reviewed_sha256: 8b2edcdc5bb8df9fe7219fcdf378652d6d452defc39c7cbfb8db331a00f84e61
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -114122,7 +114122,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: null
+  reviewed_sha256: 91b9424a23f18f47e33da875423d785ec28021b465cb9af7127f5210b0ae56f6
 - path: docs/dashboard/README.md
   role: support
   mode: inline
