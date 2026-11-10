@@ -27,18 +27,26 @@ test('every event, op, effect and port group in the matrix is one row, in the ma
   for (const [at, event] of matrix.events.entries()) expect(events.rows[at].lines).toEqual([
     ['cas.map.drive_raised_by', event.raised_by], ['cas.map.drive_producers', event.producer_types],
     ['cas.map.drive_receivers', event.receivers], ['cas.map.drive_script_types', event.script_types],
-    ['cas.map.drive_payload', event.payload.map(each => each.name)]])
+    ['cas.map.drive_payload', event.payload.map(each => `${each.name} (${kindWords(say, each.value_type)})`)]])
   for (const [at, op] of matrix.ops.entries()) {
     const lines = Object.fromEntries(ops.rows[at].lines)
     expect(ops.rows[at].purpose).toBe(op.purpose)
     expect(lines['cas.map.drive_takes']).toHaveLength(op.ports.filter(each => each.direction === 'in').length)
     expect(lines['cas.map.drive_gives']).toHaveLength(op.ports.filter(each => each.direction === 'out').length)
     expect(lines['cas.map.drive_params']).toEqual(Object.keys(op.params))
+    expect(lines['cas.map.drive_step']).toEqual([op.step ? 'yes' : 'no'])
     expect(lines['cas.map.drive_stateful']).toEqual([op.stateful ? 'yes' : 'no'])
+    expect('cas.map.drive_ports_from' in lines).toBe(op.ports_from !== undefined)
+    expect('cas.map.drive_exits' in lines).toBe(op.exits !== undefined || op.exits_from !== undefined)
   }
   for (const [at, effect] of matrix.effects.entries()) expect(Object.fromEntries(effects.rows[at].lines)).toMatchObject({
     'cas.map.drive_handler': [effect.handler], 'cas.map.drive_approval': [effect.needs_approval ? 'yes' : 'no'],
-    'cas.map.drive_money': [effect.moves_money ? 'yes' : 'no'] })
+    'cas.map.drive_money': [effect.moves_money ? 'yes' : 'no'],
+    ...(effect.request_lifetime_ms === undefined ? {} : { 'cas.map.drive_lifetime': [String(effect.request_lifetime_ms)] }) })
+  // Every type in the real matrix reads in words: none says it can't be read, and no two value rows read alike.
+  const said = sections.flatMap(section => section.rows.flatMap(row => [row.id, ...row.lines.flatMap(([, list]) => list)]))
+  expect(said.filter(each => each.includes(words['cas.map.drive_kind_unknown'].text) || /undefined|cas\.map\./.test(each))).toEqual([])
+  expect(new Set(values.rows.map(row => row.id)).size).toBe(values.rows.length)
   for (const [at, group] of matrix.port_groups.entries()) expect(values.rows[at]).toEqual({ id: kindWords(say, group.value_type), lines: [
     ['cas.map.drive_from', [...new Set(group.outputs.map(end => `${end.op}.${end.port}`))]],
     ['cas.map.drive_into', [...new Set(group.inputs.map(end => `${end.op}.${end.port}`))]]] })
@@ -46,21 +54,41 @@ test('every event, op, effect and port group in the matrix is one row, in the ma
   expect(Object.fromEntries(ops.rows.find(row => row.id === 'all')!.lines)['cas.map.drive_takes']).toEqual(['in (bool, any number)'])
   expect(Object.fromEntries(ops.rows.find(row => row.id === 'cache')!.lines)['cas.map.drive_stateful']).toEqual(['yes'])
   expect(events.rows.find(row => row.id === 'gesture.long_press')!.lines[2]).toEqual(['cas.map.drive_receivers', []])
+  // An op's type variable names its kinds, other ports come from a source, and exits are listed or named by a setting.
+  const op = (name: string) => Object.fromEntries(ops.rows.find(row => row.id === name)!.lines)
+  expect(op('clamp')['cas.map.drive_takes'][0]).toMatch(/\(T, one of int, decimal, duration, timestamp\)$/)
+  expect(op('debounce')['cas.map.drive_ports_from']).toEqual(['the event, as outputs'])
+  expect(op('program')['cas.map.drive_ports_from']).toEqual(['interface'])
+  expect(op('branch')['cas.map.drive_exits']).toEqual(['then', 'else', 'catch', 'finally', 'default'])
+  expect(op('branch')['cas.map.drive_step']).toEqual(['yes'])
   expect(await loadDrives()).toEqual(drives)
 })
 
-test('a value type reads as its kind, what it holds, or the names it is made of', () => {
+test('a value type reads as its kind, what it holds, the names it is made of and what sets it apart', () => {
   expect(kindWords(say, { kind: 'bool' })).toBe('bool')
   expect(kindWords(say, { kind: 'list', item: { kind: 'optional', of: { kind: 'text' } } })).toBe('list of optional of text')
-  expect(kindWords(say, { kind: 'object', fields: { at: {}, value: {} } })).toBe('object (at, value)')
+  expect(kindWords(say, { kind: 'object', fields: { at: { kind: 'int' }, value: { kind: 'int' } } })).toBe('object (at, value; each int)')
+  expect(kindWords(say, { kind: 'object', fields: { at: { kind: 'timestamp' }, value: { kind: 'text' } } })).toBe('object (at: timestamp, value: text)')
   expect(kindWords(say, { kind: 'union', cases: { none: {}, ready: {} } })).toBe('union (none, ready)')
   expect(kindWords(say, { kind: 'choice', values: ['low', 'high'] })).toBe('choice (low, high)')
+  expect(kindWords(say, { kind: 'decimal', unit: 'GBP', min: '0', max: 10 })).toBe('decimal (in GBP; at least 0; at most 10)')
+  expect(kindWords(say, { kind: 'text', format: 'email', unique: true })).toBe('text (format email; unique)')
+  expect(kindWords(say, { kind: 'ref', to: 'capsule' })).toBe('ref (to a capsule)')
+  // A type variable says the kinds it may be, or that it may be any; a list of one, and a kind a setting names, say so.
+  expect(kindWords(say, 'T', { T: { kinds: ['int', 'decimal'] } })).toBe('T, one of int, decimal')
+  expect(kindWords(say, 'T', { T: { kinds_when: { kinds: ['int'] } } })).toBe('T, one of int')
+  expect(kindWords(say, 'T', { T: {} })).toBe('T, any kind')
+  expect(kindWords(say, { list_of: 'T' }, { T: {} })).toBe('list of T, any kind')
+  expect(kindWords(say, { from: 'shape' })).toBe('as its shape setting gives')
+  // A shape it doesn't know says so rather than guess, and a bound that isn't a number is left out.
+  for (const odd of [undefined, null, 7, {}, { kind: 3 }]) expect(kindWords(say, odd)).toBe(words['cas.map.drive_kind_unknown'].text)
+  expect(kindWords(say, { kind: 'int', min: 'lots' })).toBe('int')
 })
 
 test('the view says it is loading, then draws a section each, its rows closed, opening to their lines; empty lists say none', async () => {
   let give!: (found: Drives) => void
   const planted: Drives = {
-    events: [{ id: 'signal.moved', payload: [{ name: 'capsule' }], producer_types: ['panel'], raised_by: ['shell'], receivers: [], script_types: ['script'] }],
+    events: [{ id: 'signal.moved', payload: [{ name: 'capsule', value_type: { kind: 'text' } }], producer_types: ['panel'], raised_by: ['shell'], receivers: [], script_types: ['script'] }],
     ops: [{ name: 'all', purpose: 'True when every wire is true.', stateful: false, params: {},
       ports: [{ direction: 'in', name: 'in', many: true, type: { kind: 'bool' } }, { direction: 'out', name: 'out', type: { kind: 'bool' } }] }],
     effects: [{ id: 'notify', purpose: 'Shows a notice.', handler: 'notice', needs_approval: true, moves_money: false,
@@ -81,9 +109,9 @@ test('the view says it is loading, then draws a section each, its rows closed, o
     return [details.querySelector('summary')!.textContent, ...[...details.querySelectorAll('p')].map(line => line.textContent)]
   }
   expect(lines(0)).toEqual(['signal.moved', 'Raised by: shell', 'Capsule types that raise it: panel', 'Starts: none',
-    'Script types that can take it: script', 'Carries: capsule'])
+    'Script types that can take it: script', 'Carries: capsule (text)'])
   expect(lines(1)).toEqual(['all', 'True when every wire is true.', 'Takes: in (bool, any number)', 'Gives: out (bool)', 'Settings: none',
-    'Keeps state between runs: no'])
+    'Can be a script step: no', 'Keeps state between runs: no'])
   expect(lines(2)).toEqual(['notify', 'Shows a notice.', 'Handled by: notice', 'Ports: to (text)', 'Needs approval: yes', 'Moves money: no'])
   expect(lines(3)).toEqual(['list of text', 'Given by: const.out', 'Taken by: none'])
   expect(within(sections[0]).getAllByRole('listitem').map(item => item.dataset.mapDrive)).toEqual(['signal.moved'])
