@@ -124,6 +124,11 @@
   "path": ".catalogues[0].version",
   "message": "setting catalogue has version 10, expected 9"
  },
+ "change-set-component-unraised.json": {
+  "code": "R_COMPONENT_UNRAISED",
+  "path": ".put[0]",
+  "message": "change set changes lib.min_level.floor in component lib.min_level, which an exact use pins at revision 1"
+ },
  "change-set-delete-used.json": {
   "code": "R_DELETE_USED",
   "path": ".delete[0]",
@@ -1611,7 +1616,7 @@
  },
  "ops-map-cycle.json": {
   "code": "L_USE_CYCLE",
-  "path": "examples/valid/new-type-ops.json.capsules[1]",
+  "path": ".put[1].capsule",
   "message": "component uses itself, directly or through other components"
  },
  "ops-map.json": {
@@ -2553,6 +2558,11 @@
   "code": "S_RANGE",
   "path": ".capsules[5].logic.op.max_items",
   "message": "outside maximum 1024"
+ },
+ "use-revision-word.json": {
+  "code": "S_ALTERNATIVE",
+  "path": ".capsules[4].logic.op.revision",
+  "message": "matches 0 of oneOf"
  },
  "value-types-canonical-differs.json": {
   "code": "T_SHARED_TYPE",

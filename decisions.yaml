@@ -808,6 +808,8 @@ decisions:
     decision: Both hold, as REQ-0007 is written - values, layouts and other change sets keep updating a running app live, but the type revisions it started on stay until it restarts, and a newer type revision shows as waiting for a restart. Built in goal 20.
     consequences:
       - "PRD/goals.md goal 20's done line says so; REQ-0007 is unchanged."
+      - "Built in slice 20c (app/src/live-store.ts keptTypes): a capsule the store re-puts at a newer version of its type keeps its whole drawn entry until the restart, since its new declaration is pinned to the newer type and no part of it can be drawn against the older one. Later edits to those capsules wait with it, and the status line says their capsules stay as they are; stored values and every capsule of another type still update live. A save built from a kept entry carries its older revision, which the store refuses as stale and the app shows."
+      - "A capsule that first appears after its type was started, at the newer version, is drawn at that version while the type still shows as waiting, so one type can run at two versions until the restart (live-store.test.tsx, live.bar.new)."
   - id: drag_and_layout_machines
     date: "2026-11-09"
     title: Drag and the held layout switch run on machines the capsules name, like bar and pop-out
@@ -1079,6 +1081,36 @@ decisions:
     consequences:
       - "No whole-suite run starts on its own after a merge; merges gate on scripts/ci.py --event pr and the traceability validator."
       - "A failed or slow whole-suite run is not a red main and is not chased ahead of goal work."
+  - id: capsule_states
+    date: "2026-11-10"
+    title: How a capsule shows loading, empty and stale (goal 21)
+    status: accepted
+    context: >-
+      Goal 21 (REQ-0036, TST-0020) asks that loading, empty and stale each show as stated, driven by
+      state.loading_after_ms and state.show_empty, which nothing read. Neither the requirement nor the manual says what
+      the three states look like or when each applies, and the acceptance line's "empty the note" names a note whose
+      text CAS doesn't hold: the Notes tab (cas.dock.notes) and the floating note are text capsules that draw only their
+      title. Decision capsule_signals already declares status as ready, loading, empty, stale or error.
+    decision: >-
+      Decided by the builder (wwud; owner can overturn). A drawn capsule is in one state at a time, worked out in this
+      order: error (as today), stale, loading, empty, ready. Stale - the app draws from a store and the store's live
+      updates are disconnected, or its last read failed and the last good view stays; every capsule drawn from that
+      store is stale. Loading - a read of the store is under way and has lasted longer than the capsule's
+      state.loading_after_ms, so a read quicker than that never flickers a mark. Empty - a capsule of a renderer that
+      draws data (table, chart, menu, logic_graph) that has nothing to show: no status or count output of its own, no
+      menu items, and no child placed in any of its hosts. A text capsule is never empty: its words are its content
+      (the renderer draws text from the text table), the text schema holds no blank text, and counting a text capsule
+      with no children as empty would mark every page's prose and the Notes tab alike. CAS holds no note text to
+      empty, so the live check empties a table instead. Each state other than
+      ready and error puts data-capsule-state on the capsule's frame and, in a form that draws a heading (full, compact,
+      line), a short word after its title from the frame's text table - Loading, Stale - with aria-busy on a loading
+      capsule; an empty capsule with state.show_empty on draws "Nothing here yet" in its body, and with it off draws no
+      words but is still empty. The words are text, never colour alone, and none is a live region: the app's own notes
+      already announce a lost connection. The status signal tells all five states.
+    consequences:
+      - "app/src/capsule-state.ts works the state out; App.tsx draws it; live-store.ts says when a read started; signals.ts and App.tsx raise the new statuses."
+      - "The frame's text table gains cas.state.loading, cas.state.stale and cas.state.empty; an image built before them keeps the English."
+      - "The screen check's frame floor fails a run below it everywhere; the report mode for test suites on GitHub goes, since no GitHub run starts on its own (decision no_github_push_run)."
   - id: secret_wire_and_token
     date: "2026-11-10"
     title: A secret wired to a readable value is refused as a secret leak, and a token counts a confidential setting as hidden
@@ -1134,3 +1166,27 @@ decisions:
       inside the clip so keyboard focus stays visible. Settings, Theme gains a Follow device field drawn from a capsule
       document. Slices - 22a Follow device, the rules and own pick at settings catalogue 8; 22b the three token kinds and
       the capsule shape.
+  - id: use_revision_latest
+    date: "2026-11-10"
+    title: A use's revision is an exact number or latest, and a following use is pinned in the image at each compile
+    status: accepted
+    context: >-
+      Goal 20 (REQ-0007, REQ-0010) asks that a use either pins an exact revision or follows the latest, and that a type
+      default change reaches every capsule with no value of its own. A use's revision was an integer only, and the
+      image already pinned the component's revision under /declaration/logic/op/component.
+    decision: >-
+      Decided by the builder (wwud; owner can overturn). capsule.schema.json takes a use's revision as an integer of
+      at least 1 or the word latest; any other word is refused by the schema (S_ALTERNATIVE). A following use is pinned
+      in the image to the component's revision at that compile, so a new component revision reaches it at the next
+      compile without a change set, and only exact pins get an offer to move up. Type defaults already reach every
+      capsule of the type without an own value through the image's type_default layer; a test now proves it.
+    consequences: >-
+      A follower's behaviour can change when its component's revision moves, which is what latest asks for; its image
+      pin names the revision it ran against, so traces stay exact. Offers to exact consumers, held type revisions in a
+      running app and the waiting-for-restart notice are the next slices of goal 20.
+      Slice 20b (builder, wwud): an exact pin keeps running the revision it names. When a change set raises a component
+      past an exact pin, the compiler holds the pinned revision as a capsuleer/held-revision@1 document (its capsules as
+      they were), saved as a document of its own, and drops it once no use pins it; a behind pin with nothing held is
+      refused (R_COMPONENT_UNHELD). The image files each held copy under {capsule}@{component}@{revision} with held,
+      points the use's execution at the held root and gives the use an offer of the revision now; its declaration stays
+      as written. Moving up is an ordinary change set putting the use at its next revision with the new pin.

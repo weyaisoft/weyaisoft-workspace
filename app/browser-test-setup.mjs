@@ -11,9 +11,6 @@ export const SCREEN_PROCESS_TIMEOUT = 240000
 // Ticket 2337: a time budget is judged on its own on a quiet host (decision timing_on_a_quiet_host), and GitHub's
 // shared two-core runner is not one. D6 reports its elapsed time there and asserts the budget everywhere else.
 export function enforcesTimingBudget(env = process.env) { return env.GITHUB_ACTIONS !== 'true' }
-// The same holds for the screen check's 200-frame floor when a browser test file starts one (D6, the isolation test,
-// the screen tests): its children inherit this, so on GitHub they report a low count. Elsewhere the floor fails them.
-if (!enforcesTimingBudget()) process.env.CAPSULEER_SCREEN_FRAME_FLOOR = 'report'
 // Screen checks of one test run take turns sampling the responsiveness fixture through this shared path.
 export const SCREEN_SAMPLE_LOCK = join(tmpdir(), 'capsuleer-screen-sample.lock')
 const configured = Symbol.for('capsuleer.browser-test-patience')

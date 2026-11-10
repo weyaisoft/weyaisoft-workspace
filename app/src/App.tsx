@@ -10,7 +10,7 @@
 // trace: TST-0014
 // trace: REQ-0032 IMP-0018
 // trace: REQ-0035 ARC-0016 IMP-0021
-import { Component, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
+import { Component, createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 import { floatingPriorities, keepStacking, movable, MoveContext, MoveGrip, ResizeGrip, StackSurface, stackingPriority, useFloatingGeometry,
   useFloatMoves, useMoved } from './stacking'
 import { givenImage, hostsFor, numberSetting, object, opName, placement, readImage, refusedEntriesOf, rendererContracts, resolveProps, setting, text, type AppImage, type Capsule, type Contract, type Placement } from './image'
@@ -33,7 +33,8 @@ import { useBarRuntime, type BarRuntime } from './bar-runtime'
 import { floatingLabel } from './capsule-machines'
 import { useBarSizes } from './bar-size'
 import { useLayoutBoxes } from './spatial'
-import { useSignals } from './signals'
+import { useSignals, type Status } from './signals'
+import { capsuleState, isEmpty, StoreStateContext, useOverdue, type CapsuleState, type StoreState } from './capsule-state'
 import { countBadge, drawsOutputs, statusLine } from './status-line'
 import { fittedImage, type StoredValueError } from './store'
 import { useKeepFocus, useLiveStore } from './live-store'
@@ -265,10 +266,12 @@ interface ImageViewProps {
   compiled?: AppImage
   // The live store's notes (ticket 2645), drawn in the app root's flow above its frame, or above what stands in for it.
   notices?: ReactNode
+  // Whether the store the app draws from is stale, and when its read under way started (goal 21, src/capsule-state.ts).
+  storeState?: StoreState
   registry?: Record<string, Renderer>; contracts?: Record<string, Contract>
 }
-const noErrors: StoredValueError[] = []
-export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRuntime, storedErrors = noErrors, store, compiled, notices, registry = renderers, contracts = rendererContracts }: ImageViewProps) {
+const noErrors: StoredValueError[] = [], fresh: StoreState = { stale: false }
+export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRuntime, storedErrors = noErrors, store, compiled, notices, storeState = fresh, registry = renderers, contracts = rendererContracts }: ImageViewProps) {
   const elements = useRef(new Map<string, HTMLElement>())
   // A command line's text and what it said outlive a store refresh's redraw, as the fields' drafts do (src/command.tsx).
   const commands = useCommandLines(compiled, store, locale)
@@ -353,7 +356,7 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
   const frame = useFrameState(root, pages, shownPage, barRuntime, barSizes)
   // Goal 15: each capsule that switches on a signal is told when it flips (src/signals.ts). A capsule with no client box
   // (display: none, as a hidden form) isn't drawn. Its status is error while the runtime left it out or its alert says a
-  // machine or script of it failed, otherwise ready.
+  // machine or script of it failed, otherwise the state its frame shows (goal 21: stale, loading or empty), or ready.
   const signals = useSignals(image, {
     measure(id) {
       const element = elements.current.get(id)
@@ -362,8 +365,10 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
     folded: id => foldable(image.capsules[id]) && folds.folded(id),
     inside: id => elements.current.get(id)?.contains(document.activeElement) ?? false,
     token: barRuntime?.token,
-    status: id => barRuntime?.leftOut?.[id] !== undefined || barRuntime?.errorFor(id) !== undefined ? 'error' : 'ready',
+    status: id => barRuntime?.leftOut?.[id] !== undefined || barRuntime?.errorFor(id) !== undefined ? 'error'
+      : (elements.current.get(id)?.dataset.capsuleState as Status | undefined) ?? 'ready',
   }, barRuntime?.raise)
+  const states = useMemo(() => ({ ...storeState, changed: signals.refresh }), [storeState, signals])
   // What a live machine run asks the app to do (goal 13): its notices show with the store's own.
   const effectNotices = useEffectHandlers(barRuntime, image, locale, pages, frame.choosePage, elements.current, root, signals)
   const shownNotices = effectNotices ? <>{notices}{effectNotices}</> : notices
@@ -419,8 +424,9 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
   return <FrameContext.Provider value={frame}><FoldContext.Provider value={folds}><MoveContext.Provider value={moved.moves}>
     <StoredContext.Provider value={stored}><SettingEditContext.Provider value={edits}><DockMoveContext.Provider value={dock}>
     <LayoutContext.Provider value={layouts}><NoticeContext.Provider value={shownNotices}><CommandLineContext.Provider value={commands}>
-    <HistoryContext.Provider value={history}><DrawnContext.Provider value={drawnNow}><Draw id={root} ancestors={[]} style={theme.style} />
-    </DrawnContext.Provider></HistoryContext.Provider></CommandLineContext.Provider></NoticeContext.Provider>
+    <HistoryContext.Provider value={history}><DrawnContext.Provider value={drawnNow}><StoreStateContext.Provider value={states}>
+    <Draw id={root} ancestors={[]} style={theme.style} />
+    </StoreStateContext.Provider></DrawnContext.Provider></HistoryContext.Provider></CommandLineContext.Provider></NoticeContext.Provider>
     {/* Beside the capsules, so a redraw of them (a new image) never re-inserts what's already been spoken. */}
     <SettingAnnouncer />
     {menu.open && <MenuLayer key={menu.open.serial} image={placed} locale={locale} open={menu.open} style={theme.style}
@@ -655,7 +661,8 @@ interface Drawn {
 const DrawnContext = createContext<Drawn | undefined>(undefined)
 
 function drawing(registry: Record<string, Renderer>, contracts: Record<string, Contract>, elements: Map<string, HTMLElement>) {
-  function Content({ id, ancestors, form, problem }: { id: string; ancestors: string[]; form: Form; problem?: string }) {
+  function Content({ id, ancestors, form, problem, state, stateId }: { id: string; ancestors: string[]; form: Form; problem?: string
+    state?: Exclude<CapsuleState, 'ready' | 'error'>; stateId?: string }) {
     const { image, layout, locale, map, boxes } = useContext(DrawnContext)!
     const frame = useFrame(), folds = useContext(FoldContext), stored = useContext(StoredContext)
     const capsule = image.capsules[id]
@@ -798,7 +805,7 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
       <RendererComponent title={title} inputs={inputs} hosts={hosts} form={form}
         readSetting={name => setting(capsule, name)} word={key => text(image, locale, key)}
         op={opName(capsule)} ports={capsule.ports} binding={capsule.family?.binding} setting={bound}
-        status={status} count={count} map={renderer === 'app_map' ? map() : undefined}
+        status={status} count={count} state={state} stateId={stateId} map={renderer === 'app_map' ? map() : undefined}
         boxes={renderer === 'app_map' ? boxes : undefined}
         world={renderer === 'history' ? { image, locale } : undefined}
         part={name => ({ 'data-part': name, 'data-part-of': id })}
@@ -839,12 +846,28 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
     const floats = floating || setting(capsule, 'placement.target') === 'float'
     const floatStyle = useFloatingGeometry(!!floats, capsule, frame.root, elements, useMoved(id))
     useEffect(() => { mark(id, 1); return () => mark(id, -1) }, [id, mark])
+    // Goal 21: the capsule's state (src/capsule-state.ts), told to the signals when it changes.
+    const storeState = useContext(StoreStateContext)
+    const overdue = useOverdue(storeState.reading, numberSetting(capsule, 'state.loading_after_ms', Number.POSITIVE_INFINITY))
     const stored = [...context.errors.filter(error => error.capsule === id).map(error => error.message),
       ...(id === context.root ? context.undrawn.map(error => `${error.capsule}: ${error.message}`) : [])]
     const alerted = failed || !!runtimeError || stored.length > 0
     // A capsule showing its error draws in full, whatever its form, so no small form clips or hides the alert: a bar
     // closed to a rail, strip or nothing takes its full size so the alert can be read.
     const frameForm: Form = alerted && (form === 'rail' || form === 'strip' || form === 'hidden') ? 'full' : form
+    const state = capsuleState({ error: alerted, stale: storeState.stale, loading: overdue,
+      empty: isEmpty(image, capsule, [...layout.children.get(id)?.values() ?? []].flat().length) })
+    useLayoutEffect(() => { storeState.changed?.() }, [state, storeState.changed])
+    const shownState = state === 'ready' || state === 'error' ? undefined : state
+    // The Loading or Stale word describes the capsule, so moving to it by Tab says so too, not only reading it in order.
+    // Some forms and renderers draw no word, so the frame names it only once it is on the page.
+    const stateId = useId()
+    useLayoutEffect(() => {
+      const element = elements.get(id)
+      if (!element) return
+      if ((shownState === 'loading' || shownState === 'stale') && document.getElementById(stateId)) element.setAttribute('aria-describedby', stateId)
+      else element.removeAttribute('aria-describedby')
+    })
     let extra: HTMLAttributes<HTMLElement> = {}
     try { extra = frameProps(image, id, frameForm, parent, frame) } catch { /* Content reports the bad setting in place. */ }
     if (alerted && extra.style?.height !== undefined) extra = { ...extra, style: { ...extra.style, height: undefined } }
@@ -860,7 +883,7 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
     const priority = floats ? floatRanks.get(id)! : stackingPriority(capsule), zIndex = priority > 1 ? priority : undefined
     useLayoutEffect(() => { elements.get(id)?.dispatchEvent(new Event('capsule-stack-change', { bubbles: true })) }, [id, floats, priority])
     const surface = <section data-capsule-id={id} data-renderer={capsule.renderer} data-form={shape}
-      data-floating={floats ? 'true' : undefined}
+      data-floating={floats ? 'true' : undefined} data-capsule-state={shownState} aria-busy={state === 'loading' ? true : undefined}
       data-frameless={setting(capsule, 'appearance.frameless') === true ? 'true' : undefined}
       data-part={outerPart(capsule.renderer ?? '', shape)} data-part-of={id} tabIndex={0}
       aria-label={floating ? `${title ?? ''} (${floatingLabel})` : title} data-pop-out={frame.machines?.popOut(id)} {...extra}
@@ -882,7 +905,7 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
       {id === frame.root && notices}
       <CapsuleBoundary key={locale} reset={capsule} failed={setFailed}
         after={<Children id={id} ancestors={ancestors} form={shape} />}>
-        <Content id={id} ancestors={ancestors} form={shape} problem={problem} />
+        <Content id={id} ancestors={ancestors} form={shape} problem={problem} state={shownState} stateId={stateId} />
         {runtimeError && <p role="alert" className="capsule-error">{runtimeError}</p>}
         {runtimeTrace && <MachineTrace trace={runtimeTrace} show={image.text[locale]?.['cas.trace.show']?.text}
           hide={image.text[locale]?.['cas.trace.hide']?.text} />}
@@ -965,6 +988,8 @@ export function App() {
   const view = live.active ? { ...live.view, error: live.error } : loaded
   const locale = query.get('locale') ?? 'en-GB'
   const barRuntime = useBarRuntime(view.image, locale, view.compiled, view.store)
+  // Goal 21: the store is stale while its live updates are disconnected or its last read failed.
+  const storeState = useMemo(() => ({ stale: !!live.offline || !!live.problem, reading: live.reading }), [live.offline, live.problem, live.reading])
   // Once installed, the frame stays up while a live update's new image opens its session.
   const installed = useRef(false)
   if (barRuntime.ready) installed.current = true
@@ -987,10 +1012,13 @@ export function App() {
   // Install the session before exposing interactive controls. A failed load still draws the frame and its error.
   if (!installed.current) return null
   // The app root draws the store's notes in its own flow (ticket 2645), so they lie over no bar or capsule.
-  const notices = live.problem || live.offline ? <>
+  // A newer type version waits for a restart (goal 20): the app keeps drawing what it started on.
+  const waiting = live.waiting?.map(({ type, version }) => `${type} revision ${version}`).join(', ')
+  const notices = live.problem || live.offline || waiting ? <>
     {live.problem && <p role="alert" className="capsule-error live-problem">{live.problem}</p>}
     {live.offline && <p role="status" className="live-status">The store's live updates are disconnected; reconnecting.</p>}
+    {waiting && <p role="status" className="live-status live-waiting">{`${live.waiting!.length > 1 ? 'Newer types are' : 'A newer type is'} waiting for a restart: ${waiting}. Their capsules stay as they are until you reload the app.`}</p>}
   </> : undefined
   return view.image ? <ImageView image={view.image} locale={locale} barRuntime={barRuntime} storedErrors={view.errors} store={view.store}
-    compiled={view.compiled} notices={notices} appId={query.get('app') ?? undefined} pageId={query.get('page') ?? undefined} /> : null
+    compiled={view.compiled} notices={notices} storeState={live.active ? storeState : undefined} appId={query.get('app') ?? undefined} pageId={query.get('page') ?? undefined} /> : null
 }

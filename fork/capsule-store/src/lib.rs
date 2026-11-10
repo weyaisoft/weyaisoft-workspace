@@ -946,7 +946,7 @@ fn load_ordered_batch(store: &mut impl Backend, input: Value, finish: bool) -> R
     store.put_cache(cache);
     result
 }
-fn prepare(store: &impl Backend, session: &Session, name: &str, change: &Value) -> Result<Patch,String> {
+fn prepare(store: &impl Backend, session: &Session, name: &str, change: &Value, accepted: Option<&capsule_compiler::AcceptedChange>) -> Result<Patch,String> {
     let mut patch = Patch { world:store.world(), ..Patch::default() };
     let revision = patch.world.revision + 1;
     // Session::advance drops baseline trial documents. Retain their original evidence as inactive rows,
@@ -1119,6 +1119,20 @@ fn prepare(store: &impl Backend, session: &Session, name: &str, change: &Value) 
             instance:text("instance"), revision:replaces + 1, value:entry["value"].to_string() });
     }
     for entry in list(&change["lasting_reset"]) { patch.delete_lasting.push(lasting_id(entry)); }
+    // Decision use_revision_latest: each held revision the compiler holds for an exact use is a document row of its own,
+    // under the source name Session::advance gives it, and one it drops leaves with its row.
+    if let Some(accepted) = accepted {
+        let (written, dropped) = accepted.held_revisions();
+        for (source, doc) in written {
+            let ordinal = patch.world.next_document;
+            patch.world.next_document += 1;
+            patch.rows.documents.push(Document { ordinal, name:source.clone(), template:doc.to_string(), active:true });
+        }
+        for source in dropped {
+            let document = store.named_document(source).ok_or_else(|| format!("held revision {source:?} has no stored document"))?;
+            patch.delete_documents.push(document.ordinal);
+        }
+    }
     patch.world.documents += patch.rows.documents.len() as u64;
     patch.world.documents -= patch.delete_documents.len() as u64;
     patch.world.revision += 1;
@@ -1190,7 +1204,7 @@ fn apply_cached(store: &mut impl Backend, name: &str, text: &str, meter: &mut im
     if let Some(refusal) = unshipped(store, &cache.0.as_ref().unwrap().1, name, &change) { return Err(refusal); }
     if change["check_only"] == true { return Ok(payload); }
     meter.start("write");
-    let mut patch = match prepare(store,&cache.0.as_ref().unwrap().1,name,&change) { Ok(patch) => patch, Err(error) => { meter.end(); return Err(error); } };
+    let mut patch = match prepare(store,&cache.0.as_ref().unwrap().1,name,&change,accepted.as_ref()) { Ok(patch) => patch, Err(error) => { meter.end(); return Err(error); } };
     // Restore the unchanged session on an advance refusal. Discard an advanced session if the database
     // commit fails, so the next call restores the old committed checkpoint.
     let (_, mut session) = cache.0.take().unwrap();

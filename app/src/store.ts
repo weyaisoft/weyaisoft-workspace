@@ -410,6 +410,19 @@ export async function saveLayout(address: StoreAddress, base: number, capsule: F
   await post(address, 'apply_change_set', [id, JSON.stringify(change)], fetcher)
 }
 
+// Moving a use up (goal 20, decision use_revision_latest): one change set at the given world revision that puts the exact
+// use, as declared, at its next revision pinning its component's revision now. The held revision it ran leaves when no
+// other use pins it. It resolves when the store accepted it; a refusal or an unreachable store rejects with the reason.
+export async function moveUp(address: StoreAddress, base: number, declaration: Fields, revision: number,
+  fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<void> {
+  const id = `uses.${crypto.randomUUID()}`, logic = declaration.logic as Fields, current = declaration.revision as number
+  const capsule = { ...declaration, revision: current + 1, logic: { ...logic, op: { ...(logic.op as Fields), revision } } }
+  const change = { schema: 'capsuleer/change-set@1', id, made_by: { kind: 'person', id: address.profile },
+    intent: `Move ${String(declaration.id)} up to revision ${revision}`, base_world_revision: base, check_only: false,
+    put: [{ capsule, replaces_revision: current }], delete: [], text: {}, state: [] }
+  await post(address, 'apply_change_set', [id, JSON.stringify(change)], fetcher)
+}
+
 // Trying a theme (goal 1): one change set at the given world revision carrying the whole theme document and, in the base
 // locale, its name under its label_key: the theme's id with its first letter capitalised ("mint" is "Mint"). With
 // checkOnly the store checks it as it would save it and writes nothing. It resolves when the store accepted it; a

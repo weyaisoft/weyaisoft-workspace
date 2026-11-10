@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:capsuleer:held-revision:1",
+  "title": "Capsuleer held revision",
+  "description": "An earlier revision of a program or script component that an exact use still pins: the component capsule and every capsule homed under it, as they were at that revision. The compiler writes it when a change set raises the component past an exact use's pin and drops it when nothing pins that revision; the pinned use keeps running it until a change set moves the pin up. Nobody puts or edits it by hand.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "component", "revision", "capsules"],
+  "properties": {
+    "schema": { "const": "capsuleer/held-revision@1" },
+    "component": { "description": "The component's capsule id.", "$ref": "urn:capsuleer:capsule:1#/properties/id" },
+    "revision": { "description": "The component revision held.", "type": "integer", "minimum": 1 },
+    "capsules": {
+      "description": "The component capsule first, then every capsule homed under it, at any depth, as they were at that revision.",
+      "type": "array", "minItems": 1, "maxItems": 4096,
+      "items": { "$ref": "urn:capsuleer:capsule:1" }
+    }
+  }
+}

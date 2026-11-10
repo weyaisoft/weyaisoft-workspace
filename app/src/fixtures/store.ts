@@ -26,6 +26,9 @@
 // out from the change sets it accepted, with what it can't give named, or a refusal naming the range its log covers. The
 // revision just before the log's oldest entry gives the state before it, every logged entry undone. It holds no setting
 // catalogue steps, so each value's current form (forward) is the value itself.
+// Goal 20 adds the put of an exact use moved up: an image capsule offered a revision (decision use_revision_latest), put
+// at its next revision as declared but pinning the offered revision. Saved, the image carries the new declaration and
+// the capsule's offer goes, as the store's next image runs its component today.
 import { vi } from 'vitest'
 import { HISTORY_COUNTS, type HistoryEntry } from '../store'
 import { contrast, type Theme } from '../theme'
@@ -312,8 +315,16 @@ export function fakeStore(store: FakeStore) {
       }
       const image = store.image as { capsules: Record<string, Record<string, unknown>>; text: Record<string, Record<string, unknown>> } | undefined
       const puts = change.put as { capsule: Record<string, unknown>; replaces_revision: unknown }[]
+      const movedUp = (entry: { capsule: Record<string, unknown>; replaces_revision: unknown }) => {
+        const held = image?.capsules[String(entry.capsule?.id)], declaration = held?.declaration as Record<string, unknown> | undefined
+        const offer = held?.offer as { revision: number } | undefined, op = (entry.capsule?.logic as { op?: Record<string, unknown> } | undefined)?.op
+        return offer !== undefined && declaration !== undefined && entry.replaces_revision === declaration.revision
+          && entry.capsule.revision === (declaration.revision as number) + 1 && op?.revision === offer.revision
+          && JSON.stringify({ ...entry.capsule, revision: 0, logic: undefined }) === JSON.stringify({ ...declaration, revision: 0, logic: undefined })
+      }
       for (const [i, entry] of puts.entries()) {
         const path = `${body[0]}.put[${i}]`, capsule = entry.capsule, owner = capsule?.owner as { kind?: string; id?: string } | undefined
+        if (movedUp(entry)) continue
         if ((capsule?.type as { id?: string } | undefined)?.id !== 'layout') return refused('S_SCHEMA', path, 'the fake store puts only named layouts')
         if (owner?.kind !== 'person' || owner.id !== madeBy) return refused('R_OWNER', `${path}.capsule.owner`, 'a named layout belongs to the person who saves it')
         if (entry.replaces_revision !== null || capsule.revision !== 1 || Object.hasOwn(image?.capsules ?? {}, String(capsule.id)))
@@ -343,7 +354,13 @@ export function fakeStore(store: FakeStore) {
       if (themes.length) for (const [locale, entries] of Object.entries(change.text as Record<string, Record<string, string>>))
         for (const [key, text] of Object.entries(entries)) (image!.text[locale] ??= {})[key] = { text, source: { text: locale, path: `/entries/${key}` } }
       for (const doc of resetWrites) values.splice(values.findIndex(v => address(v) === address(doc)), 1)
-      for (const { capsule } of puts) {
+      for (const entry of puts) {
+        const { capsule } = entry
+        if (movedUp(entry)) {
+          const { offer: _, ...held } = image!.capsules[String(capsule.id)]
+          image!.capsules[String(capsule.id)] = { ...held, declaration: capsule }
+          continue
+        }
         const id = String(capsule.id), titleKey = (capsule.text as { title_key: string }).title_key
         const template = Object.values(image!.capsules).find(c => (c.declaration as { type: { id: string } }).type.id === 'layout')
         image!.capsules[id] = { capabilities: [], declaration: capsule, execution: null, ports: [],

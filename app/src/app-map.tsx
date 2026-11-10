@@ -17,6 +17,9 @@
 // Goal 3: every wire shows in some zoom. A wire whose ends lie in two different children, at any depth below them, is
 // drawn in the zoom between those children, wherever it is declared; a capsule's own pass-through wire (both ends on its
 // own ports) is a self-wire on its node in its parent's zoom, and in its own zoom, so a capsule with no home shows it too.
+// Goal 20 (decision use_revision_latest): a use running an earlier revision of its component, held for its exact pin,
+// says the revision now available (cas.map.offer) and offers Move up (cas.map.move_up), which saves the use pinning that
+// revision (store.ts moveUp). Move up is disabled with the store's or the layout lock's reason, and a refusal shows on its row.
 // Goal 14: the focused row of a capsule drawn on screen gives its box (cas.map.box), from the measure agents read
 // (window.capsuleBoxes) and layout.box reports, in the same decimals. It reads that one box each frame while it shows,
 // so it equals what an agent reads at that moment, whatever moved the capsule.
@@ -27,13 +30,14 @@ import { LayoutContext } from './layouts'
 import { moveReason } from './place-in'
 import type { RendererView } from './renderers'
 import { SettingEditContext } from './setting-field'
+import { moveUp } from './store'
 import { isFinal, isTransient, saveShown, SHOWN, shownReason } from './shown'
 import { decimal } from './spatial'
 import { MoveContext } from './stacking'
 
 // hidden is set where the capsule resolves placement.shown to false, with refused when that setting can't take the
 // person's value, and final when its lifecycle.restorable resolves false, so the row offers no Restore and says why.
-export interface MapRow { id: string; title: string; depth: number; parent?: string; hidden?: true; refused?: string; final?: true }
+export interface MapRow { id: string; title: string; depth: number; parent?: string; hidden?: true; refused?: string; final?: true; offer?: number }
 
 const compare = (a: string, b: string) => a < b ? -1 : a > b ? 1 : 0
 
@@ -71,6 +75,8 @@ export function mapRows(image: AppImage, locale: string): MapRow[] {
     if (gone(image, id)) return drop(id)
     seen.add(id)
     const row: MapRow = { id, title: titleOf(id), depth, parent: parentOf(id) }
+    const offer = image.capsules[id].offer?.revision
+    if (typeof offer === 'number') row.offer = offer
     if (hidden)
       Object.assign(row, { hidden: true, refused: moveReason(image, image.capsules[id], locale, SHOWN),
         ...isFinal(image, image.capsules[id]) && { final: true } })
@@ -268,10 +274,16 @@ export function AppMap({ view }: { view: RendererView }) {
   const [failures, setFailures] = useState<ReadonlyMap<string, string>>(new Map())
   // A refusal goes once its row is no longer hidden, however it was restored (another page, a command), and one that
   // comes back after the row was restored that way isn't shown.
+  // A refused Move up stays on its row while the row still has an offer, through any other live update, until Move up is
+  // pressed again.
+  const [refusals, setRefusals] = useState<ReadonlyMap<string, string>>(new Map())
   useEffect(() => {
     const hidden = new Set(rows.filter(row => row.hidden).map(row => row.id))
+    const offered = new Set(rows.filter(row => row.offer !== undefined).map(row => row.id))
     setFailures(previous => [...previous.keys()].every(id => hidden.has(id)) ? previous
       : new Map([...previous].filter(([id]) => hidden.has(id))))
+    setRefusals(previous => [...previous.keys()].every(id => offered.has(id)) ? previous
+      : new Map([...previous].filter(([id]) => offered.has(id))))
   }, [rows])
   const restore = async (id: string) => {
     if (restoring.current || !store) return
@@ -286,6 +298,22 @@ export function AppMap({ view }: { view: RendererView }) {
       refocus.current = undefined
       if (latest.current.find(row => row.id === id)?.hidden)
         setFailures(previous => new Map(previous).set(id, `The capsule was not restored. ${(error as Error).message}`))
+    } finally { restoring.current = false }
+  }
+  // One Move up at a time, as Restore; the new image drops the row's offer, and focus in the Map stays on its row.
+  const moveUse = async (id: string, revision: number) => {
+    const declaration = image?.capsules[id]?.declaration
+    if (restoring.current || !store || !declaration) return
+    restoring.current = true
+    setRefusals(previous => { const next = new Map(previous); next.delete(id); return next })
+    if (tree.current?.closest('[data-capsule-id]')?.contains(document.activeElement)) refocus.current = id
+    setActive(id)
+    try {
+      await moveUp(store.address, store.revision, declaration as Fields, revision)
+      if (store.refresh && !await store.refresh()) throw Error('The store could not be read after saving.')
+    } catch (error) {
+      refocus.current = undefined
+      setRefusals(previous => new Map(previous).set(id, `The use was not moved up. ${(error as Error).message}`))
     } finally { restoring.current = false }
   }
   const escape = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -307,10 +335,13 @@ export function AppMap({ view }: { view: RendererView }) {
         <span className="app-map-title">{row.title}</span> <code className="app-map-id">{row.id}</code>
         {row.hidden && <Restore id={`${prefix}-${row.id}`} current={row.id === current} view={view} final={row.final}
           reason={shownReason(view.word, store, locked, row.refused)} restore={() => { void restore(row.id) }} />}
+        {row.offer !== undefined && <MoveUp id={`${prefix}-${row.id}-up`} current={row.id === current} view={view}
+          revision={row.offer} reason={shownReason(view.word, store, locked, undefined)} move={() => { void moveUse(row.id, row.offer!) }} />}
         {row.id === current && image && <> <button type="button" className="app-map-zoom" data-focus-stop=""
           onClick={() => zoomTo(row.id)}>{view.word('cas.map.zoom_in')}</button></>}
         {row.id === current && box && <> <span className="app-map-box" data-map-box="">{box}</span></>}
         {failures.has(row.id) && <p role="alert" className="capsule-error">{failures.get(row.id)}</p>}
+        {refusals.has(row.id) && <p role="alert" className="capsule-error">{refusals.get(row.id)}</p>}
       </li>)}
     </ul></>}
   </div>
@@ -411,6 +442,17 @@ export function boxTemplate(word: RendererView['word']) {
 export function boxWords(words: string, box: { x: number; y: number; width: number; height: number }) {
   return words.replaceAll('{x}', () => decimal(box.x)).replaceAll('{y}', () => decimal(box.y))
     .replaceAll('{width}', () => decimal(box.width)).replaceAll('{height}', () => decimal(box.height))
+}
+
+// A use's offer and its Move up button, focusable and saying why when refused, as Restore is.
+function MoveUp({ id, current, view, revision, reason, move }: {
+  id: string; current: boolean; view: RendererView; revision: number; reason?: string; move: () => void
+}) {
+  return <> <span className="app-map-offer">{fillWords(view.word('cas.map.offer'), { revision: String(revision) })}</span>{' '}
+    <button type="button" className="app-map-move-up" tabIndex={current ? 0 : -1} {...(current && { 'data-focus-stop': '' })}
+      aria-disabled={reason ? true : undefined} aria-describedby={reason ? `${id}-reason` : undefined}
+      onClick={() => { if (!reason) move() }}>{view.word('cas.map.move_up')}</button>
+    {reason && <> <span id={`${id}-reason`} className="app-map-reason">{reason}</span></>}</>
 }
 
 // A hidden row's mark and its Restore button. A refused Restore stays focusable and says why, as a menu entry does. A
