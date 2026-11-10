@@ -89,7 +89,7 @@ export function row(doc: ValueDocument, index = 0) {
 // A stored person-state row (ticket 1643): one per capsule, field and profile, as the store keeps it.
 export interface StateRow { capsule: string; field: string; profile: string; value: unknown; revision: number }
 type Procedure = 'app_image' | 'setting_values' | 'person_state' | 'apply_change_set' | 'read_world_revision' | 'history' | 'undo_change_set'
-  | 'setting_values_as_of' | 'setting_values_as_of_time' | 'lasting' | 'rollback_plan' | 'rollback_capsules'
+  | 'setting_values_as_of' | 'setting_values_as_of_time' | 'lasting' | 'rollback_plan' | 'rollback_capsules' | 'image_as_of'
 // A capsule in a rollback plan, as the store's rollback_plan writes it (fork/capsule-store/src/lib.rs RollbackCapsule).
 export interface PlannedJson { id: string; now: boolean; then: 'present' | 'absent' | 'unknown'; reason?: string
   added_by?: { capsule: string; field: string; side: 'refers' | 'needed' } }
@@ -120,6 +120,8 @@ export interface FakeStore {
   lasting?: LastingRow[]
   // Goal 24c: the store's rollback plan for a revision and the capsules asked (none: only the listing).
   rollback?: (revision: number, capsules: string[]) => { listed?: PlannedJson[]; chosen?: PlannedJson[]; refusals?: string[] }
+  // Goal 24d: the image the store draws as of a revision for a person, or the reason it refuses.
+  asOfImage?: (revision: number, person: string | undefined) => unknown
 }
 const TOKEN = /^[a-z][a-z0-9_-]{0,63}$/
 // A refusal as the store's reducer returns it: HTTP 530 with the compiler's report (fork/capsule-store/run-fork.py).
@@ -162,7 +164,7 @@ export function fakeStore(store: FakeStore) {
     const name = /\/v1\/database\/[^/]+\/call\/([a-z_]+)$/.exec(url)?.[1] as Procedure | undefined
     if (!url.startsWith(at + '/v1/database/') || init.method !== 'POST' || !name ||
         !['app_image', 'setting_values', 'person_state', 'apply_change_set', 'read_world_revision', 'history', 'undo_change_set',
-          'setting_values_as_of', 'setting_values_as_of_time', 'lasting', 'rollback_plan', 'rollback_capsules'].includes(name))
+          'setting_values_as_of', 'setting_values_as_of_time', 'lasting', 'rollback_plan', 'rollback_capsules', 'image_as_of'].includes(name))
       return new Response('not found', { status: 404 })
     if ((name === 'apply_change_set' || name === 'undo_change_set' || name === 'rollback_capsules') && store.unreachableWrites) throw new TypeError('Failed to fetch')
     const raw = store.reply?.[name]
@@ -240,6 +242,13 @@ export function fakeStore(store: FakeStore) {
         const by = shown.findIndex(e => e.saved_ms > time), revision = shown[(by < 0 ? shown.length : by) - 1].revision
         return fetch(url.replace(/_time$/, ''), { method: 'POST', headers: init.headers, body: JSON.stringify([revision, body[1], body[2]]) })
       }
+    } else if (name === 'image_as_of') {
+      // image_as_of(revision, person), as the store's: [0, [0, revision, image]], or [1, reason] when it can't redraw it.
+      const person = Array.isArray(body) && body.length === 2 ? argument(body[1]) : false
+      if (!Array.isArray(body) || !Number.isSafeInteger(body[0]) || body[0] < 0 || person === false)
+        return new Response('image_as_of takes a u64 revision and an optional string', { status: 400 })
+      const drawn = store.asOfImage ? store.asOfImage(body[0] as number, person) : `The fake store draws no revision`
+      reply = typeof drawn === 'string' ? [1, drawn] : [0, [0, body[0], JSON.stringify(drawn)]]
     } else if (name === 'setting_values_as_of') {
       // setting_values_as_of(revision, capsule, person), as the store's: the values right after revision, from the current
       // ones with each later kept change set's set and reset entries undone, newest first, and what the log can't give,

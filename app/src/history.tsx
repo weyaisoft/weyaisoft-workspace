@@ -18,15 +18,17 @@
 // (HistoryContext), so a store update keeps them, and focus goes back where it was, even where it draws a part anew.
 // Goal 24b (REQ-0045): above the list, "Compare two times" lists what changed between two times, field by field
 // (src/history-diff.tsx); its times start at the oldest and newest saves listed.
+// Goal 24d (REQ-0045): each entry has "How it looked…", which redraws the app as it stood right after that revision, in
+// place and read-only (src/redraw.tsx); while it is read the entry says so, and a refusal shows its reason on the entry.
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { RendererView } from './renderers'
 import { SettingEditContext } from './setting-field'
-import { HISTORY_COUNTS, loadHistory, settingValuesAsOf, undoChangeSet, type HistoryEntry } from './store'
+import { HISTORY_COUNTS, HISTORY_LIMIT, loadHistory, settingValuesAsOf, undoChangeSet, type HistoryEntry } from './store'
 import { ROLLBACK_WORDS, RollbackPanel, undoHideRefusal, type RollbackState } from './rollback'
 import { CompareTimes, type CompareState } from './history-diff'
+import { REDRAW_WORDS, RedrawContext } from './redraw'
 
-// The page shows this many of the newest entries; older ones stay in the store for the rollback slice.
-export const HISTORY_LIMIT = 100
+export { HISTORY_LIMIT }
 
 const TIME = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', year: 'numeric',
   hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
@@ -92,6 +94,7 @@ export const HistoryContext = createContext<HistoryMemory | undefined>(undefined
 
 export function History({ view }: { view: RendererView }) {
   const store = useContext(SettingEditContext).store
+  const redraw = useContext(RedrawContext), redrawn = redraw?.state
   // Drawn outside an image view, the page keeps its own.
   const own = useHistoryMemory(), memory = useContext(HistoryContext) ?? own
   const capsule = view.part('list')['data-part-of'], state = memory.states.get(capsule) ?? EMPTY
@@ -169,10 +172,13 @@ export function History({ view }: { view: RendererView }) {
     moveTo(`rollback:${revision}`)
   }
   if (!store) return <p className="history-note">{said(view.word, WORDS.no_store)}</p>
+  // A redraw lists the entries as they stood right after its revision, read with its image (src/redraw.tsx).
+  const past = redrawn?.drawn?.history
   // The last read stays drawn while the next one is on its way, so a save doesn't blank the list.
-  if (!read) return <p className="history-note" role="status">{said(view.word, WORDS.loading)}</p>
-  if (read.error !== undefined) return <p className="history-note" role="alert">{fill(said(view.word, WORDS.failed), { reason: read.error })}</p>
-  const rows = historyRows(read.entries!, view.word)
+  if (!past && !read) return <p className="history-note" role="status">{said(view.word, WORDS.loading)}</p>
+  if (!past && read!.error !== undefined) return <p className="history-note" role="alert">{fill(said(view.word, WORDS.failed), { reason: read!.error })}</p>
+  const entries = past ?? read!.entries!
+  const rows = historyRows(entries, view.word)
   if (!rows.length) return <p className="history-note">{said(view.word, WORDS.none)}</p>
   const control = (revision: number, words: string, label?: string) => <button type="button" className="reset-link history-rollback"
     data-focus-stop="" data-history-focus={`rollback:${revision}`} aria-label={label} aria-expanded={state.open === revision}
@@ -184,7 +190,7 @@ export function History({ view }: { view: RendererView }) {
   const last = rows[rows.length - 1].revision
   return <div ref={list} className="history">
   <CompareTimes id={`${prefix}-compare`} address={store.address} world={view.world} word={view.word}
-    oldest={read.entries![read.entries!.length - 1].saved_ms} newest={read.entries![0].saved_ms} state={state.compare ?? {}}
+    oldest={entries[entries.length - 1].saved_ms} newest={entries[0].saved_ms} state={state.compare ?? {}}
     set={patch => update(previous => ({ compare: patch(previous.compare ?? {}) }))} />
   <ol className="history-list" aria-label={view.title}>
     {rows.map((row, n) => {
@@ -195,12 +201,20 @@ export function History({ view }: { view: RendererView }) {
         <span className="history-maker">{row.maker}</span>
         <span className="history-intent">{row.intent}</span>
         <span className="history-counts">{row.counts}</span>
-        {view.world && offersUndo(read.entries![n], store.address.profile) && <button type="button" className="history-undo" data-focus-stop=""
+        {view.world && offersUndo(entries[n], store.address.profile) && <button type="button" className="history-undo" data-focus-stop=""
           aria-label={fill(said(view.word, WORDS.undo_label), { revision: row.revision })}
           aria-busy={undoing.has(row.revision) && refusal === undefined} onClick={() => { void undo(row.revision) }}>
           {said(view.word, WORDS.undo)}</button>}
+        {redraw && <button type="button" className="reset-link history-redraw" data-focus-stop="" data-history-focus={`redraw:${row.revision}`}
+          aria-label={fill(said(view.word, REDRAW_WORDS.label), { revision: row.revision })}
+          aria-busy={redrawn?.revision === row.revision && !!redrawn.reading} onClick={() => redraw.show(row.revision)}>
+          {said(view.word, REDRAW_WORDS.open)}</button>}
         {control(row.revision, said(view.word, ROLLBACK_WORDS.open), fill(said(view.word, ROLLBACK_WORDS.label), { revision: row.revision }))}
         {refusal !== undefined && <p className="history-refusal" role="alert">{fill(said(view.word, WORDS.refused), { reason: refusal })}</p>}
+        {redrawn?.revision === row.revision && redrawn.reading && <p className="history-note history-redraw-status" role="status">
+          {fill(said(view.word, REDRAW_WORDS.reading), { revision: row.revision })}</p>}
+        {redrawn?.revision === row.revision && redrawn.error !== undefined && <p className="history-refusal" role="alert">
+          {fill(said(view.word, REDRAW_WORDS.refused), { reason: redrawn.error })}</p>}
         {panel(row.revision)}
       </li>
     })}

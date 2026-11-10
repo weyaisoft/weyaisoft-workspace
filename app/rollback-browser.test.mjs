@@ -85,11 +85,12 @@ for (const width of [1440, 375]) {
       await expect.poll(() => shown(page)).toEqual([HISTORY])
       const rows = page.locator(`[data-capsule-id="${LIST}"] li.history-entry`)
       await expect.poll(() => rows.count()).toBe(7)
-      // By keyboard: from the list's capsule, Tab to the first change's Roll back to here… (past the newer rows' controls).
+      // By keyboard: from the list's capsule, Tab to the first change's Roll back to here… (past the newer rows' controls,
+      // each row's Undo, How it looked… and Roll back to here…).
       await rows.nth(2).locator('.history-intent').click()
       expect(await focused(page)).toBe(LIST)
       const control = `${word('cas.history.rollback')} (revision ${first.revision})`
-      for (let n = 0; n < 10 && await focused(page) !== control; n++) await page.keyboard.press('Tab')
+      for (let n = 0; n < 20 && await focused(page) !== control; n++) await page.keyboard.press('Tab')
       expect(await focused(page)).toBe(control)
       const link = page.getByRole('button', { name: control })
       expect(await link.evaluate(e => [getComputedStyle(e).outlineStyle, getComputedStyle(e).outlineWidth])).toEqual(['solid', '3px'])

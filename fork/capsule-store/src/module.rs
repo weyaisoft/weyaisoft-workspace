@@ -190,6 +190,13 @@ pub fn setting_values_as_of(ctx: &mut ProcedureContext, revision: u64, capsule: 
 pub fn setting_values_as_of_time(ctx: &mut ProcedureContext, time_ms: u64, capsule: Option<String>, person: Option<String>) -> Result<SettingValuesAsOf,String> {
     ctx.with_tx(|tx| super::setting_values_as_of_time(&Tables(tx), time_ms, capsule.as_deref(), person.as_deref()))
 }
+/// Clients redraw the app as it stood right after a saved revision through this procedure (goal 24d): the image the
+/// store would have emitted then, for that reader, with every later change set walked back. What the log can't give
+/// refuses the redraw, naming it (REQ-0045). Reading writes nothing.
+#[procedure]
+pub fn image_as_of(ctx: &mut ProcedureContext, revision: u64, person: Option<String>) -> Result<AppImage,String> {
+    ctx.with_tx(|tx| super::image_as_of(&Tables(tx), revision, person.as_deref()))
+}
 #[procedure]
 pub fn app_image(ctx: &mut ProcedureContext) -> Option<AppImage> {
     ctx.with_tx(|tx| super::app_image(&Tables(tx)))

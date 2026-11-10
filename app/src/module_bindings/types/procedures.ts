@@ -8,6 +8,7 @@ import { type Infer as __Infer } from "spacetimedb";
 // Import all procedure arg schemas
 import * as AppImageProcedure from "../app_image_procedure";
 import * as HistoryProcedure from "../history_procedure";
+import * as ImageAsOfProcedure from "../image_as_of_procedure";
 import * as LastingProcedure from "../lasting_procedure";
 import * as PersonStateProcedure from "../person_state_procedure";
 import * as ReadWorldRevisionProcedure from "../read_world_revision_procedure";
@@ -20,6 +21,8 @@ export type AppImageArgs = __Infer<typeof AppImageProcedure.params>;
 export type AppImageResult = __Infer<typeof AppImageProcedure.returnType>;
 export type HistoryArgs = __Infer<typeof HistoryProcedure.params>;
 export type HistoryResult = __Infer<typeof HistoryProcedure.returnType>;
+export type ImageAsOfArgs = __Infer<typeof ImageAsOfProcedure.params>;
+export type ImageAsOfResult = __Infer<typeof ImageAsOfProcedure.returnType>;
 export type LastingArgs = __Infer<typeof LastingProcedure.params>;
 export type LastingResult = __Infer<typeof LastingProcedure.returnType>;
 export type PersonStateArgs = __Infer<typeof PersonStateProcedure.params>;
