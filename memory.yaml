@@ -281,6 +281,7 @@ active_tasks:
       - "Review round 3 fail (four reporting paths untested) - four tests added; 19 hook tests pass."
       - "Local gate on de367f51 - ci: gate passed (10 impacted steps, 366.4s); validator passed."
       - "Review round 4 fail - two tests still passed with their fix undone (the aside beside the repository; a taken aside name read as busy); both now make the removal fail or check waiting, and each fails with its fix reverted; 19 hook tests pass."
+      - "Review round 5 pass; its point taken - a merged worktree a process holds blocks a Stop once (test changed); 19 hook tests pass."
     blockers: []
   - id: stale_task_hook
     outcome: "owner asked (2026-11-08) for a Stop hook that makes the lead close roadshow background-task rows still showing after their task ended."

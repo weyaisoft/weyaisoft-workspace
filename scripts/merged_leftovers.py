@@ -19,9 +19,9 @@ Work git doesn't have keeps a worktree: uncommitted changes, untracked files and
 build output (any target/, node_modules or __pycache__, and app/dist/) and temp/, the builder's scratch. A checkout whose temp/
 holds live data (Capsuleer-merge, owner's store) must be locked (`git worktree lock`), and a locked worktree is never
 touched. A worktree is first renamed aside; Windows refuses that while a process works inside it or holds a file in
-it open (a test run, a store copy), so such a worktree is left whole for a later run, and named. What it can't remove
-safely - a merged worktree holding work, a stray folder with files in it, a removal that failed - it names, and on
-Stop it blocks the turn once until that is dealt with. A failure of its own (no git, unreadable input) lets work go on.
+it open (a test run, a store copy), so such a worktree is left whole. What it can't remove safely - a merged worktree
+holding work or held by a process, a stray folder with files in it, a removal that failed - it names, and on Stop it
+blocks the turn once until that is dealt with; a locked worktree it only names. A failure of its own (no git, unreadable input) lets work go on.
 
     python -B scripts/merged_leftovers.py < hook.json
 """
@@ -154,8 +154,8 @@ def remove_tree(path):
 
 
 def sweep(root):
-    """Clear what's merged; return (removed, left, waiting) as lines a person can read: left needs the builder,
-    waiting clears itself once the process holding it ends or its lock is lifted."""
+    """Clear what's merged; return (removed, left, waiting) as lines a person can read: left needs the builder (work
+    to keep or discard, a process to stop, a removal that failed), waiting is locked and stays until its lock is lifted."""
     git(root, "fetch", "-q", "origin", check=False)
     ref, branch = default_ref(root)
     tip = git(root, "rev-parse", ref).stdout.strip()
@@ -187,8 +187,8 @@ def sweep(root):
             try:
                 path.rename(aside)
             except OSError:
-                waiting.append(f"worktree {path} ({name}) is merged but a process works in it or holds a file in it "
-                               f"open")
+                left.append(f"worktree {path} ({name}) is merged but a process works in it or holds a file in it open: "
+                            f"stop that process and the next run clears it")
                 continue
             try:
                 unlink_links(aside)
@@ -242,7 +242,7 @@ def main():
     if left:
         said.append("Still to clear by hand: " + "; ".join(left) + ".")
     if waiting:
-        said.append("Left for a later run: " + "; ".join(waiting) + ".")
+        said.append("Locked, so left alone: " + "; ".join(waiting) + ".")
     # A Stop blocks once; when the turn already continues from a Stop hook it only says so, so a leftover that needs
     # owner can never trap the session.
     if (left and not hook.get("stop_hook_active")) or (removed and not stop):

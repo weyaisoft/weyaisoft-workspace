@@ -112,7 +112,7 @@ class Sweep(unittest.TestCase):
         self.assertIn("holds work git doesn't have", left[0])
         self.assertIn("feat/dirty", self.branches(), "a checked-out branch is never deleted")
 
-    def test_a_worktree_a_process_works_inside_is_left_whole_for_later(self):
+    def test_a_worktree_a_process_works_inside_is_left_whole_and_named(self):
         busy = self.repo.worktree("busy", "feat/busy")
         (busy / "app").mkdir()
         junction(busy / "app" / "node_modules", self.repo.shared)
@@ -127,9 +127,9 @@ class Sweep(unittest.TestCase):
         self.assertTrue((busy / "busy.txt").is_file())
         self.assertTrue((busy / "app" / "node_modules" / "pkg" / "index.js").is_file(), "its junction stays")
         self.assertIn("feat/busy", self.branches())
-        self.assertEqual((removed, left), ([], []))
-        self.assertEqual(len(waiting), 1, "a held worktree is named")
-        self.assertIn("a process works in it", waiting[0])
+        self.assertEqual((removed, waiting), ([], []))
+        self.assertEqual(len(left), 1, "a held worktree is named, for the builder to stop what holds it")
+        self.assertIn("a process works in it", left[0])
         removed, left, waiting = merged_leftovers.sweep(self.repo.root)
         self.assertFalse(busy.exists(), (removed, left))
 
