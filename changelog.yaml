@@ -3158,6 +3158,7 @@ entries:
       - "Code review (internal review-high): a kept entry using a value kind the newer image dropped left the schema index stale, so every later read failed - fixed with tests (bbda4368); the final review passed, its non-blocking points on triage (3de347e5)."
       - "UI check (internal qa-high, headless, store copy): non-blocking points on triage (the live status notes)."
       - "Live check on a fresh copy of owner's store (temp/cas-20c, store port 3421) - adding type live.note drew its board live; revising it kept the board titled as before and showed the waiting line; a second board still arrived live; at 320 px no sideways overflow; a reload took revision 2 and the line went; no browser errors."
+      - "Local gates - scripts/ci.py --event pr --base origin/main passed; scripts/validate_traceability.py --base origin/main passed."
     evidence:
       - app/src/live-store.test.tsx
       - app/src/live-store.ts
