@@ -989,7 +989,7 @@ export function App() {
   const notices = live.problem || live.offline || waiting ? <>
     {live.problem && <p role="alert" className="capsule-error live-problem">{live.problem}</p>}
     {live.offline && <p role="status" className="live-status">The store's live updates are disconnected; reconnecting.</p>}
-    {waiting && <p role="status" className="live-status live-waiting">{`A newer type is waiting for a restart: ${waiting}. Reload the app to use it.`}</p>}
+    {waiting && <p role="status" className="live-status live-waiting">{`${live.waiting!.length > 1 ? 'Newer types are' : 'A newer type is'} waiting for a restart: ${waiting}. Their capsules stay as they are until you reload the app.`}</p>}
   </> : undefined
   return view.image ? <ImageView image={view.image} locale={locale} barRuntime={barRuntime} storedErrors={view.errors} store={view.store}
     compiled={view.compiled} notices={notices} appId={query.get('app') ?? undefined} pageId={query.get('page') ?? undefined} /> : null
