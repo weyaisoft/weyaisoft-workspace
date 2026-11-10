@@ -171,6 +171,26 @@ fn a_held_revision_holds_only_an_earlier_revision_of_a_component_and_its_own_mem
 }
 
 #[test]
+fn only_the_compiler_names_a_held_copy() {
+    let refused = |edit: &dyn Fn(&mut Vec<(String, Value)>), path: &str| {
+        let mut docs = raised_world(true);
+        edit(&mut docs);
+        let refused = support::emit(&docs).expect_err(path);
+        assert!(refused.refusals.iter().any(|d| d.code == "R_HELD_REFERENCE" && d.path.ends_with(path)), "{path}: {:?}", refused.refusals);
+    };
+    // Today's capsule homed under the held root would join the held revision.
+    refused(&|docs| capsule_mut(docs, "lib.min_level.cmp")["home"]["capsule"] = json!("lib.min_level@lib.min_level@1"), "home.capsule");
+    // Today's component wired to a held copy.
+    refused(&|docs| capsule_mut(docs, "lib.min_level")["wires"][1]["from"]["capsule"] = json!("lib.min_level.floor@lib.min_level@1"), "wires[1].from.capsule");
+    // A use naming a held root for a revision other than the one it holds.
+    refused(&|docs| {
+        let op = &mut capsule_mut(docs, "lib.check.minlevel")["logic"]["op"];
+        op["component"] = json!("lib.min_level@lib.min_level@1");
+        op["revision"] = json!(2);
+    }, "logic.op.component");
+}
+
+#[test]
 fn a_behind_use_needs_its_revision_held_and_a_held_revision_needs_a_pin() {
     let refused = support::emit(&raised_world(false)).expect_err("nothing holds revision 1");
     assert!(refused.refusals.iter().any(|d| d.code == "R_COMPONENT_UNHELD" && d.capsule == "lib.check.minlevel" && d.path.ends_with("logic.op.revision")),

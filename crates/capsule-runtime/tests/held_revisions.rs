@@ -9,7 +9,7 @@ use serde_json::{json, Value as Json};
 
 /// logic-use-component with lib.min_level raised to revision 2, its floor from 40 to 60, revision 1 held as the
 /// compiler writes it, and lib.check's use still pinning revision 1.
-fn image() -> Image {
+fn emitted() -> Json {
     let mut docs = support::world(&["logic-use-component", "text.en-GB"]);
     let members = ["lib.min_level", "lib.min_level.floor", "lib.min_level.cmp"];
     let before: Vec<Json> = members.iter().map(|id| support::capsule_mut(&mut docs, id).clone()).collect();
@@ -19,8 +19,9 @@ fn image() -> Image {
     support::capsule_mut(&mut docs, "lib.min_level.floor")["logic"]["op"]["value"] = json!("60");
     docs.push(("held/lib.min_level@1.json".into(),
         json!({"schema": "capsuleer/held-revision@1", "component": "lib.min_level", "revision": 1, "capsules": before})));
-    Image::load(&support::emit(&docs).unwrap_or_else(|r| panic!("{r:?}"))).unwrap()
+    serde_json::from_slice(&support::emit(&docs).unwrap_or_else(|r| panic!("{r:?}"))).unwrap()
 }
+fn image() -> Image { Image::load(&serde_json::to_vec(&emitted()).unwrap()).unwrap() }
 
 #[test]
 fn the_pinned_use_runs_the_held_floor_and_the_component_runs_todays() {
@@ -33,4 +34,19 @@ fn the_pinned_use_runs_the_held_floor_and_the_component_runs_todays() {
     assert_eq!(ok(&pinned, "lib.check.minlevel"), Some(json!({"state": "known", "value": true})), "{:?}", pinned.to_json());
     let today = session.evaluate("lib.min_level", &level("lib.min_level")).unwrap();
     assert_eq!(today.outputs.get("ok").map(|v| v.to_json()), Some(json!({"state": "known", "value": false})), "{:?}", today.to_json());
+}
+
+#[test]
+fn a_held_entry_that_does_not_match_its_key_or_its_declaration_is_left_out() {
+    let floor = "lib.min_level.floor@lib.min_level@1";
+    let forged = |edit: &dyn Fn(&mut Json)| {
+        let mut image = emitted();
+        edit(&mut image["capsules"][floor]["held"]);
+        // The forged entry is left out on its own, as the app's reader leaves out a malformed one.
+        let loaded = Image::load(&serde_json::to_vec(&image).unwrap()).unwrap();
+        assert_eq!(loaded.left_out().get(floor).map(|r| &*r.code), Some("R_SHAPE"), "{:?}", image["capsules"][floor]["held"]);
+    };
+    forged(&|held| held["revision"] = json!(2));
+    forged(&|held| held["component"] = json!("lib.check"));
+    forged(&|held| held["capsule"] = json!("lib.min_level.cmp"));
 }

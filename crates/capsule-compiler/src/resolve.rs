@@ -811,6 +811,20 @@ impl World {
     /// use still pins, whole, with the component's copy at that revision and every other copy homed under it.
     fn holds(&self, errors: &mut Vec<Diagnostic>) {
         let capsules = self.table("capsule");
+        // Only the compiler names a held copy: a capsule of today that refers into a held revision would join it or
+        // reach into it without a change set raising anything. The one reference allowed is the compiler's own, an
+        // exact use redirected to the held root of the revision it pins.
+        for (id, e) in capsules.into_iter() {
+            if held_of(id).is_some() { continue; }
+            let pin = self.op(&e.value)["revision"].as_i64();
+            for (path, target) in self.capsule_refs(&e.value) {
+                let Some((x, c, r)) = held_of(&target) else { continue };
+                if path == "logic.op.component" && x == c && pin == Some(r) { continue; }
+                issue(errors, "R_HELD_REFERENCE", id, &format!("{}.{path}", e.path),
+                    format!("{id} names {target}, a held copy of revision {r} of {c}"),
+                    "Name today's capsule: held revisions are written and dropped by the compiler, and an exact use reaches one by pinning its revision.");
+            }
+        }
         let pinned: BTreeSet<&str> = capsules.into_iter()
             .filter_map(|(_, e)| e.value["logic"]["op"]["component"].as_str())
             .filter(|c| held_of(c).is_some())
@@ -2753,7 +2767,7 @@ fn components_raised(d: &Value, path: &str, touched: &BTreeSet<&str>, w: &World,
     let mut pinned = BTreeMap::new();
     for (_, c) in trial.table("capsule") {
         let o = trial.op(&c.value);
-        if o["name"] != "use" { continue; }
+        if !matches!(s(&o["name"]), "use" | "map" | "filter" | "reduce" | "group") { continue; }
         let (Some(component), Some(r)) = (o["component"].as_str(), integer(&o["revision"])) else { continue };
         if held_of(component).is_some() { continue; }
         if w.get("capsule", component).and_then(|x| integer(&x["revision"])) == Some(r) && !touched.contains(component) {
