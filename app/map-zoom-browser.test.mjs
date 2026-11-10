@@ -266,7 +266,7 @@ for (const width of [1440, 375]) {
         await page.keyboard.press('Tab')
         expect(await focused(page)).toBe('diagram')
         expect(await outlined(page)).toBe(true)
-        await page.keyboard.press('End')
+        await page.keyboard.press('ArrowRight')
         await expect.poll(() => page.evaluate(() => document.querySelector('[data-map-diagram-box]').scrollLeft)).toBeGreaterThan(0)
         expect(await page.locator('[data-map-diagram-box]').getAttribute('aria-label')).toBe(word('cas.map.diagram'))
       }
