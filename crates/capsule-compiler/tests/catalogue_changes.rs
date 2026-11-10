@@ -5,7 +5,7 @@
 //! catalogue-changes.test.mjs moved here; one session checks them all, and a check changes nothing it holds. Since
 //! goal 2's layouts menu item the shipped catalogue was at version 3, and since goal 1's theme reference at version 4;
 //! since goal 12's drag and layout-switch machines at version 5; since goal 14's spatial setting at version 6; since goal
-//! 15's signal switches it is at version 7 and the cases step from 7 to 8.
+//! 15's signal switches and goal 22's Follow device and theme rules it is at version 8 and the cases step from 8 to 9.
 mod support;
 use serde_json::{json, Value};
 

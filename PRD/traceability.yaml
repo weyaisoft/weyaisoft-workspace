@@ -17880,7 +17880,7 @@ files:
   - id: TST-0014
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 1b320cc7abd695a990185321826433183b45bbc2c19aff65c5e6eb539526c4fb
+  reviewed_sha256: 21479da960edfe30b8cd077cecc27af6829c6391dd06d67a4b7b74a45f9ef52d
 - path: app/src/App.tsx
   role: implementation
   mode: inline
@@ -97358,7 +97358,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: fe3fef8854641837bf897b7fed1501caf0c1acc24ca82a0f52f6ec0fd65f5689
+  reviewed_sha256: null
 - path: capsuleer-schemas/matrix/types.json
   role: support
   mode: generated
@@ -99782,7 +99782,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 564ead5b6fe3bbf2a7dd728814ed0ca4cab2d4e02881c0f030a3c124c3e498f5
+  reviewed_sha256: c8ce331721cb969e82b261ad66d55e0d63a8327f90846511ada5b1904592379a
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -103858,7 +103858,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Ticket 2625 - checks setting catalogue revisions in a change set against a world without the held migration.
-  reviewed_sha256: 527c6c4f305caf46e7bb703232f6a4d6db18cea18e63633c4af7e1291a46ef81
+  reviewed_sha256: d76139f6503a6c50886ae3dfb7d4077839bba16735bd890a31d25c469c7071ea
 - path: crates/capsule-compiler/tests/collapse_order.rs
   role: test
   mode: inline
@@ -117078,7 +117078,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 2649 - saves the valid catalogue example and a migrating one, restarts, interrupts the save,
       and checks the shipped version, dry runs and refusals.
-  reviewed_sha256: 73664a0e0c6ce1a5044ce35a1e7af96817554af4a68d3116244125adf5aa8e15
+  reviewed_sha256: e8aa4d685125167cda973266f798bc052be67c0707ab2de4c59f62a7be44c9a5
 - path: fork/capsule-store/tests/core_adoption.rs
   role: test
   mode: inline
@@ -118474,7 +118474,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: b6d10aeb16e618b9eff5b7660ca73cd411a08d720ee0d53cae8611fc696757f8
+  reviewed_sha256: ea8d0cd8e61f9eae41be3e546885217b933e2e17c0cf4fb159b6eb4eeac93000
 - path: packages/cas/.gitattributes
   role: support
   mode: inline

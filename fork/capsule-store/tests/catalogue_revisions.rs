@@ -5,7 +5,7 @@
 //! restore from the checkpoint is accepted. A store saves only the version its build ships (Q3). Since goal 14's spatial
 //! setting at version 6, and since goal 15's signal switches at version 7: the held-migration cases play an old store at
 //! version 1, which holds the migration from 1 to 2, and a build that ships 2; the carried-migration cases step the shipped
-//! world from 7 to 8, as the valid example does, on a build that ships 8. The compiler decides whether a set is sound (ticket 2625). Ticket 2697 also
+//! world from 8 to 9, as the valid example does, on a build that ships 9. The compiler decides whether a set is sound (ticket 2625). Ticket 2697 also
 //! saves a change set's themes, so a store built before the light theme can take it with the step and emit again.
 use capsule_compiler::Session;
 use capsule_store::{*, native::MemoryStore};
@@ -226,7 +226,7 @@ fn the_sets_own_puts_and_sets_stay_as_written() {
     });
 }
 
-/// Done 3: a build that ships version 8 (this one, since goal 16) refuses the example's version 9, with a clear reason
+/// Done 3: a build that ships version 8 (this one, since goal 22) refuses the example's version 9, with a clear reason
 /// and nothing written, for a save and a dry run alike; the version this build ships is settings.json's.
 #[test]
 fn a_version_the_build_does_not_ship_is_refused_with_nothing_written() {
