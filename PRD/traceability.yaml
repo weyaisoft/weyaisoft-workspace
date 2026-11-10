@@ -24931,6 +24931,15 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   reviewed_sha256: 06e544bd41b6dd201db5abdcef50066b2cd25a8462479c30fbc0e5752f1514da
+- path: app/src/move-up.test.tsx
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (REQ-0010).
+  references:
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: null
 - path: app/src/no-id-keys.test.ts
   role: test
   mode: inline
@@ -38927,6 +38936,22 @@ files:
     reviewed_revision: 5
     review_note: Reviewed IMP-0022 revision 5 - only its status (implemented) and its checker's name (capc) changed; this file's role is unchanged.
   reviewed_sha256: f6a746b1f6317c4a09806d3b3c5c2ad9df13c98a69f40a80b49008f435bfd06d
+- path: capsuleer-schemas/examples/invalid/change-set-component-unraised.json
+  role: test
+  mode: manifest
+  reason: JSON can't hold a trace comment; goal 20 example of a change set raising a component's revision
+    without its members, refused by both checkers
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: null
 - path: capsuleer-schemas/examples/invalid/change-set-delete-used.json
   role: test
   mode: manifest
@@ -97880,6 +97905,21 @@ files:
     review_note: Reviewed REQ-0007 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here.
   reviewed_sha256: 4fc818f76ad46304d8918028d468a9ff5285c602fedec044b2633fd0b25b9c4f
+- path: capsuleer-schemas/schemas/held-revision.schema.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set (goal 20 held revisions)
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: null
 - path: capsuleer-schemas/schemas/index.json
   role: support
   mode: manifest
@@ -107062,6 +107102,18 @@ files:
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
   reviewed_sha256: 3095d00fd6dc0bfb657b70ba08098729005928168ef22bdc2cf583369080274f
+- path: crates/capsule-runtime/tests/held_revisions.rs
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (REQ-0007 REQ-0010).
+  references:
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: null
 - path: crates/capsule-runtime/tests/host_chains.rs
   role: test
   mode: inline
@@ -116743,6 +116795,18 @@ files:
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
   reviewed_sha256: 98fb29a15d0f5c1fc39da59423c421e85fc7f2d7a848fd13871b5fa4a88f9f36
+- path: fork/capsule-store/tests/held_revisions.rs
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (REQ-0007 REQ-0010).
+  references:
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: null
 - path: fork/capsule-store/tests/history.rs
   role: test
   mode: inline

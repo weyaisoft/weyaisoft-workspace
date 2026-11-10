@@ -520,6 +520,12 @@ pub struct AcceptedChange {
     trial: resolve::Accepted,
     document: (String, Value),
 }
+impl AcceptedChange {
+    /// The held revisions saving this change writes (decision use_revision_latest), each a held-revision document under
+    /// its source name, and the source names of the held-revision documents it removes. A store writes and removes
+    /// the same documents, as Session::advance does.
+    pub fn held_revisions(&self) -> (&[(String, Value)], &[String]) { self.trial.holds() }
+}
 /// A document read with the compiler's JSON checks, under the name its refusals use, or why it couldn't be.
 type Parsed = Result<(String, Value), Diagnostic>;
 fn parsed(name: &str, text: &str) -> Parsed {

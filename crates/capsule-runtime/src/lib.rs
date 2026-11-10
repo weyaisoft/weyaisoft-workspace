@@ -487,11 +487,28 @@ impl Image {
             let op = c["execution"]["op"].clone();
             // A declaration filed under another id is malformed, as the app's image reader finds it; one whose compiled
             // operation can't run is left out too. Each is left out on its own.
-            if d["id"] != id.as_str() {
+            // A held copy is filed under its held id: the capsule it stands for, its component and the revision held.
+            let held = &c["held"];
+            let key = if held.is_object() {
+                format!("{}@{}@{}", s(&d["id"]), s(&held["component"]), held["revision"])
+            } else {
+                s(&d["id"]).to_string()
+            };
+            if key != id.as_str() || (held.is_object() && held["capsule"] != d["id"]) {
                 left_out.insert(id.clone(), Refusal::new("R_SHAPE", format!("$.capsules.{id}.declaration.id is {}, not its key", d["id"])));
                 continue;
             }
-            let bad_op = if d["logic"]["op"].is_object() && op != d["logic"]["op"] {
+            // A held copy and a use running one (decision use_revision_latest) name held copies where the declaration,
+            // as written, names the capsules they stand for: the image marks each with held or offer.
+            let mut written = op.clone();
+            if c.get("held").is_some() || c.get("offer").is_some() {
+                for field in ["component", "variable", "capsule", "timer", "ref", "compensate"] {
+                    if let Some((capsule, _)) = written[field].as_str().and_then(|v| v.split_once('@')) {
+                        written[field] = Json::String(capsule.to_string());
+                    }
+                }
+            }
+            let bad_op = if d["logic"]["op"].is_object() && written != d["logic"]["op"] {
                 Some(format!("{id}'s compiled operation differs from its explicit declaration"))
             } else if op["name"] == "script" && natural(&op["max_effects"]).is_none() {
                 Some(format!("{id}'s compiled script has no representable max_effects"))

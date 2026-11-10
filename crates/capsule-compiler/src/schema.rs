@@ -39,6 +39,7 @@ pub const DOCUMENT_TYPES: &[&str] = &[
     "capsuleer/theme@1",
     "capsuleer/package@1",
     "capsuleer/migration@1",
+    "capsuleer/held-revision@1",
     "capsuleer/core@1",
     "capsuleer/text@1",
     "capsuleer/setting-ledger@1",
@@ -1246,6 +1247,7 @@ mod tests {
                 "capsuleer/change-set@1.put[].capsule.logic.op", "capsuleer/change-set@1.put[].capsule.trace.steps[].op",
                 "capsuleer/change-set@1.types[].type.logic.op", "capsuleer/core@1.capsules[].logic.op", "capsuleer/core@1.capsules[].trace.steps[].op",
                 "capsuleer/core@1.ops[].name", "capsuleer/core@1.types[].logic.op",
+                "capsuleer/held-revision@1.capsules[].logic.op", "capsuleer/held-revision@1.capsules[].trace.steps[].op",
                 "capsuleer/package@1.capsules[].logic.op", "capsuleer/package@1.capsules[].trace.steps[].op",
                 "capsuleer/package@1.types[].logic.op", "capsuleer/trace@1.steps[].op",
             ].map(String::from))

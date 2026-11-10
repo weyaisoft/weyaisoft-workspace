@@ -422,6 +422,9 @@ export namespace app_image {
     path: Pointer;
   }
 
+  /**
+   * A capsule id, or the id of a held copy: the capsule's id, then @, the component's id, @ and the revision held (decision use_revision_latest).
+   */
   export type CapsuleId = string;
 
   /**
@@ -544,6 +547,14 @@ export namespace app_image {
      */
     settings: Record<string, Setting>;
     /**
+     * Present on a held copy (decision use_revision_latest): an earlier revision of a component that an exact use still pins, which runs beside today's capsule of the same id and is never drawn. Its id in this image is the held copy's; its declaration keeps the ids as written.
+     */
+    held?: HeldOf;
+    /**
+     * Present on an exact use that runs a held revision: the component it pins and that component's revision now, which a change set moving the pin up would run.
+     */
+    offer?: CapsuleOffer;
+    /**
      * The capsule's capability list (ARC-0022, REQ-0047): the sorted ids of the core catalogue's actions it accepts, those whose every argument has allowed values for it. The allowed values are read from the image's settings and the catalogue, never copied here; a capsule whose type turns every setting off or locks it lists neither set nor reset.
      */
     capabilities: Array<value_types.DottedId>;
@@ -656,6 +667,23 @@ export namespace app_image {
   }
 
   export type ClosedByLockClosed = "locked";
+
+  /**
+   * What a held copy stands for: the capsule as written, the program or script component it is held under, and the component revision an exact use still pins.
+   */
+  export interface HeldOf {
+    capsule: string;
+    component: string;
+    revision: number;
+  }
+
+  /**
+   * Present on an exact use that runs a held revision: the component it pins and that component's revision now, which a change set moving the pin up would run.
+   */
+  export interface CapsuleOffer {
+    component: string;
+    revision: number;
+  }
 
   /**
    * What a trace of a run must hide about this capsule, as the compiler's confidentiality labels decide it (REQ-0041, REQ-0051). Omitted when nothing is hidden.
@@ -2930,6 +2958,33 @@ export namespace menu {
 }
 
 /**
+ * Types from held-revision.schema.json (urn:capsuleer:held-revision:1).
+ */
+export namespace held_revision {
+
+  /**
+   * An earlier revision of a program or script component that an exact use still pins: the component capsule and every capsule homed under it, as they were at that revision. The compiler writes it when a change set raises the component past an exact use's pin and drops it when nothing pins that revision; the pinned use keeps running it until a change set moves the pin up. Nobody puts or edits it by hand.
+   */
+  export interface HeldRevision {
+    schema: HeldRevisionSchema;
+    /**
+     * The component's capsule id.
+     */
+    component: string;
+    /**
+     * The component revision held.
+     */
+    revision: number;
+    /**
+     * The component capsule first, then every capsule homed under it, at any depth, as they were at that revision.
+     */
+    capsules: Array<capsule.Capsule>;
+  }
+
+  export type HeldRevisionSchema = "capsuleer/held-revision@1";
+}
+
+/**
  * Types from migration.schema.json (urn:capsuleer:migration:1).
  */
 export namespace migration {
@@ -3882,4 +3937,4 @@ export namespace value_types {
 }
 
 /** Every world document that names its schema, chosen by its `schema` field. */
-export type Document = trace.Trace | app_image.AppImage | change_set.ChangeSet | capsule_type.CapsuleType | capsule.Capsule | core_schema.Core | migration.Migration | package.Package | renderer_props.RendererProps | schema_index.SchemaIndex | setting_catalogue.SettingCatalogue | setting_ledger.SettingLedger | setting_value.SettingValue | text.Text | theme.Theme;
+export type Document = trace.Trace | app_image.AppImage | change_set.ChangeSet | capsule_type.CapsuleType | capsule.Capsule | core_schema.Core | held_revision.HeldRevision | migration.Migration | package.Package | renderer_props.RendererProps | schema_index.SchemaIndex | setting_catalogue.SettingCatalogue | setting_ledger.SettingLedger | setting_value.SettingValue | text.Text | theme.Theme;

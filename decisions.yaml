@@ -1120,3 +1120,9 @@ decisions:
       A follower's behaviour can change when its component's revision moves, which is what latest asks for; its image
       pin names the revision it ran against, so traces stay exact. Offers to exact consumers, held type revisions in a
       running app and the waiting-for-restart notice are the next slices of goal 20.
+      Slice 20b (builder, wwud): an exact pin keeps running the revision it names. When a change set raises a component
+      past an exact pin, the compiler holds the pinned revision as a capsuleer/held-revision@1 document (its capsules as
+      they were), saved as a document of its own, and drops it once no use pins it; a behind pin with nothing held is
+      refused (R_COMPONENT_UNHELD). The image files each held copy under {capsule}@{component}@{revision} with held,
+      points the use's execution at the held root and gives the use an offer of the revision now; its declaration stays
+      as written. Moving up is an ordinary change set putting the use at its next revision with the new pin.

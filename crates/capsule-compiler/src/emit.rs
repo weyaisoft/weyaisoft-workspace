@@ -3,7 +3,7 @@
 // trace: ARC-0009 ARC-0012 BRN-0023
 // trace: REQ-0047 REQ-0048 REQ-0050 ARC-0022 IMP-0026 BRN-0017 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036
 //! The app image is derived from one checked snapshot; no runtime settings cache or secret values are stored here.
-use super::{access, confidentiality, policy, types, World};
+use super::{access, confidentiality, held_of, policy, types, World};
 use crate::{
     canonical::{json as canonical, sha256, text_order},
     entries, integer, list, s,
@@ -637,10 +637,20 @@ fn build_inner(
             .get(tid)
             .cloned()
             .unwrap_or_else(|| source("type", tid, ""));
-        let mut out = json!({"declaration":c,"renderer":t["renderer"],"text":expanded_text(w,c,&mut BTreeSet::new())?,"ports":[],"settings":{},"capabilities":[],"source":source("capsule",id,"")});
+        // A held copy and a use running one carry the ids as written in their declaration (decision
+        // use_revision_latest); the compiled forms and pins name the copies, which the image keeps beside today's.
+        let declaration = w.as_written(id, c);
+        let held = held_of(id);
+        let mut out = json!({"declaration":declaration,"renderer":t["renderer"],"text":expanded_text(w,c,&mut BTreeSet::new())?,"ports":[],"settings":{},"capabilities":[],"source":source("capsule",id,"")});
         // A type with no renderer (ticket 2536, a named layout) is never drawn: its entry names none.
         if t["renderer"].is_null() {
             out.as_object_mut().unwrap().remove("renderer");
+        }
+        if let Some((capsule, component, revision)) = held {
+            out["held"] = json!({"capsule":capsule,"component":component,"revision":revision});
+        }
+        if let Some((_, component, _)) = c["logic"]["op"]["component"].as_str().and_then(held_of) {
+            out["offer"] = json!({"component":component,"revision":w.get("capsule", component).map(|x| x["revision"].clone())});
         }
         let op = w.op(c);
         out["execution"] = if op.is_null() { Value::Null } else {

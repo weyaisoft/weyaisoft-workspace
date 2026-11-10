@@ -16,7 +16,7 @@ macro_rules! shipped {
 /// Every schema in schemas/index.json, as this runtime was built with them: (file name, JSON text).
 const SCHEMAS: &[(&str, &str)] = shipped!(
     "app-image.schema.json", "capsule-type.schema.json", "capsule.schema.json", "change-set.schema.json",
-    "core.schema.json", "design.schema.json", "keymap.schema.json", "menu.schema.json", "migration.schema.json",
+    "core.schema.json", "design.schema.json", "held-revision.schema.json", "keymap.schema.json", "menu.schema.json", "migration.schema.json",
     "package.schema.json", "renderer-contracts.json", "renderer-props.schema.json", "schema-index.schema.json",
     "setting-catalogue.schema.json", "setting-definition.schema.json", "setting-ledger.schema.json",
     "setting-value.schema.json", "test.schema.json", "text.schema.json", "theme.schema.json", "trace.schema.json",

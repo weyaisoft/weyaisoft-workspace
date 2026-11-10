@@ -626,6 +626,7 @@ pub mod app_image {
         pub path: Pointer,
     }
 
+    /// A capsule id, or the id of a held copy: the capsule's id, then @, the component's id, @ and the revision held (decision use_revision_latest).
     pub type CapsuleId = String;
 
     /// A JSON Pointer (RFC 6901) to a field of the source document as written; empty for the whole document.
@@ -809,6 +810,12 @@ pub mod app_image {
         /// Keyed by setting id. Lists every setting the type turns off, locks or hides, and every setting with a type default or an own value. Any other setting resolves plainly: policy on, the catalogue default, no type default or own value, and the stored layers its scopes allow.
         #[serde(rename = "settings")]
         pub settings: std::collections::BTreeMap<String, Setting>,
+        /// Present on a held copy (decision use_revision_latest): an earlier revision of a component that an exact use still pins, which runs beside today's capsule of the same id and is never drawn. Its id in this image is the held copy's; its declaration keeps the ids as written.
+        #[serde(rename = "held", default, deserialize_with = "crate::present")]
+        pub held: Option<HeldOf>,
+        /// Present on an exact use that runs a held revision: the component it pins and that component's revision now, which a change set moving the pin up would run.
+        #[serde(rename = "offer", default, deserialize_with = "crate::present")]
+        pub offer: Option<CapsuleOffer>,
         /// The capsule's capability list (ARC-0022, REQ-0047): the sorted ids of the core catalogue's actions it accepts, those whose every argument has allowed values for it. The allowed values are read from the image's settings and the catalogue, never copied here; a capsule whose type turns every setting off or locks it lists neither set nor reset.
         #[serde(rename = "capabilities")]
         pub capabilities: Vec<super::value_types::DottedId>,
@@ -987,6 +994,28 @@ pub mod app_image {
     json_const!(
         ClosedByLockClosed = r#""locked""#
     );
+
+    /// What a held copy stands for: the capsule as written, the program or script component it is held under, and the component revision an exact use still pins.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct HeldOf {
+        #[serde(rename = "capsule")]
+        pub capsule: String,
+        #[serde(rename = "component")]
+        pub component: String,
+        #[serde(rename = "revision")]
+        pub revision: crate::Integer,
+    }
+
+    /// Present on an exact use that runs a held revision: the component it pins and that component's revision now, which a change set moving the pin up would run.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct CapsuleOffer {
+        #[serde(rename = "component")]
+        pub component: String,
+        #[serde(rename = "revision")]
+        pub revision: crate::Integer,
+    }
 
     /// What a trace of a run must hide about this capsule, as the compiler's confidentiality labels decide it (REQ-0041, REQ-0051). Omitted when nothing is hidden.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
@@ -4734,6 +4763,31 @@ pub mod menu {
     }
 }
 
+/// Types from held-revision.schema.json (urn:capsuleer:held-revision:1).
+pub mod held_revision {
+
+    /// An earlier revision of a program or script component that an exact use still pins: the component capsule and every capsule homed under it, as they were at that revision. The compiler writes it when a change set raises the component past an exact use's pin and drops it when nothing pins that revision; the pinned use keeps running it until a change set moves the pin up. Nobody puts or edits it by hand.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct HeldRevision {
+        #[serde(rename = "schema")]
+        pub schema: HeldRevisionSchema,
+        /// The component's capsule id.
+        #[serde(rename = "component")]
+        pub component: String,
+        /// The component revision held.
+        #[serde(rename = "revision")]
+        pub revision: crate::Integer,
+        /// The component capsule first, then every capsule homed under it, at any depth, as they were at that revision.
+        #[serde(rename = "capsules")]
+        pub capsules: Vec<super::capsule::Capsule>,
+    }
+
+    json_const!(
+        HeldRevisionSchema = r#""capsuleer/held-revision@1""#
+    );
+}
+
 /// Types from migration.schema.json (urn:capsuleer:migration:1).
 pub mod migration {
 
@@ -6010,6 +6064,8 @@ pub enum Document {
     Capsule(Box<capsule::Capsule>),
     /// `capsuleer/core@1`
     Core(Box<core_schema::Core>),
+    /// `capsuleer/held-revision@1`
+    HeldRevision(Box<held_revision::HeldRevision>),
     /// `capsuleer/migration@1`
     Migration(Box<migration::Migration>),
     /// `capsuleer/package@1`
@@ -6032,7 +6088,7 @@ pub enum Document {
 
 impl Document {
     /// The `schema` value of every document kind, in index order.
-    pub const SCHEMAS: &'static [&'static str] = &["capsuleer/trace@1", "capsuleer/app-image@1", "capsuleer/change-set@1", "capsuleer/capsule-type@1", "capsuleer/capsule@1", "capsuleer/core@1", "capsuleer/migration@1", "capsuleer/package@1", "capsuleer/renderer-contracts@1", "capsuleer/schema-index@1", "capsuleer/setting-catalogue@1", "capsuleer/setting-ledger@1", "capsuleer/setting-value@1", "capsuleer/text@1", "capsuleer/theme@1"];
+    pub const SCHEMAS: &'static [&'static str] = &["capsuleer/trace@1", "capsuleer/app-image@1", "capsuleer/change-set@1", "capsuleer/capsule-type@1", "capsuleer/capsule@1", "capsuleer/core@1", "capsuleer/held-revision@1", "capsuleer/migration@1", "capsuleer/package@1", "capsuleer/renderer-contracts@1", "capsuleer/schema-index@1", "capsuleer/setting-catalogue@1", "capsuleer/setting-ledger@1", "capsuleer/setting-value@1", "capsuleer/text@1", "capsuleer/theme@1"];
 
     /// Reads a document from JSON text: its `schema` field picks the type, and the rest must match that type.
     pub fn parse(json: &str) -> Result<Self, String> {
@@ -6053,6 +6109,7 @@ impl Document {
             "capsuleer/capsule-type@1" => serde_json::from_value::<capsule_type::CapsuleType>(value).map(|d| Self::CapsuleType(Box::new(d))),
             "capsuleer/capsule@1" => serde_json::from_value::<capsule::Capsule>(value).map(|d| Self::Capsule(Box::new(d))),
             "capsuleer/core@1" => serde_json::from_value::<core_schema::Core>(value).map(|d| Self::Core(Box::new(d))),
+            "capsuleer/held-revision@1" => serde_json::from_value::<held_revision::HeldRevision>(value).map(|d| Self::HeldRevision(Box::new(d))),
             "capsuleer/migration@1" => serde_json::from_value::<migration::Migration>(value).map(|d| Self::Migration(Box::new(d))),
             "capsuleer/package@1" => serde_json::from_value::<package::Package>(value).map(|d| Self::Package(Box::new(d))),
             "capsuleer/renderer-contracts@1" => serde_json::from_value::<renderer_props::RendererProps>(value).map(|d| Self::RendererProps(Box::new(d))),

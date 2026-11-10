@@ -56,6 +56,81 @@
         }
       },
       "replaces_revision": 1
+    },
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "runrules.p",
+        "type": {
+          "id": "program",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "runrules"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "runrules"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.runrules.p.title",
+          "intent": "Exercises the declared run limits for p.",
+          "description": "A schema fixture whose graph and declared settings stay within the catalogue bounds."
+        },
+        "logic": {
+          "op": {
+            "name": "program"
+          }
+        },
+        "values": {
+          "logic.max_nodes": 5,
+          "logic.max_depth": 2,
+          "logic.max_fan_in": 2,
+          "logic.max_fan_out": 2
+        },
+        "wires": [
+          {
+            "from": {
+              "capsule": "runrules.p.source",
+              "port": "out"
+            },
+            "to": {
+              "capsule": "runrules.p.cache",
+              "port": "value"
+            }
+          },
+          {
+            "from": {
+              "capsule": "runrules.p.source",
+              "port": "out"
+            },
+            "to": {
+              "capsule": "runrules.p.all",
+              "port": "in"
+            }
+          },
+          {
+            "from": {
+              "capsule": "runrules.p.cache",
+              "port": "out"
+            },
+            "to": {
+              "capsule": "runrules.p.all",
+              "port": "in"
+            }
+          }
+        ],
+        "verdict": {
+          "capsule": "runrules.p.all",
+          "port": "out"
+        }
+      },
+      "replaces_revision": 1
     }
   ],
   "delete": [],
