@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: d2809c3067992d02aa49ab7ef217c2788c4e2be53411e0f773de6c0374cf106b
+  reviewed_sha256: 45a6da7592e3d720d799530307b991a681f107e62489496b93b3e2fbc94d533c
 - path: README.md
   role: support
   mode: inline
@@ -37801,7 +37801,7 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
       and the differential to capc's corpus and nearest-name tests; no change needed here.
-  reviewed_sha256: 0e05696010aa48f7fe4cd68fea6c6b252b618145d0f211032161fc1909f9950f
+  reviewed_sha256: c30dc0b7131aa4ef11ffa47b52923cabc429a12d82fe516254b6d8532ae42958
 - path: capsuleer-schemas/examples/invalid/app-with-home.json
   role: support
   mode: manifest
@@ -77850,6 +77850,18 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   reviewed_sha256: 956c720cabceefb36584ec5b2211a7215368f88ad8eb6f7a45e32ef165702064
+- path: capsuleer-schemas/examples/invalid/secret-bound-text.json
+  role: test
+  mode: manifest
+  reason: JSON can't hold a trace comment; refused leak path - a secret input bound to a text port (T_SECRET_BINDING).
+  references:
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0036
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 4c58637159599031caa2a2662cddda8fec0183ad4d928a775a6219f4b84f3c82
 - path: capsuleer-schemas/examples/invalid/secret-chosen-source.json
   role: test
   mode: manifest
@@ -78593,6 +78605,19 @@ files:
     reviewed_revision: 1
     review_note: Origin of TST-0036; reviewed for ticket 326's per-use examples.
   reviewed_sha256: 2f930ec0561489da48bf063f27447ac9ca8ade692a488c170ecd38704db52642
+- path: capsuleer-schemas/examples/invalid/secret-wired-other-purpose.json
+  role: test
+  mode: manifest
+  reason: JSON can't hold a trace comment; refused leak path - a secret wired to a port of another purpose
+    (L_SECRET_WIRE).
+  references:
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0036
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: f12058a25df76456a264d02429890eb15e8c53b5ad902a2955f5ec2cf8086303
 - path: capsuleer-schemas/examples/invalid/secret-wired-text.json
   role: test
   mode: manifest
@@ -78605,7 +78630,7 @@ files:
   - id: TST-0036
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 7cee906330ecd05e88b7a9eb7cc03cfbdc7d28855ba571b735cf8d63cec00ac9
+  reviewed_sha256: 351a01868d9bacb546a9349525bcaac4db8c56645197923db97bc9a9b3e99261
 - path: capsuleer-schemas/examples/invalid/select-missing-input.json
   role: test
   mode: manifest
@@ -87845,6 +87870,19 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   reviewed_sha256: bba32d9bfdc07dbf4a2d695652a15b2c0f3325ae097013de0a194bd81f6d53ff
+- path: capsuleer-schemas/examples/invalid/text-wired-secret.json
+  role: test
+  mode: manifest
+  reason: JSON can't hold a trace comment; refused leak path - a text value wired into a secret effect
+    port (L_SECRET_WIRE).
+  references:
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0036
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  reviewed_sha256: 62074a91bfb6e52c08d8eac9d434a66f21890e77502bca56bc146327bf12c526
 - path: capsuleer-schemas/examples/invalid/token-wrong-kind.json
   role: support
   mode: manifest
@@ -99290,7 +99328,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 0c2b27153b80798f7a21b7c56773c87932528c6f52ed7a455e73d0cafda46f0a
+  reviewed_sha256: b58c48de26b78e76b212a262823f95bcbdd7d9306d0dbfe30499e5c4f5481ec0
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -100159,7 +100197,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 477 - an origin of the capability matrix the section documents.
-  reviewed_sha256: dae16d1991125fdb02badfa34c03e5f4410620482c10b2ab1fdd41a055882101
+  reviewed_sha256: c62c078c1f39993347fdf7534f7fdc0ca31dc1bc22603884040685b56773062c
 - path: crates/capsule-compiler/src/acceptance.rs
   role: implementation
   mode: inline
@@ -101706,7 +101744,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: 3ffde40f5bb507d108ffcb1cf00117cd2cba92fe5c382d2419c6fc64afb3d167
+  reviewed_sha256: 5b9eb693ae6a1dbcd3f4e5aec61fd47973c9b28efe9f7b9a1257984975358b1a
 - path: crates/capsule-compiler/src/manual.rs
   role: implementation
   mode: inline
@@ -102996,7 +103034,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 92b247177627a83495a232e3ea9c80aaee62a0735179efb866a1d734278c68cc
+  reviewed_sha256: 1fd5c12a91c0c9e901ef333c30f696c7e9ceccb0288a30df413aa9126e21acc8
 - path: crates/capsule-compiler/src/tzdata.rs
   role: implementation
   mode: inline
@@ -112943,7 +112981,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: eb523a2fb1e226007591b246934b3f9e2fd2421808f4a7d504730f8b2821c2a0
+  reviewed_sha256: 60a6722946d2fb68913dc0589bb7c4304674569073cdc5addb517f26db6990d6
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -117994,7 +118032,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 64fea5343f0a14f6c9ad06ec538728306b13ef5f97ce9d70a1a49f8e99b70cca
+  reviewed_sha256: d5f15d8a8b459c8fcbdd1f90b8d405f55eb0a21549e5af86fc022a455eaceafb
 - path: packages/cas/.gitattributes
   role: support
   mode: inline

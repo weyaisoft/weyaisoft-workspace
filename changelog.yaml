@@ -3073,3 +3073,26 @@ entries:
       - app/map-types-browser.test.mjs
       - crates/capsule-runtime/tests/command.rs
       - packages/cas/frame/pages.map.types.json
+  - date: "2026-11-10"
+    task_id: goal17_secret_capsules
+    summary: Goal 17 finished - a secret is a capsule logic can pass on but never read. Every leak path is refused by name, including a secret wired or bound into text; a secret wired to an effect that declares it is valid; traces, tokens, histories and the matrix show only its handle.
+    status: verified
+    changes:
+      - "Decision secret_wire_and_token. capc's logic phase reports a wire with a secret on one side and a readable value or another purpose's secret on the other as L_SECRET_WIRE, saying which way the secret would go (97082a54)."
+      - "A context binding of a readable port to its component's secret input is T_SECRET_BINDING, with a fix saying where a secret may go; the messages take 'an' before a vowel (5ef111f1 and the review fixes after it)."
+      - "The runtime's token records a setting the image lists in confidential_settings as {secret: true}, so a confidential value never changes a token (crates/capsule-runtime/src/lib.rs)."
+      - "Refused, pinned examples: secret-wired-text.json, secret-bound-text.json, text-wired-secret.json and secret-wired-other-purpose.json; tests/matrix.rs guards that the matrix names no secret capsule's handle (a regression guard - the matrix already came from catalogue types alone)."
+      - "PRD/triage.md - a token or trace can take a newly secret value in clear while its new image is pending."
+    verification:
+      - "Rust - capsule-compiler suite passed after the binding fix (35 test binaries, no failures); capsule-runtime token and scripts tests passed (191 + 5); corpus passed after the review fixes."
+      - "Live check on a fresh copy of owner's store (temp/cas-17): a check-only change set wiring a secret capsule into a script's text output was refused by the store - HTTP 530 with L_SECRET_WIRE 'wire qa.leak.token -> qa.leak.end would put a status_api secret into a text value'; world revision 9 before and after, nothing stored."
+      - "Reviews (internal review-high): round 1 fail - a secret could reach a text port through a context binding; fixed with T_SECRET_BINDING and three new pinned examples. Round 2 pass; its non-blocking points taken (the binding's fix text, dead text keys in two examples, a line reference in triage), except that secret-wired-other-purpose.json keeps two keys and uses where one would do, which shows the refusal both ways."
+    evidence:
+      - crates/capsule-compiler/src/logic.rs
+      - crates/capsule-compiler/src/types.rs
+      - crates/capsule-runtime/tests/token.rs
+      - crates/capsule-compiler/tests/matrix.rs
+      - capsuleer-schemas/examples/invalid/secret-wired-text.json
+      - capsuleer-schemas/examples/invalid/secret-bound-text.json
+      - capsuleer-schemas/examples/invalid/text-wired-secret.json
+      - capsuleer-schemas/examples/invalid/secret-wired-other-purpose.json

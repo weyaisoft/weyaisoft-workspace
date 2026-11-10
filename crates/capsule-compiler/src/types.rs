@@ -1509,16 +1509,34 @@ pub(super) fn trial(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>, 
                     }
                 }
             }
+            // A context binding names an input of the capsule's component.
+            let source = (b["source"]["kind"] == "context")
+                .then(|| container(w, c))
+                .flatten()
+                .and_then(|owner| all.get(s(&owner["id"])))
+                .and_then(|ps| ps.iter().find(|x| x["direction"] == "in" && x["name"] == b["source"]["ref"]));
+            // A secret input bound to a readable port would put the secret into that value (REQ-0051).
+            if let (Some(p), Some(x)) = (p, source) {
+                if x["value_type"]["kind"] == "secret" && p["value_type"]["kind"] != "secret" {
+                    issue(
+                        errors,
+                        "T_SECRET_BINDING",
+                        id,
+                        &format!("{path}.bindings[{i}]"),
+                        format!(
+                            "binding of port {} to secret input {} would put {} secret into {} value",
+                            s(&p["name"]),
+                            s(&x["name"]),
+                            crate::resolve::logic::article(s(&x["value_type"]["purpose"])),
+                            crate::resolve::logic::article(s(&p["value_type"]["kind"]))
+                        ),
+                    );
+                    errors.last_mut().unwrap().fix = "Pass a secret only to a secret port of its purpose or to an effect input declared to take it; no binding turns a secret into text, a number or any other value.".into();
+                }
+            }
             // A secret port is bound only to its component's secret input of the same purpose (as in the retired
             // validate.mjs).
             if let Some(p) = p.filter(|p| p["value_type"]["kind"] == "secret") {
-                let source = (b["source"]["kind"] == "context")
-                    .then(|| container(w, c))
-                    .flatten()
-                    .and_then(|owner| all.get(s(&owner["id"])))
-                    .and_then(|ps| {
-                        ps.iter().find(|x| x["direction"] == "in" && x["name"] == b["source"]["ref"])
-                    });
                 if !source.is_some_and(|x| same_type(&x["value_type"], &p["value_type"])) {
                     issue(
                         errors,

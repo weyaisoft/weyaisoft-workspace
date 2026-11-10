@@ -157,7 +157,7 @@ checks directions and required/many flags, enforces shared compare input types a
 units, checks unit dimensions for conversions and validates list component interfaces.
 Unknown declared and bound ports include nearest-name suggestions.
 
-Secret ports (ticket 282) bind only to their component's secret input of the same purpose. On today's traces,
+Secret ports (ticket 282) bind only to their component's secret input of the same purpose, and a secret input bound to a readable port is refused (`T_SECRET_BINDING`), since it would put the secret into that value. On today's traces,
 `secret_record` mirrors the reference's `secretRecord`: a record of a secret port names a handle, and a source other
 than its own port, only where exactly one secret can arrive there (`T_SECRET_RECORD`). On older traces, the types
 phase checks one thing. A record whose port or source no longer resolves, at a step a secret can reach under today's

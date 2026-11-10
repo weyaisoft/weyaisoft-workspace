@@ -1093,7 +1093,9 @@ decisions:
       Decided by the builder (wwud; owner can overturn). The logic phase reports a wire with a secret on one side and a
       readable value, or another purpose's secret, on the other as L_SECRET_WIRE, saying which way the secret would go
       and that a secret goes only to a secret port of its purpose or an effect input declared to take it; other type
-      mismatches stay L_WIRE_TYPE. The runtime's token records a setting the image lists in confidential_settings as
+      mismatches stay L_WIRE_TYPE. A context binding of a readable port to its component's
+      secret input is refused as T_SECRET_BINDING, the reverse of the existing rule that a secret port binds only to a
+      secret input of its purpose. The runtime's token records a setting the image lists in confidential_settings as
       {"secret": true}, as a trace does, whatever its value or refusal, so a confidential value never changes a token.
       The matrix stays generated from catalogue types alone, and a test proves it names no secret capsule's handle.
     consequences: >-
