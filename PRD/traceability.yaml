@@ -11171,7 +11171,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: 46a8a6b56721dfa0ed2460a5133eeb2426a7189bec26b9defce34f711fd12449
+  reviewed_sha256: 833711bfe0341a0f74bf3b32f03f88bf0888c6fd2383f782fbc43eeb6c9d1048
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -17573,7 +17573,7 @@ files:
   - id: TST-0028
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 097a292db1c7d3582ef569325b00aa7bbf3e1abd7324d6bd927106d48fd266cb
+  reviewed_sha256: c1fc1304e655d848fa1c2fb48641903fdf1a50a30746201c767bbadb0763b86f
 - path: app/src/App.test.tsx
   role: test
   mode: inline
@@ -19103,7 +19103,7 @@ files:
   - id: IMP-0025
     reviewed_revision: 3
     review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 3.
-  reviewed_sha256: ebd8193333a7723e4b30862b06cd3ad94754ea3570a8bad37edb15dd22460e98
+  reviewed_sha256: 71ac44ad28c76092a0b8f7380d2c180b37a4450084ad89fbf130dbf28016fb6b
 - path: app/src/collapse-order.test.tsx
   role: test
   mode: inline
@@ -19705,7 +19705,7 @@ files:
   - id: TST-0026
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 79c35b86dd03493e192c67a9523769b978e7e117cf09ecf77a9ed154a149eceb
+  reviewed_sha256: 1f5c9bfd458fe7e05590f3e4797da44e888197156ec33752df706d1bdbdf4b1f
 - path: app/src/effect-handlers.tsx
   role: implementation
   mode: inline
@@ -25044,7 +25044,7 @@ files:
   - id: TST-0029
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 98cf15ae9a34cc2083905cf096690e3d19aa50379f3e84149f33b45acf88d2ab
+  reviewed_sha256: fb09df9b0bb15c246b5b574cb8d55f63a9840b51868d9609b6de18a688fc07bc
 - path: app/src/signals.test.ts
   role: test
   mode: inline
@@ -105106,7 +105106,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
-  reviewed_sha256: 596fc71426bc400ec2ae75cff9d76df87f46f3f41fb50e337f59661d6a6e87ad
+  reviewed_sha256: 2a01d26348a93d87dbf65d9162f018066ec67ba84ec001db7ca4b840eca62045
 - path: crates/capsule-compiler/tests/nearest-name-catalogue.json
   role: test
   mode: manifest
@@ -112634,7 +112634,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 6fe99c04707cfa14061b06e27d20cb4386ae607995cf2e333482642492f621ba
+  reviewed_sha256: 405706cdd1ea7fa741507b7e6ea55c7f0d38a5d04429dd80512a2024ba2e8221
 - path: docs/dashboard/README.md
   role: support
   mode: inline
