@@ -98,6 +98,12 @@ test('every capsule drawn from a stale store is marked stale in words, and the m
   expect(surface(TEXT).getAttribute('aria-busy')).toBeNull()
   // The word describes the capsule, for someone moving to it by Tab.
   expect(document.getElementById(surface(TEXT).getAttribute('aria-describedby')!)?.textContent).toBe('Stale')
+  // A capsule whose form or renderer draws no word names none, rather than an id that isn't on the page.
+  const stale = [...document.querySelectorAll<HTMLElement>('[data-capsule-state="stale"]')]
+  const named = stale.filter(element => element.hasAttribute('aria-describedby'))
+  for (const element of named) expect(document.getElementById(element.getAttribute('aria-describedby')!)?.textContent).toBe('Stale')
+  expect(named.length).toBeGreaterThan(0)
+  expect(named.length).toBeLessThan(stale.length)
   show({ stale: false })
   expect(surface(TEXT).dataset.capsuleState).toBeUndefined()
   expect(word(TEXT)).toBeUndefined()

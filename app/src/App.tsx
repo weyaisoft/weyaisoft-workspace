@@ -857,7 +857,14 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
     useLayoutEffect(() => { storeState.changed?.() }, [state, storeState.changed])
     const shownState = state === 'ready' || state === 'error' ? undefined : state
     // The Loading or Stale word describes the capsule, so moving to it by Tab says so too, not only reading it in order.
+    // Some forms and renderers draw no word, so the frame names it only once it is on the page.
     const stateId = useId()
+    useLayoutEffect(() => {
+      const element = elements.get(id)
+      if (!element) return
+      if ((shownState === 'loading' || shownState === 'stale') && document.getElementById(stateId)) element.setAttribute('aria-describedby', stateId)
+      else element.removeAttribute('aria-describedby')
+    })
     let extra: HTMLAttributes<HTMLElement> = {}
     try { extra = frameProps(image, id, frameForm, parent, frame) } catch { /* Content reports the bad setting in place. */ }
     if (alerted && extra.style?.height !== undefined) extra = { ...extra, style: { ...extra.style, height: undefined } }
@@ -874,7 +881,6 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
     useLayoutEffect(() => { elements.get(id)?.dispatchEvent(new Event('capsule-stack-change', { bubbles: true })) }, [id, floats, priority])
     const surface = <section data-capsule-id={id} data-renderer={capsule.renderer} data-form={shape}
       data-floating={floats ? 'true' : undefined} data-capsule-state={shownState} aria-busy={state === 'loading' ? true : undefined}
-      aria-describedby={shownState === 'loading' || shownState === 'stale' ? stateId : undefined}
       data-frameless={setting(capsule, 'appearance.frameless') === true ? 'true' : undefined}
       data-part={outerPart(capsule.renderer ?? '', shape)} data-part-of={id} tabIndex={0}
       aria-label={floating ? `${title ?? ''} (${floatingLabel})` : title} data-pop-out={frame.machines?.popOut(id)} {...extra}
