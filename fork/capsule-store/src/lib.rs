@@ -888,6 +888,107 @@ pub fn rollback(store: &mut impl Backend, revision: u64, capsules: &[String], ch
         Err(error) => Err(error),
     }
 }
+/// Redraw (goal 24d, REQ-0045): the app image as the world stood right after `revision`, for `person`, built from the
+/// rows now with every later change set walked back - each capsule a later one put or deleted as it was then
+/// (definition_at), each text entry a later one wrote with the value last written at or before it, and the stored
+/// values setting_values_as_of gives that reader - and emitted by the compiler as the store's image is. Nothing is
+/// guessed: a revision outside the log or a gap in it, a later change set that revised types, themes, setting
+/// catalogues or schemas, and any capsule, text entry or value the log can't give as of then refuse the redraw, naming
+/// each. Reading writes nothing.
+pub fn image_as_of(store: &impl Backend, revision: u64, person: Option<&str>) -> Result<AppImage, String> {
+    let mut rows = store.log();
+    rows.sort_by_key(|row| row.revision);
+    let mut log = vec![];
+    for row in &rows { log.push((row.revision, logged(row).ok_or_else(|| format!("logged change set {} is not a JSON object", row.revision))?)); }
+    let world = store.world();
+    let Some(first) = log.first().map(|(r, _)| *r) else {
+        return Err(format!("History holds no saved changes yet, so it can't redraw revision {revision}"));
+    };
+    if revision > world.revision || revision + 1 < first {
+        return Err(format!("Revision {revision} is outside the log; it can redraw revisions {} to {}", first - 1, world.revision));
+    }
+    if let Some(gap) = (first..=world.revision).find(|r| log.binary_search_by_key(r, |(at, _)| *at).is_err()) {
+        return Err(format!("The log has no entry for revision {gap}, so it can't redraw revision {revision}"));
+    }
+    let later: Vec<&(u64, Value)> = log.iter().filter(|(r, _)| *r > revision).collect();
+    for (field, what) in [("types", "types"), ("themes", "themes"), ("catalogues", "setting catalogues"), ("schemas", "schemas")] {
+        if let Some((at, _)) = later.iter().find(|(_, c)| !list(&c[field]).is_empty()) {
+            return Err(format!("Revision {at} revised {what}, and a redraw can't put {what} back yet, so it can't redraw revision {revision}"));
+        }
+    }
+    let mut now = store.rows();
+    let mut unknown: Vec<String> = vec![];
+    let mut next = now.documents.iter().map(|d| d.ordinal).max().map_or(0, |o| o + 1).max(world.next_document);
+    let mut add_document = |documents: &mut Vec<Document>, name: String| { let ordinal = next; next += 1;
+        documents.push(Document { ordinal, name, template: "null".into(), active: true }); ordinal };
+    // Capsules: each one a later change set touched, as it was then.
+    let mut touched: Vec<String> = later.iter()
+        .flat_map(|(_, c)| list(&c["put"]).iter().map(|e| &e["capsule"]["id"]).chain(list(&c["delete"]).iter().map(|e| &e["id"])))
+        .filter_map(|id| id.as_str().map(String::from)).collect();
+    touched.sort();
+    touched.dedup();
+    let mut retired: std::collections::BTreeSet<u64> = Default::default();
+    for id in &touched {
+        let current = now.capsules.iter().position(|c| &c.id == id);
+        let body = current.and_then(|at| serde_json::from_str::<Value>(&now.capsules[at].body).ok());
+        match (definition_at(&log, revision, id, body), current) {
+            (Definition::Body(b), Some(at)) => now.capsules[at].body = b.to_string(),
+            (Definition::Body(b), None) => {
+                let document = add_document(&mut now.documents, format!("redraw@{revision}.capsule.{id}"));
+                now.capsules.push(Capsule { id: id.clone(), document, slot: 0, standalone: true, body: b.to_string() });
+            }
+            (Definition::Absent, Some(at)) => { let row = now.capsules.remove(at); if row.standalone { retired.insert(row.document); } }
+            (Definition::Absent, None) => {}
+            (Definition::Unknown(why), _) => unknown.push(why),
+        }
+    }
+    // Text: each entry a later change set wrote, with the value last written at or before the revision. One the log
+    // never wrote by then is new since when its row is in the text document the first later write added for it.
+    let mut keys: Vec<(String, String)> = later.iter().flat_map(|(_, c)| c["text"].as_object().into_iter().flatten()
+        .flat_map(|(locale, entries)| entries.as_object().into_iter().flatten().map(move |(key, _)| (locale.clone(), key.clone())))).collect();
+    keys.sort();
+    keys.dedup();
+    for (locale, key) in keys {
+        let then = log.iter().rev().filter(|(r, _)| *r <= revision).find_map(|(_, c)| c["text"][&locale][&key].as_str().map(String::from));
+        let at = now.text.iter().position(|t| t.locale == locale && t.key == key);
+        let added = || {
+            let (written, _) = later.iter().find(|(_, c)| c["text"][&locale][&key].is_string())?;
+            let row = &now.text[at?];
+            now.documents.iter().find(|d| d.ordinal == row.document).map(|d| d.name.ends_with(&format!("@{written}.text.{locale}")))
+        };
+        match (then, at) {
+            (Some(value), Some(at)) => now.text[at].value = value,
+            (None, Some(at)) if added() == Some(true) => { now.text.remove(at); }
+            _ => unknown.push(format!("Text {key} ({locale}) was last written before the log began, so its text as of revision {revision} isn't known")),
+        }
+    }
+    // A text document left with no entries (one a key new since added) wasn't there then either.
+    for document in &now.documents {
+        let text = serde_json::from_str::<Value>(&document.template).is_ok_and(|t| t["schema"] == "capsuleer/text@1");
+        if text && !now.text.iter().any(|t| t.document == document.ordinal) { retired.insert(document.ordinal); }
+    }
+    // Stored values: as of the revision, as that reader may see them.
+    let values = setting_values_as_of(store, revision, None, person)?;
+    unknown.extend(values.unknown.iter().map(|u| format!("{} on {} ({}): {}", u.setting, u.capsule, u.scope, u.reason)));
+    if !unknown.is_empty() {
+        return Err(format!("Revision {revision} can't be redrawn: {}", unknown.join("; ")));
+    }
+    retired.extend(now.settings.iter().map(|v| v.document));
+    let mut settings = vec![];
+    for mut value in values.values {
+        if value.document == 0 || !now.documents.iter().any(|d| d.ordinal == value.document) {
+            value.document = add_document(&mut now.documents, format!("redraw@{revision}.value.{}", value.id));
+        }
+        retired.remove(&value.document);
+        settings.push(value);
+    }
+    now.settings = settings;
+    now.documents.retain(|d| !retired.contains(&d.ordinal));
+    let documents = materialize(now)?;
+    let mut session = Session::from_documents(embedded::SCHEMAS, embedded::INDEX, &borrowed(&documents));
+    let bytes = session.emit_documents(&[], revision).map_err(|refused| report(&refused))?;
+    Ok(AppImage { singleton: 0, revision, image: String::from_utf8(bytes).map_err(|e| e.to_string())? })
+}
 /// As of (goal 7, REQ-0045): the stored values that held right after `revision` was saved, worked out from the current
 /// values by walking the change set log back from now and undoing each later change set, newest first, as undo does: a
 /// set that replaced nothing is undone by removing its value, one that replaced a stored revision and a reset by putting

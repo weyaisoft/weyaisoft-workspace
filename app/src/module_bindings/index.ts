@@ -43,6 +43,7 @@ import UndoChangeSetReducer from "./undo_change_set_reducer";
 // Import all procedure arg schemas
 import * as AppImageProcedure from "./app_image_procedure";
 import * as HistoryProcedure from "./history_procedure";
+import * as ImageAsOfProcedure from "./image_as_of_procedure";
 import * as LastingProcedure from "./lasting_procedure";
 import * as PersonStateProcedure from "./person_state_procedure";
 import * as ReadWorldRevisionProcedure from "./read_world_revision_procedure";
@@ -84,6 +85,7 @@ const reducersSchema = __reducers(
 const proceduresSchema = __procedures(
   __procedureSchema("app_image", AppImageProcedure.params, AppImageProcedure.returnType),
   __procedureSchema("history", HistoryProcedure.params, HistoryProcedure.returnType),
+  __procedureSchema("image_as_of", ImageAsOfProcedure.params, ImageAsOfProcedure.returnType),
   __procedureSchema("lasting", LastingProcedure.params, LastingProcedure.returnType),
   __procedureSchema("person_state", PersonStateProcedure.params, PersonStateProcedure.returnType),
   __procedureSchema("read_world_revision", ReadWorldRevisionProcedure.params, ReadWorldRevisionProcedure.returnType),
