@@ -3183,3 +3183,23 @@ entries:
     evidence:
       - app/src/live-store.test.tsx
       - app/src/live-store.ts
+  - date: "2026-11-10"
+    task_id: goal23a_map_layers
+    summary: Goal 23 slice a - the app map shows one layer at a time (structure, logic and wires, data bindings, settings) with each item's lines and the image's own settings, and the focused row's Locate shows its capsule in the shell.
+    status: verified
+    changes:
+      - "Decision map_layers (builder, wwud). app/src/app-map.tsx - mapLayer and the Layer choice: a logic graph's type, parts, wires and machine states, a step's op, each input binding and what a family member stands for, each setting above the catalogue default with its value and layer, and the app's own settings, searchable by setting; a confidential value shows as confidential; 26 CAS words (3f2e311f, 847909bf)."
+      - "app/src/locate.tsx - Locate opens the page holding the capsule and focuses it, or the nearest drawn capsule holding it with a notice whose Dismiss is a focus stop; it refuses on its row a capsule no page or bar holds, a hidden one (saying when Restore can't bring it back) or one inside a hidden capsule (3f2e311f, 964caff9, d0741575)."
+      - "app/src/store.ts withStoredValues - the drawn image lists a setting with any value stored secret in confidential_settings, as capc labels it, so an image emitted before the secret was stored still hides it (63d34ad9)."
+      - "app/screen-check.mjs names the map's Layer choice and Locate as focus stops (63d34ad9)."
+      - "PRD/triage.md - the effect notice's Dismiss focus gap, Locate inside a closed bar, the bottom bar's closed strip outline, and another person's secret personal value."
+    verification:
+      - "From app/ - src/app-map.test.ts 13 and src/map-layers.test.tsx 5 passed; tsc clean. The stored-secret and search checks each failed with their fix taken out. Browser: map, map-types, keyboard-reach, map-zoom, keyboard-pass and hide-restore, 61 passed; frameless-edges-screen 12 passed after the screen check learnt the new stops."
+      - "Code review (internal review-high): round 1 fail - the new Tab stops broke the browser tests, and the app settings resolved in key order; fixed. Round 2 fail - the new files lacked their trace origins; fixed. Round 3 pass, with two points: a value stored secret after the image was emitted showed, and search ignored the app settings; both fixed (63d34ad9). Round 4 pass, with two non-blocking points: another person's secret personal value (triage), and a stronger stored-secret test."
+      - "UI check (internal qa-high, headless, store copy, 1440, 375 and 320 px and by keyboard): fail - the notice's Dismiss was no focus stop and under 24 px; both fixed (964caff9); three other points on triage."
+      - "Live check on a copy of owner's store (temp/cas-23, store port 3423) - the Layer choice offers four layers; structure 580 rows, logic 493, bindings 159, settings 140 with 2 app settings, the confidential one shown as confidential; search theme in settings keeps 3 rows; Locate of cas.pages.settings.theme opens the Settings page and focuses it; no sideways overflow at 1440 or 320 px; one page load, no console errors."
+    evidence:
+      - app/src/app-map.test.ts
+      - app/src/map-layers.test.tsx
+      - app/map-browser.test.mjs
+      - app/src/locate.tsx
