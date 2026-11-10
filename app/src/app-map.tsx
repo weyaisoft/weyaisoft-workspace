@@ -352,7 +352,6 @@ function Zoom({ view, zoom, title, go }: { view: RendererView; zoom: MapZoom; ti
   </>
 }
 
-// The map's words for a box, from its text table; an image built before the word existed keeps the English.
 // Goal 16 (REQ-0050, decision matrix_in_app_map): an app_map whose view input is types draws the capability matrix
 // (capsuleer-schemas/matrix), generated from the same schemas the image was built and checked against, so it agrees with
 // the image readImage accepted. One row per capsule type, a disclosure that opens to its renderer, forms, parts, what
@@ -386,8 +385,8 @@ export function MapTypes({ view, load = loadTypeRows }: { view: RendererView; lo
     load().then(found => { if (live) setRows(found) }, (error: Error) => { if (live) setFailed(error.message) })
     return () => { live = false }
   }, [load])
-  if (failed !== undefined) return <p role="alert" className="capsule-error">{`The capability matrix did not load. ${failed}`}</p>
-  if (!rows) return <p className="app-map-none">{view.word('cas.map.types_loading')}</p>
+  if (failed !== undefined) return <p role="alert" className="capsule-error">{`${view.word('cas.map.types_failed')} ${failed}`}</p>
+  if (!rows) return <p role="status" className="app-map-none">{view.word('cas.map.types_loading')}</p>
   const none = view.word('cas.map.type_none')
   const line = (key: string, list: readonly string[], gaps: Record<string, string> = {}) =>
     <p className="app-map-ports">{fillWords(view.word(key), { ...gaps, list: list.length > 0 ? list.join(', ') : none })}</p>
@@ -402,6 +401,7 @@ export function MapTypes({ view, load = loadTypeRows }: { view: RendererView; lo
     </details></li>)}</ul>
 }
 
+// The map's words for a box, from its text table; an image built before the word existed keeps the English.
 export function boxTemplate(word: RendererView['word']) {
   try { const found = word('cas.map.box'); if (found.trim()) return found } catch { /* The image predates the key. */ }
   return 'At {x}, {y} px, {width} × {height} px'

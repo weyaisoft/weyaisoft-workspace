@@ -105,6 +105,7 @@
     "cas.pages.map.types.title": "Types",
     "cas.pages.map.types.help": "Each row is one capsule type from the capability matrix, which is generated from the schemas. Open a row to see its renderer, the forms it can be drawn in, its parts, what each of its hosts can hold, the events it can raise and the actions a command can ask of it.",
     "cas.map.types_loading": "Loading the capability matrix.",
+    "cas.map.types_failed": "The capability matrix did not load.",
     "cas.map.type_renderer": "Renderer: {list}",
     "cas.map.type_forms": "Forms: {list}",
     "cas.map.type_parts": "Parts: {list}",

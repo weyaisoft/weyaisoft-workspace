@@ -8822,6 +8822,7 @@
    "cas.map.type_none": {"source":{"path":"/entries/cas.map.type_none","text":"en-GB"},"text":"none"},
    "cas.map.type_parts": {"source":{"path":"/entries/cas.map.type_parts","text":"en-GB"},"text":"Parts: {list}"},
    "cas.map.type_renderer": {"source":{"path":"/entries/cas.map.type_renderer","text":"en-GB"},"text":"Renderer: {list}"},
+   "cas.map.types_failed": {"source":{"path":"/entries/cas.map.types_failed","text":"en-GB"},"text":"The capability matrix did not load."},
    "cas.map.types_loading": {"source":{"path":"/entries/cas.map.types_loading","text":"en-GB"},"text":"Loading the capability matrix."},
    "cas.map.wire": {"source":{"path":"/entries/cas.map.wire","text":"en-GB"},"text":"{from} to {to}"},
    "cas.map.wires": {"source":{"path":"/entries/cas.map.wires","text":"en-GB"},"text":"Wires"},
