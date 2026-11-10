@@ -1005,6 +1005,23 @@ decisions:
       - "Only a window resize, or a person's key, pointer, wheel or touch since the last pass, starts fresh signal chains; a scroll or focus change on its own continues the chain, since a run's navigate can cause it (goal 15b review, 2026-11-10)."
       - "The runtime works the token out on request (the token call), against the session's image and the stored values the host gives; the app holds it, once per session and stored values, and again after retokenise."
       - "A raised run that fails, or succeeds after a failure the app shows (the run op's failed_before), counts as a change and gives back its chain, since either flips the status signal; so a capsule reacting to its own status stops at its chain budget, and a run refused for its budget keeps the exhausted chain until a fresh input. A run the runtime refuses outright (a payload its trigger refuses) gives back no chain, so the app keeps the one it handed in."
+  - id: status_line_wraps
+    date: "2026-11-10"
+    title: A status line in full or compact form wraps rather than cut off
+    status: accepted
+    context: >-
+      A capsule's status line was one line ending in an ellipsis at its part's width (ticket 2299's D1). The UI check of
+      goal 15d found the signals showcase's line cut off at 375 and 320 px, so visible, focused and status could not be
+      read there, with nothing else showing the full text; the Gallery's Kept between visits line was cut off the same
+      way, and goal 14c's UI check had logged the Where it is line at risk (PRD/triage.md). Text lost at 320 px fails
+      the accessibility AGENTS.md asks for (WCAG 1.4.10 reflow).
+    decision: >-
+      Decided by the builder (wwud; owner can overturn). In full and compact form a status line wraps at its part's
+      width, breaking anywhere a word is too long; in line form it stands in for the title inside the heading, so it
+      stays one line cut off with an ellipsis, as a line form's title is.
+    consequences:
+      - "app/src/style.css draws it; app/status-line-browser.test.mjs D1 proves a long text wraps in full and compact form and is cut off in line form."
+      - "A capsule whose status line is long grows taller at narrow widths instead of hiding the end of its text."
   - id: package_effects_in_image
     date: "2026-11-09"
     title: A package's effect actions travel in the app image's effects table, as its units do

@@ -225,9 +225,11 @@ body { margin: 0; }
 [data-form="control"] > .capsule-heading { font-weight: 500; }
 [data-form="line"] { padding: 4px var(--theme-pad); border-width: 0 0 1px; border-radius: 0; background: none; }
 [data-form="line"] > .capsule-heading { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 400; }
-/* A capsule's status line (src/renderers.tsx): plain text cut off with an ellipsis at the part's width. full draws it
-   below the body, compact under the title, and line in the title's place, inside the heading. */
-.capsule-status-line { display: block; min-width: 0; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* A capsule's status line (src/renderers.tsx): plain text. full draws it below the body and compact under the title,
+   wrapping at the part's width so none of it is lost at 320 px (decision status_line_wraps); line draws it in the
+   title's place, inside the heading, on one line cut off with an ellipsis as the title would be. */
+.capsule-status-line { display: block; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+[data-form="line"] > .capsule-heading > .capsule-status-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* A capsule's count badge (src/renderers.tsx): its number after the title, or in the icon's top corner. */
 .capsule-count-badge { display: inline-block; min-width: 1.6em; margin-left: 6px; padding: 0 6px; border: 1px solid var(--theme-accent); border-radius: 999px; color: var(--theme-text); background: var(--theme-surface); font-size: 0.85em; line-height: 1.4; text-align: center; }
 [data-form="icon"]:has(> .capsule-count-badge) { position: relative; }
