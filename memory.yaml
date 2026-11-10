@@ -173,11 +173,12 @@ active_tasks:
     blockers: []
   - id: goal22a_theme_follow_rules
     outcome: "Goal 22 slice a (REQ-0033, TST-0017) - the app's theme follows the device's light or dark mode when Follow device is on, ordered theme rules by page and time of day pick it otherwise, and the person's own pick wins; settings catalogue 8 adds appearance.theme_follow_device and appearance.theme_rules, and Settings shows a Follow device switch."
-    status: in_progress
+    status: done
     acceptance_check: "Follow device restyles the drawn app live when the device flips, a timed rule restyles at its window's edge with no reload, rules apply in order by page and time and the person's own pick wins (src/theme.test.tsx); capc refuses a rule naming an unknown theme, a time past the day, a rule with no theme and Follow device as text; a store at catalogue 7 steps to 8; a review, a UI check and a live check on a copy of owner's store (Settings, Theme, Follow device, then the device's colour scheme flipped) pass; the local gate and the validator pass."
     evidence:
       - "Decision theme_follow_rules_and_shapes (builder, wwud) - Follow device as an on/off setting, rules shared only, the person's own value first."
       - "Branch feat/device-theme - settings catalogue 8 (release 7 kept, migration 8, ledger, text), src/theme.ts (activeTheme order, live device query, rule clock), the Settings switch, one valid and four refused examples. src/theme.test.tsx and try-theme 39 passed (the live restyle tests fail without the App wiring); capc corpus 86 valid, 520 refused; the dev-store and catalogue-version Python tests passed."
+      - "Done 2026-11-10 - review, re-review, UI check, store tests and live check are in changelog.yaml (goal22a_theme_follow_rules). Slice 22b (wallpaper, density and shape tokens, a capsule's own shape) is next, on feat/theme-shapes."
     blockers: []
   - id: goal13d_effect_handlers
     outcome: "Goal 13 slice d (REQ-0041, 'declared effects run through their fixed handlers') - CAS runs the effects a state machine run hands it: a navigate effect (open_capsule) shows the page or focuses the capsule it names, and a notice effect (notify) shows its text in the app's notice area. A request effect, which needs an approval CAS has no screen for yet, shows a notice saying it is waiting instead of being dropped."
