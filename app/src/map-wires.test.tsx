@@ -106,17 +106,18 @@ const drawing = () => {
   const lines = [...svg.querySelectorAll('path[data-map-line]')].map(path => {
     const numbers = path.getAttribute('d')!.match(/[A-Z]|-?[\d.]+/g)!
     const runs: { from: number; to: number; y: number }[] = [], drops: { from: number; to: number; x: number }[] = [], points: number[][] = []
+    const curves: { across: number; climb: number }[] = []
     let x = 0, y = 0
     for (let at = 0; at < numbers.length;) {
       const command = numbers[at++], take = (count: number) => numbers.slice(at, at += count).map(Number)
       if (command === 'M') [x, y] = take(2)
-      else if (command === 'C') { const c = take(6); points.push([c[0], c[1]], [c[2], c[3]]); [x, y] = c.slice(4) }
+      else if (command === 'C') { const c = take(6); curves.push({ across: c[4] - x, climb: Math.abs(c[5] - y) }); points.push([c[0], c[1]], [c[2], c[3]]); [x, y] = c.slice(4) }
       else if (command === 'H') { const [to] = take(1); runs.push({ from: Math.min(x, to), to: Math.max(x, to), y }); x = to }
       else if (command === 'V') { const [to] = take(1); drops.push({ from: Math.min(y, to), to: Math.max(y, to), x }); y = to }
       points.push([x, y])
     }
     return { from: path.getAttribute('data-map-from')!, to: path.getAttribute('data-map-to')!, kind: path.getAttribute('data-map-line')!,
-      runs, drops, points, start: points[0][1], end: `${x},${y}`, endY: y, top: Math.min(...points.map(point => point[1])) }
+      runs, drops, curves, points, start: points[0][1], end: `${x},${y}`, endX: x, endY: y, top: Math.min(...points.map(point => point[1])) }
   })
   const [, , wide, high] = svg.getAttribute('viewBox')!.split(' ').map(Number)
   return { boxes, lines, wide, high }
@@ -158,7 +159,16 @@ test('lines into a busy box land at least an arrow apart, the box growing to fit
     const busiest = Math.max(...boxes.map(box => lines.filter(line => line.to === box.id).length))
     expect(busiest, id).toBeGreaterThanOrEqual(4)
     // Every line lands on a straight run at least an arrow plus a margin long, so lines into one box part before their arrows.
-    for (const line of lines) expect(line.runs.at(-1)!.to - line.runs.at(-1)!.from, `${line.from}>${line.to}`).toBeGreaterThanOrEqual(14)
+    for (const line of lines) {
+      const last = line.runs.at(-1)!
+      expect([last.to, last.y], `${line.from}>${line.to}`).toEqual([line.endX, line.endY])
+      expect(last.to - last.from, `${line.from}>${line.to}`).toBeGreaterThanOrEqual(14)
+    }
+    // A steep climb widens the gaps so its curve runs at least a third of the climb across: lines climbing into one box
+    // don't bunch. flips climbs well past what the narrowest gap (56px) would allow.
+    const curves = lines.flatMap(line => line.curves)
+    if (id === 'cas.pages.showcase.signals.flips') expect(Math.max(...curves.map(curve => curve.climb))).toBeGreaterThan(3 * (56 - 14))
+    for (const curve of curves) expect(curve.across, id).toBeGreaterThanOrEqual(curve.climb / 3)
     clear()
     cleanup()
   }

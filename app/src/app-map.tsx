@@ -541,8 +541,8 @@ function Zoom({ view, zoom, title, go, reach, arrived, locate, unlocated }: { vi
 // of its own in each column it crosses, so it runs between boxes, never under one; a line back (a loop, found by a walk in
 // node order) runs over the top of the boxes in a lane of its own, turning down through the gaps on tracks of its own, clear
 // of the arrows there. Each line leaves and enters at its own point on its box's edge, at least an arrow apart (a box grows
-// to fit its lines), and lands on a straight run (BOX.land) so lines into one box part before their arrows; the gaps widen
-// with the steepest climb across them, so climbing lines don't bunch. Arrows keep one size whatever the line's weight. The picture shrinks to fit down to MIN_SCALE of its size, then scrolls
+// to fit its lines), and lands on a straight run (BOX.land) so lines into one box part before their arrows; every gap widens
+// to the steepest climb across any of them, so climbing lines don't bunch and the columns stay evenly spaced. Arrows keep one size whatever the line's weight. The picture shrinks to fit down to MIN_SCALE of its size, then scrolls
 // in its own box (a focus stop while it scrolls), never the page. It is for the eye only: the node list, wires and order
 // around it say the same in words. Box widths come from the drawn titles' measured length, or before that (and where
 // nothing is laid out) from BOX.char, a little over the 12px font's mean glyph.
@@ -632,7 +632,7 @@ function Diagram({ zoom, title, label }: { zoom: MapZoom; title: (id: string) =>
     return Math.max(...ys.slice(1).map((y, index) => Math.abs(y - ys[index])))
   }))
   const gap = Math.max(loopGap, Math.ceil(2 * BOX.land + climb / 3))
-  for (const place of at.values()) place.x = left + place.x * (width + gap)
+  for (const spot of at.values()) spot.x = left + spot.x * (width + gap)
   const total = { x: left + columns.length * width + (columns.length - 1) * gap + right, y: deepest + BOX.pad }
   const curve = (x1: number, y1: number, x2: number, y2: number) => {
     const bend = (x2 - BOX.land - x1) / 2

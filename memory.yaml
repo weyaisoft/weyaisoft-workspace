@@ -179,7 +179,7 @@ active_tasks:
     evidence:
       - "Decision (builder, wwud) - map_wires."
       - "Branch feat/map-wires from feat/map-layers - src/app-map.tsx mapZoom order and lines, Diagram, stub buttons; 2 CAS words. src/map-zoom.test.ts, src/map-wires.test.tsx and src/map-layers.test.tsx 20 passed; tsc clean."
-      - "Review and UI check fixes - lines routed between boxes and loops over the top, ends an arrow apart, readable down to 0.8 then scrolling in its own box, Locate where a stub arrives; 3 CAS words in all. src/map-wires.test.tsx 10 passed; the map files 28 passed, the related set 2096 passed, map-zoom-browser.test.mjs 12 passed; review round 3 and UI check round 2 pass."
+      - "Review and UI check fixes - lines routed between boxes and loops over the top, ends an arrow apart, readable down to 0.8 then scrolling in its own box, Locate where a stub arrives; 3 CAS words in all. src/map-wires.test.tsx 10 passed; the map files 28 passed, the related set 2096 passed, map-zoom-browser.test.mjs 12 passed; review rounds 3 and 4 and UI check round 2 pass."
     blockers: []
   - id: goal23a_map_layers
     outcome: "Goal 23 slice a (REQ-0035) - the app map shows one layer at a time (structure, logic and wires, data bindings, settings), with each layer item's lines and the image's own settings, and the focused row's Locate shows its capsule in the shell."
