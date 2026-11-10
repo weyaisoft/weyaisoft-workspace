@@ -174,7 +174,7 @@ active_tasks:
     blockers: []
   - id: goal23b_map_wires
     outcome: "Goal 23 slice b (REQ-0035) - a zoom draws its children as a diagram, thin lines for value wires and thick ones for a script's order, lists the order in words, and each stub zooms to where its other end is drawn."
-    status: in_progress
+    status: done
     acceptance_check: "On the Map a script's zoom draws a thin value line and a thick order line with its order in words; a stub, by keyboard, zooms to its other end's parent and focuses that end's node; review and UI check pass; a live check on a copy of owner's store; the local gate and the validator pass."
     evidence:
       - "Decision (builder, wwud) - map_wires."

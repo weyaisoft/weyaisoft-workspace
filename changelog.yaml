@@ -3265,6 +3265,7 @@ entries:
       - "UI check (internal qa-high, headless, store copy, 1440, 375 and 320 px and by keyboard): round 1 fail - lines under boxes, the pop-out machine has no stub, an unreadable scale and stacked arrows; fixed (000e85eb, 503d80e6). Round 2 pass over all 580 zooms and 8 stubs, by keyboard and mouse, with three points: climbing lines bunching (fixed, ee806d4a), the Locate ring over the id (fixed, ee806d4a), layer search wording (triage)."
       - "Live check on a copy of owner's store (temp/cas-23b, store port 3424) - alerts.log draws a 1.5px value line and a 4px order line with its order in words, at 1440 and 320 px; on climate.guard.checks Tab reaches the stub and Enter arrives at climate.guard.pick, focused, with 4 value lines; the Logic layer finds both pop-out machines, casmachines.popout zooming to 7 nodes, 0 stubs and a diagram; no sideways overflow; one page load, no console errors. Screenshots of errorcases.s and signals.flips show no line through a box and each arrow at its own point, and the arrived node's focused Locate clear of the id."
       - "The goal's check names the pop-out machine for clicking a stub and pressing Locate; on this store neither pop-out machine has a stub and Locate refuses both, so the check ran on climate.guard.checks (decision map_wires) - put to owner."
+      - "Local gate - scripts/ci.py --event pr --base origin/main: 14 steps passed (105.6s)."
     evidence:
       - app/src/app-map.tsx
       - app/src/map-wires.test.tsx
