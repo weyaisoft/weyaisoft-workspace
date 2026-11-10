@@ -11,9 +11,26 @@
         ]
       }
     ],
+    "PostToolUse": [
+      {
+        "matcher": ".*(Bash|PowerShell).*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "input=$(cat); case \"$input\" in *'gh pr merge'*) common=$(git -C \"$CLAUDE_PROJECT_DIR\" rev-parse --path-format=absolute --git-common-dir 2>/dev/null); py=\"${common%/.git}/temp/traceability-venv/Scripts/python.exe\"; [ -x \"$py\" ] || py=python; printf '%s' \"$input\" | \"$py\" -B \"$CLAUDE_PROJECT_DIR/scripts/merged_leftovers.py\";; esac",
+            "statusMessage": "Clearing what the merge left behind"
+          }
+        ]
+      }
+    ],
     "Stop": [
       {
         "hooks": [
+          {
+            "type": "command",
+            "command": "common=$(git -C \"$CLAUDE_PROJECT_DIR\" rev-parse --path-format=absolute --git-common-dir 2>/dev/null); py=\"${common%/.git}/temp/traceability-venv/Scripts/python.exe\"; [ -x \"$py\" ] || py=python; \"$py\" -B \"$CLAUDE_PROJECT_DIR/scripts/merged_leftovers.py\"",
+            "statusMessage": "Clearing merged worktrees, branches and stray folders"
+          },
           {
             "type": "command",
             "command": "common=$(git -C \"$CLAUDE_PROJECT_DIR\" rev-parse --path-format=absolute --git-common-dir 2>/dev/null); py=\"${common%/.git}/temp/traceability-venv/Scripts/python.exe\"; [ -x \"$py\" ] || py=python; \"$py\" -B \"$CLAUDE_PROJECT_DIR/scripts/records_drift.py\"",

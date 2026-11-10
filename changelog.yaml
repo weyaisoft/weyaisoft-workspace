@@ -3245,6 +3245,7 @@ entries:
       - "UI check (internal qa-high, headless, store copy, 1440, 375 and 320 px and by keyboard): fail - the notice's Dismiss was no focus stop and under 24 px; both fixed (964caff9); three other points on triage."
       - "Live check on a copy of owner's store (temp/cas-23, store port 3423) - the Layer choice offers four layers; structure 580 rows, logic 493, bindings 159, settings 140 with 2 app settings, the confidential one shown as confidential; search theme in settings keeps 3 rows; Locate of cas.pages.settings.theme opens the Settings page and focuses it; no sideways overflow at 1440 or 320 px; one page load, no console errors."
       - "Local gate - scripts/ci.py --event pr --base origin/main: 14 steps passed (119.9s)."
+      - "Correction (2026-11-10): the line above is the workflow steps only. The builder took it for the gate's end and merged before the impacted tests ran (it stopped 23a's gate itself). Rerun on main after both merges: cargo test and the runtime build passed; vitest related 3059 passed, 1 failed - map-browser.test.mjs:258 expects End to reach the Theme row, and 22b's theme-follow-device row now matches the same search, last; fixed with goal 23c. The gate now ends with ci: gate passed or ci: gate failed (task merged_leftovers_hook)."
     evidence:
       - app/src/app-map.test.ts
       - app/src/map-layers.test.tsx
@@ -3266,11 +3267,71 @@ entries:
       - "Live check on a copy of owner's store (temp/cas-23b, store port 3424) - alerts.log draws a 1.5px value line and a 4px order line with its order in words, at 1440 and 320 px; on climate.guard.checks Tab reaches the stub and Enter arrives at climate.guard.pick, focused, with 4 value lines; the Logic layer finds both pop-out machines, casmachines.popout zooming to 7 nodes, 0 stubs and a diagram; no sideways overflow; one page load, no console errors. Screenshots of errorcases.s and signals.flips show no line through a box and each arrow at its own point, and the arrived node's focused Locate clear of the id."
       - "The goal's check names the pop-out machine for clicking a stub and pressing Locate; on this store neither pop-out machine has a stub and Locate refuses both, so the check ran on climate.guard.checks (decision map_wires) - put to owner."
       - "Local gate - scripts/ci.py --event pr --base origin/main: 14 steps passed (105.6s)."
+      - "Correction (2026-11-10): the line above is the workflow steps only. The builder took it for the gate's end and merged before the impacted tests ran (it stopped at that line). Rerun on main after both merges: cargo test and the runtime build passed; vitest related 3059 passed, 1 failed - map-browser.test.mjs:258 expects End to reach the Theme row, and 22b's theme-follow-device row now matches the same search, last; fixed with goal 23c. The gate now ends with ci: gate passed or ci: gate failed (task merged_leftovers_hook)."
     evidence:
       - app/src/app-map.tsx
       - app/src/map-wires.test.tsx
       - app/map-zoom-browser.test.mjs
       - app/screen-check.mjs
+  - date: "2026-11-10"
+    task_id: merged_leftovers_hook
+    summary: A hook clears what a merge leaves behind - merged worktrees, their branches and junction-only folders beside the repository - right after gh pr merge and on every Stop, and the local gate prints each step as it starts and one end line, ci gate passed or failed.
+    status: verified
+    changes:
+      - "scripts/merged_leftovers.py, wired in .claude/settings.json as a PostToolUse hook (a shell check runs it only after gh pr merge) and the first Stop hook. A commit counts as merged when it is in origin's default branch but off its first-parent line, so fresh branches and checkouts on main stay; a worktree with uncommitted work, an unreadable status or ignored files outside temp/ and build output keep it too, a locked worktree is named and left, and a busy one is named and blocks a Stop once so the builder stops what holds it; a worktree is renamed aside first, so one a process works in stays whole; Capsuleer-merge, whose temp/cas is owner's store, is locked; junctions are unlinked before removal and never followed; a Stop blocks once and never traps the turn."
+      - "scripts/ci.py and scripts/impacted_tests.py - each step says when it starts; the gate ends with ci: gate passed or ci: gate failed, a refused gate too."
+      - "Skill capsuleer-build steps 3 and 5, and pattern gate_ends_at_its_last_line."
+    verification:
+      - "scripts/tests - test_merged_leftovers.py 19 passed (a real bare origin, clone and sibling worktrees with junctions; a process working inside a merged worktree keeps it whole; main moving on keeps fresh branches and an ignored file in a checkout on main; a corrupt index keeps uncommitted work); test_ci.py, test_impacted_tests.py, test_ci_edges.py passed; test_git_hooks.py 20 passed (it runs the scripts suite inside a git hook, which first caught GIT_DIR leaking into the tests)."
+      - "Code review (internal review-high): round 1 fail - fresh branches and checkouts on main were deleted once main moved on, and a failed git status read as clean; both fixed with tests (4c6a3f8b), with the non-blocking points (busy check, locked worktrees, a trapped Stop, the hook's cost on every call - 522 ms, now 238 ms - no prompt on fetch, the repository from the script's own place, a refused gate's end line)."
+      - "Code review round 2 (internal review-high): fail - a merged worktree's ignored files (a live store under an ignored folder) were deleted unseen; fixed with a test (ignored files outside temp/ and build output keep the worktree) and Capsuleer-merge locked; also fixed: busy and locked worktrees named, a failed branch delete or stray removal reported, half-done removals moved beside the repository. Deferred to triage: a fresh branch stacked on a merged feature."
+      - "Code review round 3 (internal review-high): fail - four reporting paths had no test that failed without them (a branch git won't delete, a held stray folder, a held half-done leftover, the leftover's place beside the repository); tests added (the last of them still passed with its fix undone - see round 4), and old leftovers now clear before the worktree pass so a held one never makes a worktree look busy. Not taken: moving removals into housekeeping's quarantine - owner asked that what is merged goes. On triage: a sweep that errors partway reports nothing."
+      - "Local gate on de367f51 - scripts/ci.py --event pr --base origin/main: workflow 4 steps, impacted tests 10 steps passed in 366.4s, ci: gate passed; scripts/validate_traceability.py --base origin/main passed."
+      - "Code review round 4 (internal review-high): fail - by mutation, the aside-beside-the-repository test and the taken-aside-name test still passed with their fixes undone. The first now makes the removal fail and checks the aside lands beside the repository and clears on the next run; the second checks nothing is reported busy. Each fails with its fix reverted; 19 hook tests pass."
+      - "Code review round 5 (internal review-high): pass - both round-4 tests fail with their fixes undone (checked by mutation); Windows refused renaming a folder aside while a hidden process held a file in it open, opened Python's way and with delete sharing. Taken from its points: a merged worktree a process holds now blocks a Stop once, like other leftovers, instead of only being mentioned (test changed); trace hashes and a gate rerun on the final head."
+      - "Local gate on fb8e2178 (after merging main with goal 23c) - scripts/ci.py --event pr --base origin/main: workflow steps and impacted tests 10 steps passed in 372.2s, ci: gate passed; scripts/validate_traceability.py --base origin/main exit 0. The run before it failed at once (Duplicate YAML key: task_id): keeping both sides of the changelog conflict had dropped the line that starts goal 23c's entry; restored."
+    evidence:
+      - scripts/merged_leftovers.py
+      - scripts/tests/test_merged_leftovers.py
+      - scripts/ci.py
+  - date: "2026-11-10"
+    task_id: goal23c_map_minimap
+    summary: Goal 23 slice c - a minimap strip above the app map's tree draws each shown row as a bar, marks the current row and outlines the rows on screen, stays at the top of the window as the page scrolls, and a click there focuses and shows the row under it.
+    status: verified
+    changes:
+      - "Decision map_minimap (builder, wwud). app/src/app-map.tsx Minimap - drawn from the rows the search and Layer choice keep, hidden below two rows and in a zoom; the current row a wide full-height bar with a mark above it, the rows on screen an outlined box, not colour alone; a click picks the row under the pointer, centres it and focuses it (b1963cd5, 5385263c)."
+      - "app/src/style.css - the strip sticks to the top of the window with no z-index, so floating bars paint above it; rows and their buttons keep a 56 px scroll margin, so arrow keys, Home, End and Tab never leave focus under it (5385263c, c74c8400)."
+      - "packages/cas/frame/pages.map.tree.json and text.en-GB.json - the tree's description and help name the strip."
+      - "app/map-browser.test.mjs - reaches the Theme row past 22b's theme-follow-device row, which broke main after goal 23a merged (87c19900)."
+      - "PRD/triage.md - end rows' mark cut off at the strip's edge, a scroll-shading test, and Tab from Locate to the Capsules section."
+    verification:
+      - "From app/ - src/map-minimap.test.tsx with src/app-map.test.ts, src/map-layers.test.tsx and src/map-wires.test.tsx: 30 passed; browser map-zoom-browser.test.mjs and map-browser.test.mjs: 26 passed; tsc clean."
+      - "Earlier review and UI-check rounds asked for the stuck strip, on-screen outline, picked-row placement and focus clearance (5385263c, c74c8400). Final code review (internal review-high): pass, three non-blocking points (two on triage; the floating-bar check proves the stacking rule, confirmed in stacking.tsx and frame.tsx). Final UI check (internal qa-high, store copy, 1440, 375 and 320 px, by keyboard): pass, two non-blocking points on triage; floating bars not seen live, as the store has none."
+      - "Live check on a copy of owner's store (temp/cas-23c, store port 3425), restarted first because it served an image from before main was merged - 581 rows; a click at 75% focused row 435 clear of the strip (1440 and 320 px); a wheel scroll kept the strip at the top and moved its shading; search climate kept 9 rows and the Logic layer 493, each redrawing it; no sideways overflow; one page load; no console errors."
+    evidence:
+      - app/src/app-map.tsx
+      - app/src/map-minimap.test.tsx
+      - app/map-zoom-browser.test.mjs
+      - app/src/style.css
+  - date: "2026-11-10"
+    task_id: goal23d_map_drives
+    summary: Goal 23 slice d - the app map shows what drives what from the capability matrix, folded between Types and the tree - every event, op, effect and kind of value that joins ports, each a row that opens to its lines in words.
+    status: verified
+    changes:
+      - "Decision map_drives (builder, wwud). app/src/app-map.tsx MapDrives, driveSections and kindWords - the four sections of drives.json, each entry a closed row; port kinds in words (type variables and their conditional kinds, list_of, setting-named and from-rule kinds, field kinds, units, bounds and formats), each op's other-port source, exits (branch's listed exits and one per case or range), script step and state, each effect's handler, ports, approval, money and request lifetime; a shape it can't read and a drives file without its four lists are said, never guessed (d2a72d44, be719872, 741a1b1b, 482b9af2)."
+      - "packages/cas/frame/pages.map.drives.json and text.en-GB.json - the section capsule and its 75 words; a port's condition follows it with no comma."
+      - "PRD/triage.md - seven review and UI-check points."
+    verification:
+      - "From app/ - src/map-drives.test.tsx 5 passed; unit tests related to app-map.tsx 48 files, 1711 passed; tsc clean."
+      - "Code review (internal review-high): round 1 fail - from-rule kinds read as missing settings, compare's conditional kinds read as always limited, the browser test expected bare payload names; fixed (741a1b1b). Round 2 fail - branch hid the exits its cases and ranges add; fixed with a test (482b9af2). Round 3 pass, one point on triage."
+      - "UI check (internal qa-high, store copy temp/cas-23d, 1440, 375 and 320 px, keyboard and mouse): fail only on the branch row's raw key, from a copy serving an image older than 482b9af2; after a restart the row reads in words at 1440 and 320 px with no console errors. The wording point (a port's condition after a comma) fixed; two app-wide points on triage."
+      - "Live check on a copy of owner's store (temp/cas-23d, store port 3426), restarted first because it served an image from before the merges - all four sections at 1440 and 320 px, no sideways overflow, no console errors; the branch row as above."
+      - "Local gate - scripts/ci.py --event pr --base origin/main: 14 steps passed (3004.1s), after the app_map purpose was cut to 291 characters for the renderer-contracts limit and the types emitted again."
+    evidence:
+      - app/src/app-map.tsx
+      - app/src/map-drives.test.tsx
+      - packages/cas/frame/pages.map.drives.json
+      - packages/cas/frame/text.en-GB.json
   - date: "2026-11-10"
     task_id: goal24a_history_scope_time
     summary: Goal 24 slice a - the store's history shows each profile only the change sets it may see, and the store answers as of a time as well as a revision, refusing a time outside the reader's history with the range it covers.

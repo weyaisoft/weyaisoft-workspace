@@ -29,6 +29,10 @@
 // Goal 23 (decision map_wires): a zoom also draws its children as a diagram (aria-hidden; the words below it say the
 // same), its value wires thin and a script's order thick, and lists the order in words. Each stub is a button that zooms
 // to where its other end is drawn, its parent's zoom, and focuses that end's node there.
+// Goal 23 (decision map_minimap): a minimap above the tree draws every shown row as a bar, taller the nearer the root,
+// marks the current row and shades the rows on screen; it stays at the top of the window as the page scrolls, and a click
+// there makes the nearest row current, shows and focuses it. It is a picture and a pointer shortcut (aria-hidden); the
+// tree's keys reach every row.
 import { Fragment, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { LAYERS, object, resolve, resolvedSetting, setting, type AppImage, type Capsule, type Fields } from './image'
@@ -296,7 +300,7 @@ export function AppMap({ view }: { view: RendererView }) {
   const say = useMemo(() => mapSay(view.word), [view.word])
   const layered = useMemo(() => image && mapLayer(image, layer, say), [image, layer, say])
   const kept = useMemo(() => mapMatches(rows, query, layered && new Set(layered.lines.keys())), [rows, query, layered])
-  const shown = rows.filter(row => kept.has(row.id))
+  const shown = useMemo(() => rows.filter(row => kept.has(row.id)), [rows, kept])
   const appSettings = layered?.settings.filter(each => each.setting.toLowerCase().includes(query.toLowerCase())) ?? []
   // The row Tab reaches: the last one focused while it's shown, or the first shown row.
   const current = shown.some(row => row.id === active) ? active : shown[0]?.id
@@ -387,6 +391,13 @@ export function AppMap({ view }: { view: RendererView }) {
     flushSync(() => setActive(row.id))
     tree.current?.querySelector<HTMLElement>(`[data-map-row="${CSS.escape(row.id)}"]`)?.focus()
   }
+  // The minimap's pick: the row becomes the focus stop, then shows and takes focus, as an arrow key moves it.
+  const pick = (id: string) => {
+    flushSync(() => setActive(id))
+    const row = tree.current?.querySelector<HTMLElement>(`[data-map-row="${CSS.escape(id)}"]`)
+    row?.scrollIntoView?.({ block: 'center' })
+    row?.focus()
+  }
   const { store } = useContext(SettingEditContext)
   const { locked } = useContext(MoveContext)
   const prefix = useId()
@@ -458,6 +469,7 @@ export function AppMap({ view }: { view: RendererView }) {
       <ul>{appSettings.map(each => <li key={each.setting} data-map-setting="">{each.line}</li>)}</ul>
     </section>}
     {shown.length === 0 && appSettings.length === 0 && <p className="app-map-none">{say(query === '' && layered ? 'cas.map.layer_none' : 'cas.map.none')}</p>}
+    {shown.length > 1 && <Minimap rows={shown} current={current} tree={tree} pick={pick} />}
     <ul ref={tree} className="app-map-tree" role="tree" aria-label={view.title} onKeyDown={move}>
       {shown.map(row => <li key={row.id} role="treeitem" aria-level={row.depth + 1} aria-selected={row.id === current}
         data-map-row={row.id} tabIndex={row.id === current ? 0 : -1} {...(row.id === current && { 'data-focus-stop': '' })}
@@ -534,6 +546,60 @@ function Zoom({ view, zoom, title, go, reach, arrived, locate, unlocated }: { vi
         {fill('cas.map.order_edge', { from: edge.from, to: edge.to, exit: edge.exit })}</li>)}</ul>
     </section>}
   </>
+}
+
+// The minimap: one bar per shown row, left to right in tree order, its height by depth (a root the full height); the
+// current row's bar is wide and full height with a mark of fixed size above it, and the rows on screen (below the minimap,
+// which stays at the top of the window) are shaded and outlined behind. It reads the rows' places once per frame after a
+// scroll, a resize or a change in the tree's size. A click makes the row under it current.
+function Minimap({ rows, current, tree, pick }: { rows: readonly MapRow[]; current?: string
+  tree: { current: HTMLUListElement | null }; pick: (id: string) => void }) {
+  const [seen, setSeen] = useState<[number, number]>()
+  const [across, setAcross] = useState(0)
+  const strip = useRef<SVGSVGElement>(null)
+  useLayoutEffect(() => {
+    let frame = 0
+    const read = () => {
+      frame = 0
+      const items = tree.current ? [...tree.current.querySelectorAll<HTMLElement>(':scope > [data-map-row]')] : []
+      const own = strip.current?.getBoundingClientRect(), top = Math.max(0, own?.bottom ?? 0)
+      let first = -1, last = -1
+      items.forEach((item, index) => {
+        const box = item.getBoundingClientRect()
+        if (box.height > 0 && box.bottom > top && box.top < innerHeight) { if (first < 0) first = index; last = index }
+      })
+      setSeen(old => first < 0 ? undefined : old?.[0] === first && old[1] === last ? old : [first, last])
+      setAcross(own?.width ?? 0)
+    }
+    const later = () => { if (!frame) frame = requestAnimationFrame(read) }
+    read()
+    addEventListener('scroll', later, true)
+    addEventListener('resize', later)
+    const watch = typeof ResizeObserver === 'undefined' || !tree.current ? undefined : new ResizeObserver(later)
+    if (watch && tree.current) watch.observe(tree.current)
+    return () => { removeEventListener('scroll', later, true); removeEventListener('resize', later); watch?.disconnect(); cancelAnimationFrame(frame) }
+  }, [rows, tree])
+  const deepest = Math.max(...rows.map(row => row.depth)) + 1, at = rows.findIndex(row => row.id === current)
+  const tall = (depth: number) => 4 + 28 * (deepest - depth) / deepest
+  const bars = rows.map((row, index) => `M ${index + 0.15} 40 v ${-tall(row.depth)} h 0.7 v ${tall(row.depth)} z`).join(' ')
+  const choose = (event: { clientX: number; currentTarget: SVGSVGElement }) => {
+    const box = event.currentTarget.getBoundingClientRect()
+    const index = Math.floor((event.clientX - box.left) / box.width * rows.length)
+    pick(rows[Math.max(0, Math.min(rows.length - 1, index))].id)
+  }
+  // The drawing stretches to the strip's width, so the current row's bar (at least 4px) and its mark (12px across) are
+  // sized in rows per pixel, and keep their size whatever the row count.
+  const perPixel = across > 0 ? rows.length / across : 1 / 8
+  const wide = Math.max(1, 4 * perPixel), mark = 6 * perPixel
+  return <svg ref={strip} className="app-map-minimap" viewBox={`0 0 ${rows.length} 40`} preserveAspectRatio="none" aria-hidden="true"
+    focusable="false" data-map-minimap="" onClick={choose}>
+    {seen && <rect className="app-map-minimap-seen" x={seen[0]} y="0.5" width={seen[1] - seen[0] + 1} height="39" data-map-minimap-seen="" />}
+    <path className="app-map-minimap-rows" d={bars} />
+    {at >= 0 && <g data-map-minimap-current={current}>
+      <rect className="app-map-minimap-current" x={at + 0.5 - wide / 2} y="6" width={wide} height="34" />
+      <path className="app-map-minimap-current" d={`M ${at + 0.5 - mark} 0 h ${mark * 2} l ${-mark} 5 z`} data-map-minimap-mark="" />
+    </g>}
+  </svg>
 }
 
 // The zoom's children as boxes in columns, each a column further along its wires and order than the ones it follows, joined
@@ -737,6 +803,149 @@ export function MapTypes({ view, load = loadTypeRows }: { view: RendererView; lo
       {line('cas.map.type_events', row.events)}
       {line('cas.map.type_actions', row.actions)}
     </details></li>)}</ul>
+}
+
+// Goal 23 (REQ-0035, REQ-0050, decision map_drives): an app_map whose view input is drives draws the matrix's drives file
+// (capsuleer-schemas/matrix/drives.json): each event with what raises it, the capsule types that can, the scripts it
+// starts, the script types that can take it and what it carries; each op (what a step does) with what it takes and gives,
+// where its other ports come from, its exits, its settings, whether it can be a script step and whether it keeps state;
+// each effect with its handler, ports, approval, money and how long a request waits; and each value type that joins
+// ports, with the op ports that give it and the ones that take it. Each is a closed row in its section, which opens to
+// its lines. It loads in its own chunk, as the Types view does. The witnesses of a port group (the test capsules that prove
+// a pairing) are evidence for the checker and are not drawn.
+// A port's type: a value type, a type variable's name, a rule for working it out ({from}), or a list of a type variable.
+type PortType = Record<string, unknown> | string
+interface TypeVar { kinds?: string[]; kinds_when?: { kinds?: string[]; param?: string; values?: string[] }; unit?: string; unit_param?: string }
+interface MatrixDrives {
+  events: { id: string; payload: { name: string; value_type: PortType }[]; producer_types: string[]; raised_by: string[]; receivers: string[]; script_types: string[] }[]
+  ops: { name: string; purpose: string; stateful: boolean; step?: boolean; exits?: string[]; exits_from?: string; params: Record<string, string>
+    type_vars?: Record<string, TypeVar>; ports_from?: { source: string; direction?: string }
+    ports: { direction: string; name: string; many?: boolean; only_when?: Record<string, string>; type: PortType }[] }[]
+  effects: { id: string; purpose: string; handler: string; needs_approval: boolean; moves_money: boolean; request_lifetime_ms?: number
+    ports: { name: string; value_type: PortType }[] }[]
+  port_groups: { value_type: PortType; inputs: { op: string; port: string }[]; outputs: { op: string; port: string }[] }[]
+}
+export interface DriveRow { id: string; purpose?: string; lines: [key: string, list: string[]][] }
+export interface DriveSection { key: 'events' | 'ops' | 'effects' | 'values'; rows: DriveRow[] }
+// A port's type in short words: its kind and what sets it apart - the names it is made of (an object's fields, a union's
+// cases, a choice's values), its unit, format, target, bounds, size limits and whether it is unique or carries its best -
+// then what it holds (a list's item, an optional's or interval's value, a map's values), so each detail sits by the kind it
+// belongs to. A type variable says the kinds it may be (and when, if only for some settings) and its unit; a {from} type
+// says the rule that works it out (core.schema.json's port type). A shape or rule it doesn't know says so rather than guess.
+const NUMBER = /^-?\d+(\.\d+)?$/
+// Where an op's further exits come from (exits_from), as core.schema.json's rules say; each has a word.
+const EXITS_FROM = ['branch_arms']
+const FROM = ['value_type', 'variable', 'inner', 'field', 'case_value', 'optional_case', 'optional_inner', 'list_result',
+  'filtered_list', 'groups', 'result_type', 'state_field']
+export function kindWords(say: Say, type: unknown, vars: Record<string, TypeVar> = {}): string {
+  if (typeof type === 'string') {
+    const found = vars[type] ?? {}, when = found.kinds_when
+    const kinds = found.kinds ?? []
+    const head = kinds.length > 0 ? say('cas.map.drive_kind_var', { name: type, list: kinds.join(', ') })
+      : when?.kinds?.length && when.param && when.values?.length ? say('cas.map.drive_kind_when', { name: type, list: when.kinds.join(', '),
+        param: when.param, values: when.values.join(', ') })
+      : say('cas.map.drive_kind_any', { name: type })
+    const unit = found.unit ? say('cas.map.drive_unit', { list: found.unit }) : found.unit_param ? say('cas.map.drive_unit_param', { param: found.unit_param }) : undefined
+    return unit ? say('cas.map.drive_kind_names', { kind: head, list: unit }) : head
+  }
+  if (!type || typeof type !== 'object') return say('cas.map.drive_kind_unknown')
+  const shape = type as Record<string, unknown>
+  if (typeof shape.list_of === 'string') return say('cas.map.drive_kind_of', { kind: 'list', of: kindWords(say, shape.list_of, vars) })
+  if (shape.from !== undefined && shape.kind === undefined) return typeof shape.from === 'string' && FROM.includes(shape.from)
+    ? say(`cas.map.drive_from_${shape.from}`) : say('cas.map.drive_kind_unknown')
+  if (typeof shape.kind !== 'string') return say('cas.map.drive_kind_unknown')
+  const inner = shape.of ?? shape.item ?? shape.value
+  const count = (key: string, value: unknown) => typeof value === 'number' || (typeof value === 'string' && NUMBER.test(value)) ? [say(key, { n: String(value) })] : []
+  // An object names its fields with their kinds: once for all when they share one, else each its own.
+  const fields = shape.fields && typeof shape.fields === 'object' ? Object.entries(shape.fields as Record<string, unknown>)
+    .map(([name, field]) => [name, kindWords(say, field, vars)] as const) : []
+  const each = fields.length > 1 && fields.every(([, kind]) => kind === fields[0][1])
+  const names = fields.length > 0 ? (each ? [fields.map(([name]) => name).join(', '), say('cas.map.drive_each', { kind: fields[0][1] })]
+    : [fields.map(([name, kind]) => say('cas.map.drive_field', { name, kind })).join(', ')])
+    : shape.cases && typeof shape.cases === 'object' ? [Object.keys(shape.cases).join(', ')] : Array.isArray(shape.values) ? [shape.values.map(String).join(', ')] : []
+  const details = [
+    ...names,
+    ...(typeof shape.unit === 'string' ? [say('cas.map.drive_unit', { list: shape.unit })] : []),
+    ...(Array.isArray(shape.units) ? [say('cas.map.drive_unit', { list: shape.units.join(', ') })] : []),
+    ...(typeof shape.format === 'string' ? [say('cas.map.drive_format', { list: shape.format })] : []),
+    ...(typeof shape.to === 'string' ? [say('cas.map.drive_to', { list: shape.to })] : []),
+    ...count('cas.map.drive_min', shape.min), ...count('cas.map.drive_max', shape.max),
+    ...count('cas.map.drive_min_ms', shape.min_ms), ...count('cas.map.drive_max_ms', shape.max_ms),
+    ...count('cas.map.drive_max_bytes', shape.max_bytes), ...count('cas.map.drive_min_items', shape.min_items),
+    ...count('cas.map.drive_max_items', shape.max_items), ...count('cas.map.drive_max_entries', shape.max_entries),
+    ...(shape.unique === true ? [say('cas.map.drive_unique')] : []), ...(shape.with_best === true ? [say('cas.map.drive_with_best')] : []),
+  ]
+  const head = details.length > 0 ? say('cas.map.drive_kind_names', { kind: shape.kind, list: details.join('; ') }) : shape.kind
+  return inner !== undefined ? say('cas.map.drive_kind_of', { kind: head, of: kindWords(say, inner, vars) }) : head
+}
+// A wait in the largest whole unit it fills: hours, minutes, seconds, else milliseconds.
+function waitWords(say: Say, ms: number): string {
+  for (const [unit, size] of [['hours', 3600000], ['minutes', 60000], ['seconds', 1000]] as const)
+    if (ms >= size && ms % size === 0) return say(`cas.map.drive_${unit}`, { n: String(ms / size) })
+  return say('cas.map.drive_ms', { n: String(ms) })
+}
+export function driveSections(drives: MatrixDrives, say: Say): DriveSection[] {
+  const yes = (on: boolean | undefined) => [say(on ? 'cas.map.drive_yes' : 'cas.map.drive_no')]
+  // A port that exists only for some settings says which, so two ports of one name read as alternatives.
+  const port = (name: string, type: unknown, many = false, vars: Record<string, TypeVar> = {}, only?: Record<string, string>) => {
+    const said = say(many ? 'cas.map.drive_port_many' : 'cas.map.drive_port', { name, kind: kindWords(say, type, vars) })
+    return only && Object.keys(only).length > 0 ? say('cas.map.drive_only_when', { port: said,
+      list: Object.entries(only).map(([setting, value]) => say('cas.map.drive_is', { setting, value })).join(', ') }) : said
+  }
+  const ends = (list: { op: string; port: string }[]) => [...new Set(list.map(end => `${end.op}.${end.port}`))]
+  const source = (from: { source: string; direction?: string } | undefined) => from === undefined ? []
+    : [from.direction === undefined ? from.source : say('cas.map.drive_source', { source: from.source,
+      direction: say(from.direction === 'in' ? 'cas.map.drive_inputs' : 'cas.map.drive_outputs') })]
+  return [
+    { key: 'events', rows: drives.events.map(event => ({ id: event.id, lines: [['cas.map.drive_raised_by', event.raised_by],
+      ['cas.map.drive_producers', event.producer_types], ['cas.map.drive_receivers', event.receivers],
+      ['cas.map.drive_script_types', event.script_types], ['cas.map.drive_payload', event.payload.map(each => port(each.name, each.value_type))]] })) },
+    { key: 'ops', rows: drives.ops.map(op => ({ id: op.name, purpose: op.purpose, lines: [
+      ['cas.map.drive_takes', op.ports.filter(each => each.direction === 'in').map(each => port(each.name, each.type, each.many, op.type_vars, each.only_when))],
+      ['cas.map.drive_gives', op.ports.filter(each => each.direction === 'out').map(each => port(each.name, each.type, each.many, op.type_vars, each.only_when))],
+      ...(op.ports_from ? [['cas.map.drive_ports_from', source(op.ports_from)] as [string, string[]]] : []),
+      // Listed exits, then the ones a setting adds (branch's cases or ranges); an unknown source is refused, not guessed.
+      ...(op.exits || op.exits_from ? [['cas.map.drive_exits', [...(op.exits ?? []), ...(op.exits_from === undefined ? []
+        : [say(EXITS_FROM.includes(op.exits_from) ? `cas.map.drive_exits_from_${op.exits_from}` : 'cas.map.drive_exits_unknown')])]] as [string, string[]]] : []),
+      ['cas.map.drive_params', Object.keys(op.params)], ['cas.map.drive_step', yes(op.step)], ['cas.map.drive_stateful', yes(op.stateful)]] })) },
+    { key: 'effects', rows: drives.effects.map(effect => ({ id: effect.id, purpose: effect.purpose, lines: [
+      ['cas.map.drive_handler', [effect.handler]], ['cas.map.drive_ports', effect.ports.map(each => port(each.name, each.value_type))],
+      ['cas.map.drive_approval', yes(effect.needs_approval)], ['cas.map.drive_money', yes(effect.moves_money)],
+      ...(effect.request_lifetime_ms === undefined ? [] : [['cas.map.drive_lifetime', [waitWords(say, effect.request_lifetime_ms)]] as [string, string[]]])] })) },
+    { key: 'values', rows: drives.port_groups.map(group => ({ id: kindWords(say, group.value_type), lines: [
+      ['cas.map.drive_from', ends(group.outputs)], ['cas.map.drive_into', ends(group.inputs)]] })) },
+  ]
+}
+export const loadDrives = () => import('../../capsuleer-schemas/matrix/drives.json').then(drives => drives.default as unknown as MatrixDrives)
+
+export function MapDrives({ view, load = loadDrives }: { view: RendererView; load?: () => Promise<MatrixDrives> }) {
+  const [drives, setDrives] = useState<MatrixDrives>()
+  const [failed, setFailed] = useState<string>()
+  const say = useMemo(() => mapSay(view.word), [view.word])
+  useEffect(() => {
+    let live = true
+    // A file without the four lists is refused with a reason rather than drawn half or thrown inside a render.
+    load().then(found => {
+      if (!live) return
+      const lists = found && typeof found === 'object' ? [found.events, found.ops, found.effects, found.port_groups] : []
+      if (lists.length === 4 && lists.every(Array.isArray)) setDrives(found)
+      else setFailed(view.word('cas.map.drive_shape'))
+    }, (error: Error) => { if (live) setFailed(error.message) })
+    return () => { live = false }
+  }, [load, view.word])
+  const sections = useMemo(() => drives && driveSections(drives, say), [drives, say])
+  if (failed !== undefined) return <p role="alert" className="capsule-error">{`${view.word('cas.map.types_failed')} ${failed}`}</p>
+  if (!sections) return <p role="status" className="app-map-none">{view.word('cas.map.types_loading')}</p>
+  const none = view.word('cas.map.type_none')
+  return <div className="app-map-drives">{sections.map(section => <section key={section.key} aria-label={say(`cas.map.drive_${section.key}`)}
+    data-map-drives={section.key}>
+    <p className="app-map-wires-title" role="heading" aria-level={3}>{say(`cas.map.drive_${section.key}`)}</p>
+    <ul className="app-map-types">{section.rows.map((row, at) => <li key={`${at}:${row.id}`} data-map-drive={row.id}>
+      <details><summary data-focus-stop=""><code>{row.id}</code></summary>
+        {row.purpose && <p className="app-map-ports">{row.purpose}</p>}
+        {row.lines.map(([key, list]) => <p key={key} className="app-map-ports">{say(key, { list: list.length > 0 ? list.join(', ') : none })}</p>)}
+      </details></li>)}</ul>
+  </section>)}</div>
 }
 
 // The map's words for a key with its gaps filled. An image built before goal 23's words existed shows the key itself
