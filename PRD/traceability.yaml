@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: ac3245effbaaba4955428f81ac9f2ff70df4bf496db560a270cb35630a3a4f1d
+  reviewed_sha256: 8e06e609ef36a9c606f53451b1b0e7baf4676c98bf82160a17eba5aa718626c0
 - path: README.md
   role: support
   mode: inline
@@ -13280,7 +13280,7 @@ files:
   - id: TST-0028
     reviewed_revision: 3
     review_note: Cited when goal 14 gave the map its coordinates; reviewed against revision 3.
-  reviewed_sha256: 702699c6527108a28bba2dc0c8bc72644d703d583500f8b68de53f99702d8cbf
+  reviewed_sha256: 6642e509f3d9674a4b203d02880158367c660641c60d9b686fd6e525363e94c0
 - path: app/map-types-browser.test.mjs
   role: test
   mode: inline
@@ -13752,7 +13752,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: be7c1323e4fb6887bf6f98d3cb58a6dc5bfb08b2375312e18b286741737b5cc8
+  reviewed_sha256: 1748723938e52e6eaf78982685de88422f006f2fa7bdd872a71f4b3d1df46100
 - path: app/history-browser.test.mjs
   role: test
   mode: inline
@@ -24717,7 +24717,7 @@ files:
   - id: IMP-0021
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 7a2e11406797e742dbb0047a2348fa031f66d79260e775f20c37ad963596977a
+  reviewed_sha256: 71faa60b3e9db05d0c31e58db794506312832874821d57e524505eb4d85708a4
 - path: app/src/machine-trace.tsx
   role: implementation
   mode: inline
@@ -24852,7 +24852,7 @@ files:
   - id: TST-0019
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: c80a7dd01e35defc5494f5641fc496808e2f7ab877be2d17559097f04e7d34b2
+  reviewed_sha256: f3f7e1c3149101c43150ca73959398930c0c6f0dd3e42df88e6db24844524ad8
 - path: app/src/map-types.test.tsx
   role: test
   mode: inline
@@ -34051,7 +34051,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: b495393a4b3e8f5faf0163de92e8b56675430f81ded37fb2e56bc759f5a2e3b2
+  reviewed_sha256: b83453420a67d20e44c9ef4ca14929ca15c29ce32783bf3cc9a3cf454b039b7e
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
