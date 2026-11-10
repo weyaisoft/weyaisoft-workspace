@@ -10790,7 +10790,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: d6aba931cbbf753cbf8941716c8938aa3a7cd7f4f9450a7e71abeed9073f399c
+  reviewed_sha256: a5515b3e16f58932e9cd7b13b2bb936cceddaf6da31c086c3aba74e1d0872c83
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -24480,11 +24480,11 @@ files:
   - id: TST-0030
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: null
+  reviewed_sha256: 768dac2d66aa146619ea364c8a4ceb4ad0c403972e08f92f9f516bdefe9d1459
 - path: app/src/history-diff.tsx
   role: implementation
   mode: inline
-  reason: Goal 24b - Compare two times on the History page: UK wall-clock times, the stored values the reader may see as of each, and every changed field listed by capsule.
+  reason: Goal 24b - Compare two times on the History page, in UK wall-clock times, with the stored values the reader may see as of each, and every changed field listed by capsule.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -24564,7 +24564,7 @@ files:
   - id: IMP-0025
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: null
+  reviewed_sha256: 664b29fe0cfc20e97af901ecbaf21333f2510cbf9b9f68ffed9eb858a25cf3d9
 - path: app/src/lasting.test.ts
   role: test
   mode: inline
@@ -25929,7 +25929,7 @@ files:
   - id: IMP-0025
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 84af232558ac449097aec523198ad94c86d9b444099163050bfc9becbacdb279
+  reviewed_sha256: ab1d2d6d63639cdbd5f8da8c3f1de4c57f1046fca1084d8bcdcd8f58171ef5a8
 - path: app/src/signals-hook.test.tsx
   role: test
   mode: inline
@@ -27085,7 +27085,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 11c68106a65cf51282e539e76f3f45818f3e6622306c080eb69af7260f8cd48d
+  reviewed_sha256: eabad87ccfb9156f28be4a0b7d097d830ba0e01da64cb7501734fa39512b4663
 - path: app/src/image.ts
   role: implementation
   mode: inline
@@ -34877,7 +34877,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 06ecb1d6f43877d3db1339f6ab1620bf0c690d7ddf7b11b781efb164c656dbfe
+  reviewed_sha256: 9fb1a007cad89e74947c65feb02d2ddd6c6f4300a834154f9e166e1047354da3
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
@@ -114843,7 +114843,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 3a557a409f6ef02b087fc015c025b3a5c92c9e97c534097e9c34f30ef9bb90ba
+  reviewed_sha256: b45dfeedd99d7e681a5c70b2370ca27cddb643b950a52501a3db545a29d66b40
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -119981,7 +119981,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: c9213ed34afeba37f2752582aefebdf5d0ae6428be7e529b7d91f40dae4cd74d
+  reviewed_sha256: c70402cf0db298c3454fcb5da759b1965f18c612608abb5eab63998fde754e73
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -135203,7 +135203,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: b6e8f4a1a50ff02461b2636aeaed8d5196f2d74017323f749a82b0d5875ed805
+  reviewed_sha256: be05d9c86cd6c1cc8fb679c7128db079881edbd28034b3bc7f9c6355e5b767d5
 - path: packages/cas/manual.md
   role: support
   mode: generated
