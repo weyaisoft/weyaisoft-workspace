@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: d2809c3067992d02aa49ab7ef217c2788c4e2be53411e0f773de6c0374cf106b
+  reviewed_sha256: 00a5aed8f4084114fbfe9409e0b3204c3d3702e6488b11583155b08ff5275386
 - path: README.md
   role: support
   mode: inline
@@ -37801,7 +37801,7 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
       and the differential to capc's corpus and nearest-name tests; no change needed here.
-  reviewed_sha256: 544cd2ae7cb4f6a48aa449a732c7c205ff2b30639e43ba7ea1f947ce07f28a0e
+  reviewed_sha256: 232455aa42f874d64ecad160e0911008f5ed66a3f0ae75492edc6de8009107e0
 - path: capsuleer-schemas/examples/invalid/app-with-home.json
   role: support
   mode: manifest
@@ -77861,7 +77861,7 @@ files:
   - id: TST-0036
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: null
+  reviewed_sha256: fa5603684e0af143d4e0ba280e87bfe6543a12d49c9f3ad911262593b48451dc
 - path: capsuleer-schemas/examples/invalid/secret-chosen-source.json
   role: test
   mode: manifest
@@ -78617,7 +78617,7 @@ files:
   - id: TST-0036
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: null
+  reviewed_sha256: f12058a25df76456a264d02429890eb15e8c53b5ad902a2955f5ec2cf8086303
 - path: capsuleer-schemas/examples/invalid/secret-wired-text.json
   role: test
   mode: manifest
@@ -78630,7 +78630,7 @@ files:
   - id: TST-0036
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 7cee906330ecd05e88b7a9eb7cc03cfbdc7d28855ba571b735cf8d63cec00ac9
+  reviewed_sha256: 351a01868d9bacb546a9349525bcaac4db8c56645197923db97bc9a9b3e99261
 - path: capsuleer-schemas/examples/invalid/select-missing-input.json
   role: test
   mode: manifest
@@ -87882,7 +87882,7 @@ files:
   - id: TST-0036
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: null
+  reviewed_sha256: a50d554f688cec21f8f79948722b38fc8d28e490daf64eedf756094c33bc3a3f
 - path: capsuleer-schemas/examples/invalid/token-wrong-kind.json
   role: support
   mode: manifest
@@ -100171,7 +100171,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 477 - an origin of the capability matrix the section documents.
-  reviewed_sha256: dae16d1991125fdb02badfa34c03e5f4410620482c10b2ab1fdd41a055882101
+  reviewed_sha256: c62c078c1f39993347fdf7534f7fdc0ca31dc1bc22603884040685b56773062c
 - path: crates/capsule-compiler/src/acceptance.rs
   role: implementation
   mode: inline
@@ -101718,7 +101718,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: 3ffde40f5bb507d108ffcb1cf00117cd2cba92fe5c382d2419c6fc64afb3d167
+  reviewed_sha256: 5b9eb693ae6a1dbcd3f4e5aec61fd47973c9b28efe9f7b9a1257984975358b1a
 - path: crates/capsule-compiler/src/manual.rs
   role: implementation
   mode: inline
@@ -103008,7 +103008,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 92b247177627a83495a232e3ea9c80aaee62a0735179efb866a1d734278c68cc
+  reviewed_sha256: 2c624beee278ee63b7e365e6e6026181d4c28332a27c59f9405b2a17b8eaa474
 - path: crates/capsule-compiler/src/tzdata.rs
   role: implementation
   mode: inline
@@ -112943,7 +112943,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 6656c0f7022330a9e714cb856d96d443f1780f60dea18fc6f97fc8753cc37cae
+  reviewed_sha256: ff48e67a40933f292953e6757f03130906ab0eb3a74b0d431db54a3b4ac04385
 - path: docs/dashboard/README.md
   role: support
   mode: inline
