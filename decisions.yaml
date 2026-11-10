@@ -1095,8 +1095,11 @@ decisions:
       updates are disconnected, or its last read failed and the last good view stays; every capsule drawn from that
       store is stale. Loading - a read of the store is under way and has lasted longer than the capsule's
       state.loading_after_ms, so a read quicker than that never flickers a mark. Empty - a capsule of a renderer that
-      draws data (text, table, chart, menu, logic_graph) that has nothing to show: no status or count of its own, no
-      menu items, and no child drawn in any of its hosts; the Notes tab is such a capsule today. Each state other than
+      draws data (table, chart, menu, logic_graph) that has nothing to show: no status or count output of its own, no
+      menu items, and no child placed in any of its hosts. A text capsule is never empty: its words are its content
+      (the renderer draws text from the text table), the text schema holds no blank text, and counting a text capsule
+      with no children as empty would mark every page's prose and the Notes tab alike. CAS holds no note text to
+      empty, so the live check empties a table instead. Each state other than
       ready and error puts data-state on the capsule's frame and, in a form that draws a heading (full, compact,
       line), a short word after its title from the frame's text table - Loading, Stale - with aria-busy on a loading
       capsule; an empty capsule with state.show_empty on draws "Nothing here yet" in its body, and with it off draws no

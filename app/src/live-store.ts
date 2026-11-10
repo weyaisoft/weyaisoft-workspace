@@ -25,6 +25,8 @@ export interface LiveStore {
   problem?: string
   // The connection is down and being retried.
   offline?: boolean
+  // When (performance.now) the read under way started; undefined while none is (goal 21's loading state).
+  reading?: number
 }
 interface Revision { world: bigint; image: bigint }
 interface Row { worldRevision: bigint; imageRevision?: bigint }
@@ -147,6 +149,7 @@ class Live {
     this.forced = false
     const image = first || !this.applied || !this.compiled || (target !== undefined && target.image > this.applied.image)
     this.reading = true
+    this.set({ reading: performance.now() })
     try {
       let compiled = this.compiled!, values, revision: number
       if (image) {
@@ -178,7 +181,7 @@ class Live {
       this.release(undefined)
     } finally {
       this.reading = false
-      if (!this.disposed) this.schedule()
+      if (!this.disposed) { this.set({ reading: undefined }); this.schedule() }
     }
   }
 }
