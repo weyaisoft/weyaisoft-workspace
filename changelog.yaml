@@ -3244,6 +3244,7 @@ entries:
       - "Code review (internal review-high): round 1 fail - the new Tab stops broke the browser tests, and the app settings resolved in key order; fixed. Round 2 fail - the new files lacked their trace origins; fixed. Round 3 pass, with two points: a value stored secret after the image was emitted showed, and search ignored the app settings; both fixed (63d34ad9). Round 4 pass, with two non-blocking points: another person's secret personal value (triage), and a stronger stored-secret test."
       - "UI check (internal qa-high, headless, store copy, 1440, 375 and 320 px and by keyboard): fail - the notice's Dismiss was no focus stop and under 24 px; both fixed (964caff9); three other points on triage."
       - "Live check on a copy of owner's store (temp/cas-23, store port 3423) - the Layer choice offers four layers; structure 580 rows, logic 493, bindings 159, settings 140 with 2 app settings, the confidential one shown as confidential; search theme in settings keeps 3 rows; Locate of cas.pages.settings.theme opens the Settings page and focuses it; no sideways overflow at 1440 or 320 px; one page load, no console errors."
+      - "Local gate - scripts/ci.py --event pr --base origin/main: 14 steps passed (119.9s)."
     evidence:
       - app/src/app-map.test.ts
       - app/src/map-layers.test.tsx

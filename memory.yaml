@@ -174,7 +174,7 @@ active_tasks:
     blockers: []
   - id: goal23a_map_layers
     outcome: "Goal 23 slice a (REQ-0035) - the app map shows one layer at a time (structure, logic and wires, data bindings, settings), with each layer item's lines and the image's own settings, and the focused row's Locate shows its capsule in the shell."
-    status: in_progress
+    status: done
     acceptance_check: "On the Map page the Layer choice keeps the logic, bindings or settings rows with their lines and their ancestors, search works inside a layer, a confidential setting's value never shows, and Locate opens the page holding a capsule and focuses it (or the nearest drawn capsule holding it, with a notice), refusing on its row a hidden capsule or one no page or bar holds; review and UI check pass; a live check on a copy of owner's store; the local gate and the validator pass."
     evidence:
       - "Decision (builder, wwud) - map_layers."
