@@ -351,6 +351,17 @@ body { margin: 0; }
 .rollback-why, .rollback-new { margin: 0; font-size: 0.85em; grid-column: 2; }
 .history-before { display: flex; flex-wrap: wrap; padding-block: 4px; overflow-wrap: anywhere; }
 .rollback-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Goal 24b: Compare two times above the History list (src/history-diff.tsx): its title, the two times and Compare on one
+   line that wraps on a narrow screen, a refusal, and the result's heading with a row per capsule and a line per field. */
+.history-compare { margin-block-end: 8px; padding: 8px; border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); overflow-wrap: anywhere; }
+.compare-form { display: flex; flex-wrap: wrap; align-items: end; gap: 6px 12px; margin-block-end: 6px; }
+.compare-field { display: flex; flex-direction: column; gap: 2px; min-width: 0; max-width: 100%; font-size: 0.85em; color: var(--theme-text_2); }
+.compare-field input { min-height: 24px; max-width: 100%; font: inherit; font-size: 1.15em; color: var(--theme-text); background: var(--theme-surface); border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); }
+.compare-field input:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 1px; }
+.compare-field input[aria-invalid="true"] { border-color: var(--theme-loss); box-shadow: inset 0 0 0 1px var(--theme-loss); }
+.compare-heading { margin: 0 0 6px; font-weight: 600; }
+.compare-row { min-width: 0; }
+.compare-lines { margin: 2px 0 0; padding-inline-start: 18px; color: var(--theme-text_2); font-size: 0.85em; }
 /* The command line (src/command.tsx, ticket 2785): its label and field on one line, the field taking the room left, and
    what Enter said (Saved, or the refusal with its choices) on its own line under them, wrapping on a narrow screen. */
 /* A top or bottom bar's body sizes each column to its content, so the command line has a width of its own that fits the

@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: df7be8cac7467994f8e093503be28fe68489e9afaef0e73d64e9d2064745c893
+  reviewed_sha256: 45ca09308791ac9f3ee9d8755569f78cd6801eb4b743b2f10a03abfdb1d25322
 - path: README.md
   role: support
   mode: inline
@@ -10790,7 +10790,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 994f55401e4a4e46a0a2b1aa5ca3cd9463f81d9336640af5947d591605a9f597
+  reviewed_sha256: 342d5f28d5be44bf15ec049622557c3d38fd9082a19d7fa179c00ed595e0c992
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -13837,7 +13837,7 @@ files:
   - id: TST-0030
     reviewed_revision: 3
     review_note: Ticket 2759 - the first content-history slice of TST-0030; reviewed against revision 3.
-  reviewed_sha256: 9e55baebd62110f77a2f9962eb2fe0bfcca0ed710f19b8a33afbc4699cc2127c
+  reviewed_sha256: 6b006b6472b1f2696297314e28805e37b7f4f7aa97ba0555f3829841cb1cbb6e
 - path: app/index.html
   role: implementation
   mode: inline
@@ -18469,7 +18469,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: b9dffa655d04fb5f763702331524148f98dc5739fc0f827f4716e8f9745bbabf
+  reviewed_sha256: 08c649c098a33e147b7d1af01974d337e571ca61ad9497fc846ecc633c4a8e3d
 - path: app/src/bar-runtime.test.tsx
   role: test
   mode: inline
@@ -24400,6 +24400,177 @@ files:
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
   reviewed_sha256: 426425f743493efe8d8218566f1a1a34949d24f6f693fff31e079b78f194fe9a
+- path: app/src/history-diff.test.tsx
+  role: test
+  mode: inline
+  reason: Goal 24b - UK times (a skipped hour refused, a repeated one the first), field-by-field changes, diff rows, the page's compare, another profile's values hidden, refusals, and the form kept through a store update.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0045
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: TST-0030
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  reviewed_sha256: bd0ecdbb8b4b4631cf9d2a38edd512ad3ad970afc16f87622922525b0cf524a0
+- path: app/src/history-diff.tsx
+  role: implementation
+  mode: inline
+  reason: Goal 24b - Compare two times on the History page, in UK wall-clock times, with the stored values the reader may see as of each, and every changed field listed by capsule.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0044
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0045
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0046
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0021
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0025
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  reviewed_sha256: 6ce3bcd860d4a2d4c9ae02a274987e451cd10caeea8b849858cf350f45858b3c
 - path: app/src/lasting.test.ts
   role: test
   mode: inline
@@ -25998,7 +26169,7 @@ files:
   - id: IMP-0025
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 84af232558ac449097aec523198ad94c86d9b444099163050bfc9becbacdb279
+  reviewed_sha256: ab1d2d6d63639cdbd5f8da8c3f1de4c57f1046fca1084d8bcdcd8f58171ef5a8
 - path: app/src/signals-hook.test.tsx
   role: test
   mode: inline
@@ -27154,7 +27325,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 11c68106a65cf51282e539e76f3f45818f3e6622306c080eb69af7260f8cd48d
+  reviewed_sha256: eabad87ccfb9156f28be4a0b7d097d830ba0e01da64cb7501734fa39512b4663
 - path: app/src/image.ts
   role: implementation
   mode: inline
@@ -34430,7 +34601,7 @@ files:
   - id: IMP-0025
     reviewed_revision: 3
     review_note: Ticket 2759 - the first slice of content-history lookup from kept change sets.
-  reviewed_sha256: 0169e8aadf30f100624cdd14062a7054ea3022b68f05f2b738d181b4d20163d1
+  reviewed_sha256: e50dbce76c0defe6baf3bdc8466f8166718ef90071f8177c5d3ab438b82bac44
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline
@@ -34946,7 +35117,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 012c88606302a8b402e32537c799d04f843e90ab8108f9a477bedcc7dfe76ad8
+  reviewed_sha256: c3edd26f277639ee077e07e469e7556162aaccfba5514c0b12fca6ebd4713f60
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
@@ -101097,7 +101268,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 0a47d5d199ce2c6eee4035cb00266c0af31e94ab7a7c62634de2b57062968f88
+  reviewed_sha256: 05eb054c700a5b3bbb7a2c51b82a833fe89c489af243602d729e0d7f84a24046
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -114912,7 +115083,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 74cf72830754c3b41bdeffcce5c86feb00ee581df100f1748968c714c7c53da5
+  reviewed_sha256: bcaef30c574a9ca5e1396d8f21d7520c611b0ce80d90a182035842dcf86f96f6
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -120050,7 +120221,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 7f1d1990b3f65beb6d1f93c4a49456024779978d7ce1575ba555fc057c3639fc
+  reviewed_sha256: 321ecb471792454c286bb1dd83cfea73115964ffaf31ba51aa4d8d9493bfd6e1
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -135387,7 +135558,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: 931391a2b14df23f92ba2ec29b53565a43c441b0c819d0be6d3826491a39c230
+  reviewed_sha256: f8f9c28a25adfd4ab5dfd16fa7962d771ceb11b3eb70afedd468627d06e20a30
 - path: packages/cas/manual.md
   role: support
   mode: generated

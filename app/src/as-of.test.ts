@@ -7,7 +7,7 @@
 // (settingValuesAsOfTime): the values at the last revision saved by then, and a time outside the log refused with the
 // store's reason naming the saved times it covers.
 import { expect, test, vi } from 'vitest'
-import { loadStoredValues, resetSetting, saveSettings, settingValuesAsOf, settingValuesAsOfTime, type HistoryEntry, type StoreAddress } from './store'
+import { loadStoredValues, OutsideHistory, resetSetting, saveSettings, settingValuesAsOf, settingValuesAsOfTime, type HistoryEntry, type StoreAddress } from './store'
 import { fakeStore, stored, row, STORE, DB, PROFILE } from './fixtures/store'
 
 const address: StoreAddress = { store: STORE, db: DB, profile: PROFILE }
@@ -132,5 +132,28 @@ test('settingValuesAsOfTime gives the values at the last revision saved by then,
       `Time ${T + 1999} is before your history began; your history covers saved times ${T + 2000} to ${T + 5000}`)
   } finally {
     clock.mockRestore()
+  }
+})
+
+test('a time the history does not cover comes back with its times for the app to word; any other refusal as it came', async () => {
+  const T = 1793950000000
+  const refusing = (reason: string) => fakeStore({ reply: { setting_values_as_of_time: { body: JSON.stringify([1, reason]) } } }).fetch
+  const range = `your history covers saved times ${T} to ${T + 5000} (milliseconds since 1970)`
+  const refused = async (reason: string, time = T - 1) => settingValuesAsOfTime(address, time, refusing(reason)).then((): Error => { throw Error('answered with values') }, (e: Error) => e)
+  for (const [reason, side, start, end] of [[`Time ${T - 1} is before your history began; ${range}`, 'before', T, T + 5000],
+    [`Time ${T - 1} is after now; ${range}`, 'after', T, T + 5000],
+    [`History holds no saved changes you can see yet, so it can't look back to time ${T - 1}`, 'empty', undefined, undefined]] as const) {
+    const error = await refused(reason)
+    expect(error).toBeInstanceOf(OutsideHistory)
+    expect([(error as OutsideHistory).side, (error as OutsideHistory).start, (error as OutsideHistory).end]).toEqual([side, start, end])
+    expect(error.message).toBe(`The store can't give the values at ${new Date(T - 1).toISOString()}: ${reason}`)
+  }
+  // Text in another shape, or naming another time, is still a refusal, passed on as it came and never read as values.
+  for (const [reason, time] of [['Something else went wrong', T - 1], [`Time ${T - 2} is before your history began; ${range}`, T - 1],
+    [`Time ${T - 1} is before your history began; ${range}.`, T - 1]] as const) {
+    const error = await refused(reason, time)
+    expect(error).toBeInstanceOf(Error)
+    expect(error).not.toBeInstanceOf(OutsideHistory)
+    expect(error.message).toBe(`The store can't give the values at ${new Date(time).toISOString()}: ${reason}`)
   }
 })

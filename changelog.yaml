@@ -3351,3 +3351,20 @@ entries:
       - fork/capsule-store/tests/history.rs
       - app/src/store.ts
       - app/src/as-of.test.ts
+  - date: "2026-11-10"
+    task_id: goal24b_history_diff
+    summary: Goal 24 slice b - the History page compares two UK times, listing every stored value field the reader may see that changed between them, by capsule.
+    status: verified
+    changes:
+      - "Decision history_compare_two_times (builder, wwud). app/src/history-diff.tsx - Compare two times above the History list: two datetime-local fields read as Europe/London wall-clock times (a skipped time and one before 1 January 1970, 01:00 refused; the repeated hour taken as BST, the zone named), the values as of each time through settingValuesAsOfTime, a line per changed field by capsule (objects field by field, an empty object that comes or goes whole, strings quoted, scopes named, an override switched on or off, a secret named without values, what the log can't give named with the store's reason)."
+      - "app/src/store.ts - OutsideHistory carries a time the reader's history doesn't cover, with the times it covers, for the form to word in UK time on the field at fault; any other refusal passes as it came. app/src/rollback.tsx shares currentForm; app/src/history.tsx draws the form; app/src/style.css; 26 CAS words in packages/cas/frame/text.en-GB.json."
+      - "PRD/triage.md - zone-independence untested, the result heading's live region, a reversed range, Tab inside a date field, the refusal regex's tie to the store's wording, only From refused when both are outside, the dark refusal colour at 4.50:1."
+    verification:
+      - "From app/ - history-diff.test.tsx, as-of.test.ts, history.test.tsx and rollback.test.tsx 55 passed; tsc clean."
+      - "Code review (internal review-high): round 1 fail - an empty map that comes or goes unreported, and the out-of-range refusal in UTC with raw milliseconds; both fixed (8acb824f). Round 2 pass with four small points: the first hour of 1970 (fixed), the refusal reading tested (fixed), the regex's tie and both-outside reporting (triage)."
+      - "UI check (internal qa-high, headless, store copy, 1440, 375 and 320 px, dark and light, keyboard): round 1 fail on the raw store refusal; fixed. Round 2 pass; the field at fault now styled, the rest to triage."
+      - "Live check on a copy of owner's store (temp/cas-24b, store port 3428) - Opacity (yours): 61 → 62 between two saves and nothing across both; a 2020 time refused in UK time with the covered range; the skipped hour refused; Tab From, To, Compare; no sideways overflow at 1440, 375 and 320 px; no console errors."
+      - "Local gate on f297640a - scripts/ci.py --event pr --base origin/main: 13 steps passed in 3192.5 s, ci: gate passed (cargo test capsule-store 678.9 s, vitest related to 25 changed files 1730.2 s)."
+    evidence:
+      - app/src/history-diff.tsx
+      - app/src/history-diff.test.tsx

@@ -285,7 +285,21 @@ export async function settingValuesAsOfTime(address: StoreAddress, timeMs: numbe
   // A Date holds at most 8.64e15 ms, so a later time has no date to name.
   if (!unsigned(timeMs) || timeMs > 8.64e15) throw Error('A time is a whole number of milliseconds from 0 to 8640000000000000.')
   const reply = await call(address, 'setting_values_as_of_time', [timeMs, none, some(address.profile)], fetcher)
-  return asOfReply(reply, address.profile, 'setting_values_as_of_time', `at ${new Date(timeMs).toISOString()}`, found => unsigned(found, 1))
+  const when = `at ${new Date(timeMs).toISOString()}`
+  if (Array.isArray(reply) && reply.length === 2 && reply[0] === 1 && typeof reply[1] === 'string') {
+    const message = `The store can't give the values ${when}: ${reply[1]}`
+    const range = /^Time (\d+) is (before your history began|after now); your history covers saved times (\d+) to (\d+) \(milliseconds since 1970\)$/.exec(reply[1])
+    if (range && Number(range[1]) === timeMs)
+      throw new OutsideHistory(message, range[2] === 'after now' ? 'after' : 'before', Number(range[3]), Number(range[4]))
+    if (reply[1] === `History holds no saved changes you can see yet, so it can't look back to time ${timeMs}`)
+      throw new OutsideHistory(message, 'empty')
+  }
+  return asOfReply(reply, address.profile, 'setting_values_as_of_time', when, found => unsigned(found, 1))
+}
+// A time the reader's history doesn't cover (goal 24b): before its oldest save or after now, with the saved times it
+// covers (start, end), or a history with nothing to show. The message is the store's, for anyone not wording it.
+export class OutsideHistory extends Error {
+  constructor(message: string, readonly side: 'before' | 'after' | 'empty', readonly start?: number, readonly end?: number) { super(message) }
 }
 // An as-of reply: [0, [revision, values, unknown, forward]], or [1, reason]. Anything malformed, for a revision that isn't
 // the one asked for, or for another person, is refused.

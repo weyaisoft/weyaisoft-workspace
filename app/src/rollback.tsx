@@ -41,16 +41,16 @@ export const ROLLBACK_WORDS = {
 } satisfies Record<string, [string, string]>
 
 export interface AsOf { revision: number; values: StoredValue[]; unknown: UnknownValue[]; forward: ForwardValue[] }
-type Address = { capsule: string; setting: string; scope: string; person?: string; locale?: string }
+export type Address = { capsule: string; setting: string; scope: string; person?: string; locale?: string }
 // A stored value's address, as the store's setting_id keys it: a person only for a personal value, a locale for a locale one.
-const addressOf = (v: Address) => JSON.stringify([v.capsule, v.setting, v.scope, v.scope === 'personal' ? v.person ?? null : null,
+export const addressOf = (v: Address) => JSON.stringify([v.capsule, v.setting, v.scope, v.scope === 'personal' ? v.person ?? null : null,
   v.scope === 'locale' ? v.locale ?? null : null])
 // Just a stored value's address fields, as addressOf keys them.
 const addressFields = (v: Address): Address => ({ capsule: v.capsule, setting: v.setting, scope: v.scope,
   ...(v.scope === 'personal' ? { person: v.person } : {}), ...(v.scope === 'locale' ? { locale: v.locale } : {}) })
 const sorted = (v: unknown): unknown => Array.isArray(v) ? v.map(sorted) : v !== null && typeof v === 'object'
   ? Object.fromEntries(Object.keys(v).sort().map(k => [k, sorted((v as Fields)[k])])) : v
-const same = (a: unknown, b: unknown) => JSON.stringify(sorted(a)) === JSON.stringify(sorted(b))
+export const same = (a: unknown, b: unknown) => JSON.stringify(sorted(a)) === JSON.stringify(sorted(b))
 
 // Whether the profile may change the value at an address: its own personal value, or a shared one, where the setting allows
 // that scope, the capsule's type doesn't turn it off or lock it, and the image leaves that layer open (capc's value check,
@@ -63,7 +63,7 @@ function mayChange(image: AppImage, profile: string, v: Address) {
   return !!entry && entry.policy !== 'off' && entry.policy !== 'locked' && Array.isArray(scopes) && scopes.includes(v.scope) &&
     !!slot && !Object.hasOwn(slot, 'closed')
 }
-const label = (image: AppImage, locale: string, setting: string) => {
+export const label = (image: AppImage, locale: string, setting: string) => {
   const key = (settingDefinition(image, setting) as Fields | undefined)?.label_key
   try { return typeof key === 'string' ? text(image, locale, key) : setting } catch { return setting }
 }
@@ -119,17 +119,23 @@ export interface RollbackRow { capsule: string; title: string; changes: Rollback
 // none, so it is as if absent then. A value the log can't give, or whose current form can't be worked out, isn't compared:
 // its capsule is listed with the store's reason. A catalogue step's marker that it retired values from before the log (no
 // capsule) goes on each listed capsule with a change of that setting.
+// The values as of a revision in the current catalogue's form, and what the log can't give or can't carry forward, by
+// address with the store's reason. A value a step since retired is left out, as if absent then.
+export function currentForm(asOf: AsOf) {
+  const unknown = new Map<string, Address & { reason: string }>()
+  for (const u of asOf.unknown) if (u.capsule) unknown.set(addressOf(u), u)
+  const values: StoredValue[] = []
+  asOf.values.forEach((v, n) => {
+    const current = asOf.forward[n]
+    if ('value' in current) values.push(current.value)
+    else if ('reason' in current) unknown.set(addressOf(v), { ...v, reason: current.reason })
+  })
+  return { values, unknown }
+}
 export function rollbackRows(image: AppImage, locale: string, word: Word, profile: string, now: readonly StoredValue[], asOf: AsOf): RollbackRow[] {
   const may = (v: Address) => mayChange(image, profile, v)
   const why = (setting: string, reason: string) => fill(said(word, ROLLBACK_WORDS.unknown), { setting: label(image, locale, setting), reason })
-  const unknown = new Map<string, Address & { reason: string }>()
-  for (const u of asOf.unknown) if (u.capsule) unknown.set(addressOf(u), u)
-  const then: StoredValue[] = []
-  asOf.values.forEach((v, n) => {
-    const current = asOf.forward[n]
-    if ('value' in current) then.push(current.value)
-    else if ('reason' in current) unknown.set(addressOf(v), { ...v, reason: current.reason })
-  })
+  const { values: then, unknown } = currentForm(asOf)
   const pairs = new Map<string, RollbackChange>()
   for (const [side, values] of [['now', now], ['then', then]] as const)
     for (const v of values.filter(may)) {
