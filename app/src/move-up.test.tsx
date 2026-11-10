@@ -1,4 +1,4 @@
-// trace: REQ-0010
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0015 TST-0034
 // Goal 20 (REQ-0010, decision use_revision_latest): an exact use behind its component runs the revision it pins, held,
 // and the image says so with the use's offer. The reader leaves each held copy out of what the app draws while the
 // runtime still gets it; the Map's row for the use says which revision is available and offers Move up, which saves

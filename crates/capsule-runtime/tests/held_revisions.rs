@@ -1,4 +1,4 @@
-// trace: REQ-0007 REQ-0010
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0015 TST-0034
 //! Goal 20 (REQ-0010): an exact use whose component has moved past the revision it pins keeps running that revision,
 //! held whole beside today's component, until a change set moves the pin up. The image runs the held copy for the use
 //! and today's revision everywhere else.
