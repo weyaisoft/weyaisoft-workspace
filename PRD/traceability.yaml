@@ -13280,7 +13280,7 @@ files:
   - id: TST-0028
     reviewed_revision: 3
     review_note: Cited when goal 14 gave the map its coordinates; reviewed against revision 3.
-  reviewed_sha256: 2f99332b06dc3510cfa8860df36800ad1488448c1bf8df24333e7c87fa56523c
+  reviewed_sha256: 546d7ef1a949e8a26f0a089d8b98403ddaf21e210c485aec5d3917c9fe1bbcd9
 - path: app/map-zoom-browser.test.mjs
   role: test
   mode: inline
@@ -17976,7 +17976,7 @@ files:
   - id: IMP-0021
     reviewed_revision: 5
     review_note: Ticket 2707 - first slice of the app map, the structure view with search; passes its rows to the renderer.
-  reviewed_sha256: a994868d56d568ba35d8cae30645adbf3501f3848a88bedcd071bda490207199
+  reviewed_sha256: c2ffb525ecb907897d0f4ae72218612010e37aeb25c312d24feae425083383b3
 - path: app/src/app-map.test.ts
   role: test
   mode: inline
@@ -18195,7 +18195,7 @@ files:
   - id: IMP-0024
     reviewed_revision: 3
     review_note: Cited when goal 14 gave the map its coordinates; reviewed against revision 3.
-  reviewed_sha256: 5b04e859a08597f2aae0cb3336e77e03793d840ce226c7ba48cabb0b3a5b01fe
+  reviewed_sha256: f5b012704e07938d89bd4c59ffe666c9e7a13dc98af20edf0d8410146d5cc2e0
 - path: app/src/as-of.test.ts
   role: test
   mode: inline
@@ -30493,7 +30493,7 @@ files:
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
-  reviewed_sha256: eca7abb05b541f593b449fe14a0bf15d86dd9ee7f3d5d8fb868487df04b4f6fa
+  reviewed_sha256: 435765d91c6a4657fb41e70967d372aaf6e86e3d2eb97dd4162275dfefc0e836
 - path: app/src/reset-all.test.tsx
   role: test
   mode: inline
@@ -33274,7 +33274,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: c7c15b8c194659f7f2ae5b483347a53b7b3f9c492fb8ae3363d8a4a4bd1fe7b3
+  reviewed_sha256: be7323e33e96e85c2bc991f140dd86f00366c9bb74a3a0e801e4f8361d0dc7f6
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
@@ -116749,7 +116749,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 8b91930ddf1cfd4f22436334ab89322307f8858af4546146d2beccf0e5fabad5
+  reviewed_sha256: 87bf0ccf0c5ee3c218826beff82ee589743868cdc997fb7c23dd5a8086c722cf
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
