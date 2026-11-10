@@ -103,7 +103,7 @@ run before any example is checked.
 | `schemas/capsule.schema.json` | **The First Capsule**: identity, family, text keys, home, renderer inputs, ports, bindings, logic op, wires, verdict, script flow, instance values |
 | `schemas/capsule-type.schema.json` | A capsule type: renderer, forms, defaults, policy, Design parts, hosts, fixed ports, family, logic op |
 | `schemas/design.schema.json` | Design: named parts and the part style (properties per state: base, hover, active, focus, selected, disabled) |
-| `schemas/theme.schema.json` | A theme: kinded tokens (colour, px, font, font size, shadow, animation) |
+| `schemas/theme.schema.json` | A theme: kinded tokens (colour, px, font, font size, shadow, animation), and an optional wallpaper, density and shape, each named for its kind |
 | `schemas/keymap.schema.json` | Hotkeys: triggers (chord, sequence, hold + wheel, hold + click, long press), targets (action, setting, menu, capsule), scope (global, focused, hovered) |
 | `schemas/menu.schema.json` | A right-click menu's items: action, setting (toggle, picker or field), part style, submenu, linked menu, Layouts, separator |
 | `schemas/renderer-contracts.json` | Each catalogue renderer's input contract, keyed by renderer id: the `content.props` it reads (name, value type, required, default) |

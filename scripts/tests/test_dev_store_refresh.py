@@ -829,6 +829,12 @@ class CatalogueStepTests(unittest.TestCase):
         return json.loads((self.package / f"capsuleer-schemas/catalogue/releases/settings-{version}.json")
                           .read_text(encoding="utf-8"))
 
+    def only_dark(self):
+        """The store holds the dark theme alone: any other the loaded package holds (light, an example theme) came later."""
+        for row, theme in list(self.host.themes().values()):
+            if theme["id"] != "dark":
+                row["active"] = False
+
     def old_store(self, *, migration=True):
         """owner's store: the catalogue at version 1 (release 2 without the settings since 2), their ids and text, and no
         ledger record, and only the dark theme (light came with ticket 2679); the module predates catalogues and themes.
@@ -856,6 +862,7 @@ class CatalogueStepTests(unittest.TestCase):
                                "capsuleer-schemas/catalogue/setting-migration-7.json",
                                "capsuleer-schemas/catalogue/setting-migration-8.json", LIGHT):
                 row["active"] = False
+        self.only_dark()
         if migration:
             host.documents.append(dict(ordinal=len(host.documents), name="capsuleer-schemas/examples/valid/migration-catalogue-2.json",
                                        active=True, template=json.dumps(dict(
@@ -1245,9 +1252,7 @@ class CatalogueStepTests(unittest.TestCase):
         # A store stepped before themes came with the step: only dark. Since goal 1 appearance.theme refers to a held theme,
         # so its image carries dark alone until light arrives.
         self.loaded()
-        for row in self.host.documents:
-            if row["name"] == LIGHT:
-                row["active"] = False
+        self.only_dark()
         self.host.module_old = True
         self.assertEqual(set(json.loads(json.loads(self.host.image())[1][2])["themes"]), {"dark"})
         output = self.run_refresh()

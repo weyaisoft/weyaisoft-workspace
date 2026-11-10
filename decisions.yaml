@@ -1165,7 +1165,14 @@ decisions:
       Wallpaper never loads anything from outside the image. A clipped shape (bevel, notch, scoop) keeps its focus ring
       inside the clip so keyboard focus stays visible. Settings, Theme gains a Follow device field drawn from a capsule
       document. Slices - 22a Follow device, the rules and own pick at settings catalogue 8; 22b the three token kinds and
-      the capsule shape.
+      the capsule shape. The three kinds are each theme's own choice, outside the rule that every theme declares the
+      default theme's tokens, and each is read under its own name (a token named otherwise is refused): a theme without
+      one draws no wallpaper, at comfortable density, in the rounded shape, so the shipped themes and any theme a store
+      already holds keep working unchanged. A wallpaper is fixed behind the app and its pages; a frameless capsule keeps
+      its content's corners. The app and its pages fill the window and are never shaped. A clipped shape cuts everything
+      inside a capsule, so it frames only a capsule that hosts no others, drawn in full and not floating; any other
+      draws rounded (square and squircle, which cut nothing, frame any capsule), so no hosted or floating capsule, icon
+      badge, marker or grip is cut away (goal 22b review).
   - id: use_revision_latest
     date: "2026-11-10"
     title: A use's revision is an exact number or latest, and a following use is pinned in the image at each compile

@@ -1,9 +1,9 @@
 // trace: REQ-0030 IMP-0017
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0033 REQ-0036 ARC-0012 IMP-0012 IMP-0019
 import { useEffect, useLayoutEffect, useMemo, useState, type CSSProperties } from 'react'
-import { numberSetting, object, resolvedSetting, setting, type AppImage, type Capsule, type Layer } from './image'
+import { hostsFor, numberSetting, object, resolvedSetting, setting, type AppImage, type Capsule, type Layer } from './image'
 
-export type TokenKind = 'colour' | 'px' | 'font' | 'font_size' | 'shadow' | 'animation'
+export type TokenKind = 'colour' | 'px' | 'font' | 'font_size' | 'shadow' | 'animation' | 'wallpaper' | 'density' | 'shape'
 export interface Theme {
   schema: 'capsuleer/theme@1'; id: string; version: number; label_key: string; colour_scheme: 'dark' | 'light'
   tokens: Record<string, { kind: TokenKind; value: string | number }>
@@ -18,6 +18,14 @@ const shadows: Record<string, string> = { none: 'none', standard: '0 1px 3px rgb
 const animations: Record<string, string> = { none: 'none', pulse: 'capsule-pulse 1.6s ease-in-out infinite',
   glow: 'capsule-glow 1.6s ease-in-out infinite', shimmer: 'capsule-shimmer 1.6s ease-in-out infinite',
   fade_in: 'capsule-fade-in 200ms ease-out both', slide_in: 'capsule-slide-in 200ms ease-out both' }
+// Goal 22: a wallpaper is drawn from the theme's own colours behind the app and its pages, fixed so the pattern lines
+// up across them; it never loads anything. A density scales the pad token. A shape is the frame's (style.css).
+const wallpapers: Record<string, string> = { none: 'none',
+  dots: 'radial-gradient(circle, var(--theme-line_2) 1px, transparent 1.5px) 0 0 / 16px 16px fixed',
+  grid: 'linear-gradient(var(--theme-line_2) 1px, transparent 1px) 0 0 / 24px 24px fixed, linear-gradient(90deg, var(--theme-line_2) 1px, transparent 1px) 0 0 / 24px 24px fixed',
+  wash: 'linear-gradient(160deg, var(--theme-surface_2), var(--theme-surface)) fixed' }
+const densities: Record<string, string> = { compact: '0.75', comfortable: '1', spacious: '1.5' }
+export const SHAPES = ['rounded', 'square', 'squircle', 'bevel', 'notch', 'scoop'] as const
 const named = (list: Record<string, string>, value: unknown) =>
   typeof value === 'string' && Object.hasOwn(list, value) ? list[value] : undefined
 const whole = (value: unknown, min: number, max: number): value is number =>
@@ -31,7 +39,13 @@ const kinds: Record<TokenKind, (value: unknown) => string | undefined> = {
   font_size: value => whole(value, 8, 72) ? `${value}px` : undefined,
   shadow: value => named(shadows, value),
   animation: value => named(animations, value),
+  wallpaper: value => named(wallpapers, value),
+  density: value => named(densities, value),
+  shape: value => typeof value === 'string' && (SHAPES as readonly string[]).includes(value) ? value : undefined,
 }
+// The kinds a theme may carry or leave out, each read under its own name (capc refuses one named otherwise). A theme
+// without one draws no wallpaper, at comfortable density, in the rounded shape.
+const optionalKinds: Readonly<Record<string, TokenKind>> = { wallpaper: 'wallpaper', density: 'density', shape: 'shape' }
 
 export function readTheme(value: unknown): Theme {
   if (!object(value) || value.schema !== 'capsuleer/theme@1' || typeof value.id !== 'string' ||
@@ -44,6 +58,8 @@ export function readTheme(value: unknown): Theme {
     if (typeof token.kind !== 'string' || !Object.hasOwn(kinds, token.kind))
       throw Error(`The image theme's token ${name} has an unknown kind.`)
     if (kinds[token.kind as TokenKind](token.value) === undefined) throw Error(`The image theme's token ${name} has an invalid value.`)
+    if (Object.values(optionalKinds).includes(token.kind as TokenKind) && name !== token.kind)
+      throw Error(`The image theme's ${token.kind} token must be named ${token.kind}, not ${name}.`)
   }
   return value as unknown as Theme
 }
@@ -61,7 +77,34 @@ export function themeStyle(theme: Theme): CSSProperties {
     if (!Object.hasOwn(theme.tokens, name) || theme.tokens[name].kind !== kind) throw Error(`The theme ${theme.id} has no ${kind} token ${name}.`)
   const style: Record<string, string> = { colorScheme: theme.colour_scheme }
   for (const [name, token] of Object.entries(theme.tokens)) style[tokenProperty(name)] = kinds[token.kind](token.value)!
+  // Set even when the theme leaves it out, so a switch from a theme with a wallpaper clears it.
+  style[tokenProperty('wallpaper')] = wallpapers[optionalToken(theme, 'wallpaper') ?? 'none']
+  const density = optionalToken(theme, 'density')
+  if (density) style[tokenProperty('pad')] = `${Math.round(Number(theme.tokens.pad.value) * Number(densities[density]))}px`
   return style as CSSProperties
+}
+function optionalToken(theme: Theme, name: string): string | undefined {
+  if (!Object.hasOwn(theme.tokens, name)) return undefined
+  if (theme.tokens[name].kind !== optionalKinds[name]) throw Error(`The theme ${theme.id}'s token ${name} must be a ${optionalKinds[name]}.`)
+  return theme.tokens[name].value as string
+}
+// The frame's shape for every capsule that sets none of its own (goal 22): the theme's shape token, else rounded.
+export const themeShape = (theme: Theme): string => optionalToken(theme, 'shape') ?? 'rounded'
+// The shapes style.css draws by clipping the capsule, which cuts everything inside it and starts a stacking context.
+const CLIPPED: readonly string[] = ['bevel', 'notch', 'scoop']
+// A capsule's shape: its own appearance.shape when set above the catalogue default (a type default, its own value, a
+// shared or personal one), else the theme's. Undefined for rounded, the stylesheet's own. The app and its pages fill
+// the window, so they keep their plain corners. A clipped shape frames only a capsule that hosts no others, drawn in
+// full and not floating; any other draws rounded, so no hosted or floating capsule, icon badge, marker or grip is cut
+// away or trapped beneath its parent.
+export function capsuleShape(image: AppImage, id: string, theme: string, drawn: { form: string; floats: boolean }): string | undefined {
+  const capsule = image.capsules[id]
+  const own = resolvedSetting(image, capsule, 'appearance.shape')
+  const shape = own && own.layer !== 'catalogue_default' ? own.value : theme
+  if (typeof shape !== 'string' || !(SHAPES as readonly string[]).includes(shape)) throw Error(`${id}'s shape ${String(shape)} is not one the frame draws. Recompile the image.`)
+  if (shape === 'rounded' || capsule.renderer === 'app' || capsule.renderer === 'page') return undefined
+  if (CLIPPED.includes(shape) && (hostsFor(capsule).length > 0 || drawn.form !== 'full' || drawn.floats)) return undefined
+  return shape
 }
 
 // Each Design property: its CSS property, and either the token kind it takes or its literal reader. A rule's

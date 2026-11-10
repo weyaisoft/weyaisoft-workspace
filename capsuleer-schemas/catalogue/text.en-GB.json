@@ -414,6 +414,7 @@
   "setting.text.name.label": "Name",
   "theme.dark": "Dark",
   "theme.light": "Light",
+  "theme.blueprint": "Blueprint",
   "type.app": "App",
   "type.app.locked_reason": "Fixed for app capsules: the type sets this, so it can't be changed here.",
   "type.app_map": "App map",

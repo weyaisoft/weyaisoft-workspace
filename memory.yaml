@@ -200,6 +200,14 @@ active_tasks:
       - "Branch feat/device-theme - settings catalogue 8 (release 7 kept, migration 8, ledger, text), src/theme.ts (activeTheme order, live device query, rule clock), the Settings switch, one valid and four refused examples. src/theme.test.tsx and try-theme 39 passed (the live restyle tests fail without the App wiring); capc corpus 86 valid, 520 refused; the dev-store and catalogue-version Python tests passed."
       - "Done 2026-11-10 - review, re-review, UI check, store tests and live check are in changelog.yaml (goal22a_theme_follow_rules). Slice 22b (wallpaper, density and shape tokens, a capsule's own shape) is next, on feat/theme-shapes."
     blockers: []
+  - id: goal22b_theme_tokens
+    outcome: "Goal 22 slice b (REQ-0033, TST-0017) - themes may carry a wallpaper, a density and a shape token, each under its own name; the wallpaper draws behind the app and its pages from the theme's own colours, the density scales the pad token, and the shape frames every capsule that sets no appearance.shape of its own, a capsule's own shape winning; each has valid and refused examples."
+    status: done
+    acceptance_check: "The Blueprint theme's grid wallpaper and compact density draw on the app, its bevel frames each leaf capsule drawn in full while the app, its pages, hosts, small forms and floating capsules keep plain or rounded corners, a capsule's own notch wins and a person's own rounded wins, switching back to a shipped theme clears all three, and the shipped themes change nothing (src/theme.test.tsx); capc refuses a misnamed token, a URL wallpaper and an unknown shape (examples/invalid); live on a store copy, Blueprint added with Try a theme... and picked restyles the app with no reload and no overflow at 1440 or 320 px."
+    evidence:
+      - "Decision theme_follow_rules_and_shapes (builder, wwud) - the three kinds optional per theme, so the shipped themes and any saved theme keep working; slice b on branch feat/theme-shapes."
+      - "Done 2026-11-10 - review round 1 failed (clipped shapes cut floating children, icon badges and the app's corners), fixed in f6a6c55f; round 2 passed; UI check passed; live check on temp/cas-22b passed; non-blocking findings on PRD/triage.md."
+    blockers: []
   - id: goal13d_effect_handlers
     outcome: "Goal 13 slice d (REQ-0041, 'declared effects run through their fixed handlers') - CAS runs the effects a state machine run hands it: a navigate effect (open_capsule) shows the page or focuses the capsule it names, and a notice effect (notify) shows its text in the app's notice area. A request effect, which needs an approval CAS has no screen for yet, shows a notice saying it is waiting instead of being dropped."
     status: done

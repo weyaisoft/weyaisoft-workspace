@@ -39,6 +39,11 @@
   "path": ".capsules[0].text.description",
   "message": "its description is a placeholder"
  },
+ "capsule-shape-unknown.json": {
+  "code": "T_VALUE",
+  "path": ".values.appearance.shape",
+  "message": "value is not a declared choice"
+ },
  "catalogue-version-no-migration.json": {
   "code": "E_CATALOGUE_MIGRATION",
   "path": ".version",
@@ -2448,6 +2453,16 @@
   "code": "T_VALUE",
   "path": ".values.appearance.theme_rules[0].theme",
   "message": "the world holds no theme sepia"
+ },
+ "theme-token-misnamed.json": {
+  "code": "T_TOKEN",
+  "path": ".tokens.corner",
+  "message": "a shape token must be named shape; theme misnamed names it corner"
+ },
+ "theme-wallpaper-url.json": {
+  "code": "S_ENUM",
+  "path": ".tokens.wallpaper.value",
+  "message": "value is not in [\"none\",\"dots\",\"grid\",\"wash\"]"
  },
  "token-wrong-kind.json": {
   "code": "T_TOKEN",

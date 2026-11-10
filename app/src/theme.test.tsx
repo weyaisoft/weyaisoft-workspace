@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { ImageView } from './App'
 import { catalogueRenderers, readImage, settingEntry, type AppImage } from './image'
 import { outerParts } from './renderers'
-import { activeTheme, contrast, designSheet, inWindow, readTheme, themeStyle, type Theme } from './theme'
+import { activeTheme, capsuleShape, contrast, designSheet, inWindow, readTheme, themeStyle, type Theme } from './theme'
 import { frameImage } from './fixtures/frame'
 import { settingMisfit } from './store'
 import cas from '../cas-image.json'
@@ -26,7 +26,8 @@ test('every theme token becomes one custom property by its kind, and the colour 
   expect([style['--theme-c'], style['--theme-p'], style['--theme-f'], style['--theme-s'], style['--theme-h'], style['--theme-a']])
     .toEqual(['#102030', '7px', 'ui-monospace, Consolas, monospace', '9px', '0 8px 24px rgb(0 0 0 / 0.55)', 'capsule-fade-in 200ms ease-out both'])
   expect(Object.keys(style).filter(key => key.startsWith('--theme-')).sort())
-    .toEqual(Object.keys(dark.tokens).concat('c', 'p', 'f', 's', 'h', 'a').map(name => `--theme-${name}`).sort())
+    // wallpaper is set even for a theme without one, so a switch from a theme with one clears it (goal 22).
+    .toEqual(Object.keys(dark.tokens).concat('c', 'p', 'f', 's', 'h', 'a', 'wallpaper').map(name => `--theme-${name}`).sort())
 })
 
 test('the drawn app root carries the image theme', async () => {
@@ -138,8 +139,8 @@ for (const form of ['full', 'rail', 'strip']) test(`capsule opacity composes wit
   expect(getComputedStyle(bar).opacity).toBe('0.125')
 })
 
-test('in every shipped theme, every colour pair the frame draws (core frame_pairs) meets WCAG AA: text 4.5:1, non-text 3:1', () => {
-  expect(Object.keys(cas.themes).sort()).toEqual(['dark', 'light'])
+test('in every theme the image carries, every colour pair the frame draws (core frame_pairs) meets WCAG AA: text 4.5:1, non-text 3:1', () => {
+  expect(Object.keys(cas.themes).sort()).toEqual(['blueprint', 'dark', 'light'])
   expect(core.frame_pairs.length).toBeGreaterThan(0)
   for (const theme of Object.values(cas.themes).map(readTheme)) {
     const colour = (name: string) => theme.tokens[name].value as string
@@ -331,6 +332,101 @@ test('a Follow device value that is not on or off is an error, never read as on'
     .toThrow('Follow device on cas.app is "yes", not on or off. Recompile the image.')
 })
 
+// Goal 22b (decision theme_follow_rules_and_shapes): a theme may carry a wallpaper, a density and a shape, each under its
+// own name; a capsule's own appearance.shape wins over the theme's shape.
+const extras = { wallpaper: { kind: 'wallpaper', value: 'grid' }, density: { kind: 'density', value: 'compact' }, shape: { kind: 'shape', value: 'bevel' } }
+const blueprintSource = (tokens: Record<string, unknown> = extras) =>
+  ({ ...structuredClone(cas.themes.dark), id: 'blueprint', label_key: 'theme.blueprint', tokens: { ...cas.themes.dark.tokens, ...tokens } })
+// A setting's value at a layer on any capsule of a raw image, as layered() does for the app capsule.
+function setAt(image: AppImage, id: string, setting: string, layer: 'shared' | 'personal', value: unknown) {
+  const capsule = image.capsules[id]
+  const entry = capsule.settings[setting] ?? settingEntry(image, capsule, setting)!
+  entry.layers![layer] = { store: layer, value } as never
+  capsule.settings[setting] = entry
+}
+
+test('a theme\'s wallpaper draws from its own colours, its density scales the pad, and a theme without them draws neither', () => {
+  const style = themeStyle(readTheme(blueprintSource())) as Record<string, string>
+  expect(style['--theme-wallpaper']).toContain('linear-gradient(var(--theme-line_2) 1px, transparent 1px) 0 0 / 24px 24px fixed')
+  expect(style['--theme-wallpaper']).not.toMatch(/url\(/)
+  expect(style['--theme-pad']).toBe('9px')
+  const spacious = themeStyle(readTheme(blueprintSource({ density: { kind: 'density', value: 'spacious' } }))) as Record<string, string>
+  expect(spacious['--theme-pad']).toBe('18px')
+  const plain = themeStyle(dark) as Record<string, string>
+  expect([plain['--theme-wallpaper'], plain['--theme-pad']]).toEqual(['none', '12px'])
+})
+
+test('the reader refuses a wallpaper, density or shape token under another name, and a wallpaper that is not a named one', () => {
+  expect(() => readTheme(blueprintSource({ corner: { kind: 'shape', value: 'bevel' } })))
+    .toThrow('The image theme\'s shape token must be named shape, not corner.')
+  expect(() => readTheme(blueprintSource({ wallpaper: { kind: 'wallpaper', value: 'url(https://example.com/a.png)' } })))
+    .toThrow('The image theme\'s token wallpaper has an invalid value.')
+  expect(() => readTheme(blueprintSource({ density: { kind: 'density', value: 'huge' } })))
+    .toThrow('The image theme\'s token density has an invalid value.')
+})
+
+const blueprintImage = async (own: [string, 'shared' | 'personal', string][] = []) => {
+  const raw = layered(['appearance.theme', 'personal', 'blueprint'])
+  raw.themes!.blueprint = blueprintSource() as never
+  raw.text['en-GB']['theme.blueprint'] = { text: 'Blueprint' }
+  for (const [id, layer, shape] of own) setAt(raw, id, 'appearance.shape', layer, shape)
+  return readImage(raw)
+}
+
+test('the picked theme\'s shape frames each capsule that sets none of its own, and a capsule\'s own shape wins', async () => {
+  // Rounded set by the person is their own shape too: it wins over the theme's bevel. A host takes a shape that
+  // doesn't clip (square) but never a clipped one, its own or the theme's.
+  const image = await blueprintImage([['cas.pages.home.text', 'shared', 'notch'], ['cas.header', 'personal', 'rounded'],
+    ['cas.navigation', 'shared', 'square']])
+  const { container } = render(<ImageView image={image} appId="cas.app" pageId="cas.pages.home" />)
+  const surface = (id: string) => container.querySelector<HTMLElement>(`[data-capsule-id="${id}"]`)!
+  expect(surface('cas.pages.home.text').dataset.shape).toBe('notch')
+  expect(surface('cas.header').dataset.shape).toBeUndefined()
+  expect(surface('cas.navigation').dataset.shape).toBe('square')
+  expect(surface('cas.app').style.getPropertyValue('--theme-wallpaper')).toContain('linear-gradient')
+  expect(surface('cas.app').style.getPropertyValue('--theme-pad')).toBe('9px')
+})
+
+test('the app and its pages keep plain corners, and a clipped shape frames only a leaf drawn in full and not floating', async () => {
+  const image = await blueprintImage([['cas.pages.home', 'shared', 'square']])
+  const full = { form: 'full', floats: false }
+  expect([capsuleShape(image, 'cas.app', 'bevel', full), capsuleShape(image, 'cas.pages.home', 'bevel', full)]).toEqual([undefined, undefined])
+  expect(capsuleShape(image, 'cas.pages.home.text', 'bevel', full)).toBe('bevel')
+  // A clipped shape would cut away what a host holds, an icon's badge or marker, or a floating capsule's grips.
+  for (const shape of ['bevel', 'notch', 'scoop']) {
+    expect(capsuleShape(image, 'cas.navigation', shape, full), `a host in ${shape}`).toBeUndefined()
+    expect(capsuleShape(image, 'cas.pages.home.text', shape, { form: 'icon', floats: false }), `an icon in ${shape}`).toBeUndefined()
+    expect(capsuleShape(image, 'cas.pages.home.text', shape, { form: 'full', floats: true }), `floating in ${shape}`).toBeUndefined()
+  }
+  expect([capsuleShape(image, 'cas.navigation', 'squircle', full), capsuleShape(image, 'cas.pages.home.text', 'square', { form: 'icon', floats: true })])
+    .toEqual(['squircle', 'square'])
+})
+
+test('switching from Blueprint to a shipped theme clears every shape, the wallpaper and the density with no reload', async () => {
+  const { container, rerender } = render(<ImageView image={await blueprintImage()} appId="cas.app" pageId="cas.pages.home" />)
+  const app = () => container.querySelector<HTMLElement>('[data-capsule-id="cas.app"]')!
+  expect(container.querySelector('[data-capsule-id="cas.pages.home.text"]')!.getAttribute('data-shape')).toBe('bevel')
+  rerender(<ImageView image={await readImage(layered(['appearance.theme', 'personal', 'dark']))} appId="cas.app" pageId="cas.pages.home" />)
+  expect(container.querySelectorAll('[data-shape]')).toHaveLength(0)
+  expect([app().style.getPropertyValue('--theme-wallpaper'), app().style.getPropertyValue('--theme-pad')]).toEqual(['none', '12px'])
+})
+
+test('with the shipped themes no capsule takes a shape of its own, so nothing changes shape', async () => {
+  const { container } = render(<ImageView image={await readImage(structuredClone(cas))} appId="cas.app" pageId="cas.pages.home" />)
+  expect(container.querySelectorAll('[data-shape]')).toHaveLength(0)
+  expect(container.querySelector<HTMLElement>('[data-capsule-id="cas.app"]')!.style.getPropertyValue('--theme-wallpaper')).toBe('none')
+})
+
+test('a clipped shape cuts only its corners and keeps the focus ring inside its edge', async () => {
+  const css = (await vi.importActual<{ readFileSync(path: string, encoding: 'utf8'): string }>('node:fs')).readFileSync('src/style.css', 'utf8')
+  expect(css).toContain('[data-capsule-id]:focus { outline: 3px solid var(--theme-accent); outline-offset: -3px; }')
+  for (const shape of ['bevel', 'notch', 'scoop']) {
+    const rule = css.match(new RegExp(`\\[data-shape="${shape}"\\] \\{[^}]*\\}`))?.[0]
+    expect(rule, shape).toMatch(/clip-path|mask/)
+    expect(rule, shape).not.toMatch(/outline/)
+  }
+})
+
 test('Settings shows a Follow device switch beside the Theme field', async () => {
   const image = await readImage(structuredClone(cas))
   const { container } = render(<ImageView image={image} pageId="cas.pages.settings" />)
@@ -347,7 +443,7 @@ test('the Theme field offers each theme by its name and keeps its id as the valu
   const { container } = render(<ImageView image={image} pageId="cas.pages.settings" />)
   const field = container.querySelector<HTMLElement>('[data-capsule-id="cas.pages.settings.theme"]')!
   const options = within(field).getAllByRole('option') as HTMLOptionElement[]
-  expect(options.map(option => [option.value, option.textContent])).toEqual([['dark', 'Dark'], ['light', 'Daylight']])
+  expect(options.map(option => [option.value, option.textContent])).toEqual([['blueprint', 'Blueprint'], ['dark', 'Dark'], ['light', 'Daylight']])
   expect(within(field).getByRole('combobox')).toHaveProperty('value', 'dark')
 })
 
@@ -360,7 +456,7 @@ test('the Theme field offers every theme the image carries, and a theme it lacks
   const { container } = render(<ImageView image={image} pageId="cas.pages.settings" />)
   const field = container.querySelector<HTMLElement>('[data-capsule-id="cas.pages.settings.theme"]')!
   const options = within(field).getAllByRole('option') as HTMLOptionElement[]
-  expect(options.map(option => [option.value, option.textContent])).toEqual([['dark', 'Dark'], ['light', 'Light'], ['mint', 'Mint']])
+  expect(options.map(option => [option.value, option.textContent])).toEqual([['blueprint', 'Blueprint'], ['dark', 'Dark'], ['light', 'Light'], ['mint', 'Mint']])
   expect(settingMisfit(image, 'appearance.theme', { kind: 'ref', to: 'theme' }, 'mint')).toBeUndefined()
   expect(settingMisfit(image, 'appearance.theme', { kind: 'ref', to: 'theme' }, 'sepia')).toBe('value: theme "sepia" is not in the image')
 })
