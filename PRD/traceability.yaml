@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: null
+  reviewed_sha256: 11fb5b7fbf6081e0a87b32f7497523e93ba9bd656890b4098e075af7ed064fdc
 - path: README.md
   role: support
   mode: inline
@@ -99251,7 +99251,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: null
+  reviewed_sha256: 36ffc02de115ea3ff746cbc0f5b28cfcb7c9a4ee525ebbda6e565c87629e8666
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
