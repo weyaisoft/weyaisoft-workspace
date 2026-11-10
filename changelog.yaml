@@ -3245,6 +3245,7 @@ entries:
       - "UI check (internal qa-high, headless, store copy, 1440, 375 and 320 px and by keyboard): fail - the notice's Dismiss was no focus stop and under 24 px; both fixed (964caff9); three other points on triage."
       - "Live check on a copy of owner's store (temp/cas-23, store port 3423) - the Layer choice offers four layers; structure 580 rows, logic 493, bindings 159, settings 140 with 2 app settings, the confidential one shown as confidential; search theme in settings keeps 3 rows; Locate of cas.pages.settings.theme opens the Settings page and focuses it; no sideways overflow at 1440 or 320 px; one page load, no console errors."
       - "Local gate - scripts/ci.py --event pr --base origin/main: 14 steps passed (119.9s)."
+      - "Correction (2026-11-10): the line above is the workflow steps only. The builder took it for the gate's end and merged before the impacted tests ran (it stopped 23a's gate itself). Rerun on main after both merges: cargo test and the runtime build passed; vitest related 3059 passed, 1 failed - map-browser.test.mjs:258 expects End to reach the Theme row, and 22b's theme-follow-device row now matches the same search, last; fixed with goal 23c. The gate now ends with ci: gate passed or ci: gate failed (task merged_leftovers_hook)."
     evidence:
       - app/src/app-map.test.ts
       - app/src/map-layers.test.tsx
@@ -3266,8 +3267,24 @@ entries:
       - "Live check on a copy of owner's store (temp/cas-23b, store port 3424) - alerts.log draws a 1.5px value line and a 4px order line with its order in words, at 1440 and 320 px; on climate.guard.checks Tab reaches the stub and Enter arrives at climate.guard.pick, focused, with 4 value lines; the Logic layer finds both pop-out machines, casmachines.popout zooming to 7 nodes, 0 stubs and a diagram; no sideways overflow; one page load, no console errors. Screenshots of errorcases.s and signals.flips show no line through a box and each arrow at its own point, and the arrived node's focused Locate clear of the id."
       - "The goal's check names the pop-out machine for clicking a stub and pressing Locate; on this store neither pop-out machine has a stub and Locate refuses both, so the check ran on climate.guard.checks (decision map_wires) - put to owner."
       - "Local gate - scripts/ci.py --event pr --base origin/main: 14 steps passed (105.6s)."
+      - "Correction (2026-11-10): the line above is the workflow steps only. The builder took it for the gate's end and merged before the impacted tests ran (it stopped at that line). Rerun on main after both merges: cargo test and the runtime build passed; vitest related 3059 passed, 1 failed - map-browser.test.mjs:258 expects End to reach the Theme row, and 22b's theme-follow-device row now matches the same search, last; fixed with goal 23c. The gate now ends with ci: gate passed or ci: gate failed (task merged_leftovers_hook)."
     evidence:
       - app/src/app-map.tsx
       - app/src/map-wires.test.tsx
       - app/map-zoom-browser.test.mjs
       - app/screen-check.mjs
+  - date: "2026-11-10"
+    task_id: merged_leftovers_hook
+    summary: A hook clears what a merge leaves behind - merged worktrees, their branches and junction-only folders beside the repository - right after gh pr merge and on every Stop, and the local gate prints each step as it starts and one end line, ci gate passed or failed.
+    status: verified
+    changes:
+      - "scripts/merged_leftovers.py, wired in .claude/settings.json as a PostToolUse hook (a shell check runs it only after gh pr merge) and the first Stop hook. A commit counts as merged when it is in origin's default branch but off its first-parent line, so fresh branches and checkouts on main stay; a worktree with uncommitted work, an unreadable status or a lock stays and is named; a worktree is renamed aside first, so one a process works in stays whole; junctions are unlinked before removal and never followed; a Stop blocks once and never traps the turn."
+      - "scripts/ci.py and scripts/impacted_tests.py - each step says when it starts; the gate ends with ci: gate passed or ci: gate failed, a refused gate too."
+      - "Skill capsuleer-build steps 3 and 5, and pattern gate_ends_at_its_last_line."
+    verification:
+      - "scripts/tests - test_merged_leftovers.py 14 passed (a real bare origin, clone and sibling worktrees with junctions; a process working inside a merged worktree keeps it whole; main moving on keeps fresh branches and an ignored file in a checkout on main; a corrupt index keeps uncommitted work); test_ci.py, test_impacted_tests.py, test_ci_edges.py passed; test_git_hooks.py 20 passed (it runs the scripts suite inside a git hook, which first caught GIT_DIR leaking into the tests)."
+      - "Code review (internal review-high): round 1 fail - fresh branches and checkouts on main were deleted once main moved on, and a failed git status read as clean; both fixed with tests (4c6a3f8b), with the non-blocking points (busy check, locked worktrees, a trapped Stop, the hook's cost on every call - 522 ms, now 238 ms - no prompt on fetch, the repository from the script's own place, a refused gate's end line)."
+    evidence:
+      - scripts/merged_leftovers.py
+      - scripts/tests/test_merged_leftovers.py
+      - scripts/ci.py

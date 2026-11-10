@@ -271,11 +271,12 @@ active_tasks:
     blockers: []
   - id: merged_leftovers_hook
     outcome: "owner asked (2026-11-10) that the builder can no longer leave merged worktrees, branches and folders on D:/Projects, and that a gate's end is unmistakable after two gates were taken as passed halfway."
-    status: in_progress
+    status: done
     acceptance_check: "scripts/merged_leftovers.py wired as a PostToolUse hook (after gh pr merge) and the first Stop hook, clearing clean merged worktrees, merged branches and stray junction-only folders and blocking on anything it can't clear; scripts/ci.py and impacted_tests.py print each step as it starts and end with `ci: gate passed` or `ci: gate failed`; their tests pass; review passes; the local gate and the validator pass."
     evidence:
       - "Cleared by hand first (2026-11-10): 6 stray Capsuleer-* folders (junctions only), 18 merged or scratch worktrees (their experiment diffs and a never-pushed spike commit saved under temp/dsfix/diffs and temp/spikes), every merged local branch, 54 old unmerged local branches (kept in temp/old-branches-2026-11-10.bundle), and 14 logs in D:/Projects."
       - "Branch fix/gate-progress - scripts/merged_leftovers.py with scripts/tests/test_merged_leftovers.py 10 passed (a real bare origin, clone and sibling worktrees with junctions; the shared install survives); test_ci.py 23, test_impacted_tests.py 30, test_ci_edges.py 7 passed. Run live on this repository: it left Capsuleer-g23b, which a test run was using."
+      - "Review round 1 fail (fresh branches deleted once main moved on; failed status read as clean) - fixed with tests (4c6a3f8b): 14 hook tests, test_git_hooks.py 20 passed."
     blockers: []
   - id: stale_task_hook
     outcome: "owner asked (2026-11-08) for a Stop hook that makes the lead close roadshow background-task rows still showing after their task ended."
