@@ -1268,12 +1268,15 @@ decisions:
       two datetime-local fields to the second, read as Europe/London wall-clock times whatever the browser's zone. A time
       the clocks went forward over is refused; one they went back over is the first (BST), and the result names each time
       with its zone, so nothing is guessed silently. The fields start at the oldest and newest saves listed, rounded up to
-      the second. Compare reads the values as of each time through settingValuesAsOfTime, so the store's refusals (before
-      the log, after now) show as they are. Each capsule whose stored values differ is listed, a line per changed field:
-      an object value is compared field by field (a side without a value counts as an empty object), anything else whole,
-      a missing side shown as not set. Values are compared in the current catalogue's form, as the rollback panel compares
-      them, and a value the log can't give is named with the store's reason. A scope other than shared is named beside the
-      setting (yours, system, a locale, override). A secret is named as changed without its values.
+      the second. Compare reads the values as of each time through settingValuesAsOfTime. A time the reader's history
+      doesn't cover (before its oldest save, after now) is worded by the form in UK time with its zone, naming the times
+      the history covers, on the field at fault (goal 24b review); any other refusal shows as it came. Each capsule whose
+      stored values differ is listed, a line per changed field: an object value is compared field by field (a side
+      without a value counts as an empty object, and an empty object that comes or goes is named whole), anything else
+      whole, a string in quotes and a missing side shown as not set. Values are compared in the current catalogue's form,
+      as the rollback panel compares them, and a value the log can't give is named with the store's reason. A scope other
+      than shared is named beside the setting (yours, system, a locale, override), and an override switched on or off says
+      which. A secret is named as changed without its values. A time before 1970 is refused in the form.
     consequences:
       - "app/src/history-diff.tsx (Compare two times), app/src/history.tsx (draws it above the list), app/src/rollback.tsx (currentForm shared with the rollback panel), its words in packages/cas/frame/text.en-GB.json and its styles."
       - "When live-state history lands (slice e), its states can be compared with the same field-by-field rule."
