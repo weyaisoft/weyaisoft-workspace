@@ -24555,7 +24555,13 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0044
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
   - id: REQ-0045
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0046
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
   - id: ARC-0021
@@ -24564,7 +24570,7 @@ files:
   - id: IMP-0025
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 664b29fe0cfc20e97af901ecbaf21333f2510cbf9b9f68ffed9eb858a25cf3d9
+  reviewed_sha256: 3e7396f678ceb5d8de8ed772a92b039b9efbb2798e83750fe530992756a2b31a
 - path: app/src/lasting.test.ts
   role: test
   mode: inline
