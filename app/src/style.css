@@ -335,6 +335,15 @@ body { margin: 0; }
 .rollback-note, .rollback-refusal { margin: 0 0 6px; }
 .rollback-status:empty { margin: 0; }
 .rollback-refusal { color: var(--theme-loss); }
+/* Goal 24d: the app redrawn as of a revision (src/redraw.tsx). The wrapper draws no box, so nothing moves; the banner is
+   outside the themed app, so it takes the system's colours, and sits fixed over the bottom edge, centred, wrapping at
+   phone width. */
+.redraw-root { display: contents; }
+.redraw-banner { position: fixed; inset-inline: 8px; bottom: 8px; z-index: 2147483646; width: fit-content; max-width: calc(100vw - 16px);
+  box-sizing: border-box; margin-inline: auto; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 4px 12px;
+  padding: 6px 12px; background: Canvas; color: CanvasText; border: 1px solid CanvasText; border-radius: 6px; box-shadow: 0 2px 8px rgb(0 0 0 / .25); }
+.redraw-banner-text { margin: 0; overflow-wrap: anywhere; }
+.redraw-back { color: inherit; }
 .rollback-rows { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; }
 .rollback-row { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; align-items: baseline; }
 .rollback-row input { margin: 0; width: 18px; height: 18px; }

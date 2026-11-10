@@ -18,12 +18,15 @@
 // (HistoryContext), so a store update keeps them, and focus goes back where it was, even where it draws a part anew.
 // Goal 24b (REQ-0045): above the list, "Compare two times" lists what changed between two times, field by field
 // (src/history-diff.tsx); its times start at the oldest and newest saves listed.
+// Goal 24d (REQ-0045): each entry has "How it looked…", which redraws the app as it stood right after that revision, in
+// place and read-only (src/redraw.tsx); while it is read the entry says so, and a refusal shows its reason on the entry.
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { RendererView } from './renderers'
 import { SettingEditContext } from './setting-field'
 import { HISTORY_COUNTS, loadHistory, settingValuesAsOf, undoChangeSet, type HistoryEntry } from './store'
 import { ROLLBACK_WORDS, RollbackPanel, undoHideRefusal, type RollbackState } from './rollback'
 import { CompareTimes, type CompareState } from './history-diff'
+import { REDRAW_WORDS, RedrawContext } from './redraw'
 
 // The page shows this many of the newest entries; older ones stay in the store for the rollback slice.
 export const HISTORY_LIMIT = 100
@@ -92,6 +95,7 @@ export const HistoryContext = createContext<HistoryMemory | undefined>(undefined
 
 export function History({ view }: { view: RendererView }) {
   const store = useContext(SettingEditContext).store
+  const redraw = useContext(RedrawContext), redrawn = redraw?.state
   // Drawn outside an image view, the page keeps its own.
   const own = useHistoryMemory(), memory = useContext(HistoryContext) ?? own
   const capsule = view.part('list')['data-part-of'], state = memory.states.get(capsule) ?? EMPTY
@@ -199,8 +203,16 @@ export function History({ view }: { view: RendererView }) {
           aria-label={fill(said(view.word, WORDS.undo_label), { revision: row.revision })}
           aria-busy={undoing.has(row.revision) && refusal === undefined} onClick={() => { void undo(row.revision) }}>
           {said(view.word, WORDS.undo)}</button>}
+        {redraw && <button type="button" className="reset-link history-redraw" data-focus-stop="" data-history-focus={`redraw:${row.revision}`}
+          aria-label={fill(said(view.word, REDRAW_WORDS.label), { revision: row.revision })}
+          aria-busy={redrawn?.revision === row.revision && !!redrawn.reading} onClick={() => redraw.show(row.revision)}>
+          {said(view.word, REDRAW_WORDS.open)}</button>}
         {control(row.revision, said(view.word, ROLLBACK_WORDS.open), fill(said(view.word, ROLLBACK_WORDS.label), { revision: row.revision }))}
         {refusal !== undefined && <p className="history-refusal" role="alert">{fill(said(view.word, WORDS.refused), { reason: refusal })}</p>}
+        {redrawn?.revision === row.revision && redrawn.reading && <p className="history-note history-redraw-status" role="status">
+          {fill(said(view.word, REDRAW_WORDS.reading), { revision: row.revision })}</p>}
+        {redrawn?.revision === row.revision && redrawn.error !== undefined && <p className="history-refusal" role="alert">
+          {fill(said(view.word, REDRAW_WORDS.refused), { reason: redrawn.error })}</p>}
         {panel(row.revision)}
       </li>
     })}

@@ -178,6 +178,28 @@ export async function loadStore(address: StoreAddress, fetcher: Fetcher = (input
   return { image, revision: row.revision, values }
 }
 
+// Goal 24d (REQ-0045): the app as it stood right after revision, through the store's image_as_of: the image the store
+// would have emitted then, for the profile, and the stored values the profile resolved with then (setting_values_as_of),
+// which the app draws in place of now, read-only. Its reply is a Result: [0, [0, revision, image]], or [1, reason] when
+// the log can't give it (the reason names what). A refusal, a malformed reply, an image for another revision, or values
+// the store can't give are refused; nothing is drawn from now in their place.
+export async function imageAsOf(address: StoreAddress, revision: number, fetcher: Fetcher = (input, init) => fetch(input, init)):
+  Promise<{ image: AppImage; values: StoredValue[] }> {
+  if (!unsigned(revision)) throw Error('A revision is a whole number from 0.')
+  const reply = await call(address, 'image_as_of', [revision, some(address.profile)], fetcher)
+  if (Array.isArray(reply) && reply.length === 2 && reply[0] === 1 && typeof reply[1] === 'string')
+    throw Error(`The store can't redraw revision ${revision}: ${reply[1]}`)
+  if (!Array.isArray(reply) || reply.length !== 2 || reply[0] !== 0) throw Error("The store's image_as_of reply is not a result.")
+  const row = appImageRow(reply[1])
+  if (row.revision !== revision) throw Error(`The store sent the image of revision ${row.revision} for revision ${revision}.`)
+  let parsed: unknown
+  try { parsed = JSON.parse(row.image) } catch { throw Error("The store's image as of a revision is not JSON.") }
+  const image = await readImage(parsed)
+  const asOf = await settingValuesAsOf(address, revision, fetcher)
+  if (asOf.unknown.length) throw Error(`The store can't redraw revision ${revision}: ${asOf.unknown.map(u => `${u.setting} on ${u.capsule}: ${u.reason}`).join('; ')}`)
+  return { image, values: asOf.values }
+}
+
 // The store's current world and image revisions, through read_world_revision (ticket 1741): the same public row the
 // live subscription follows. image is -1 while the store has emitted no image. Anything malformed is refused.
 export async function loadWorldRevision(address: StoreAddress, fetcher: Fetcher = (input, init) => fetch(input, init)):
