@@ -7,6 +7,7 @@ import { expect, test } from 'vitest'
 import casImage from '../cas-image.json'
 import { boxTemplate, boxWords, mapLayer, mapMatches, mapRows, mapSay } from './app-map'
 import type { AppImage } from './image'
+import { withStoredValues, type StoredValue } from './store'
 
 const image = (capsules: Record<string, { home?: string; title?: string }>, words: Record<string, string> = {}) => ({
   capsules: Object.fromEntries(Object.entries(capsules).map(([id, { home, title }]) => [id, {
@@ -120,10 +121,23 @@ test('settings lists each setting above the catalogue default with its layer, th
     'cas.map.setting(setting=placement.order,value=2,layer=cas.map.from_own())',
     'cas.map.setting(setting=text.secret,value=cas.map.confidential(),layer=cas.map.from_own())'] })
   expect(view.settings).toEqual([
-    'cas.map.setting(setting=content.hidden,value=cas.map.confidential(),layer=cas.map.from_own())',
-    'cas.map.setting(setting=content.plain,value={"a":1},layer=cas.map.from_catalogue_default())',
-    'cas.map.setting(setting=content.zoom,value=9,layer=cas.map.from_global_override())'])
+    { setting: 'content.hidden', line: 'cas.map.setting(setting=content.hidden,value=cas.map.confidential(),layer=cas.map.from_own())' },
+    { setting: 'content.plain', line: 'cas.map.setting(setting=content.plain,value={"a":1},layer=cas.map.from_catalogue_default())' },
+    { setting: 'content.zoom', line: 'cas.map.setting(setting=content.zoom,value=9,layer=cas.map.from_global_override())' }])
   expect(JSON.stringify(view, (_, value) => value instanceof Map ? Object.fromEntries(value) : value)).not.toMatch(/hush|shh/)
+})
+
+test('a setting with a value stored secret is confidential in the drawn image, which an image emitted before it was stored does not list', () => {
+  const compiled = layered({ a: { settings: { 'text.note': own('hush') } } }, { settings: {
+    'content.key': { definition: { default: 'x' }, layers: { own: { value: 'shh' } } } } })
+  const value = (setting: string, secret?: boolean): StoredValue => ({ schema: 'capsuleer/setting-value@1', capsule: 'a', setting,
+    scope: 'shared', value: 'stored', revision: 1, ...(secret === undefined ? {} : { secret }) })
+  const drawn = withStoredValues(compiled, [value('text.note', true), value('content.key', true), value('text.plain', false)], 'person.one').image
+  expect(drawn.confidential_settings).toEqual(['content.key', 'text.note'])
+  expect(compiled.confidential_settings).toBeUndefined()
+  const view = mapLayer(drawn, 'settings', say)!
+  expect(JSON.stringify([...view.lines.values(), view.settings])).not.toMatch(/hush|shh/)
+  expect(withStoredValues(compiled, [value('text.note')], 'person.one').image.confidential_settings).toBeUndefined()
 })
 
 test('a layer keeps its items and their ancestors, and search narrows within it', () => {
@@ -149,7 +163,7 @@ test('the CAS image: every logic capsule is in the logic layer, every bound one 
     return (capsule.declaration.bindings?.length ?? 0) > 0 || capsule.family !== undefined
   }).sort())
   expect(logic.lines.get('casmachines.popout')).toContain('States: docked, floating')
-  expect(settings.settings.some(line => line.includes('(confidential)') || line.includes('= confidential'))).toBe(true)
+  expect(settings.settings.some(({ line }) => line.includes('(confidential)') || line.includes('= confidential'))).toBe(true)
   for (const key of new Set([...asked, 'cas.map.layer', 'cas.map.layer_none', 'cas.map.app_settings', 'cas.map.locate', 'cas.map.locate_hidden',
     'cas.map.locate_undrawn', 'cas.map.located_in', 'cas.map.locate_final', 'cas.map.locate_inside_hidden', ...['structure', 'logic', 'bindings', 'settings'].map(each => `cas.map.layers.${each}`)]))
     expect(() => word(key), key).not.toThrow()

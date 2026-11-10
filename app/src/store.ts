@@ -859,8 +859,13 @@ const LAYER: Record<string, string> = { shared: 'shared', personal: 'personal', 
 // (image.ts's settingEntry, ticket 1877). A value that doesn't fit its setting is
 // left out with an error on its capsule. The given image is not changed: it stays the compiled image the runtime
 // opens, while the returned one is for drawing (its store layers carry values the image schema doesn't allow).
+// As capc labels it (confidentiality.rs global_marks), a setting is confidential when the image lists it or any value
+// of it is stored secret, so the drawn image lists every such setting in confidential_settings, which an image emitted
+// before a secret was stored doesn't list yet (goal 23: the map's settings layer never shows it).
 export function withStoredValues(image: AppImage, values: StoredValue[], profile: string): { image: AppImage; errors: StoredValueError[] } {
   const result = structuredClone(image), errors: StoredValueError[] = []
+  const secret = values.filter(v => v.secret === true).map(v => v.setting)
+  if (secret.length) result.confidential_settings = [...new Set([...result.confidential_settings ?? [], ...secret])].sort()
   for (const stored of values) {
     const layer = LAYER[stored.scope]
     if (!layer || (stored.scope === 'personal' && stored.person !== profile) || (stored.scope === 'override' && stored.enabled !== true)) continue

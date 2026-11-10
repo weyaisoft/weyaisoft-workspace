@@ -111,17 +111,17 @@ export function mapMatches(rows: readonly MapRow[], query: string, only?: Readon
 // variable, or a family member standing for a page, setting, row or record. Settings is each capsule with a setting
 // above the catalogue default, its value and the layer it comes from, and the image's own (package) settings. A
 // confidential setting's value is never shown. A layer's items are its rows' lines, by capsule id; the rest of the tree
-// is kept only as their ancestors.
+// is kept only as their ancestors. The image's own settings are listed by setting, which search narrows as it does rows.
 export const MAP_LAYERS = ['structure', 'logic', 'bindings', 'settings'] as const
 export type MapLayer = typeof MAP_LAYERS[number]
-export interface MapLayerView { lines: Map<string, string[]>; settings: string[] }
+export interface MapLayerView { lines: Map<string, string[]>; settings: { setting: string; line: string }[] }
 type Say = (key: string, gaps?: Record<string, string>) => string
 
 const valueWords = (value: unknown) => typeof value === 'string' ? value : JSON.stringify(value) ?? String(value)
 
 export function mapLayer(image: AppImage, layer: MapLayer, say: Say): MapLayerView | undefined {
   if (layer === 'structure') return undefined
-  const lines = new Map<string, string[]>(), settings: string[] = []
+  const lines = new Map<string, string[]>(), settings: MapLayerView['settings'] = []
   const add = (id: string, line: string) => lines.set(id, [...lines.get(id) ?? [], line])
   const ids = Object.keys(image.capsules).sort(compare)
   const confidential = new Set(image.confidential_settings ?? [])
@@ -163,7 +163,7 @@ export function mapLayer(image: AppImage, layer: MapLayer, say: Say): MapLayerVi
     for (const [id, entry] of Object.entries(image.settings ?? {}).sort(([a], [b]) => compare(a, b))) {
       // In the order layers resolve (image.ts resolve), whatever order the image keeps them in.
       const { value, layer: from } = resolve(entry as unknown as Capsule['settings'][string], entry.definition.default)
-      settings.push(say('cas.map.setting', { setting: id, value: shown(id, value), layer: layerWord(from) }))
+      settings.push({ setting: id, line: say('cas.map.setting', { setting: id, value: shown(id, value), layer: layerWord(from) }) })
     }
   }
   return { lines, settings }
@@ -269,6 +269,7 @@ export function AppMap({ view }: { view: RendererView }) {
   const layered = useMemo(() => image && mapLayer(image, layer, say), [image, layer, say])
   const kept = useMemo(() => mapMatches(rows, query, layered && new Set(layered.lines.keys())), [rows, query, layered])
   const shown = rows.filter(row => kept.has(row.id))
+  const appSettings = layered?.settings.filter(each => each.setting.toLowerCase().includes(query.toLowerCase())) ?? []
   // The row Tab reaches: the last one focused while it's shown, or the first shown row.
   const current = shown.some(row => row.id === active) ? active : shown[0]?.id
   // A refused Locate shows on its row until that row's next Locate.
@@ -409,11 +410,11 @@ export function AppMap({ view }: { view: RendererView }) {
     <label className="app-map-search">{view.word('cas.map.search')}
       <input type="search" value={query} data-focus-stop="" data-map-search="" autoComplete="off" spellCheck={false}
         onChange={event => setQuery(event.currentTarget.value)} /></label>
-    {layered && layered.settings.length > 0 && <section className="app-map-wires" aria-label={say('cas.map.app_settings')}>
+    {appSettings.length > 0 && <section className="app-map-wires" aria-label={say('cas.map.app_settings')}>
       <p className="app-map-wires-title">{say('cas.map.app_settings')}</p>
-      <ul>{layered.settings.map(line => <li key={line} data-map-setting="">{line}</li>)}</ul>
+      <ul>{appSettings.map(each => <li key={each.setting} data-map-setting="">{each.line}</li>)}</ul>
     </section>}
-    {shown.length === 0 && <p className="app-map-none">{say(query === '' && layered ? 'cas.map.layer_none' : 'cas.map.none')}</p>}
+    {shown.length === 0 && appSettings.length === 0 && <p className="app-map-none">{say(query === '' && layered ? 'cas.map.layer_none' : 'cas.map.none')}</p>}
     <ul ref={tree} className="app-map-tree" role="tree" aria-label={view.title} onKeyDown={move}>
       {shown.map(row => <li key={row.id} role="treeitem" aria-level={row.depth + 1} aria-selected={row.id === current}
         data-map-row={row.id} tabIndex={row.id === current ? 0 : -1} {...(row.id === current && { 'data-focus-stop': '' })}
