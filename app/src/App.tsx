@@ -19,7 +19,7 @@ import { DockMoveContext, useDockMoves } from './drag-move'
 import { capsuleTitle } from './rename'
 import { outerPart, renderers, type Renderer } from './renderers'
 import { mapRows, type MapRow } from './app-map'
-import { activeTheme, capsuleOpacity, designSheet, framelessStyle, opacitySheet, themeStyle, useReducedMotion } from './theme'
+import { activeTheme, capsuleOpacity, designSheet, framelessStyle, opacitySheet, ruleEdges, themeStyle, useColourScheme, useReducedMotion, useThemeClock } from './theme'
 import { collapseSequence, drawnForm, flowed } from './forms'
 import { attachKeys } from './keys'
 import { arrange, BarGrip, BarSlot, barSettings, FrameContext, FrameHost, frameProps, useFrame, useFrameState, type Form, type Frame } from './frame'
@@ -392,8 +392,11 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
   // Goal 14: each capsule whose behaviour.spatial is on is told its box after a layout pass or a resize (src/spatial.ts).
   useLayoutBoxes(image, () => measureCapsules(elements.current), barRuntime?.raise)
   // The picked theme's tokens are custom properties on the app root, which every capsule's style reads (ticket 2679).
-  const theme = useMemo(() => { try { return { style: themeStyle(activeTheme(image, root)) } } catch (error) { return { error: (error as Error).message } } },
-    [image, root])
+  // Goal 22: it follows the device's light or dark setting and the app's theme rules by page and time of day.
+  const scheme = useColourScheme(), now = useThemeClock(useMemo(() => ruleEdges(image, root), [image, root]))
+  const theme = useMemo(() => {
+    try { return { style: themeStyle(activeTheme(image, root, { device: scheme, page: frame.page, now })) } } catch (error) { return { error: (error as Error).message } }
+  }, [image, root, scheme, frame.page, now])
   // The drawn app capsule's state.reduced_motion, published on the document root for style.css's motion rules (ticket 2317).
   useReducedMotion(image, root)
   const help = useHelp(image, root, elements.current)

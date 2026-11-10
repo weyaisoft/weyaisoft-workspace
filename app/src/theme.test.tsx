@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { ImageView } from './App'
 import { catalogueRenderers, readImage, settingEntry, type AppImage } from './image'
 import { outerParts } from './renderers'
-import { activeTheme, contrast, designSheet, readTheme, themeStyle, type Theme } from './theme'
+import { activeTheme, contrast, designSheet, inWindow, readTheme, themeStyle, type Theme } from './theme'
 import { frameImage } from './fixtures/frame'
 import { settingMisfit } from './store'
 import cas from '../cas-image.json'
@@ -199,6 +199,112 @@ test('picking light restyles the drawn app root from the light tokens', async ()
   for (const [name, token] of Object.entries(cas.themes.light.tokens).filter(([, token]) => token.kind === 'colour'))
     expect(redrawn.style.getPropertyValue(`--theme-${name}`)).toBe(token.value)
   expect(redrawn.style.colorScheme).toBe('light')
+})
+
+// Goal 22 (decision theme_follow_rules_and_shapes): the app's theme follows the device or the app's ordered rules, and a
+// value the person set wins. layered puts each value in the layer given on the app capsule.
+type Layered = [setting: string, layer: 'shared' | 'personal', value: unknown]
+function layered(...values: Layered[]): AppImage {
+  const image = structuredClone(cas) as unknown as AppImage
+  for (const [id, layer, value] of values) {
+    const capsule = image.capsules['cas.app']
+    const entry = capsule.settings[id] ?? settingEntry(image, capsule, id)!
+    entry.layers![layer] = { store: layer, value } as never
+    capsule.settings[id] = entry
+  }
+  return image
+}
+const HOUR = 3_600_000
+const themeOf = (image: AppImage, context: Parameters<typeof activeTheme>[2] = {}) => activeTheme(image, 'cas.app', context).id
+
+test('Follow device takes the theme whose colour scheme matches the device, and keeps the pick without a device answer', () => {
+  const follow = layered(['appearance.theme_follow_device', 'shared', true])
+  expect(themeOf(follow, { device: 'light' })).toBe('light')
+  expect(themeOf(follow, { device: 'dark' })).toBe('dark')
+  expect(themeOf(follow)).toBe('dark')
+  // A pick that matches the device is kept; one that doesn't gives way to the default, then the first by id.
+  const mint = (image: AppImage) => { image.themes!.mint = { ...image.themes!.light, id: 'mint' }; return image }
+  expect(themeOf(mint(layered(['appearance.theme_follow_device', 'shared', true], ['appearance.theme', 'shared', 'mint'])), { device: 'light' })).toBe('mint')
+  expect(themeOf(mint(layered(['appearance.theme_follow_device', 'shared', true], ['appearance.theme', 'shared', 'mint'])), { device: 'dark' })).toBe('dark')
+  expect(themeOf(mint(layered(['appearance.theme_follow_device', 'shared', true])), { device: 'light' })).toBe('light')
+  // Off, the device is ignored.
+  expect(themeOf(layered(), { device: 'light' })).toBe('dark')
+})
+
+test('theme rules apply in order by page and time of day, a window may wrap midnight, and the first match wins', () => {
+  const rules = [{ theme: 'light', page: 'cas.pages.settings' }, { theme: 'dark', page: 'cas.pages.settings' },
+    { theme: 'light', from: 9 * HOUR, to: 17 * HOUR }]
+  const image = layered(['appearance.theme_rules', 'shared', rules])
+  expect(themeOf(image, { page: 'cas.pages.settings', now: 20 * HOUR })).toBe('light')
+  expect(themeOf(image, { page: 'cas.pages.home', now: 10 * HOUR })).toBe('light')
+  expect(themeOf(image, { page: 'cas.pages.home', now: 17 * HOUR })).toBe('dark')
+  expect(themeOf(image, { page: 'cas.pages.home', now: 9 * HOUR - 1 })).toBe('dark')
+  // Without a clock a timed rule never matches.
+  expect(themeOf(image, { page: 'cas.pages.home' })).toBe('dark')
+  const night = { theme: 'light', from: 22 * HOUR, to: 6 * HOUR }
+  expect([23 * HOUR, 0, 6 * HOUR - 1, 6 * HOUR, 12 * HOUR].map(now => inWindow(night, now))).toEqual([true, true, true, false, false])
+  expect(inWindow({ theme: 'light', from: 18 * HOUR }, 23 * HOUR)).toBe(true)
+  expect(inWindow({ theme: 'light', to: 8 * HOUR }, 9 * HOUR)).toBe(false)
+  // A rule naming a theme the image lacks is an error, never a fallback, as is a malformed rule.
+  expect(() => themeOf(layered(['appearance.theme_rules', 'shared', [{ theme: 'sepia' }]]))).toThrow('The image has no theme sepia.')
+  expect(() => themeOf(layered(['appearance.theme_rules', 'shared', [{ theme: 'light', from: 86_400_000 }]]))).toThrow('theme rule 1 is invalid')
+  expect(() => themeOf(layered(['appearance.theme_rules', 'shared', { theme: 'light' }]))).toThrow('not a list')
+})
+
+test('the person\'s own pick wins over the rules, and their own Follow device over both; Follow device for everyone yields to a rule', () => {
+  const rule: Layered = ['appearance.theme_rules', 'shared', [{ theme: 'light' }]]
+  expect(themeOf(layered(rule))).toBe('light')
+  expect(themeOf(layered(rule, ['appearance.theme', 'personal', 'dark']))).toBe('dark')
+  expect(themeOf(layered(rule, ['appearance.theme', 'shared', 'dark']))).toBe('light')
+  expect(themeOf(layered(['appearance.theme_rules', 'shared', [{ theme: 'dark' }]], ['appearance.theme_follow_device', 'personal', true]),
+    { device: 'light' })).toBe('light')
+  expect(themeOf(layered(rule, ['appearance.theme_follow_device', 'shared', true]), { device: 'dark' })).toBe('light')
+  // Turning Follow device off for yourself is no pick of a theme: the rules still apply.
+  expect(themeOf(layered(rule, ['appearance.theme_follow_device', 'personal', false]))).toBe('light')
+})
+
+// A matchMedia whose dark answer the test flips, as Windows switching between light and dark does.
+function fakeScheme(dark: boolean) {
+  const listeners = new Set<(event: MediaQueryListEvent) => void>()
+  const query = { get matches() { return dark }, media: '(prefers-color-scheme: dark)',
+    addEventListener: (_: string, listener: (event: MediaQueryListEvent) => void) => listeners.add(listener),
+    removeEventListener: (_: string, listener: (event: MediaQueryListEvent) => void) => listeners.delete(listener) }
+  vi.stubGlobal('matchMedia', (media: string) => media === query.media ? query
+    : { matches: false, media, addEventListener() {}, removeEventListener() {} })
+  return { flip(next: boolean) { dark = next; act(() => { for (const listener of listeners) listener({ matches: next } as MediaQueryListEvent) }) } }
+}
+
+test('with Follow device on, the drawn app restyles live when the device flips between light and dark', async () => {
+  const device = fakeScheme(true)
+  const image = await readImage(layered(['appearance.theme_follow_device', 'personal', true]))
+  const { container } = render(<ImageView image={image} appId="cas.app" />)
+  const surface = () => container.querySelector<HTMLElement>('[data-capsule-id="cas.app"]')!.style.getPropertyValue('--theme-surface')
+  expect(surface()).toBe(cas.themes.dark.tokens.surface.value)
+  device.flip(false)
+  expect(surface()).toBe(cas.themes.light.tokens.surface.value)
+  device.flip(true)
+  expect(surface()).toBe(cas.themes.dark.tokens.surface.value)
+})
+
+test('a timed theme rule restyles the drawn app at its window\'s edge with no reload', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+  try {
+    vi.setSystemTime(new Date(2026, 10, 10, 16, 59, 59, 500))
+    const image = await readImage(layered(['appearance.theme_rules', 'shared', [{ theme: 'light', from: 9 * HOUR, to: 17 * HOUR }]]))
+    const { container } = render(<ImageView image={image} appId="cas.app" />)
+    const surface = () => container.querySelector<HTMLElement>('[data-capsule-id="cas.app"]')!.style.getPropertyValue('--theme-surface')
+    expect(surface()).toBe(cas.themes.light.tokens.surface.value)
+    act(() => { vi.advanceTimersByTime(500) })
+    expect(surface()).toBe(cas.themes.dark.tokens.surface.value)
+  } finally { vi.useRealTimers() }
+})
+
+test('Settings shows a Follow device switch beside the Theme field', async () => {
+  const image = await readImage(structuredClone(cas))
+  const { container } = render(<ImageView image={image} pageId="cas.pages.settings" />)
+  const field = container.querySelector<HTMLElement>('[data-capsule-id="cas.pages.settings.theme-follow-device"]')!
+  expect(field.textContent).toContain('Follow device')
+  expect(within(field).getByRole('switch', { name: 'Follow device' })).toHaveProperty('checked', false)
 })
 
 // Triage 2679: the Theme field offers each theme by its name, the text of the theme document's label_key, and saves its id.

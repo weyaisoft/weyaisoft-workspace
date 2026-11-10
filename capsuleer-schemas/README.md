@@ -26,6 +26,17 @@ kinds differ from the default theme's, since a switch restyles through the same 
 in every shipped theme, so a theme failing it is refused with its failing pair, and a literal pair that fails is refused
 once per theme.
 
+Settings catalogue 8 adds two more (decision `theme_follow_rules_and_shapes`). `appearance.theme_follow_device` is on or
+off (default off; shared and personal): on, the app takes the theme whose colour scheme matches the device's light or
+dark mode, preferring the one `appearance.theme` names, then the default theme, then the first by id, and restyles live
+when the device flips. `appearance.theme_rules` is a list of up to 32 rules (shared only), each naming a `theme` the
+world holds and optionally a `page` (a capsule) and a window `from` and `to` (times of day; `from` inclusive, `to`
+exclusive; a window whose `from` is after its `to` wraps midnight). The first rule that matches the page shown and the
+local time wins, and a window's edge restyles with no reload. A value the person set for themselves (personal layer or a
+global override) comes first: their Follow device on, else their own `appearance.theme`; then the rules; then Follow
+device for everyone, then `appearance.theme` and the default. A rule naming a theme the world lacks is refused, never
+passed over.
+
 ## Decisions this set is built on (the owner, 26 Oct 2026)
 
 1. **Everything is a capsule:** screen panels, bars, pages, docks, controls, tabs, table cells, setting fields and

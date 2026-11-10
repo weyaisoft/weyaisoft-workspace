@@ -2,7 +2,7 @@
  "built_against": {
   "core": 11,
   "schema_index": "e9a7908235110337c25b338948bc91cf5277bd25f3102803eeae14d03de1b267",
-  "setting_catalogue": 7
+  "setting_catalogue": 8
  },
  "capsules": {
   "acme.heatmap.main": {
@@ -7123,6 +7123,10 @@
    "setting.appearance.show_title.label": {"source":{"path":"/entries/setting.appearance.show_title.label","text":"en-GB"},"text":"Show title"},
    "setting.appearance.theme.help": {"source":{"path":"/entries/setting.appearance.theme.help","text":"en-GB"},"text":"Theme (appearance): any theme the app holds, shipped or tried from a file. It restyles the whole app at once. It can be set for everyone or just for you."},
    "setting.appearance.theme.label": {"source":{"path":"/entries/setting.appearance.theme.label","text":"en-GB"},"text":"Theme"},
+   "setting.appearance.theme_follow_device.help": {"source":{"path":"/entries/setting.appearance.theme_follow_device.help","text":"en-GB"},"text":"Follow device (appearance): when on, the app takes the light or dark theme to match the device's setting, and changes as the device does. It can be set for everyone or just for you."},
+   "setting.appearance.theme_follow_device.label": {"source":{"path":"/entries/setting.appearance.theme_follow_device.label","text":"en-GB"},"text":"Follow device"},
+   "setting.appearance.theme_rules.help": {"source":{"path":"/entries/setting.appearance.theme_rules.help","text":"en-GB"},"text":"Theme rules (appearance): a list of up to 32 rules, each naming a theme and, if it likes, a page and a time of day from and to. The first rule that matches the page shown and the time now picks the theme, unless you picked your own. It is set for everyone."},
+   "setting.appearance.theme_rules.label": {"source":{"path":"/entries/setting.appearance.theme_rules.label","text":"en-GB"},"text":"Theme rules"},
    "setting.attention.attachable.help": {"source":{"path":"/entries/setting.attention.attachable.help","text":"en-GB"},"text":"Attachable (attention): on or off. It can be set for everyone or just for you."},
    "setting.attention.attachable.label": {"source":{"path":"/entries/setting.attention.attachable.label","text":"en-GB"},"text":"Attachable"},
    "setting.attention.edge_highlight.help": {"source":{"path":"/entries/setting.attention.edge_highlight.help","text":"en-GB"},"text":"Edge highlight (attention): on or off. It can be set for everyone or just for you."},

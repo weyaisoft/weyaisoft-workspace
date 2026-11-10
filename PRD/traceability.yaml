@@ -36880,6 +36880,108 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   reviewed_sha256: 933d2c462e16dbd986a77cb4645223460e4880959c3bc85fc434a3405c50b981
+- path: capsuleer-schemas/catalogue/releases/settings-7.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; the setting catalogue exactly as released at version 7, kept so a store behind steps through it to the shipped version 8 (goal 22)
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Goal 22 - mapped when the file was added.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Goal 22 - mapped when the file was added.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Goal 22 - mapped when the file was added.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Goal 22 - mapped when the file was added.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Goal 22 - mapped when the file was added.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Goal 22 - mapped when the file was added.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Goal 22 - mapped when the file was added.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Goal 22 - mapped when the file was added.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Goal 22 - mapped when the file was added.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Goal 22 - mapped when the file was added.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Goal 22 - mapped when the file was added.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Goal 22 - mapped when the file was added.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Goal 22 - mapped when the file was added.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Goal 22 - mapped when the file was added.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Goal 22 - mapped when the file was added.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Goal 22 - mapped when the file was added.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Goal 22 - mapped when the file was added.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Goal 22 - mapped when the file was added.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Goal 22 - mapped when the file was added.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Goal 22 - mapped when the file was added.
+  - id: REQ-0043
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0044
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0045
+    reviewed_revision: 2
+    review_note: Mapped to the requirements its implementation item implements when goal 15 added capsule signals; reviewed against revision 2.
+  - id: REQ-0046
+    reviewed_revision: 2
+    review_note: Mapped to the requirements its implementation item implements when goal 15 added capsule signals; reviewed against revision 2.
+  - id: ARC-0020
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: ARC-0021
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0025
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: TST-0028
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  reviewed_sha256: ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 - path: capsuleer-schemas/catalogue/setting-ledger.json
   role: support
   mode: manifest
@@ -37329,6 +37431,108 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   reviewed_sha256: e9933c7e2e68e3989bc653155991764d53af528e2e0941b53c63268f619acf73
+- path: capsuleer-schemas/catalogue/setting-migration-8.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; the setting catalogue's step from 7 to 8 (goal 22's Follow device and theme rules), which keeps dark and light
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Goal 22 - mapped when the file was added.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Goal 22 - mapped when the file was added.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Goal 22 - mapped when the file was added.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Goal 22 - mapped when the file was added.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Goal 22 - mapped when the file was added.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Goal 22 - mapped when the file was added.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Goal 22 - mapped when the file was added.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Goal 22 - mapped when the file was added.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Goal 22 - mapped when the file was added.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Goal 22 - mapped when the file was added.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Goal 22 - mapped when the file was added.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Goal 22 - mapped when the file was added.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Goal 22 - mapped when the file was added.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Goal 22 - mapped when the file was added.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Goal 22 - mapped when the file was added.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Goal 22 - mapped when the file was added.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Goal 22 - mapped when the file was added.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Goal 22 - mapped when the file was added.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Goal 22 - mapped when the file was added.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Goal 22 - mapped when the file was added.
+  - id: REQ-0043
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0044
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0045
+    reviewed_revision: 2
+    review_note: Mapped to the requirements its implementation item implements when goal 15 added capsule signals; reviewed against revision 2.
+  - id: REQ-0046
+    reviewed_revision: 2
+    review_note: Mapped to the requirements its implementation item implements when goal 15 added capsule signals; reviewed against revision 2.
+  - id: ARC-0020
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: ARC-0021
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0025
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: TST-0028
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  reviewed_sha256: ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 - path: capsuleer-schemas/catalogue/settings.json
   role: support
   mode: manifest
@@ -122940,6 +123144,582 @@ files:
     reviewed_revision: 5
     review_note: Ticket 2679 - the Settings field a person picks the theme with; reviewed against revision 5.
   reviewed_sha256: 062339dd39afd655f459cc0a97759f874f42a2be1a3e32270451b8fbcb762a8c
+- path: packages/cas/frame/pages.settings.theme-follow-device.json
+  role: implementation
+  mode: manifest
+  reason: Goal 22 - the CAS Settings switch for the app's appearance.theme_follow_device; JSON cannot contain trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Goal 22 - Follow device and theme rules move the theme requirement; reviewed against revision 3.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Goal 22 - the Settings switch a person turns Follow device on with; reviewed against revision 5.
+  reviewed_sha256: ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+- path: capsuleer-schemas/examples/valid/theme-follow-and-rules.json
+  role: test
+  mode: manifest
+  reason: 'JSON fixture: an app with Follow device on and ordered theme rules by page and by time, one wrapping midnight (goal 22).'
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Goal 22 - Follow device and theme rules move the theme requirement; reviewed against revision 3.
+  - id: TST-0017
+    reviewed_revision: 5
+    review_note: Goal 22 - a fixture for Follow device and the theme rules this acceptance test covers; reviewed against revision 5.
+  reviewed_sha256: ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+- path: capsuleer-schemas/examples/invalid/theme-rules-unknown-theme.json
+  role: test
+  mode: manifest
+  reason: 'JSON fixture: a theme rule naming a theme the world lacks, refused (goal 22).'
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Goal 22 - Follow device and theme rules move the theme requirement; reviewed against revision 3.
+  - id: TST-0017
+    reviewed_revision: 5
+    review_note: Goal 22 - a fixture for Follow device and the theme rules this acceptance test covers; reviewed against revision 5.
+  reviewed_sha256: ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+- path: capsuleer-schemas/examples/invalid/theme-rules-time.json
+  role: test
+  mode: manifest
+  reason: 'JSON fixture: a theme rule whose window ends at 86400000, past the last time of day, refused (goal 22).'
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Goal 22 - Follow device and theme rules move the theme requirement; reviewed against revision 3.
+  - id: TST-0017
+    reviewed_revision: 5
+    review_note: Goal 22 - a fixture for Follow device and the theme rules this acceptance test covers; reviewed against revision 5.
+  reviewed_sha256: ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+- path: capsuleer-schemas/examples/invalid/theme-rules-no-theme.json
+  role: test
+  mode: manifest
+  reason: 'JSON fixture: a theme rule that names no theme, refused (goal 22).'
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Goal 22 - Follow device and theme rules move the theme requirement; reviewed against revision 3.
+  - id: TST-0017
+    reviewed_revision: 5
+    review_note: Goal 22 - a fixture for Follow device and the theme rules this acceptance test covers; reviewed against revision 5.
+  reviewed_sha256: ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+- path: capsuleer-schemas/examples/invalid/theme-follow-device-text.json
+  role: test
+  mode: manifest
+  reason: 'JSON fixture: Follow device given as text rather than on or off, refused (goal 22).'
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Goal 22 - an origin of the theme work this file serves; reviewed when the file was added.
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Goal 22 - Follow device and theme rules move the theme requirement; reviewed against revision 3.
+  - id: TST-0017
+    reviewed_revision: 5
+    review_note: Goal 22 - a fixture for Follow device and the theme rules this acceptance test covers; reviewed against revision 5.
+  reviewed_sha256: ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
 - path: packages/cas/frame/pages.showcase.compact.count.json
   role: implementation
   mode: manifest
