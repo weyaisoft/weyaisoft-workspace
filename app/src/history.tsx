@@ -23,14 +23,13 @@
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { RendererView } from './renderers'
 import { SettingEditContext } from './setting-field'
-import { HISTORY_COUNTS, loadHistory, settingValuesAsOf, undoChangeSet, type HistoryEntry } from './store'
+import { HISTORY_COUNTS, HISTORY_LIMIT, loadHistory, settingValuesAsOf, undoChangeSet, type HistoryEntry } from './store'
 import { ROLLBACK_WORDS, RollbackPanel, undoHideRefusal, type RollbackState } from './rollback'
 import { CompareTimes, type CompareState } from './history-diff'
 import { WhereWasIt, type WhereState } from './live-history'
 import { REDRAW_WORDS, RedrawContext } from './redraw'
 
-// The page shows this many of the newest entries; older ones stay in the store for the rollback slice.
-export const HISTORY_LIMIT = 100
+export { HISTORY_LIMIT }
 
 const TIME = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', year: 'numeric',
   hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
@@ -175,10 +174,13 @@ export function History({ view }: { view: RendererView }) {
     moveTo(`rollback:${revision}`)
   }
   if (!store) return <p className="history-note">{said(view.word, WORDS.no_store)}</p>
+  // A redraw lists the entries as they stood right after its revision, read with its image (src/redraw.tsx).
+  const past = redrawn?.drawn?.history
   // The last read stays drawn while the next one is on its way, so a save doesn't blank the list.
-  if (!read) return <p className="history-note" role="status">{said(view.word, WORDS.loading)}</p>
-  if (read.error !== undefined) return <p className="history-note" role="alert">{fill(said(view.word, WORDS.failed), { reason: read.error })}</p>
-  const rows = historyRows(read.entries!, view.word)
+  if (!past && !read) return <p className="history-note" role="status">{said(view.word, WORDS.loading)}</p>
+  if (!past && read!.error !== undefined) return <p className="history-note" role="alert">{fill(said(view.word, WORDS.failed), { reason: read!.error })}</p>
+  const entries = past ?? read!.entries!
+  const rows = historyRows(entries, view.word)
   // Goal 24e: a live history is kept apart from the saved changes, so Where was it? shows with or without any listed.
   const where = view.world && <WhereWasIt id={`${prefix}-where`} address={store.address} world={view.world} word={view.word}
     state={state.where ?? {}} set={patch => update(previous => ({ where: patch(previous.where ?? {}) }))} />
@@ -193,7 +195,7 @@ export function History({ view }: { view: RendererView }) {
   const last = rows[rows.length - 1].revision
   return <div ref={list} className="history">
   <CompareTimes id={`${prefix}-compare`} address={store.address} world={view.world} word={view.word}
-    oldest={read.entries![read.entries!.length - 1].saved_ms} newest={read.entries![0].saved_ms} state={state.compare ?? {}}
+    oldest={entries[entries.length - 1].saved_ms} newest={entries[0].saved_ms} state={state.compare ?? {}}
     set={patch => update(previous => ({ compare: patch(previous.compare ?? {}) }))} />
   {where}
   <ol className="history-list" aria-label={view.title}>
@@ -205,7 +207,7 @@ export function History({ view }: { view: RendererView }) {
         <span className="history-maker">{row.maker}</span>
         <span className="history-intent">{row.intent}</span>
         <span className="history-counts">{row.counts}</span>
-        {view.world && offersUndo(read.entries![n], store.address.profile) && <button type="button" className="history-undo" data-focus-stop=""
+        {view.world && offersUndo(entries[n], store.address.profile) && <button type="button" className="history-undo" data-focus-stop=""
           aria-label={fill(said(view.word, WORDS.undo_label), { revision: row.revision })}
           aria-busy={undoing.has(row.revision) && refusal === undefined} onClick={() => { void undo(row.revision) }}>
           {said(view.word, WORDS.undo)}</button>}

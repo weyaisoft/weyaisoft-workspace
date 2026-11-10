@@ -137,8 +137,13 @@ for (const width of [1440, 375]) {
       // The Undo of the first save is the next stop after its row's text, and its focus shows.
       const row = rows.nth(1), undo = row.getByRole('button', { name: `Undo revision ${first.revision}` })
       await row.locator('.history-intent').click()
-      // A keyboard person Tabs from the list's capsule through each row's Undo and Roll back to here… (goal 7), newest first.
+      // A keyboard person Tabs from the list's capsule through Compare two times above the list (goal 24b), then each row's
+      // Undo and Roll back to here… (goal 7), newest first.
       expect(await page.evaluate(() => document.activeElement?.dataset.capsuleId)).toBe(LIST)
+      for (const stop of ['compare:from', 'compare:to', 'compare:go']) {
+        await page.keyboard.press('Tab')
+        expect(await page.evaluate(() => document.activeElement?.dataset.historyFocus)).toBe(stop)
+      }
       for (const name of [`Undo revision ${second.revision}`, `${word('cas.history.rollback')} (revision ${second.revision})`,
         `Undo revision ${first.revision}`]) {
         await page.keyboard.press('Tab')

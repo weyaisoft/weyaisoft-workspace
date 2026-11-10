@@ -190,7 +190,7 @@ export async function imageAsOf(address: StoreAddress, revision: number, fetcher
   if (!unsigned(revision)) throw Error('A revision is a whole number from 0.')
   const reply = await call(address, 'image_as_of', [revision, some(address.profile)], fetcher)
   if (Array.isArray(reply) && reply.length === 2 && reply[0] === 1 && typeof reply[1] === 'string')
-    throw Error(`The store can't redraw revision ${revision}: ${reply[1]}`)
+    throw Error(reply[1])
   if (!Array.isArray(reply) || reply.length !== 2 || reply[0] !== 0) throw Error("The store's image_as_of reply is not a result.")
   const row = appImageRow(reply[1])
   if (row.revision !== revision) throw Error(`The store sent the image of revision ${row.revision} for revision ${revision}.`)
@@ -200,6 +200,18 @@ export async function imageAsOf(address: StoreAddress, revision: number, fetcher
   const asOf = await settingValuesAsOf(address, revision, fetcher)
   if (asOf.unknown.length) throw Error(`The store can't redraw revision ${revision}: ${asOf.unknown.map(u => `${u.setting} on ${u.capsule}: ${u.reason}`).join('; ')}`)
   return { image, values: asOf.values }
+}
+
+// Goal 24d: the History page's entries as they stood right after revision - the newest HISTORY_LIMIT the profile may see
+// that were saved by then. Each later revision adds at most one entry, so when the newest HISTORY_LIMIT reach past it,
+// reading as many more as the newest entry is past revision reaches every entry the page showed then.
+export async function historyAsOf(address: StoreAddress, revision: number, fetcher: Fetcher = (input, init) => fetch(input, init)):
+  Promise<HistoryEntry[]> {
+  if (!unsigned(revision)) throw Error('A revision is a whole number from 0.')
+  let entries = await loadHistory(address, HISTORY_LIMIT, fetcher)
+  const later = (entries[0]?.revision ?? revision) - revision
+  if (entries.length === HISTORY_LIMIT && later > 0) entries = await loadHistory(address, HISTORY_LIMIT + later, fetcher)
+  return entries.filter(entry => entry.revision <= revision).slice(0, HISTORY_LIMIT)
 }
 
 // The store's current world and image revisions, through read_world_revision (ticket 1741): the same public row the
@@ -231,6 +243,9 @@ function historyRow(value: unknown): HistoryEntry {
   return { revision, name, made_by: { kind, id }, saved_ms, intent,
     counts: Object.fromEntries(HISTORY_COUNTS.map((count, n) => [count, counts[n]])) as HistoryEntry['counts'] }
 }
+// The History page shows this many of the newest entries; older ones stay in the store for the rollback slice.
+export const HISTORY_LIMIT = 100
+
 // The newest saved change sets the profile may see, at most limit, newest first, through the store's history procedure
 // (ticket 2759, goal 24): one holding only another profile's entries is left out, and each counts only the profile's own
 // and shared entries. Its reply is a Result: [0, entries], or [1, reason] when the store can't read its log. Anything
