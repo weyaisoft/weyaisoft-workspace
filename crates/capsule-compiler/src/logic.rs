@@ -50,6 +50,27 @@ fn issue(
     d.fix = "Correct the named graph declaration or declare a run budget within the catalogue and system limits.".into();
     errors.push(d);
 }
+/// A word with its indefinite article: "an optional", "a text".
+pub(crate) fn article(word: &str) -> String {
+    let an = word.starts_with(|c: char| "aeiouAEIOU".contains(c));
+    format!("{} {word}", if an { "an" } else { "a" })
+}
+/// A wire joining unlike types: L_WIRE_TYPE, or L_SECRET_WIRE when a secret is on one side, since that wire would put
+/// a secret into text or another readable value (or make a readable value pass for a secret) rather than mismatch a
+/// type or unit (REQ-0051).
+fn secret_wire(errors: &mut Vec<Diagnostic>, id: &str, at: &str, from: &str, to: &str, a: &Value, b: &Value) {
+    let (kind, purpose) = (|t: &Value| article(s(&t["kind"])), |t: &Value| article(s(&t["purpose"])));
+    let message = match (a["kind"] == "secret", b["kind"] == "secret") {
+        (true, false) => format!("wire {from} -> {to} would put {} secret into {} value", purpose(a), kind(b)),
+        (false, true) => format!("wire {from} -> {to} would pass {} value off as {} secret", kind(a), purpose(b)),
+        (true, true) => format!("wire {from} -> {to} joins {} secret to {} secret", purpose(a), purpose(b)),
+        (false, false) => {
+            return issue(errors, "L_WIRE_TYPE", id, at, format!("wire {from} -> {to} joins different value types or units"));
+        }
+    };
+    issue(errors, "L_SECRET_WIRE", id, at, message);
+    errors.last_mut().unwrap().fix = "Wire a secret only to a secret port of its purpose or to an effect input declared to take it; no wire turns a secret into text, a number or any other value.".into();
+}
 /// A script that re-triggers itself: L_RETRIGGER on its flow, with a fix that says how to break the loop.
 fn retrigger(errors: &mut Vec<Diagnostic>, id: &str, path: &str, message: String) {
     issue(errors, "L_RETRIGGER", id, &format!("{path}.flow"), message);
@@ -495,13 +516,7 @@ impl<'a> Logic<'a> {
             if let (Some(a), Some(b)) = (a, b) {
                 supplied.insert(key.clone());
                 if !types::same_type(&a["value_type"], &b["value_type"]) {
-                    issue(
-                        errors,
-                        "L_WIRE_TYPE",
-                        id,
-                        &at,
-                        format!("wire {from} -> {to} joins different value types or units"),
-                    );
+                    secret_wire(errors, id, &at, from, to, &a["value_type"], &b["value_type"]);
                 }
             }
             let n = writers.entry(key).or_insert(0);

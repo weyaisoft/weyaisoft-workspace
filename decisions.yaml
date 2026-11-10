@@ -1079,3 +1079,26 @@ decisions:
     consequences:
       - "No whole-suite run starts on its own after a merge; merges gate on scripts/ci.py --event pr and the traceability validator."
       - "A failed or slow whole-suite run is not a red main and is not chased ahead of goal work."
+  - id: secret_wire_and_token
+    date: "2026-11-10"
+    title: A secret wired to a readable value is refused as a secret leak, and a token counts a confidential setting as hidden
+    status: accepted
+    context: >-
+      Goal 17 (REQ-0051) asks that every leak path of a secret is refused and that traces, tokens, histories and the
+      capability matrix show only its handle. capc already refused reading, formatting, comparing, converting, logging
+      and fixing a secret's value, and wiring it to an undeclared effect; a secret wired into a text port was refused
+      only as a type mismatch ("joins different value types or units", with a fix about run budgets). Goal 15's capsule
+      token hashed every resolved setting, a confidential one included, so a yes/no secret had two possible tokens.
+    decision: >-
+      Decided by the builder (wwud; owner can overturn). The logic phase reports a wire with a secret on one side and a
+      readable value, or another purpose's secret, on the other as L_SECRET_WIRE, saying which way the secret would go
+      and that a secret goes only to a secret port of its purpose or an effect input declared to take it; other type
+      mismatches stay L_WIRE_TYPE. A context binding of a readable port to its component's
+      secret input is refused as T_SECRET_BINDING, the reverse of the existing rule that a secret port binds only to a
+      secret input of its purpose. The runtime's token records a setting the image lists in confidential_settings as
+      {"secret": true}, as a trace does, whatever its value or refusal, so a confidential value never changes a token.
+      The matrix stays generated from catalogue types alone, and a test proves it names no secret capsule's handle.
+    consequences: >-
+      A confidential setting changing doesn't flip its capsule's changed signal; that flip would itself say the secret
+      changed. The store refuses a change set wiring a secret into text with the same diagnostic, so the hands-on check
+      is a refused change set on a copy of owner's store.

@@ -2019,6 +2019,11 @@
   "path": ".put[0].capsule.flow",
   "message": "a script needs a trigger"
  },
+ "secret-bound-text.json": {
+  "code": "T_SECRET_BINDING",
+  "path": ".capsules[3].bindings[0]",
+  "message": "binding of port note to secret input key would put a status_api secret into a text value"
+ },
  "secret-chosen-source.json": {
   "code": "T_SECRET_RECORD",
   "path": ".capsules[8].trace.steps[1].inputs.token",
@@ -2063,6 +2068,16 @@
   "code": "C_SECRET_EFFECT",
   "path": ".capsules[8].logic.op.action",
   "message": "secret relaycross.report.key_a reaches effect action relaycross.post_b (token), which isn't among the effects it lists"
+ },
+ "secret-wired-other-purpose.json": {
+  "code": "L_SECRET_WIRE",
+  "path": ".capsules[1].wires[0]",
+  "message": "wire relaypurpose.report.key_a -> relaypurpose.report.use_a joins a status_api secret to an other_api secret"
+ },
+ "secret-wired-text.json": {
+  "code": "L_SECRET_WIRE",
+  "path": ".capsules[0].wires[1]",
+  "message": "wire leaknote.report.token -> leaknote.report.end would put a status_api secret into a text value"
  },
  "select-missing-input.json": {
   "code": "L_INPUT_REQUIRED",
@@ -2403,6 +2418,11 @@
   "code": "TXT_MISSING_KEY",
   "path": ".capsules[0].text.title_key",
   "message": "text key capsule.tk.box.title has no en-GB text"
+ },
+ "text-wired-secret.json": {
+  "code": "L_SECRET_WIRE",
+  "path": ".capsules[0].wires[0]",
+  "message": "wire leakpass.report -> leakpass.report.post would pass a text value off as a status_api secret"
  },
  "token-wrong-kind.json": {
   "code": "T_TOKEN",

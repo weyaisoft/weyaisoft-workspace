@@ -77,3 +77,23 @@ fn a_bad_stored_value_counts_as_its_refusal_and_an_unknown_capsule_is_refused() 
     assert_eq!(image.token(MENU, &worse).unwrap(), refused, "a refusal counts by its code, not the value refused");
     assert_eq!(image.token("no.such", &Inputs::new()).err().map(|r| r.code), Some("R_CAPSULE"));
 }
+
+/// Goal 17 (REQ-0051): a confidential setting counts as hidden, as a trace records it, so its values (here two, so a
+/// token that differed would give the value away) and even a refused one all give the same token.
+#[test]
+fn a_confidential_settings_value_never_reaches_the_token() {
+    let mut hidden = fixture();
+    hidden["confidential_settings"] = json!([TITLE]);
+    let image = load(&hidden);
+    let given = |value: Json| image.token(MENU, &Inputs::new().stored("personal", MENU, TITLE, value)).unwrap();
+    let base = image.token(MENU, &Inputs::new()).unwrap();
+    assert_eq!(given(json!(true)), base);
+    assert_eq!(given(json!(false)), base);
+    assert_eq!(given(json!("not a bool")), base, "a refused value shows nothing either");
+    // Without the listing the same values change it (a_value_that_shows_or_the_compiled_content_changing_changes_the_token),
+    // and other settings still count.
+    let open = load(&fixture());
+    assert_ne!(open.token(MENU, &Inputs::new().stored("personal", MENU, TITLE, json!(true))).unwrap(), open.token(MENU, &Inputs::new()).unwrap());
+    let shared = Inputs::new().stored("shared", MENU, "placement.display", json!("compact"));
+    assert_ne!(image.token(MENU, &shared).unwrap(), base);
+}
