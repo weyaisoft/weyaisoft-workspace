@@ -16,6 +16,10 @@
     "intent": "Show the signals this capsule has switched on, as they flip.",
     "description": "A program drawn compact with every signal switched on; a script for each signal stores the signals each flip reports for it, and its status line gives them."
   },
+  "home": {
+    "capsule": "cas.pages.showcase",
+    "host": "main"
+  },
   "ports": [
     {
       "name": "status",

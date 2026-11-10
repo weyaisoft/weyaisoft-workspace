@@ -72,6 +72,13 @@ function whereBox(image, box, id = WHERE) {
   return layoutBoxes(image, [{ id, box, centre: point, corners: { topLeft: point, topRight: point, bottomRight: point, bottomLeft: point } }],
     { width: 1440, height: 900 })[0]
 }
+// A Gallery entry is drawn only where its home puts it: an order with no home places nothing (the signals showcase, UI
+// check of goal 15d).
+test('every Gallery entry has its place in the Gallery', () => {
+  const entries = Object.entries(cas.capsules).filter(([id, c]) => id.startsWith('cas.pages.showcase.') && c.declaration.values?.['placement.order'] !== undefined)
+  expect(entries.map(([id]) => id)).toEqual(expect.arrayContaining(['cas.pages.showcase.where', 'cas.pages.showcase.signals']))
+  for (const [id, c] of entries) expect(c.declaration.home, id).toEqual({ capsule: 'cas.pages.showcase', host: 'main' })
+})
 test('the showcase capsule that knows where it is shows the box layout.box reports for it, and follows it', () => {
   const machines = startCapsuleMachines(runtime, cas)
   try {
@@ -199,7 +206,10 @@ test('a capsule whose runs flip its own status stops at its chain budget', () =>
     }
     return session
   } }
-  const machines = startCapsuleMachines(host, cas)
+  // The example script signalseen.t takes an effect on every signal.status, so it would reach its own budget first.
+  const image = structuredClone(cas)
+  delete image.scripts['signalseen.t']
+  const machines = startCapsuleMachines(host, image)
   try {
     const tracked = new Map(), on = new Map([[ID, ['status']]])
     const seen = id => ({ folded: false, focused: false, status: machines.scriptFailures[id] ? 'error' : 'ready' })

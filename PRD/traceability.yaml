@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: cc82af52d9d40c4232e52d922880fd2069ba0c018a887a75a46d8e730baf6e54
+  reviewed_sha256: 2c6c34bdd9e81e08651ac5a20d2f49a677bd23130ad99fa90a9088cb536946ce
 - path: README.md
   role: support
   mode: inline
@@ -10790,7 +10790,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 18116bdc501a8e2ee60477189c6ed467605baae37b7b6fc94159fdf2b8eaff69
+  reviewed_sha256: fbb2cc6d0a35779b7400c0316cd6b9b3471c03c490fcbaa4465e316fb09f1f44
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -17573,7 +17573,7 @@ files:
   - id: TST-0028
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: c1fc1304e655d848fa1c2fb48641903fdf1a50a30746201c767bbadb0763b86f
+  reviewed_sha256: 64ef7a062c990b901a3f039d54f54b706f460bb7a7697c1035968d2dcae00e81
 - path: app/src/App.test.tsx
   role: test
   mode: inline
@@ -127846,7 +127846,7 @@ files:
   - id: IMP-0025
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 7d8059bff02531d362763e60674b7ef54b02d33d22088cac8c398148b1d5194d
+  reviewed_sha256: ff4c55ef817981373e40d170d1e7e05b494a43e492d16c0391e504a33246f9a7
 - path: packages/cas/frame/pages.showcase.signals.line.json
   role: implementation
   mode: manifest
