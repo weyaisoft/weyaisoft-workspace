@@ -17,7 +17,9 @@
 //! Spaces separate tokens; a ":" needs none. A capsule is matched by exact id, else by its resolved title (its own
 //! text.name, else its title key's text) case-insensitively; a title two capsules share is refused with their ids. A
 //! step whose first word is an action of the previous step's capsule is a follow-up on that capsule; a quoted first
-//! token is always a capsule; the first step names one. An action's arguments come in the core catalogue's order, each
+//! token is always a capsule; the first step names one, unless the command is read with a focused capsule (goal 25a,
+//! REQ-0048): then a first step whose first word is an action of the focused capsule is on it, as a follow-up is on the
+//! previous step's capsule, and where the first capsule comes its actions are offered first. An action's arguments come in the core catalogue's order, each
 //! once. A setting is one of the capsule's settings at policy on that the action can change, as the store would take
 //! it: a set's setting has a personal scope and a value type a command can write, and a reset's is one the person holds
 //! a value of their own of (a personal value in the stores given). Its value is read by the setting's value type: bool
@@ -26,7 +28,8 @@
 //! valid choices. A missing token's choices are the valid next tokens, which the command bar suggests (REQ-0048): every
 //! capsule's id where a capsule comes (after a ":", the previous capsule's actions first), and where a value comes, the
 //! values the setting's value type reads from a word: a choice's value ids, a bool's false and true, and none for a
-//! number or text.
+//! number or text. The capsule the text is on is the last one it reached: the capsule of the step being read, else the
+//! focused one; the host's reply names it with its title, so the command bar can show and focus it as its name is typed.
 use crate::{admit, entries, list, s, Image, Input, Resolved, Runtime, Session, Stores, CORE};
 use serde_json::{json, Value as Json};
 use std::collections::BTreeSet;
@@ -59,10 +62,30 @@ pub fn reply(result: &Result<Vec<Step>, CommandRefusal>) -> Json {
     }
 }
 
+/// The capsule a command's text is on (goal 25a): the last capsule it reached, with its title in the session's locale.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct On {
+    pub capsule: String,
+    pub title: String,
+}
+/// The host's reply with the capsule the text is on: reply()'s, with "on": {capsule, title} when it reached one.
+pub fn reply_on(result: &Result<Vec<Step>, CommandRefusal>, on: &Option<On>) -> Json {
+    let mut out = reply(result);
+    if let Some(on) = on {
+        out["on"] = json!({"capsule": on.capsule, "title": on.title});
+    }
+    out
+}
+
 impl Session<'_> {
     /// Reads command text against the session's image, its locale's titles and the stored values given.
     pub fn command(&self, text: &str, stores: &dyn Stores) -> Result<Vec<Step>, CommandRefusal> {
         parse(self.image, &self.locale, text, stores)
+    }
+    /// Reads command text as command() does, with the capsule that has focus (goal 25a): a first step may leave it
+    /// unnamed. Also gives the capsule the text is on. A focus that isn't a capsule in the image is refused.
+    pub fn command_on(&self, text: &str, stores: &dyn Stores, focus: Option<&str>) -> (Result<Vec<Step>, CommandRefusal>, Option<On>) {
+        read(self.image, &self.locale, text, stores, focus)
     }
 }
 
@@ -292,11 +315,25 @@ fn value(image: &Image, setting: &str, token: &Token, at: usize) -> Result<Json,
 
 /// Reads command text into its steps against the image, in the locale's titles and with the stored values given.
 pub fn parse(image: &Image, locale: &str, text: &str, stores: &dyn Stores) -> Result<Vec<Step>, CommandRefusal> {
+    read(image, locale, text, stores, None).0
+}
+/// parse() with the capsule that has focus, also giving the capsule the text is on (goal 25a).
+pub fn read(image: &Image, locale: &str, text: &str, stores: &dyn Stores, focus: Option<&str>) -> (Result<Vec<Step>, CommandRefusal>, Option<On>) {
+    if let Some(focus) = focus.filter(|f| image.json["capsules"].get(*f).is_none()) {
+        return (refuse(0, format!("The focused capsule {focus} isn't in the image."), vec![]), None);
+    }
+    let mut on = focus.map(str::to_string);
+    let result = steps(image, locale, text, stores, &mut on);
+    let on = on.map(|capsule| On { title: title(image, locale, stores, &capsule).unwrap_or_else(|| capsule.clone()), capsule });
+    (result, on)
+}
+fn steps(image: &Image, locale: &str, text: &str, stores: &dyn Stores, on: &mut Option<String>) -> Result<Vec<Step>, CommandRefusal> {
     let tokens = tokens(text)?;
     let kind = |at: usize| tokens.get(at).map(|t| t.kind);
     let mut steps = vec![];
     let mut at = 0;
-    let mut previous: Option<String> = None;
+    // The focused capsule stands in for a previous step's: a first step may be on it without naming it.
+    let mut previous: Option<String> = on.clone();
     loop {
         let follow_up = previous.as_ref().filter(|p| kind(at) == Some(Kind::Word) && capabilities(image, p).contains(&tokens[at].text));
         let capsule = match (follow_up, kind(at)) {
@@ -310,6 +347,7 @@ pub fn parse(image: &Image, locale: &str, text: &str, stores: &dyn Stores) -> Re
                 capsule(image, locale, stores, &tokens[at - 1], at - 1)?
             }
         };
+        *on = Some(capsule.clone());
         let actions = capabilities(image, &capsule);
         let action = match tokens.get(at) {
             None => return incomplete(at, &format!("an action of {capsule}"), actions),

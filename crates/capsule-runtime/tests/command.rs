@@ -327,3 +327,39 @@ fn the_actions_a_command_offers_are_its_types_matrix_row() {
     }
     assert!(offered > 0, "some capsule offers an action");
 }
+
+/// Goal 25a (REQ-0048): read with the capsule that has focus, a first step may leave it unnamed, the focused capsule's
+/// actions come first where the first capsule goes, and the capsule the text is on is the last one it reached.
+#[test]
+fn a_focused_capsule_stands_in_for_the_first_steps() {
+    use capsule_runtime::command::{reply_on, On};
+    let session = Session::new(image(), "en-GB");
+    let floating = || Some(On { capsule: "cas.floating".into(), title: "Floating note".into() });
+    let home = || Some(On { capsule: "cas.header.home".into(), title: "Home".into() });
+    let read = |text: &str, focus: Option<&str>| session.command_on(text, &held(), focus);
+    assert_eq!(read("set setting placement.order value 2 : reset setting placement.order", Some("cas.floating")),
+        (Ok(vec![step("cas.floating", "set", "placement.order", Some(json!(2))), step("cas.floating", "reset", "placement.order", None)]), floating()));
+    // Where the first capsule goes, the focused capsule's actions come first, then every capsule.
+    let mut ids: Vec<String> = image().capsules().map(str::to_string).collect();
+    ids.sort();
+    let choices: Vec<String> = ["reset".to_string(), "set".to_string()].into_iter().chain(ids).collect();
+    assert_eq!(read("", Some("cas.floating")), (Err(CommandRefusal { at: 0,
+        reason: "Incomplete: the next expected token is a capsule, or an action of cas.floating.".into(), choices }), floating()));
+    // Naming a capsule moves the command onto it as soon as the name is whole; a part of a name leaves it where it was.
+    assert_eq!(read("cas.header.home", Some("cas.floating")).1, home());
+    assert_eq!(read("cas.header.ho", Some("cas.floating")).1, floating());
+    assert_eq!(read("cas.header.home set setting text.name value \"Start\"", Some("cas.floating")),
+        (Ok(vec![step("cas.header.home", "set", "text.name", Some(json!("Start")))]), home()));
+    // A title names its capsule as an id does.
+    assert_eq!(read("\"Floating note\" ", None).1, floating());
+    // Without a focus the first step still names its capsule, and nothing is on a capsule until one is named.
+    assert_eq!(read("set setting placement.order value 2", None).0.unwrap_err().at, 0);
+    assert_eq!(read("", None).1, None);
+    assert_eq!(read("cas.floating rename", None).1, floating());
+    // A focus that isn't a capsule in the image is refused, not guessed.
+    assert_eq!(read("set", Some("cas.nothing")),
+        (refused(0, "The focused capsule cas.nothing isn't in the image.", &[]), None));
+    assert_eq!(reply_on(&read("set setting placement.order value 2", Some("cas.floating")).0, &floating()),
+        json!({"steps": [{"capsule": "cas.floating", "action": "set", "setting": "placement.order", "value": 2}],
+            "on": {"capsule": "cas.floating", "title": "Floating note"}}));
+}

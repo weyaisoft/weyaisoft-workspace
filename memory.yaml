@@ -51,6 +51,14 @@ open_questions: []
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
+  - id: goal25a_command_focus
+    outcome: "Goal 25 slice a (REQ-0048) - suggestions follow the focused capsule and typing a capsule's name focuses it: a first step may be on the capsule that had focus without naming it, its actions come first, and the capsule the text is on is marked and named while the field has focus."
+    status: in_progress
+    acceptance_check: "With a capsule focused before the command field, its actions are suggested first and a first step without a capsule is on it (previewed and saved on it); typing another capsule's whole name moves the mark and the words under the field onto that capsule; without a focus the first step still names its capsule; a focus that isn't in the image is refused by the runtime; in tests and live on a copy of owner's store."
+    evidence:
+      - "Decision (builder, wwud) - command_follows_focus."
+      - "cargo test -p capsule-runtime --test command 16 passed (new a_focused_capsule_stands_in_for_the_first_steps); cargo test -p capsule-runtime-wasm --test command 4 passed (new a_command_may_be_on_the_focused_capsule; replies name on); command-line.test.tsx 6 passed and command.test.ts 18 passed; tsc clean; cas-image.json re-emitted (cas.command.on)."
+    blockers: []
   - id: goal20_component_type_revisions
     outcome: "Goal 20 (REQ-0007, REQ-0010) - components and types change revision safely: a use pins an exact revision or follows latest; a new component revision offers a change set to each exact consumer; a type default change reaches every capsule with no own value; a running app keeps its type revisions until restart and shows a new one as waiting."
     status: done

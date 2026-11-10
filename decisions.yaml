@@ -1385,3 +1385,24 @@ decisions:
       - "fork/capsule-store: history(limit, person), revision_at and setting_values_as_of_time, with their procedures; app/src/store.ts loadHistory sends the profile and settingValuesAsOfTime reads by time; the app's bindings are regenerated."
       - "A time picker, the diff between two times and the redraw are later slices of goal 24."
       - "A change set that mixes the reader's entries with another person's shows the reader its maker, name and intent, which can describe the other person's change (PRD/triage.md)."
+  - id: command_follows_focus
+    date: "2026-11-10"
+    title: The command bar reads its text with the capsule that had focus, and marks the capsule the text is on without taking keyboard focus
+    status: accepted
+    context: >-
+      Goal 25 slice a (REQ-0048) - "suggests only what the focused capsule can do ... and focuses a capsule as soon as its
+      name is typed". The command field holds keyboard focus while the person types, so moving keyboard focus to a named
+      capsule would stop the typing, and the grammar required every command's first step to name its capsule.
+    decision: >-
+      Decided by the builder (wwud; owner can overturn). The focused capsule is the one that last had keyboard focus
+      outside the command line before its field got focus. The runtime reads a command with it (command_on, the host's
+      optional "focus"): a first step whose first word is an action of the focused capsule is on it, as a follow-up is on
+      the previous step's capsule, and where the first capsule goes its actions are offered first, then every capsule. A
+      focus that isn't a capsule in the image is refused; the app leaves out one its image no longer has. The reply names
+      the capsule the text is on ("on": the last capsule it reached, as soon as a name is whole, else the focused one, with
+      its title). While the field has focus the app marks that capsule in the shell (a dashed accent outline,
+      data-command-on), scrolls it into view and says "On {capsule}" under the field, so it is named in words as well as
+      by colour; keyboard focus stays in the field.
+    consequences:
+      - "crates/capsule-runtime/src/command.rs (read, command_on, On, reply_on), crates/capsule-runtime-wasm (focus, on), app/src/runtime.ts, app/src/command.tsx (the line's focus, the mark, On {capsule}), app/src/style.css, packages/cas/frame/text.en-GB.json (cas.command.on)."
+      - "A command read without a focus is unchanged except that its reply also names the capsule it is on."
