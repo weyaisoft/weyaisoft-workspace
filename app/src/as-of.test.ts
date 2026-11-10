@@ -116,8 +116,16 @@ test('settingValuesAsOfTime gives the values at the last revision saved by then,
     const calls = fake.calls.length
     for (const time of [-1, 1.5, Number.MAX_SAFE_INTEGER + 1]) await expect(settingValuesAsOfTime(address, time, fake.fetch)).rejects.toThrow(/whole number of milliseconds/)
     expect(fake.calls.length).toBe(calls)
-    const odd = fakeStore({ reply: { setting_values_as_of_time: { body: JSON.stringify([0, [-1, [], [], []]]) } } })
-    await expect(settingValuesAsOfTime(address, T, odd.fetch)).rejects.toThrow(/setting_values_as_of_time reply is not the values at/)
+    // The store never answers a time with revision 0, the state before every revision.
+    for (const revision of [-1, 0]) {
+      const odd = fakeStore({ reply: { setting_values_as_of_time: { body: JSON.stringify([0, [revision, [], [], []]]) } } })
+      await expect(settingValuesAsOfTime(address, T, odd.fetch)).rejects.toThrow(/setting_values_as_of_time reply is not the values at/)
+    }
+    // Someone else's save at T + 2000 is theirs alone: this profile's revision stays 2 at that time.
+    clock.mockReturnValue(T + 2000)
+    await saveSettings({ ...address, profile: 'someone.else' }, 2, [{ ...width, value: 1333, replaces_revision: null }], 'Theirs', fake.fetch)
+    clock.mockReturnValue(T + 5000)
+    expect([(await at(2000)).revision, (await settingValuesAsOfTime({ ...address, profile: 'someone.else' }, T + 2000, fake.fetch)).revision]).toEqual([2, 3])
   } finally {
     clock.mockRestore()
   }

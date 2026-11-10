@@ -30,8 +30,9 @@
 // revision just before the log's oldest entry gives the state before it, every logged entry undone. It holds no setting
 // catalogue steps, so each value's current form (forward) is the value itself.
 // Goal 24 adds setting_values_as_of_time(time, capsule, person), as the store's: setting_values_as_of at the last revision
-// saved at or before time, by the entries' saved_ms in revision order, or a refusal naming the saved times the log covers
-// when time is before its oldest save or after Date.now().
+// saved at or before time that history shows the person (the oldest when it shows them none by then), by the entries'
+// saved_ms in revision order, or a refusal naming the saved times the log covers when time is before its oldest save or
+// after Date.now().
 // Goal 20 adds the put of an exact use moved up: an image capsule offered a revision (decision use_revision_latest), put
 // at its next revision as declared but pinning the offered revision. Saved, the image carries the new declaration and
 // the capsule's offer goes, as the store's next image runs its component today.
@@ -127,6 +128,17 @@ export function fakeStore(store: FakeStore) {
     doc.scope === 'locale' ? doc.locale : null])
   const sets = (change: Record<string, unknown> | undefined) => (Array.isArray(change?.set) ? change.set : []) as { value: ValueDocument; replaces_revision: number | null }[]
   const resets = (change: Record<string, unknown> | undefined) => (Array.isArray(change?.reset) ? change.reset : []) as (Partial<ValueDocument> & { revision: number })[]
+  // A logged entry as person may see it - its set and reset counts only theirs and the shared ones - or none when it holds
+  // set or reset entries and every one is someone else's, as the store's history leaves such a change set out.
+  const shownTo = (e: HistoryEntry, person: string | undefined): HistoryEntry | undefined => {
+    const change = kept.get(e.revision)
+    if (!change) return e
+    const mine = (doc: Partial<ValueDocument>) => doc.scope !== 'personal' || (person !== undefined && doc.person === person)
+    const set = sets(change).filter(entry => mine(entry.value)).length, reset = resets(change).filter(mine).length
+    const counts = { ...e.counts, set, reset }
+    const others = set < sets(change).length || reset < resets(change).length
+    return others && HISTORY_COUNTS.every(count => counts[count] === 0) ? undefined : { ...e, counts }
+  }
   // The value the newest kept set before `before` wrote at the address as that stored revision.
   const written = (key: string, stored: number, before: number) => [...kept].filter(([made]) => made < before).reverse()
     .map(([, c]) => sets(c).find(e => address(e.value) === key && e.value.revision === stored)?.value).find(Boolean)
@@ -159,15 +171,7 @@ export function fakeStore(store: FakeStore) {
       const person = Array.isArray(body) && body.length === 2 ? argument(body[1]) : false
       if (!Array.isArray(body) || person === false || !Number.isSafeInteger(body[0]) || body[0] < 0 || body[0] > 0xffffffff)
         return new Response('history takes a u32 limit and an optional person', { status: 400 })
-      const mine = (doc: Partial<ValueDocument>) => doc.scope !== 'personal' || (person !== undefined && doc.person === person)
-      const seen = [...world.log].reverse().flatMap(e => {
-        const change = kept.get(e.revision)
-        if (!change) return [e]
-        const set = sets(change).filter(entry => mine(entry.value)).length, reset = resets(change).filter(mine).length
-        const counts = { ...e.counts, set, reset }
-        const others = set < sets(change).length || reset < resets(change).length
-        return others && HISTORY_COUNTS.every(count => counts[count] === 0) ? [] : [{ ...e, counts }]
-      })
+      const seen = [...world.log].reverse().flatMap(e => shownTo(e, person) ?? [])
       reply = [0, seen.slice(0, body[0]).map(e => [e.revision, e.name, [e.made_by.kind, e.made_by.id], e.saved_ms,
         e.intent, HISTORY_COUNTS.map(count => e.counts[count])])]
     } else if (name === 'undo_change_set') {
@@ -222,7 +226,9 @@ export function fakeStore(store: FakeStore) {
       else if (time < oldest.saved_ms) reply = [1, `Time ${time} is before the log began; ${range}`]
       else if (time > now) reply = [1, `Time ${time} is after now; ${range}`]
       else {
-        const by = world.log.findIndex(e => e.saved_ms > time), revision = world.log[(by < 0 ? world.log.length : by) - 1].revision
+        // The last entry saved by then that history shows the person, or the oldest when it shows them none by then.
+        const by = world.log.findIndex(e => e.saved_ms > time), person = argument(body[2]) as string | undefined
+        const revision = world.log.slice(0, by < 0 ? world.log.length : by).filter(e => shownTo(e, person)).at(-1)?.revision ?? oldest.revision
         return fetch(url.replace(/_time$/, ''), { method: 'POST', headers: init.headers, body: JSON.stringify([revision, body[1], body[2]]) })
       }
     } else if (name === 'setting_values_as_of') {

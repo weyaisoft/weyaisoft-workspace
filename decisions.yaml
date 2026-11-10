@@ -1269,10 +1269,14 @@ decisions:
       change set's counts count only the entries the reader may see - shared ones and the reader's own - and a change set
       that has entries, all of them another person's or profile's, is left out; one with no entries at all is everyone's.
       The limit counts only what the reader sees. A malformed log entry is refused whoever it belongs to. As of a time
-      is the revision that held then: the last logged change set, in revision order, saved at or before the time, so a
-      clock that stepped back never puts a later revision before an earlier one. A time before the oldest logged save is
+      is the revision that held then for the reader: the last logged change set, in revision order, saved at or before the
+      time that history shows them (the oldest logged revision when it shows them none by then), so a clock that stepped
+      back never puts a later revision before an earlier one, and the revision given never moves at the save time of a
+      change set history hides, which would tell the reader when it was saved; such a change set changes nothing they may
+      read, so the values are the same either side of it (goal 24a review). A time before the oldest logged save is
       refused, because what held before the log began has no known start, and so is a time after the store's clock; each
       refusal names the saved times the log covers, in milliseconds since 1970 as they are stored, for the app to word.
     consequences:
       - "fork/capsule-store: history(limit, person), revision_at and setting_values_as_of_time, with their procedures; app/src/store.ts loadHistory sends the profile and settingValuesAsOfTime reads by time; the app's bindings are regenerated."
       - "A time picker, the diff between two times and the redraw are later slices of goal 24."
+      - "A change set that mixes the reader's entries with another person's shows the reader its maker, name and intent, which can describe the other person's change (PRD/triage.md)."

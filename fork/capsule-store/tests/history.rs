@@ -189,6 +189,26 @@ fn person_state_and_lasting_values_count_only_for_their_own_profile() {
 }
 
 #[test]
+fn another_profiles_personal_reset_is_left_out_and_a_shared_one_counts_for_everyone() {
+    let mut store = loaded();
+    let reset = |scope: &str, person: Option<&str>| {
+        let mut entry = json!({"capsule":"rooms.main","setting":"layout.width","scope":scope,"revision":1});
+        if let Some(person) = person { entry["person"] = json!(person); }
+        entry
+    };
+    store.log.insert(1, ChangeSetLog { revision:1, name:"undo".into(), made_by:json!({"kind":"person","id":"ann"}).to_string(), saved_ms:SAVED_MS,
+        change_set:json!({"intent":"Undo ann's width","reset":[reset("personal", Some("ann"))]}).to_string() });
+    let resets = |store: &MemoryStore, person| history(store, 10, person).unwrap().into_iter().map(|e| e.counts.reset).collect::<Vec<_>>();
+    assert_eq!(resets(&store, Some("ann")), vec![1], "ann's own undo is hers");
+    assert_eq!(resets(&store, Some("mia")), Vec::<u64>::new(), "mia can't read ann's undo");
+    assert_eq!(resets(&store, None), Vec::<u64>::new(), "nor can a reader with no profile");
+    store.log.get_mut(&1).unwrap().change_set = json!({"intent":"Undo widths",
+        "reset":[reset("personal", Some("ann")), reset("shared", None)]}).to_string();
+    assert_eq!((resets(&store, Some("ann")), resets(&store, Some("mia")), resets(&store, None)), (vec![2], vec![1], vec![1]),
+        "a shared reset counts for everyone, ann's personal one only for her");
+}
+
+#[test]
 fn an_empty_change_set_is_everyones() {
     let mut store = loaded();
     store.log.insert(1, ChangeSetLog { revision:1, name:"empty".into(), made_by:json!({"kind":"person","id":"ann"}).to_string(), saved_ms:SAVED_MS,

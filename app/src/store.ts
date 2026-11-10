@@ -284,7 +284,7 @@ export async function settingValuesAsOfTime(address: StoreAddress, timeMs: numbe
   Promise<AsOf> {
   if (!unsigned(timeMs)) throw Error('A time is a whole number of milliseconds from 0.')
   const reply = await call(address, 'setting_values_as_of_time', [timeMs, none, some(address.profile)], fetcher)
-  return asOfReply(reply, address.profile, 'setting_values_as_of_time', `at ${new Date(timeMs).toISOString()}`, found => unsigned(found))
+  return asOfReply(reply, address.profile, 'setting_values_as_of_time', `at ${new Date(timeMs).toISOString()}`, found => unsigned(found, 1))
 }
 // An as-of reply: [0, [revision, values, unknown, forward]], or [1, reason]. Anything malformed, for a revision that isn't
 // the one asked for, or for another person, is refused.
