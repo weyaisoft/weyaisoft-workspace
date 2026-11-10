@@ -28,7 +28,7 @@
 // it can't.
 import { Fragment, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { flushSync } from 'react-dom'
-import { LAYERS, object, resolvedSetting, setting, type AppImage, type Fields } from './image'
+import { LAYERS, object, resolve, resolvedSetting, setting, type AppImage, type Capsule, type Fields } from './image'
 import { LayoutContext } from './layouts'
 import { moveReason } from './place-in'
 import type { RendererView } from './renderers'
@@ -161,9 +161,8 @@ export function mapLayer(image: AppImage, layer: MapLayer, say: Say): MapLayerVi
       }
     }
     for (const [id, entry] of Object.entries(image.settings ?? {}).sort(([a], [b]) => compare(a, b))) {
-      let value: unknown = entry.definition.default, from = 'catalogue_default'
-      // In the order layers resolve (image.ts LAYERS), whatever order the image keeps them in.
-      for (const name of LAYERS) { const fixed = entry.layers?.[name]; if (object(fixed) && Object.hasOwn(fixed, 'value')) { value = fixed.value; from = name } }
+      // In the order layers resolve (image.ts resolve), whatever order the image keeps them in.
+      const { value, layer: from } = resolve(entry as unknown as Capsule['settings'][string], entry.definition.default)
       settings.push(say('cas.map.setting', { setting: id, value: shown(id, value), layer: layerWord(from) }))
     }
   }

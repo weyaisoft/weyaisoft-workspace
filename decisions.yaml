@@ -1029,7 +1029,7 @@ decisions:
       holds the capsule and focuses it, or the nearest drawn capsule holding it, with a notice whose Dismiss focuses
       that capsule again. Nothing is saved; the layer resets when the Map is drawn anew.
     consequences:
-      - "app/src/app-map.tsx mapLayer and the Layer choice; app/src/locate.tsx useLocate, given to the app_map renderer as locate; 24 words in packages/cas/frame/text.en-GB.json."
+      - "app/src/app-map.tsx mapLayer and the Layer choice; app/src/locate.tsx useLocate, given to the app_map renderer as locate; 26 words in packages/cas/frame/text.en-GB.json."
       - "Logic drawn as wires (thin for values, thick for order), a stub that zooms to its other end, the minimap and the matrix views are later slices of goal 23."
   - id: matrix_in_app_map
     date: "2026-11-10"

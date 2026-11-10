@@ -129,7 +129,7 @@ export const LAYERS = ['catalogue_default', 'type_default', 'own', 'shared', 'pe
 export type Layer = typeof LAYERS[number]
 type Entry = Capsule['settings'][string]
 // The last layer holding a value, and that value; the fallback when none does.
-function resolve(entry: Entry | undefined, fallback: unknown): { value: unknown; layer: Layer } {
+export function resolve(entry: Entry | undefined, fallback: unknown): { value: unknown; layer: Layer } {
   let value = fallback, from: Layer = 'catalogue_default'
   for (const layer of LAYERS) {
     const fixed = entry?.layers?.[layer]

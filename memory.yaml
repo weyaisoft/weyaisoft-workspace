@@ -178,7 +178,7 @@ active_tasks:
     acceptance_check: "On the Map page the Layer choice keeps the logic, bindings or settings rows with their lines and their ancestors, search works inside a layer, a confidential setting's value never shows, and Locate opens the page holding a capsule and focuses it (or the nearest drawn capsule holding it, with a notice), refusing on its row a hidden capsule or one no page or bar holds; review and UI check pass; a live check on a copy of owner's store; the local gate and the validator pass."
     evidence:
       - "Decision (builder, wwud) - map_layers."
-      - "Branch feat/map-layers from origin/main c5e6bc97 - src/app-map.tsx mapLayer, the Layer choice and Locate; src/locate.tsx useLocate; 24 CAS words. src/app-map.test.ts 12 passed, src/map-layers.test.tsx 4 passed, tsc clean."
+      - "Branch feat/map-layers from origin/main c5e6bc97 - src/app-map.tsx mapLayer, the Layer choice and Locate; src/locate.tsx useLocate; 26 CAS words. src/app-map.test.ts 12 passed, src/map-layers.test.tsx 4 passed, tsc clean (at 2b195b7b)."
     blockers: []
   - id: goal14c_spatial_checks
     outcome: "Goal 14 slice c (REQ-0043, IMP-0024) - what is left of goal 14: a capsule that moves itself on every layout event stops at its chain budget (the runtime's chain carried across host-raised runs), its box matches the box map at 1440 and 375 px and after a resize in the running app, and the app map and agents read the same coordinates."
