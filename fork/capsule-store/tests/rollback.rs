@@ -123,6 +123,8 @@ fn a_definition_put_back_takes_what_it_names_and_keeps_the_revision_rule() {
     roll(&mut store, both, "spec.room");
     let now = body(&store, "spec.room").unwrap();
     assert_eq!((now["text"]["intent"].clone(), now["revision"].clone()), (room["text"]["intent"].clone(), json!(3)));
+    // Back as it was then, the room isn't listed as changed since, though a later change set touched it.
+    assert!(plan(&mut store, both, &[]).listed.is_empty());
     // Both deleted together; rolling back the child alone to `both` needs its home back, so the room is added and restored.
     save(&mut store, json!([]), json!([{"id":"spec.child","revision":1},{"id":"spec.room","revision":3}]));
     let needed = plan(&mut store, both, &["spec.child"]);
@@ -175,6 +177,8 @@ fn what_the_log_cannot_account_for_or_the_check_refuses_refuses_the_whole_rollba
     // With nothing chosen, the plan lists what changed since and checks nothing.
     let listing = plan(&mut store, start, &[]);
     assert!(listing.chosen.is_empty() && refusals(&listing.report).is_empty());
+    // Saving with nothing chosen and no values is refused rather than writing nothing.
+    refused(&mut store, start, &[], &text, &format!("Nothing is chosen to roll back to revision {start}"));
     assert_eq!(listing.listed.iter().map(|c| c.id.as_str()).collect::<Vec<_>>(), { let mut ids = vec![host.as_str(), "spec.room"]; ids.sort(); ids });
     // A log that begins later than the store's first save can't reach back before its own start.
     let mut renamed = room.clone();
@@ -185,6 +189,83 @@ fn what_the_log_cannot_account_for_or_the_check_refuses_refuses_the_whole_rollba
     let text = values(&store, json!([]));
     refused(&mut store, dropped - 1, &["spec.room"], &text,
         &format!("Revision {} is outside the log; it can roll back to revisions {dropped} to {now}", dropped - 1));
+}
+
+#[test]
+fn a_trace_put_back_is_stamped_with_the_revision_the_rollback_saves() {
+    let mut store = loaded();
+    let mut trace = store.capsules.values().map(|row| serde_json::from_str::<Value>(&row.body).unwrap())
+        .find(|v| v["trace"].is_object()).expect("a baseline capsule with a trace");
+    trace["id"] = json!("spec.trace");
+    trace["revision"] = json!(1);
+    trace["trace"]["world_revision"] = json!(store.metadata.revision + 1);
+    let first = save(&mut store, json!([{"capsule":trace.clone(),"replaces_revision":null}]), json!([]));
+    let mut edited = trace.clone();
+    edited["text"]["intent"] = json!("Edited since");
+    edited["revision"] = json!(2);
+    edited["trace"]["world_revision"] = json!(first + 1);
+    save(&mut store, json!([{"capsule":edited,"replaces_revision":1}]), json!([]));
+    assert_eq!(plan(&mut store, first, &[]).listed.iter().map(|c| c.id.as_str()).collect::<Vec<_>>(), vec!["spec.trace"]);
+    roll(&mut store, first, "spec.trace");
+    let now = body(&store, "spec.trace").unwrap();
+    assert_eq!((now["revision"].clone(), now["trace"]["world_revision"].clone()), (json!(3), json!(store.metadata.revision)));
+    let unstamped = |mut v: Value| { v["revision"] = json!(0); v["trace"]["world_revision"] = json!(0); v };
+    assert_eq!(unstamped(now), unstamped(trace), "otherwise as it was then");
+    // Its trace stamped with a later revision, it is still back as it was then: not listed.
+    assert!(plan(&mut store, first, &[]).listed.is_empty());
+}
+
+#[test]
+fn a_capsule_deleted_and_put_back_by_rollbacks_follows_the_log() {
+    let mut store = loaded();
+    let start = store.metadata.revision;
+    let (room, _) = pair(&store);
+    let added = save(&mut store, json!([{"capsule":room.clone(),"replaces_revision":null}]), json!([]));
+    roll(&mut store, start, "spec.room");
+    let gone = store.metadata.revision;
+    assert!(body(&store, "spec.room").is_none());
+    roll(&mut store, added, "spec.room");
+    assert_eq!(body(&store, "spec.room").unwrap(), room, "put back new, as it was");
+    // As of the rollback that deleted it, it was absent; as of its first save, present and the same as now.
+    assert_eq!(chosen(&plan(&mut store, gone, &["spec.room"])), vec![("spec.room".into(), "absent", None)]);
+    assert!(plan(&mut store, added, &[]).listed.is_empty());
+    roll(&mut store, gone, "spec.room");
+    assert!(body(&store, "spec.room").is_none());
+}
+
+#[test]
+fn a_capsule_whose_only_logged_change_is_a_delete_is_unknown_before_it() {
+    let mut store = loaded();
+    let (room, _) = pair(&store);
+    let added = save(&mut store, json!([{"capsule":room,"replaces_revision":null}]), json!([]));
+    save(&mut store, json!([]), json!([{"id":"spec.room","revision":1}]));
+    // The log loses the save that added it: what it was before the delete isn't known, and saying so refuses.
+    store.log.retain(|r, _| *r != added);
+    let why = format!("spec.room was last written before the log began, so its definition as of revision {added} isn't known");
+    let unknown = plan(&mut store, added, &["spec.room"]);
+    assert_eq!((unknown.chosen[0].then, unknown.chosen[0].reason.as_deref()), ("unknown", Some(why.as_str())));
+    let text = values(&store, json!([]));
+    refused(&mut store, added, &["spec.room"], &text, &why);
+}
+
+#[test]
+fn a_gap_in_the_log_refuses_a_rollback_on_either_side_of_it() {
+    let mut store = loaded();
+    let (room, _) = pair(&store);
+    let added = save(&mut store, json!([{"capsule":room.clone(),"replaces_revision":null}]), json!([]));
+    let mut edited = room.clone();
+    for n in 2..=3 {
+        edited["text"]["intent"] = json!(format!("Edited for the gap check, edit {n}"));
+        edited["revision"] = json!(n);
+        save(&mut store, json!([{"capsule":edited.clone(),"replaces_revision":n - 1}]), json!([]));
+    }
+    store.log.retain(|r, _| *r != added + 1);
+    let text = values(&store, json!([]));
+    // Before it, the later entries are incomplete; at or after it, the last entry that touched the room may be the one gone.
+    for revision in [added, added + 1, added + 2] {
+        refused(&mut store, revision, &["spec.room"], &text,
+            &format!("The log has no entry for revision {}, so it can't work out definitions as of revision {revision}", added + 1));
+    }
 }
 
 #[test]

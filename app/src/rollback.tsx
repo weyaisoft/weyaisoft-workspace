@@ -52,6 +52,7 @@ export const ROLLBACK_WORDS = {
   lost: ['cas.history.rollback.definition.unknown', 'Can\'t roll back its definition. {reason}.'],
   planning: ['cas.history.rollback.planning', 'Checking what else rolling back needs…'],
   unplanned: ['cas.history.rollback.plan.failed', 'What else rolling back needs couldn\'t be checked: {reason}'],
+  unlisted: ['cas.history.rollback.unlisted', 'The capsules changed since revision {revision} couldn\'t be listed: {reason}'],
   blocked: ['cas.history.rollback.blocked', 'This can\'t be rolled back as chosen. {reason}'],
   also: ['cas.history.rollback.also', 'Also rolled back, so no reference breaks:'],
   refers: ['cas.history.rollback.also.refers', '{title} ({capsule}) - its {field} names {other}, which goes'],
@@ -215,7 +216,7 @@ export interface RollbackState {
   open?: number; off: ReadonlySet<string>; saving?: boolean; refusal?: string
   // The capsules the panel has listed since it opened, and those first listed by a later read (they start unchecked).
   seen?: ReadonlySet<string>; fresh?: ReadonlySet<string>
-  asOf?: { revision: number; at: number; now: StoredValue[]; read?: AsOf; listed?: PlannedCapsule[]; error?: string }
+  asOf?: { revision: number; at: number; now: StoredValue[]; read?: AsOf; listed?: PlannedCapsule[]; unlisted?: string; error?: string }
   // Goal 24c: the store's plan for the chosen rows that include a definition, by what was asked (key).
   plan?: { key: string; read?: RollbackPlan; error?: string }
 }
@@ -236,8 +237,11 @@ export function RollbackPanel({ revision, id, store, world, word, state, set, cl
     if (kept && kept.revision === revision && kept.at === at && kept.read) return
     let live = true
     const now = store.values ?? [], again = kept?.revision === revision
-    Promise.all([settingValuesAsOf(store.address, revision), rollbackPlan(store.address, revision, [], at, [], [], words(ROLLBACK_WORDS.title))])
-      .then(([read, plan]) => { if (live) set(() => ({ asOf: { revision, at, now, read, listed: plan.listed }, ...(again ? { refusal: undefined } : {}) })) },
+    // A listing the store can't give leaves the values to roll back, with the reason the capsules aren't listed.
+    const listing = rollbackPlan(store.address, revision, [], at, [], [], words(ROLLBACK_WORDS.title))
+      .then(plan => ({ listed: plan.listed }), (error: Error) => ({ unlisted: error.message }))
+    Promise.all([settingValuesAsOf(store.address, revision), listing])
+      .then(([read, listed]) => { if (live) set(() => ({ asOf: { revision, at, now, read, ...listed }, ...(again ? { refusal: undefined } : {}) })) },
         (error: Error) => { if (live) set(() => ({ asOf: { revision, at, now, error: error.message } })) })
     return () => { live = false }
   }, [revision, key])
@@ -305,7 +309,7 @@ export function RollbackPanel({ revision, id, store, world, word, state, set, cl
     <h3 id={`${id}-title`} className="rollback-title">{words(ROLLBACK_WORDS.title)}</h3>
     {asOf?.error !== undefined ? <p className="rollback-note" role="alert">{words(ROLLBACK_WORDS.failed, { reason: asOf.error })}</p>
       : !rows ? <p className="rollback-note" role="status">{words(ROLLBACK_WORDS.loading)}</p>
-      : !rows.length ? <p className="rollback-note">{words(ROLLBACK_WORDS.none)}</p>
+      : !rows.length ? asOf?.unlisted === undefined && <p className="rollback-note">{words(ROLLBACK_WORDS.none)}</p>
       : <ul className="rollback-rows">{rows.map(r => {
         const box = `${id}-${r.capsule}`, blocked = r.unknown.length > 0, fresh = state.fresh?.has(r.capsule)
         const described = [`${box}-line`, ...fresh ? [`${box}-new`] : [], ...blocked ? [`${box}-why`] : []].join(' ')
@@ -320,8 +324,9 @@ export function RollbackPanel({ revision, id, store, world, word, state, set, cl
           {blocked && <p id={`${box}-why`} className="rollback-why">{r.unknown.join(' ')}</p>}
         </li>
       })}</ul>}
-    {planKey && (!plan ? <p className="rollback-note" role="status">{words(ROLLBACK_WORDS.planning)}</p>
-      : plan.error !== undefined ? <p className="rollback-refusal" role="alert">{words(ROLLBACK_WORDS.unplanned, { reason: plan.error })}</p>
+    {asOf?.unlisted !== undefined && <p className="rollback-refusal" role="alert">{words(ROLLBACK_WORDS.unlisted, { reason: asOf.unlisted })}</p>}
+    <p className="rollback-note rollback-status" role="status">{planKey && !plan ? words(ROLLBACK_WORDS.planning) : ''}</p>
+    {planKey && plan && (plan.error !== undefined ? <p className="rollback-refusal" role="alert">{words(ROLLBACK_WORDS.unplanned, { reason: plan.error })}</p>
       : plan.read!.refusals.length ? <p className="rollback-refusal" role="alert">{words(ROLLBACK_WORDS.blocked, { reason: plan.read!.refusals.join('; ') })}</p>
       : plan.read!.chosen.some(c => c.addedBy) && <div className="rollback-also">
         <p id={`${id}-also`} className="rollback-note">{words(ROLLBACK_WORDS.also)}</p>

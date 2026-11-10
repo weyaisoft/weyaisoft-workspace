@@ -204,6 +204,7 @@
     "cas.history.rollback.definition.unknown": "Can't roll back its definition. {reason}.",
     "cas.history.rollback.planning": "Checking what else rolling back needs…",
     "cas.history.rollback.plan.failed": "What else rolling back needs couldn't be checked: {reason}",
+    "cas.history.rollback.unlisted": "The capsules changed since revision {revision} couldn't be listed: {reason}",
     "cas.history.rollback.blocked": "This can't be rolled back as chosen. {reason}",
     "cas.history.rollback.also": "Also rolled back, so no reference breaks:",
     "cas.history.rollback.also.refers": "{title} ({capsule}) - its {field} names {other}, which goes",

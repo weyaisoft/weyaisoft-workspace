@@ -8898,6 +8898,7 @@
    "cas.history.rollback.secret": {"source":{"path":"/entries/cas.history.rollback.secret","text":"en-GB"},"text":"{setting} (a secret; its values stay hidden)"},
    "cas.history.rollback.title": {"source":{"path":"/entries/cas.history.rollback.title","text":"en-GB"},"text":"Roll back to revision {revision}"},
    "cas.history.rollback.unknown": {"source":{"path":"/entries/cas.history.rollback.unknown","text":"en-GB"},"text":"Can't roll back {setting}. {reason}."},
+   "cas.history.rollback.unlisted": {"source":{"path":"/entries/cas.history.rollback.unlisted","text":"en-GB"},"text":"The capsules changed since revision {revision} couldn't be listed: {reason}"},
    "cas.history.rollback.unset": {"source":{"path":"/entries/cas.history.rollback.unset","text":"en-GB"},"text":"none"},
    "cas.history.undo": {"source":{"path":"/entries/cas.history.undo","text":"en-GB"},"text":"Undo"},
    "cas.history.undo.label": {"source":{"path":"/entries/cas.history.undo.label","text":"en-GB"},"text":"Undo revision {revision}"},

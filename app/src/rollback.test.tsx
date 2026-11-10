@@ -509,6 +509,8 @@ test('choosing a definition lists what the store adds so no reference breaks, an
     `${title(NAV)} (${NAV}) - its home.capsule names spec.room, which goes`,
     `spec.host (spec.host) - ${title(NAV)}'s family.of names it as it was then`])
   expect(saveButton(4)).toBeEnabled()
+  // The status line stays in place, empty once the plan is read, so the next "checking" is announced.
+  expect(within(region).getByRole('status')).toHaveTextContent(/^$/)
   act(() => saveButton(4).click())
   await waitFor(() => expect(fake.world.revision).toBe(7))
   const call = fake.calls.find(c => c.url.endsWith('/call/rollback_capsules'))!
@@ -539,16 +541,23 @@ test('a rollback the store\'s check refuses shows why and saves nothing; without
 
 test('a listing or plan the store can\'t give is named, never guessed', async () => {
   const outside = JSON.stringify({ refusals: [{ code: 'R_ROLLBACK', message: 'Revision 4 is outside the log; it can roll back to revisions 5 to 6' }] })
-  await withStore({ reply: { rollback_plan: { body: JSON.stringify([1, outside]) } } }, threeSaves)
+  const fake = await withStore({ reply: { rollback_plan: { body: JSON.stringify([1, outside]) } } }, threeSaves)
   act(() => control(4).click())
-  expect(await within(panel(4)).findByRole('alert')).toHaveTextContent(
+  expect(await within(panel(4)).findByRole('alert')).toHaveTextContent("The capsules changed since revision 4 couldn't be listed: " +
     "The store can't plan a rollback to revision 4: R_ROLLBACK: Revision 4 is outside the log; it can roll back to revisions 5 to 6")
+  // The values still roll back: their rows stay, and Roll back saves them.
+  expect(panel(4).querySelector(`li[data-capsule="${NOTE}"]`)).toHaveTextContent('55 → 100')
+  expect(saveButton(4)).toBeEnabled()
+  act(() => saveButton(4).click())
+  await waitFor(() => expect(fake.world.revision).toBe(7))
   const fetcher = (body: unknown) => async () => new Response(JSON.stringify(body), { status: 200 })
   const plan = (body: unknown) => rollbackPlan(address, 4, ['spec.room'], 6, [], [], 'Roll back', fetcher(body))
   await expect(plan([0, '{"revision":5,"listed":[],"chosen":[],"report":{"refusals":[]}}'])).rejects.toThrow('is not a plan for revision 4')
   await expect(plan([0, '{"revision":4,"listed":[{"id":"a","now":true,"then":"unknown"}],"chosen":[],"report":{"refusals":[]}}']))
     .rejects.toThrow("names a capsule it doesn't describe")
   await expect(plan([0, 'not json'])).rejects.toThrow('is not a plan for revision 4')
+  await expect(plan([0, '{"revision":4,"listed":[],"chosen":[],"report":{}}'])).rejects.toThrow('is not a plan for revision 4')
+  await expect(plan([0, '{"revision":4,"listed":[],"chosen":[],"report":{"refusals":[{"code":"R_X"}]}}'])).rejects.toThrow('is not a plan for revision 4')
   await expect(plan([1, 'History holds no saved changes yet, so it can\'t roll back to revision 4']))
     .rejects.toThrow("The store can't plan a rollback to revision 4: History holds no saved changes yet")
   expect(await plan([0, JSON.stringify({ revision: 4, listed: [], report: { refusals: [] }, chosen: [{ id: 'spec.room', now: false, then: 'present',

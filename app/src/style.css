@@ -323,6 +323,7 @@ body { margin: 0; }
 /* Ticket 2782: a row's Undo button, and the reason the store refused it on its own line. */
 .history-undo { min-height: 24px; font: inherit; color: var(--theme-text); background: var(--theme-surface); border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); padding: 0 8px; max-width: 100%; }
 .history-undo:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 1px; }
+.history-undo:disabled { opacity: .6; cursor: not-allowed; }
 .history-refusal { flex-basis: 100%; margin: 0; color: var(--theme-loss); }
 /* Goal 7: a row's Roll back to here… link, and the rollback panel under its row (src/rollback.tsx): its title, one row per
    capsule (checkbox, title and id, what changes, and why it can't go back when it can't), a refusal and its two buttons.
@@ -332,6 +333,7 @@ body { margin: 0; }
 .rollback-panel { flex-basis: 100%; min-width: 0; margin-block: 4px; padding: 8px; border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); }
 .rollback-title { margin: 0 0 6px; font-size: 1em; }
 .rollback-note, .rollback-refusal { margin: 0 0 6px; }
+.rollback-status:empty { margin: 0; }
 .rollback-refusal { color: var(--theme-loss); }
 .rollback-rows { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; }
 .rollback-row { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; align-items: baseline; }

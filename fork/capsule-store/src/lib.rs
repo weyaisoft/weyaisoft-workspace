@@ -783,8 +783,29 @@ pub fn rollback(store: &mut impl Backend, revision: u64, capsules: &[String], ch
         return Err(refuse(if log.is_empty() { format!("History holds no saved changes yet, so it can't roll back to revision {revision}") }
             else { format!("Revision {revision} is outside the log; it can roll back to revisions {} to {}", first - 1, world.revision) }));
     }
+    // A definition then is read from the last entry at or before it that touched the capsule, and the entries after it, so
+    // a revision missing anywhere in the log could hide either.
+    if let Some(gap) = (first..=world.revision).find(|r| log.binary_search_by_key(r, |(at, _)| *at).is_err()) {
+        return Err(refuse(format!("The log has no entry for revision {gap}, so it can't work out definitions as of revision {revision}")));
+    }
     let body = |id: &str| store.capsule(id).and_then(|row| serde_json::from_str::<Value>(&row.body).ok());
-    let then = |id: &str| definition_at(&log, revision, id, body(id));
+    // Each capsule's definition then, worked out once.
+    let known: std::cell::RefCell<BTreeMap<String, Definition>> = Default::default();
+    let then = |id: &str| -> Definition {
+        if let Some(definition) = known.borrow().get(id) { return definition.clone(); }
+        let definition = definition_at(&log, revision, id, body(id));
+        known.borrow_mut().insert(id.into(), definition.clone());
+        definition
+    };
+    // Whether a definition then is what's stored now, leaving out the revision and the trace's world revision, which
+    // every save moves on.
+    let unmoved = |v: &Value| { let mut v = v.clone(); if let Some(o) = v.as_object_mut() { o.remove("revision"); }
+        if let Some(t) = v.get_mut("trace").and_then(Value::as_object_mut) { t.remove("world_revision"); } v };
+    let same = |then: &Definition, now: &Option<Value>| match (then, now) {
+        (Definition::Body(b), Some(now)) => unmoved(b) == unmoved(now),
+        (Definition::Absent, None) => true,
+        _ => false,
+    };
     let describe = |id: &str, added_by: Option<AddedBy>| {
         let (then, reason) = match then(id) { Definition::Body(_) => ("present", None), Definition::Absent => ("absent", None), Definition::Unknown(why) => ("unknown", Some(why)) };
         RollbackCapsule { id: id.into(), now: store.capsule(id).is_some(), then, reason, added_by }
@@ -794,19 +815,20 @@ pub fn rollback(store: &mut impl Backend, revision: u64, capsules: &[String], ch
         .filter_map(|id| id.as_str().map(String::from)).collect();
     touched.sort();
     touched.dedup();
-    let listed: Vec<RollbackCapsule> = touched.iter().map(|id| describe(id, None)).collect();
+    // Listed: each capsule a later change set touched that isn't back as it was then.
+    let listed: Vec<RollbackCapsule> = touched.iter().filter(|id| !same(&then(id), &body(id))).map(|id| describe(id, None)).collect();
     let mut chosen: Vec<RollbackCapsule> = vec![];
     for id in capsules { if !chosen.iter().any(|c| &c.id == id) { chosen.push(describe(id, None)); } }
-    // Every capsule now, by id, for the references that name a capsule a rollback would remove.
-    let everyone: Vec<(String, Value)> = store.rows().capsules.into_iter()
-        .filter_map(|row| serde_json::from_str::<Value>(&row.body).ok().map(|v| (row.id, v))).collect();
+    // Every capsule now, by id, for the references that name a capsule a rollback would remove; read only when one would.
+    let mut everyone: Option<Vec<(String, Value)>> = None;
     let mut next = 0;
     while next < chosen.len() {
         let id = chosen[next].id.clone();
         next += 1;
         let mut more: Vec<(String, AddedBy)> = vec![];
         match then(&id) {
-            Definition::Absent => for (other, v) in &everyone {
+            Definition::Absent => for (other, v) in everyone.get_or_insert_with(|| store.rows().capsules.into_iter()
+                .filter_map(|row| serde_json::from_str::<Value>(&row.body).ok().map(|v| (row.id, v))).collect()).iter() {
                 if let Some((field, _)) = capsule_compiler::capsule_references(v).into_iter().find(|(_, target)| *target == id) {
                     more.push((other.clone(), AddedBy { capsule: id.clone(), field, side: "refers" }));
                 }
@@ -832,10 +854,10 @@ pub fn rollback(store: &mut impl Backend, revision: u64, capsules: &[String], ch
     for c in &chosen {
         let now = body(&c.id);
         let stored = now.as_ref().map(|v| v["revision"].clone());
-        match (then(&c.id), now) {
-            (Definition::Body(mut b), Some(now)) => {
-                let without = |v: &Value| { let mut v = v.clone(); if let Some(o) = v.as_object_mut() { o.remove("revision"); o.remove("trace"); } v };
-                if without(&b) == without(&now) && b["trace"] == now["trace"] { continue; }
+        let definition = then(&c.id);
+        if same(&definition, &now) { continue; }
+        match (definition, now) {
+            (Definition::Body(mut b), Some(_)) => {
                 b["revision"] = json!(stored.as_ref().and_then(Value::as_u64).unwrap_or(0) + 1);
                 if b["trace"].is_object() { b["trace"]["world_revision"] = json!(produced); }
                 put.push(json!({"capsule": b, "replaces_revision": stored}));
@@ -852,6 +874,7 @@ pub fn rollback(store: &mut impl Backend, revision: u64, capsules: &[String], ch
     change["delete"] = json!(delete);
     change["check_only"] = json!(check_only);
     if capsules.is_empty() && list(&change["set"]).is_empty() && list(&change["reset"]).is_empty() {
+        if !check_only { return Err(refuse(format!("Nothing is chosen to roll back to revision {revision}"))); }
         return Ok(RollbackPlan { revision, listed, chosen, report: json!({"refusals":[],"skipped":[],"documents":0}) });
     }
     if put.is_empty() && delete.is_empty() && list(&change["set"]).is_empty() && list(&change["reset"]).is_empty() {

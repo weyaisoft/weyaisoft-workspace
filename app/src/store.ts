@@ -378,7 +378,8 @@ export async function rollbackPlan(address: StoreAddress, revision: number, caps
   let plan: unknown
   try { plan = Array.isArray(reply) && reply.length === 2 && reply[0] === 0 && typeof reply[1] === 'string' ? JSON.parse(reply[1]) : undefined }
   catch { plan = undefined }
-  if (!object(plan) || plan.revision !== revision || !Array.isArray(plan.listed) || !Array.isArray(plan.chosen) || !object(plan.report))
+  if (!object(plan) || plan.revision !== revision || !Array.isArray(plan.listed) || !Array.isArray(plan.chosen) || !object(plan.report) ||
+    !Array.isArray(plan.report.refusals) || !plan.report.refusals.every(r => object(r) && typeof r.message === 'string'))
     throw Error(`The store's rollback_plan reply is not a plan for revision ${revision}.`)
   return { revision, listed: plan.listed.map(planned), chosen: plan.chosen.map(planned), refusals: refusalMessages(JSON.stringify(plan.report)) }
 }
