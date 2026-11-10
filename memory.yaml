@@ -154,6 +154,14 @@ active_tasks:
       - "Branch fix/redraw-in-place - drawing() keeps its components across images; they read image, scene and locale from DrawnContext. keyboard-reach 14 and rollback 4 passed; the new check failed on main's old App.tsx."
       - "The whole app suite then found the error boundaries cleared an error in the commit that caught it (bar-icon-browser's error fallback); fixed with getDerivedStateFromProps. Whole app suite: 128 files, 3090 passed, 3 skipped. Internal review: four rounds, the last a pass; all must-fix and should-fix items fixed, notes on PRD/triage.md."
     blockers: []
+  - id: goal21_capsule_states
+    outcome: "Goal 21 (REQ-0036) - a capsule shows loading, empty and stale as stated: stale while the live store is disconnected or its last read failed, loading once a read lasts longer than its state.loading_after_ms, empty when a table, chart, menu or logic graph has nothing to show (its words in its body while state.show_empty is on), and signal.status follows each state."
+    status: in_progress
+    acceptance_check: "Loading, empty and stale each show as stated on a fixture, driven by state.loading_after_ms and state.show_empty, with signal.status raised as each comes and goes (src/capsule-state.test.tsx); a review and a UI check at 1440, 375 and 320 px and by keyboard pass; a live check on a copy of owner's store shows stale with the store stopped and an empty table; the local gate and the validator pass."
+    evidence:
+      - "Decision capsule_states (63b2e10a), amended - a text capsule is never empty; the live check empties a table instead."
+      - "Branch feat/capsule-states (52c987f8) - src/capsule-state.ts, the frame's state (App.tsx, renderers.tsx, style.css), three CAS text keys, the live store's read start, signals' refresh; the screen check's floors always fail. src/capsule-state.test.tsx 6 passed; the file map validator passed. Code review (internal review-high) running."
+    blockers: []
   - id: goal14c_spatial_checks
     outcome: "Goal 14 slice c (REQ-0043, IMP-0024) - what is left of goal 14: a capsule that moves itself on every layout event stops at its chain budget (the runtime's chain carried across host-raised runs), its box matches the box map at 1440 and 375 px and after a resize in the running app, and the app map and agents read the same coordinates."
     status: done
