@@ -15,13 +15,27 @@ body { margin: 0; }
    (src/theme.ts). These rules draw every capsule from those tokens; a capsule's design.parts restyle its own parts. */
 [data-capsule-id] { min-width: 0; max-width: 100%; padding: var(--theme-pad); border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); background: var(--theme-surface_2); color: var(--theme-text); overflow-wrap: anywhere; }
 [data-capsule-id]:focus { outline: 3px solid var(--theme-accent); outline-offset: -3px; }
+/* Goal 22: a capsule's shape, its own appearance.shape or the theme's shape token (rounded is the rule above). A clipped
+   shape cuts only its corners, so the focus ring above, drawn inside the edge, stays visible along every side. A
+   frameless capsule draws no frame, so it keeps its content's corners. */
+[data-capsule-id]:not([data-frameless])[data-shape="square"] { border-radius: 0; }
+[data-capsule-id]:not([data-frameless])[data-shape="squircle"] { border-radius: calc(var(--theme-radius) * 2.5); }
+[data-capsule-id]:not([data-frameless])[data-shape="bevel"] { border-radius: 0;
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px); }
+[data-capsule-id]:not([data-frameless])[data-shape="notch"] { border-radius: 0;
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); }
+[data-capsule-id]:not([data-frameless])[data-shape="scoop"] { border-radius: 0;
+  mask: radial-gradient(circle at 0 0, #0000 10px, #000 10.5px) 0 0 / 51% 51% no-repeat,
+    radial-gradient(circle at 100% 0, #0000 10px, #000 10.5px) 100% 0 / 51% 51% no-repeat,
+    radial-gradient(circle at 0 100%, #0000 10px, #000 10.5px) 0 100% / 51% 51% no-repeat,
+    radial-gradient(circle at 100% 100%, #0000 10px, #000 10.5px) 100% 100% / 51% 51% no-repeat; }
 /* Capsule opacity is applied once at its outer element; inner parts animate their own opacity independently. */
 [data-part]:not([data-capsule-id]) { --capsule-opacity: 1; }
 .pop-out-marker { display: inline-block; padding: 2px 6px; margin-top: 4px; border: 1px solid var(--theme-accent); border-radius: var(--theme-radius); color: var(--theme-text); background: var(--theme-surface); font-size: 0.85em; }
 [data-pop-out="floating"]:is([data-form="rail"], [data-form="strip"], [data-form="icon"]) { position: relative; }
 :is([data-form="rail"], [data-form="strip"], [data-form="icon"]) > .pop-out-marker { position: absolute; top: 1px; right: 1px; width: 6px; height: 6px; padding: 0; margin: 0; border: 0; border-radius: 50%; background: var(--theme-accent); font-size: 0; }
-[data-renderer="app"] { min-height: 100dvh; border: 0; border-radius: 0; padding: clamp(8px, 2vw, 24px); background: var(--theme-surface); font-family: var(--theme-body_font); }
-[data-renderer="page"] { background: var(--theme-surface); }
+[data-renderer="app"] { min-height: 100dvh; border: 0; border-radius: 0; padding: clamp(8px, 2vw, 24px); background: var(--theme-wallpaper, none), var(--theme-surface); font-family: var(--theme-body_font); }
+[data-renderer="page"] { background: var(--theme-wallpaper, none), var(--theme-surface); }
 .capsule-heading { font-weight: 600; line-height: 1.5; font-size: var(--theme-title_size); }
 [data-renderer="app"] > .capsule-heading { font-size: calc(var(--theme-title_size) * 1.6); margin-bottom: 16px; }
 /* A foldable capsule's fold control sits at the end of its heading (src/fold.tsx), drawn like the Help panel's close. */

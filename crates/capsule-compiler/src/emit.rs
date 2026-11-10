@@ -607,8 +607,10 @@ fn build_inner(
         }
     }
     let theme = &w.themes[s(&choice["default"])];
-    // A switch restyles through the same token names, so every theme declares the default theme's tokens and kinds.
-    let kinds = |t: &Value| entries(&t["tokens"]).map(|(name, token)| (name.clone(), token["kind"].clone())).collect::<BTreeMap<_, _>>();
+    // A switch restyles through the same token names, so every theme declares the default theme's tokens and kinds; the
+    // wallpaper, density and shape tokens are each theme's own choice (goal 22), and a theme without one draws none.
+    let kinds = |t: &Value| entries(&t["tokens"]).filter(|(_, token)| !crate::resolve::OPTIONAL_TOKEN_KINDS.contains(&s(&token["kind"])))
+        .map(|(name, token)| (name.clone(), token["kind"].clone())).collect::<BTreeMap<_, _>>();
     for (id, other) in &w.themes {
         if kinds(other) != kinds(theme) {
             return Err(error("E_EMIT_THEME", "", &format!("$.themes.{id}.tokens"), format!(

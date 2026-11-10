@@ -26,7 +26,8 @@ test('every theme token becomes one custom property by its kind, and the colour 
   expect([style['--theme-c'], style['--theme-p'], style['--theme-f'], style['--theme-s'], style['--theme-h'], style['--theme-a']])
     .toEqual(['#102030', '7px', 'ui-monospace, Consolas, monospace', '9px', '0 8px 24px rgb(0 0 0 / 0.55)', 'capsule-fade-in 200ms ease-out both'])
   expect(Object.keys(style).filter(key => key.startsWith('--theme-')).sort())
-    .toEqual(Object.keys(dark.tokens).concat('c', 'p', 'f', 's', 'h', 'a').map(name => `--theme-${name}`).sort())
+    // wallpaper is set even for a theme without one, so a switch from a theme with one clears it (goal 22).
+    .toEqual(Object.keys(dark.tokens).concat('c', 'p', 'f', 's', 'h', 'a', 'wallpaper').map(name => `--theme-${name}`).sort())
 })
 
 test('the drawn app root carries the image theme', async () => {
@@ -329,6 +330,72 @@ test('a theme rule for one page restyles the drawn app when that page opens and 
 test('a Follow device value that is not on or off is an error, never read as on', () => {
   expect(() => themeOf(layered(['appearance.theme_follow_device', 'shared', 'yes']), { device: 'light' }))
     .toThrow('Follow device on cas.app is "yes", not on or off. Recompile the image.')
+})
+
+// Goal 22b (decision theme_follow_rules_and_shapes): a theme may carry a wallpaper, a density and a shape, each under its
+// own name; a capsule's own appearance.shape wins over the theme's shape.
+const extras = { wallpaper: { kind: 'wallpaper', value: 'grid' }, density: { kind: 'density', value: 'compact' }, shape: { kind: 'shape', value: 'bevel' } }
+const blueprintSource = (tokens: Record<string, unknown> = extras) =>
+  ({ ...structuredClone(cas.themes.dark), id: 'blueprint', label_key: 'theme.blueprint', tokens: { ...cas.themes.dark.tokens, ...tokens } })
+// A setting's value at a layer on any capsule of a raw image, as layered() does for the app capsule.
+function setAt(image: AppImage, id: string, setting: string, layer: 'shared' | 'personal', value: unknown) {
+  const capsule = image.capsules[id]
+  const entry = capsule.settings[setting] ?? settingEntry(image, capsule, setting)!
+  entry.layers![layer] = { store: layer, value } as never
+  capsule.settings[setting] = entry
+}
+
+test('a theme\'s wallpaper draws from its own colours, its density scales the pad, and a theme without them draws neither', () => {
+  const style = themeStyle(readTheme(blueprintSource())) as Record<string, string>
+  expect(style['--theme-wallpaper']).toContain('linear-gradient(var(--theme-line_2) 1px, transparent 1px) 0 0 / 24px 24px fixed')
+  expect(style['--theme-wallpaper']).not.toMatch(/url\(/)
+  expect(style['--theme-pad']).toBe('9px')
+  const spacious = themeStyle(readTheme(blueprintSource({ density: { kind: 'density', value: 'spacious' } }))) as Record<string, string>
+  expect(spacious['--theme-pad']).toBe('18px')
+  const plain = themeStyle(dark) as Record<string, string>
+  expect([plain['--theme-wallpaper'], plain['--theme-pad']]).toEqual(['none', '12px'])
+})
+
+test('the reader refuses a wallpaper, density or shape token under another name, and a wallpaper that is not a named one', () => {
+  expect(() => readTheme(blueprintSource({ corner: { kind: 'shape', value: 'bevel' } })))
+    .toThrow('The image theme\'s shape token must be named shape, not corner.')
+  expect(() => readTheme(blueprintSource({ wallpaper: { kind: 'wallpaper', value: 'url(https://example.com/a.png)' } })))
+    .toThrow('The image theme\'s token wallpaper has an invalid value.')
+  expect(() => readTheme(blueprintSource({ density: { kind: 'density', value: 'huge' } })))
+    .toThrow('The image theme\'s token density has an invalid value.')
+})
+
+test('the picked theme\'s shape frames every capsule that sets none of its own, and a capsule\'s own shape wins', async () => {
+  const raw = layered(['appearance.theme', 'personal', 'blueprint'])
+  raw.themes!.blueprint = blueprintSource() as never
+  raw.text['en-GB']['theme.blueprint'] = { text: 'Blueprint' }
+  setAt(raw, 'cas.pages.home.text', 'appearance.shape', 'shared', 'notch')
+  // Rounded set by the person is their own shape too: it wins over the theme's bevel.
+  setAt(raw, 'cas.header', 'appearance.shape', 'personal', 'rounded')
+  const image = await readImage(raw)
+  const { container } = render(<ImageView image={image} appId="cas.app" pageId="cas.pages.home" />)
+  const surface = (id: string) => container.querySelector<HTMLElement>(`[data-capsule-id="${id}"]`)!
+  expect([surface('cas.app').dataset.shape, surface('cas.pages.home').dataset.shape]).toEqual(['bevel', 'bevel'])
+  expect(surface('cas.pages.home.text').dataset.shape).toBe('notch')
+  expect(surface('cas.header').dataset.shape).toBeUndefined()
+  expect(surface('cas.app').style.getPropertyValue('--theme-wallpaper')).toContain('linear-gradient')
+  expect(surface('cas.app').style.getPropertyValue('--theme-pad')).toBe('9px')
+})
+
+test('with the shipped themes no capsule takes a shape of its own, so nothing changes shape', async () => {
+  const { container } = render(<ImageView image={await readImage(structuredClone(cas))} appId="cas.app" pageId="cas.pages.home" />)
+  expect(container.querySelectorAll('[data-shape]')).toHaveLength(0)
+  expect(container.querySelector<HTMLElement>('[data-capsule-id="cas.app"]')!.style.getPropertyValue('--theme-wallpaper')).toBe('none')
+})
+
+test('a clipped shape cuts only its corners and keeps the focus ring inside its edge', async () => {
+  const css = (await vi.importActual<{ readFileSync(path: string, encoding: 'utf8'): string }>('node:fs')).readFileSync('src/style.css', 'utf8')
+  expect(css).toContain('[data-capsule-id]:focus { outline: 3px solid var(--theme-accent); outline-offset: -3px; }')
+  for (const shape of ['bevel', 'notch', 'scoop']) {
+    const rule = css.match(new RegExp(`\\[data-shape="${shape}"\\] \\{[^}]*\\}`))?.[0]
+    expect(rule, shape).toMatch(/clip-path|mask/)
+    expect(rule, shape).not.toMatch(/outline/)
+  }
 })
 
 test('Settings shows a Follow device switch beside the Theme field', async () => {

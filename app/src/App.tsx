@@ -19,7 +19,7 @@ import { DockMoveContext, useDockMoves } from './drag-move'
 import { capsuleTitle } from './rename'
 import { outerPart, renderers, type Renderer } from './renderers'
 import { mapRows, type MapRow } from './app-map'
-import { activeTheme, capsuleOpacity, designSheet, framelessStyle, opacitySheet, ruleEdges, themeStyle, useColourScheme, useReducedMotion, useThemeClock } from './theme'
+import { activeTheme, capsuleOpacity, capsuleShape, themeShape, designSheet, framelessStyle, opacitySheet, ruleEdges, themeStyle, useColourScheme, useReducedMotion, useThemeClock } from './theme'
 import { collapseSequence, drawnForm, flowed } from './forms'
 import { attachKeys } from './keys'
 import { arrange, BarGrip, BarSlot, barSettings, FrameContext, FrameHost, frameProps, useFrame, useFrameState, type Form, type Frame } from './frame'
@@ -395,7 +395,10 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
   // Goal 22: it follows the device's light or dark setting and the app's theme rules by page and time of day.
   const scheme = useColourScheme(), now = useThemeClock(useMemo(() => ruleEdges(image, root), [image, root]))
   const theme = useMemo(() => {
-    try { return { style: themeStyle(activeTheme(image, root, { device: scheme, page: frame.page, now })) } } catch (error) { return { error: (error as Error).message } }
+    try {
+      const active = activeTheme(image, root, { device: scheme, page: frame.page, now })
+      return { style: themeStyle(active), shape: themeShape(active) }
+    } catch (error) { return { error: (error as Error).message } }
   }, [image, root, scheme, frame.page, now])
   // The drawn app capsule's state.reduced_motion, published on the document root for style.css's motion rules (ticket 2317).
   useReducedMotion(image, root)
@@ -419,7 +422,7 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
   return <FrameContext.Provider value={frame}><FoldContext.Provider value={folds}><MoveContext.Provider value={moved.moves}>
     <StoredContext.Provider value={stored}><SettingEditContext.Provider value={edits}><DockMoveContext.Provider value={dock}>
     <LayoutContext.Provider value={layouts}><NoticeContext.Provider value={shownNotices}><CommandLineContext.Provider value={commands}>
-    <HistoryContext.Provider value={history}><DrawnContext.Provider value={drawnNow}><Draw id={root} ancestors={[]} style={theme.style} />
+    <HistoryContext.Provider value={history}><DrawnContext.Provider value={drawnNow}><ThemeShapeContext.Provider value={theme.shape!}><Draw id={root} ancestors={[]} style={theme.style} /></ThemeShapeContext.Provider>
     </DrawnContext.Provider></HistoryContext.Provider></CommandLineContext.Provider></NoticeContext.Provider>
     {/* Beside the capsules, so a redraw of them (a new image) never re-inserts what's already been spoken. */}
     <SettingAnnouncer />
@@ -653,6 +656,8 @@ interface Drawn {
   boxes: BoxOf
 }
 const DrawnContext = createContext<Drawn | undefined>(undefined)
+// The drawn theme's shape token (goal 22), the frame's shape for every capsule that sets none of its own.
+const ThemeShapeContext = createContext('rounded')
 
 function drawing(registry: Record<string, Renderer>, contracts: Record<string, Contract>, elements: Map<string, HTMLElement>) {
   function Content({ id, ancestors, form, problem }: { id: string; ancestors: string[]; form: Form; problem?: string }) {
@@ -853,6 +858,8 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
     // A capsule that gave way to its row's lack of room (ticket 2427) stays its icon: in full it would not fit, so its
     // alerts are still drawn and announced inside the icon.
     const { shape, problem } = shapeOf(capsule, form, alerted && !gaveWay)
+    // Goal 22: its own appearance.shape, else the theme's; style.css draws each, a clipped one with its focus ring inside.
+    const outline = capsuleShape(image, id, useContext(ThemeShapeContext))
     const opacity = capsuleOpacity(capsule)
     const opacityRule = opacitySheet(id, opacity)
     // Neutral priorities (off, or layer 1 without on_top) preserve the existing order without a stacking
@@ -861,7 +868,7 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
     useLayoutEffect(() => { elements.get(id)?.dispatchEvent(new Event('capsule-stack-change', { bubbles: true })) }, [id, floats, priority])
     const surface = <section data-capsule-id={id} data-renderer={capsule.renderer} data-form={shape}
       data-floating={floats ? 'true' : undefined}
-      data-frameless={setting(capsule, 'appearance.frameless') === true ? 'true' : undefined}
+      data-frameless={setting(capsule, 'appearance.frameless') === true ? 'true' : undefined} data-shape={outline}
       data-part={outerPart(capsule.renderer ?? '', shape)} data-part-of={id} tabIndex={0}
       aria-label={floating ? `${title ?? ''} (${floatingLabel})` : title} data-pop-out={frame.machines?.popOut(id)} {...extra}
       style={{ ...style, ...extra.style, ...framelessStyle(capsule),

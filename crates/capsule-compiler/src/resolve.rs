@@ -637,6 +637,7 @@ impl World {
                 value: doc.clone(), path: path.into(),
             }),
             "capsuleer/theme@1" => {
+                theme_token_names(doc, path, errors);
                 self.themes.insert(s(&doc["id"]).into(), doc.clone());
             }
             "capsuleer/capsule@1" => self.insert("capsule", doc, path.into(), errors),
@@ -2394,7 +2395,8 @@ fn themes_revised(d: &Value, path: &str, w: &World, trial: &mut World, errors: &
         trial.themes.insert(id.into(), theme.clone());
         saved.push((p, theme));
     }
-    let kinds = |t: &Value| entries(&t["tokens"]).map(|(name, token)| (name.clone(), token["kind"].clone())).collect::<BTreeMap<_, _>>();
+    let kinds = |t: &Value| entries(&t["tokens"]).filter(|(_, token)| !OPTIONAL_TOKEN_KINDS.contains(&s(&token["kind"])))
+        .map(|(name, token)| (name.clone(), token["kind"].clone())).collect::<BTreeMap<_, _>>();
     let default = w.get("setting", "appearance.theme").map(|d| s(&d["default"]).to_string()).filter(|id| trial.themes.contains_key(id));
     for (p, theme) in saved {
         let id = s(&theme["id"]);
@@ -2412,6 +2414,22 @@ fn themes_revised(d: &Value, path: &str, w: &World, trial: &mut World, errors: &
                 errors.push(error);
                 break;
             }
+        }
+    }
+}
+/// Goal 22: the token kinds a theme may carry or leave out; one without them draws no wallpaper, at comfortable density,
+/// in the rounded shape. The rest a theme switch restyles through, so every theme declares the same ones.
+pub(crate) const OPTIONAL_TOKEN_KINDS: [&str; 3] = ["wallpaper", "density", "shape"];
+/// Goal 22 (decision theme_follow_rules_and_shapes): the engine reads a theme's wallpaper, density and shape by name, so
+/// a token of one of those kinds under another name would draw nothing; it is refused, naming the name it needs.
+fn theme_token_names(theme: &Value, path: &str, errors: &mut Vec<Diagnostic>) {
+    for (name, token) in entries(&theme["tokens"]) {
+        let kind = s(&token["kind"]);
+        if OPTIONAL_TOKEN_KINDS.contains(&kind) && name != kind {
+            let mut error = Diagnostic::new(Phase::Types, "T_TOKEN", "", &format!("{path}.tokens.{name}"),
+                format!("a {kind} token must be named {kind}; theme {} names it {name}", s(&theme["id"])));
+            error.fix = format!("Name the token {kind}, the name the engine reads.");
+            errors.push(error);
         }
     }
 }

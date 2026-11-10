@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:capsuleer:theme:1",
   "title": "Capsuleer theme",
-  "description": "A theme is a set of named tokens. Design part styles and appearance settings refer to tokens by name; a theme switch changes every part that refers to a token. Each token has a kind so a colour token can't be used as a size.",
+  "description": "A theme is a set of named tokens. Design part styles and appearance settings refer to tokens by name; a theme switch changes every part that refers to a token. Each token has a kind so a colour token can't be used as a size. A wallpaper, density or shape token is named for its kind: wallpaper draws behind the app and its pages from the theme's own colours (never a URL), density scales the pad token (compact 0.75, comfortable 1, spacious 1.5), and shape is the frame's shape for every capsule that sets no appearance.shape of its own.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema", "id", "version", "label_key", "tokens"],
@@ -22,7 +22,10 @@
           { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "font" }, "value": { "enum": ["inter", "system", "serif", "mono"] } } },
           { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "shadow" }, "value": { "enum": ["none", "standard", "deep", "glow"] } } },
           { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "font_size" }, "value": { "type": "integer", "minimum": 8, "maximum": 72 } } },
-          { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "animation" }, "value": { "enum": ["none", "pulse", "glow", "shimmer", "fade_in", "slide_in"] } } }
+          { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "animation" }, "value": { "enum": ["none", "pulse", "glow", "shimmer", "fade_in", "slide_in"] } } },
+          { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "wallpaper" }, "value": { "enum": ["none", "dots", "grid", "wash"] } } },
+          { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "density" }, "value": { "enum": ["compact", "comfortable", "spacious"] } } },
+          { "type": "object", "additionalProperties": false, "required": ["kind", "value"], "properties": { "kind": { "const": "shape" }, "value": { "enum": ["rounded", "square", "squircle", "bevel", "notch", "scoop"] } } }
         ]
       }
     }
