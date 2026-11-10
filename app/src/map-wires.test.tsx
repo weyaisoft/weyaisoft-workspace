@@ -157,6 +157,8 @@ test('lines into a busy box land at least an arrow apart, the box growing to fit
     const { boxes, lines } = drawing()
     const busiest = Math.max(...boxes.map(box => lines.filter(line => line.to === box.id).length))
     expect(busiest, id).toBeGreaterThanOrEqual(4)
+    // Every line lands on a straight run at least an arrow plus a margin long, so lines into one box part before their arrows.
+    for (const line of lines) expect(line.runs.at(-1)!.to - line.runs.at(-1)!.from, `${line.from}>${line.to}`).toBeGreaterThanOrEqual(14)
     clear()
     cleanup()
   }
@@ -177,6 +179,11 @@ test('many loops each take a lane and tracks of their own, inside the drawing an
   const tracks = loops.flatMap(line => line.drops.map(drop => drop.x))
   expect(new Set(tracks).size).toBe(tracks.length)
   expect(loops.every(line => line.top < Math.min(...boxes.map(box => box.y)))).toBe(true)
+  // A loop's turn down into its end keeps clear of the arrows on that column's boxes (10px long, the line 4px thick).
+  for (const line of loops) {
+    const end = boxes.find(box => box.id === line.to)!
+    expect(end.x - line.drops.at(-1)!.x, `${line.from}>${line.to}`).toBeGreaterThanOrEqual(16)
+  }
   clear()
 })
 
@@ -229,4 +236,34 @@ test('a stub to the zoomed capsule\'s own port, inside a parent, zooms to the pa
     name: word('cas.map.stub_in').replace('{port}', 'climate.guard.check.a').replace('{end}', 'climate.guard.checks.limit') }))
   expect(current()).toHaveTextContent(title('climate.guard'))
   expect(document.activeElement).toBe(tree().querySelector('[data-map-node="climate.guard.checks"]'))
+})
+
+test('arrows keep one size in drawing units, smaller than the spacing between line ends', () => {
+  zoomInto('alerts.log')
+  const markers = [...tree().querySelectorAll('[data-map-diagram] marker')]
+  expect(markers).toHaveLength(2)
+  for (const marker of markers) {
+    expect(marker).toHaveAttribute('markerUnits', 'userSpaceOnUse')
+    expect(Number(marker.getAttribute('markerWidth'))).toBeLessThanOrEqual(10)
+    expect(Number(marker.getAttribute('markerHeight'))).toBeLessThanOrEqual(10)
+  }
+})
+
+test('a Locate refused on a tree row does not say so again at that capsule\'s node when a stub arrives there', () => {
+  render(<ImageView image={structuredClone(cas) as unknown as AppImage} pageId={MAP} />)
+  const search = within(tree()).getByRole('searchbox')
+  fireEvent.change(search, { target: { value: 'climate.guard.pick' } })
+  const row = tree().querySelector<HTMLElement>('[data-map-row="climate.guard.pick"]')!
+  fireEvent.focus(row)
+  fireEvent.click(within(row).getByRole('button', { name: word('cas.map.locate') }))
+  expect(within(row).getByRole('alert')).toHaveTextContent(word('cas.map.locate_undrawn'))
+  fireEvent.change(search, { target: { value: 'climate.guard.checks' } })
+  const checks = tree().querySelector<HTMLElement>('[data-map-row="climate.guard.checks"]')!
+  fireEvent.focus(checks)
+  fireEvent.keyDown(checks, { key: 'Enter' })
+  fireEvent.click(within(tree().querySelector<HTMLElement>('[data-map-node="climate.guard.check"]')!).getByRole('button', {
+    name: word('cas.map.stub_in').replace('{port}', 'climate.guard.check.b').replace('{end}', 'climate.guard.pick.out') }))
+  const pick = tree().querySelector<HTMLElement>('[data-map-node="climate.guard.pick"]')!
+  expect(document.activeElement).toBe(pick)
+  expect(within(pick).queryByRole('alert')).toBeNull()
 })

@@ -282,6 +282,8 @@ body { margin: 0; }
 .app-map-minimap-rows { fill: var(--theme-text_2); }
 .app-map-minimap-seen { fill: var(--theme-line_2); }
 .app-map-minimap-current { fill: var(--theme-accent); }
+/* The arrived node's Locate sits clear of the id above it, so its focus ring covers none of the id. */
+.app-map-node .app-map-locate { margin-top: 6px; }
 .app-map-diagram-box { overflow-x: auto; margin: 8px 0; }
 .app-map-diagram-box:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 2px; }
 .app-map-diagram { display: block; max-width: 100%; height: auto; }
