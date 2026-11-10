@@ -141,6 +141,34 @@ fn a_revision_outside_the_log_is_refused_with_the_range_it_covers() {
 }
 
 #[test]
+fn as_of_a_time_is_the_state_at_the_last_revision_saved_by_then_and_a_time_outside_the_log_is_refused_with_its_range() {
+    let mut store = loaded();
+    assert_eq!(revision_at(&store, SAVED_MS).unwrap_err(), format!("History holds no saved changes yet, so it can't look back to time {SAVED_MS}"));
+    for (n, value) in [1111, 1222, 1333].into_iter().enumerate() {
+        store.clock_ms = SAVED_MS + 1000 * n as u64;
+        let replaces = if n == 0 { Value::Null } else { json!(n) };
+        save(&mut store, "mia", json!([{"value":width(Some("mia"), value, n as u64 + 1),"replaces_revision":replaces}]), json!([]));
+    }
+    store.clock_ms = SAVED_MS + 5000;
+    for (offset, revision) in [(0, 1), (999, 1), (1000, 2), (1999, 2), (2000, 3), (4000, 3), (5000, 3)] {
+        assert_eq!(revision_at(&store, SAVED_MS + offset).unwrap(), revision, "at +{offset} ms");
+        for person in [Some("mia"), Some("ann"), None] {
+            assert_eq!(setting_values_as_of_time(&store, SAVED_MS + offset, None, person).unwrap(), as_of(&store, revision, person), "at +{offset} ms for {person:?}");
+        }
+    }
+    let held = |offset: u64| setting_values_as_of_time(&store, SAVED_MS + offset, Some("rooms.main"), Some("mia")).unwrap().values.into_iter()
+        .find(|v| v.id == address(Some("mia"))).map(|v| serde_json::from_str::<Value>(&v.body).unwrap()["value"].clone());
+    assert_eq!((held(500), held(1500), held(4500)), (Some(json!(1111)), Some(json!(1222)), Some(json!(1333))));
+    let range = format!("the log covers saved times {SAVED_MS} to {} (milliseconds since 1970)", SAVED_MS + 5000);
+    assert_eq!(setting_values_as_of_time(&store, SAVED_MS - 1, None, Some("mia")).unwrap_err(),
+        format!("Time {} is before the log began; {range}", SAVED_MS - 1), "never the current or a guessed state");
+    assert_eq!(revision_at(&store, SAVED_MS + 5001).unwrap_err(), format!("Time {} is after now; {range}", SAVED_MS + 5001));
+    // A clock that went back between saves: the revision is the last one saved before the first save after the time.
+    store.log.get_mut(&3).unwrap().saved_ms = SAVED_MS + 500;
+    assert_eq!(revision_at(&store, SAVED_MS + 700).unwrap(), 1, "revision 2, saved later, comes before 3 in the log");
+}
+
+#[test]
 fn as_of_just_before_the_oldest_entry_undoes_every_entry() {
     let mut store = loaded();
     let (start, owner) = (views(&store), store.settings[&address(Some("owner"))].clone());

@@ -3,9 +3,11 @@
 // Goal 7: the app's as-of read (src/store.ts settingValuesAsOf) against the store's fake. It asks the store's
 // setting_values_as_of for the profile's values right after a revision, gets exactly the values setting_values gave then
 // and what the store can't give, and refuses a revision outside the log with the store's reason, a bad revision before
-// any request, and a reply for another revision or another person.
-import { expect, test } from 'vitest'
-import { loadStoredValues, resetSetting, saveSettings, settingValuesAsOf, type HistoryEntry, type StoreAddress } from './store'
+// any request, and a reply for another revision or another person. Goal 24 adds the same read as of a time
+// (settingValuesAsOfTime): the values at the last revision saved by then, and a time outside the log refused with the
+// store's reason naming the saved times it covers.
+import { expect, test, vi } from 'vitest'
+import { loadStoredValues, resetSetting, saveSettings, settingValuesAsOf, settingValuesAsOfTime, type HistoryEntry, type StoreAddress } from './store'
 import { fakeStore, stored, row, STORE, DB, PROFILE } from './fixtures/store'
 
 const address: StoreAddress = { store: STORE, db: DB, profile: PROFILE }
@@ -88,4 +90,35 @@ test("a value's current form is its carried document, retired, or the store's re
   const read = await settingValuesAsOf(address, 1, fake.fetch)
   expect(read.values.map(v => v.value)).toEqual([90, 900, 'x'])
   expect(read.forward).toEqual([{ value: { ...then, value: 50 } }, { retired: true }, { reason }])
+})
+
+test('settingValuesAsOfTime gives the values at the last revision saved by then, and refuses a time outside the log', async () => {
+  const T = 1793950000000, clock = vi.spyOn(Date, 'now')
+  try {
+    const fake = fakeStore({ values: [], revision: 0 })
+    clock.mockReturnValue(T)
+    await expect(settingValuesAsOfTime(address, T, fake.fetch)).rejects.toThrow(
+      `The store can't give the values at ${new Date(T).toISOString()}: History holds no saved changes yet, so it can't look back to time ${T}`)
+    await saveSettings(address, 0, [{ ...width, value: 1111, replaces_revision: null }], 'Width', fake.fetch)
+    clock.mockReturnValue(T + 1000)
+    await saveSettings(address, 1, [{ ...width, value: 1222, replaces_revision: 1 }], 'Width again', fake.fetch)
+    clock.mockReturnValue(T + 5000)
+    const at = async (offset: number) => settingValuesAsOfTime(address, T + offset, fake.fetch)
+    expect(fake.calls.length).toBe(3)
+    const first = await at(999)
+    expect(fake.calls.at(-2)!.body).toEqual([T + 999, { none: [] }, { some: PROFILE }])
+    expect(first).toEqual(await settingValuesAsOf(address, 1, fake.fetch))
+    expect([first.revision, first.values.map(v => v.value)]).toEqual([1, [1111]])
+    expect([(await at(1000)).revision, (await at(5000)).values.map(v => v.value)]).toEqual([2, [1222]])
+    const range = `the log covers saved times ${T} to ${T + 5000} (milliseconds since 1970)`
+    await expect(at(-1)).rejects.toThrow(`Time ${T - 1} is before the log began; ${range}`)
+    await expect(at(5001)).rejects.toThrow(`Time ${T + 5001} is after now; ${range}`)
+    const calls = fake.calls.length
+    for (const time of [-1, 1.5, Number.MAX_SAFE_INTEGER + 1]) await expect(settingValuesAsOfTime(address, time, fake.fetch)).rejects.toThrow(/whole number of milliseconds/)
+    expect(fake.calls.length).toBe(calls)
+    const odd = fakeStore({ reply: { setting_values_as_of_time: { body: JSON.stringify([0, [-1, [], [], []]]) } } })
+    await expect(settingValuesAsOfTime(address, T, odd.fetch)).rejects.toThrow(/setting_values_as_of_time reply is not the values at/)
+  } finally {
+    clock.mockRestore()
+  }
 })

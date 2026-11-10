@@ -448,27 +448,68 @@ fn seed_rows(store: &impl Backend) -> Result<Vec<Value>,String> {
     }).collect()
 }
 
-/// The read path for content history (ticket 2759): at most `limit` logged change sets, newest first, each summarised as
-/// its revision, name, maker, saved time, intent and entry counts. A change set's text is never returned: it can carry
-/// another person's personal values (REQ-0022). A logged entry that isn't a JSON object, or whose maker isn't one, is
-/// refused rather than guessed at.
-pub fn history(store: &impl Backend, limit: u32) -> Result<Vec<HistoryEntry>,String> {
+/// Whether a logged change set entry, under its field, is the reader's to see (REQ-0022, REQ-0045): another person's
+/// personal value or reset, and another profile's person state or lasting value, are not; a world lasting value and every
+/// other entry are. With no reader only what belongs to no profile is.
+fn readable(field: &str, entry: &Value, person: Option<&str>) -> bool {
+    let mine = |owner: &Value| person.is_some() && owner.as_str() == person;
+    match field {
+        "set" => entry["value"]["scope"] != "personal" || mine(&entry["value"]["person"]),
+        "reset" => entry["scope"] != "personal" || mine(&entry["person"]),
+        "state" | "state_reset" => mine(&entry["profile"]),
+        "lasting" | "lasting_reset" => entry["profile"].as_str().is_none_or(str::is_empty) || mine(&entry["profile"]),
+        _ => true,
+    }
+}
+/// The read path for content history (ticket 2759, goal 24): at most `limit` logged change sets the reader may see, newest
+/// first, each summarised as its revision, name, maker, saved time, intent and the counts of its entries the reader may
+/// see. A change set whose every entry belongs to another person or profile is left out (REQ-0045), and a change set's
+/// text is never returned: it can carry another person's personal values (REQ-0022). A logged entry that isn't a JSON
+/// object, or whose maker isn't one, is refused rather than guessed at, whoever it belongs to.
+pub fn history(store: &impl Backend, limit: u32, person: Option<&str>) -> Result<Vec<HistoryEntry>,String> {
     let mut log = store.log();
     log.sort_by(|a,b| b.revision.cmp(&a.revision));
-    log.into_iter().take(limit as usize).map(|row| {
+    let mut entries = vec![];
+    for row in log {
+        if entries.len() == limit as usize { break; }
         let change: Value = serde_json::from_str(&row.change_set).ok().filter(Value::is_object)
             .ok_or_else(|| format!("logged change set {} is not a JSON object", row.revision))?;
         let maker: Value = serde_json::from_str(&row.made_by).map_err(|e| format!("logged change set {} has no maker: {e}", row.revision))?;
         let (Some(kind), Some(id)) = (maker["kind"].as_str(), maker["id"].as_str()) else {
             return Err(format!("logged change set {}'s maker has no kind and id", row.revision));
         };
-        let count = |field: &str| list(&change[field]).len() as u64;
-        let text = change["text"].as_object().map_or(0, |locales| locales.values().filter_map(Value::as_object).map(|keys| keys.len() as u64).sum());
-        Ok(HistoryEntry { revision:row.revision, name:row.name, made_by:Maker { kind:kind.into(), id:id.into() }, saved_ms:row.saved_ms,
-            intent:change["intent"].as_str().unwrap_or("").into(),
-            counts:ChangeCounts { put:count("put"), delete:count("delete"), set:count("set"), reset:count("reset"), text,
-                state:count("state") + count("state_reset") + count("lasting") + count("lasting_reset"), themes:count("themes"), catalogues:count("catalogues"), types:count("types") } })
-    }).collect()
+        let count = |field: &str| list(&change[field]).iter().filter(|entry| readable(field, entry, person)).count() as u64;
+        let others = ["set","reset","state","state_reset","lasting","lasting_reset"].iter()
+            .any(|field| list(&change[field]).iter().any(|entry| !readable(field, entry, person)));
+        let text = text_keys(&change) as u64;
+        let counts = ChangeCounts { put:count("put"), delete:count("delete"), set:count("set"), reset:count("reset"), text,
+            state:count("state") + count("state_reset") + count("lasting") + count("lasting_reset"), themes:count("themes"), catalogues:count("catalogues"), types:count("types") };
+        if others && counts == ChangeCounts::default() { continue; }
+        entries.push(HistoryEntry { revision:row.revision, name:row.name, made_by:Maker { kind:kind.into(), id:id.into() }, saved_ms:row.saved_ms,
+            intent:change["intent"].as_str().unwrap_or("").into(), counts });
+    }
+    Ok(entries)
+}
+/// As of a time (goal 24, REQ-0045): the world revision that held at `time_ms`, in milliseconds since 1970 as the log's
+/// saved times are - the last logged change set, in revision order, saved at or before it. A time before the oldest
+/// logged save is refused, since what held before the log began has no known start, and so is a time after the store's
+/// clock; each refusal names the saved times the log covers. A log with nothing in it covers no time.
+pub fn revision_at(store: &impl Backend, time_ms: u64) -> Result<u64,String> {
+    let mut log = store.log();
+    log.sort_by_key(|row| row.revision);
+    let Some(oldest) = log.first() else {
+        return Err(format!("History holds no saved changes yet, so it can't look back to time {time_ms}"));
+    };
+    let now = store.now_ms();
+    let range = format!("the log covers saved times {} to {now} (milliseconds since 1970)", oldest.saved_ms);
+    if time_ms < oldest.saved_ms { return Err(format!("Time {time_ms} is before the log began; {range}")); }
+    if time_ms > now { return Err(format!("Time {time_ms} is after now; {range}")); }
+    Ok(log.iter().take_while(|row| row.saved_ms <= time_ms).last().map_or(oldest.revision, |row| row.revision))
+}
+/// The stored values that held at `time_ms` (goal 24): setting_values_as_of at the revision revision_at gives, with its
+/// refusals.
+pub fn setting_values_as_of_time(store: &impl Backend, time_ms: u64, capsule: Option<&str>, person: Option<&str>) -> Result<SettingValuesAsOf,String> {
+    setting_values_as_of(store, revision_at(store, time_ms)?, capsule, person)
 }
 
 /// What an undo can't hold yet (ticket 2782), by the change set field and as its refusal names it.

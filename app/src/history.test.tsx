@@ -91,7 +91,7 @@ test('without a store the page says the store\'s reason and reads nothing', () =
 test('with a store and nothing saved the page says so', async () => {
   const fake = await withStore()
   await waitFor(() => expect(within(list()!).getByText(word('cas.history.none'))).toBeInTheDocument())
-  expect(fake.calls.filter(call => call.url.endsWith('/call/history')).map(call => call.body)).toEqual([[HISTORY_LIMIT]])
+  expect(fake.calls.filter(call => call.url.endsWith('/call/history')).map(call => call.body)).toEqual([[HISTORY_LIMIT, { some: PROFILE }]])
 })
 
 test('the store\'s entries are listed newest first with their maker, time and counts', async () => {
@@ -277,8 +277,18 @@ test('loadHistory asks for its limit, refuses a bad one before any request, and 
   const address = { store: STORE, db: DB, profile: PROFILE }
   const fake = fakeStore({ history: [entry(1), entry(2), entry(3)] })
   expect((await loadHistory(address, 2, fake.fetch)).map(e => e.revision)).toEqual([3, 2])
+  expect(fake.calls[0].body).toEqual([2, { some: PROFILE }])
   for (const limit of [0, 1.5, -1, 2 ** 32]) await expect(loadHistory(address, limit, fake.fetch)).rejects.toThrow(/limit/)
   expect(fake.calls).toHaveLength(1)
   const over = fakeStore({ reply: { history: { body: JSON.stringify([0, [3, 2].map(n => [n, 'x', ['person', 'a'], 0, '', [0, 0, 0, 0, 0, 0, 0, 0, 0]])]) } } })
   await expect(loadHistory(address, 1, over.fetch)).rejects.toThrow(/within its limit/)
+})
+
+test("loadHistory leaves out another person's own change and counts only the profile's own and shared values", async () => {
+  const address = { store: STORE, db: DB, profile: PROFILE }, theirs = { ...address, profile: 'someone.else' }
+  const fake = fakeStore({ revision: 0 })
+  await saveSettings(theirs, 0, [{ capsule: 'rooms.main', setting: 'layout.width', value: 1500, replaces_revision: null }], 'Their width', fake.fetch)
+  await saveSettings(address, 1, [{ capsule: 'rooms.main', setting: 'layout.width', value: 1111, replaces_revision: null }], 'My width', fake.fetch)
+  expect((await loadHistory(address, 10, fake.fetch)).map(e => [e.revision, e.counts.set])).toEqual([[2, 1]])
+  expect((await loadHistory(theirs, 10, fake.fetch)).map(e => [e.revision, e.counts.set])).toEqual([[1, 1]])
 })

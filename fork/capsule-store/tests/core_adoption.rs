@@ -284,7 +284,7 @@ fn a_persons_light_at_version_999_gives_way_to_the_shipped_light_and_their_pick_
     assert_eq!(theme_rows(&store, "light").len(), 1);
     assert_eq!((store.settings.clone(), store.states.clone()), (settings, states), "saved values and person state are kept");
     assert_eq!(picked(&store), Some(json!("light")), "the pick names a theme the world still holds");
-    let log = history(&store, 1).unwrap();
+    let log = history(&store, 1, None).unwrap();
     assert_eq!((log[0].name.as_str(), log[0].made_by.kind.as_str()), ("core adoption", "system"));
     assert!(store.metadata.image_pending, "the next emit carries the shipped light");
     emit_app_image(&mut store).unwrap();

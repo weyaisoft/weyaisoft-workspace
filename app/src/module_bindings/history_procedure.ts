@@ -16,5 +16,6 @@ import {
 
 export const params = {
   limit: __t.u32(),
+  person: __t.option(__t.string()),
 };
 export const returnType = __t.result(__t.array(HistoryEntry), __t.string())

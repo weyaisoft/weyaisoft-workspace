@@ -96,6 +96,16 @@ export const ImageJob = __t.object("ImageJob", {
 });
 export type ImageJob = __Infer<typeof ImageJob>;
 
+export const LastingValue = __t.object("LastingValue", {
+  id: __t.string(),
+  profile: __t.string(),
+  variable: __t.string(),
+  instance: __t.string(),
+  revision: __t.u64(),
+  value: __t.string(),
+});
+export type LastingValue = __Infer<typeof LastingValue>;
+
 export const Maker = __t.object("Maker", {
   kind: __t.string(),
   id: __t.string(),

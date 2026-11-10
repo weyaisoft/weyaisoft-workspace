@@ -167,11 +167,13 @@ pub fn person_state(ctx: &mut ProcedureContext, profile: Option<String>, capsule
 pub fn lasting(ctx: &mut ProcedureContext, profile: Option<String>) -> Vec<LastingValue> {
     ctx.with_tx(|tx| super::lasting_values(&Tables(tx), profile.as_deref()))
 }
-/// Clients read content history through this procedure (ticket 2759): at most `limit` saved change sets, newest first, each
-/// summarised by its revision, name, maker, saved time, intent and counts. It never returns a change set's text.
+/// Clients read content history through this procedure (ticket 2759, goal 24): at most `limit` saved change sets the given
+/// person may see, newest first, each summarised by its revision, name, maker, saved time, intent and the counts of its
+/// entries that person may see. A change set holding only another person's or profile's entries is left out, and a
+/// change set's text is never returned (REQ-0022, REQ-0045).
 #[procedure]
-pub fn history(ctx: &mut ProcedureContext, limit: u32) -> Result<Vec<HistoryEntry>,String> {
-    ctx.with_tx(|tx| super::history(&Tables(tx), limit))
+pub fn history(ctx: &mut ProcedureContext, limit: u32, person: Option<String>) -> Result<Vec<HistoryEntry>,String> {
+    ctx.with_tx(|tx| super::history(&Tables(tx), limit, person.as_deref()))
 }
 /// Clients read the stored values as they held right after a saved revision through this procedure (goal 7): what
 /// setting_values gave the same reader then, worked out from now by walking the change set log back, with what the log
@@ -180,6 +182,12 @@ pub fn history(ctx: &mut ProcedureContext, limit: u32) -> Result<Vec<HistoryEntr
 #[procedure]
 pub fn setting_values_as_of(ctx: &mut ProcedureContext, revision: u64, capsule: Option<String>, person: Option<String>) -> Result<SettingValuesAsOf,String> {
     ctx.with_tx(|tx| super::setting_values_as_of(&Tables(tx), revision, capsule.as_deref(), person.as_deref()))
+}
+/// The same as of a time (goal 24): the values that held at `time_ms`, milliseconds since 1970, at the last revision saved
+/// at or before it. A time before the log's oldest save or after now is refused, naming the saved times the log covers.
+#[procedure]
+pub fn setting_values_as_of_time(ctx: &mut ProcedureContext, time_ms: u64, capsule: Option<String>, person: Option<String>) -> Result<SettingValuesAsOf,String> {
+    ctx.with_tx(|tx| super::setting_values_as_of_time(&Tables(tx), time_ms, capsule.as_deref(), person.as_deref()))
 }
 #[procedure]
 pub fn app_image(ctx: &mut ProcedureContext) -> Option<AppImage> {
