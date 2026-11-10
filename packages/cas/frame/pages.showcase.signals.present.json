@@ -1,0 +1,62 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.signals.present",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.gallery.signals.present.title",
+    "help_key": "cas.pages.showcase.signals.present.help",
+    "intent": "Tell whether a signal has flipped yet.",
+    "description": "True once the stored signals have a status, so once a signal has flipped."
+  },
+  "home": {
+    "capsule": "cas.pages.showcase.signals",
+    "host": "nodes"
+  },
+  "logic": {
+    "op": {
+      "name": "optional_read",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "choice",
+          "values": [
+            "ready",
+            "loading",
+            "empty",
+            "stale",
+            "error"
+          ]
+        }
+      }
+    }
+  },
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794268800000
+  }
+}

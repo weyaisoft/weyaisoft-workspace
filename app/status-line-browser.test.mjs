@@ -170,8 +170,10 @@ for (const width of [1440, 375]) test(`D2/D3: the value follows its logic and a 
   } finally { await context.close() }
 })
 
-test('D1: the status text is cut off with an ellipsis at the part\'s width', async () => {
-  const image = await fixture({ value: 'Ready and waiting for a much longer status than this panel can show' })
+// Decision status_line_wraps (goal 15d UI check): a status line in full or compact form wraps at the part's width, so
+// none of it is lost at 320 px; in line form it stands in for the title, so it stays one line cut off with an ellipsis.
+for (const form of [undefined, 'compact', 'line']) test(`D1: a long status text ${form === 'line' ? 'is cut off with an ellipsis' : 'wraps'} in ${form ?? 'full'} form`, async () => {
+  const image = await fixture({ value: 'Ready and waiting for a much longer status than this panel can show', form })
   const panel = image.capsules[PANEL]
   own(image, panel, 'placement.target', 'float'); own(image, panel, 'placement.float_x', 20); own(image, panel, 'placement.float_y', 120)
   own(image, panel, 'placement.float_width', 200)
@@ -185,12 +187,18 @@ test('D1: the status text is cut off with an ellipsis at the part\'s width', asy
     const css = await status(page).evaluate(element => {
       const style = getComputedStyle(element)
       return { textOverflow: style.textOverflow, whiteSpace: style.whiteSpace, overflow: style.overflow,
-        clipped: element.scrollWidth > element.clientWidth }
+        clipped: element.scrollWidth > element.clientWidth, tall: element.getBoundingClientRect().height > parseFloat(style.fontSize) * 2 }
     })
-    expect(css.textOverflow).toBe('ellipsis')
-    expect(css.whiteSpace).toBe('nowrap')
-    expect(['hidden', 'clip']).toContain(css.overflow)
-    expect(css.clipped, 'the long text overflows the part').toBe(true)
+    if (form === 'line') {
+      expect(css.textOverflow).toBe('ellipsis')
+      expect(css.whiteSpace).toBe('nowrap')
+      expect(['hidden', 'clip']).toContain(css.overflow)
+      expect(css.clipped, 'the long text overflows the part').toBe(true)
+    } else {
+      expect(css.whiteSpace).toBe('normal')
+      expect(css.clipped, 'none of the text is cut off').toBe(false)
+      expect(css.tall, 'the text takes more than one line').toBe(true)
+    }
   } finally { await context.close() }
 })
 

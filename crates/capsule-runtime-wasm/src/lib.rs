@@ -1,4 +1,4 @@
-// trace: ARC-0013 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 IMP-0011 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0034 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0044 REQ-0045 REQ-0046 ARC-0013 ARC-0021 IMP-0011 IMP-0025
 // trace: BRN-0026 REQ-0047 ARC-0022 IMP-0026
 // trace: BRN-0017 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036
 // trace: REQ-0048 REQ-0050
@@ -11,7 +11,12 @@
 //! image refuses. It saves nothing.
 //! run may name the chain an earlier run's reply gave back, {"op":"run",...,"chain":{...}}, to continue that run's
 //! causal chain (decision host_raised_chains); its reply's "chain" is the chain as spent, or null when the run changed
-//! nothing. A malformed chain is refused (R_CHAIN) before the session is touched.
+//! nothing. A failed run counts as a change, and so does a success when the run says "failed_before": true (the host
+//! shows this script's last failure, which the success clears). A malformed chain is refused (R_CHAIN) before the
+//! session is touched.
+//! token (goal 15, decision capsule_signals) works out the tokens of the capsules named, against the session's image and
+//! the stored values given: {"op":"token","session":N,"capsules":[id],"stored":[[store,capsule,setting,JSON]]} replies
+//! {"tokens":{id:hex},"refused":{id:{code,reason}}}. It keeps nothing.
 use capsule_runtime::{Chain, Effect, Emit, Image, Inputs, MachineRun, Refusal, Runtime, ScriptRun, Session, Value};
 use serde_json::{json, Value as Json};
 use std::{cell::RefCell, collections::BTreeMap, mem::ManuallyDrop};
@@ -194,9 +199,10 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
         "open" => &["op","image","locale","kept"],
         "start_machine" => &["op","session","machine","instance","inputs","trace"],
         "machine_event" => &["op","session","machine","instance","event","inputs","trace"],
-        "run" => &["op","session","script","trigger","inputs","chain"],
+        "run" => &["op","session","script","trigger","inputs","chain","failed_before"],
         "evaluate" => &["op","session","program","inputs"],
         "command" => &["op","session","text","stored"],
+        "token" => &["op","session","capsules","stored"],
         "keep" => &["op","session","kept"],
         "inspect" | "close" => &["op","session"],
         _ => return Err(bad("unknown op")),
@@ -232,6 +238,10 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
         "command" => text(&v,"text")?,
         _ => "",
     };
+    let capsules: Vec<&str> = if op == "token" {
+        v.get("capsules").and_then(Json::as_array).ok_or_else(|| bad("capsules must be an array of capsule ids"))?
+            .iter().map(|c| c.as_str().ok_or_else(|| bad("capsules must be an array of capsule ids"))).collect::<Result<_,_>>()?
+    } else { vec![] };
     let argument = match op {
         "machine_event" => text(&v,"event")?,
         "run" => text(&v,"trigger")?,
@@ -242,14 +252,16 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
     let trace = v.get("trace").map(|_| text(&v,"trace")).transpose()?;
     // The causal chain a run continues: the one an earlier run's reply gave back (decision host_raised_chains).
     let chain = match v.get("chain") { None | Some(Json::Null) => None, Some(given) => Some(Chain::from_json(given).map_err(refused)?) };
+    // The host shows this script's last failure, so a success that clears it changes what the host shows.
+    let failed_before = match v.get("failed_before") { None => false, Some(Json::Bool(b)) => *b, Some(_) => return Err(bad("failed_before must be true or false")) };
     SESSIONS.with(|sessions| {
         let mut sessions = sessions.borrow_mut();
         if op == "close" {
             return sessions.entries.remove(&id).map(|_| json!({"closed":id})).ok_or_else(missing_session);
         }
         let hosted = sessions.entries.get_mut(&id).ok_or_else(missing_session)?;
-        // A command reads only the stored values it is given: no ports, state or clock.
-        let inputs = if op == "command" { inputs(v.get("stored").map(|stored| json!({"stored":stored})).as_ref(),hosted.image())? }
+        // A command or token reads only the stored values it is given: no ports, state or clock.
+        let inputs = if op == "command" || op == "token" { inputs(v.get("stored").map(|stored| json!({"stored":stored})).as_ref(),hosted.image())? }
             else { inputs(v.get("inputs"),hosted.image())? };
         let inputs = if trace.is_some() { inputs.traced() } else { inputs };
         let image: &Image = unsafe { &*hosted.image };
@@ -275,10 +287,20 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
                 if asked { r["secret"] = json!(secret); }
                 Ok(r)
             }
-            "run" => session.run_in_chain(name,argument,&inputs,chain).map_err(refused)
+            "run" => session.run_in_chain(name,argument,&inputs,chain,failed_before).map_err(refused)
                 .map(|(run,chain)| { let mut r = script(run); r["lasting"] = lasting(session); r["chain"] = chain.map_or(Json::Null,|c| c.to_json()); r }),
             "evaluate" => session.evaluate(name,&inputs).map(|e| e.to_json()).map_err(refused),
             "command" => Ok(capsule_runtime::command::reply(&session.command(name,&inputs))),
+            "token" => {
+                let (mut tokens, mut refusals) = (serde_json::Map::new(), serde_json::Map::new());
+                for capsule in capsules {
+                    match image.token(capsule,&inputs) {
+                        Ok(token) => { tokens.insert(capsule.to_string(),json!(token)); }
+                        Err(r) => { refusals.insert(capsule.to_string(),json!({"code":r.code,"reason":r.message})); }
+                    }
+                }
+                Ok(json!({"tokens":tokens,"refused":refusals}))
+            }
             // Values given after runs replace what those runs left, and a value the host doesn't give goes back to its
             // declared value: a host that replayed machines to the states they had on screen gives back exactly the values
             // it holds, so the replay's actions don't count twice, and a value the store reset or refused stays reset.

@@ -46,6 +46,11 @@
   "behaviour.reveal_on_add",
   "behaviour.show",
   "behaviour.show_machine",
+  "behaviour.signal_changed",
+  "behaviour.signal_focused",
+  "behaviour.signal_moved",
+  "behaviour.signal_status",
+  "behaviour.signal_visible",
   "behaviour.spatial",
   "behaviour.splittable",
   "behaviour.tabs",
@@ -156,6 +161,10 @@
   {
    "version": 6,
    "sha256": "c730bd9796c11e1025d0c2995b51753802b685c59d3c9c89926585ac9b0b3a97"
+  },
+  {
+   "version": 7,
+   "sha256": "57fb39568e14d0c02f9454989afb81bf76b6a598cd5dfc19f1b57d029bb01762"
   }
  ]
 }

@@ -20,7 +20,7 @@
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import type { RendererView } from './renderers'
 import { SettingEditContext } from './setting-field'
-import { commandValues, fittedImage, loadStore, saveCommand, withStoredValues, type CommandStep, type StoredValue } from './store'
+import { commandValues, fittedImage, loadStore, saveCommand, storedRows, withStoredValues, type CommandStep, type StoredValue } from './store'
 import { loadRuntime, type CommandReply, type Runtime, type RuntimeSession, type StoredRow } from './runtime'
 import type { FoldStore } from './fold'
 import { givenImage, text as imageText, type AppImage } from './image'
@@ -44,11 +44,8 @@ const said = (word: Word, [key, english]: [string, string]) => { try { return wo
 const fill = (words: string, values: Record<string, string>) =>
   words.replace(/\{(\w+)\}/g, (all, name: string) => Object.hasOwn(values, name) ? values[name] : all)
 
-// The stored values a profile's titles resolve with, as [store, capsule, setting, value] rows: every shared and system
-// value, the locale's, enabled overrides and the profile's own personal values, as the image's layers take them.
-export const storedRows = (values: readonly StoredValue[], profile: string, locale: string): StoredRow[] => values.flatMap(v =>
-  (v.scope === 'personal' && v.person !== profile) || (v.scope === 'override' && v.enabled !== true) ||
-  (v.scope === 'locale' && v.locale !== locale) ? [] : [[v.scope, v.capsule, v.setting, v.value] as StoredRow])
+// The stored values a profile's titles resolve with (src/store.ts).
+export { storedRows }
 
 // Reads command text into the runtime's reply, or undefined while no runtime session is open.
 export type CommandParse = (text: string) => CommandReply | undefined

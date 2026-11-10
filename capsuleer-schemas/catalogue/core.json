@@ -1,7 +1,7 @@
 {
  "schema": "capsuleer/core@1",
  "log_levels": ["debug", "info", "warning", "error"],
- "version": 10,
+ "version": 11,
  "frame_pairs": [
   {
    "foreground": "text",
@@ -5902,6 +5902,293 @@
      }
     }
    ]
+  },
+  {
+   "id": "signal.changed",
+   "purpose": "The capsule's changed signal flipped; it raises only when the capsule's behaviour.signal_changed setting is on, and the first observation after it is switched on or reset sets the baseline and raises nothing (REQ-0044).",
+   "raised_by": [
+    "engine"
+   ],
+   "payload": [
+    {
+     "name": "capsule",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The capsule whose signal flipped."
+    },
+    {
+     "name": "value",
+     "value_type": {
+      "kind": "bool"
+     },
+     "purpose": "Its token now differs from the baseline taken when the signal was switched on or last reset (true), or matches it again (false)."
+    },
+    {
+     "name": "signals",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "changed": {
+        "kind": "bool"
+       },
+       "moved": {
+        "kind": "bool"
+       },
+       "visible": {
+        "kind": "bool"
+       },
+       "focused": {
+        "kind": "bool"
+       },
+       "status": {
+        "kind": "choice",
+        "values": [
+         "ready",
+         "loading",
+         "empty",
+         "stale",
+         "error"
+        ]
+       }
+      },
+      "required": []
+     },
+     "purpose": "Every signal the capsule has switched on, with its value now; a signal it has off is absent."
+    }
+   ]
+  },
+  {
+   "id": "signal.moved",
+   "purpose": "The capsule's moved signal flipped; it raises only when the capsule's behaviour.signal_moved setting is on, and the first observation after it is switched on or reset sets the baseline and raises nothing (REQ-0044).",
+   "raised_by": [
+    "renderer"
+   ],
+   "payload": [
+    {
+     "name": "capsule",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The capsule whose signal flipped."
+    },
+    {
+     "name": "value",
+     "value_type": {
+      "kind": "bool"
+     },
+     "purpose": "Its box now differs from the baseline box taken when the signal was switched on or last reset (true), or matches it again (false)."
+    },
+    {
+     "name": "signals",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "changed": {
+        "kind": "bool"
+       },
+       "moved": {
+        "kind": "bool"
+       },
+       "visible": {
+        "kind": "bool"
+       },
+       "focused": {
+        "kind": "bool"
+       },
+       "status": {
+        "kind": "choice",
+        "values": [
+         "ready",
+         "loading",
+         "empty",
+         "stale",
+         "error"
+        ]
+       }
+      },
+      "required": []
+     },
+     "purpose": "Every signal the capsule has switched on, with its value now; a signal it has off is absent."
+    }
+   ]
+  },
+  {
+   "id": "signal.visible",
+   "purpose": "The capsule's visible signal flipped; it raises only when the capsule's behaviour.signal_visible setting is on, and the first observation after it is switched on or reset sets the baseline and raises nothing (REQ-0044).",
+   "raised_by": [
+    "renderer"
+   ],
+   "payload": [
+    {
+     "name": "capsule",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The capsule whose signal flipped."
+    },
+    {
+     "name": "value",
+     "value_type": {
+      "kind": "bool"
+     },
+     "purpose": "It is now drawn, not hidden or folded, and at least partly inside the viewport (true), or no longer is (false). Being covered by another capsule doesn't count."
+    },
+    {
+     "name": "signals",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "changed": {
+        "kind": "bool"
+       },
+       "moved": {
+        "kind": "bool"
+       },
+       "visible": {
+        "kind": "bool"
+       },
+       "focused": {
+        "kind": "bool"
+       },
+       "status": {
+        "kind": "choice",
+        "values": [
+         "ready",
+         "loading",
+         "empty",
+         "stale",
+         "error"
+        ]
+       }
+      },
+      "required": []
+     },
+     "purpose": "Every signal the capsule has switched on, with its value now; a signal it has off is absent."
+    }
+   ]
+  },
+  {
+   "id": "signal.focused",
+   "purpose": "The capsule's focused signal flipped; it raises only when the capsule's behaviour.signal_focused setting is on, and the first observation after it is switched on or reset sets the baseline and raises nothing (REQ-0044).",
+   "raised_by": [
+    "renderer"
+   ],
+   "payload": [
+    {
+     "name": "capsule",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The capsule whose signal flipped."
+    },
+    {
+     "name": "value",
+     "value_type": {
+      "kind": "bool"
+     },
+     "purpose": "Focus is now in it (true), or has left it (false)."
+    },
+    {
+     "name": "signals",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "changed": {
+        "kind": "bool"
+       },
+       "moved": {
+        "kind": "bool"
+       },
+       "visible": {
+        "kind": "bool"
+       },
+       "focused": {
+        "kind": "bool"
+       },
+       "status": {
+        "kind": "choice",
+        "values": [
+         "ready",
+         "loading",
+         "empty",
+         "stale",
+         "error"
+        ]
+       }
+      },
+      "required": []
+     },
+     "purpose": "Every signal the capsule has switched on, with its value now; a signal it has off is absent."
+    }
+   ]
+  },
+  {
+   "id": "signal.status",
+   "purpose": "The capsule's status changed; it raises only when the capsule's behaviour.signal_status setting is on, and the first observation after it is switched on or reset sets the baseline and raises nothing (REQ-0044).",
+   "raised_by": [
+    "engine"
+   ],
+   "payload": [
+    {
+     "name": "capsule",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The capsule whose signal flipped."
+    },
+    {
+     "name": "value",
+     "value_type": {
+      "kind": "choice",
+      "values": [
+       "ready",
+       "loading",
+       "empty",
+       "stale",
+       "error"
+      ]
+     },
+     "purpose": "Its status now: ready, or error when the capsule or one of its scripts failed; loading, empty and stale come with goal 21."
+    },
+    {
+     "name": "signals",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "changed": {
+        "kind": "bool"
+       },
+       "moved": {
+        "kind": "bool"
+       },
+       "visible": {
+        "kind": "bool"
+       },
+       "focused": {
+        "kind": "bool"
+       },
+       "status": {
+        "kind": "choice",
+        "values": [
+         "ready",
+         "loading",
+         "empty",
+         "stale",
+         "error"
+        ]
+       }
+      },
+      "required": []
+     },
+     "purpose": "Every signal the capsule has switched on, with its value now; a signal it has off is absent."
+    }
+   ]
   }
  ],
  "effects": [
@@ -5950,6 +6237,40 @@
    "moves_money": false,
    "needs_approval": false,
    "request_lifetime_ms": 3600000
+  },
+  {
+   "id": "retokenise",
+   "purpose": "Works out a capsule's token again from its resolved state now, so a script can refresh it on demand; changed flips if the new token differs from the baseline.",
+   "handler": "signals",
+   "ports": [
+    {
+     "name": "capsule",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The capsule to retokenise."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false
+  },
+  {
+   "id": "reset_signals",
+   "purpose": "Clears the baselines of every signal a capsule has switched on; the next observation takes new ones and raises nothing, so changed and moved read false from then on.",
+   "handler": "signals",
+   "ports": [
+    {
+     "name": "capsule",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The capsule whose signals to reset."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false
   }
  ],
  "actions": [

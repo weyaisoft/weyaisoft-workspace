@@ -105,9 +105,22 @@ const drawable = image => {
       for (const table of tables) for (const [key, entry] of Object.entries(table ?? {})) if (key.startsWith(prefix)) add(entry?.text)
     for (const key of caption[capsule.renderer] ?? []) tableWords(key).forEach(add)
     // Ticket 2682: its status line is its own status output's value (src/status-line.ts), so it may draw the strings
-    // of the logic wired into that port.
-    for (const wire of capsule.declaration?.wires ?? [])
-      if (wire?.to?.capsule === id && wire.to.port === 'status') walk(image.capsules[wire.from?.capsule]?.declaration?.logic)
+    // of the logic wired into that port. Goal 15d: the values that logic passes on can come from further back (a select
+    // passes on a format's words), so the steps feeding it give their words too, but not their op names or value types,
+    // and not a select's when, which only chooses.
+    const wires = capsule.declaration?.wires ?? [], feeding = new Set()
+    const feed = (to, port) => {
+      for (const wire of wires) {
+        const from = wire?.from?.capsule
+        if (wire?.to?.capsule !== to || (port ? wire.to.port !== port : wire.to.port === 'when') || typeof from !== 'string' || feeding.has(from)) continue
+        feeding.add(from)
+        const op = image.capsules[from]?.declaration?.logic?.op
+        if (port) walk(image.capsules[from]?.declaration?.logic)
+        else if (op && typeof op === 'object') for (const [key, value] of Object.entries(op)) if (key !== 'name' && key !== 'value_type') walk(value, key)
+        feed(from)
+      }
+    }
+    feed(id, 'status')
     // Ticket 2707: an app map draws every capsule in the image, each by its title (its id when it has none) and its id.
     if (capsule.renderer === 'app_map') for (const [other, each] of Object.entries(image.capsules)) {
       add(other); tableWords(each.text?.title_key).forEach(add)

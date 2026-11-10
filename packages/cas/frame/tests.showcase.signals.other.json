@@ -1,0 +1,70 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.tests.showcase.signals.other",
+  "type": {
+    "id": "test",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.tests.showcase.signals.other.title",
+    "help_key": "cas.tests.showcase.signals.other.help",
+    "intent": "Check a signal script ignores another capsule.",
+    "description": "A signal.changed event about another capsule goes straight to the end."
+  },
+  "test": {
+    "target": {
+      "capsule": "cas.pages.showcase.signals.flips",
+      "revision": 1
+    },
+    "mode": "isolated",
+    "inputs": {},
+    "bindings": [],
+    "triggers": [
+      {
+        "capsule": "cas.pages.showcase.signals.flips.changed",
+        "payload": {
+          "capsule": "cas.pages.showcase.where",
+          "value": true,
+          "signals": {
+            "changed": true
+          }
+        }
+      }
+    ],
+    "expect": {
+      "exits": [
+        {
+          "capsule": "cas.pages.showcase.signals.flips.changed.mine",
+          "exit": "else"
+        },
+        {
+          "capsule": "cas.pages.showcase.signals.flips.end",
+          "exit": null
+        }
+      ]
+    },
+    "effects": {
+      "mode": "stub",
+      "responses": [
+        {
+          "capsule": "cas.pages.showcase.signals.flips.retoken",
+          "outputs": {},
+          "exit": "next",
+          "error_code": null
+        }
+      ]
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794268800000
+  }
+}

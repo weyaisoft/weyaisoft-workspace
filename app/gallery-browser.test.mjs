@@ -158,7 +158,10 @@ for (const width of [1440, 375]) {
       expect(await follows(), 'the box followed the resize').not.toBe(before)
       await page.setViewportSize(size)
       expect(await follows()).toBe(before)
-      expect(ids.filter(id => ![by('compact'), running, `${GALLERY}.kept`, where].includes(id) && (drawn[id].status !== null || drawn[id].badge !== null)))
+      // Goal 15's capsule that watches its own signals has a status line too: the waiting words or the signals line.
+      const signals = `${GALLERY}.signals`
+      expect(drawn[signals].status).toMatch(/^(No signal has flipped yet|Changed (true|false) · moved (true|false) · visible (true|false) · focused (true|false) · \w+)$/)
+      expect(ids.filter(id => ![by('compact'), running, `${GALLERY}.kept`, where, signals].includes(id) && (drawn[id].status !== null || drawn[id].badge !== null)))
         .toEqual([])
       // toolbar is a row; line is one line; inline flows in its host's text; control is a single control.
       expect(drawn[by('toolbar')].row).toBe(true)

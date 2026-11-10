@@ -445,7 +445,7 @@ Added on top of the engine's model (BRN-0008 to BRN-0011):
   capsule. `emit` raises only a catalogued event that logic may raise; anything outside the app goes through an
   effect step. A package declares its own events, starting with its name and raised by logic.
 - **Effect actions.** The `effects` section gives each action a handler from the engine's fixed list (`notice`,
-  `navigate`, `request`), its parameters, `moves_money`, `needs_approval` and how long an approval request lasts
+  `navigate`, `request`, `signals`), its parameters, `moves_money`, `needs_approval` and how long an approval request lasts
   (`request_lifetime_ms`, one hour when absent). A request nobody answers in time fails closed. The `request`
   handler always needs approval, including for package-declared actions regardless of their flags. An action
   that moves money needs approval from owner; other approvals follow `access.edit_shared`. An effect
@@ -456,6 +456,8 @@ Added on top of the engine's model (BRN-0008 to BRN-0011):
     finished layout switch or a refused change;
   - `open_capsule` (navigate): opens, shows and focuses a capsule, so a script can take a person to a page or
     pop-out it is about.
+  - `retokenise` and `reset_signals` (signals): work a capsule's token out again, or take new baselines for the
+    signals it has switched on (Signals).
 - **Groups.** For hosts and for belonging to a program, script or state machine, a group's members count as its parent's: a host
   that takes a type takes it inside a group too.
 
@@ -738,6 +740,30 @@ any list value may declare (`max_items` in `value-types.schema.json`), so it set
 A package declares more in its `units`, each id starting with its name and a hyphen (`acme-lux`). The validator
 refuses a value type, port or op naming a unit nobody declares, a unit declared twice, and a `convert` between
 dimensions: percent converts to ratio, never to ms.
+
+## Signals
+
+A capsule can switch on, one by one, signals that say how it stands (decision capsule_signals, REQ-0044). Each is a
+bool setting in the behaviour group, off by default, with shared and personal scopes:
+
+| Setting | Event | Raised by | Value |
+|---|---|---|---|
+| `behaviour.signal_changed` | `signal.changed` | engine | true while its token differs from the baseline token |
+| `behaviour.signal_moved` | `signal.moved` | renderer | true while its box differs from the baseline box |
+| `behaviour.signal_visible` | `signal.visible` | renderer | true while it is drawn, not hidden or folded, and at least partly in the viewport; being covered doesn't count |
+| `behaviour.signal_focused` | `signal.focused` | renderer | true while focus is in it |
+| `behaviour.signal_status` | `signal.status` | engine | `ready`, `loading`, `empty`, `stale` or `error` |
+
+Each event raises when its value flips, and carries the capsule, the new `value` and `signals`: every signal the
+capsule has switched on with its value now, so a script that starts on one reads them all. The first observation after
+a signal is switched on, or after a reset, sets the baseline and raises nothing. The token is the runtime's hash of the
+capsule's canonical resolved state (its compiled content and every setting after all layers, so a write hidden under a
+higher layer leaves it alone); it lives in the running app and is never stored. Two effect actions with the `signals`
+handler act on a capsule a script names: `retokenise` works its token out again, and `reset_signals` takes new
+baselines. Status is `ready` or `error` until goal 21 brings loading, empty and stale. A signal run carries the chain
+of the run that caused it, so a capsule reacting to its own signals stops at its chain budget. With every signal off
+nothing is measured, hashed or raised (`examples/valid/signal-events.json` starts a script on `signal.visible` and
+resets the capsule's signals).
 
 ## Packages (data only)
 

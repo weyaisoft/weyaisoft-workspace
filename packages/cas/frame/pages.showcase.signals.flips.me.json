@@ -1,0 +1,64 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.signals.flips.me",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.gallery.signals.flips.me.title",
+    "help_key": "cas.pages.showcase.signals.flips.me.help",
+    "intent": "Name this capsule.",
+    "description": "The signals program, as a capsule reference."
+  },
+  "home": {
+    "capsule": "cas.pages.showcase.signals.flips",
+    "host": "steps"
+  },
+  "logic": {
+    "op": {
+      "name": "const",
+      "value_type": {
+        "kind": "ref",
+        "to": "capsule"
+      },
+      "value": "cas.pages.showcase.signals"
+    }
+  },
+  "ports": [
+    {
+      "name": "out",
+      "direction": "out",
+      "value_type": {
+        "kind": "ref",
+        "to": "capsule"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794268800000
+  }
+}

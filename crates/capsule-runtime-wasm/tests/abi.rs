@@ -1,4 +1,4 @@
-// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0013 IMP-0011 TST-0025
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0044 REQ-0045 REQ-0046 ARC-0013 ARC-0021 IMP-0011 IMP-0025 TST-0025
 //! Ticket 1513 red spec. No implementation or Cargo manifest is supplied by this spec stage.
 //! Run after implementation: cargo test --offline -p capsule-runtime-wasm --test abi.
 //! The rlib exports the SAME capr_alloc/free/call/free_result entry points as the wasm module.
@@ -174,7 +174,7 @@ fn script_results_and_shared_writes_match_native() {
     let _serial = serial(); let id = open("en-GB"); let image = image(); let mut native = Session::new(&image,"en-GB");
     let (inputs, rust) = alert();
     for _ in 0..2 {
-        let (expected, chain) = native.run_in_chain("alerts.on_alert","alerts.on_alert.start",&rust,None).unwrap();
+        let (expected, chain) = native.run_in_chain("alerts.on_alert","alerts.on_alert.start",&rust,None, false).unwrap();
         assert!(expected.failure.is_none()); assert!(!expected.effects.is_empty(), "fixture must reach notify");
         assert_eq!(ok(json!({"op":"run","session":id,"script":"alerts.on_alert","trigger":"alerts.on_alert.start","inputs":inputs})),chained(held(script(&expected),&native),&chain));
         assert_eq!(snapshot(id)["shared"]["alerts.count"],native.shared("alerts.count").unwrap().to_json());
@@ -202,7 +202,7 @@ fn recorded_inputs_reach_waits_effect_completions_and_run_budgets() {
     let _serial = serial(); let id = open("en-GB"); let image = image(); let mut native = Session::new(&image,"en-GB");
     let payload = json!({"capsule":"errorcases.uncaught"});
     let rust = Inputs::new().at(AT).clock([AT,AT+1]).recorded_event("gesture.press",AT+10,payload.clone());
-    let (expected, chain) = native.run_in_chain("errorcases.uncaught","errorcases.uncaught.go",&rust,None).unwrap();
+    let (expected, chain) = native.run_in_chain("errorcases.uncaught","errorcases.uncaught.go",&rust,None, false).unwrap();
     assert!(expected.steps.iter().any(|s| s == "errorcases.uncaught.fail"), "fixture must get past wait");
     assert_eq!(ok(json!({"op":"run","session":id,"script":"errorcases.uncaught","trigger":"errorcases.uncaught.go",
         "inputs":{"at":AT,"clock":[AT,AT+1],"events":[{"event":"gesture.press","at":AT+10,"payload":payload}]}})),chained(held(script(&expected),&native),&chain));
@@ -212,7 +212,7 @@ fn recorded_inputs_reach_waits_effect_completions_and_run_budgets() {
     let rust = rust.stored("override","alerts.on_alert","logic.time_budget_ms",json!(1))
         .effect_completed("alerts.on_alert.tell",AT+5,json!({}));
     let before = snapshot(id)["shared"].clone();
-    let (expected, chain) = native.run_in_chain("alerts.on_alert","alerts.on_alert.start",&rust,None).unwrap();
+    let (expected, chain) = native.run_in_chain("alerts.on_alert","alerts.on_alert.start",&rust,None, false).unwrap();
     assert!(matches!(&expected.failure,Some(Runtime::Error {code,..}) if code == "time_budget"));
     let result = ok(json!({"op":"run","session":id,"script":"alerts.on_alert","trigger":"alerts.on_alert.start","inputs":inputs}));
     assert_eq!(result,chained(held(script(&expected),&native),&chain)); assert_eq!(snapshot(id)["shared"],before);
@@ -239,10 +239,10 @@ fn a_chain_handed_across_the_boundary_continues_and_a_malformed_one_is_refused()
     let _serial = serial(); let id = open("en-GB"); let image = image(); let mut native = Session::new(&image,"en-GB");
     let (inputs, rust) = alert();
     let run = |chain: Json| ok(json!({"op":"run","session":id,"script":"alerts.on_alert","trigger":"alerts.on_alert.start","inputs":inputs,"chain":chain}));
-    let (_, first) = native.run_in_chain("alerts.on_alert","alerts.on_alert.start",&rust,None).unwrap();
+    let (_, first) = native.run_in_chain("alerts.on_alert","alerts.on_alert.start",&rust,None, false).unwrap();
     let given = first.unwrap();
     assert_eq!(run(Json::Null)["chain"], given.to_json(), "a run given no chain starts one from its settings");
-    let (expected, next) = native.run_in_chain("alerts.on_alert","alerts.on_alert.start",&rust,Some(given.clone())).unwrap();
+    let (expected, next) = native.run_in_chain("alerts.on_alert","alerts.on_alert.start",&rust,Some(given.clone()), false).unwrap();
     assert_eq!(run(given.to_json()), chained(held(script(&expected),&native),&next));
     assert_eq!(next.unwrap().to_json()["runs"], 2);
     let before = snapshot(id);
@@ -252,6 +252,12 @@ fn a_chain_handed_across_the_boundary_continues_and_a_malformed_one_is_refused()
     let refused = call(json!({"op":"run","session":id,"script":"alerts.on_alert","trigger":"alerts.on_alert.start","inputs":inputs,"chain":"64"}));
     error(1,&refused); assert_eq!(refused.1["code"],"R_CHAIN");
     assert_eq!(snapshot(id), before, "a refused chain leaves the session as it was");
+    // Goal 15 (decision capsule_signals): a run that changed nothing gives back its chain when the host says it shows
+    // the script's last failure, since the success clears it; failed_before must be a boolean.
+    let log = |failed: Json| call(json!({"op":"run","session":id,"script":"alerts.log","trigger":"alerts.log.start","failed_before":failed}));
+    let quiet = log(json!(false)); assert!(quiet.1["failure"].is_null()); assert!(quiet.1["chain"].is_null(), "{}", quiet.1);
+    assert_eq!(log(json!(true)).1["chain"]["runs"], 1);
+    let refused = log(json!("yes")); error(2,&refused); assert_eq!(refused.1["reason"],"failed_before must be true or false");
 }
 
 /// Edge: sessions keep independent machine/shared state; opening one cannot reset another.

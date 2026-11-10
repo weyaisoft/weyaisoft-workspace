@@ -1,5 +1,5 @@
 {
-  "note": "Ticket 2625: setting catalogue revisions checked by capc (catalogue_changes.rs), and by validate.mjs (catalogue-changes.test.mjs) until it was retired, on the valid corpus at the shipped version 6, which holds no migration from 6 to 7 (ticket 2697 moved the step from 1 to 2 on, goal 2's layouts menu item from 2 to 3, goal 1's theme reference from 3 to 5, and goal 12's drag and layout-switch machines from 5 to 6). add and revise name definitions in settings, a reason may list each checker's wording, and path names the refused entry; each put names a held capsule whose next revision the set puts, its own values merged with the given ones.",
+  "note": "Ticket 2625: setting catalogue revisions checked by capc (catalogue_changes.rs), and by validate.mjs (catalogue-changes.test.mjs) until it was retired, on the valid corpus at the shipped version 7, which holds no migration from 7 to 8 (ticket 2697 moved the step from 1 to 2 on, goal 2's layouts menu item from 2 to 3, goal 1's theme reference from 3 to 4, goal 12's drag and layout-switch machines from 4 to 5, goal 14's spatial setting from 5 to 6, and goal 15's signal switches from 6 to 7). add and revise name definitions in settings, a reason may list each checker's wording, and path names the refused entry; each put names a held capsule whose next revision the set puts, its own values merged with the given ones.",
   "settings": {
     "badge": {
       "id": "appearance.badge",
@@ -13,7 +13,7 @@
         "personal"
       ],
       "label_key": "setting.appearance.badge.label",
-      "since": 7,
+      "since": 8,
       "help_key": "setting.appearance.badge.help"
     },
     "opacity-50": {
@@ -48,15 +48,15 @@
       "catalogues": [
         {
           "catalogue": "setting_catalogue",
-          "replaces_version": 6,
-          "version": 7,
+          "replaces_version": 7,
+          "version": 8,
           "add": [
             "badge"
           ],
           "revise": []
         }
       ],
-      "reason": "the setting catalogue's step from 6 to 7 needs a migration, and the world holds none"
+      "reason": "the setting catalogue's step from 7 to 8 needs a migration, and the world holds none"
     },
     {
       "name": "carried-migration",
@@ -64,8 +64,8 @@
       "catalogues": [
         {
           "catalogue": "setting_catalogue",
-          "replaces_version": 6,
-          "version": 7,
+          "replaces_version": 7,
+          "version": 8,
           "add": [
             "badge"
           ],
@@ -73,8 +73,8 @@
           "migration": {
             "schema": "capsuleer/migration@1",
             "layer": "setting-catalogue",
-            "from_version": 6,
-            "to_version": 7,
+            "from_version": 7,
+            "to_version": 8,
             "steps": [
               {
                 "op": "map_value",
@@ -98,8 +98,8 @@
       "catalogues": [
         {
           "catalogue": "setting_catalogue",
-          "replaces_version": 6,
-          "version": 7,
+          "replaces_version": 7,
+          "version": 8,
           "add": [],
           "revise": [
             "opacity-50"
@@ -107,8 +107,8 @@
           "migration": {
             "schema": "capsuleer/migration@1",
             "layer": "setting-catalogue",
-            "from_version": 6,
-            "to_version": 7,
+            "from_version": 7,
+            "to_version": 8,
             "steps": [
               {
                 "op": "map_value",
@@ -132,8 +132,8 @@
       "catalogues": [
         {
           "catalogue": "setting_catalogue",
-          "replaces_version": 6,
-          "version": 7,
+          "replaces_version": 7,
+          "version": 8,
           "add": [],
           "revise": [
             "opacity-50"
@@ -141,8 +141,8 @@
           "migration": {
             "schema": "capsuleer/migration@1",
             "layer": "setting-catalogue",
-            "from_version": 6,
-            "to_version": 7,
+            "from_version": 7,
+            "to_version": 8,
             "steps": [
               {
                 "op": "retire_values",
@@ -161,8 +161,8 @@
       "catalogues": [
         {
           "catalogue": "setting_catalogue",
-          "replaces_version": 6,
-          "version": 7,
+          "replaces_version": 7,
+          "version": 8,
           "add": [],
           "revise": [
             "opacity-50"
@@ -170,8 +170,8 @@
           "migration": {
             "schema": "capsuleer/migration@1",
             "layer": "setting-catalogue",
-            "from_version": 6,
-            "to_version": 7,
+            "from_version": 7,
+            "to_version": 8,
             "steps": [
               {
                 "op": "map_value",
@@ -195,8 +195,8 @@
       "catalogues": [
         {
           "catalogue": "setting_catalogue",
-          "replaces_version": 6,
-          "version": 7,
+          "replaces_version": 7,
+          "version": 8,
           "add": [
             "badge"
           ],
@@ -204,8 +204,8 @@
           "migration": {
             "schema": "capsuleer/migration@1",
             "layer": "setting-catalogue",
-            "from_version": 6,
-            "to_version": 7,
+            "from_version": 7,
+            "to_version": 8,
             "steps": [
               {
                 "op": "map_value",
@@ -237,8 +237,8 @@
       "catalogues": [
         {
           "catalogue": "setting_catalogue",
-          "replaces_version": 6,
-          "version": 7,
+          "replaces_version": 7,
+          "version": 8,
           "add": [
             "badge"
           ],
@@ -246,8 +246,8 @@
           "migration": {
             "schema": "capsuleer/migration@1",
             "layer": "setting-catalogue",
-            "from_version": 6,
-            "to_version": 7,
+            "from_version": 7,
+            "to_version": 8,
             "steps": [
               {
                 "op": "map_value",
@@ -283,8 +283,8 @@
       "catalogues": [
         {
           "catalogue": "setting_catalogue",
-          "replaces_version": 6,
-          "version": 7,
+          "replaces_version": 7,
+          "version": 8,
           "add": [],
           "revise": [
             "opacity-50"
@@ -292,8 +292,8 @@
           "migration": {
             "schema": "capsuleer/migration@1",
             "layer": "setting-catalogue",
-            "from_version": 6,
-            "to_version": 7,
+            "from_version": 7,
+            "to_version": 8,
             "steps": [
               {
                 "op": "retire_values",

@@ -1,4 +1,4 @@
-// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0038 BRN-0039 REQ-0043 ARC-0020 IMP-0024 TST-0028
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0034 BRN-0038 BRN-0039 REQ-0043 REQ-0044 REQ-0045 REQ-0046 ARC-0020 ARC-0021 IMP-0024 IMP-0025 TST-0028
 // @vitest-environment node
 // Goal 14 (REQ-0043, ARC-0020): the layout.box payload the renderer builds (src/spatial.ts) reaches a script that starts
 // on it through the runtime (src/capsule-machines.ts raise, the ABI's run op), against the built .wasm. The demo image
@@ -9,6 +9,7 @@ import { beforeAll, expect, test } from 'vitest'
 import { loadRuntime } from './src/runtime'
 import { startCapsuleMachines } from './src/capsule-machines'
 import { layoutBoxes } from './src/spatial'
+import { observe } from './src/signals'
 import { setFixed } from './src/fixtures/compiled'
 
 const modulePath = '../target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm'
@@ -71,6 +72,13 @@ function whereBox(image, box, id = WHERE) {
   return layoutBoxes(image, [{ id, box, centre: point, corners: { topLeft: point, topRight: point, bottomRight: point, bottomLeft: point } }],
     { width: 1440, height: 900 })[0]
 }
+// A Gallery entry is drawn only where its home puts it: an order with no home places nothing (the signals showcase, UI
+// check of goal 15d).
+test('every Gallery entry has its place in the Gallery', () => {
+  const entries = Object.entries(cas.capsules).filter(([id, c]) => id.startsWith('cas.pages.showcase.') && c.declaration.values?.['placement.order'] !== undefined)
+  expect(entries.map(([id]) => id)).toEqual(expect.arrayContaining(['cas.pages.showcase.where', 'cas.pages.showcase.signals']))
+  for (const [id, c] of entries) expect(c.declaration.home, id).toEqual({ capsule: 'cas.pages.showcase', host: 'main' })
+})
 test('the showcase capsule that knows where it is shows the box layout.box reports for it, and follows it', () => {
   const machines = startCapsuleMachines(runtime, cas)
   try {
@@ -97,10 +105,10 @@ function chaining(back) {
   const handed = []
   return { handed, open(...args) {
     const session = runtime.open(...args), run = session.run
-    session.run = (script, trigger, inputs, chain) => {
-      if (script !== SCRIPT) return run(script, trigger, inputs, chain)
+    session.run = (script, trigger, inputs, chain, failedBefore) => {
+      if (script !== SCRIPT) return run(script, trigger, inputs, chain, failedBefore)
       handed.push(chain)
-      const reply = run(script, trigger, inputs, chain)
+      const reply = run(script, trigger, inputs, chain, failedBefore)
       return { ...reply, chain: reply.failure ? reply.chain : back(handed.length) }
     }
     return session
@@ -133,7 +141,7 @@ test("each raised run continues the chain its script last gave back for the caps
     ])
   } finally { machines.close() }
 })
-test('a chain at its run limit stops the next raised run in the runtime before its first step, and gives back no chain, so the loop ends', () => {
+test('a chain at its run limit stops the next raised run in the runtime before its first step, and the runs it causes, until a fresh input', () => {
   const host = chaining(() => ({ max_runs: 2, max_steps: 100000, runs: 2, steps: 3, exhausted: false, tainted: false }))
   const machines = startCapsuleMachines(host, cas)
   try {
@@ -142,9 +150,81 @@ test('a chain at its run limit stops the next raised run in the runtime before i
     expect(machines.scriptFailures).toEqual({})
     machines.raise('layout.box', built)
     expect(machines.scriptFailures[built.capsule][SCRIPT]).toMatch(/chain_budget/)
+    // The refused run is a failure the app shows (the capsule's status turns error), so it gives back its chain,
+    // exhausted, and a run it causes is refused too (decision capsule_signals).
     machines.raise('layout.box', built)
-    expect(host.handed[2], 'a refused run gives back no chain, so the loop has ended').toBeUndefined()
+    expect(host.handed[2]).toMatchObject({ runs: 2, exhausted: true })
+    expect(machines.scriptFailures[built.capsule][SCRIPT]).toMatch(/chain_budget/)
+    machines.raise('layout.box', built, true)
+    expect(host.handed[3], 'a fresh input starts afresh').toBeUndefined()
     expect(machines.scriptFailures).toEqual({})
+  } finally { machines.close() }
+})
+// Goal 15 (decision capsule_signals): a failure, or a success that clears one, changes the capsule's status signal, so
+// the run that follows a failure the app shows is told so, and its success keeps the chain going though it changed
+// nothing else; a capsule flipping its own status between error and ready therefore stops at its chain budget.
+test('the run after a failure the app shows is told so, and its success keeps the chain going', () => {
+  const told = [], handed = []
+  const host = { open(...args) {
+    const session = runtime.open(...args), run = session.run
+    session.run = (script, trigger, inputs, chain, failedBefore) => {
+      if (script !== SCRIPT) return run(script, trigger, inputs, chain, failedBefore)
+      told.push(failedBefore ?? false)
+      handed.push(chain)
+      // The first run is handed a malformed chain, so it fails.
+      return run(script, trigger, inputs, told.length === 1 ? { runs: 'one' } : chain, failedBefore)
+    }
+    return session
+  } }
+  const machines = startCapsuleMachines(host, cas)
+  try {
+    const built = payload()
+    machines.raise('layout.box', built)
+    expect(machines.scriptFailures[built.capsule][SCRIPT]).toMatch(/R_CHAIN/)
+    machines.raise('layout.box', built)
+    expect(machines.scriptFailures).toEqual({})
+    machines.raise('layout.box', built)
+    machines.raise('layout.box', built)
+    expect(told).toEqual([false, true, false, false])
+    expect(handed[2], 'the success that cleared the failure gave back its chain').toMatchObject({ runs: 1 })
+    expect(handed[3], 'a success that changed nothing, after one, gives back none').toBeUndefined()
+  } finally { machines.close() }
+})
+// Goal 15 (REQ-0044, decision capsule_signals): a capsule reacting to its own status signal, through the app's observer
+// and the runtime, stops at its chain budget. The showcase's runs on signal.status are refused while it is ready (the
+// payload is spoilt before the runtime sees it) and succeed while it is in error, so each run flips its status again; a
+// refused run gives back no chain, so the app keeps the one it handed in.
+test('a capsule whose runs flip its own status stops at its chain budget', () => {
+  const ID = 'cas.pages.showcase.signals', FLIPS = 'cas.pages.showcase.signals.flips', handed = []
+  const host = { open(...args) {
+    const session = runtime.open(...args), run = session.run
+    session.run = (script, trigger, inputs, chain, failedBefore) => {
+      const payload = inputs?.[trigger]
+      if (script !== FLIPS || payload?.capsule !== ID || !trigger.endsWith('.status')) return run(script, trigger, inputs, chain, failedBefore)
+      handed.push(chain)
+      return run(script, trigger, payload.value === 'ready' ? { [trigger]: { ...payload, value: 7 } } : inputs, chain, failedBefore)
+    }
+    return session
+  } }
+  // The example script signalseen.t takes an effect on every signal.status, so it would reach its own budget first.
+  const image = structuredClone(cas)
+  delete image.scripts['signalseen.t']
+  const machines = startCapsuleMachines(host, image)
+  try {
+    const tracked = new Map(), on = new Map([[ID, ['status']]])
+    const seen = id => ({ folded: false, focused: false, status: machines.scriptFailures[id] ? 'error' : 'ready' })
+    const pass = () => observe(tracked, on, seen, { x: 0, y: 0, width: 1440, height: 900 }, (event, payload) => machines.raise(event, payload) > 0)
+    expect(pass(), 'the first observation sets the baseline').toEqual([])
+    // A person's input starts it: the run is refused, so the capsule's status turns error.
+    machines.raise('signal.status', { capsule: ID, value: 'ready', signals: { status: 'ready' } }, true)
+    expect(machines.scriptFailures[ID][FLIPS]).toMatch(/R_TRIGGER/)
+    let passes = 0
+    while (pass().length) if (++passes > 1000) throw Error('the capsule kept flipping its own status')
+    expect(machines.scriptFailures[ID][FLIPS]).toMatch(/chain_budget/)
+    const last = handed.at(-1), limit = last.max_runs
+    expect(last).toMatchObject({ runs: limit, exhausted: false })
+    // Each success spends one run and each refusal between them keeps the chain; the run the budget refuses is the last.
+    expect(passes).toBe(2 * limit + 1)
   } finally { machines.close() }
 })
 test('a malformed chain is refused by the runtime and said on the capsule', () => {

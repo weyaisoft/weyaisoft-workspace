@@ -1,4 +1,4 @@
-// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 IMP-0011 TST-0022
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0034 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0044 REQ-0045 REQ-0046 ARC-0021 IMP-0011 IMP-0025 TST-0022
 //! Recorded arrivals for one capsule. Only the active request executes; waiting requests never enter recursively.
 use crate::{admit, natural, recorded_time, s, Emit, Evaluation, Inputs, Refusal, Resolved, Runtime, ScriptRun, Session};
 use serde_json::{json, Value as Json};
@@ -112,8 +112,12 @@ impl Session<'_> {
     /// the chain a run it caused gave back, which this run continues - one more run, sharing the step budget, and a
     /// chain already at its run limit ends the run with chain_budget before its first step - or, given none, a fresh
     /// chain from the script's settings. Gives back the chain as spent, or none when the run changed nothing (no shared
-    /// or kept write committed, no effect, no emit), since such a run can't have caused anything.
-    pub fn run_in_chain(&mut self, script: &str, trigger: &str, inputs: &Inputs, chain: Option<Chain>) -> Result<(ScriptRun, Option<Chain>), Refusal> {
+    /// or kept write committed, no effect, no emit, no failure), since such a run can't have caused anything. A failure
+    /// counts as a change because the host shows it (a capsule's status signal turns error, decision capsule_signals),
+    /// and so does a success when failed_before says the host shows this script's last failure, since the success
+    /// clears it; so a capsule reacting to its own status still stops at its chain budget.
+    pub fn run_in_chain(&mut self, script: &str, trigger: &str, inputs: &Inputs, chain: Option<Chain>, failed_before: bool)
+        -> Result<(ScriptRun, Option<Chain>), Refusal> {
         if self.queue.is_some() {
             return Err(Refusal::new("R_QUEUE", "a scheduled run cannot enter another scheduler"));
         }
@@ -129,7 +133,7 @@ impl Session<'_> {
         let run = self.run(script, trigger, inputs);
         let spent = self.queue.take().map(|queue| queue.chains[&0].clone());
         let run = run?;
-        let changed = run.committed || !run.effects.is_empty() || !run.emits.is_empty();
+        let changed = run.committed || !run.effects.is_empty() || !run.emits.is_empty() || run.failure.is_some() || failed_before;
         Ok((run, spent.filter(|_| changed)))
     }
 

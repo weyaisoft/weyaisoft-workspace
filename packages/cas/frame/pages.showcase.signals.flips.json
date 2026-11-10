@@ -1,0 +1,365 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.signals.flips",
+  "type": {
+    "id": "script",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.gallery.signals.flips.title",
+    "help_key": "cas.pages.showcase.signals.flips.help",
+    "intent": "Store the signals each signal event reports for this capsule.",
+    "description": "Starts on signal.changed, signal.moved, signal.visible, signal.focused and signal.status; when the event is about this capsule, sets the signals variable to the reported signals, and after signal.focused takes the retokenise effect for the capsule."
+  },
+  "logic": {
+    "op": {
+      "name": "script",
+      "max_effects": 1
+    }
+  },
+  "flow": [
+    {
+      "from": "cas.pages.showcase.signals.flips.changed",
+      "exit": "next",
+      "to": "cas.pages.showcase.signals.flips.changed.mine"
+    },
+    {
+      "from": "cas.pages.showcase.signals.flips.changed.mine",
+      "exit": "then",
+      "to": "cas.pages.showcase.signals.flips.changed.keep"
+    },
+    {
+      "from": "cas.pages.showcase.signals.flips.changed.mine",
+      "exit": "else",
+      "to": "cas.pages.showcase.signals.flips.end"
+    },
+    {
+      "from": "cas.pages.showcase.signals.flips.changed.keep",
+      "exit": "next",
+      "to": "cas.pages.showcase.signals.flips.end"
+    },
+    {
+      "from": "cas.pages.showcase.signals.flips.moved",
+      "exit": "next",
+      "to": "cas.pages.showcase.signals.flips.moved.mine"
+    },
+    {
+      "from": "cas.pages.showcase.signals.flips.moved.mine",
+      "exit": "then",
+      "to": "cas.pages.showcase.signals.flips.moved.keep"
+    },
+    {
+      "from": "cas.pages.showcase.signals.flips.moved.mine",
+      "exit": "else",
+      "to": "cas.pages.showcase.signals.flips.end"
+    },
+    {
+      "from": "cas.pages.showcase.signals.flips.moved.keep",
+      "exit": "next",
+      "to": "cas.pages.showcase.signals.flips.end"
+    },
+    {
+      "from": "cas.pages.showcase.signals.flips.visible",
+      "exit": "next",
+      "to": "cas.pages.showcase.signals.flips.visible.mine"
+    },
+    {
+      "from": "cas.pages.showcase.signals.flips.visible.mine",
+      "exit": "then",
+      "to": "cas.pages.showcase.signals.flips.visible.keep"
+    },
+    {
+      "from": "cas.pages.showcase.signals.flips.visible.mine",
+      "exit": "else",
+      "to": "cas.pages.showcase.signals.flips.end"
+    },
+    {
+      "from": "cas.pages.showcase.signals.flips.visible.keep",
+      "exit": "next",
+      "to": "cas.pages.showcase.signals.flips.end"
+    },
+    {
+      "from": "cas.pages.showcase.signals.flips.focused",
+      "exit": "next",
+      "to": "cas.pages.showcase.signals.flips.focused.mine"
+    },
+    {
+      "from": "cas.pages.showcase.signals.flips.focused.mine",
+      "exit": "then",
+      "to": "cas.pages.showcase.signals.flips.focused.keep"
+    },
+    {
+      "from": "cas.pages.showcase.signals.flips.focused.mine",
+      "exit": "else",
+      "to": "cas.pages.showcase.signals.flips.end"
+    },
+    {
+      "from": "cas.pages.showcase.signals.flips.focused.keep",
+      "exit": "next",
+      "to": "cas.pages.showcase.signals.flips.retoken"
+    },
+    {
+      "from": "cas.pages.showcase.signals.flips.status",
+      "exit": "next",
+      "to": "cas.pages.showcase.signals.flips.status.mine"
+    },
+    {
+      "from": "cas.pages.showcase.signals.flips.status.mine",
+      "exit": "then",
+      "to": "cas.pages.showcase.signals.flips.status.keep"
+    },
+    {
+      "from": "cas.pages.showcase.signals.flips.status.mine",
+      "exit": "else",
+      "to": "cas.pages.showcase.signals.flips.end"
+    },
+    {
+      "from": "cas.pages.showcase.signals.flips.status.keep",
+      "exit": "next",
+      "to": "cas.pages.showcase.signals.flips.end"
+    },
+    {
+      "from": "cas.pages.showcase.signals.flips.retoken",
+      "exit": "next",
+      "to": "cas.pages.showcase.signals.flips.end"
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.signals.flips.changed",
+        "port": "capsule"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.signals.flips.changed.same",
+        "port": "a"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.signals.flips.me",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.signals.flips.changed.same",
+        "port": "b"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.signals.flips.changed.same",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.signals.flips.changed.mine",
+        "port": "when"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.signals.flips.changed",
+        "port": "signals"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.signals.flips.changed.keep",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.signals.flips.moved",
+        "port": "capsule"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.signals.flips.moved.same",
+        "port": "a"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.signals.flips.me",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.signals.flips.moved.same",
+        "port": "b"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.signals.flips.moved.same",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.signals.flips.moved.mine",
+        "port": "when"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.signals.flips.moved",
+        "port": "signals"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.signals.flips.moved.keep",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.signals.flips.visible",
+        "port": "capsule"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.signals.flips.visible.same",
+        "port": "a"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.signals.flips.me",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.signals.flips.visible.same",
+        "port": "b"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.signals.flips.visible.same",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.signals.flips.visible.mine",
+        "port": "when"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.signals.flips.visible",
+        "port": "signals"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.signals.flips.visible.keep",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.signals.flips.focused",
+        "port": "capsule"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.signals.flips.focused.same",
+        "port": "a"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.signals.flips.me",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.signals.flips.focused.same",
+        "port": "b"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.signals.flips.focused.same",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.signals.flips.focused.mine",
+        "port": "when"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.signals.flips.focused",
+        "port": "signals"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.signals.flips.focused.keep",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.signals.flips.status",
+        "port": "capsule"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.signals.flips.status.same",
+        "port": "a"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.signals.flips.me",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.signals.flips.status.same",
+        "port": "b"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.signals.flips.status.same",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.signals.flips.status.mine",
+        "port": "when"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.signals.flips.status",
+        "port": "signals"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.signals.flips.status.keep",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.signals.flips.focused",
+        "port": "capsule"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.signals.flips.retoken",
+        "port": "capsule"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794268800000
+  }
+}

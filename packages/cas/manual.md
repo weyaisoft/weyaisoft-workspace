@@ -790,6 +790,230 @@
 - Intent: Count up once a second while the program runs.
 - Description: A cycle that steps from 0 by 1 every second, up to 9999 and round again.
 
+### cas.pages.showcase.signals
+
+- Type: program
+- Title: Its signals
+- Intent: Show the signals this capsule has switched on, as they flip.
+- Description: A program drawn compact with every signal switched on; a script for each signal stores the signals each flip reports for it, and its status line gives them.
+
+### cas.pages.showcase.signals.fallback
+
+- Type: rule
+- Title: Ready
+- Intent: Give a status for while none is stored.
+- Description: The ready status, read only while no signal has flipped.
+
+### cas.pages.showcase.signals.field
+
+- Type: rule
+- Title: Its status
+- Intent: Read the status from the stored signals.
+- Description: Reads the status field, which is absent until the first flip is stored.
+
+### cas.pages.showcase.signals.flips
+
+- Type: script
+- Title: When a signal flips
+- Intent: Store the signals each signal event reports for this capsule.
+- Description: Starts on signal.changed, signal.moved, signal.visible, signal.focused and signal.status; when the event is about this capsule, sets the signals variable to the reported signals, and after signal.focused takes the retokenise effect for the capsule.
+
+### cas.pages.showcase.signals.flips.changed
+
+- Type: step
+- Title: Changed
+- Intent: Start on signal.changed.
+- Description: The signal.changed trigger, with the event's payload on its ports.
+
+### cas.pages.showcase.signals.flips.changed.keep
+
+- Type: step
+- Title: Keep the signals
+- Intent: Store the reported signals.
+- Description: Sets the signals variable to the signals the event reports.
+
+### cas.pages.showcase.signals.flips.changed.mine
+
+- Type: step
+- Title: If about it
+- Intent: Go on only for this capsule.
+- Description: Takes then when the event is about this capsule, else otherwise.
+
+### cas.pages.showcase.signals.flips.changed.same
+
+- Type: rule
+- Title: About it
+- Intent: Check the event is about this capsule.
+- Description: True when the event's capsule is this one.
+
+### cas.pages.showcase.signals.flips.end
+
+- Type: step
+- Title: Done
+- Intent: End the run.
+- Description: Ends the run once the signals are stored, or at once for an event about another capsule.
+
+### cas.pages.showcase.signals.flips.focused
+
+- Type: step
+- Title: Focused
+- Intent: Start on signal.focused.
+- Description: The signal.focused trigger, with the event's payload on its ports.
+
+### cas.pages.showcase.signals.flips.focused.keep
+
+- Type: step
+- Title: Keep the signals
+- Intent: Store the reported signals.
+- Description: Sets the signals variable to the signals the event reports.
+
+### cas.pages.showcase.signals.flips.focused.mine
+
+- Type: step
+- Title: If about it
+- Intent: Go on only for this capsule.
+- Description: Takes then when the event is about this capsule, else otherwise.
+
+### cas.pages.showcase.signals.flips.focused.same
+
+- Type: rule
+- Title: About it
+- Intent: Check the event is about this capsule.
+- Description: True when the event's capsule is this one.
+
+### cas.pages.showcase.signals.flips.me
+
+- Type: rule
+- Title: This capsule
+- Intent: Name this capsule.
+- Description: The signals program, as a capsule reference.
+
+### cas.pages.showcase.signals.flips.moved
+
+- Type: step
+- Title: Moved
+- Intent: Start on signal.moved.
+- Description: The signal.moved trigger, with the event's payload on its ports.
+
+### cas.pages.showcase.signals.flips.moved.keep
+
+- Type: step
+- Title: Keep the signals
+- Intent: Store the reported signals.
+- Description: Sets the signals variable to the signals the event reports.
+
+### cas.pages.showcase.signals.flips.moved.mine
+
+- Type: step
+- Title: If about it
+- Intent: Go on only for this capsule.
+- Description: Takes then when the event is about this capsule, else otherwise.
+
+### cas.pages.showcase.signals.flips.moved.same
+
+- Type: rule
+- Title: About it
+- Intent: Check the event is about this capsule.
+- Description: True when the event's capsule is this one.
+
+### cas.pages.showcase.signals.flips.retoken
+
+- Type: step
+- Title: Work out its token
+- Intent: Retokenise this capsule.
+- Description: Takes the retokenise effect for the capsule the signal.focused event is about.
+
+### cas.pages.showcase.signals.flips.status
+
+- Type: step
+- Title: Status
+- Intent: Start on signal.status.
+- Description: The signal.status trigger, with the event's payload on its ports.
+
+### cas.pages.showcase.signals.flips.status.keep
+
+- Type: step
+- Title: Keep the signals
+- Intent: Store the reported signals.
+- Description: Sets the signals variable to the signals the event reports.
+
+### cas.pages.showcase.signals.flips.status.mine
+
+- Type: step
+- Title: If about it
+- Intent: Go on only for this capsule.
+- Description: Takes then when the event is about this capsule, else otherwise.
+
+### cas.pages.showcase.signals.flips.status.same
+
+- Type: rule
+- Title: About it
+- Intent: Check the event is about this capsule.
+- Description: True when the event's capsule is this one.
+
+### cas.pages.showcase.signals.flips.visible
+
+- Type: step
+- Title: Visible
+- Intent: Start on signal.visible.
+- Description: The signal.visible trigger, with the event's payload on its ports.
+
+### cas.pages.showcase.signals.flips.visible.keep
+
+- Type: step
+- Title: Keep the signals
+- Intent: Store the reported signals.
+- Description: Sets the signals variable to the signals the event reports.
+
+### cas.pages.showcase.signals.flips.visible.mine
+
+- Type: step
+- Title: If about it
+- Intent: Go on only for this capsule.
+- Description: Takes then when the event is about this capsule, else otherwise.
+
+### cas.pages.showcase.signals.flips.visible.same
+
+- Type: rule
+- Title: About it
+- Intent: Check the event is about this capsule.
+- Description: True when the event's capsule is this one.
+
+### cas.pages.showcase.signals.line
+
+- Type: rule
+- Title: Signals line
+- Intent: Write the stored signals into a line.
+- Description: Formats each stored signal into the status line.
+
+### cas.pages.showcase.signals.present
+
+- Type: rule
+- Title: Any flip yet
+- Intent: Tell whether a signal has flipped yet.
+- Description: True once the stored signals have a status, so once a signal has flipped.
+
+### cas.pages.showcase.signals.seen
+
+- Type: variable
+- Title: Signals
+- Intent: Hold the signals the last flip reported.
+- Description: The signals object from the last signal event about this capsule; empty until one flips.
+
+### cas.pages.showcase.signals.status
+
+- Type: rule
+- Title: Status
+- Intent: Choose the status line.
+- Description: Gives the signals line once a signal has flipped, otherwise the waiting line.
+
+### cas.pages.showcase.signals.waiting
+
+- Type: rule
+- Title: Waiting line
+- Intent: Give the line shown until a signal flips.
+- Description: The waiting line; its template names no signal.
+
 ### cas.pages.showcase.toolbar
 
 - Type: control
@@ -929,6 +1153,34 @@
 - Title: Running count test
 - Intent: Check the running program draws its count from the cycle, starting at 0.
 - Description: One test run is one evaluation, so the cycle shows its first level: the count badge turns the cycle's 0 into the program's whole-number count. The cycle's stepping over time is the runtime's own test (cycles_step_their_levels_on_the_recorded_clock).
+
+### cas.tests.showcase.signals
+
+- Type: test
+- Title: Its signals test
+- Intent: Check the signals program puts the stored signals in its status line.
+- Description: Stored signals (changed, not moved, visible, focused, ready) give a status line naming each in its place.
+
+### cas.tests.showcase.signals.focused
+
+- Type: test
+- Title: Focus came in test
+- Intent: Check the signals script stores the signals and retokenises its capsule.
+- Description: A signal.focused event about the signals program goes through the keep and retokenise steps.
+
+### cas.tests.showcase.signals.other
+
+- Type: test
+- Title: Another capsule changed test
+- Intent: Check a signal script ignores another capsule.
+- Description: A signal.changed event about another capsule goes straight to the end.
+
+### cas.tests.showcase.signals.waiting
+
+- Type: test
+- Title: No signal yet test
+- Intent: Check the signals program shows the waiting line before any flip.
+- Description: No stored signals give the waiting line.
 
 ### cas.tests.showcase.where
 

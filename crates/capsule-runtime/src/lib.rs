@@ -1,4 +1,4 @@
-// trace: ARC-0011 REQ-0023 REQ-0026 ARC-0012 IMP-0009 TST-0009
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0034 BRN-0038 BRN-0039 REQ-0023 REQ-0026 REQ-0044 REQ-0045 REQ-0046 ARC-0011 ARC-0012 ARC-0021 IMP-0009 IMP-0025 TST-0009
 // trace: BRN-0017 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 TST-0023
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0013 IMP-0011 TST-0022
 //! The logic runtime, stages one and two (ARC-0013): reads an app image - its only input - evaluates its programs and
@@ -656,6 +656,35 @@ impl Image {
             }
         }
         resolved.ok_or_else(|| Refusal::new("R_SETTING", format!("{capsule} {id} has no value in any layer")))
+    }
+
+    /// A capsule's token (goal 15, decision capsule_signals): the SHA-256 of the canonical JSON of its resolved state.
+    /// That is its compiled content (its entry with the settings table aside, and the program, script and machine it
+    /// owns) and every setting it has after all layers: those it lists, the image's package settings and the shipped
+    /// catalogue's. So a value under a higher layer that holds one leaves the token alone, and a setting that can't be
+    /// resolved counts as its refusal. Nothing is kept: the running app holds the token.
+    pub fn token(&self, capsule: &str, stores: &dyn Stores) -> Result<String, Refusal> {
+        let entry = self.json["capsules"].get(capsule).ok_or_else(|| self.absent(capsule, "R_CAPSULE", "capsule"))?;
+        let mut content = entry.clone();
+        if let Some(fields) = content.as_object_mut() {
+            fields.remove("settings");
+        }
+        let mut ids: BTreeSet<&str> = self.settings.keys().map(String::as_str).collect();
+        ids.extend(entries(&self.json["settings"]).map(|(k, _)| k.as_str()));
+        ids.extend(entries(&entry["settings"]).map(|(k, _)| k.as_str()));
+        let settings: serde_json::Map<String, Json> = ids.into_iter().map(|id| {
+            let resolved = match self.setting(capsule, id, stores) {
+                Ok(Resolved::Off) => json!({"off": true}),
+                Ok(Resolved::Value { value, .. }) => json!({"value": value}),
+                Err(refusal) => json!({"refused": refusal.code}),
+            };
+            (id.to_string(), resolved)
+        }).collect();
+        let owned = |table: &str| self.json[table].get(capsule).cloned().unwrap_or(Json::Null);
+        Ok(capsule_compiler::canonical_digest(&json!({
+            "capsule": content, "program": owned("programs"), "script": owned("scripts"), "machine": owned("machines"),
+            "settings": settings,
+        })))
     }
 }
 

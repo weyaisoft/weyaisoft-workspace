@@ -10,6 +10,7 @@ import type { BarRuntime, HandedEffect } from './bar-runtime'
 import { useEffectHandlers } from './effect-handlers'
 import { readImage, type AppImage } from './image'
 import { machineStub } from './fixtures/machines'
+import type { SignalControls } from './signals'
 import cas from '../cas-image.json'
 
 afterEach(cleanup)
@@ -21,17 +22,18 @@ const words: Record<string, string> = {
   'cas.effect.dismiss': 'Dismiss',
   'cas.effect.no_value': "This action was given nothing the app can use, so it hasn't run:",
 }
-const image = { text: { 'en-GB': Object.fromEntries(Object.entries(words).map(([key, text]) => [key, { text }])) } } as unknown as AppImage
+const image = { capsules: { 'app.thing': {}, 'app.other': {} },
+  text: { 'en-GB': Object.fromEntries(Object.entries(words).map(([key, text]) => [key, { text }])) } } as unknown as AppImage
 const known = (value: string) => ({ state: 'known', value })
 const effect = (handler: string, action: string, ports: HandedEffect['ports']): HandedEffect =>
   ({ step: `${action}.step`, action, handler, ports, moves_money: false, needs_approval: handler === 'request', compensation_of: null, capsule: 'app.thing' })
 
-function setUp() {
+function setUp(signals?: SignalControls) {
   const takers = new Set<(effect: HandedEffect) => void>()
   const runtime = { onEffect(take: (effect: HandedEffect) => void) { takers.add(take); return () => { takers.delete(take) } } } as unknown as BarRuntime
   const choosePage = vi.fn(), elements = new Map<string, HTMLElement>()
   function Host() {
-    const notices = useEffectHandlers(runtime, image, 'en-GB', ['app.page'], choosePage, elements, 'app.thing')
+    const notices = useEffectHandlers(runtime, image, 'en-GB', ['app.page'], choosePage, elements, 'app.thing', signals)
     return <div><button type="button" ref={element => { if (element) elements.set('app.thing', element) }}>Thing</button>{notices}</div>
   }
   const view = render(<Host />)
@@ -114,4 +116,32 @@ test('a navigate or notice given no usable value, such as a secret, says so and 
     "This action was given nothing the app can use, so it hasn't run: notify",
   ])
   expect(choosePage).not.toHaveBeenCalled()
+})
+
+// Goal 15 (REQ-0044, decision capsule_signals): on the signals handler, reset_signals makes the capsule it names take new
+// baselines and retokenise works its token out again; one given no usable capsule says so, and an action the handler
+// doesn't take can't run.
+test('reset_signals and retokenise act on the capsule they name', () => {
+  const signals = { reset: vi.fn(), retokenise: vi.fn() }
+  const { hand } = setUp(signals)
+  hand(effect('signals', 'reset_signals', { capsule: known('app.thing') }))
+  expect(signals.reset).toHaveBeenCalledWith('app.thing')
+  hand(effect('signals', 'retokenise', { capsule: known('app.other') }))
+  expect(signals.retokenise).toHaveBeenCalledWith('app.other')
+  expect(screen.queryByRole('status')).toBeNull()
+  hand(effect('signals', 'reset_signals', { capsule: { state: 'secret' } as unknown as HandedEffect['ports'][string] }))
+  hand(effect('signals', 'retokenise', { capsule: { state: 'unknown' } as unknown as HandedEffect['ports'][string] }))
+  hand(effect('signals', 'reset_signals', { capsule: known('app.missing') }))
+  expect(signals.reset).toHaveBeenCalledTimes(1)
+  expect(signals.retokenise).toHaveBeenCalledTimes(1)
+  const said = () => screen.getAllByRole('status').map(status => status.textContent)
+  expect(said()[0]).toContain(`${words['cas.effect.no_value']} reset_signals`)
+  expect(said()[1]).toContain(`${words['cas.effect.no_value']} retokenise`)
+  expect(said()[2], 'a capsule the image has not got').toContain(`${words['cas.effect.no_value']} reset_signals`)
+  hand(effect('signals', 'resample', { capsule: known('app.thing') }))
+  expect(said()[3]).toContain(`${words['cas.effect.cannot_run']} resample`)
+  // A name every object answers to is not a capsule of the image either.
+  hand(effect('signals', 'retokenise', { capsule: known('constructor') }))
+  expect(signals.retokenise).toHaveBeenCalledTimes(1)
+  expect(said()[4]).toContain(`${words['cas.effect.no_value']} retokenise`)
 })
