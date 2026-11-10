@@ -967,7 +967,8 @@ decisions:
       their limits) and refused otherwise.
     consequences:
       - "A capsule whose layout.box script moves it runs at most logic.chain_length times in a row, then says chain_budget on its alert; the next resize or person's event lets it run again."
-      - "A layout.box script that only reads never builds a chain, so layout changes from elsewhere never exhaust one."
+      - "A layout.box script that only reads, and succeeds, never builds a chain, so layout changes from elsewhere never exhaust one."
+      - "Amended by capsule_signals (2026-11-10): a run that fails, or succeeds after a failure the app shows, also gives back its chain. So a layout.box script that fails the same way on layout changes from elsewhere can exhaust its chain, and its alert then says chain_budget in place of its own reason until the next resize or person's input."
       - "Other host-started runs are unchanged: they give no chain and start fresh chains, as before."
   - id: capsule_signals
     date: "2026-11-10"
@@ -1003,7 +1004,7 @@ decisions:
       - "Goal 21's done line includes the status signal flipping for loading, empty and stale."
       - "Only a window resize, or a person's key, pointer, wheel or touch since the last pass, starts fresh signal chains; a scroll or focus change on its own continues the chain, since a run's navigate can cause it (goal 15b review, 2026-11-10)."
       - "The runtime works the token out on request (the token call), against the session's image and the stored values the host gives; the app holds it, once per session and stored values, and again after retokenise."
-      - "A raised run that fails, or succeeds after a failure the app shows (the run op's failed_before), counts as a change and gives back its chain, since either flips the status signal; so a capsule reacting to its own status stops at its chain budget, and a run refused for its budget keeps the exhausted chain until a fresh input."
+      - "A raised run that fails, or succeeds after a failure the app shows (the run op's failed_before), counts as a change and gives back its chain, since either flips the status signal; so a capsule reacting to its own status stops at its chain budget, and a run refused for its budget keeps the exhausted chain until a fresh input. A run the runtime refuses outright (a payload its trigger refuses) gives back no chain, so the app keeps the one it handed in."
   - id: package_effects_in_image
     date: "2026-11-09"
     title: A package's effect actions travel in the app image's effects table, as its units do

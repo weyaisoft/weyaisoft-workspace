@@ -111,6 +111,9 @@ test('reset takes new baselines at the next observation and raises nothing', () 
   act(() => { window.dispatchEvent(new Event('resize')) })
   flush()
   expect(raise.mock.calls).toEqual([['signal.moved', { capsule: 'a', value: true, signals: { moved: true } }, true]])
+  // A reset of a capsule nothing tracks has nothing to forget, so it asks for no pass.
+  act(() => hook.result.current.reset('elsewhere'))
+  expect(frames.size).toBe(0)
 })
 
 test('switching every signal off forgets the baselines, so switching one on again raises nothing at first', () => {

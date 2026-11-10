@@ -140,4 +140,8 @@ test('reset_signals and retokenise act on the capsule they name', () => {
   expect(said()[2], 'a capsule the image has not got').toContain(`${words['cas.effect.no_value']} reset_signals`)
   hand(effect('signals', 'resample', { capsule: known('app.thing') }))
   expect(said()[3]).toContain(`${words['cas.effect.cannot_run']} resample`)
+  // A name every object answers to is not a capsule of the image either.
+  hand(effect('signals', 'retokenise', { capsule: known('constructor') }))
+  expect(signals.retokenise).toHaveBeenCalledTimes(1)
+  expect(said()[4]).toContain(`${words['cas.effect.no_value']} retokenise`)
 })

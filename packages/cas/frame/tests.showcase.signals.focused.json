@@ -1,0 +1,82 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.tests.showcase.signals.focused",
+  "type": {
+    "id": "test",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.tests.showcase.signals.focused.title",
+    "help_key": "cas.tests.showcase.signals.focused.help",
+    "intent": "Check the signals script stores the signals and retokenises its capsule.",
+    "description": "A signal.focused event about the signals program goes through the keep and retokenise steps."
+  },
+  "test": {
+    "target": {
+      "capsule": "cas.pages.showcase.signals.flips",
+      "revision": 1
+    },
+    "mode": "isolated",
+    "inputs": {},
+    "bindings": [],
+    "triggers": [
+      {
+        "capsule": "cas.pages.showcase.signals.flips.focused",
+        "payload": {
+          "capsule": "cas.pages.showcase.signals",
+          "value": true,
+          "signals": {
+            "changed": true,
+            "moved": false,
+            "visible": true,
+            "focused": true,
+            "status": "ready"
+          }
+        }
+      }
+    ],
+    "expect": {
+      "exits": [
+        {
+          "capsule": "cas.pages.showcase.signals.flips.focused.mine",
+          "exit": "then"
+        },
+        {
+          "capsule": "cas.pages.showcase.signals.flips.focused.keep",
+          "exit": "next"
+        },
+        {
+          "capsule": "cas.pages.showcase.signals.flips.retoken",
+          "exit": "next"
+        },
+        {
+          "capsule": "cas.pages.showcase.signals.flips.end",
+          "exit": null
+        }
+      ]
+    },
+    "effects": {
+      "mode": "stub",
+      "responses": [
+        {
+          "capsule": "cas.pages.showcase.signals.flips.retoken",
+          "outputs": {},
+          "exit": "next",
+          "error_code": null
+        }
+      ]
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794268800000
+  }
+}
