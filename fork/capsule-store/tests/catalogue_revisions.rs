@@ -29,9 +29,10 @@ fn load(sources: Vec<(String, String)>, ships: Option<u64>) -> MemoryStore {
 fn old(ships: Option<u64>) -> MemoryStore { old_without(ships, &[]) }
 /// The old store, less any source whose name ends with one of `without`: owner's lacks themes/light.json (ticket 2697).
 fn old_without(ships: Option<u64>, without: &[&str]) -> MemoryStore {
-    // The examples that use them, and the corpus change set that steps from version 2.
-    const USERS: [&str; 5] = ["examples/valid/layout-lock.json", "examples/valid/collapse-order.json", "examples/valid/layout-weight.json",
-        "examples/valid/change-set-catalogue-revision.json", "examples/valid/theme-follow-and-rules.json"];
+    // The examples that use them, the corpus change set that steps from version 2, and the example theme owner's store
+    // never held (goal 22b).
+    const USERS: [&str; 6] = ["examples/valid/layout-lock.json", "examples/valid/collapse-order.json", "examples/valid/layout-weight.json",
+        "examples/valid/change-set-catalogue-revision.json", "examples/valid/theme-follow-and-rules.json", "examples/valid/theme-blueprint.json"];
     let added: Vec<Value> = since_2().iter().map(|s| s["id"].clone()).collect();
     assert!(!added.is_empty(), "the shipped catalogue has settings since version 2");
     let sources = embedded::BASELINE.iter().filter(|(n, _)| !USERS.iter().chain(without).any(|u| n.replace('\\', "/").ends_with(u))).map(|(n, t)| {
@@ -321,7 +322,7 @@ fn image(store: &MemoryStore) -> Value { serde_json::from_str(&store.image.as_re
 /// themes, and a restarted store holds light.
 #[test]
 fn a_theme_the_world_lacks_saves_as_a_row_of_its_own_and_the_next_emit_carries_it() {
-    let mut store = loaded(&["themes/light.json", "examples/valid/theme-follow-and-rules.json"], None);
+    let mut store = loaded(&["themes/light.json", "examples/valid/theme-follow-and-rules.json", "examples/valid/theme-blueprint.json"], None);
     emit_app_image(&mut store).unwrap();
     assert_eq!(image(&store)["themes"].as_object().unwrap().keys().collect::<Vec<_>>(), ["dark"]);
     let values = store.settings.clone();
