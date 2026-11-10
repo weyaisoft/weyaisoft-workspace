@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 5f54196fa6704be593c2ad12b3839664771ee23531736156212c87b8ed9a3044
+  reviewed_sha256: 5d60dd61d26dcba65eb47673506f3cdc3551ba47e4985c3ee48402ad4c94a627
 - path: README.md
   role: support
   mode: inline
@@ -18138,7 +18138,7 @@ files:
   - id: TST-0018
     reviewed_revision: 6
     review_note: Ticket 2095 - About opens from the brand and shows loaded app facts with keyed labels and English fallbacks.
-  reviewed_sha256: 6f69bc10ef824185984fd61f23920fba3fb7baf6eb757fa671f9d123bd776a1a
+  reviewed_sha256: e3fccd361d6e722b9ddcbbdc93d1a912fa5f56b6e8a9dc3a40859e604232b3bb
 - path: app/src/app-map.test.ts
   role: test
   mode: inline
@@ -34170,7 +34170,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 - the contrast check computes WCAG AA ratios from the dark theme's tokens;
       switching themes, theme rules and reduced motion are later IMP-0019 work.
-  reviewed_sha256: c4fdb545c13a98dc3f6345d4623cdb7c07673b97854de91a58c56d2aaa45eb05
+  reviewed_sha256: 462c14a2931d90def68d6c514c53e6f7ff600b233661d615c6ab44e502ae3196
 - path: app/src/theme.ts
   role: implementation
   mode: inline
@@ -34324,7 +34324,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 2a7232b75f994d3b7f04af77ab6119ef05c8df97f7b76ba5d3870f741d09198d
+  reviewed_sha256: 092255b2dae31990ffc55bb1f13f4884e4e18594377d48295587e25d8a5adb68
 - path: app/setting-field-edit-browser.test.mjs
   role: test
   mode: inline
@@ -113423,7 +113423,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: f8fc5ad29cb18c5f51f43bbb196c6e44073e155bc48bc1bc5915cbfa3d06678c
+  reviewed_sha256: 2ba1f12c767fe993497ffbf7dc1ad0cd9d204668a1fc1d3588e82c314c9efd98
 - path: docs/dashboard/README.md
   role: support
   mode: inline
