@@ -3157,6 +3157,7 @@ entries:
       - "Code review (internal review-high): blocking - a stale trace hash and the store's catalogue tests not stepped to 8; non-blocking - the rule clock across a clock change and sleep, Follow device type, the example's page rule, a stale comment, no page-switch test. All fixed (53946699); the re-review passed, with three stale comments fixed after it."
       - "UI check (internal qa-high, headless, store copy temp/cas-22): pass - keyboard Tab and Space turn the switch on and off with focus kept after the save redraws; mouse and label clicks work; with it on the app restyles in 110-157 ms on a device flip with no reload; at 1440, 375 and 320 no sideways overflow; announced as switch Follow device, checked; one non-blocking point on triage."
       - "Live check on a fresh copy of owner's store (temp/cas-22, store port 3423) - the refresh stepped the setting catalogue from 1 to 8 one released version at a time; at 1440 and 320, Follow device on, the device going light restyled the app (surface #14171c to #f3f5f8) in 68 ms and 53 ms, and back again, with 1 page load, no sideways overflow and no console errors."
+      - "Local gate at ef49925f (scripts/ci.py --event pr --base origin/main, origin/main 3d739169) - 17 steps passed in 2846.7s, vitest related on 61 changed files 1486.2s."
     evidence:
       - app/src/theme.test.tsx
       - app/src/theme.ts
