@@ -138,7 +138,25 @@ for (const width of [1440, 375]) {
       expect(await page.locator(`[data-capsule-id="${running}"] [aria-live]`).count()).toBe(0)
       // Goal 12d's kept-values capsule is compact too: its status line gives the bottom bar's opening counts.
       expect(drawn[`${GALLERY}.kept`].status).toEqual(expect.any(String))
-      expect(ids.filter(id => ![by('compact'), running, `${GALLERY}.kept`].includes(id) && (drawn[id].status !== null || drawn[id].badge !== null)))
+      // Goal 14's capsule that knows where it is: its status line gives the box layout.box reported for it, which is the
+      // box the box map measures (window.capsuleBoxes, what agents read), and it follows a resize.
+      const where = `${GALLERY}.where`
+      const reported = () => page.evaluate(id => {
+        const line = document.querySelector(`[data-capsule-id="${id}"] [data-part="status_line"]`)?.textContent ?? ''
+        const box = window.capsuleBoxes().find(each => each.id === id)?.box
+        return { line, map: box && `At ${box.x}, ${box.y} px, ${box.width} × ${box.height} px` }
+      }, where)
+      const follows = async () => {
+        await expect.poll(async () => { const { line, map } = await reported(); return line === map ? line : `${line} ≠ ${map}` })
+          .toMatch(/^At [\d.]+, [\d.]+ px, [\d.]+ × [\d.]+ px$/)
+        return (await reported()).line
+      }
+      const before = await follows(), size = page.viewportSize()
+      await page.setViewportSize({ width: width === 375 ? 1440 : 375, height: size.height })
+      expect(await follows(), 'the box followed the resize').not.toBe(before)
+      await page.setViewportSize(size)
+      expect(await follows()).toBe(before)
+      expect(ids.filter(id => ![by('compact'), running, `${GALLERY}.kept`, where].includes(id) && (drawn[id].status !== null || drawn[id].badge !== null)))
         .toEqual([])
       // toolbar is a row; line is one line; inline flows in its host's text; control is a single control.
       expect(drawn[by('toolbar')].row).toBe(true)
