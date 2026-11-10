@@ -260,6 +260,10 @@ for (const width of [1440, 375]) {
           stop: box.tabIndex === 0 && box.getAttribute('role') === 'img' && box.hasAttribute('data-focus-stop') }
       })
       expect(shown.scale).toBeGreaterThanOrEqual(0.8 - 0.001)
+      // Every title fits inside its box as drawn.
+      const spill = await page.evaluate(() => [...document.querySelectorAll('[data-map-diagram] g')].filter(group =>
+        group.querySelector('text').getComputedTextLength() + 16 > Number(group.querySelector('rect').getAttribute('width'))).length)
+      expect(spill).toBe(0)
       expect(shown.stop).toBe(shown.scrolls)
       // At 375 px lifetimes.run is too wide to fit at 0.8, so it scrolls.
       if (width === 375) expect(shown.scrolls).toBe(true)
@@ -272,6 +276,9 @@ for (const width of [1440, 375]) {
         await expect.poll(() => page.evaluate(() => document.querySelector('[data-map-diagram-box]').scrollLeft)).toBeGreaterThan(0)
         expect(await page.locator('[data-map-diagram-box]').getAttribute('aria-label')).toBe(word('cas.map.diagram'))
       }
+      // The box's own size, not a new zoom, decides whether it scrolls: narrowed in place, it becomes a focus stop.
+      await page.setViewportSize({ width: 320, height: 700 })
+      await expect.poll(() => page.evaluate(() => document.querySelector('[data-map-diagram-box]').tabIndex)).toBe(0)
       expect(errors).toEqual([])
     } finally { await page.close() }
   })

@@ -539,13 +539,14 @@ function Zoom({ view, zoom, title, go, reach, arrived, locate, unlocated }: { vi
 // The zoom's children as boxes in columns, each a column further along its wires and order than the ones it follows, joined
 // by thin value lines and thick order lines, each ending in an arrow at its target. A line that skips columns takes a slot
 // of its own in each column it crosses, so it runs between boxes, never under one; a line back (a loop, found by a walk in
-// node order) runs over the top of the boxes in a lane of its own, turning down through the gaps on tracks of its own. Each
-// line leaves and enters at its own point on its box's edge, at least an arrow apart (a box grows to fit its lines), and
-// arrows keep one size whatever the line's weight. The picture shrinks to fit down to MIN_SCALE of its size, then scrolls
+// node order) runs over the top of the boxes in a lane of its own, turning down through the gaps on tracks of its own, clear
+// of the arrows there. Each line leaves and enters at its own point on its box's edge, at least an arrow apart (a box grows
+// to fit its lines), and lands on a straight run (BOX.land) so lines into one box part before their arrows; the gaps widen
+// with the steepest climb across them, so climbing lines don't bunch. Arrows keep one size whatever the line's weight. The picture shrinks to fit down to MIN_SCALE of its size, then scrolls
 // in its own box (a focus stop while it scrolls), never the page. It is for the eye only: the node list, wires and order
 // around it say the same in words. Box widths come from the drawn titles' measured length, or before that (and where
 // nothing is laid out) from BOX.char, a little over the 12px font's mean glyph.
-const BOX = { height: 36, pass: 8, gapX: 56, gapY: 16, pad: 8, char: 7, lane: 10, step: 12, turn: 12, track: 6 }
+const BOX = { height: 36, pass: 8, gapX: 56, gapY: 16, pad: 8, char: 7, lane: 10, step: 12, turn: 18, track: 6, land: 14 }
 const ARROW = { value: 7, order: 10 }
 const MIN_SCALE = 0.8
 type Slot = { key: string; id?: string; prev: string[] }
@@ -599,7 +600,7 @@ function Diagram({ zoom, title, label }: { zoom: MapZoom; title: (id: string) =>
   const lanes = [...back], starts = columns.map(() => 0).concat(0), ends = columns.map(() => 0).concat(0)
   const track = new Map<MapLine, { out: number; into: number }>()
   for (const line of lanes) track.set(line, { out: starts[rank.get(line.from)! + 1]++, into: ends[rank.get(line.to)!]++ })
-  const gap = Math.max(BOX.gapX, ...starts.slice(1, -1).map((count, index) => 2 * BOX.turn + BOX.track * (count + ends[index + 1])))
+  const loopGap = Math.max(BOX.gapX, ...starts.slice(1, -1).map((count, index) => 2 * BOX.turn + BOX.track * (count + ends[index + 1])))
   const left = BOX.pad + (ends[0] ? BOX.turn + BOX.track * ends[0] : 0), right = BOX.pad + (starts.at(-1)! ? BOX.turn + BOX.track * starts.at(-1)! : 0)
   const width = Math.max(96, fit, ...ids.map(id => title(id).length * BOX.char + 16)), top = BOX.pad + back.size * BOX.lane
   const endsOf = (id: string) => Math.max(zoom.lines.filter(line => line.from === id).length, zoom.lines.filter(line => line.to === id).length)
@@ -609,12 +610,11 @@ function Diagram({ zoom, title, label }: { zoom: MapZoom; title: (id: string) =>
     let y = top
     for (const slot of column) {
       const height = slot.id === undefined ? BOX.pass : Math.max(BOX.height, (endsOf(slot.id) + 1) * BOX.step)
-      at.set(slot.key, { x: left + index * (width + gap), y, height })
+      at.set(slot.key, { x: index, y, height })
       y += height + BOX.gapY
     }
     deepest = Math.max(deepest, y - BOX.gapY)
   })
-  const total = { x: left + columns.length * width + (columns.length - 1) * gap + right, y: deepest + BOX.pad }
   const middle = (slot: string) => at.get(slot)!.y + at.get(slot)!.height / 2
   // Each line's own point on the edge it leaves and the edge it enters, in the order of where the line goes or comes from.
   const leave = new Map<MapLine, number>(), enter = new Map<MapLine, number>()
@@ -626,9 +626,17 @@ function Diagram({ zoom, title, label }: { zoom: MapZoom; title: (id: string) =>
     spread(zoom.lines.filter(line => line.from === id), leave, `box:${id}`, line => back.has(line) ? -Infinity : middle(chains.get(line)![1]))
     spread(zoom.lines.filter(line => line.to === id), enter, `box:${id}`, line => back.has(line) ? -Infinity : middle(chains.get(line)!.at(-2)!))
   }
+  // Each column's x once the gap is known: wide enough for the loops' tracks and for the steepest climb across a gap.
+  const climb = Math.max(0, ...forward.map(line => {
+    const ys = [leave.get(line)!, ...chains.get(line)!.slice(1, -1).map(middle), enter.get(line)!]
+    return Math.max(...ys.slice(1).map((y, index) => Math.abs(y - ys[index])))
+  }))
+  const gap = Math.max(loopGap, Math.ceil(2 * BOX.land + climb / 3))
+  for (const place of at.values()) place.x = left + place.x * (width + gap)
+  const total = { x: left + columns.length * width + (columns.length - 1) * gap + right, y: deepest + BOX.pad }
   const curve = (x1: number, y1: number, x2: number, y2: number) => {
-    const bend = Math.max(24, (x2 - x1) / 2)
-    return ` C ${x1 + bend} ${y1}, ${x2 - bend} ${y2}, ${x2} ${y2}`
+    const bend = (x2 - BOX.land - x1) / 2
+    return ` C ${x1 + bend} ${y1}, ${x2 - BOX.land - bend} ${y2}, ${x2 - BOX.land} ${y2} H ${x2}`
   }
   const path = (line: MapLine) => {
     const from = at.get(`box:${line.from}`)!, to = at.get(`box:${line.to}`)!, y1 = leave.get(line)!, y2 = enter.get(line)!
