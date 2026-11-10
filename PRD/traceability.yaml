@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: null
+  reviewed_sha256: 0298e8cc487056e28a9952f9254f3e4301947cc173df6644a148035ba81a38a9
 - path: README.md
   role: support
   mode: inline
@@ -97865,7 +97865,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: null
+  reviewed_sha256: 8f0217956b970f087461da54b812a9e917daefadf01aada07c507f6771f4fcc3
 - path: capsuleer-schemas/matrix/types.json
   role: support
   mode: generated
@@ -100307,7 +100307,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: null
+  reviewed_sha256: e615fed446623acb53547c55bd072a6f0d7faf25878a5a8b38c8407cc818ff7e
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -114122,7 +114122,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: null
+  reviewed_sha256: a4d8ae59bf6e76d3df5236f5f985a91e98b96589cfbca986d3f06c581be61059
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -139676,7 +139676,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: null
+  reviewed_sha256: 25f0b5cd6db6213dfbccd66238c4049c2ce0db704a8f6455f38bea55590f17e2
 - path: capsuleer-schemas/examples/app-image/valid/confidential-ports.json
   role: support
   mode: manifest
@@ -139815,7 +139815,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: null
+  reviewed_sha256: 0036364fa83a1aed6d36994cd4b66533dc6ae237b821177776e9fe44ce137421
 - path: capsuleer-schemas/examples/app-image/valid/damp-and-loop.json
   role: support
   mode: manifest
@@ -140005,7 +140005,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: null
+  reviewed_sha256: 7953ea04b57d6aa8995e0e606e52a2446b9dc0cba5cccbf5b97e2afd46b1b14d
 - path: capsuleer-schemas/examples/app-image/valid/machines.json
   role: support
   mode: manifest
@@ -140195,7 +140195,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: null
+  reviewed_sha256: 54ff246ce51bf443ea70ce2f6a2568b2c2977dda7bb010ee3239dfaed9fbc74d
 - path: capsuleer-schemas/examples/app-image/valid/package-units.json
   role: support
   mode: manifest
@@ -140263,7 +140263,7 @@ files:
   - id: IMP-0009
     reviewed_revision: 6
     review_note: Reviewed IMP-0009 revision 6 (ticket 2685) - only its evidence moved to tests/app_image.rs; no change needed here.
-  reviewed_sha256: null
+  reviewed_sha256: 79e6f06b096def2054c6351787777585d51a71646d4f0ca24739f13dbe05b086
 - path: capsuleer-schemas/schemas/app-image.schema.json
   role: implementation
   mode: manifest
