@@ -3145,3 +3145,19 @@ entries:
       - fork/capsule-store/tests/held_revisions.rs
       - app/src/move-up.test.tsx
       - capsuleer-schemas/schemas/held-revision.schema.json
+  - date: "2026-11-10"
+    task_id: goal20_component_type_revisions
+    summary: Goal 20 finished with slice 20c - a running app keeps the type revisions it started on; a later image whose capsule is pinned to a newer version of its type keeps that capsule as drawn while values, layouts and other change sets still arrive live, and a status line names each newer type revision waiting for a restart.
+    status: verified
+    changes:
+      - "app/src/live-store.ts keptTypes and app/src/App.tsx - the started type versions held across later images, with the waiting-revision status line; a reload takes the newer revisions (f8d140c6)."
+      - "The merged image's schema index worked out again for the entries kept, and the started versions and waiting list committed only once a read succeeds (bbda4368); machines, programs and scripts kept on their started type versions too (f878dc6e)."
+      - "decisions.yaml type_revisions_until_restart - a capsule new since start runs at the newer version; PRD/triage.md - the slice's review and UI check points (3de347e5)."
+    verification:
+      - "From app/ - live-store.test.tsx 40 passed (a type new since start, a capsule new at the newer version, a deleted capsule, a second revision, the index, the machines, programs and scripts kept); related app tests 1583 passed before main was merged in."
+      - "Code review (internal review-high): a kept entry using a value kind the newer image dropped left the schema index stale, so every later read failed - fixed with tests (bbda4368); the final review passed, its non-blocking points on triage (3de347e5)."
+      - "UI check (internal qa-high, headless, store copy): non-blocking points on triage (the live status notes)."
+      - "Live check on a fresh copy of owner's store (temp/cas-20c, store port 3421) - adding type live.note drew its board live; revising it kept the board titled as before and showed the waiting line; a second board still arrived live; at 320 px no sideways overflow; a reload took revision 2 and the line went; no browser errors."
+    evidence:
+      - app/src/live-store.test.tsx
+      - app/src/live-store.ts
