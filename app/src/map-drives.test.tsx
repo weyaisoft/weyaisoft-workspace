@@ -72,8 +72,8 @@ test('every event, op, effect and port group in the matrix is one row, in the ma
   expect(op('state_get')['cas.map.drive_gives']).toEqual(['out (the type of the state field it names)'])
   expect(op('compare')['cas.map.drive_takes'][0]).toBe('a (T, any kind; one of int, decimal, duration, timestamp when cmp is lt, le, gt, ge)')
   expect(op('date_add')['cas.map.drive_takes'][1]).toBe('days (Days, one of int (in count))')
-  expect(op('branch')['cas.map.drive_takes']).toEqual(['when (bool), only when kind is boolean',
-    'value (as its value_type setting gives), only when kind is union', 'value (as its value_type setting gives), only when kind is ranges'])
+  expect(op('branch')['cas.map.drive_takes']).toEqual(['when (bool) only when kind is boolean',
+    'value (as its value_type setting gives) only when kind is union', 'value (as its value_type setting gives) only when kind is ranges'])
   expect(Object.fromEntries(effects.rows.find(row => row.id === 'notify')!.lines)['cas.map.drive_lifetime']).toEqual(['1 h'])
   expect(await loadDrives()).toEqual(drives)
 })

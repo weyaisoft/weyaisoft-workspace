@@ -3271,3 +3271,21 @@ entries:
       - app/src/map-wires.test.tsx
       - app/map-zoom-browser.test.mjs
       - app/screen-check.mjs
+  - date: "2026-11-10"
+    task_id: goal23d_map_drives
+    summary: Goal 23 slice d - the app map shows what drives what from the capability matrix, folded between Types and the tree - every event, op, effect and kind of value that joins ports, each a row that opens to its lines in words.
+    status: verified
+    changes:
+      - "Decision map_drives (builder, wwud). app/src/app-map.tsx MapDrives, driveSections and kindWords - the four sections of drives.json, each entry a closed row; port kinds in words (type variables and their conditional kinds, list_of, setting-named and from-rule kinds, field kinds, units, bounds and formats), each op's other-port source, exits (branch's listed exits and one per case or range), script step and state, each effect's handler, ports, approval, money and request lifetime; a shape it can't read and a drives file without its four lists are said, never guessed (d2a72d44, be719872, 741a1b1b, 482b9af2)."
+      - "packages/cas/frame/pages.map.drives.json and text.en-GB.json - the section capsule and its 75 words; a port's condition follows it with no comma."
+      - "PRD/triage.md - seven review and UI-check points."
+    verification:
+      - "From app/ - src/map-drives.test.tsx 5 passed; unit tests related to app-map.tsx 48 files, 1711 passed; tsc clean."
+      - "Code review (internal review-high): round 1 fail - from-rule kinds read as missing settings, compare's conditional kinds read as always limited, the browser test expected bare payload names; fixed (741a1b1b). Round 2 fail - branch hid the exits its cases and ranges add; fixed with a test (482b9af2). Round 3 pass, one point on triage."
+      - "UI check (internal qa-high, store copy temp/cas-23d, 1440, 375 and 320 px, keyboard and mouse): fail only on the branch row's raw key, from a copy serving an image older than 482b9af2; after a restart the row reads in words at 1440 and 320 px with no console errors. The wording point (a port's condition after a comma) fixed; two app-wide points on triage."
+      - "Live check on a copy of owner's store (temp/cas-23d, store port 3426), restarted first because it served an image from before the merges - all four sections at 1440 and 320 px, no sideways overflow, no console errors; the branch row as above."
+    evidence:
+      - app/src/app-map.tsx
+      - app/src/map-drives.test.tsx
+      - packages/cas/frame/pages.map.drives.json
+      - packages/cas/frame/text.en-GB.json

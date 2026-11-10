@@ -8975,7 +8975,7 @@
    "cas.map.drive_money": {"source":{"path":"/entries/cas.map.drive_money","text":"en-GB"},"text":"Moves money: {list}"},
    "cas.map.drive_ms": {"source":{"path":"/entries/cas.map.drive_ms","text":"en-GB"},"text":"{n} ms"},
    "cas.map.drive_no": {"source":{"path":"/entries/cas.map.drive_no","text":"en-GB"},"text":"no"},
-   "cas.map.drive_only_when": {"source":{"path":"/entries/cas.map.drive_only_when","text":"en-GB"},"text":"{port}, only when {list}"},
+   "cas.map.drive_only_when": {"source":{"path":"/entries/cas.map.drive_only_when","text":"en-GB"},"text":"{port} only when {list}"},
    "cas.map.drive_ops": {"source":{"path":"/entries/cas.map.drive_ops","text":"en-GB"},"text":"Steps (ops)"},
    "cas.map.drive_outputs": {"source":{"path":"/entries/cas.map.drive_outputs","text":"en-GB"},"text":"outputs"},
    "cas.map.drive_params": {"source":{"path":"/entries/cas.map.drive_params","text":"en-GB"},"text":"Settings: {list}"},

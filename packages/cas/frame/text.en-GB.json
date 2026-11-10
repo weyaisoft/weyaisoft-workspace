@@ -166,7 +166,7 @@
     "cas.map.drive_from_state_field": "the type of the state field it names",
     "cas.map.drive_exits_from_branch_arms": "one more for each case or range its settings give",
     "cas.map.drive_exits_unknown": "more that this view can't read",
-    "cas.map.drive_only_when": "{port}, only when {list}",
+    "cas.map.drive_only_when": "{port} only when {list}",
     "cas.map.drive_is": "{setting} is {value}",
     "cas.map.drive_hours": "{n} h",
     "cas.map.drive_minutes": "{n} min",
