@@ -104094,7 +104094,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: 8ddeec2d85dc7591493ede34c119bdda76d9de2be0f1383902723bc1eb944fd4
+  reviewed_sha256: 2e00fedf6ed233070d0bfe09f7d41ba52a296e0394bcdfc04f3b7997fadd3bcd
 - path: crates/capsule-compiler/tests/corpus.rs
   role: test
   mode: inline
@@ -117078,7 +117078,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 2649 - saves the valid catalogue example and a migrating one, restarts, interrupts the save,
       and checks the shipped version, dry runs and refusals.
-  reviewed_sha256: ab89df1c6258908f1b84af80eef48b465900d8bd2d579fec1f1b1fdf09a52466
+  reviewed_sha256: 73664a0e0c6ce1a5044ce35a1e7af96817554af4a68d3116244125adf5aa8e15
 - path: fork/capsule-store/tests/core_adoption.rs
   role: test
   mode: inline
