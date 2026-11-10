@@ -30,8 +30,8 @@ fn old(ships: Option<u64>) -> MemoryStore { old_without(ships, &[]) }
 /// The old store, less any source whose name ends with one of `without`: owner's lacks themes/light.json (ticket 2697).
 fn old_without(ships: Option<u64>, without: &[&str]) -> MemoryStore {
     // The examples that use them, and the corpus change set that steps from version 2.
-    const USERS: [&str; 4] = ["examples/valid/layout-lock.json", "examples/valid/collapse-order.json", "examples/valid/layout-weight.json",
-        "examples/valid/change-set-catalogue-revision.json"];
+    const USERS: [&str; 5] = ["examples/valid/layout-lock.json", "examples/valid/collapse-order.json", "examples/valid/layout-weight.json",
+        "examples/valid/change-set-catalogue-revision.json", "examples/valid/theme-follow-and-rules.json"];
     let added: Vec<Value> = since_2().iter().map(|s| s["id"].clone()).collect();
     assert!(!added.is_empty(), "the shipped catalogue has settings since version 2");
     let sources = embedded::BASELINE.iter().filter(|(n, _)| !USERS.iter().chain(without).any(|u| n.replace('\\', "/").ends_with(u))).map(|(n, t)| {
