@@ -1089,4 +1089,21 @@ mod tests {
         assert_eq!(reference["components"], serde_json::json!(COMPONENTS));
         // EVENT_WAITS is shared with types and checked both ways there (mirrored_reference_tables).
     }
+    #[test]
+    fn a_restored_summary_holding_a_capsule_the_world_lacks_is_refused() {
+        let mut w = World::default();
+        for kind in ["capsule", "type", "op", "setting", "event"] {
+            w.tables.insert(kind, BTreeMap::new());
+        }
+        put(&mut w, "type", json!({"id":"plain"}));
+        put(&mut w, "capsule", json!({"id":"kept","type":{"id":"plain"}}));
+        put(&mut w, "capsule", json!({"id":"gone","type":{"id":"plain"}}));
+        let ports = types::Ports::new();
+        // As restore leaves it: decoded, not yet ordered against the world it was saved with.
+        let mut base = LabelBase::new(&w, &ports);
+        base.ordered = false;
+        assert_eq!(base.clone().index_order(&w, &ports), Ok(()));
+        w.tables.get_mut("capsule").unwrap().remove("gone");
+        assert_eq!(base.index_order(&w, &ports), Err("saved label summary holds gone, which the saved world doesn't".into()));
+    }
 }
