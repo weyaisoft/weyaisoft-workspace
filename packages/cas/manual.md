@@ -496,6 +496,13 @@
 - Intent: Show every capsule the workspace is made of, and find one by name or id.
 - Description: The Map page holds the app map: every compiled capsule in the image as a tree by its home, with search. Its id sorts after Home, so Home stays the first page.
 
+### cas.pages.map.drives
+
+- Type: app_map
+- Title: What drives what
+- Intent: Show what drives what, from the capability matrix: events, steps, effects and the values that join ports.
+- Description: The app map's drives view: from the capability matrix, a section each for events (what raises each, the scripts it starts, what it carries), ops (what each takes and gives, its settings, whether it keeps state), effects (handler, ports, approval, money) and the kinds of value that join ports (the op ports that give and take each). Every entry is a closed row that opens to its lines. It sits after Types on the Map page, folded, so the capsule tree stays two Tab stops away.
+
 ### cas.pages.map.tree
 
 - Type: app_map

@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 2eed7d9d52ce14e614f3d7a22cd5de7e4dd6a889468b6b6e04487aa07c2c5384
+  reviewed_sha256: 8d2ed962a5fd522e00eff6d499c1d34c29a359478540dd32f361a3deac87c05a
 - path: README.md
   role: support
   mode: inline
@@ -10790,7 +10790,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 8d578b0f1cc652e16da713e86faa8b620c2de4fc64a08e567a37fd13ac79c536
+  reviewed_sha256: 994f55401e4a4e46a0a2b1aa5ca3cd9463f81d9336640af5947d591605a9f597
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -13409,7 +13409,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: f2eed0fe4ad3cce1b48ec553f6fc841e31c4bc50cb885462798775e45f403663
+  reviewed_sha256: 309514912884d5bb8c455a95b7920bed60f8a80aa4f69ca31078258e8468bb7a
 - path: app/map-zoom-browser.test.mjs
   role: test
   mode: inline
@@ -18366,7 +18366,7 @@ files:
   - id: IMP-0024
     reviewed_revision: 3
     review_note: Cited when goal 14 gave the map its coordinates; reviewed against revision 3.
-  reviewed_sha256: d8f9fa4265cb7bfad293627b70989b6c8f04b97db8f6b9767e4ae2db079ff19f
+  reviewed_sha256: 65d5e9b48c41056b40a685b06f069d1bafa10f75fb7738e6945948bb4cfd7eec
 - path: app/src/as-of.test.ts
   role: test
   mode: inline
@@ -25060,6 +25060,135 @@ files:
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
   reviewed_sha256: 340c3a7c03216b5dce8269ef5bab39d131bcf144902c4bd1f228d57c725678c7
+- path: app/src/map-drives.test.tsx
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013
+    BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026
+    BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0035
+    REQ-0043 ARC-0016 ARC-0020 IMP-0021 IMP-0024 TST-0019 TST-0028 REQ-0050 ARC-0023 IMP-0028 TST-0035).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0035
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0043
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0016
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: ARC-0020
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0021
+    reviewed_revision: 5
+    review_note: Mapped when the file was added; reviewed against revision 5.
+  - id: IMP-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: TST-0019
+    reviewed_revision: 5
+    review_note: Mapped when the file was added; reviewed against revision 5.
+  - id: TST-0028
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: REQ-0050
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0023
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: IMP-0028
+    reviewed_revision: 5
+    review_note: Mapped when the file was added; reviewed against revision 5.
+  - id: TST-0035
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  reviewed_sha256: 7745b2a216d80b04ed2c0f3b0069a57e25b970d4b1475496072d04f5479588e9
 - path: app/src/map-layers.test.tsx
   role: test
   mode: inline
@@ -31777,7 +31906,7 @@ files:
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
-  reviewed_sha256: 18b02046c402c371f6374320989e8c9ec5e920a28b91c3561fa99e1a374aee88
+  reviewed_sha256: 4cba6e480209bbc8b5cd521fd14c571eff820e70b51a9aa0a92cb5a59c40c99d
 - path: app/src/reset-all.test.tsx
   role: test
   mode: inline
@@ -33296,7 +33425,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: 3a80c8d8958e137f1b85538bcb1d97f1bae1fc67b3a69ec5810de520168e788d
+  reviewed_sha256: f7126046dfbcb7cb1530fb11189a27f75079d0e24d7c3a33592bc589126758c8
 - path: app/src/shown.ts
   role: implementation
   mode: inline
@@ -34573,7 +34702,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: d6499db35ff69944e765a6280375fd9bc9295d621e021512a4c64e68eb995406
+  reviewed_sha256: 012c88606302a8b402e32537c799d04f843e90ab8108f9a477bedcc7dfe76ad8
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
@@ -100724,7 +100853,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 63ef3d8fad0d79f5176019417f94d288ab3609494b975a112764a3d70a6dcccd
+  reviewed_sha256: 02e89f7b25a8d210f14af9a089bcea7b3cf849c12fb63d610cd7fcf633c17f43
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -114136,7 +114265,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 948d28e759e3ef11e933632941c7c73da5097d300e91f2e29cfbb2737b935bfa
+  reviewed_sha256: 832c2a1bdc5edac9fb2806b67d4380fe5ff437caba0b180c1a370dafd07a7088
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -114521,7 +114650,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: d6b088ec38cfe0725e60b945cbcdbf3dffa53eb7640139d7b9990ca11182253d
+  reviewed_sha256: ef7462acf24f4c0a75862d4cafcf2f867b2e76efc5ca79362befc3c025cdaa08
 - path: decisions.yaml
   role: support
   mode: inline
@@ -114539,7 +114668,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 8fb335ffccbfdeec9feb2a0c2a01a0424c3101b7965c58468295abb8d2a9a600
+  reviewed_sha256: 883693f1d1676bf6b22d1e3b40bf148ea39529eeb11d2893c5c84515cd4d3558
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -119677,7 +119806,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: b4786b1c658baf2b78f33e32dd3d3df75b0d116860d64083f7ced1b5f21b9c86
+  reviewed_sha256: ffb863f1aace888749e5d298fc626de64248805565aab582b35a45dc5b01475b
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -124037,6 +124166,121 @@ files:
     reviewed_revision: 6
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   reviewed_sha256: b42f2b9e9f0049dac59ea31f9c74398d5c57f4e9d98671b81a908916658ae935
+- path: packages/cas/frame/pages.map.drives.json
+  role: implementation
+  mode: manifest
+  reason: CAS capsule of the Map page's What drives what view, the capability matrix's drives (goal 23);
+    JSON cannot contain trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0035
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0016
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0021
+    reviewed_revision: 5
+    review_note: Mapped when the file was added; reviewed against revision 5.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Mapped when the file was added; reviewed against revision 5.
+  - id: REQ-0050
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0023
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: IMP-0028
+    reviewed_revision: 5
+    review_note: Mapped when the file was added; reviewed against revision 5.
+  reviewed_sha256: 0f4dfe288a750a149d615d1a25f246a388810a87e6cdf6c39d64c1695e13a099
 - path: packages/cas/frame/pages.map.types.json
   role: implementation
   mode: manifest
@@ -133376,7 +133620,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: 65da77aca101a2a846017c894bcc242463e80b34c353fd851b7e2307f44fc147
+  reviewed_sha256: f9277cfe2671124bf1749956cc77e8591b5cd28de660db7f5154f927199eca58
 - path: packages/cas/frame/pages.revisions.json
   role: implementation
   mode: manifest
@@ -134899,7 +135143,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: 9dc67148636a9eb2d1e96fdc0c9e9a2813361154c73433a912e154de1667dc18
+  reviewed_sha256: 931391a2b14df23f92ba2ec29b53565a43c441b0c819d0be6d3826491a39c230
 - path: packages/cas/manual.md
   role: support
   mode: generated
@@ -135051,7 +135295,7 @@ files:
   - packages/cas/frame/pages.support.text.json
   - packages/cas/frame/text.en-GB.json
   - packages/cas/frame/pages.settings.layout-lock.json
-  reviewed_sha256: ce8eb1eebd4d698a8bed33396c8ac8358343305ba4d4671ab6b7824d39c88d7c
+  reviewed_sha256: 6c0082caf80b53cbb4d50de811c0a33eb6bcbc31a2fbf06fa38141b56c3d8a33
 - path: patterns.yaml
   role: support
   mode: inline
@@ -139240,7 +139484,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 5
     review_note: Reviewed IMP-0022 revision 5 - only its status (implemented) and its checker's name (capc) changed; this file's role is unchanged.
-  reviewed_sha256: 5b7150307f20e35c82cca3284dc26f3ca764ab91297fda5aef003c2ef04e2ef1
+  reviewed_sha256: 26251d78f985b14cda61a5bbf3ae49cf6efdc9da2aa93188587076e0264b5015
 - path: capsuleer-schemas/schemas/renderer-props.schema.json
   role: implementation
   mode: manifest

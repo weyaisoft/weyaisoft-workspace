@@ -17,7 +17,7 @@ import { STATE_WORDS } from './capsule-state'
 import { FoldToggle } from './fold'
 import { SettingField, type BoundSetting } from './setting-field'
 import { aboutBrandName } from './about'
-import { AppMap, MapTypes, type MapRow } from './app-map'
+import { AppMap, MapDrives, MapTypes, type MapRow } from './app-map'
 import { History } from './history'
 import { CommandLine } from './command'
 
@@ -149,7 +149,7 @@ function MenuRenderer(v: RendererView) {
 function KeymapRenderer(v: RendererView) { return <Surface view={v} /> }
 // An app_map draws the capsule tree, or with its view input types the capability matrix (goal 16).
 function AppMapRenderer(v: RendererView) {
-  return <Surface view={v} head="head" title="title">{v.inputs.view === 'types' ? <MapTypes view={v} /> : <AppMap view={v} />}</Surface>
+  return <Surface view={v} head="head" title="title">{v.inputs.view === 'types' ? <MapTypes view={v} /> : v.inputs.view === 'drives' ? <MapDrives view={v} /> : <AppMap view={v} />}</Surface>
 }
 // The store's saved change sets, newest first (src/history.tsx).
 function HistoryRenderer(v: RendererView) { return <Surface view={v} head="head" title="title"><History view={v} /></Surface> }

@@ -1083,6 +1083,36 @@ decisions:
     consequences:
       - "app/src/app-map.tsx Minimap and pick; app/src/style.css."
       - "The matrix views (contains and drives) are the last slice of goal 23."
+  - id: map_drives
+    date: "2026-11-10"
+    title: The app map shows what drives what from the capability matrix, as a third app_map view
+    status: accepted
+    context: >-
+      Goal 23 (REQ-0035, REQ-0050) asks for the capability matrix as a view in the app map. Goal 16's Types capsule
+      already draws types.json and contains.json: each type's renderer, forms, parts, hosts, events and actions. The
+      matrix's drives.json (23 events, 65 ops, 7 effects and 68 port groups at this commit) was in no view, so the map
+      could not say what an event starts, what an op takes and gives, what an effect needs, or which op ports one kind
+      of value joins.
+    decision: >-
+      Decided by the builder (wwud; owner can overturn). app_map's view input gains drives, and the Map page gets a third
+      app_map capsule, cas.pages.map.drives (What drives what), folded by default between Types and the tree. It draws a
+      section each for events (raised by, the capsule types that raise it, the scripts it starts, the script types that
+      can take it, what it carries with each kind), ops (purpose, what it takes and gives with each port's kind, where its
+      other ports come from, its exits, its settings, whether it can be a script step, whether it keeps state), effects
+      (purpose, handler, ports, approval, money, how long a request waits) and the kinds of value that join ports (the op
+      ports that give and take each, named by the value type in short words: its kind, what it holds, its field, case or
+      choice names, and its unit, format, target, bounds, size limits, uniqueness and best, each detail by the kind it
+      belongs to). A type variable names the kinds it may be, the settings that limit them (kinds_when) and its unit; a
+      {from} type says the rule core.schema.json gives for working it out (what its value_type holds, the state field's
+      type, and so on), never a setting the op doesn't have; a port that exists only for some settings says which; a
+      request lifetime reads in hours, minutes or seconds. A shape or rule the view doesn't know says so rather than guess,
+      and a drives file without its four lists is refused with a reason. On the matrix at this commit no two value rows
+      read alike; that rests on the data, and src/map-drives.test.tsx asserts it on the real file. Every entry is a closed disclosure row, as in Types, and each row is one
+      Tab stop while the capsule is unfolded; drives.json loads in its own chunk. The tree moves to placement.order 3.
+    consequences:
+      - "capsuleer-schemas/schemas/renderer-contracts.json lists drives among app_map's views; packages/cas/frame/pages.map.drives.json sets it; app/src/app-map.tsx MapDrives draws it with 75 CAS words."
+      - "app/src/map-drives.test.tsx proves every entry of drives.json is drawn with its lines; app/map-types-browser.test.mjs proves the capsule's place, folding and keyboard path at 1440, 375 and 320 px."
+      - "The witnesses drives.json lists for each port group (the test capsules that prove a pairing) are not drawn; they are evidence for the checker, not something a person looks up."
   - id: matrix_in_app_map
     date: "2026-11-10"
     title: The app map shows the capability matrix as a Types capsule, and the command bar offers each type's matrix actions
