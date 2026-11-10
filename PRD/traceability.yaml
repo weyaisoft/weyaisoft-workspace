@@ -10790,7 +10790,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 1ee43b62444d0f3233979f56eb1a7187d5923c36505698b4564d5193c8ae0b96
+  reviewed_sha256: 62d0a2a4471371f6c28e3d4269c91c1073ae70009fd7750417a72891698f4998
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -13514,7 +13514,7 @@ files:
   - id: TST-0019
     reviewed_revision: 5
     review_note: Ticket 2763 - the app map zooms into a capsule and back.
-  reviewed_sha256: 3493f750438c6d183888b969d297408549447a4af50bd565c3b1f10735bfbf35
+  reviewed_sha256: 036860fd67b858fd363eceeddfe0d4bb22648436c8038086ad24e987caefcb56
 - path: app/help-browser.test.mjs
   role: test
   mode: inline
@@ -16499,7 +16499,7 @@ files:
   - id: TST-0018
     reviewed_revision: 6
     review_note: Ticket 2095 - exercise the header brand alongside the other focus stops in forward and reverse walks.
-  reviewed_sha256: 1c720bccf0679612a012b178f6c19178217378ffe14d85b0e1005867779269d5
+  reviewed_sha256: 476f24efaf186501a3f6c93b55f6c1ae3780ae6f7598dba3675fdab41a118117
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -18366,7 +18366,7 @@ files:
   - id: IMP-0024
     reviewed_revision: 3
     review_note: Cited when goal 14 gave the map its coordinates; reviewed against revision 3.
-  reviewed_sha256: 4a1550c34ab8e54c840dfd2d9e35fffbd5b949e10ff14e03f40cfc79388d42ad
+  reviewed_sha256: 85529d891e23a5052101e67b488f398857ae496092c19d2bb07b08fbdfef8b50
 - path: app/src/as-of.test.ts
   role: test
   mode: inline
@@ -25398,7 +25398,7 @@ files:
   - id: TST-0019
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: null
+  reviewed_sha256: c7db8ab83d3389ea2a3fbfd196e84f322046a7267948f029255181d815b51298
 - path: app/src/move-up.test.tsx
   role: test
   mode: inline
@@ -27108,7 +27108,7 @@ files:
   - id: IMP-0016
     reviewed_revision: 5
     review_note: Ticket 1877 - provenance follows the same six-layer order setting() resolves in.
-  reviewed_sha256: 4f2e21eba4b329e2aa545b948e953fb883e5fbb11a293ee485fc8ffc32c321ed
+  reviewed_sha256: 96799cc80c05de61cdec8d3719fa331e50f63f3a78871102fecac334b8096d82
 - path: app/src/keep-focus-edges.test.tsx
   role: test
   mode: inline
@@ -27877,7 +27877,7 @@ files:
   - id: TST-0019
     reviewed_revision: 5
     review_note: Ticket 2763 - the app map zooms into a capsule and back.
-  reviewed_sha256: 23eea41961536fe3f80b9264f750773f74ce724f061f52d89e302cf12049a191
+  reviewed_sha256: 57b2bb2d60a03cbaa40da4e6182ef15421961c91853c7be39e93b45c5f1fdca7
 - path: app/src/menu.css
   role: implementation
   mode: inline
@@ -34468,7 +34468,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 96ca2bbceb483baea9cc7fe5fb1ab3f23bb42612a9f29a006b636409f9dd2d6d
+  reviewed_sha256: 6966bff45192c89a33e5d0d39ced16b35beda93938a870508e74a18a1c4bf8fb
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
@@ -114230,7 +114230,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 5665d618d8e195c3492f0f2798f4bd82ab77ef2a508b693088485c0895f9666f
+  reviewed_sha256: cff61041abcece2b9c6c812f3fbc7dbf35c95552da8a1325a18329f5c30273a7
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -119368,7 +119368,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 518205b20e877e049449135f1efbfb6faf9358361f287538cbb62053afb50d34
+  reviewed_sha256: e6bbbc72d5a41b3ead382d0e502a1131ec122c127ccb7ad9c1280c62ebe2b4a5
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -133534,7 +133534,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: 36a92a2d4b67f5b5e11a233ce6ba82531f65335901285f976b7026a856d48be2
+  reviewed_sha256: 378194ca73172db01188b1b19109522388e04abbab6e6e180feeb122053928f1
 - path: packages/cas/manual.md
   role: support
   mode: generated
