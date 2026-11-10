@@ -6257,7 +6257,7 @@
   },
   {
    "id": "reset_signals",
-   "purpose": "Takes a new baseline for every signal a capsule has switched on, so changed and moved read false again; the next observation sets the baseline and raises nothing.",
+   "purpose": "Clears the baselines of every signal a capsule has switched on; the next observation takes new ones and raises nothing, so changed and moved read false from then on.",
    "handler": "signals",
    "ports": [
     {

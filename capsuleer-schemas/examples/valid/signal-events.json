@@ -29,7 +29,7 @@
       },
       "text": {
         "title_key": "capsule.signalseen.s.title",
-        "intent": "Resets a capsule's signals when it comes into view.",
+        "intent": "Resets a capsule's signals whenever its visible signal flips.",
         "description": "A script that starts on the signal visible event, reads the capsule, its new value and every signal it has switched on, and takes the reset signals effect for that capsule."
       },
       "logic": {
@@ -84,7 +84,7 @@
       },
       "text": {
         "title_key": "capsule.signalseen.s.start.title",
-        "intent": "Resets a capsule's signals when it comes into view.",
+        "intent": "Resets a capsule's signals whenever its visible signal flips.",
         "description": "A script that starts on the signal visible event, reads the capsule, its new value and every signal it has switched on, and takes the reset signals effect for that capsule."
       },
       "home": {
@@ -169,7 +169,7 @@
       },
       "text": {
         "title_key": "capsule.signalseen.s.reset.title",
-        "intent": "Resets a capsule's signals when it comes into view.",
+        "intent": "Resets a capsule's signals whenever its visible signal flips.",
         "description": "A script that starts on the signal visible event, reads the capsule, its new value and every signal it has switched on, and takes the reset signals effect for that capsule."
       },
       "home": {
@@ -216,7 +216,7 @@
       },
       "text": {
         "title_key": "capsule.signalseen.s.end.title",
-        "intent": "Resets a capsule's signals when it comes into view.",
+        "intent": "Resets a capsule's signals whenever its visible signal flips.",
         "description": "A script that starts on the signal visible event, reads the capsule, its new value and every signal it has switched on, and takes the reset signals effect for that capsule."
       },
       "home": {
