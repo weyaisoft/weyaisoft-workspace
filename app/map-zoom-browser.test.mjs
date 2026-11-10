@@ -278,6 +278,25 @@ for (const width of [1440, 375]) {
       expect(strip.y + strip.height).toBeLessThanOrEqual(row.y)
       await page.mouse.wheel(0, 2000)
       await expect.poll(() => minimap.boundingBox().then(after => Math.round(after.y))).toBe(0)
+      // A floating bar (positioned, with no z-index, later in the page) still paints over the stuck strip.
+      expect(await page.evaluate(() => {
+        const strip = document.querySelector('[data-map-minimap]').getBoundingClientRect(), bar = document.createElement('div')
+        bar.style.cssText = `position: fixed; left: ${strip.left}px; top: 0; width: 40px; height: 40px`
+        document.body.append(bar)
+        const over = document.elementFromPoint(strip.left + 20, 20) === bar
+        bar.remove()
+        return over
+      })).toBe(true)
+      // Keys and Tab never leave the focused row, or a button in it, under the strip, even with the row scrolled under it.
+      const clear = () => page.evaluate(() => document.activeElement.getBoundingClientRect().top >=
+        document.querySelector('[data-map-minimap]').getBoundingClientRect().bottom - 0.5)
+      for (const key of ['ArrowUp', 'Home', 'End', 'ArrowUp']) {
+        await page.keyboard.press(key)
+        await expect.poll(clear, key).toBe(true)
+      }
+      await page.mouse.wheel(0, (await page.evaluate(() => document.activeElement.getBoundingClientRect().top)) - 20)
+      await page.keyboard.press('Tab')
+      await expect.poll(clear, 'Tab').toBe(true)
       expect(await fits(page)).toBe(true)
       expect(errors).toEqual([])
     } finally { await page.close() }

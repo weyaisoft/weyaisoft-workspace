@@ -593,7 +593,7 @@ function Minimap({ rows, current, tree, pick }: { rows: readonly MapRow[]; curre
   const wide = Math.max(1, 4 * perPixel), mark = 6 * perPixel
   return <svg ref={strip} className="app-map-minimap" viewBox={`0 0 ${rows.length} 40`} preserveAspectRatio="none" aria-hidden="true"
     focusable="false" data-map-minimap="" onClick={choose}>
-    {seen && <rect className="app-map-minimap-seen" x={seen[0]} y="0" width={seen[1] - seen[0] + 1} height="40" data-map-minimap-seen="" />}
+    {seen && <rect className="app-map-minimap-seen" x={seen[0]} y="0.5" width={seen[1] - seen[0] + 1} height="39" data-map-minimap-seen="" />}
     <path className="app-map-minimap-rows" d={bars} />
     {at >= 0 && <g data-map-minimap-current={current}>
       <rect className="app-map-minimap-current" x={at + 0.5 - wide / 2} y="6" width={wide} height="34" />
