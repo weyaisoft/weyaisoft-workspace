@@ -17980,10 +17980,7 @@ files:
 - path: app/src/app-map.test.ts
   role: test
   mode: inline
-  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013
-    BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026
-    BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0035
-    ARC-0016 IMP-0021 TST-0019).
+  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0035 REQ-0043 ARC-0016 ARC-0020 IMP-0021 IMP-0024 TST-0019 TST-0028).
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -18072,15 +18069,27 @@ files:
   - id: REQ-0035
     reviewed_revision: 2
     review_note: Ticket 2707 - every compiled capsule gets one row; search finds a capsule by name or id with its ancestors.
+  - id: REQ-0043
+    reviewed_revision: 2
+    review_note: Cited when goal 14 gave the map its coordinates; reviewed against revision 2.
   - id: ARC-0016
     reviewed_revision: 3
     review_note: Ticket 2707 - the structure view draws the capsule tree from the image.
+  - id: ARC-0020
+    reviewed_revision: 3
+    review_note: Cited when goal 14 gave the map its coordinates; reviewed against revision 3.
   - id: IMP-0021
     reviewed_revision: 5
     review_note: Ticket 2707 - tests the first slice of the app map, the structure view and search.
+  - id: IMP-0024
+    reviewed_revision: 3
+    review_note: Cited when goal 14 gave the map its coordinates; reviewed against revision 3.
   - id: TST-0019
     reviewed_revision: 5
     review_note: Ticket 2707 - the map shows every capsule, home cycles and missing titles included; search ignores case.
+  - id: TST-0028
+    reviewed_revision: 3
+    review_note: Cited when goal 14 gave the map its coordinates; reviewed against revision 3.
   reviewed_sha256: ac80e91d63ce97b336ad82d9d535e85ee1e9c702769ad6ce26608a522a33c68b
 - path: app/src/app-map.tsx
   role: implementation

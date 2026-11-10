@@ -191,25 +191,28 @@ export function AppMap({ view }: { view: RendererView }) {
   const shown = rows.filter(row => kept.has(row.id))
   // The row Tab reaches: the last one focused while it's shown, or the first shown row.
   const current = shown.some(row => row.id === active) ? active : shown[0]?.id
-  // The current row's box while its capsule is drawn: one box read each frame, redrawn only when its words change.
-  const [box, setBox] = useState<string>()
-  const { boxes, word } = view
-  useLayoutEffect(() => {
-    if (current === undefined || !boxes) return setBox(undefined)
-    let frame = 0
-    const read = () => {
-      const found = boxes(current)
-      setBox(found && boxWords(word, found))
-      frame = requestAnimationFrame(read)
-    }
-    read()
-    return () => cancelAnimationFrame(frame)
-  }, [current, boxes, word])
   // The zoomed capsule, drawn from the image the engine draws (the layout context's), while the image holds it.
   const image = useContext(LayoutContext)?.image
   const [zoom, setZoom] = useState<string>()
   const zoomed = useMemo(() => image && zoom !== undefined && Object.hasOwn(image.capsules, zoom) ? mapZoom(image, zoom) : undefined,
     [image, zoom])
+  // The current row's box while its capsule is drawn and the tree shows (not zoomed in): one box read each frame,
+  // redrawn only when its words change.
+  const [box, setBox] = useState<string>()
+  const { boxes, word } = view
+  const zoomedIn = zoomed !== undefined
+  useLayoutEffect(() => {
+    if (current === undefined || !boxes || zoomedIn) return setBox(undefined)
+    const words = boxTemplate(word)
+    let frame = 0
+    const read = () => {
+      const found = boxes(current)
+      setBox(found && boxWords(words, found))
+      frame = requestAnimationFrame(read)
+    }
+    read()
+    return () => cancelAnimationFrame(frame)
+  }, [current, boxes, word, zoomedIn])
   const titles = useMemo(() => new Map(rows.map(row => [row.id, row.title])), [rows])
   const body = useRef<HTMLDivElement>(null)
   // Zooming moves focus to the breadcrumb of where it went; back on the tree, to the row of the capsule it left.
@@ -349,10 +352,14 @@ function Zoom({ view, zoom, title, go }: { view: RendererView; zoom: MapZoom; ti
   </>
 }
 
-// A box in the map's words, each value as layout.box gives it. An image built before the word existed keeps the English.
-function boxWords(word: RendererView['word'], box: { x: number; y: number; width: number; height: number }) {
-  let words = 'At {x}, {y} px, {width} × {height} px'
-  try { const found = word('cas.map.box'); if (found.trim()) words = found } catch { /* The image predates the key. */ }
+// The map's words for a box, from its text table; an image built before the word existed keeps the English.
+export function boxTemplate(word: RendererView['word']) {
+  try { const found = word('cas.map.box'); if (found.trim()) return found } catch { /* The image predates the key. */ }
+  return 'At {x}, {y} px, {width} × {height} px'
+}
+
+// A box in those words, each value as layout.box gives it.
+export function boxWords(words: string, box: { x: number; y: number; width: number; height: number }) {
   return words.replaceAll('{x}', () => decimal(box.x)).replaceAll('{y}', () => decimal(box.y))
     .replaceAll('{width}', () => decimal(box.width)).replaceAll('{height}', () => decimal(box.height))
 }
