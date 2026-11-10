@@ -98,7 +98,7 @@ test('settingValuesAsOfTime gives the values at the last revision saved by then,
     const fake = fakeStore({ values: [], revision: 0 })
     clock.mockReturnValue(T)
     await expect(settingValuesAsOfTime(address, T, fake.fetch)).rejects.toThrow(
-      `The store can't give the values at ${new Date(T).toISOString()}: History holds no saved changes yet, so it can't look back to time ${T}`)
+      `The store can't give the values at ${new Date(T).toISOString()}: History holds no saved changes you can see yet, so it can't look back to time ${T}`)
     await saveSettings(address, 0, [{ ...width, value: 1111, replaces_revision: null }], 'Width', fake.fetch)
     clock.mockReturnValue(T + 1000)
     await saveSettings(address, 1, [{ ...width, value: 1222, replaces_revision: 1 }], 'Width again', fake.fetch)
@@ -110,14 +110,26 @@ test('settingValuesAsOfTime gives the values at the last revision saved by then,
     expect(first).toEqual(await settingValuesAsOf(address, 1, fake.fetch))
     expect([first.revision, first.values.map(v => v.value)]).toEqual([1, [1111]])
     expect([(await at(1000)).revision, (await at(5000)).values.map(v => v.value)]).toEqual([2, [1222]])
-    const range = `the log covers saved times ${T} to ${T + 5000} (milliseconds since 1970)`
-    await expect(at(-1)).rejects.toThrow(`Time ${T - 1} is before the log began; ${range}`)
+    const range = `your history covers saved times ${T} to ${T + 5000} (milliseconds since 1970)`
+    await expect(at(-1)).rejects.toThrow(`Time ${T - 1} is before your history began; ${range}`)
     await expect(at(5001)).rejects.toThrow(`Time ${T + 5001} is after now; ${range}`)
     const calls = fake.calls.length
-    for (const time of [-1, 1.5, Number.MAX_SAFE_INTEGER + 1]) await expect(settingValuesAsOfTime(address, time, fake.fetch)).rejects.toThrow(/whole number of milliseconds/)
+    for (const time of [-1, 1.5, 8.64e15 + 1, Number.MAX_SAFE_INTEGER + 1]) await expect(settingValuesAsOfTime(address, time, fake.fetch)).rejects.toThrow(/whole number of milliseconds/)
     expect(fake.calls.length).toBe(calls)
-    const odd = fakeStore({ reply: { setting_values_as_of_time: { body: JSON.stringify([0, [-1, [], [], []]]) } } })
-    await expect(settingValuesAsOfTime(address, T, odd.fetch)).rejects.toThrow(/setting_values_as_of_time reply is not the values at/)
+    // The store never answers a time with revision 0, the state before every revision.
+    for (const revision of [-1, 0]) {
+      const odd = fakeStore({ reply: { setting_values_as_of_time: { body: JSON.stringify([0, [revision, [], [], []]]) } } })
+      await expect(settingValuesAsOfTime(address, T, odd.fetch)).rejects.toThrow(/setting_values_as_of_time reply is not the values at/)
+    }
+    // Someone else's save at T + 2000 is theirs alone: this profile's revision stays 2 at that time.
+    clock.mockReturnValue(T + 2000)
+    await saveSettings({ ...address, profile: 'someone.else' }, 2, [{ ...width, value: 1333, replaces_revision: null }], 'Theirs', fake.fetch)
+    clock.mockReturnValue(T + 5000)
+    const theirs = { ...address, profile: 'someone.else' }
+    expect([(await at(2000)).revision, (await settingValuesAsOfTime(theirs, T + 2000, fake.fetch)).revision]).toEqual([2, 3])
+    // Their history starts at their own save: an earlier time is refused with their range, never this profile's save times.
+    await expect(settingValuesAsOfTime(theirs, T + 1999, fake.fetch)).rejects.toThrow(
+      `Time ${T + 1999} is before your history began; your history covers saved times ${T + 2000} to ${T + 5000}`)
   } finally {
     clock.mockRestore()
   }

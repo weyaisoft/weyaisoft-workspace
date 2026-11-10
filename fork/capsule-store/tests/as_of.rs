@@ -143,7 +143,7 @@ fn a_revision_outside_the_log_is_refused_with_the_range_it_covers() {
 #[test]
 fn as_of_a_time_is_the_state_at_the_last_revision_saved_by_then_and_a_time_outside_the_log_is_refused_with_its_range() {
     let mut store = loaded();
-    assert_eq!(revision_at(&store, SAVED_MS).unwrap_err(), format!("History holds no saved changes yet, so it can't look back to time {SAVED_MS}"));
+    assert_eq!(revision_at(&store, SAVED_MS, Some("mia")).unwrap_err(), format!("History holds no saved changes you can see yet, so it can't look back to time {SAVED_MS}"));
     for (n, value) in [1111, 1222, 1333].into_iter().enumerate() {
         store.clock_ms = SAVED_MS + 1000 * n as u64;
         let replaces = if n == 0 { Value::Null } else { json!(n) };
@@ -151,21 +151,63 @@ fn as_of_a_time_is_the_state_at_the_last_revision_saved_by_then_and_a_time_outsi
     }
     store.clock_ms = SAVED_MS + 5000;
     for (offset, revision) in [(0, 1), (999, 1), (1000, 2), (1999, 2), (2000, 3), (4000, 3), (5000, 3)] {
-        assert_eq!(revision_at(&store, SAVED_MS + offset).unwrap(), revision, "at +{offset} ms");
-        for person in [Some("mia"), Some("ann"), None] {
-            assert_eq!(setting_values_as_of_time(&store, SAVED_MS + offset, None, person).unwrap(), as_of(&store, revision, person), "at +{offset} ms for {person:?}");
+        assert_eq!(revision_at(&store, SAVED_MS + offset, Some("mia")).unwrap(), revision, "at +{offset} ms");
+        assert_eq!(setting_values_as_of_time(&store, SAVED_MS + offset, None, Some("mia")).unwrap(), as_of(&store, revision, Some("mia")));
+        // Every save is mia's own, so history shows ann and a reader with no profile none of them: no time is covered, and
+        // no save time is named.
+        for person in [Some("ann"), None] {
+            assert_eq!(setting_values_as_of_time(&store, SAVED_MS + offset, None, person).unwrap_err(),
+                format!("History holds no saved changes you can see yet, so it can't look back to time {}", SAVED_MS + offset));
         }
     }
     let held = |offset: u64| setting_values_as_of_time(&store, SAVED_MS + offset, Some("rooms.main"), Some("mia")).unwrap().values.into_iter()
         .find(|v| v.id == address(Some("mia"))).map(|v| serde_json::from_str::<Value>(&v.body).unwrap()["value"].clone());
     assert_eq!((held(500), held(1500), held(4500)), (Some(json!(1111)), Some(json!(1222)), Some(json!(1333))));
-    let range = format!("the log covers saved times {SAVED_MS} to {} (milliseconds since 1970)", SAVED_MS + 5000);
+    let range = format!("your history covers saved times {SAVED_MS} to {} (milliseconds since 1970)", SAVED_MS + 5000);
     assert_eq!(setting_values_as_of_time(&store, SAVED_MS - 1, None, Some("mia")).unwrap_err(),
-        format!("Time {} is before the log began; {range}", SAVED_MS - 1), "never the current or a guessed state");
-    assert_eq!(revision_at(&store, SAVED_MS + 5001).unwrap_err(), format!("Time {} is after now; {range}", SAVED_MS + 5001));
+        format!("Time {} is before your history began; {range}", SAVED_MS - 1), "never the current or a guessed state");
+    assert_eq!(revision_at(&store, SAVED_MS + 5001, Some("mia")).unwrap_err(), format!("Time {} is after now; {range}", SAVED_MS + 5001));
     // A clock that went back between saves: the revision is the last one saved before the first save after the time.
     store.log.get_mut(&3).unwrap().saved_ms = SAVED_MS + 500;
-    assert_eq!(revision_at(&store, SAVED_MS + 700).unwrap(), 1, "revision 2, saved later, comes before 3 in the log");
+    assert_eq!(revision_at(&store, SAVED_MS + 700, Some("mia")).unwrap(), 1, "revision 2, saved later, comes before 3 in the log");
+}
+
+#[test]
+fn as_of_a_time_never_moves_at_the_save_time_of_a_change_set_history_hides_from_the_reader() {
+    let mut store = loaded();
+    for (n, person) in ["mia", "ann", "mia"].into_iter().enumerate() {
+        store.clock_ms = SAVED_MS + 1000 * n as u64;
+        let stored = if n == 2 { 2 } else { 1 };
+        let replaces = if n == 2 { json!(1) } else { Value::Null };
+        save(&mut store, person, json!([{"value":width(Some(person), 1000 + n as u64, stored),"replaces_revision":replaces}]), json!([]));
+    }
+    store.clock_ms = SAVED_MS + 5000;
+    let at = |offset: u64, person| revision_at(&store, SAVED_MS + offset, person).unwrap();
+    // Ann's save at +1000 ms is hers alone: mia's revision stays 1 until her own next save, and ann's history starts at it.
+    assert_eq!([at(0, Some("mia")), at(999, Some("mia")), at(1000, Some("mia")), at(1999, Some("mia")), at(2000, Some("mia"))], [1, 1, 1, 1, 3]);
+    assert_eq!([at(1000, Some("ann")), at(2000, Some("ann"))], [2, 2]);
+    assert_eq!(revision_at(&store, SAVED_MS + 999, Some("ann")).unwrap_err(), format!("Time {} is before your history began; your history \
+        covers saved times {} to {} (milliseconds since 1970)", SAVED_MS + 999, SAVED_MS + 1000, SAVED_MS + 5000), "never mia's save times");
+    assert_eq!(revision_at(&store, SAVED_MS + 5000, None).unwrap_err(),
+        format!("History holds no saved changes you can see yet, so it can't look back to time {}", SAVED_MS + 5000), "no save time named");
+    // What mia reads at +1500 ms is what held then: ann's save changed nothing she may read.
+    assert_eq!(setting_values_as_of_time(&store, SAVED_MS + 1500, None, Some("mia")).unwrap().values, as_of(&store, 2, Some("mia")).values);
+    // Mia's history starts at her own first save, even when someone else saved first.
+    let mut later = loaded();
+    for (n, person) in ["ann", "mia"].into_iter().enumerate() {
+        later.clock_ms = SAVED_MS + 1000 * n as u64;
+        save(&mut later, person, json!([{"value":width(Some(person), 2000 + n as u64, 1),"replaces_revision":null}]), json!([]));
+    }
+    assert_eq!(revision_at(&later, SAVED_MS, Some("mia")).unwrap_err(), format!("Time {SAVED_MS} is before your history began; your history \
+        covers saved times {} to {} (milliseconds since 1970)", SAVED_MS + 1000, SAVED_MS + 1000), "never ann's save time");
+    assert_eq!(revision_at(&later, SAVED_MS + 1000, Some("mia")).unwrap(), 2);
+    // A clock that went back past someone else's save: mia's answer moves only at her own saves.
+    store.log.get_mut(&3).unwrap().saved_ms = SAVED_MS + 500;
+    let at = |offset: u64, person| revision_at(&store, SAVED_MS + offset, person).unwrap();
+    assert_eq!([at(499, Some("mia")), at(500, Some("mia")), at(999, Some("mia"))], [1, 3, 3]);
+    // A malformed change set by then is refused, as history refuses it, never skipped.
+    store.log.get_mut(&2).unwrap().change_set = "[]".into();
+    assert_eq!(revision_at(&store, SAVED_MS + 1500, Some("mia")).unwrap_err(), "logged change set 2 is not a JSON object");
 }
 
 #[test]
