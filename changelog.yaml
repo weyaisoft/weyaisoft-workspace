@@ -3144,6 +3144,25 @@ entries:
       - capsuleer-schemas/examples/invalid/text-wired-secret.json
       - capsuleer-schemas/examples/invalid/secret-wired-other-purpose.json
   - date: "2026-11-10"
+    task_id: goal22a_theme_follow_rules
+    summary: Goal 22 slice a - with Follow device on, the app's theme follows the device's light or dark mode live; ordered theme rules by page and time of day pick the theme otherwise, and the person's own pick wins. Settings catalogue 8 adds appearance.theme_follow_device and appearance.theme_rules, and Settings shows a Follow device switch beside Theme.
+    status: verified
+    changes:
+      - "Settings catalogue 8 (release 7 kept, migration 8, ledger, text) with appearance.theme_follow_device and appearance.theme_rules; capc checks each rule (theme the world holds, times of day, page); decision theme_follow_rules_and_shapes."
+      - "app/src/theme.ts - activeTheme's order (own Follow device, own theme, first matching rule, Follow device for everyone, theme for everyone, default), the live device query, and a rule clock that aims at each edge's wall-clock time and reads the clock again when the page shows or takes focus; a Follow device value that isn't on or off is an error."
+      - "The Settings Follow device switch from a capsule document; one valid example (theme-follow-and-rules.json) and four refused ones; the store's catalogue tests step to version 8."
+      - "PRD/triage.md - the review and UI check points (global override and Follow device, a from-equals-to rule, a rule page naming a non-page, the Theme field showing the pick while Follow device chooses)."
+    verification:
+      - "From app/ - src/theme.test.tsx 29 passed; the sleep and Follow device value tests fail on the earlier theme.ts. fork/capsule-store - cargo test --test catalogue_revisions 19 passed, --test as_of 8 passed. capsule-compiler - incremental 23 passed, corpus 3 and catalogue_changes 5 passed. scripts.tests.test_dev_store_refresh 62 passed."
+      - "Code review (internal review-high): blocking - a stale trace hash and the store's catalogue tests not stepped to 8; non-blocking - the rule clock across a clock change and sleep, Follow device type, the example's page rule, a stale comment, no page-switch test. All fixed (53946699); the re-review passed, with three stale comments fixed after it."
+      - "UI check (internal qa-high, headless, store copy temp/cas-22): pass - keyboard Tab and Space turn the switch on and off with focus kept after the save redraws; mouse and label clicks work; with it on the app restyles in 110-157 ms on a device flip with no reload; at 1440, 375 and 320 no sideways overflow; announced as switch Follow device, checked; one non-blocking point on triage."
+      - "Live check on a fresh copy of owner's store (temp/cas-22, store port 3423) - the refresh stepped the setting catalogue from 1 to 8 one released version at a time; at 1440 and 320, Follow device on, the device going light restyled the app (surface #14171c to #f3f5f8) in 68 ms and 53 ms, and back again, with 1 page load, no sideways overflow and no console errors."
+      - "Local gate at ef49925f (scripts/ci.py --event pr --base origin/main, origin/main 3d739169) - 17 steps passed in 2846.7s, vitest related on 61 changed files 1486.2s."
+    evidence:
+      - app/src/theme.test.tsx
+      - app/src/theme.ts
+      - fork/capsule-store/tests/catalogue_revisions.rs
+  - date: "2026-11-10"
     task_id: goal20_component_type_revisions
     summary: Goal 20 slices a and b - a use pins an exact component revision or follows the latest; a changed type default reaches every capsule without its own value; an exact use behind its component keeps running the revision it pins, held, and its Map row offers the newer revision with Move up.
     status: verified

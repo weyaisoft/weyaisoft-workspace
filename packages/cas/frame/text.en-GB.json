@@ -272,6 +272,8 @@
     "cas.pages.settings.note-opacity.help": "How opaque the floating note on Home is, from 0 to 100 per cent.",
     "cas.pages.settings.theme.title": "Theme",
     "cas.pages.settings.theme.help": "The colours the whole workspace uses: dark, light or a theme added from a file. The change applies straight away.",
+    "cas.pages.settings.theme-follow-device.title": "Follow device",
+    "cas.pages.settings.theme-follow-device.help": "Use the light or dark theme to match your device, and change with it. When it is on, the theme above is used only if it matches.",
     "cas.setting.no_store": "Read-only without a store",
     "cas.setting.not_personal": "Can't take a personal value",
     "cas.setting.locked": "Locked by its type",
