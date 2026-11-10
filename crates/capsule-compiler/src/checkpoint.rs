@@ -566,6 +566,11 @@ impl crate::Session {
             if let Some(migration) = &revision.carried { appended.push((format!("{name}.catalogues[{i}].migration"), migration.clone())); }
             revisions.push(revision);
         }
+        // Decision use_revision_latest: a held revision the change set writes is a document of its own, and one it
+        // drops leaves with its document, as the store writes and removes their rows.
+        let (written, dropped) = change.trial.holds();
+        appended.extend(written.iter().cloned());
+        removed.extend(dropped.iter().cloned());
         // Check every new identity before editing any source or installing the accepted world.
         check_document_names(appended.iter().map(|(name, _)| name.as_str())).map_err(|e| e.json().to_string())?;
         for (offset, (source, _)) in appended.iter().enumerate() {

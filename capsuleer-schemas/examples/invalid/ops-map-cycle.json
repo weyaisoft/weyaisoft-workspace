@@ -48,7 +48,7 @@
               "max_items": 4
             },
             "component": "typeops.mapper",
-            "revision": 1
+            "revision": 2
           }
         },
         "home": {
@@ -66,6 +66,56 @@
         ]
       },
       "replaces_revision": null
+    },
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "typeops.mapper",
+        "type": {
+          "id": "program",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "typeops"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "typeops"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.typeops.mapper.title",
+          "intent": "Checks the mapper operation contract.",
+          "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+        },
+        "ports": [
+          {
+            "name": "item",
+            "direction": "in",
+            "value_type": {
+              "kind": "decimal",
+              "min": "-100",
+              "max": "100",
+              "unit": "percent"
+            }
+          },
+          {
+            "name": "out",
+            "direction": "out",
+            "value_type": {
+              "kind": "decimal",
+              "min": "-100",
+              "max": "100",
+              "unit": "percent"
+            }
+          }
+        ]
+      },
+      "replaces_revision": 1
     }
   ],
   "delete": [],

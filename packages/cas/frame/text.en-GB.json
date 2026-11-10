@@ -93,6 +93,8 @@
     "cas.map.search": "Search by name or id",
     "cas.map.hidden": "Hidden",
     "cas.map.final": "Can't be brought back",
+    "cas.map.offer": "Revision {revision} available",
+    "cas.map.move_up": "Move up",
     "cas.map.none": "No capsule's name or id contains this text.",
     "cas.map.zoom_in": "Zoom in",
     "cas.map.all": "Map",

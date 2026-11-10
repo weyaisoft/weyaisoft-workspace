@@ -39,3 +39,26 @@ fn a_changed_committed_file_is_refused_by_name() {
     let stderr = String::from_utf8(run.stderr).unwrap();
     assert_eq!(stderr, "matrix differs: drives.json; run capc matrix\n");
 }
+
+/// Goal 17 (REQ-0051): the matrix describes the secret type and op, and names no secret capsule's handle; the
+/// examples' secret capsules are compiled into the world it's generated from, so a matrix built from capsules would.
+#[test]
+fn the_matrix_names_the_secret_type_but_no_secrets_handle() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../capsuleer-schemas");
+    let mut handles = vec![];
+    for entry in fs::read_dir(root.join("examples/valid")).unwrap() {
+        let doc: serde_json::Value = serde_json::from_str(&fs::read_to_string(entry.unwrap().path()).unwrap()).unwrap();
+        for capsule in doc["capsules"].as_array().into_iter().flatten() {
+            if capsule["logic"]["op"]["name"] == "secret" {
+                handles.push(capsule["logic"]["op"]["handle"].as_str().unwrap().to_string());
+            }
+        }
+    }
+    assert!(!handles.is_empty(), "the examples hold secret capsules");
+    let text: String = ["types.json", "contains.json", "drives.json", "report.json"].iter()
+        .map(|f| fs::read_to_string(root.join("matrix").join(f)).unwrap()).collect();
+    assert!(text.contains("\"secret\""), "the matrix describes the secret type");
+    for handle in &handles {
+        assert!(!text.contains(handle.as_str()), "the matrix names secret handle {handle}");
+    }
+}

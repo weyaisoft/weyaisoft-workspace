@@ -157,7 +157,7 @@ checks directions and required/many flags, enforces shared compare input types a
 units, checks unit dimensions for conversions and validates list component interfaces.
 Unknown declared and bound ports include nearest-name suggestions.
 
-Secret ports (ticket 282) bind only to their component's secret input of the same purpose. On today's traces,
+Secret ports (ticket 282) bind only to their component's secret input of the same purpose, and a secret input bound to a readable port is refused (`T_SECRET_BINDING`), since it would put the secret into that value. On today's traces,
 `secret_record` mirrors the reference's `secretRecord`: a record of a secret port names a handle, and a source other
 than its own port, only where exactly one secret can arrive there (`T_SECRET_RECORD`). On older traces, the types
 phase checks one thing. A record whose port or source no longer resolves, at a step a secret can reach under today's
@@ -165,7 +165,9 @@ wiring, is refused (`T_SECRET_UNRESOLVED`), and the trace must be rewritten or d
 record falls under the redacted older-trace relaxation, checked by acceptance.
 
 Logic checks wire endpoints, directions, types and units, required inputs, competing
-writers and cycles without a stateful break. It validates script membership, exits,
+writers and cycles without a stateful break. A wire with a secret on one side and a
+readable value or another purpose's secret on the other is `L_SECRET_WIRE`, not a type
+mismatch: it would put a secret into text or a number, or pass a value off as a secret. It validates script membership, exits,
 catch overlap, reachability, cycles, finally coverage, loop-index scope and timer-start
 dominance. Programs and scripts account for nested calls, loops, joined paths and
 compensation effects. State machines check guards, actions, reachability, unguarded

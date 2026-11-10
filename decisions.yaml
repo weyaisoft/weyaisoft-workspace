@@ -808,6 +808,8 @@ decisions:
     decision: Both hold, as REQ-0007 is written - values, layouts and other change sets keep updating a running app live, but the type revisions it started on stay until it restarts, and a newer type revision shows as waiting for a restart. Built in goal 20.
     consequences:
       - "PRD/goals.md goal 20's done line says so; REQ-0007 is unchanged."
+      - "Built in slice 20c (app/src/live-store.ts keptTypes): a capsule the store re-puts at a newer version of its type keeps its whole drawn entry until the restart, since its new declaration is pinned to the newer type and no part of it can be drawn against the older one. Later edits to those capsules wait with it, and the status line says their capsules stay as they are; stored values and every capsule of another type still update live. A save built from a kept entry carries its older revision, which the store refuses as stale and the app shows."
+      - "A capsule that first appears after its type was started, at the newer version, is drawn at that version while the type still shows as waiting, so one type can run at two versions until the restart (live-store.test.tsx, live.bar.new)."
   - id: drag_and_layout_machines
     date: "2026-11-09"
     title: Drag and the held layout switch run on machines the capsules name, like bar and pop-out
@@ -1109,3 +1111,50 @@ decisions:
       - "app/src/capsule-state.ts works the state out; App.tsx draws it; live-store.ts says when a read started; signals.ts and App.tsx raise the new statuses."
       - "The frame's text table gains cas.state.loading, cas.state.stale and cas.state.empty; an image built before them keeps the English."
       - "The screen check's frame floor fails a run below it everywhere; the report mode for test suites on GitHub goes, since no GitHub run starts on its own (decision no_github_push_run)."
+  - id: secret_wire_and_token
+    date: "2026-11-10"
+    title: A secret wired to a readable value is refused as a secret leak, and a token counts a confidential setting as hidden
+    status: accepted
+    context: >-
+      Goal 17 (REQ-0051) asks that every leak path of a secret is refused and that traces, tokens, histories and the
+      capability matrix show only its handle. capc already refused reading, formatting, comparing, converting, logging
+      and fixing a secret's value, and wiring it to an undeclared effect; a secret wired into a text port was refused
+      only as a type mismatch ("joins different value types or units", with a fix about run budgets). Goal 15's capsule
+      token hashed every resolved setting, a confidential one included, so a yes/no secret had two possible tokens.
+    decision: >-
+      Decided by the builder (wwud; owner can overturn). The logic phase reports a wire with a secret on one side and a
+      readable value, or another purpose's secret, on the other as L_SECRET_WIRE, saying which way the secret would go
+      and that a secret goes only to a secret port of its purpose or an effect input declared to take it; other type
+      mismatches stay L_WIRE_TYPE. A context binding of a readable port to its component's
+      secret input is refused as T_SECRET_BINDING, the reverse of the existing rule that a secret port binds only to a
+      secret input of its purpose. The runtime's token records a setting the image lists in confidential_settings as
+      {"secret": true}, as a trace does, whatever its value or refusal, so a confidential value never changes a token.
+      The matrix stays generated from catalogue types alone, and a test proves it names no secret capsule's handle.
+    consequences: >-
+      A confidential setting changing doesn't flip its capsule's changed signal; that flip would itself say the secret
+      changed. The store refuses a change set wiring a secret into text with the same diagnostic, so the hands-on check
+      is a refused change set on a copy of owner's store.
+  - id: use_revision_latest
+    date: "2026-11-10"
+    title: A use's revision is an exact number or latest, and a following use is pinned in the image at each compile
+    status: accepted
+    context: >-
+      Goal 20 (REQ-0007, REQ-0010) asks that a use either pins an exact revision or follows the latest, and that a type
+      default change reaches every capsule with no value of its own. A use's revision was an integer only, and the
+      image already pinned the component's revision under /declaration/logic/op/component.
+    decision: >-
+      Decided by the builder (wwud; owner can overturn). capsule.schema.json takes a use's revision as an integer of
+      at least 1 or the word latest; any other word is refused by the schema (S_ALTERNATIVE). A following use is pinned
+      in the image to the component's revision at that compile, so a new component revision reaches it at the next
+      compile without a change set, and only exact pins get an offer to move up. Type defaults already reach every
+      capsule of the type without an own value through the image's type_default layer; a test now proves it.
+    consequences: >-
+      A follower's behaviour can change when its component's revision moves, which is what latest asks for; its image
+      pin names the revision it ran against, so traces stay exact. Offers to exact consumers, held type revisions in a
+      running app and the waiting-for-restart notice are the next slices of goal 20.
+      Slice 20b (builder, wwud): an exact pin keeps running the revision it names. When a change set raises a component
+      past an exact pin, the compiler holds the pinned revision as a capsuleer/held-revision@1 document (its capsules as
+      they were), saved as a document of its own, and drops it once no use pins it; a behind pin with nothing held is
+      refused (R_COMPONENT_UNHELD). The image files each held copy under {capsule}@{component}@{revision} with held,
+      points the use's execution at the held root and gives the use an offer of the revision now; its declaration stays
+      as written. Moving up is an ordinary change set putting the use at its next revision with the new pin.

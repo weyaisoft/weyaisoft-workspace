@@ -629,3 +629,9 @@ patterns:
     approach: "Give a new entry a 64-letter placeholder such as 64 a's, then run scripts/update_trace_hashes.py. A test file's references must include every origin_ids entry of each item it cites (the validator's 'missing origin annotation'), and the file's trace comment the same ids."
     examples:
       - "2026-11-09 - feat/cas-script-tests mapped crates/capsule-runtime/tests/cas_script_tests.rs with REQ-0041, TST-0026 and their 28 brainstorm origins."
+  - id: impact_misses_listing_tests
+    name: "Tests that list frame capsules or check a schema table aren't found by related-test runs"
+    context: "2026-11-10 - twice in goals 15 and 16 a related-test run passed and a wider run failed: shown.test.tsx and gallery.test.tsx count the frame's protected and status-drawing capsules, and renderer_props checks renderer-contracts.json's limits, yet none imports the changed file, so vitest --findRelatedTests and a narrow cargo selection skip them."
+    approach: "When a change adds or changes a packages/cas/frame capsule, grep app/ for tests naming a sibling capsule id (the same page or showcase) and run them in their own vitest project; when it changes a file under capsuleer-schemas/schemas, run the whole capsule-compiler test suite."
+    examples:
+      - "2026-11-10 - goal 16's Types capsule broke shown.test.tsx (caught by review) and its view purpose broke renderer_props (caught on goal 17's branch); goal 15's signals showcase broke gallery.test.tsx (caught by the PR gate)."

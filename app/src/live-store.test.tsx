@@ -6,11 +6,13 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App } from './App'
-import type { AppImage } from './image'
+import { givenImage, readImage, type AppImage } from './image'
+import { keptTypes } from './live-store'
+import { imageKinds, kindSchemas, schemaDigests, schemaIds } from './schema-digest'
 import cas from '../cas-image.json'
 import { fakeStore, stored, STORE, DB, type FakeStore } from './fixtures/store'
 import { live } from './fixtures/live-connection'
-import { setFixed } from './fixtures/compiled'
+import { revisedType, setFixed } from './fixtures/compiled'
 
 vi.mock('./module_bindings', async original => {
   const actual = await original<typeof import('./module_bindings')>()
@@ -550,4 +552,126 @@ test('Done 5: local-store documentation explains live revisions, static mode, re
   expect(section).toMatch(/live|without.*reload/i); expect(section).toMatch(/reconnect|backoff/i)
   expect(section).toMatch(/without.*store|static/i)
   expect(section.replace(/\s+/g, ' ')).toContain('spacetimedb-cli generate --lang typescript --out-dir app/src/module_bindings --bin-path <capsule_store.wasm>')
+})
+
+// Goal 20 (REQ-0010): a running app keeps the type versions it started on until it restarts. A new image whose
+// capsules are pinned to a newer version of their type keeps those capsules as drawn, says the type is waiting for a
+// restart, and still takes every other change and the stored values live; a restart takes the new type.
+test('a newer type version waits for a restart while values and other changes still arrive live', async () => {
+  const { container, source, fake } = await start()
+  const width = at(container, NAV)?.style.width
+  const bumped = image('Other changes arrive')
+  // A type revision re-puts every capsule of that type at its next revision, pinned to the new version.
+  revisedType(bumped, bumped.capsules[NAV].declaration.type.id, 2)
+  setFixed(bumped.capsules[NAV], 'layout.thickness', 300)
+  source.image = bumped
+  publish(fake, 4n, 4n)
+  await changed(container, 'Other changes arrive')
+  expect(at(container, NAV)?.style.width).toBe(width)
+  // The kept bars' children still find their homes: nothing shows a placement or runtime error.
+  expect(container.querySelector('.capsule-error')).toBeNull()
+  expect(container.querySelector('.live-waiting')?.textContent).toBe('A newer type is waiting for a restart: bar revision 2. Their capsules stay as they are until you reload the app.')
+  // A stored value still reaches the kept capsule.
+  source.values = [stored(NAV, 'layout.thickness', 'personal', 320, { person: PROFILE })]
+  publish(fake, 5n, 4n)
+  await waitFor(() => expect(at(container, NAV)?.style.width).toBe('320px'))
+  // A restart takes the new type: its own value draws, and nothing waits.
+  cleanup()
+  source.values = []
+  const restarted = render(<App />)
+  await waitFor(() => expect(at(restarted.container, NAV)?.style.width).toBe('300px'))
+  expect(restarted.container.querySelector('.live-waiting')).toBeNull()
+})
+
+// keptTypes on its own (goal 20 review): which entries it keeps, what waits, and the image the runtime gets.
+const BAR = 'bar'
+function revised(source: AppImage, type: string, version: number, change?: (image: AppImage) => void) {
+  const result = revisedType(structuredClone(source), type, version)
+  change?.(result)
+  return result
+}
+// Every revision pin in an image names the revision of the entry it holds (what the app's home check and the runtime's
+// member checks need).
+function pinsDisagree(image: AppImage) {
+  const wrong: string[] = []
+  const walk = (value: unknown, path: string): void => {
+    if (Array.isArray(value)) { value.forEach((item, index) => walk(item, `${path}/${index}`)); return }
+    if (value === null || typeof value !== 'object') return
+    const fields = value as Record<string, unknown>
+    if (typeof fields.capsule === 'string' && typeof fields.revision === 'number' && !('component' in fields)
+      && image.capsules[fields.capsule] && image.capsules[fields.capsule].declaration.revision !== fields.revision) wrong.push(path)
+    for (const [key, item] of Object.entries(fields)) walk(item, `${path}/${key}`)
+  }
+  walk(image.capsules, '')
+  return wrong
+}
+const given = (image: AppImage) => givenImage(image) as AppImage
+async function indexed(raw: AppImage) { raw.built_against = { ...raw.built_against, schema_index: [...await schemaDigests(raw)][0] }; return readImage(raw) }
+
+test('keptTypes starts on the newest version of each type, takes a type new since then as it comes, and commits nothing itself', async () => {
+  const first = await readImage(image())
+  const empty = new Map<string, number>()
+  const start = await keptTypes(empty, undefined, first)
+  expect(empty.size).toBe(0)
+  expect(start.compiled).toBe(first)
+  expect(start.waiting).toEqual([])
+  expect(start.started.get(BAR)).toBe(first.capsules[NAV].declaration.type.version)
+  // A type the app hasn't seen arrives at version 3: drawn as it comes, nothing waits.
+  const withNew = await readImage(revised(given(first), 'live.fresh', 3, raw => {
+    raw.capsules['live.fresh.one'] = { ...structuredClone(raw.capsules[HEADER]), declaration: { ...structuredClone(raw.capsules[HEADER].declaration), id: 'live.fresh.one', type: { id: 'live.fresh', version: 3 } } }
+  }))
+  const later = await keptTypes(start.started, first, withNew)
+  expect(later.waiting).toEqual([])
+  expect(later.started.get('live.fresh')).toBe(3)
+  expect(later.compiled).toBe(withNew)
+})
+
+test('keptTypes keeps drawn entries through two revisions, draws a capsule new at the newer version, drops a deleted one, and hands the runtime the kept entries', async () => {
+  const first = await readImage(image())
+  const { started } = await keptTypes(new Map(), undefined, first)
+  const bars = Object.keys(first.capsules).filter(id => first.capsules[id].declaration.type.id === BAR)
+  const gone = bars.find(id => id !== NAV)!
+  const two = await readImage(revised(given(first), BAR, 2, raw => { setFixed(raw.capsules[NAV], 'layout.thickness', 300) }))
+  const kept = await keptTypes(started, first, two)
+  expect(kept.waiting).toEqual([{ type: BAR, version: 2 }])
+  expect(pinsDisagree(given(two))).toEqual([])
+  expect(pinsDisagree(given(kept.compiled))).toEqual([])
+  expect(kept.compiled.capsules[NAV].declaration.type.version).toBe(1)
+  expect((given(kept.compiled).capsules[NAV] as unknown as { declaration: { type: { version: number } } }).declaration.type.version).toBe(1)
+  // Revised again, with one capsule of the type deleted and one new: v1 stays drawn, v3 waits.
+  const three = await readImage(revised(given(first), BAR, 3, raw => {
+    delete raw.capsules[gone]
+    raw.capsules['live.bar.new'] = { ...structuredClone(raw.capsules[NAV]), declaration: { ...structuredClone(raw.capsules[NAV].declaration), id: 'live.bar.new' } }
+  }))
+  const again = await keptTypes(kept.started, kept.compiled, three)
+  expect(again.waiting).toEqual([{ type: BAR, version: 3 }])
+  expect(again.compiled.capsules[NAV].declaration.type.version).toBe(1)
+  expect(again.compiled.capsules[gone]).toBeUndefined()
+  expect(again.compiled.capsules['live.bar.new'].declaration.type.version).toBe(3)
+  expect(pinsDisagree(given(again.compiled))).toEqual([])
+})
+
+test('keptTypes works the schema index out again when a kept entry uses a value kind the newer image dropped', async () => {
+  // A small image whose kinds come from its capsules alone, so one state field decides a kind.
+  const small = (raw: AppImage) => {
+    raw.settings = {}
+    for (const id of Object.keys(raw.capsules)) if (id !== 'cas.app' && id !== NAV && id !== HEADER) delete raw.capsules[id]
+    return raw
+  }
+  const base = small(image())
+  // A kind whose schema the small image doesn't need yet.
+  const used = imageKinds(base), needs = (kinds: Set<string>) => schemaIds(kinds).length
+  const unused = Object.keys(kindSchemas).find(kind => needs(new Set([...used, kind])) > needs(used))!
+  expect(unused).toBeDefined()
+  const before = structuredClone(base)
+  const declaration = before.capsules[NAV].declaration as unknown as { state_fields?: Record<string, unknown> }
+  declaration.state_fields = { ...declaration.state_fields, marked: { value_type: { kind: unused }, default: {}, lifetime: 'session', audience: 'local' } }
+  expect(needs(imageKinds(before))).toBeGreaterThan(needs(used))
+  const first = await indexed(before)
+  const { started } = await keptTypes(new Map(), undefined, first)
+  const next = await indexed(revised(base, BAR, 2))
+  expect(next.built_against.schema_index).not.toBe(first.built_against.schema_index)
+  const kept = await keptTypes(started, first, next)
+  expect((kept.compiled.capsules[NAV].declaration as unknown as { state_fields?: Record<string, unknown> }).state_fields?.marked).toBeDefined()
+  expect((await schemaDigests(given(kept.compiled))).has(kept.compiled.built_against.schema_index)).toBe(true)
 })
