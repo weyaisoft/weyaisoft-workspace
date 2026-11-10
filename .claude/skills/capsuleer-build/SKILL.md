@@ -6,7 +6,8 @@ description: How Capsuleer's one builder takes a change from PRD/goals.md to mer
 
 # Building a change in Capsuleer
 
-One builder, this session, does all the work; one internal sub-agent reviews it (skill `capsuleer-review`). There are
+One builder, this session, does all the work; internal sub-agents review and check it, at most 3 running at once in
+total (skill `capsuleer-review`). There are
 no seats, tickets or outside agents. The steps below keep each change small enough to finish, checked before it
 lands, and recorded once it has.
 

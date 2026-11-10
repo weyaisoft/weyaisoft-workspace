@@ -679,6 +679,7 @@ decisions:
     consequences:
       - Supersedes dev_team_roles, role_workflow_skills, efficiency_rules, review_on_sol, terra_browser_testing, interchat_github_pr, independent_subagent_signoff, team_balance, fast_dev_seat, spec_stage_seats, interchat_scout, scout_stage_and_hosted_seats, merge_rounds_skip_qa, fresh_seat_pool, standing_lead_rules_from_owner (owner's standing rules now live in his own global instructions) and codex_findings_to_backlog (a Codex PR finding below P1 now becomes a PRD/triage.md row; a P1 that corrupts data, leaks a secret or breaks main is fixed before merging).
       - InterChat's client setting enabled=false is set for agent Capsuleer only (revision 2462), and .claude/settings.local.json overrides the plugin path for this project; other projects keep InterChat.
+      - "2026-11-10 - owner raised the count: at most 3 internal sub-agents running at once in total, never more; they still review and check, never build (AGENTS.md, skills capsuleer-build and capsuleer-review, HANDOVER.md)."
       - Tickets 2785 (command line) and 2788 (Hide asks first) stay open on InterChat's board, unworked; their saved work (0bb22634 on seat/cap-w66/ticket-2785, ba3fa9a1 on seat/cap-w67/ticket-2788) is the starting point for building them here.
   - id: no_caps_without_evidence
     date: "2026-11-07"
