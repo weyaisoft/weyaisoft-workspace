@@ -236,27 +236,31 @@ test('the command follows the focused capsule, and typing a name moves it onto t
   expect(fake.changeSets()[0].intent).toBe('Command: set setting appearance.opacity value 60')
 })
 
-// The keyboard reaches the field through the bar the line lives in; that bar is not the focus, the capsule before it is.
+// The keyboard reaches the field through the bar the line lives in, which draws the line only once open; that bar is not
+// the focus, the capsule before it is.
 test('a capsule the line lives in, focused on the way to the field, is not the focus', async () => {
   const fake = fakeStore({ image: cas, revision: 3, values: [] })
   vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) =>
     String(input).endsWith('.wasm') ? new Response(module) : fake.fetch(input, init)))
   const values = await loadStoredValues(address, fake.fetch)
   const store: FoldStore = { address, revision: 3, rows: [], values, refresh: vi.fn(async () => undefined) }
-  function Bar() {
+  // The bar draws the line only once it is open, after the capsule the person was in had focus.
+  function Bar({ open }: { open: boolean }) {
     lines = useCommandLines(compiled, store, 'en-GB')
     const edits = useContext(SettingEditContext)
     return <SettingEditContext.Provider value={{ ...edits, store }}><CommandLineContext.Provider value={lines}>
       <section data-capsule-id="cas.floating"><button type="button">Floating</button></section>
       <section data-capsule-id="cas.bar.bottom" tabIndex={0}>
-        <section data-capsule-id={LINE}><CommandLine view={view} locale="en-GB" /></section>
+        {open && <section data-capsule-id={LINE}><CommandLine view={view} locale="en-GB" /></section>}
       </section>
     </CommandLineContext.Provider></SettingEditContext.Provider>
   }
-  render(<Bar />)
-  const input = screen.getByRole('combobox')
+  // Focus goes to the closed bar, which opens with focus on itself, then on to the field.
+  const { rerender } = render(<Bar open={false} />)
   act(() => screen.getByRole('button', { name: 'Floating' }).focus())
   act(() => (document.querySelector('[data-capsule-id="cas.bar.bottom"]') as HTMLElement).focus())
+  rerender(<Bar open />)
+  const input = screen.getByRole('combobox')
   act(() => input.focus())
   expect(lines.line(LINE).focus).toBe('cas.floating')
   // The session opens for a focus alone, so the field says what it is on before anything is typed.

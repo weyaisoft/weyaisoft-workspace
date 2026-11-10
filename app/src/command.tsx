@@ -128,9 +128,11 @@ const blank: Line = { text: '' }
 // (src/App.tsx), as it keeps setting fields' drafts: a store refresh, such as the one after a save, redraws every
 // capsule, and the line keeps its Saved even where it is drawn anew. Given the compiled image and the store, the frame also reads each line's text
 // (parse), and preview is the steps of every line whose text reads to steps, which the frame draws (commandPreview).
+// focused(section) is the capsule that last had keyboard focus outside the line's section and every capsule holding it
+// (goal 25a), which the line's field takes as its focus when it gets focus.
 export interface CommandLines {
   line(capsule: string): Line; set(capsule: string, line: Partial<Line>): void; running: Set<string>
-  parse?: CommandParse; preview?: CommandStep[]
+  parse?: CommandParse; preview?: CommandStep[]; focused(section: Element): string | undefined
 }
 // A runtime session on the compiled image, kept open while it is the image; a new image's session replaces it once open.
 function useCommandSession(compiled: AppImage | undefined, locale: string): RuntimeSession | undefined {
@@ -152,6 +154,30 @@ function useCommandSession(compiled: AppImage | undefined, locale: string): Runt
 export function useCommandLines(compiled?: AppImage, store?: FoldStore, locale = 'en-GB'): CommandLines {
   const [lines, setLines] = useState<ReadonlyMap<string, Line>>(new Map())
   const running = useRef(new Set<string>()).current
+  // The frame follows focus from the start, since a line is often drawn only once its bar opens, after the capsule the
+  // person was in had focus: each capsule focus has had in, the latest last, once each. A line's field takes the latest
+  // that is drawn outside its section and outside every capsule holding it (its bar, which the keyboard passes through
+  // on the way to the field, and which held no line yet while it was closed).
+  const visited = useRef<string[]>([]).current
+  useEffect(() => {
+    const follow = (event: FocusEvent) => {
+      const id = event.target instanceof Element ? event.target.closest('[data-capsule-id]')?.getAttribute('data-capsule-id') : undefined
+      if (!id) return
+      const at = visited.indexOf(id)
+      if (at >= 0) visited.splice(at, 1)
+      visited.push(id)
+    }
+    document.addEventListener('focusin', follow)
+    return () => document.removeEventListener('focusin', follow)
+  }, [])
+  const focused = (section: Element) => {
+    const drawn = new Map([...document.querySelectorAll('[data-capsule-id]')].map(e => [e.getAttribute('data-capsule-id'), e]))
+    for (let at = visited.length - 1; at >= 0; at--) {
+      const element = drawn.get(visited[at])
+      if (element && !element.contains(section) && !section.contains(element)) return visited[at]
+    }
+    return undefined
+  }
   // The session opens once a line has text or a focus (goal 25a), so a shell nobody uses the command line in opens none.
   // Nothing can be saved without a store, so without one nothing is read or previewed.
   const used = useRef(false)
@@ -180,7 +206,7 @@ export function useCommandLines(compiled?: AppImage, store?: FoldStore, locale =
   const before = useMemo(() => compiled && values && profile ? drawn(compiled, values, profile) : undefined, [compiled, values, profile])
   const preview = useMemo(() => read.length && !(compiled && before && hiddenRefusal(compiled, values!, read, profile!, undefined, before))
     ? read : undefined, [key, before])
-  return useMemo(() => ({ running, parse, preview, line: capsule => lines.get(capsule) ?? blank,
+  return useMemo(() => ({ running, parse, preview, focused, line: capsule => lines.get(capsule) ?? blank,
     set: (capsule, line) => setLines(previous => new Map(previous).set(capsule, { ...previous.get(capsule) ?? blank, ...line })) }),
   [lines, running, parse, preview])
 }
@@ -200,8 +226,6 @@ export function CommandLine({ view, locale = new URLSearchParams(window.location
   const reply = text.trim() ? reading : undefined
   const previewing = !!lines.preview && !!reply && 'steps' in reply
   const on: CommandOn | undefined = reading?.on
-  // The capsule that last had focus outside this line, which the field takes as its focus when it gets focus.
-  const before = useRef<string | undefined>(undefined)
   const [inField, setInField] = useState(false)
   const latest = useRef({ text, shown, store, open, active, offered, focus })
   latest.current = { text, shown, store, open, active, offered, focus }
@@ -245,21 +269,10 @@ export function CommandLine({ view, locale = new URLSearchParams(window.location
         event.preventDefault(); accept(offered.items[active])
       }
     }
-    // Focus anywhere outside this line names the capsule it is in (the innermost), which the field reads with next. A
-    // capsule the line lives in (its bar, which the keyboard passes through on the way to the field) is not one.
-    const focused = (event: FocusEvent) => {
-      const target = event.target instanceof Element ? event.target : undefined
-      const owner = target?.closest('[data-capsule-id]')
-      if (!owner || owner.contains(section)) return
-      const id = owner.getAttribute('data-capsule-id')
-      if (id) before.current = id
-    }
-    document.addEventListener('focusin', focused)
     section.addEventListener('capsule-dispatch', dispatched)
     input.addEventListener('keydown', key)
     window.addEventListener('keydown', choose, true)
     return () => {
-      document.removeEventListener('focusin', focused)
       section.removeEventListener('capsule-dispatch', dispatched); input.removeEventListener('keydown', key)
       window.removeEventListener('keydown', choose, true)
     }
@@ -313,7 +326,11 @@ export function CommandLine({ view, locale = new URLSearchParams(window.location
       onChange={event => lines.set(capsule, { text: event.target.value, active: -1, closed: false,
         caret: event.target.selectionStart ?? undefined, ...cleared(shown) })}
       onKeyDown={keyDown}
-      onFocus={() => { setInField(true); if (before.current !== undefined && before.current !== focus) lines.set(capsule, { focus: before.current }) }}
+      onFocus={() => {
+        setInField(true)
+        const section = field.current?.closest('[data-capsule-id]'), before = section ? lines.focused(section) : undefined
+        if (before !== undefined && before !== focus) lines.set(capsule, { focus: before })
+      }}
       onBlur={() => setInField(false)}
       {...view.part('value')} />
     <ul id={`${id}-suggestions`} className="command-suggestions" role="listbox" aria-label={said(view.word, WORDS.suggestions)} hidden={!open}>
