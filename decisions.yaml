@@ -1307,7 +1307,7 @@ decisions:
     consequences:
       - "fork/capsule-store/src/lib.rs (image_as_of), src/module.rs (the image_as_of procedure), app/src/redraw.tsx, app/src/store.ts (imageAsOf), app/src/history.tsx, app/src/App.tsx, the regenerated bindings, six words in packages/cas/frame/text.en-GB.json."
       - "On owner's store every revision before the CAS refresh is refused: the refresh rewrote capsules loaded before the log began, and the catalogue steps and theme revisions before it can't be walked back yet (PRD/triage.md)."
-      - "The History list in a redraw reads the live store, so its height (and the capsules that hold or follow it) is now's."
+      - "The History list in a redraw lists the entries as they stood right after its revision (the newest 100 the reader may see that were saved by then), read with the image, so the list and the capsules that hold or follow it are drawn as they were (review round 1)."
   - id: history_compare_two_times
     date: "2026-11-10"
     title: History compares the stored values the reader may see at two UK times, field by field

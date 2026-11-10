@@ -2,13 +2,13 @@
 // Goal 24d (REQ-0045): redraw how the app looked right after a saved revision. A History entry's "How it looked…" asks
 // the store for the image as of that revision and the values the profile resolved with then (src/store.ts imageAsOf);
 // the app draws them in place of now, in the same place and at the same size, so the box map (window.capsuleBoxes) reads
-// what a capture taken then read. The redraw is read-only: the drawn app is inert, so nothing in it takes focus, a click
-// or a key, and nothing is saved from it. A banner, outside it, names the revision, with "Back to now" (or Escape) to
-// return; focus goes back to the control that opened it. What the store can't give refuses the redraw, its reason shown
+// what a capture taken then read. The redraw is read-only: everything the app draws beside the banner is inert, so
+// nothing in it takes focus, a click or a key, and nothing is saved from it. The banner names the revision, with "Back to
+// now" (or Escape) to return; focus goes back to the control that opened it. What the store can't give refuses the redraw, its reason shown
 // on that entry, and now stays drawn.
-import { createContext, useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { createContext, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { AppImage } from './image'
-import { imageAsOf, withStoredValues, type StoreAddress, type StoredValueError } from './store'
+import { historyAsOf, imageAsOf, withStoredValues, type HistoryEntry, type StoreAddress, type StoredValueError } from './store'
 
 // The text keys of the redraw's words (packages/cas/frame/text.en-GB.json), and the English an image without them shows.
 export const REDRAW_WORDS = {
@@ -24,17 +24,15 @@ export interface RedrawState {
   revision: number
   reading?: boolean
   error?: string
-  drawn?: { image: AppImage; compiled: AppImage; errors: StoredValueError[] }
+  // The History page's entries as they stood then, so the list and what holds it are drawn as they were.
+  drawn?: { image: AppImage; compiled: AppImage; errors: StoredValueError[]; history: HistoryEntry[] }
 }
 export interface Redraw { state?: RedrawState; show: (revision: number) => void; back: () => void }
-// The app's wrapper, made inert while a redraw shows.
-export interface RedrawRoot extends Redraw { root: RefObject<HTMLDivElement> }
 // Given by the app; without it (a renderer drawn outside the app) History offers no redraw.
 export const RedrawContext = createContext<Redraw | undefined>(undefined)
 
-export function useRedraw(address: StoreAddress | undefined): RedrawRoot {
+export function useRedraw(address: StoreAddress | undefined): Redraw {
   const [state, setState] = useState<RedrawState>()
-  const root = useRef<HTMLDivElement>(null)
   // Only the last asked read lands; going back drops one still on its way.
   const serial = useRef(0)
   // The control that asked, given focus back on return.
@@ -45,10 +43,10 @@ export function useRedraw(address: StoreAddress | undefined): RedrawRoot {
     const ticket = ++serial.current
     opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
     setState({ revision, reading: true })
-    imageAsOf(address, revision).then(({ image, values }) => {
+    Promise.all([imageAsOf(address, revision), historyAsOf(address, revision)]).then(([{ image, values }, history]) => {
       if (serial.current !== ticket) return
       const applied = withStoredValues(image, values, address.profile)
-      setState({ revision, drawn: { image: applied.image, compiled: image, errors: applied.errors } })
+      setState({ revision, drawn: { image: applied.image, compiled: image, errors: applied.errors, history } })
     }, (error: Error) => { if (serial.current === ticket) setState({ revision, error: error.message }) })
   }, [address])
   const back = useCallback(() => {
@@ -56,10 +54,9 @@ export function useRedraw(address: StoreAddress | undefined): RedrawRoot {
     returning.current = true
     setState(undefined)
   }, [])
-  // The drawn app is inert exactly while a redraw shows. After now is drawn again it stops being inert first (an inert
-  // element takes no focus), then focus goes back to the control that opened the redraw, or the same control drawn anew.
+  // After now is drawn again - the banner gone, and with it the inert it gave the app first (an inert element takes no
+  // focus) - focus goes back to the control that opened the redraw, or the same control drawn anew.
   useLayoutEffect(() => {
-    root.current?.toggleAttribute('inert', !!state?.drawn)
     if (state || !returning.current) return
     returning.current = false
     const element = opener.current
@@ -69,20 +66,32 @@ export function useRedraw(address: StoreAddress | undefined): RedrawRoot {
       : key ? [...document.querySelectorAll<HTMLElement>('[data-history-focus]')].find(e => e.dataset.historyFocus === key) : undefined
     target?.focus()
   }, [state])
-  return { state, show, back, root }
+  return { state, show, back }
 }
 
 type Words = (entry: [string, string], values?: Record<string, string | number>) => string
-// The banner over the redrawn app: what it shows, and the way back. It is fixed in place, so it moves nothing drawn.
+// The banner over the redrawn app: what it shows, and the way back. It is fixed in place, so it moves nothing drawn. While
+// it shows, every other element the app draws beside it (its siblings, however many the app adds meanwhile) is inert;
+// the app gets no wrapper of its own, so nothing outside a capsule is drawn (the screen check's rule).
 export function RedrawBanner({ revision, words, back }: { revision: number; words: Words; back: () => void }) {
-  const button = useRef<HTMLButtonElement>(null)
-  useLayoutEffect(() => { button.current?.focus() }, [])
+  const banner = useRef<HTMLDivElement>(null), button = useRef<HTMLButtonElement>(null)
+  useLayoutEffect(() => {
+    const host = banner.current?.parentElement
+    if (!host) return
+    const made = new Set<Element>()
+    const mark = () => { for (const child of host.children) if (child !== banner.current && !child.hasAttribute('inert')) { child.setAttribute('inert', ''); made.add(child) } }
+    mark()
+    const watch = new MutationObserver(mark)
+    watch.observe(host, { childList: true })
+    button.current?.focus()
+    return () => { watch.disconnect(); for (const child of made) child.removeAttribute('inert') }
+  }, [])
   useEffect(() => {
     const key = (event: KeyboardEvent) => { if (event.key === 'Escape' && !event.defaultPrevented) { event.preventDefault(); back() } }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
   }, [back])
-  return <div className="redraw-banner" role="region" aria-label={words(REDRAW_WORDS.banner, { revision })}>
+  return <div ref={banner} className="redraw-banner" role="region" aria-label={words(REDRAW_WORDS.banner, { revision })}>
     <p className="redraw-banner-text" role="status">{words(REDRAW_WORDS.banner, { revision })}</p>
     <button ref={button} type="button" className="reset-link redraw-back" onClick={back}>{words(REDRAW_WORDS.back)}</button>
   </div>

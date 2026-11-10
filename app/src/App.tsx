@@ -1038,11 +1038,10 @@ export function App() {
     {live.offline && <p role="status" className="live-status">The store's live updates are disconnected; reconnecting.</p>}
     {waiting && <p role="status" className="live-status live-waiting">{`${live.waiting!.length > 1 ? 'Newer types are' : 'A newer type is'} waiting for a restart: ${waiting}. Their capsules stay as they are until you reload the app.`}</p>}
   </> : undefined
-  // The wrapper draws no box of its own (display: contents), so the app lays out the same with or without a redraw.
-  return shown.image ? <RedrawContext.Provider value={redraw}><div ref={redraw.root} className="redraw-root">
+  return shown.image ? <RedrawContext.Provider value={redraw}>
     <ImageView image={shown.image} locale={locale} barRuntime={barRuntime} storedErrors={shown.errors} store={view.store}
       compiled={shown.compiled} notices={then ? undefined : notices} storeState={live.active ? storeState : undefined}
-      appId={query.get('app') ?? undefined} pageId={query.get('page') ?? undefined} /></div>
+      appId={query.get('app') ?? undefined} pageId={query.get('page') ?? undefined} />
     {then && <RedrawBanner revision={redraw.state!.revision} words={imageWords(view.image, locale)} back={redraw.back} />}
   </RedrawContext.Provider> : null
 }

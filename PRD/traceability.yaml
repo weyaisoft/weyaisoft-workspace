@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: e5bbcbc21e7ce0ebc3802a1d3437556f725265197703e51511d4d83176adb666
+  reviewed_sha256: 21a5689c573e0f14007557d01eeb1cd2a0189a7fa2f2cf01b3d269777361e043
 - path: README.md
   role: support
   mode: inline
@@ -18138,7 +18138,7 @@ files:
   - id: TST-0018
     reviewed_revision: 6
     review_note: Ticket 2095 - About opens from the brand and shows loaded app facts with keyed labels and English fallbacks.
-  reviewed_sha256: 7ce175d90322f32d09433afad72781e42b1575b94abe5093f636c9b8a96392a9
+  reviewed_sha256: f92c3d4557baab77a5b86830a6137e0a7a3e8b7b52f0229217520689b7373b2e
 - path: app/src/app-map.test.ts
   role: test
   mode: inline
@@ -25836,7 +25836,7 @@ files:
   - id: TST-0030
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 9fe2f3be8b1afc454748807ac03065ab404fe1d7adf32803172ae54b05722d88
+  reviewed_sha256: 5962d48c4c5103fab2e9169db914cdf0d14a22430197443fb501033caa675788
 - path: app/src/redraw.tsx
   role: implementation
   mode: inline
@@ -25926,7 +25926,7 @@ files:
   - id: IMP-0025
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 566ea8641fb40b969d14793e767bc43d6862973a312d8fc3d7419f046c6685c2
+  reviewed_sha256: e93b0a8a976d8f8835f9f2d111d0dcf9102a8edf7a45e7b951f7a24eeb7e341f
 - path: app/src/rollback.test.tsx
   role: test
   mode: inline
@@ -27262,7 +27262,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: a4c7f5283d9d21b40bfaaa310b26828235378eb1537c32a376778e9e997ce63b
+  reviewed_sha256: 42ac3b41dd517c64538883240ef96573cc44cde007d113b19de501f0292a3f5f
 - path: app/src/image.ts
   role: implementation
   mode: inline
@@ -34904,7 +34904,7 @@ files:
   - id: IMP-0025
     reviewed_revision: 3
     review_note: Ticket 2759 - the first slice of content-history lookup from kept change sets.
-  reviewed_sha256: f007d45be985497565abbbb2c8e454dbc111d4874fd9dc2a0737b9dfca7f07cb
+  reviewed_sha256: ee56b27f072fd9dfa966633872143187806acfd07fae9d891a6b6d43df56215e
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline
@@ -35420,7 +35420,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: c2decc1ec9f596439e36c4478d5da3cf113fa0d71f917574cbf987336904a4ec
+  reviewed_sha256: e01dd35db295bf5cd3dab03ad43668f0d67853cf86419393a30e5336e5cb278f
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
@@ -115386,7 +115386,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 95f1e077277888a71d5910bef2229f83b52ce6264f0d5e7f0d83b8bf2716d037
+  reviewed_sha256: 75386038fada81148e1492d075819a31e1a3fd9bd02550982f72d43e0b3fa30a
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -120696,7 +120696,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 3026b57b9ee3bf76777cae582171d71da46c956c57f2b2615767ee8a6227a22b
+  reviewed_sha256: f9341700b0a0a803892c4307579e3db3e2bde67b611eb40e7c6fc791512495de
 - path: packages/cas/.gitattributes
   role: support
   mode: inline

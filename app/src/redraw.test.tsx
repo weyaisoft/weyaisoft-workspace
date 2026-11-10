@@ -7,7 +7,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App } from './App'
 import type { AppImage } from './image'
 import { schemaDigests } from './schema-digest'
-import { imageAsOf, type HistoryEntry, type StoreAddress } from './store'
+import { HISTORY_LIMIT, historyAsOf, imageAsOf, type HistoryEntry, type StoreAddress } from './store'
 import { live } from './fixtures/live-connection'
 import { fakeStore, stored, STORE, DB, PROFILE, storeQuery, type FakeStore } from './fixtures/store'
 import cas from '../cas-image.json'
@@ -35,7 +35,8 @@ const none = { put: 0, delete: 0, set: 0, reset: 0, text: 0, state: 0, themes: 0
 const entry = (revision: number): HistoryEntry => ({ revision, name: `settings.${revision}`, made_by: { kind: 'person', id: 'owner' },
   saved_ms: Date.UTC(2026, 10, 6, 9, revision), intent: `Save ${revision}`, counts: { ...none, put: 1 } })
 const list = () => document.querySelector<HTMLElement>(`[data-capsule-id="${LIST}"]`)
-const root = () => document.querySelector<HTMLElement>('.redraw-root')!
+// The drawn app's element made inert around the History list, if any.
+const inert = () => list()!.closest('[inert]')
 const address: StoreAddress = { store: STORE, db: DB, profile: PROFILE }
 
 async function image() {
@@ -71,7 +72,7 @@ test('the store\'s image as of a revision is read with the values then, and ever
   expect(call.body).toEqual([3, { some: PROFILE }])
   // The store's reason, named; a malformed reply; an image for another revision; and a revision that isn't one.
   const refusing = fakeStore({ image: drawn, history: [entry(2)], asOfImage: () => 'Revision 1 revised themes, and a redraw can\'t put themes back yet' })
-  await expect(imageAsOf(address, 1, refusing.fetch)).rejects.toThrow('The store can\'t redraw revision 1: Revision 1 revised themes, and a redraw can\'t put themes back yet')
+  await expect(imageAsOf(address, 1, refusing.fetch)).rejects.toThrow(/^Revision 1 revised themes, and a redraw can't put themes back yet$/)
   const malformed = fakeStore({ image: drawn, reply: { image_as_of: { body: JSON.stringify([0, 'image']) } } })
   await expect(imageAsOf(address, 1, malformed.fetch)).rejects.toThrow('The store\'s app_image row has no image.')
   const other = fakeStore({ image: drawn, reply: { image_as_of: { body: JSON.stringify([0, [0, 2, JSON.stringify(drawn)]]) } } })
@@ -97,18 +98,41 @@ test('How it looked… draws the app as of that revision, read-only, and Back to
   // The banner names the revision and takes focus; the app drawn is the image then, and inert.
   expect(screen.getByRole('region', { name: 'How the app looked right after revision 3. Nothing here can be changed.' })).toContainElement(back)
   expect(back).toHaveFocus()
-  await waitFor(() => expect(within(root()).getAllByText('Then wording')).toHaveLength(2))
-  expect(root()).toHaveAttribute('inert')
-  expect(root()).not.toContainElement(back)
+  await waitFor(() => expect(within(list()!).getAllByText('Then wording')).toHaveLength(2))
+  expect(inert()).not.toBeNull()
+  expect(back.closest('[inert]')).toBeNull()
   expect(fake.calls.filter(c => c.url.endsWith('/call/image_as_of')).map(c => c.body)).toEqual([[3, { some: PROFILE }]])
   // Nothing is saved while it shows.
   expect(fake.calls.some(c => /apply_change_set|undo_change_set|rollback_capsules/.test(c.url))).toBe(false)
   fireEvent.click(back)
   await waitFor(() => expect(screen.queryByRole('region', { name: /How the app looked/ })).toBeNull())
-  expect(root()).not.toHaveAttribute('inert')
+  expect(inert()).toBeNull()
   expect(within(list()!).queryByText('Then wording')).toBeNull()
   await waitFor(() => expect(opener(3)).toHaveFocus())
   expect(intoInert).toEqual([])
+})
+
+test('a redraw lists the History entries as they stood right after its revision', async () => {
+  const drawn = await then()
+  // The fake can't walk values back past an entry given without its text, so the values as of 2 are given.
+  await withStore({ asOfImage: () => drawn, reply: { setting_values_as_of: { body: JSON.stringify([0, [2, [], [], []]]) } } })
+  fireEvent.click(opener(2))
+  await screen.findByRole('region', { name: 'How the app looked right after revision 2. Nothing here can be changed.' })
+  await waitFor(() => expect(within(list()!).getAllByRole('listitem').map(e => e.dataset.revision)).toEqual(['2']))
+  fireEvent.keyDown(window, { key: 'Escape' })
+  await waitFor(() => expect(within(list()!).getAllByRole('listitem').map(e => e.dataset.revision)).toEqual(['3', '2']))
+})
+
+test('the entries as of a revision are the newest the page showed then, read further back only when the newest reach past it', async () => {
+  const many = Array.from({ length: 151 }, (_, n) => entry(n + 1))
+  const fake = fakeStore({ image: await image(), history: many, revision: 151 })
+  const got = await historyAsOf(address, 120, fake.fetch)
+  expect(got.map(e => e.revision)).toEqual(Array.from({ length: HISTORY_LIMIT }, (_, n) => 120 - n))
+  expect(fake.calls.filter(c => c.url.endsWith('/call/history')).map(c => c.body)).toEqual([[HISTORY_LIMIT, { some: PROFILE }], [HISTORY_LIMIT + 31, { some: PROFILE }]])
+  const few = fakeStore({ image: await image(), history: [entry(2), entry(3)], revision: 3 })
+  expect((await historyAsOf(address, 2, few.fetch)).map(e => e.revision)).toEqual([2])
+  expect(few.calls.filter(c => c.url.endsWith('/call/history'))).toHaveLength(1)
+  await expect(historyAsOf(address, -1, few.fetch)).rejects.toThrow('A revision is a whole number from 0.')
 })
 
 test('Escape goes back to now too', async () => {
@@ -127,7 +151,7 @@ test('a redraw the store refuses shows its reason on the entry, and now stays dr
   fireEvent.click(opener(2))
   const row = within(list()!).getAllByRole('listitem').find(item => item.dataset.revision === '2')!
   expect(await within(row).findByRole('alert')).toHaveTextContent(
-    'Not redrawn. The store can\'t redraw revision 2: The log has no entry for revision 2, so it can\'t redraw revision 2')
+    'Not redrawn. The log has no entry for revision 2, so it can\'t redraw revision 2')
   expect(screen.queryByRole('region', { name: /How the app looked/ })).toBeNull()
-  expect(root()).not.toHaveAttribute('inert')
+  expect(inert()).toBeNull()
 })
