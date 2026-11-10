@@ -984,9 +984,12 @@ export function App() {
   // Install the session before exposing interactive controls. A failed load still draws the frame and its error.
   if (!installed.current) return null
   // The app root draws the store's notes in its own flow (ticket 2645), so they lie over no bar or capsule.
-  const notices = live.problem || live.offline ? <>
+  // A newer type version waits for a restart (goal 20): the app keeps drawing what it started on.
+  const waiting = live.waiting?.map(({ type, version }) => `${type} revision ${version}`).join(', ')
+  const notices = live.problem || live.offline || waiting ? <>
     {live.problem && <p role="alert" className="capsule-error live-problem">{live.problem}</p>}
     {live.offline && <p role="status" className="live-status">The store's live updates are disconnected; reconnecting.</p>}
+    {waiting && <p role="status" className="live-status live-waiting">{`${live.waiting!.length > 1 ? 'Newer types are' : 'A newer type is'} waiting for a restart: ${waiting}. Their capsules stay as they are until you reload the app.`}</p>}
   </> : undefined
   return view.image ? <ImageView image={view.image} locale={locale} barRuntime={barRuntime} storedErrors={view.errors} store={view.store}
     compiled={view.compiled} notices={notices} appId={query.get('app') ?? undefined} pageId={query.get('page') ?? undefined} /> : null

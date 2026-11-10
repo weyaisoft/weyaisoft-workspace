@@ -808,6 +808,8 @@ decisions:
     decision: Both hold, as REQ-0007 is written - values, layouts and other change sets keep updating a running app live, but the type revisions it started on stay until it restarts, and a newer type revision shows as waiting for a restart. Built in goal 20.
     consequences:
       - "PRD/goals.md goal 20's done line says so; REQ-0007 is unchanged."
+      - "Built in slice 20c (app/src/live-store.ts keptTypes): a capsule the store re-puts at a newer version of its type keeps its whole drawn entry until the restart, since its new declaration is pinned to the newer type and no part of it can be drawn against the older one. Later edits to those capsules wait with it, and the status line says their capsules stay as they are; stored values and every capsule of another type still update live. A save built from a kept entry carries its older revision, which the store refuses as stale and the app shows."
+      - "A capsule that first appears after its type was started, at the newer version, is drawn at that version while the type still shows as waiting, so one type can run at two versions until the restart (live-store.test.tsx, live.bar.new)."
   - id: drag_and_layout_machines
     date: "2026-11-09"
     title: Drag and the held layout switch run on machines the capsules name, like bar and pop-out

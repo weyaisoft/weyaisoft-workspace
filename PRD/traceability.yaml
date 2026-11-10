@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 65fcfc0739a695ef6970e00d26f4efbb8fcb109fb5c1966295b21aeaf77468e5
+  reviewed_sha256: ac3245effbaaba4955428f81ac9f2ff70df4bf496db560a270cb35630a3a4f1d
 - path: README.md
   role: support
   mode: inline
@@ -18138,7 +18138,7 @@ files:
   - id: TST-0018
     reviewed_revision: 6
     review_note: Ticket 2095 - About opens from the brand and shows loaded app facts with keyed labels and English fallbacks.
-  reviewed_sha256: 1523fd98603b3360e324bb6c72178f7ee7ec2e4f3bb8abd6f81f033bd5529b32
+  reviewed_sha256: 99bc83eb7e8e59303a94d2346971ca0bbf4c658e9baec0d2ba4ff61b6781e7c8
 - path: app/src/app-map.test.ts
   role: test
   mode: inline
@@ -18575,7 +18575,7 @@ files:
   - id: TST-0032
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 63e38b4c1a1026cc22e7072af06113a0be411605441016882d7e2cf397d33c14
+  reviewed_sha256: bee22cc96bafc1ed85dc1e037283ae01c6765aabe053a2b8e0cebc98a4050992
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -20087,7 +20087,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
       instances.
-  reviewed_sha256: fa91ec19646a90750504ebd5221fa5f4b176073e8b574118c3faf38d197a13a7
+  reviewed_sha256: eb8eec5773404d00776181aeeae9ec79f6a9fa8c9bbdb77f91bf7515cef8b4fc
 - path: app/src/fixtures/floating.tsx
   role: test
   mode: inline
@@ -27692,7 +27692,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
       UI state, atomic failure and reconnect recovery.
-  reviewed_sha256: eb50a0a0ba00440e8e37241189d6cf72b23cb25e56129909ad7ec3161157137e
+  reviewed_sha256: 660bb6e54d558a8fb4588501daf7f635585f6c8491544b5896a656b34c66d666
 - path: app/src/live-store.ts
   role: implementation
   mode: inline
@@ -27826,7 +27826,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 8741a880cde34dfb4d09232929291179e8c599ae4b966667bba5850344da8916
+  reviewed_sha256: c32af352e0d5809f00dae0ce0efb019e2a20f2d58e5832bfeefc507e1db10516
 - path: app/src/menu.test.tsx
   role: test
   mode: inline
@@ -99947,7 +99947,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 008ce2a144e9e467e85cbc01cb336e6784f3e5cc54a202eb58a50167469e8ecf
+  reviewed_sha256: cf791cfa7b86d4ba36ff00eda6862a46feb22b97486da3fd452a5b57649dcc6b
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -113762,7 +113762,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 271aa084aabc121c784a24a6a6db83da3a2c03a571b4c0707ed0b4113be431ac
+  reviewed_sha256: 65942854f637144ee2251117085aa382f8b61abb4af362ba7e53b6f42e8d08e1
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -118900,7 +118900,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: bc26af9be341b107f484cf0947deea9e91c0eef5380880957b265c62b3da56e8
+  reviewed_sha256: c044697e42558b1e9f5fd111821969b62b1c9e911947bbb965f41fe5bdcdf208
 - path: packages/cas/.gitattributes
   role: support
   mode: inline

@@ -7,8 +7,14 @@
 // its world_revision rises, the stored values and the person state. Rises in quick succession, or during a read, end in
 // one read of the newest revision. A failed read keeps the last good view and reports one error; the next rise retries.
 // A lost connection shows a status note and reconnects with a backoff.
+// Goal 20 (REQ-0010, decision type_revisions_until_restart): a running app keeps the type versions it started on until
+// it restarts. A capsule the store re-puts at a newer version of its type keeps its whole entry as it was drawn (its
+// declaration is pinned to the newer type, so no part of it can be drawn against the older one), while stored values
+// and every capsule not of that type still arrive live, and the newer type versions are listed as waiting for a restart
+// (keptTypes).
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
-import type { AppImage } from './image'
+import { givenImage, readImage, type AppImage } from './image'
+import { schemaDigests } from './schema-digest'
 import type { FoldStore } from './fold'
 import { DbConnection, tables } from './module_bindings'
 import { loadLasting, loadPersonState, loadStore, loadStoredValues, loadWorldRevision, storeAddress, withStoredValues, type StoreAddress,
@@ -25,6 +31,82 @@ export interface LiveStore {
   problem?: string
   // The connection is down and being retried.
   offline?: boolean
+  // Newer type versions the store holds, which the app takes when it restarts.
+  waiting?: WaitingType[]
+}
+export interface WaitingType { type: string; version: number }
+
+// The image to draw from the store's next image, keeping the type versions the app started on: each type's version is
+// the newest in the first image read, or for a type new since then the newest it first came with (the returned started
+// map, which the caller keeps once the read succeeds). A capsule pinned to a newer version of its type keeps its entry
+// from the image before, when that one is on the started version; a capsule new to the app, or one the image before
+// didn't draw on the started version, is drawn as it comes. The waiting list names each type the store holds at a newer
+// version, with the newest. The runtime gets the image as given with the kept entries in place (with a kept machine's,
+// program's or script's compiled section entry from the image before too), every revision pin naming the revision of the
+// entry the image now holds (repin), and its schema index worked out again for the entries it now holds, as capc works
+// it out.
+export async function keptTypes(before: ReadonlyMap<string, number>, previous: AppImage | undefined, next: AppImage):
+  Promise<{ compiled: AppImage; waiting: WaitingType[]; started: Map<string, number> }> {
+  const started = new Map(before), waiting = new Map<string, number>(), keep: string[] = [], fresh = new Map<string, number>()
+  for (const entry of Object.values(next.capsules)) {
+    const { id: type, version } = entry.declaration.type
+    if (!previous || !started.has(type)) fresh.set(type, Math.max(version, fresh.get(type) ?? 0))
+  }
+  for (const [type, version] of fresh) started.set(type, version)
+  for (const [id, entry] of Object.entries(next.capsules)) {
+    const { id: type, version } = entry.declaration.type
+    const at = started.get(type)!
+    if (version <= at) continue
+    waiting.set(type, Math.max(version, waiting.get(type) ?? 0))
+    if (previous?.capsules[id]?.declaration.type.version === at) keep.push(id)
+  }
+  const list = [...waiting].map(([type, version]) => ({ type, version })).sort((a, b) => a.type < b.type ? -1 : 1)
+  if (keep.length === 0) return { compiled: next, waiting: list, started }
+  const given = givenImage(next) as AppImage, drawn = givenImage(previous!) as AppImage
+  const merged = structuredClone({ ...given, capsules: { ...given.capsules, ...Object.fromEntries(keep.map(id => [id, drawn.capsules[id]])) } })
+  for (const name of SECTIONS) {
+    const section = (merged as unknown as Sections)[name], before = (drawn as unknown as Sections)[name]
+    if (!section) continue
+    for (const id of keep) {
+      if (before?.[id]) section[id] = structuredClone(before[id])
+      else delete section[id]
+    }
+  }
+  repin(merged)
+  const digests = await schemaDigests(merged)
+  if (!digests.has(merged.built_against.schema_index))
+    merged.built_against = { ...merged.built_against, schema_index: [...digests][0] }
+  return { compiled: await readImage(merged), waiting: list, started }
+}
+// The image's compiled machines, programs and scripts, each entry under the capsule that owns it, naming that capsule's
+// revision and pinning its members, steps and wires by revision (what the runtime's member checks read).
+const SECTIONS = ['machines', 'programs', 'scripts'] as const
+type Sections = Partial<Record<(typeof SECTIONS)[number], Record<string, { revision?: unknown }>>>
+// Makes every revision pin in an image name the revision of the entry it holds for that capsule, in the capsules and in
+// the compiled sections, and each section entry name its owner's revision. A pin is an object naming a capsule and its
+// revision, with at most a port, host or source besides (a home, a wire end, a member, a family, a setting's target, a
+// step); a held copy's own note (capsule, component, revision) is not a pin. Kept entries carry the revision they were
+// drawn at, and the image around them pins the newer one, and the other way round for a kept entry's host.
+export function repin(image: AppImage) {
+  const revisions = new Map(Object.entries(image.capsules).map(([id, entry]) => [id, entry.declaration?.revision]))
+  const pinKeys = new Set(['capsule', 'revision', 'port', 'host', 'source'])
+  const walk = (value: unknown): void => {
+    if (Array.isArray(value)) { value.forEach(walk); return }
+    if (value === null || typeof value !== 'object') return
+    const fields = value as Record<string, unknown>
+    if (typeof fields.capsule === 'string' && typeof fields.revision === 'number' && Object.keys(fields).every(key => pinKeys.has(key))) {
+      const revision = revisions.get(fields.capsule)
+      if (typeof revision === 'number') fields.revision = revision
+      return
+    }
+    Object.values(fields).forEach(walk)
+  }
+  walk(image.capsules)
+  for (const name of SECTIONS) for (const [id, entry] of Object.entries((image as unknown as Sections)[name] ?? {})) {
+    const revision = revisions.get(id)
+    if (typeof revision === 'number' && typeof entry.revision === 'number') entry.revision = revision
+    walk(entry)
+  }
 }
 interface Revision { world: bigint; image: bigint }
 interface Row { worldRevision: bigint; imageRevision?: bigint }
@@ -49,6 +131,8 @@ class Live {
   private latest?: Revision
   private applied?: Revision
   private compiled?: AppImage
+  private started = new Map<string, number>()
+  private waiting: WaitingType[] = []
   // refresh() callers, each waiting for a read that reaches the revision the store reported when it was asked.
   private waiters: { target: Revision; resolve: (store?: FoldStore) => void }[] = []
   private forced = false
@@ -148,10 +232,11 @@ class Live {
     const image = first || !this.applied || !this.compiled || (target !== undefined && target.image > this.applied.image)
     this.reading = true
     try {
-      let compiled = this.compiled!, values, revision: number
+      let compiled = this.compiled!, values, revision: number, kept: Awaited<ReturnType<typeof keptTypes>> | undefined
       if (image) {
         const loaded = await loadStore(this.address, this.fetcher)
-        compiled = loaded.image; values = loaded.values; revision = loaded.revision
+        kept = await keptTypes(this.started, this.compiled, loaded.image)
+        compiled = kept.compiled; values = loaded.values; revision = loaded.revision
       } else {
         values = await loadStoredValues(this.address, this.fetcher)
         revision = Number(target!.world)
@@ -165,10 +250,12 @@ class Live {
       this.applied = this.applied ? { world: max(this.applied.world, reached.world), image: image ? max(reached.image, loaded) : this.applied.image }
         : { world: reached.world, image: reached.image }
       this.compiled = compiled
+      if (kept) { this.started = kept.started; this.waiting = kept.waiting }
       this.failed = undefined
       const world = Number(max(this.applied.world, loaded))
       const store: FoldStore = { address: this.address, revision: world, rows, values, lasting, refresh: this.refresh }
-      this.set({ view: { image: applied.image, compiled, errors: applied.errors, store }, error: undefined, problem: undefined })
+      this.set({ view: { image: applied.image, compiled, errors: applied.errors, store }, error: undefined, problem: undefined,
+        waiting: this.waiting.length ? this.waiting : undefined })
       this.release(store, this.applied)
     } catch (error) {
       if (this.disposed) return

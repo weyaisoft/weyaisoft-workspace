@@ -9,7 +9,9 @@ import { afterEach, beforeAll, expect, test, vi } from 'vitest'
 import cas from '../cas-image.json'
 import { ImageView } from './App'
 import { useBarRuntime, type BarRuntime } from './bar-runtime'
-import { readImage, type AppImage } from './image'
+import { givenImage, readImage, type AppImage } from './image'
+import { keptTypes } from './live-store'
+import { revisedType } from './fixtures/compiled'
 import type { FoldStore } from './fold'
 import { loadLasting, withStoredValues, type StoreAddress, type StoredValue } from './store'
 import { DB, PROFILE, STORE, fakeStore, stored } from './fixtures/store'
@@ -384,4 +386,29 @@ test('a press through the frame\'s old handle reaches the session that replaced 
     await waitFor(() => expect(fake.world.lasting).toEqual(kept(1, 1)))
     hook.unmount()
   } finally { window.localStorage.clear() }
+})
+
+// Goal 20c: an image whose machines, machine rules and script steps keep their started type versions while the store
+// holds newer ones still runs: every kept entry's revision matches the pins that hold it, in the capsules and in the
+// compiled machines, programs and scripts, and a kept machine keeps its own compiled entry, so the runtime leaves
+// nothing out.
+test('the runtime runs an image whose machines, rules and script steps are kept on their started type versions', async () => {
+  vi.stubGlobal('fetch', fetches)
+  const { started } = await keptTypes(new Map(), undefined, compiled)
+  const raw = structuredClone(givenImage(compiled)) as AppImage
+  revisedType(revisedType(revisedType(raw, 'rule', 99), 'step', 99), 'state_machine', 99)
+  // The newer machine compiles differently; the kept one runs as it was drawn.
+  const machines = (raw as unknown as { machines: Record<string, { initial: string }> }).machines
+  for (const entry of Object.values(machines)) entry.initial = 'newer'
+  const kept = await keptTypes(started, compiled, await readImage(raw))
+  expect(kept.waiting.map(({ type }) => type)).toEqual(['rule', 'state_machine', 'step'])
+  const rule = Object.keys(compiled.capsules).find(id => compiled.capsules[id].declaration.type.id === 'rule')!
+  expect(kept.compiled.capsules[rule].declaration.type.version).toBe(compiled.capsules[rule].declaration.type.version)
+  const before = (givenImage(compiled) as unknown as { machines: Record<string, unknown> }).machines
+  expect((givenImage(kept.compiled) as unknown as { machines: Record<string, unknown> }).machines).toEqual(before)
+  const hook = renderHook(() => useBarRuntime(kept.compiled, 'en-GB'))
+  await waitFor(() => expect(hook.result.current.ready).toBe(true))
+  expect(hook.result.current.leftOut ?? {}).toEqual({})
+  act(() => { hook.result.current.draw(BOTTOM); hook.result.current.setOpen(BOTTOM, true) })
+  expect(hook.result.current.isOpen(BOTTOM)).toBe(true)
 })
