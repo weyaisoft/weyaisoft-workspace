@@ -10790,7 +10790,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: bce5fbe5747642bd89c47e96d638ae3a513c56574510d87a2b7fcbd49c2266cf
+  reviewed_sha256: 014249d3705811f470fd8368cefd403fe5fb2eefd546df8666fa39cb8e1b721a
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -25836,7 +25836,7 @@ files:
   - id: TST-0030
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 655036154f91545c0003b16785c803b4c07ffc937d7a1d6613e0b409c4b1274d
+  reviewed_sha256: ad5d905409425dbf892381bb4ce3fdefb4af6b3d64d807640a6aaec2ae1bc627
 - path: app/src/redraw.tsx
   role: implementation
   mode: inline
@@ -25926,7 +25926,7 @@ files:
   - id: IMP-0025
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: e93b0a8a976d8f8835f9f2d111d0dcf9102a8edf7a45e7b951f7a24eeb7e341f
+  reviewed_sha256: 01fc67039ca693f2ed1491b54f93eb458c5a928dd7634ae0c7ad36c5adc3eb35
 - path: app/src/rollback.test.tsx
   role: test
   mode: inline
@@ -135918,7 +135918,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: 054be5db3c78eb5f31b83e089c373b5e090c98d6a0d04f3a2febed0c9f912355
+  reviewed_sha256: ae26fc070487db1da9bc97bcfa0c01c2331578ae300a5305de0ca2e8eded9c58
 - path: packages/cas/manual.md
   role: support
   mode: generated

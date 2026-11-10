@@ -94,7 +94,7 @@ test('How it looked… draws the app as of that revision, read-only, and Back to
   expect(within(list()!).getAllByRole('button', { name: /^See how the app looked right after revision/ })).toHaveLength(2)
   opener(3).focus()
   fireEvent.click(opener(3))
-  const back = await screen.findByRole('button', { name: word('cas.history.redraw.back') })
+  const back = await screen.findByRole('button', { name: word('cas.history.redraw.now') })
   // The banner names the revision and takes focus; the app drawn is the image then, and inert.
   expect(screen.getByRole('region', { name: 'How the app looked right after revision 3. Nothing here can be changed.' })).toContainElement(back)
   expect(back).toHaveFocus()
@@ -139,7 +139,7 @@ test('an element the app adds beside the banner while it shows is inert too, and
   const drawn = await then()
   await withStore({ asOfImage: () => drawn })
   fireEvent.click(opener(3))
-  const back = await screen.findByRole('button', { name: word('cas.history.redraw.back') })
+  const back = await screen.findByRole('button', { name: word('cas.history.redraw.now') })
   const host = back.closest('[role="region"]')!.parentElement!
   const added = document.createElement('button'), kept = document.createElement('button')
   kept.setAttribute('inert', '')

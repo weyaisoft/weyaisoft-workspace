@@ -17,7 +17,7 @@ export const REDRAW_WORDS = {
   reading: ['cas.history.redraw.reading', 'Drawing revision {revision}…'],
   refused: ['cas.history.redraw.refused', 'Not redrawn. {reason}'],
   banner: ['cas.history.redraw.banner', 'How the app looked right after revision {revision}. Nothing here can be changed.'],
-  back: ['cas.history.redraw.back', 'Back to now'],
+  back: ['cas.history.redraw.now', 'Back to now'],
 } satisfies Record<string, [string, string]>
 
 export interface RedrawState {
