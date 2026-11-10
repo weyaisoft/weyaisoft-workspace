@@ -111,13 +111,13 @@ test('the low-contrast theme is refused with its failing pair shown, and no chan
   expect(view.fake.world.revision, 'nothing was saved').toBe(revision)
   expect(view.announced()).toContain('theme low-contrast frame pair text_2 on surface_2')
   expect(view.spoken('added')).toBe('')
-  expect(view.options()).toEqual([['dark', 'Dark'], ['light', 'Light']])
+  expect(view.options()).toEqual([['blueprint', 'Blueprint'], ['dark', 'Dark'], ['light', 'Light']])
 })
 
 test('the passing theme is checked, saved with its name, offered by the Theme field, and picking it restyles the shell', async () => {
   const view = await open()
   await view.pick('mint.json', JSON.stringify(mint))
-  await waitFor(() => expect(view.options()).toEqual([['dark', 'Dark'], ['light', 'Light'], ['mint', 'Mint']]))
+  await waitFor(() => expect(view.options()).toEqual([['blueprint', 'Blueprint'], ['dark', 'Dark'], ['light', 'Light'], ['mint', 'Mint']]))
   expect(view.refusal()).toBe('')
   // A screen reader hears that it was added: the app's polite live region says so, and no refusal is spoken.
   expect(view.region('added')).toHaveAttribute('aria-live', 'polite')
@@ -154,7 +154,7 @@ test('a file naming a shipped theme (dark at a newer version) is refused at once
   await waitFor(() => expect(view.refusal()).toBe('Not tried: theme dark is already in this workspace.'))
   expect(view.announced()).toBe('Not tried: theme dark is already in this workspace.')
   expect(view.fake.changeSets()).toEqual([])
-  expect(view.options()).toEqual([['dark', 'Dark'], ['light', 'Light']])
+  expect(view.options()).toEqual([['blueprint', 'Blueprint'], ['dark', 'Dark'], ['light', 'Light']])
 })
 
 test('a file naming a theme already added (mint, held) is refused at once, and nothing is sent', async () => {

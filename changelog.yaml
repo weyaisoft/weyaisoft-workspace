@@ -3144,6 +3144,52 @@ entries:
       - capsuleer-schemas/examples/invalid/text-wired-secret.json
       - capsuleer-schemas/examples/invalid/secret-wired-other-purpose.json
   - date: "2026-11-10"
+    task_id: goal22a_theme_follow_rules
+    summary: Goal 22 slice a - with Follow device on, the app's theme follows the device's light or dark mode live; ordered theme rules by page and time of day pick the theme otherwise, and the person's own pick wins. Settings catalogue 8 adds appearance.theme_follow_device and appearance.theme_rules, and Settings shows a Follow device switch beside Theme.
+    status: verified
+    changes:
+      - "Settings catalogue 8 (release 7 kept, migration 8, ledger, text) with appearance.theme_follow_device and appearance.theme_rules; capc checks each rule (theme the world holds, times of day, page); decision theme_follow_rules_and_shapes."
+      - "app/src/theme.ts - activeTheme's order (own Follow device, own theme, first matching rule, Follow device for everyone, theme for everyone, default), the live device query, and a rule clock that aims at each edge's wall-clock time and reads the clock again when the page shows or takes focus; a Follow device value that isn't on or off is an error."
+      - "The Settings Follow device switch from a capsule document; one valid example (theme-follow-and-rules.json) and four refused ones; the store's catalogue tests step to version 8."
+      - "PRD/triage.md - the review and UI check points (global override and Follow device, a from-equals-to rule, a rule page naming a non-page, the Theme field showing the pick while Follow device chooses)."
+    verification:
+      - "From app/ - src/theme.test.tsx 29 passed; the sleep and Follow device value tests fail on the earlier theme.ts. fork/capsule-store - cargo test --test catalogue_revisions 19 passed, --test as_of 8 passed. capsule-compiler - incremental 23 passed, corpus 3 and catalogue_changes 5 passed. scripts.tests.test_dev_store_refresh 62 passed."
+      - "Code review (internal review-high): blocking - a stale trace hash and the store's catalogue tests not stepped to 8; non-blocking - the rule clock across a clock change and sleep, Follow device type, the example's page rule, a stale comment, no page-switch test. All fixed (53946699); the re-review passed, with three stale comments fixed after it."
+      - "UI check (internal qa-high, headless, store copy temp/cas-22): pass - keyboard Tab and Space turn the switch on and off with focus kept after the save redraws; mouse and label clicks work; with it on the app restyles in 110-157 ms on a device flip with no reload; at 1440, 375 and 320 no sideways overflow; announced as switch Follow device, checked; one non-blocking point on triage."
+      - "Live check on a fresh copy of owner's store (temp/cas-22, store port 3423) - the refresh stepped the setting catalogue from 1 to 8 one released version at a time; at 1440 and 320, Follow device on, the device going light restyled the app (surface #14171c to #f3f5f8) in 68 ms and 53 ms, and back again, with 1 page load, no sideways overflow and no console errors."
+      - "Local gate at ef49925f (scripts/ci.py --event pr --base origin/main, origin/main 3d739169) - 17 steps passed in 2846.7s, vitest related on 61 changed files 1486.2s."
+    evidence:
+      - app/src/theme.test.tsx
+      - app/src/theme.ts
+      - fork/capsule-store/tests/catalogue_revisions.rs
+  - date: "2026-11-10"
+    task_id: goal22b_theme_tokens
+    summary: Goal 22 slice b - a theme may carry a wallpaper (none, dots, grid, wash), a density (compact, comfortable, spacious) and a shape (rounded, square, squircle, bevel, notch, scoop), each under its own name; a capsule's own appearance.shape wins over the theme's. Goal 22 is finished with it.
+    status: verified
+    changes:
+      - "theme.schema.json gains the three token kinds, each a fixed list of values; capc refuses one under another name (T_TOKEN), and the three stay outside the rule that every theme declares the default theme's tokens (resolve.rs, emit.rs OPTIONAL_TOKEN_KINDS), so the shipped themes and any theme a store holds keep working (06170597)."
+      - "app/src/theme.ts - the wallpaper draws from the theme's own colours behind the app and its pages, the density scales the pad token, and capsuleShape gives each capsule its own shape or the theme's; app/src/App.tsx sets data-shape and app/src/style.css draws each shape, a clipped one with its focus ring inside the edge."
+      - "Review fix (f6a6c55f, decision theme_follow_rules_and_shapes) - a clipped shape (bevel, notch, scoop) frames only a capsule that hosts no others, drawn in full and not floating; the app and its pages are never shaped."
+      - "Examples - valid theme-blueprint.json (grid, compact, bevel) and capsule-own-shape.json; refused, pinned capsule-shape-unknown.json, theme-token-misnamed.json and theme-wallpaper-url.json. The Blueprint example is in the CAS and demo images, so the theme tests expect it, and the old-store test worlds leave it out (137b09f7, 843c2a72)."
+      - "PRD/triage.md - seven non-blocking findings from the reviews and the UI check (edges and focus rings on cut corners, padding under a cut, flat forms under square or squircle, a silent fallback for an own clipped shape, a rendered check of the drawn form, short capsules, overlays)."
+    verification:
+      - "Rust - capsule-compiler suite passed; capsule-store suite passed after the Blueprint exclusion (18 binaries, 131 tests); capc corpus passed (88 valid documents, 523 refused examples each with its pinned refusal, as the re-review ran it)."
+      - "App - src/theme.test.tsx 36 passed after the review fix, with tests that a clipped shape spares the app, pages, hosts, icons and floating capsules and that switching to a shipped theme clears shape, wallpaper and density; tsc clean."
+      - "Live check on a fresh copy of owner's store (temp/cas-22b, ports 3424/5294): Theme offered Dark and Light; Try a theme... with theme-blueprint.json added Blueprint; picking it set the grid wallpaper and a 9px pad and bevelled 20 capsules (25 before the review fix) with no page reload; no overflow at 1440 or 320; the focus ring 3px solid at -3px; back to Dark cleared every shape; 0 console errors."
+      - "Reviews (internal review-high): round 1 fail - clipped shapes cut floating children and trapped their stacking, cut the app's corners, and hid an icon's badge and marker; fixed in f6a6c55f. Round 2 pass; its non-blocking points on triage."
+      - "UI check (internal qa-high): pass - six pages at 1440, 375 and 320, keyboard only, Blueprint and four more shapes added through Try a theme...; Dark and Light unchanged; menus and the About modal close with Escape and return focus. Non-blocking points on triage."
+      - "Local gates at b766e1bc - scripts/ci.py --event pr --base origin/main passed (16 steps in 3022.1s, after merging origin/main and fixing test_dev_store_refresh for the Blueprint theme); scripts/validate_traceability.py --base origin/main passed."
+    evidence:
+      - app/src/theme.ts
+      - app/src/theme.test.tsx
+      - app/src/style.css
+      - capsuleer-schemas/schemas/theme.schema.json
+      - capsuleer-schemas/examples/valid/theme-blueprint.json
+      - capsuleer-schemas/examples/valid/capsule-own-shape.json
+      - capsuleer-schemas/examples/invalid/capsule-shape-unknown.json
+      - capsuleer-schemas/examples/invalid/theme-token-misnamed.json
+      - capsuleer-schemas/examples/invalid/theme-wallpaper-url.json
+  - date: "2026-11-10"
     task_id: goal20_component_type_revisions
     summary: Goal 20 slices a and b - a use pins an exact component revision or follows the latest; a changed type default reaches every capsule without its own value; an exact use behind its component keeps running the revision it pins, held, and its Map row offers the newer revision with Move up.
     status: verified
