@@ -52,7 +52,7 @@ test('a wire between a child and another child\'s grandchild is drawn in the zoo
 test('a capsule\'s own pass-through wire is a self-wire on its node in its parent\'s zoom, and in its own zoom', () => {
   // relayuse.pass wires its own key port to its own passed port; it has no home in the image, so its own zoom shows it.
   expect(declared(cas(), 'relayuse.pass')).toEqual([wire('relayuse.pass', 'key', 'relayuse.pass', 'passed')])
-  expect(mapZoom(cas(), 'relayuse.pass')).toEqual({ id: 'relayuse.pass', path: ['relayuse.pass'], nodes: [], wires: [],
+  expect(mapZoom(cas(), 'relayuse.pass')).toEqual({ id: 'relayuse.pass', path: ['relayuse.pass'], nodes: [], wires: [], order: [], lines: [],
     self: [{ from: 'key', to: 'passed' }] })
   // Given a home, it is also a self-wire on its node there, and no wire or stub.
   const image = cas()
@@ -102,7 +102,7 @@ test('a wire from a deeper descendant is a stub on the child that holds it, wher
 
 test('a capsule with no children draws no node, wire or stub', () => {
   const zoom = mapZoom(cas(), 'climate.guard.pick')
-  expect(zoom).toEqual({ id: 'climate.guard.pick', path: ['climate.app', 'climate.guard', 'climate.guard.pick'], nodes: [], wires: [], self: [] })
+  expect(zoom).toEqual({ id: 'climate.guard.pick', path: ['climate.app', 'climate.guard', 'climate.guard.pick'], nodes: [], wires: [], self: [], order: [], lines: [] })
 })
 
 test('every capsule in the CAS image zooms to exactly the capsules whose home it is', () => {
@@ -149,7 +149,7 @@ test('a malformed wire, a wire to a capsule the image lacks, missing ports and a
   // a's wire from its own out port to its own in port is a self-wire in its own zoom.
   expect(zoom.self).toEqual([{ from: 'out', to: 'in' }])
   expect(mapZoom(image, 'b')).toEqual({ id: 'b', path: ['c', 'b'], nodes: [{ id: 'c', ports: { in: [], out: [] }, stubs: [], self: [] }],
-    wires: [], self: [] })
+    wires: [], self: [], order: [], lines: [] })
 })
 
 // lifecycle.transient (goal 2): a hidden transient capsule is gone for the person (src/shown.ts), so a zoom leaves it and
@@ -175,4 +175,35 @@ test('a hidden transient capsule and everything in it leave the zoom, with every
   const app = mapZoom(gone(GUARD), 'climate.app')
   expect(app.nodes.map(node => node.id)).not.toContain(GUARD)
   expect(touches(app, GUARD)).toEqual([])
+})
+
+// Goal 23 (decision map_wires): a zoom lists each script edge between two of its children as order, and joins its
+// children once per kind for the diagram: value for a wire, order for a script edge.
+test('a script zooms to its steps with its order, and the diagram joins them by value and by order', () => {
+  const zoom = mapZoom(cas(), 'alerts.log')
+  expect(zoom.order).toEqual([{ from: 'alerts.log.start', to: 'alerts.log.end', exit: 'next' }])
+  expect(zoom.lines).toEqual([{ from: 'alerts.log.yes', to: 'alerts.log.end', kind: 'value' },
+    { from: 'alerts.log.start', to: 'alerts.log.end', kind: 'order' }])
+  // Given a home, one level up the script holds both steps, so its edges are no order there.
+  const homed = cas()
+  homed.capsules['alerts.log'].home = { capsule: 'alerts.count', revision: 1, host: 'main' } as never
+  expect(mapZoom(homed, 'alerts.count').nodes.map(node => node.id)).toEqual(['alerts.log'])
+  expect(mapZoom(homed, 'alerts.count').order).toEqual([])
+})
+
+test('every script edge between two steps shows as order in exactly one zoom; a malformed edge or a gone step shows none', () => {
+  const image = cas()
+  const zooms = Object.keys(image.capsules).map(id => mapZoom(image, id))
+  const edges = Object.values(image.scripts ?? {}).flatMap(entry => (entry.edges as { from: { capsule: string }; to: { capsule: string }; exit: string }[])
+    .map(edge => ({ from: edge.from.capsule, to: edge.to.capsule, exit: edge.exit })))
+  expect(edges.length).toBeGreaterThan(40)
+  for (const edge of edges) expect(zooms.filter(zoom => zoom.order.some(each => JSON.stringify(each) === JSON.stringify(edge))), JSON.stringify(edge)).toHaveLength(1)
+  image.scripts!['alerts.log'].edges = [{ from: 'alerts.log.start', to: { capsule: 'alerts.log.end' }, exit: 'next' },
+    { from: { capsule: 'alerts.log.start' }, to: { capsule: 'alerts.log.end' } }, 'bad']
+  expect(mapZoom(image, 'alerts.log').order).toEqual([])
+  const hidden = cas()
+  setFixed(hidden.capsules['alerts.log.start'], 'lifecycle.transient', true)
+  setFixed(hidden.capsules['alerts.log.start'], 'placement.shown', false)
+  expect(mapZoom(hidden, 'alerts.log').order).toEqual([])
+  expect(mapZoom(hidden, 'alerts.log').lines.filter(line => line.kind === 'order')).toEqual([])
 })

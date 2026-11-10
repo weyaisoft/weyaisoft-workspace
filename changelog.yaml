@@ -3250,3 +3250,24 @@ entries:
       - app/src/map-layers.test.tsx
       - app/map-browser.test.mjs
       - app/src/locate.tsx
+  - date: "2026-11-10"
+    task_id: goal23b_map_wires
+    summary: Goal 23 slice b - a zoom on the app map draws its children as a diagram, thin lines for value wires and thick ones for a script's order, with the order in words, and each stub zooms to where its other end is drawn and offers Locate there.
+    status: verified
+    changes:
+      - "Decision map_wires (builder, wwud). app/src/app-map.tsx Diagram - boxes in columns by longest path, a line that skips columns takes a slot in each column it crosses so it runs between boxes, loops (found by a walk in node order) run over the top in lanes and tracks of their own, each line leaves and enters at its own point an arrow apart (a box grows to fit), lands on a straight 14px run, and every gap widens to the steepest climb; arrows keep one size in drawing units; boxes fit their measured titles; the drawing shrinks to 0.8 at most, then scrolls in its own box, a labelled focus stop while it scrolls (11ad4b34, 000e85eb, 2eac8c85, 503d80e6, ee806d4a, 51569f0b)."
+      - "app/src/app-map.tsx - a stub zooms to its other end's parent and focuses that end's node, which offers Locate (refused with its reason where the shell draws no such capsule); a stub to a missing capsule stays words; 3 CAS words (cas.map.diagram among them)."
+      - "app/screen-check.mjs names the diagram's box as a focus stop; app/src/style.css draws the diagram box and clears the Locate ring from the id."
+      - "PRD/triage.md - a tree-row click moving focus to the Capsules section, and layer search saying no capsule matches when the layer hides it."
+    verification:
+      - "From app/ - src/map-wires.test.tsx 10, src/map-zoom.test.ts and src/map-layers.test.tsx: 28 passed; related to src/app-map.tsx 2096 passed; map-zoom-browser.test.mjs 12 passed; tsc clean. The climb-gap check failed with the climb term taken out (expected 42 to be at least 42.67). The narrowing check passes with the ResizeObserver taken out too, since a window resize re-renders the page; the observer stays for a box that changes size without one."
+      - "Code review (internal review-high): round 1 pass, with the drawing unreadable at phone width and the pop-out machine having no stub (both taken up). Round 2 fail - ends at a busy box 3 to 4px apart under 24px stroke-sized arrows; fixed (503d80e6). Round 3 pass, with four fixes lacking tests; tests added (ee806d4a). Round 4 pass, with five small points (a climb-gap test, the final-run check, the gap comment, a shadowed name, the resize check proving nothing at 375); all fixed (51569f0b)."
+      - "UI check (internal qa-high, headless, store copy, 1440, 375 and 320 px and by keyboard): round 1 fail - lines under boxes, the pop-out machine has no stub, an unreadable scale and stacked arrows; fixed (000e85eb, 503d80e6). Round 2 pass over all 580 zooms and 8 stubs, by keyboard and mouse, with three points: climbing lines bunching (fixed, ee806d4a), the Locate ring over the id (fixed, ee806d4a), layer search wording (triage)."
+      - "Live check on a copy of owner's store (temp/cas-23b, store port 3424) - alerts.log draws a 1.5px value line and a 4px order line with its order in words, at 1440 and 320 px; on climate.guard.checks Tab reaches the stub and Enter arrives at climate.guard.pick, focused, with 4 value lines; the Logic layer finds both pop-out machines, casmachines.popout zooming to 7 nodes, 0 stubs and a diagram; no sideways overflow; one page load, no console errors. Screenshots of errorcases.s and signals.flips show no line through a box and each arrow at its own point, and the arrived node's focused Locate clear of the id."
+      - "The goal's check names the pop-out machine for clicking a stub and pressing Locate; on this store neither pop-out machine has a stub and Locate refuses both, so the check ran on climate.guard.checks (decision map_wires) - put to owner."
+      - "Local gate - scripts/ci.py --event pr --base origin/main: 14 steps passed (105.6s)."
+    evidence:
+      - app/src/app-map.tsx
+      - app/src/map-wires.test.tsx
+      - app/map-zoom-browser.test.mjs
+      - app/screen-check.mjs

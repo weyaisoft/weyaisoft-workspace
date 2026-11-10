@@ -5,6 +5,8 @@
 // ports, the wires between them and a stub on a child for each wire crossing its edge. A breadcrumb zooms back there,
 // Map returns to the tree with its search text, and Escape zooms out one level. Every control is reached by keyboard,
 // shows its focus, and nothing is wider than the page.
+// Goal 23 (decision map_wires): a stub is a button, reached by Tab, that zooms to where its other end is drawn and
+// focuses that end's node; a script's zoom draws its steps as a diagram with thin value lines and thick order lines.
 // Goal 3: climate.guard's zoom draws the wire it declares from its child pick into climate.guard.check, a child of its
 // child checks, as a wire between pick and checks.
 import { afterAll, beforeAll, expect, test } from 'vitest'
@@ -52,6 +54,9 @@ const focused = page => page.evaluate(() => {
   return element?.dataset.mapRow !== undefined ? `row:${element.dataset.mapRow}` : element?.hasAttribute('data-map-search') ? 'search' : element?.hasAttribute('data-map-layer') ? 'layer'
     : element?.classList.contains('app-map-locate') ? `locate:${element.closest('[data-map-row]').dataset.mapRow}`
     : element?.classList.contains('app-map-zoom') ? `zoom:${element.closest('[data-map-row]').dataset.mapRow}`
+    : element?.hasAttribute('data-map-stub-go') ? `stub:${element.closest('[data-map-node]').dataset.mapNode}`
+    : element?.hasAttribute('data-map-arrived') ? `arrived:${element.dataset.mapNode}`
+    : element?.hasAttribute('data-map-diagram-box') ? 'diagram'
     : element?.closest('.app-map-path') ? `crumb:${element.dataset.mapCrumb ?? 'all'}` : element?.dataset.capsuleId ?? element?.tagName
 })
 // The focused element draws a visible outline.
@@ -203,6 +208,87 @@ for (const width of [1440, 375]) {
       expect(await drawn(page)).toMatchObject({ self: [fill('cas.map.self_wire', { from: 'key', to: 'passed' })], nodes: [], wires: [],
         none: word('cas.map.no_children') })
       expect(await fits(page)).toBe(true)
+      expect(errors).toEqual([])
+    } finally { await page.close() }
+  })
+
+  test(`at ${width} px a stub zooms to its other end by keyboard, and a script draws thin value and thick order lines`, async () => {
+    const { page, errors } = await open(width)
+    try {
+      await page.getByLabel(word('cas.map.search')).fill('climate.guard.checks')
+      await page.locator('[data-map-row="climate.guard.checks"]').focus()
+      await page.locator('[data-map-row="climate.guard.checks"] .app-map-zoom').click()
+      await expect.poll(focused.bind(null, page)).toBe('crumb:climate.guard.checks')
+      await page.keyboard.press('Tab')
+      expect(await focused(page)).toBe('stub:climate.guard.check')
+      expect(await outlined(page)).toBe(true)
+      expect((await page.locator('[data-map-stub-go]').boundingBox()).height).toBeGreaterThanOrEqual(24)
+      await page.keyboard.press('Enter')
+      await expect.poll(focused.bind(null, page)).toBe('arrived:climate.guard.pick')
+      expect(await outlined(page)).toBe(true)
+      expect(await page.locator('[aria-current="location"]').innerText()).toBe(titleOf('climate.guard'))
+      expect(await page.locator('[data-map-diagram] [data-map-line="value"]').count()).toBe(4)
+      expect(await fits(page)).toBe(true)
+      // A script's steps: a thin value line and a thick order line, the diagram no wider than the page.
+      await page.locator('.app-map-path button').first().click()
+      await page.getByLabel(word('cas.map.search')).fill('alerts.log')
+      await page.locator('[data-map-row="alerts.log"]').focus()
+      await page.locator('[data-map-row="alerts.log"] .app-map-zoom').click()
+      await expect.poll(focused.bind(null, page)).toBe('crumb:alerts.log')
+      const widths = await page.evaluate(() => [...document.querySelectorAll('[data-map-diagram] [data-map-line]')]
+        .map(line => [line.dataset.mapLine, parseFloat(getComputedStyle(line).strokeWidth)]))
+      expect(widths).toEqual([['value', 1.5], ['order', 4]])
+      const box = await page.locator('[data-map-diagram]').boundingBox()
+      expect(box.width).toBeGreaterThan(0)
+      expect(box.x + box.width).toBeLessThanOrEqual(width)
+      expect(await page.locator('[data-map-order]').innerText()).toBe(fill('cas.map.order_edge', { from: 'alerts.log.start', to: 'alerts.log.end', exit: 'next' }))
+      expect(await fits(page)).toBe(true)
+      expect(errors).toEqual([])
+    } finally { await page.close() }
+  })
+
+  test(`at ${width} px a wide diagram shrinks no further than it can be read, then scrolls in its own box, a focus stop`, async () => {
+    const { page, errors } = await open(width)
+    try {
+      await page.getByLabel(word('cas.map.search')).fill('lifetimes.run')
+      await page.locator('[data-map-row="lifetimes.run"]').focus()
+      await page.locator('[data-map-row="lifetimes.run"] .app-map-zoom').click()
+      await expect.poll(focused.bind(null, page)).toBe('crumb:lifetimes.run')
+      const shown = await page.evaluate(() => {
+        const svg = document.querySelector('[data-map-diagram]'), box = svg.parentElement
+        return { scale: svg.getBoundingClientRect().width / svg.viewBox.baseVal.width, scrolls: box.scrollWidth > box.clientWidth,
+          stop: box.tabIndex === 0 && box.getAttribute('role') === 'img' && box.hasAttribute('data-focus-stop') }
+      })
+      expect(shown.scale).toBeGreaterThanOrEqual(0.8 - 0.001)
+      // Every title fits inside its box as drawn.
+      const spill = await page.evaluate(() => [...document.querySelectorAll('[data-map-diagram] g')].filter(group =>
+        group.querySelector('text').getComputedTextLength() + 16 > Number(group.querySelector('rect').getAttribute('width'))).length)
+      expect(spill).toBe(0)
+      expect(shown.stop).toBe(shown.scrolls)
+      // At 375 px lifetimes.run is too wide to fit at 0.8, so it scrolls.
+      if (width === 375) expect(shown.scrolls).toBe(true)
+      expect(await fits(page)).toBe(true)
+      if (shown.scrolls) {
+        await page.keyboard.press('Tab')
+        expect(await focused(page)).toBe('diagram')
+        expect(await outlined(page)).toBe(true)
+        await page.keyboard.press('ArrowRight')
+        await expect.poll(() => page.evaluate(() => document.querySelector('[data-map-diagram-box]').scrollLeft)).toBeGreaterThan(0)
+        expect(await page.locator('[data-map-diagram-box]').getAttribute('aria-label')).toBe(word('cas.map.diagram'))
+      }
+      // The box's own size, not a new zoom, decides whether it scrolls: climate.guard fits at 1440, and narrowed in place
+      // its box becomes a focus stop.
+      if (width === 1440) {
+        await page.keyboard.press('Escape')
+        await page.getByLabel(word('cas.map.search')).fill('climate.guard')
+        await page.locator('[data-map-row="climate.guard"]').focus()
+        await page.locator('[data-map-row="climate.guard"] .app-map-zoom').click()
+        await expect.poll(focused.bind(null, page)).toBe('crumb:climate.guard')
+        expect(await page.evaluate(() => { const box = document.querySelector('[data-map-diagram-box]'); return box.scrollWidth > box.clientWidth })).toBe(false)
+        expect(await page.evaluate(() => document.querySelector('[data-map-diagram-box]').tabIndex)).toBe(-1)
+        await page.setViewportSize({ width: 320, height: 700 })
+        await expect.poll(() => page.evaluate(() => document.querySelector('[data-map-diagram-box]').tabIndex)).toBe(0)
+      }
       expect(errors).toEqual([])
     } finally { await page.close() }
   })

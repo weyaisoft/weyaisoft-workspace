@@ -1031,6 +1031,39 @@ decisions:
     consequences:
       - "app/src/app-map.tsx mapLayer and the Layer choice; app/src/locate.tsx useLocate, given to the app_map renderer as locate; 26 words in packages/cas/frame/text.en-GB.json."
       - "Logic drawn as wires (thin for values, thick for order), a stub that zooms to its other end, the minimap and the matrix views are later slices of goal 23."
+  - id: map_wires
+    date: "2026-11-10"
+    title: A zoom draws its logic as a diagram, thin for values and thick for order, and a stub zooms to its other end
+    status: accepted
+    context: >-
+      Goal 23 (REQ-0035) asks that logic draws in Blueprint style, thin wires carrying values and thick wires carrying a
+      script's order, and that a wire leaving the zoomed capsule ends in a stub naming its other end, which zooms there
+      when clicked. A zoom already lists its children, their ports, the wires between them and its stubs in words. The
+      image holds each script's order as scripts[id].edges, from one step to the next on an exit.
+    decision: >-
+      Decided by the builder (wwud; owner can overturn). A zoom whose children are joined by a wire or an order edge
+      draws them as a diagram above the node list: one box per child, in columns, each a column further along than the
+      children it follows, joined once per pair and kind by a thin value line or a thick order line, each with an arrow
+      at its target. A line that skips columns takes a slot of its own in each column it crosses, so it runs between
+      boxes and never under one; a line back (a loop, found by a walk in node order) runs over the top of the boxes in a
+      lane of its own, turning down through the gaps on tracks of its own (the gaps widen to fit them), so a loop leaves
+      no empty column; each line leaves and enters at its own point on its box's edge, at least an arrow apart, a busy
+      box growing taller to fit its lines, and arrows keep one size (7px thin, 10px thick) whatever the line's weight.
+      Box widths fit the drawn titles' measured length. The diagram is aria-hidden and shrinks to the width down to 0.8 of its size (12px
+      words stay 9.6px or more), then scrolls in its own box, which is a focus stop named as a diagram only while it
+      scrolls, so the page never scrolls sideways; the node list,
+      the wires and a new Order list (each edge as from, to and exit) say the same in words, so nothing relies on line
+      weight. Each stub is a button and a Tab stop: it zooms to the other end's parent, where that end is drawn as a
+      node, and focuses that node, which is a focus stop until the next zoom; an end on a capsule with no parent zooms
+      into that capsule and focuses its breadcrumb, and a stub to the zoomed capsule's own port, when it has no parent,
+      has nowhere to go and stays words, as does a stub to a capsule the image lacks. The node arrived at has its own
+      Locate. Nothing is saved. The goal's check names the pop-out machine, but on owner's store neither pop-out
+      machine (casmachines.popout, machines.pop_out) has a wire crossing its edge, so its zoom has no stub, and no page
+      or bar holds it, so Locate refuses it with its reason; the check clicks a stub on climate.guard.checks instead
+      and presses Locate on the node it arrives at, and the Logic layer still finds the pop-out machine.
+    consequences:
+      - "app/src/app-map.tsx mapZoom's order and lines, the Diagram, stub buttons and the arrived node; three words in packages/cas/frame/text.en-GB.json; app/screen-check.mjs names the new stops."
+      - "The minimap and the matrix views are later slices of goal 23."
   - id: matrix_in_app_map
     date: "2026-11-10"
     title: The app map shows the capability matrix as a Types capsule, and the command bar offers each type's matrix actions
