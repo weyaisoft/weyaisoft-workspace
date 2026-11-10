@@ -1332,6 +1332,33 @@ decisions:
     consequences:
       - "fork/capsule-store/src/lib.rs (rollback, definition_at), src/module.rs (rollback_plan, rollback_capsules), crates/capsule-compiler/src/resolve.rs (capsule_references made public), app/src/store.ts (rollbackPlan, saveRollback's definitions), app/src/rollback.tsx, the panel's words in packages/cas/frame/text.en-GB.json, and regenerated store bindings."
       - "A capsule edited since but last written before the log began can't be rolled back; the log would need its baseline (PRD/triage.md)."
+  - id: live_state_history
+    date: "2026-11-10"
+    title: A capsule's live state is recorded as dated observations, kept where state.history_keep says, and answered only within the times it covers
+    status: accepted
+    context: >-
+      Goal 24 slice e (REQ-0045) asks for opt-in live-state history per capsule - its resolved state, box and signals,
+      recorded whenever any of them changes, with a retention of a span, a count, or a session, device or person lifetime
+      - and an as-of answer that returns no record with the covered range for a time outside it, never the current or a
+      guessed state. Histories belong to the profile, can't be read by other profiles and never hold secret values.
+      capsule_caches says resolved values are never stored as copies in the Fork.
+    decision: >-
+      Decided by the builder (wwud; owner can overturn). Catalogue v9 adds state.history (off by default),
+      state.history_keep (person by default; device, session, count or span), state.history_count and
+      state.history_span_ms. The app records a capsule that switches it on - its resolved settings less every one the
+      image marks confidential, its box in page pixels (null while not drawn) and its signals - after each commit, resize
+      or document resize, at most once a frame, when the record differs from the last; never while a redraw shows a past
+      revision, and never for a secret capsule. Session histories stay in the page's memory and device ones in
+      localStorage; person, count and span go to the store's record_live_state, which stamps the time, adds nothing
+      for a record equal to the last, refuses a secret capsule or value, and drops what the retention lets go in the same
+      transaction. live_history_as_of reads only the asking profile's records and answers the last one at or before the
+      time, or refuses a time before the first or after the last record, naming the range. A record is a dated
+      observation of what was shown, read only as history and never as the current value, so capsule_caches still holds:
+      nothing reads it back in place of resolving the capsule. The History page's Where was it? form takes a capsule and a
+      UK time and shows the record then, or the range, or that none is kept.
+    consequences:
+      - "fork/capsule-store/src/lib.rs (record_live_state, live_history_as_of), src/module.rs (the live_history table, reducer and procedure), tests/live_history.rs, app/src/live-history.tsx, app/src/store.ts (recordLiveState, liveHistoryAsOf), app/src/App.tsx, app/src/history.tsx, app/src/signals.ts (values), the regenerated bindings, catalogue v9 with setting-migration-9.json and releases/settings-8.json, 20 words in packages/cas/frame/text.en-GB.json."
+      - "A time after a capsule's last record is outside its history: a record is made only on change, and the store can't know whether the app still showed the capsule then, so it isn't guessed."
   - id: redraw_from_content_history
     date: "2026-11-10"
     title: A redraw draws the whole app as of a revision from content history, in place and read-only, refusing what the log can't give

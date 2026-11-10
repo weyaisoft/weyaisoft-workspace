@@ -172,6 +172,16 @@ active_tasks:
       - "Branch fix/redraw-in-place - drawing() keeps its components across images; they read image, scene and locale from DrawnContext. keyboard-reach 14 and rollback 4 passed; the new check failed on main's old App.tsx."
       - "The whole app suite then found the error boundaries cleared an error in the commit that caught it (bar-icon-browser's error fallback); fixed with getDerivedStateFromProps. Whole app suite: 128 files, 3090 passed, 3 skipped. Internal review: four rounds, the last a pass; all must-fix and should-fix items fixed, notes on PRD/triage.md."
     blockers: []
+  - id: goal24e_live_history
+    outcome: "Goal 24 slice e (REQ-0045) - a capsule that switches on Keep history has its live state (resolved settings, box, signals) recorded on change, kept as its retention says, and the History page answers where it was at a UK time."
+    status: in_progress
+    acceptance_check: "With state.history on, each change of a capsule's resolved state, box or signals adds one record (none while a redraw shows, none for a secret capsule, no confidential value), kept in the session, on the device or in the store for the profile, within its count or span; Where was it? answers a capsule and a UK time with the record that held then, or the range its history covers when the time is outside it, or that none is kept; another profile's records are never returned."
+    evidence:
+      - "Decision (builder, wwud) - live_state_history."
+      - "Branch feat/live-history (0e364e14, merged with feat/history-redraw at f916d576). Store - record_live_state and live_history_as_of in fork/capsule-store/src/lib.rs, the live_history table, reducer and procedure in src/module.rs, tests/live_history.rs 4 passed; catalogue v9 (setting-migration-9.json, releases/settings-8.json) with the version pins in the compiler and store tests, test_dev_store_refresh.py and expect-capc.json."
+      - "App - app/src/live-history.tsx (the recorder, session and device histories, Where was it?), recordLiveState and liveHistoryAsOf in app/src/store.ts, the fake store's record_live_state and live_history_as_of, 20 words; live-history.test.tsx 7 passed; tsc clean."
+      - "Live check on a fresh copy of owner's store (temp/cas-24e, store port 3459, app port 5329; temp/live-24e/live.mjs, result.txt): Keep history switched on for cas.header.map (count 3) as owner's personal values; at 1440 px the store's last record holds its resolved settings and its box equals window.capsuleBoxes; a reload adds no record; of five resizes (1300, 1100, 1000, 900, 800 px) the one that left the box where it was added none and each other added one whose box equals the box map's; only the newest 3 are kept; another profile gets none; a time before the first record is refused with the range; Where was it? answers 22:24:54 with the 22:24:53 record and its box, and 1 Jan 2026 09:00 with the range; Tab goes capsule, At, Look; 375 and 320 px overflow 0 with the form inside the page; 0 console errors."
+    blockers: []
   - id: goal24d_history_redraw
     outcome: "Goal 24 slice d (REQ-0045) - a History entry redraws how the app looked right after its revision, in place and read-only, matching the box map captured then."
     status: in_progress
