@@ -359,6 +359,6 @@
     "cas.tests.showcase.where.moved.help": "Checks that the script stores the box of an event about its capsule.",
     "cas.tests.showcase.where.other.title": "Another capsule moved test",
     "cas.tests.showcase.where.other.help": "Checks that the script leaves the box alone for an event about another capsule.",
-    "cas.map.box": "At {x}, {y} px, {width} × {height} px"
+    "cas.map.box": "At {x}, {y} px, {width} × {height} px"
   }
 }

@@ -6,9 +6,9 @@
 // ignoring case, and their ancestors; clearing it shows them all. The search field and the tree are reached by Tab,
 // and the arrow keys move between rows.
 // Goal 14: the focused row of a capsule drawn on screen gives its box, the one the box map (window.capsuleBoxes, what
-// agents read) measures, in layout.box's decimals. It follows a resize and a layout change that redraws nothing (as a
-// header wrapping a frame later does), in page pixels while the page is scrolled; a row of a capsule not drawn, or no
-// row at all, gives none.
+// agents read) measures, in layout.box's decimals. It follows a resize, a layout change that redraws nothing (as a
+// header wrapping a frame later does) and a move that leaves the page's size alone, in page pixels while the page is
+// scrolled; a row of a capsule not drawn, or no row at all, gives none.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -202,6 +202,15 @@ for (const width of [1440, 375]) {
       expect(third, 'the box followed the layout change').not.toBe(second)
       await page.evaluate(() => { document.body.style.paddingBottom = ''; window.scrollTo(0, 0)
         document.querySelector('[data-capsule-id="cas.header"]').style.paddingTop = '' })
+      // A move that changes nothing's size: the page stays as it is, and only the tree's box moves.
+      const still = await follows(TREE)
+      await page.evaluate(TREE => { document.querySelector(`[data-capsule-id="${TREE}"]`).style.transform = 'translate(-7px, -9px)' }, TREE)
+      expect(await follows(TREE), 'the box followed the move').not.toBe(still)
+      const moved = (await reading(TREE)).box
+      await page.evaluate(TREE => { document.querySelector(`[data-capsule-id="${TREE}"]`).style.transform = '' }, TREE)
+      const back = (await reading(TREE)).box
+      expect(moved.x, 'the move moved the tree').toBe(back.x - 7)
+      await follows(TREE)
       // Only the focused row gives a box, and a capsule that isn't drawn has none.
       expect(await page.locator('[data-map-box]').count()).toBe(1)
       await page.locator(`[data-capsule-id="${TREE}"] [data-map-search]`).fill('cas.pages.home')

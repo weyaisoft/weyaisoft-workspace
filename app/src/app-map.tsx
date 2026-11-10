@@ -18,8 +18,9 @@
 // drawn in the zoom between those children, wherever it is declared; a capsule's own pass-through wire (both ends on its
 // own ports) is a self-wire on its node in its parent's zoom, and in its own zoom, so a capsule with no home shows it too.
 // Goal 14: the focused row of a capsule drawn on screen gives its box (cas.map.box), from the measure agents read
-// (window.capsuleBoxes) and layout.box reports, in the same decimals, after each layout pass layout.box follows.
-import { useContext, useEffect, useId, useLayoutEffect, useMemo, useReducer, useRef, useState, type KeyboardEvent } from 'react'
+// (window.capsuleBoxes) and layout.box reports, in the same decimals. It reads that one box each frame while it shows,
+// so it equals what an agent reads at that moment, whatever moved the capsule.
+import { useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { object, setting, type AppImage, type Fields } from './image'
 import { LayoutContext } from './layouts'
@@ -190,15 +191,20 @@ export function AppMap({ view }: { view: RendererView }) {
   const shown = rows.filter(row => kept.has(row.id))
   // The row Tab reaches: the last one focused while it's shown, or the first shown row.
   const current = shown.some(row => row.id === active) ? active : shown[0]?.id
-  // The current row's box while its capsule is drawn, measured after each commit of the map and each layout pass.
+  // The current row's box while its capsule is drawn: one box read each frame, redrawn only when its words change.
   const [box, setBox] = useState<string>()
-  const [, passed] = useReducer((n: number) => n + 1, 0)
-  const boxes = view.boxes
-  useEffect(() => boxes?.watch(passed), [boxes])
+  const { boxes, word } = view
   useLayoutEffect(() => {
-    const found = current === undefined ? undefined : boxes?.of(current)
-    setBox(found && boxWords(view.word, found))
-  })
+    if (current === undefined || !boxes) return setBox(undefined)
+    let frame = 0
+    const read = () => {
+      const found = boxes(current)
+      setBox(found && boxWords(word, found))
+      frame = requestAnimationFrame(read)
+    }
+    read()
+    return () => cancelAnimationFrame(frame)
+  }, [current, boxes, word])
   // The zoomed capsule, drawn from the image the engine draws (the layout context's), while the image holds it.
   const image = useContext(LayoutContext)?.image
   const [zoom, setZoom] = useState<string>()
@@ -345,7 +351,7 @@ function Zoom({ view, zoom, title, go }: { view: RendererView; zoom: MapZoom; ti
 
 // A box in the map's words, each value as layout.box gives it. An image built before the word existed keeps the English.
 function boxWords(word: RendererView['word'], box: { x: number; y: number; width: number; height: number }) {
-  let words = 'At {x}, {y} px, {width} × {height} px'
+  let words = 'At {x}, {y} px, {width} × {height} px'
   try { const found = word('cas.map.box'); if (found.trim()) words = found } catch { /* The image predates the key. */ }
   return words.replaceAll('{x}', () => decimal(box.x)).replaceAll('{y}', () => decimal(box.y))
     .replaceAll('{width}', () => decimal(box.width)).replaceAll('{height}', () => decimal(box.height))

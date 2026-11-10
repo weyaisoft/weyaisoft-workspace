@@ -69,38 +69,12 @@ export function measureCapsule(id: string, element: HTMLElement): CapsuleBox {
     corners: { topLeft: { x, y }, topRight: { x: right, y }, bottomRight: { x: right, y: bottom }, bottomLeft: { x, y: bottom } } }
 }
 
-// The box map for the app map (goal 14: the map and agents use the same coordinates). of gives a drawn capsule's box by
-// the box map's measure; watch is told at most once a frame after each layout pass of the view: each commit, a window
-// resize and a change in the document's size, the inputs layout.box follows. With nothing watching it costs nothing.
-export interface BoxMap {
-  of: (id: string) => CapsuleBox['box'] | undefined
-  watch: (listener: () => void) => () => void
-}
-function useBoxMap(elements: ReadonlyMap<string, HTMLElement>): BoxMap {
-  const listeners = useRef(new Set<() => void>()), frame = useRef<number | undefined>(undefined)
-  const pass = useRef(() => {
-    if (frame.current !== undefined || listeners.current.size === 0) return
-    frame.current = requestAnimationFrame(() => {
-      frame.current = undefined
-      for (const listener of [...listeners.current]) listener()
-    })
-  }).current
-  useLayoutEffect(pass)
-  useEffect(() => {
-    window.addEventListener('resize', pass)
-    const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(pass)
-    observer?.observe(document.documentElement)
-    return () => {
-      window.removeEventListener('resize', pass)
-      observer?.disconnect()
-      if (frame.current !== undefined) cancelAnimationFrame(frame.current)
-      frame.current = undefined
-    }
-  }, [pass])
-  return useMemo(() => ({
-    of: id => { const element = elements.get(id); return element?.isConnected ? measureCapsule(id, element).box : undefined },
-    watch: listener => { listeners.current.add(listener); pass(); return () => { listeners.current.delete(listener) } },
-  }), [elements, pass])
+// The box map for the app map (goal 14: the map and agents use the same coordinates): a drawn capsule's box by the
+// box map's own measure, read live as window.capsuleBoxes is.
+export type BoxOf = (id: string) => CapsuleBox['box'] | undefined
+const boxOf = (elements: ReadonlyMap<string, HTMLElement>): BoxOf => id => {
+  const element = elements.get(id)
+  return element?.isConnected ? measureCapsule(id, element).box : undefined
 }
 
 // A boundary tries again when its reset prop changes. The image is redrawn in place (drawing), so the update that
@@ -388,7 +362,7 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
   // An app_map draws every capsule in this image (src/app-map.tsx); its rows are worked out once per image.
   const map = useMemo(() => { let mapped: MapRow[] | undefined; return () => mapped ??= mapRows(image, locale) }, [image, locale])
   // The app map's coordinates are the box map's (goal 14): the same measure as window.capsuleBoxes and layout.box.
-  const boxes = useBoxMap(elements.current)
+  const boxes = useMemo(() => boxOf(elements.current), [])
   const drawnNow = useMemo(() => ({ image, layout, locale, floatRanks, map, boxes }), [image, layout, locale, floatRanks, map, boxes])
   useLayoutEffect(() => {
     const element = elements.current.get(root)
@@ -659,7 +633,7 @@ function SpacingHost({ owner, host, gap, structure, image, sequence, framed = fa
 // read it from context, so a new image (a store read, a live update, a Move) redraws the tree in place.
 interface Drawn {
   image: AppImage; layout: Scene; locale: string; floatRanks: ReturnType<typeof floatingPriorities>; map: () => MapRow[]
-  boxes: BoxMap
+  boxes: BoxOf
 }
 const DrawnContext = createContext<Drawn | undefined>(undefined)
 
