@@ -276,7 +276,13 @@ for (const width of [1440, 375]) {
       const strip = await minimap.boundingBox()
       expect(strip.y).toBeGreaterThanOrEqual(0)
       expect(strip.y + strip.height).toBeLessThanOrEqual(row.y)
-      await page.mouse.wheel(0, 2000)
+      // A wheel scroll lands after the call returns: wait for the page to arrive before the next step.
+      const wheel = async dy => {
+        const [from, most] = await page.evaluate(() => [scrollY, document.documentElement.scrollHeight - innerHeight])
+        await page.mouse.wheel(0, dy)
+        await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(Math.round(Math.max(0, Math.min(most, from + dy))))
+      }
+      await wheel(2000)
       await expect.poll(() => minimap.boundingBox().then(after => Math.round(after.y))).toBe(0)
       // A floating bar (positioned, with no z-index, later in the page) still paints over the stuck strip.
       expect(await page.evaluate(() => {
@@ -294,7 +300,7 @@ for (const width of [1440, 375]) {
         await page.keyboard.press(key)
         await expect.poll(clear, key).toBe(true)
       }
-      await page.mouse.wheel(0, (await page.evaluate(() => document.activeElement.getBoundingClientRect().top)) - 20)
+      await wheel((await page.evaluate(() => document.activeElement.getBoundingClientRect().top)) - 20)
       await page.keyboard.press('Tab')
       await expect.poll(clear, 'Tab').toBe(true)
       expect(await fits(page)).toBe(true)
