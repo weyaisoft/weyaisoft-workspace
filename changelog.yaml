@@ -3326,6 +3326,7 @@ entries:
       - "Code review (internal review-high): round 1 fail - from-rule kinds read as missing settings, compare's conditional kinds read as always limited, the browser test expected bare payload names; fixed (741a1b1b). Round 2 fail - branch hid the exits its cases and ranges add; fixed with a test (482b9af2). Round 3 pass, one point on triage."
       - "UI check (internal qa-high, store copy temp/cas-23d, 1440, 375 and 320 px, keyboard and mouse): fail only on the branch row's raw key, from a copy serving an image older than 482b9af2; after a restart the row reads in words at 1440 and 320 px with no console errors. The wording point (a port's condition after a comma) fixed; two app-wide points on triage."
       - "Live check on a copy of owner's store (temp/cas-23d, store port 3426), restarted first because it served an image from before the merges - all four sections at 1440 and 320 px, no sideways overflow, no console errors; the branch row as above."
+      - "Local gate - scripts/ci.py --event pr --base origin/main: 14 steps passed (3004.1s), after the app_map purpose was cut to 291 characters for the renderer-contracts limit and the types emitted again."
     evidence:
       - app/src/app-map.tsx
       - app/src/map-drives.test.tsx
