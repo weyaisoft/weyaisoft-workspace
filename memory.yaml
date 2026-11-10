@@ -174,7 +174,7 @@ active_tasks:
     blockers: []
   - id: goal24d_history_redraw
     outcome: "Goal 24 slice d (REQ-0045) - a History entry redraws how the app looked right after its revision, in place and read-only, matching the box map captured then."
-    status: in_progress
+    status: done
     acceptance_check: "From a History entry's How it looked…, the app draws the store's image as of that revision with the values then, inert, under a banner naming it; the box map matches a capture taken at that revision, the History list as it stood then; Back to now or Escape returns focus to the control; a revision the store can't redraw shows its reason on the entry."
     evidence:
       - "Decision (builder, wwud) - redraw_from_content_history."
@@ -209,6 +209,7 @@ active_tasks:
       - "UI check round 2 (internal qa-high, headless, store copy, 1440, 375 and 320 px, dark and light, keyboard) pass: the UK-time refusals on the field at fault, aria-invalid and the description on that field alone, a repeated refusal a new alert, a secret named without values, another profile's values absent, 0 console errors; four small points - the field at fault looked like the other (fixed: its border takes the loss colour, seen at 375 px), the dark refusal text exactly 4.50:1 (PRD/triage.md), only From refused when both are outside (PRD/triage.md), 1970 named GMT+1 (correct, left)."
       - "Live check again after the fixes (temp/cas-24b, store port 3428, revisions 38 and 39): Opacity (yours): 61 → 62 between the saves, nothing across both; a 2020 time refused as From (UK time): 1 Jan 2020, 00:00:00 GMT is before your history, which covers 10 Nov 2026, 17:16:54 GMT to 10 Nov 2026, 18:13:00 GMT.; the skipped time refused; Tab from, to, go; no overflow at 1440, 375 and 320 px; no console errors."
       - "Live check on a fresh copy of owner's store (temp/cas-24b, store port 3428): owner's note opacity saved 61 then 62 at revisions 13 and 14; Compare from between the saves to after lists Opacity (yours): 61 → 62 with both times in GMT and revisions 13 and 14; across both saves nothing is listed (62 → 61 → 62); a time in 2020 is refused with the store's range; 29 March 2026 01:30 is refused as a time the clocks skipped; Tab reaches From, To and Compare in order; no sideways overflow at 1440, 375 and 320 px; no console errors."
+      - "Local gate on 767415ee - scripts/ci.py --event pr --base origin/main: workflow steps 14 passed in 110.8 s; impacted tests 13 steps passed in 3186.3 s (vitest related to 29 changed files 1706.6 s, cargo test capsule-store 710.0 s); ci: gate passed."
     blockers: []
   - id: goal24a_history_scope_time
     outcome: "Goal 24 slice a (REQ-0045) - the store's history shows each profile only change sets it may see, and the store answers as of a time as well as a revision, refusing a time outside its log with the range it covers."
