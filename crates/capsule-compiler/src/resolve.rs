@@ -81,6 +81,8 @@ impl Accepted {
     /// The trial's stored values and the source each came from, which a full check of saved documents must hold too
     /// (ticket 2649).
     pub(crate) fn stored_values(&self) -> impl Iterator<Item = (&str, &Value)> { self.world.values.iter().map(|e| (e.path.as_str(), &e.value)) }
+    /// The held-revision documents the change set writes, under their source names, and the source names it drops.
+    pub(crate) fn holds(&self) -> (&[(String, Value)], &[String]) { (&self.world.holds_written, &self.world.holds_dropped) }
 }
 impl CheckCache {
     pub(crate) fn document_position(&self, name: &str) -> usize { self.source_documents[name] }
@@ -385,6 +387,10 @@ struct World {
     // Trial-only: the schema versions a change set's schemas adopt (ticket 2665). A held world adopts none until the
     // store records adoptions, so checkpoint state leaves it out.
     adopted: crate::schema::Adopted,
+    // Trial-only (decision use_revision_latest): the held revisions a change set writes, each a document under its
+    // source name, and the source names of those it drops. Saving writes and removes those documents.
+    holds_written: Vec<(String, Value)>,
+    holds_dropped: Vec<String>,
     // While a session summarises its held world, the capsule ids each world-wide check reads.
     recording: std::cell::Cell<bool>,
     reads: std::cell::RefCell<BTreeSet<String>>,
@@ -591,6 +597,29 @@ impl World {
             });
             return;
         }
+        if tag == "capsuleer/held-revision@1" {
+            // An earlier revision an exact use still pins (decision use_revision_latest): each capsule loads as a
+            // copy under its own id with the held suffix, its references to other held capsules renamed alike, and
+            // the component's copy homed nowhere, so the copy runs beside today's component without touching it.
+            let (component, revision) = (s(&doc["component"]), doc["revision"].as_i64().unwrap_or(0));
+            let members: BTreeSet<&str> = list(&doc["capsules"]).iter().map(|c| s(&c["id"])).collect();
+            for (i, c) in list(&doc["capsules"]).iter().enumerate() {
+                let mut copy = c.clone();
+                for (at, target) in self.capsule_refs(c) {
+                    if members.contains(target.as_str()) {
+                        if let Some(slot) = dotted_mut(&mut copy, &at) {
+                            *slot = json!(held_id(&target, component, revision));
+                        }
+                    }
+                }
+                copy["id"] = json!(held_id(s(&c["id"]), component, revision));
+                if s(&c["id"]) == component {
+                    copy.as_object_mut().map(|o| o.remove("home"));
+                }
+                self.insert("capsule", &copy, format!("{path}.capsules[{i}]"), errors);
+            }
+            return;
+        }
         if tag == "capsuleer/change-set@1" {
             self.changes.push(Entry {
                 value: doc.clone(),
@@ -779,6 +808,56 @@ impl World {
         }
         refs
     }
+    /// Held revisions (decision use_revision_latest): each holds an earlier revision of a component that an exact
+    /// use still pins, whole, with the component's copy at that revision and every other copy homed under it.
+    fn holds(&self, errors: &mut Vec<Diagnostic>) {
+        let capsules = self.table("capsule");
+        // Only the compiler names a held copy: a capsule of today that refers into a held revision would join it or
+        // reach into it without a change set raising anything. The one reference allowed is the compiler's own, an
+        // exact use redirected to the held root of the revision it pins.
+        for (id, e) in capsules.into_iter() {
+            if held_of(id).is_some() { continue; }
+            let pin = self.op(&e.value)["revision"].as_i64();
+            for (path, target) in self.capsule_refs(&e.value) {
+                let Some((x, c, r)) = held_of(&target) else { continue };
+                if path == "logic.op.component" && x == c && pin == Some(r) { continue; }
+                issue(errors, "R_HELD_REFERENCE", id, &format!("{}.{path}", e.path),
+                    format!("{id} names {target}, a held copy of revision {r} of {c}"),
+                    "Name today's capsule: held revisions are written and dropped by the compiler, and an exact use reaches one by pinning its revision.");
+            }
+        }
+        let pinned: BTreeSet<&str> = capsules.into_iter()
+            .filter_map(|(_, e)| e.value["logic"]["op"]["component"].as_str())
+            .filter(|c| held_of(c).is_some())
+            .collect();
+        for (id, e) in capsules {
+            let Some((capsule, component, r)) = held_of(id) else { continue };
+            let root = held_id(component, component, r);
+            let (code, message) = if capsule != component {
+                let (mut at, mut seen) = (id.as_str(), BTreeSet::new());
+                while at != root && seen.insert(at) {
+                    match capsules.get(at).and_then(|c| c.value["home"]["capsule"].as_str()) {
+                        Some(home) => at = home,
+                        None => break,
+                    }
+                }
+                if at == root { continue; }
+                ("R_HELD_SHAPE", format!("held revision {r} of {component} holds {capsule}, which isn't homed under {component}"))
+            } else {
+                match capsules.get(component).and_then(|c| c.value["revision"].as_i64()) {
+                    None => ("R_HELD_SHAPE", format!("held revision {r} of {component} holds a component this world doesn't have")),
+                    Some(n) if n <= r => ("R_HELD_SHAPE", format!("held revision {r} of {component} isn't behind the component's revision {n}")),
+                    _ if e.value["revision"].as_i64() != Some(r) => ("R_HELD_SHAPE",
+                        format!("held revision {r} of {component} holds the component at revision {}", e.value["revision"])),
+                    _ if !pinned.contains(id.as_str()) => ("R_HELD_UNPINNED",
+                        format!("no exact use pins revision {r} of {component}, so nothing runs the held copy")),
+                    _ => continue,
+                }
+            };
+            issue(errors, code, capsule, &e.path, message,
+                "Leave held revisions to the compiler: a change set that raises a component past an exact pin holds the pinned revision, and one that moves the last pin up drops it.");
+        }
+    }
     fn resolve(&self, schemas: &Schemas, errors: &mut Vec<Diagnostic>) {
         for (kind, names) in [
             (
@@ -816,6 +895,7 @@ impl World {
         if !self.table("op").is_empty() {
             self.need(errors, "event", "gesture.press", "", "catalogue.events");
         }
+        self.holds(errors);
         for e in self.table("setting").values() {
             let d = &e.value;
             if machine_contract(s(&d["id"])).is_some() {
@@ -1178,6 +1258,17 @@ impl World {
                             format!("{name} pins a future component revision"),
                             "Pin an available component revision.",
                         );
+                    } else if integer(&o["revision"]).zip(integer(&comp["revision"])).is_some_and(|(p, n)| p < n) {
+                        // prepare_components points a behind use at its held copy, so one still behind has none.
+                        issue(
+                            errors,
+                            "R_COMPONENT_UNHELD",
+                            id,
+                            &format!("{p}.revision"),
+                            format!("{name} pins revision {} of {}, which is at revision {} and holds no copy of revision {}",
+                                o["revision"], s(&o["component"]), comp["revision"], o["revision"]),
+                            "Pin the component's current revision or latest; a held revision exists only while the change set that raised the component past an exact pin left it running.",
+                        );
                     }
                 }
             }
@@ -1450,7 +1541,42 @@ impl World {
         }
         children
     }
+    /// Capsule `id` as written: a held copy's own id, and every reference to a held copy, back to the capsule it
+    /// stands for (decision use_revision_latest).
+    fn as_written(&self, id: &str, c: &Value) -> Value {
+        let mut out = c.clone();
+        if let Some((capsule, _, _)) = held_of(id) {
+            out["id"] = json!(capsule);
+        }
+        for (at, target) in self.capsule_refs(c) {
+            if let (Some((capsule, _, _)), Some(slot)) = (held_of(&target), dotted_mut(&mut out, &at)) {
+                *slot = json!(capsule);
+            }
+        }
+        out
+    }
     fn prepare_components(&mut self) {
+        // An exact use behind its component runs the held copy of the revision it pins, so every check and the
+        // image read that copy through the use's own component field; emit shows the pin as written.
+        let mut moved = vec![];
+        for (id, e) in self.table("capsule") {
+            let o = &e.value["logic"]["op"];
+            let (Some(component), Some(r)) = (o["component"].as_str(), o["revision"].as_i64()) else { continue };
+            if held_of(component).is_some() || !["use", "map", "filter", "reduce", "group"].contains(&s(&o["name"])) {
+                continue;
+            }
+            let held = held_id(component, component, r);
+            let behind = self.table("capsule").get(component).and_then(|c| c.value["revision"].as_i64()).is_some_and(|n| n > r);
+            if behind && self.table("capsule").get(&held).is_some() {
+                let mut v = e.value.clone();
+                v["logic"]["op"]["component"] = json!(held);
+                moved.push((id.clone(), Entry { value: v, path: e.path.clone() }));
+            }
+        }
+        let table = self.tables.get_mut("capsule").unwrap();
+        for (id, entry) in moved {
+            table.insert(id, entry);
+        }
         self.component_children = Some(self.children());
     }
     fn component_nodes(&self, root: &str) -> BTreeSet<String> {
@@ -2147,7 +2273,9 @@ pub fn check(
             cache.capture_trial || !w.person_state.is_empty(), &mut errors, &mut type_errors);
         held_rows(&LASTING, d, path, &sound, &w, &mut trial, schemas,
             cache.capture_trial || !w.lasting.is_empty(), &mut errors, &mut type_errors);
+        holds_kept(&w, &mut trial, &mut errors);
         trial.prepare_components();
+        if !loading { components_raised(d, path, &touched, &w, &trial, &mut errors); }
         if !loading { trial.text.apply(d, &sound, path, &touched); }
         let mut resolve_profile = Some(crate::Profile::new("trial.resolve"));
         // Setting entries change stored values, which the incremental shortcut never re-reads: check those in full. So
@@ -2158,6 +2286,8 @@ pub fn check(
         let mut incremental = ready && !cache.full && sound.len() == list(&d["put"]).len()
             && list(&d["set"]).is_empty() && list(&d["reset"]).is_empty() && list(&d["types"]).is_empty()
             && list(&d["themes"]).is_empty() && list(&d["catalogues"]).is_empty() && list(&d["schemas"]).is_empty()
+            // A held revision written or dropped moves every use that pins it onto other capsules: check in full.
+            && trial.holds_written.is_empty() && trial.holds_dropped.is_empty()
             && [&errors, &type_errors, &logic_errors, &text_errors, &family_errors, &catalogue_errors, &policy_errors, &acceptance_errors, &confidentiality_errors].iter().all(|e| e.is_empty());
         let mut same_semantics = !loading && incremental && list(&d["delete"]).is_empty() && sound.iter().all(|(_, entry)| {
             let c = &entry["capsule"];
@@ -2567,6 +2697,125 @@ fn catalogues_revised(d: &Value, path: &str, sound: &[(usize, &Value)], w: &Worl
                 else if let Some(to) = mapped(&values[setting]) { values.insert(setting.into(), to); }
                 trial.tables.get_mut("capsule").unwrap().insert(id, entry);
             }
+        }
+    }
+}
+/// The id of capsule `id`'s copy in the held revision `revision` of `component` (decision use_revision_latest).
+pub(crate) fn held_id(id: &str, component: &str, revision: i64) -> String {
+    format!("{id}@{component}@{revision}")
+}
+/// The capsule a held copy stands for, with the component and revision it is held under; None for any other id.
+pub(crate) fn held_of(id: &str) -> Option<(&str, &str, i64)> {
+    let mut parts = id.splitn(3, '@');
+    let (capsule, component, revision) = (parts.next()?, parts.next()?, parts.next()?.parse().ok()?);
+    Some((capsule, component, revision))
+}
+/// The value at a dotted capsule path such as `wires[2].from.capsule`, as capsule_refs names them.
+fn dotted_mut<'a>(v: &'a mut Value, path: &str) -> Option<&'a mut Value> {
+    let mut at = v;
+    for step in path.split('.') {
+        let (name, index) = match step.split_once('[') {
+            Some((name, rest)) => (name, Some(rest.strip_suffix(']')?.parse::<usize>().ok()?)),
+            None => (step, None),
+        };
+        at = at.get_mut(name)?;
+        if let Some(i) = index {
+            at = at.get_mut(i)?;
+        }
+    }
+    Some(at)
+}
+/// Goal 20 (REQ-0010, decision use_revision_latest): a change set that raises a component past an exact use's pin
+/// holds the pinned revision, whole as stored, so the use keeps running it; one that leaves a held revision with no
+/// exact use pinning it drops it.
+fn holds_kept(w: &World, trial: &mut World, errors: &mut Vec<Diagnostic>) {
+    // The trial starts from the held world, which an earlier accepted trial may have been: its writes are saved.
+    trial.holds_written.clear();
+    trial.holds_dropped.clear();
+    let pins: BTreeSet<(String, i64)> = trial.table("capsule").into_iter()
+        .filter_map(|(_, e)| {
+            let o = &e.value["logic"]["op"];
+            let component = o["component"].as_str()?;
+            if !["use", "map", "filter", "reduce", "group"].contains(&s(&o["name"])) { return None; }
+            match held_of(component) {
+                Some((_, c, r)) => Some((c.to_string(), r)),
+                None => Some((component.to_string(), o["revision"].as_i64()?)),
+            }
+        })
+        .collect();
+    let revision = |world: &World, id: &str| world.table("capsule").get(id).and_then(|c| c.value["revision"].as_i64());
+    let children = w.children();
+    for (component, r) in &pins {
+        let raised = revision(w, component) == Some(*r) && revision(trial, component).is_some_and(|n| n > *r);
+        if !raised || trial.table("capsule").get(&held_id(component, component, *r)).is_some() { continue; }
+        let (mut capsules, mut pending, mut seen) = (vec![], vec![component.clone()], BTreeSet::new());
+        while let Some(id) = pending.pop() {
+            if !seen.insert(id.clone()) { continue; }
+            if let Some(e) = w.table("capsule").get(&id) {
+                capsules.push(w.as_written(&id, &e.value));
+            }
+            pending.extend(children.get(&id).into_iter().flatten().rev().cloned());
+        }
+        let doc = json!({"schema":"capsuleer/held-revision@1","component":component,"revision":r,"capsules":capsules});
+        let source = format!("held/{component}@{r}");
+        trial.add(&doc, &source, errors);
+        trial.holds_written.push((source, doc));
+    }
+    let dropped: Vec<String> = trial.table("capsule").into_iter()
+        .filter(|(id, _)| held_of(id).is_some_and(|(_, c, r)| !pins.contains(&(c.to_string(), r))))
+        .map(|(id, _)| id.clone())
+        .collect();
+    if !dropped.is_empty() {
+        trial.component_children = None;
+        let table = trial.tables.get_mut("capsule").unwrap();
+        for id in dropped {
+            // The component's copy leads its document, so its source names the document the hold was loaded from.
+            let source = table.get(&id).filter(|_| held_of(&id).is_some_and(|(x, c, _)| x == c))
+                .and_then(|e| e.path.strip_suffix(".capsules[0]").map(String::from));
+            table.remove(&id);
+            trial.holds_dropped.extend(source);
+        }
+    }
+}
+/// Goal 20 (REQ-0010): a component's revision names its whole homed subtree, so a change set that puts, deletes or
+/// re-homes a capsule under a program or script that an exact use pins at its stored revision must also put that
+/// component at its next revision; otherwise the pinned revision would change under the use. Uses nested inside the
+/// component pin their own components, so only homed capsules count. A capsule that pins the component it is itself
+/// homed in is no use that could be left behind (the component's interface check refuses that cycle), so it pins
+/// nothing here.
+fn components_raised(d: &Value, path: &str, touched: &BTreeSet<&str>, w: &World, trial: &World, errors: &mut Vec<Diagnostic>) {
+    let mut pinned: BTreeMap<String, (f64, Vec<String>)> = BTreeMap::new();
+    for (id, c) in trial.table("capsule") {
+        let o = trial.op(&c.value);
+        if !matches!(s(&o["name"]), "use" | "map" | "filter" | "reduce" | "group") { continue; }
+        let (Some(component), Some(r)) = (o["component"].as_str(), integer(&o["revision"])) else { continue };
+        if held_of(component).is_some() { continue; }
+        if w.get("capsule", component).and_then(|x| integer(&x["revision"])) == Some(r) && !touched.contains(component) {
+            pinned.entry(component.to_string()).or_insert((r, vec![])).1.push(id.clone());
+        }
+    }
+    if pinned.is_empty() { return; }
+    let homed = |world: &World, root: &str| {
+        let children = world.children();
+        let (mut seen, mut pending) = (BTreeSet::new(), vec![root.to_string()]);
+        while let Some(id) = pending.pop() {
+            for child in children.get(&id).into_iter().flatten() {
+                if seen.insert(child.clone()) { pending.push(child.clone()); }
+            }
+        }
+        seen
+    };
+    for (component, (r, pinners)) in pinned {
+        let mut members = homed(w, &component);
+        members.extend(homed(trial, &component));
+        if pinners.iter().all(|p| members.contains(p)) { continue; }
+        if let Some(member) = members.iter().find(|m| touched.contains(m.as_str())) {
+            let at = |key: &str, field: &str| list(&d[key]).iter().position(|e| s(&e[field]) == member.as_str() || s(&e["capsule"]["id"]) == member.as_str())
+                .map(|i| format!("{path}.{key}[{i}]"));
+            let at = at("put", "").or_else(|| at("delete", "id")).unwrap_or_else(|| path.to_string());
+            issue(errors, "R_COMPONENT_UNRAISED", &component, &at,
+                format!("change set changes {member} in component {component}, which an exact use pins at revision {r}"),
+                &format!("Put {component} at revision {} in the same change set, so the exact use keeps the revision it pins.", r + 1.0));
         }
     }
 }

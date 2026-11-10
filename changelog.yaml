@@ -3099,6 +3099,27 @@ entries:
       - crates/capsule-runtime/tests/command.rs
       - packages/cas/frame/pages.map.types.json
   - date: "2026-11-10"
+    task_id: goal21_capsule_states
+    summary: Goal 21 finished - a capsule shows Loading, Stale and empty in words in its own frame, from the store's state, state.loading_after_ms and state.show_empty, and signal.status follows each state.
+    status: verified
+    changes:
+      - "Decision capsule_states (63b2e10a, amended) - one state at a time (error, stale, loading, empty, ready); a text capsule is never empty."
+      - "app/src/capsule-state.ts, App.tsx, renderers.tsx, style.css - the frame's state as data-capsule-state and aria-busy, the Loading or Stale word after the title, the empty words in the body, signal.status raised as states change; three CAS text keys (ac47f487)."
+      - "A loading timer that fires a little early is set again; the frame's state is data-capsule-state, since bars use data-state for their own open state (91996888)."
+      - "Beside a fold toggle the toggle sits at the end, so the word and any count badge stay by the title; the frame names the word as its aria-describedby while loading or stale, only once the word is on the page (9720a2f6, 4754e3d8, 46809ba7)."
+      - "PRD/triage.md - a capsule with its title hidden shows no word on screen; signal.status says ready while a stored-value error shows (predates goal 21); every capsule marked when the store drops, a taste call for owner with a recommendation."
+    verification:
+      - "From app/ - src/capsule-state.test.tsx 10 passed (the early timer, the text-table words and their English fallback, stale and loading naming their word, a capsule with no word naming none, the empty table with state.show_empty on and off, signal.status through stale, empty and ready); with live-store and gallery 56 passed; tsc clean. The describedby check failed with the fix taken out."
+      - "Code review round 1 (internal review-high): fail - a loading timer that fired early never set itself again; fixed with a test (91996888). The live-store test then showed the data-state clash with bars, fixed by the rename. Re-review: pass, two non-blocking points on triage (d3252029)."
+      - "UI check (internal qa-high, headless, store copy, 1440, 375 and 320 px and by keyboard): pass with three non-blocking points - the word mid-heading beside a fold toggle and the state missing from Tab focus, both fixed; every capsule marked, logged on triage for owner."
+      - "Follow-up review (internal review-high) of the fixes: pass with three non-blocking points, all taken - the toggle rule in place of the word's margin, a Loading describedby check, the triage row's wording (46809ba7)."
+      - "Live check on a copy of owner's store (temp/cas-21, store port 3422) - 20 capsules drawn at 1440 and 320 px; with the store stopped all 20 show Stale, 19 name their word as their description and the one that draws no word names none; with the store back all marks go; a table with no rows added to the copy shows Nothing here yet, marked empty, at both widths; no sideways overflow; the only console errors are the failed reconnects while the store was down."
+      - "Gate - scripts/ci.py --event pr --base origin/main: 14 checks passed in 128.2s and 13 impacted steps in 2705.7s (cargo test 402.1s and capsule-store 638.9s, vitest related on 29 changed files 1266.1s)."
+    evidence:
+      - app/src/capsule-state.test.tsx
+      - app/src/live-store.test.tsx
+      - app/src/capsule-state.ts
+  - date: "2026-11-10"
     task_id: goal17_secret_capsules
     summary: Goal 17 finished - a secret is a capsule logic can pass on but never read. Every leak path is refused by name, including a secret wired or bound into text; a secret wired to an effect that declares it is valid; traces, tokens, histories and the matrix show only its handle.
     status: verified
@@ -3136,6 +3157,7 @@ entries:
       - "Code review (internal review-high): blocking - a stale trace hash and the store's catalogue tests not stepped to 8; non-blocking - the rule clock across a clock change and sleep, Follow device type, the example's page rule, a stale comment, no page-switch test. All fixed (53946699); the re-review passed, with three stale comments fixed after it."
       - "UI check (internal qa-high, headless, store copy temp/cas-22): pass - keyboard Tab and Space turn the switch on and off with focus kept after the save redraws; mouse and label clicks work; with it on the app restyles in 110-157 ms on a device flip with no reload; at 1440, 375 and 320 no sideways overflow; announced as switch Follow device, checked; one non-blocking point on triage."
       - "Live check on a fresh copy of owner's store (temp/cas-22, store port 3423) - the refresh stepped the setting catalogue from 1 to 8 one released version at a time; at 1440 and 320, Follow device on, the device going light restyled the app (surface #14171c to #f3f5f8) in 68 ms and 53 ms, and back again, with 1 page load, no sideways overflow and no console errors."
+      - "Local gate at ef49925f (scripts/ci.py --event pr --base origin/main, origin/main 3d739169) - 17 steps passed in 2846.7s, vitest related on 61 changed files 1486.2s."
     evidence:
       - app/src/theme.test.tsx
       - app/src/theme.ts
@@ -3166,3 +3188,43 @@ entries:
       - capsuleer-schemas/examples/invalid/capsule-shape-unknown.json
       - capsuleer-schemas/examples/invalid/theme-token-misnamed.json
       - capsuleer-schemas/examples/invalid/theme-wallpaper-url.json
+  - date: "2026-11-10"
+    task_id: goal20_component_type_revisions
+    summary: Goal 20 slices a and b - a use pins an exact component revision or follows the latest; a changed type default reaches every capsule without its own value; an exact use behind its component keeps running the revision it pins, held, and its Map row offers the newer revision with Move up.
+    status: verified
+    changes:
+      - "20a - a use revision is an exact number or latest (capsuleer-schemas/schemas/capsule.schema.json, catalogue/core.json); a follower is pinned to its component's newest revision at each compile; a changed type default reaches a capsule without its own value while an own value wins (fff25377)."
+      - "20b - a change set raising a component past an exact pin holds the pinned revision as a capsuleer/held-revision@1 document (schemas/held-revision.schema.json), stored as its own row and dropped when the last pin moves up; capc refuses R_COMPONENT_UNHELD, R_HELD_UNPINNED, R_HELD_SHAPE and R_HELD_REFERENCE; the image files held copies under {capsule}@{component}@{revision} with the use's offer; the runtime runs the held copy for that use; the app leaves held copies out of what it draws and the Map row says which revision is available, with Move up saving the use pinning it (bcbded8a, d1a878c7)."
+      - "UI check fix - a refused Move up keeps its own message on its row through other live updates until Move up is pressed again or the offer goes; the offer doesn't wrap mid-phrase and its words are spaced (27c3f7d8)."
+      - "Gate fixes - catalogue/core.json steps to version 12 for the use revision word (its sha256 recorded in scripts/tests/test_setting_catalogue_versions.py); a capsule homed in the component it pins pins nothing for the unraised-component rule, since the interface check already refuses that cycle (crates/capsule-compiler/src/resolve.rs, components_raised), which the corpus's pinned refusals had caught."
+      - "PRD/triage.md - the untested delete or re-home raise and incremental no-hold paths; no test of a map, filter, reduce or group pin; a held document's order assumption; the delete refusal not naming the use."
+    verification:
+      - "Rust - capsule-compiler use_revisions 9 and refusal_codes 3, capsule-runtime held_revisions 2, capsule-store held_revisions 1 passed (re-review's runs)."
+      - "From app/ - move-up.test.tsx 5 passed (the refusal test fails without the fix: no alert after a live update); related app tests 1631 passed, the one failure gallery.test.tsx, fixed on main (92a5478c)."
+      - "Reviews (internal review-high): round 1 fail - a capsule of today could name a held copy, and older worlds might refuse to load; fixed with R_HELD_REFERENCE and a load check of a fresh copy of owner's store. Round 2 pass; its three non-blocking points are on triage."
+      - "UI checks (internal qa-high, headless, store copy temp/cas-20, store port 3420): round 1 fail - a Move up refusal vanished on the next store update; fixed. Round 2 pass at 1440, 375 and 320 px and by keyboard: a real R_WORLD_REVISION refusal and a simulated one stayed through other updates, the layout lock blocks with its reason, no sideways overflow, no console errors (screenshots in temp/qa-20b, not kept)."
+      - "Live check on that copy: adding the use-component example and raising lib.min_level held revision 1 (three held copies); lib.check.minlevel's row read 'Revision 2 available' with Move up at 1440 and 320 px; Move up by keyboard at 320 px saved pin 2, the held copies left the image, focus stayed on the row, no browser errors."
+      - "Local gate: scripts/ci.py --event pr --base origin/main exit 0; scripts/validate_traceability.py --base origin/main passed."
+    evidence:
+      - crates/capsule-compiler/tests/use_revisions.rs
+      - crates/capsule-runtime/tests/held_revisions.rs
+      - fork/capsule-store/tests/held_revisions.rs
+      - app/src/move-up.test.tsx
+      - capsuleer-schemas/schemas/held-revision.schema.json
+  - date: "2026-11-10"
+    task_id: goal20_component_type_revisions
+    summary: Goal 20 finished with slice 20c - a running app keeps the type revisions it started on; a later image whose capsule is pinned to a newer version of its type keeps that capsule as drawn while values, layouts and other change sets still arrive live, and a status line names each newer type revision waiting for a restart.
+    status: verified
+    changes:
+      - "app/src/live-store.ts keptTypes and app/src/App.tsx - the started type versions held across later images, with the waiting-revision status line; a reload takes the newer revisions (f8d140c6)."
+      - "The merged image's schema index worked out again for the entries kept, and the started versions and waiting list committed only once a read succeeds (bbda4368); machines, programs and scripts kept on their started type versions too (f878dc6e)."
+      - "decisions.yaml type_revisions_until_restart - a capsule new since start runs at the newer version; PRD/triage.md - the slice's review and UI check points (3de347e5)."
+    verification:
+      - "From app/ - live-store.test.tsx 40 passed (a type new since start, a capsule new at the newer version, a deleted capsule, a second revision, the index, the machines, programs and scripts kept); related app tests 1583 passed before main was merged in."
+      - "Code review (internal review-high): a kept entry using a value kind the newer image dropped left the schema index stale, so every later read failed - fixed with tests (bbda4368); the final review passed, its non-blocking points on triage (3de347e5)."
+      - "UI check (internal qa-high, headless, store copy): non-blocking points on triage (the live status notes)."
+      - "Live check on a fresh copy of owner's store (temp/cas-20c, store port 3421) - adding type live.note drew its board live; revising it kept the board titled as before and showed the waiting line; a second board still arrived live; at 320 px no sideways overflow; a reload took revision 2 and the line went; no browser errors."
+      - "Local gates - scripts/ci.py --event pr --base origin/main passed; scripts/validate_traceability.py --base origin/main passed."
+    evidence:
+      - app/src/live-store.test.tsx
+      - app/src/live-store.ts

@@ -98,7 +98,8 @@
     }
   },
   "$defs": {
-    "CapsuleId": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z0-9_-]+)*$", "maxLength": 160 },
+    "CapsuleId": { "description": "A capsule id, or the id of a held copy: the capsule's id, then @, the component's id, @ and the revision held (decision use_revision_latest).", "type": "string", "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z0-9_-]+)*(@[a-z][a-z0-9_-]*(\\.[a-z0-9_-]+)*@[1-9][0-9]{0,15})?$", "maxLength": 338 },
+    "HeldOf": { "description": "What a held copy stands for: the capsule as written, the program or script component it is held under, and the component revision an exact use still pins.", "type": "object", "additionalProperties": false, "required": ["capsule", "component", "revision"], "properties": { "capsule": { "$ref": "urn:capsuleer:capsule:1#/properties/id" }, "component": { "$ref": "urn:capsuleer:capsule:1#/properties/id" }, "revision": { "type": "integer", "minimum": 1 } } },
     "Locale": { "type": "string", "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$" },
     "Pointer": { "description": "A JSON Pointer (RFC 6901) to a field of the source document as written; empty for the whole document.", "type": "string", "pattern": "^(/([^~/]|~[01])*)*$", "maxLength": 512 },
     "NamedPointer": {
@@ -162,6 +163,8 @@
           "propertyNames": { "type": "string", "maxLength": 96 },
           "additionalProperties": { "$ref": "#/$defs/Setting" }
         },
+        "held": { "description": "Present on a held copy (decision use_revision_latest): an earlier revision of a component that an exact use still pins, which runs beside today's capsule of the same id and is never drawn. Its id in this image is the held copy's; its declaration keeps the ids as written.", "$ref": "#/$defs/HeldOf" },
+        "offer": { "description": "Present on an exact use that runs a held revision: the component it pins and that component's revision now, which a change set moving the pin up would run.", "type": "object", "additionalProperties": false, "required": ["component", "revision"], "properties": { "component": { "$ref": "urn:capsuleer:capsule:1#/properties/id" }, "revision": { "type": "integer", "minimum": 2 } } },
         "capabilities": { "description": "The capsule's capability list (ARC-0022, REQ-0047): the sorted ids of the core catalogue's actions it accepts, those whose every argument has allowed values for it. The allowed values are read from the image's settings and the catalogue, never copied here; a capsule whose type turns every setting off or locks it lists neither set nor reset.", "type": "array", "uniqueItems": true, "items": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" } },
         "confidential": {
           "description": "What a trace of a run must hide about this capsule, as the compiler's confidentiality labels decide it (REQ-0041, REQ-0051). Omitted when nothing is hidden.",

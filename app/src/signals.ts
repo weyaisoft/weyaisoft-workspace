@@ -5,8 +5,8 @@
 // map: moved is true while its box differs from its baseline box, visible while it is drawn, not hidden or folded and at
 // least partly inside the viewport (being covered by another capsule doesn't count), and focused while focus is in it.
 // From the engine: changed is true while the token the runtime works out for it differs from its baseline token, and
-// status is error while the capsule or a run of its logic failed, otherwise ready (goal 21 brings loading, empty and
-// stale). The first observation of a signal after it is switched on, or after a reset, sets its baseline and raises
+// status is error while the capsule or a run of its logic failed, otherwise the state its frame shows - stale, loading or
+// empty (goal 21) - or ready. The first observation of a signal after it is switched on, or after a reset, sets its baseline and raises
 // nothing; afterwards each flip raises signal.<name> with the capsule, the new value and every signal the capsule has
 // switched on. Only what a switched-on signal needs is measured or hashed; with every signal off nothing is.
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
@@ -18,8 +18,8 @@ export const SIGNALS = ['changed', 'moved', 'visible', 'focused', 'status'] as c
 export type Signal = typeof SIGNALS[number]
 // The signals the renderer observes from its box map; the engine gives changed (the token) and status.
 export const RENDERER_SIGNALS: readonly Signal[] = ['moved', 'visible', 'focused']
-// The statuses the app can tell today (decision capsule_signals): goal 21 brings loading, empty and stale.
-export type Status = 'ready' | 'error'
+// The statuses the app tells (decisions capsule_signals and capsule_states).
+export type Status = 'ready' | 'loading' | 'empty' | 'stale' | 'error'
 export type SignalValues = Partial<Record<Signal, boolean | string>>
 export interface SignalPayload { capsule: string; value: boolean | string; signals: SignalValues }
 
@@ -101,7 +101,7 @@ export interface Sense {
 }
 // What the signals effects do (src/effect-handlers.tsx): reset makes a capsule's next observation take new baselines,
 // and retokenise works its token out again at the next observation.
-export interface SignalControls { reset(capsule: string): void; retokenise(capsule: string): void }
+export interface SignalControls { reset(capsule: string): void; retokenise(capsule: string): void; refresh(): void }
 
 // Observes the signals at most once a frame: after each commit of the view that draws image, and, while a renderer
 // signal is on, after a window resize, a scroll or a change of focus, and when the document's size changes. A window
@@ -176,5 +176,7 @@ export function useSignals(image: AppImage, sense: Sense,
   return useRef<SignalControls>({
     reset(capsule) { if (tracked.current.delete(capsule) && latest.current.raise) schedule() },
     retokenise(capsule) { tokens.current.held.delete(capsule); schedule() },
+    // A capsule's state changed outside a commit of the view (a read became overdue): look again.
+    refresh() { if (latest.current.raise && latest.current.on.size) schedule() },
   }).current
 }
