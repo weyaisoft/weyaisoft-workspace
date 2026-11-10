@@ -10790,7 +10790,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 29ffcb0c01261af025ffec657158c7884ac289ae48585034cd1dd3aa38e1e50d
+  reviewed_sha256: 043c3d687c67793b00ef1acb095af0003c438943d19a9106650561b4536da0cb
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -11171,7 +11171,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: aabf835b80ccd21a9bcb852609df0517f5bd8d22b5e720e188ecb271f31c0183
+  reviewed_sha256: 732c459b17683be9adc88625a1f859a6d46d3992840ac4176ac02f06d8924fec
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -36724,7 +36724,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: eee6615ec4fea20226bfe6c6234a27f2aeb0443913444a0d227995d457066de0
+  reviewed_sha256: 516792d6c4cd21ade25d43e587f3be264800c7689450223c47d7d9eaf4b4376e
 - path: capsuleer-schemas/catalogue/releases/settings-2.json
   role: support
   mode: manifest
@@ -135983,7 +135983,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Ticket 2697 - the shipped-files version-step check beside capc's E_CATALOGUE_UNSTEPPED.
-  reviewed_sha256: 50674c022b4800fc4c4bc09173a0029f5b2c08ac6d517136e6a1cbab2eedd3be
+  reviewed_sha256: 73e74bdd6f7f1b5cfe18c70aef1ae3f293e98cf9024ac701815397178bffaf77
 - path: scripts/tests/test_stale_tasks.py
   role: test
   mode: inline
@@ -138740,7 +138740,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: cbed2c7d305f383070bc084c4dd2d1197b7a73137f30daf62069b33b2c8d4b75
+  reviewed_sha256: 0dc9763967b11386df5d6f91bf96ede1174147c907d89ceae49c3068666f6e38
 - path: capsuleer-schemas/examples/app-image/valid/confidential-ports.json
   role: support
   mode: manifest
@@ -138879,7 +138879,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: e2e6ef077460f3215b7bde76e403aacd76912442d3c295c50bc0e47527a2725a
+  reviewed_sha256: 1b19f296c3ad7d6625ba1b8a444ee215e2be2320d2189b03b2357a44ef05761d
 - path: capsuleer-schemas/examples/app-image/valid/damp-and-loop.json
   role: support
   mode: manifest
@@ -139069,7 +139069,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 773bc9769846b9d5c4046ce26ca1c4049130b3278fe18a54a8b7f0333f52ff6e
+  reviewed_sha256: 0193e0aa6feffd5a06103e88c1af34a8d730a887daaab1064708a5bcc27b41ef
 - path: capsuleer-schemas/examples/app-image/valid/machines.json
   role: support
   mode: manifest
@@ -139259,7 +139259,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 6baa28890fec72311857639a9368b24fcb26585bc6dad1d27f5d4fe66e3fd8f4
+  reviewed_sha256: ad92667edb60e86da6c9769f7ff1dd1815bb1c58b55d7cbbedc0cdf788833032
 - path: capsuleer-schemas/examples/app-image/valid/package-units.json
   role: support
   mode: manifest
@@ -139327,7 +139327,7 @@ files:
   - id: IMP-0009
     reviewed_revision: 6
     review_note: Reviewed IMP-0009 revision 6 (ticket 2685) - only its evidence moved to tests/app_image.rs; no change needed here.
-  reviewed_sha256: 4fa04c2fdd84fd50079d11182edadf9b3422d126eb6812b93e79d0df9f71cb68
+  reviewed_sha256: 525b6df6490bf713fd5501ddcf47c0eb4a7924762bcf619d8fd48d89c0596b14
 - path: capsuleer-schemas/schemas/app-image.schema.json
   role: implementation
   mode: manifest
