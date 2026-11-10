@@ -278,7 +278,9 @@ body { margin: 0; }
 .app-map-ports { margin: 4px 0 0; font-size: 0.85em; }
 .app-map-stubs { margin: 4px 0 0; padding-inline-start: 16px; font-size: 0.85em; color: var(--theme-text_2); }
 .app-map-wires { margin-top: 8px; overflow-wrap: anywhere; }
-.app-map-diagram { display: block; max-width: 100%; height: auto; margin: 8px 0; }
+.app-map-diagram-box { overflow-x: auto; margin: 8px 0; }
+.app-map-diagram-box:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 2px; }
+.app-map-diagram { display: block; max-width: 100%; height: auto; }
 .app-map-diagram rect { fill: var(--theme-surface); stroke: var(--theme-line_2); }
 .app-map-diagram text { fill: var(--theme-text); font-size: 12px; }
 .app-map-line-value, .app-map-line-order { fill: none; }

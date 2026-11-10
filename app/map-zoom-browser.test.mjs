@@ -56,6 +56,7 @@ const focused = page => page.evaluate(() => {
     : element?.classList.contains('app-map-zoom') ? `zoom:${element.closest('[data-map-row]').dataset.mapRow}`
     : element?.hasAttribute('data-map-stub-go') ? `stub:${element.closest('[data-map-node]').dataset.mapNode}`
     : element?.hasAttribute('data-map-arrived') ? `arrived:${element.dataset.mapNode}`
+    : element?.hasAttribute('data-map-diagram-box') ? 'diagram'
     : element?.closest('.app-map-path') ? `crumb:${element.dataset.mapCrumb ?? 'all'}` : element?.dataset.capsuleId ?? element?.tagName
 })
 // The focused element draws a visible outline.
@@ -242,6 +243,33 @@ for (const width of [1440, 375]) {
       expect(box.x + box.width).toBeLessThanOrEqual(width)
       expect(await page.locator('[data-map-order]').innerText()).toBe(fill('cas.map.order_edge', { from: 'alerts.log.start', to: 'alerts.log.end', exit: 'next' }))
       expect(await fits(page)).toBe(true)
+      expect(errors).toEqual([])
+    } finally { await page.close() }
+  })
+
+  test(`at ${width} px a wide diagram shrinks no further than it can be read, then scrolls in its own box, a focus stop`, async () => {
+    const { page, errors } = await open(width)
+    try {
+      await page.getByLabel(word('cas.map.search')).fill('lifetimes.run')
+      await page.locator('[data-map-row="lifetimes.run"]').focus()
+      await page.locator('[data-map-row="lifetimes.run"] .app-map-zoom').click()
+      await expect.poll(focused.bind(null, page)).toBe('crumb:lifetimes.run')
+      const shown = await page.evaluate(() => {
+        const svg = document.querySelector('[data-map-diagram]'), box = svg.parentElement
+        return { scale: svg.getBoundingClientRect().width / svg.viewBox.baseVal.width, scrolls: box.scrollWidth > box.clientWidth,
+          stop: box.tabIndex === 0 && box.getAttribute('role') === 'img' && box.hasAttribute('data-focus-stop') }
+      })
+      expect(shown.scale).toBeGreaterThanOrEqual(0.8 - 0.001)
+      expect(shown.stop).toBe(shown.scrolls)
+      expect(await fits(page)).toBe(true)
+      if (shown.scrolls) {
+        await page.keyboard.press('Tab')
+        expect(await focused(page)).toBe('diagram')
+        expect(await outlined(page)).toBe(true)
+        await page.keyboard.press('End')
+        await expect.poll(() => page.evaluate(() => document.querySelector('[data-map-diagram-box]').scrollLeft)).toBeGreaterThan(0)
+        expect(await page.locator('[data-map-diagram-box]').getAttribute('aria-label')).toBe(word('cas.map.diagram'))
+      }
       expect(errors).toEqual([])
     } finally { await page.close() }
   })
