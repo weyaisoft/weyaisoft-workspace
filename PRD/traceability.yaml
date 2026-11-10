@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 04d32c3da27f15996f14e34f49fbd5eb0acc2a03b7e877606468dd12a2739e82
+  reviewed_sha256: 5f54196fa6704be593c2ad12b3839664771ee23531736156212c87b8ed9a3044
 - path: README.md
   role: support
   mode: inline
@@ -34170,7 +34170,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 - the contrast check computes WCAG AA ratios from the dark theme's tokens;
       switching themes, theme rules and reduced motion are later IMP-0019 work.
-  reviewed_sha256: 565917ffd28a972ea2a43ec3b3e4948d1bb37468a1b1efe771277a8212ccc3b3
+  reviewed_sha256: 8076290b8c9075a287eb9183efdc7ee8c35fc3dcd9a3b106e3c96ac2c94f397c
 - path: app/src/theme.ts
   role: implementation
   mode: inline
@@ -34324,7 +34324,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 2d764be1e35ac97023ad120fd72ded22aaa2a6a399a832776f1dc36801c1266b
+  reviewed_sha256: 1bbfe264172d3821c48635fde14550fd283064401742bf0b38126af3862f9207
 - path: app/setting-field-edit-browser.test.mjs
   role: test
   mode: inline
@@ -110033,7 +110033,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: 2886fc8c16d1ab72eadde5591f3f0af7283ac425e39352c7621ea5906b453a09
+  reviewed_sha256: 13a459460f3d5328193135d0e4b980beb176463925f4bd2a18bf9afb67dce1d6
 - path: crates/capsule-compiler/tests/manual.rs
   role: test
   mode: inline
@@ -117078,7 +117078,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 2649 - saves the valid catalogue example and a migrating one, restarts, interrupts the save,
       and checks the shipped version, dry runs and refusals.
-  reviewed_sha256: 7cf6a304aba5ff1018177cb5ce34189967e843d73aa1ee93544d66fa8440ca4e
+  reviewed_sha256: ab89df1c6258908f1b84af80eef48b465900d8bd2d579fec1f1b1fdf09a52466
 - path: fork/capsule-store/tests/core_adoption.rs
   role: test
   mode: inline
@@ -123335,7 +123335,7 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Goal 22 - a fixture for Follow device and the theme rules this acceptance test covers; reviewed against revision 5.
-  reviewed_sha256: d8e0ff1bdbd66d4a72f31d320318674044ccf161cb052eeb26373aa8174cf685
+  reviewed_sha256: c356c91c062b3a6c3649c0fed93b9837598ceb91bcd97641f856aa1528b0f606
 - path: capsuleer-schemas/examples/invalid/theme-rules-unknown-theme.json
   role: test
   mode: manifest
