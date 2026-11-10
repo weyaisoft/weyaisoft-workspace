@@ -1,4 +1,4 @@
-// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0022 REQ-0023 REQ-0025 REQ-0026 REQ-0036 ARC-0012 ARC-0014 IMP-0010 IMP-0012
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0022 REQ-0023 REQ-0025 REQ-0026 REQ-0036 REQ-0044 ARC-0012 ARC-0014 ARC-0021 IMP-0010 IMP-0012 IMP-0025
 // trace: REQ-0040
 // trace: REQ-0030 ARC-0015 IMP-0017
 // trace: REQ-0031 IMP-0016
@@ -10,6 +10,7 @@ import catalogue from '../../capsuleer-schemas/catalogue/settings.json'
 import { LAYERS, object, opName, readImage, settingEntry, type AppImage, type Fields } from './image'
 import { fitsSchema } from './keys'
 import { machineStatesFor } from './capsule-machines'
+import type { StoredRow } from './runtime'
 
 export interface StoreAddress { store: string; db: string; profile: string; fault?: 'layout-switch' }
 // A stored setting-value document (capsuleer/setting-value@1), as the store keeps it.
@@ -21,6 +22,13 @@ export interface StoredValue {
   secret?: boolean
 }
 export interface StoredValueError { capsule: string; setting: string; message: string }
+
+// The stored values a profile's settings resolve with, as [store, capsule, setting, value] rows for the runtime: every
+// shared and system value, the locale's, enabled overrides and the profile's own personal values, as the image's layers
+// take them (the command bar's titles, and goal 15's tokens).
+export const storedRows = (values: readonly StoredValue[], profile: string, locale: string): StoredRow[] => values.flatMap(v =>
+  (v.scope === 'personal' && v.person !== profile) || (v.scope === 'override' && v.enabled !== true) ||
+  (v.scope === 'locale' && v.locale !== locale) ? [] : [[v.scope, v.capsule, v.setting, v.value] as StoredRow])
 
 const LOOPBACK = new Set(['127.0.0.1', 'localhost', '[::1]'])
 // ?store=<url>&db=<database>&profile=<id>. No store parameter means the static image; a store that isn't loopback

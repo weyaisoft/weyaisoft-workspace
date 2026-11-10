@@ -1,4 +1,4 @@
-// trace: REQ-0030 IMP-0017
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0030 REQ-0044 ARC-0021 IMP-0017 IMP-0025
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0028 REQ-0036 ARC-0012 IMP-0012 IMP-0014
 // trace: REQ-0033 IMP-0019
 // trace: REQ-0029 IMP-0015
@@ -33,7 +33,7 @@ import { useBarRuntime, type BarRuntime } from './bar-runtime'
 import { floatingLabel } from './capsule-machines'
 import { useBarSizes } from './bar-size'
 import { useLayoutBoxes } from './spatial'
-import { useRendererSignals } from './signals'
+import { useSignals } from './signals'
 import { countBadge, drawsOutputs, statusLine } from './status-line'
 import { fittedImage, type StoredValueError } from './store'
 import { useKeepFocus, useLiveStore } from './live-store'
@@ -351,15 +351,21 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
     (refusedEntriesOf(compiled ?? saved).some(entry => entry.id === pageId) || layout.unplaced.has(pageId)) ? undefined : pageId,
   [pageId, pages, compiled, saved, layout])
   const frame = useFrameState(root, pages, shownPage, barRuntime, barSizes)
-  // Goal 15: each capsule that switches on its moved, visible or focused signal is told when it flips (src/signals.ts).
-  // A capsule with no client box (display: none, as a hidden form) isn't drawn.
-  const resetSignals = useRendererSignals(image, id => {
-    const element = elements.current.get(id)
-    return element?.isConnected && element.getClientRects().length ? measureCapsule(id, element).box : undefined
-  }, id => foldable(image.capsules[id]) && folds.folded(id), id => elements.current.get(id)?.contains(document.activeElement) ?? false,
-  barRuntime?.raise)
+  // Goal 15: each capsule that switches on a signal is told when it flips (src/signals.ts). A capsule with no client box
+  // (display: none, as a hidden form) isn't drawn. Its status is error while the runtime left it out or its alert says a
+  // machine or script of it failed, otherwise ready.
+  const signals = useSignals(image, {
+    measure(id) {
+      const element = elements.current.get(id)
+      return element?.isConnected && element.getClientRects().length ? measureCapsule(id, element).box : undefined
+    },
+    folded: id => foldable(image.capsules[id]) && folds.folded(id),
+    inside: id => elements.current.get(id)?.contains(document.activeElement) ?? false,
+    token: barRuntime?.token,
+    status: id => barRuntime?.leftOut?.[id] !== undefined || barRuntime?.errorFor(id) !== undefined ? 'error' : 'ready',
+  }, barRuntime?.raise)
   // What a live machine run asks the app to do (goal 13): its notices show with the store's own.
-  const effectNotices = useEffectHandlers(barRuntime, image, locale, pages, frame.choosePage, elements.current, root, resetSignals)
+  const effectNotices = useEffectHandlers(barRuntime, image, locale, pages, frame.choosePage, elements.current, root, signals)
   const shownNotices = effectNotices ? <>{notices}{effectNotices}</> : notices
   const dock = useDockMoves(image, locale, root, elements.current, moved.moves, drawn,
     () => framedCapsules(image, layout, root, frame, folds, given), machines?.drag)

@@ -1,7 +1,8 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0034 BRN-0038 BRN-0039 REQ-0044 ARC-0021 IMP-0025 TST-0029
-// Goal 15 (REQ-0044, decision capsule_signals): the renderer signals (src/signals.ts observe). Each flips exactly when its
+// Goal 15 (REQ-0044, decision capsule_signals): the signals (src/signals.ts observe). Each flips exactly when its
 // condition does; the first observation after a signal is switched on, or after a reset, sets its baseline and raises
-// nothing; every switched-on signal is readable at once in each payload; a capsule with every signal off is never looked at.
+// nothing; every switched-on signal is readable at once in each payload; only what a switched-on signal needs is asked
+// for, and a capsule with every signal off is never looked at.
 import { expect, test, vi } from 'vitest'
 import type { AppImage } from './image'
 import { observe, signalsOn, type Seen, type SignalPayload, type Tracked } from './signals'
@@ -142,14 +143,67 @@ test('a signal switched on later starts with a baseline; one switched off is dro
   expect(raised[1]).toEqual({ capsule: 'a', value: false, signals: { visible: false } })
 })
 
-test('with every signal off nothing is looked at; the engine signals alone are not the renderer\'s', () => {
-  const seen = vi.fn(() => at(0, 0)), tracked = new Map<string, Tracked>()
+test('with every signal off nothing is looked at, and seen is asked for each capsule\'s switched-on signals', () => {
+  const seen = vi.fn((_id: string, _names: string[]) => at(0, 0)), tracked = new Map<string, Tracked>()
   observe(tracked, signalsOn(imageWith({ a: [], b: ['changed', 'status'] })), seen, VIEW, () => true)
-  expect(seen).not.toHaveBeenCalled()
-  expect(tracked.size).toBe(0)
-  // A capsule whose renderer signals are all switched off is forgotten.
-  observe(tracked, signalsOn(imageWith({ a: ['visible'] })), seen, VIEW, () => true)
-  expect(tracked.has('a')).toBe(true)
-  observe(tracked, signalsOn(imageWith({ a: [] })), seen, VIEW, () => true)
+  expect(seen.mock.calls).toEqual([['b', ['changed', 'status']]])
   expect(tracked.has('a')).toBe(false)
+  // A capsule whose signals are all switched off is forgotten.
+  observe(tracked, signalsOn(imageWith({ a: ['visible'] })), seen, VIEW, () => true)
+  expect([...tracked.keys()]).toEqual(['a'])
+  observe(tracked, signalsOn(imageWith({ a: [] })), seen, VIEW, () => true)
+  expect(tracked.size).toBe(0)
+})
+
+test('changed holds true while the token differs from its baseline token, and flips back when they match again', () => {
+  const { raised, pass, tracked } = passes(['changed'], { folded: false, focused: false, token: 'one' })
+  expect(tracked.get('a')).toMatchObject({ values: { changed: false }, token: 'one' })
+  pass({ folded: false, focused: false, token: 'one' })
+  expect(raised).toEqual([])
+  pass({ folded: false, focused: false, token: 'two' })
+  pass({ folded: false, focused: false, token: 'three' })
+  expect(raised).toEqual([['signal.changed', { capsule: 'a', value: true, signals: { changed: true } }]])
+  pass({ folded: false, focused: false, token: 'one' })
+  expect(raised[1]).toEqual(['signal.changed', { capsule: 'a', value: false, signals: { changed: false } }])
+})
+
+test('changed has no value while there is no token, and takes its baseline from the first token there is', () => {
+  const { raised, pass, tracked } = passes(['changed'], { folded: false, focused: false })
+  expect(tracked.get('a')).toEqual({ values: {}, baseline: undefined, token: undefined })
+  pass({ folded: false, focused: false, token: 'one' })
+  expect(raised).toEqual([])
+  // A pass with no token (no session open) keeps the value it had.
+  pass({ folded: false, focused: false })
+  pass({ folded: false, focused: false, token: 'two' })
+  expect(raised).toEqual([['signal.changed', { capsule: 'a', value: true, signals: { changed: true } }]])
+})
+
+test('a reset takes the token now as the new baseline; switching changed off and on again does too', () => {
+  const { raised, pass, tracked } = passes(['changed'], { folded: false, focused: false, token: 'one' })
+  pass({ folded: false, focused: false, token: 'two' })
+  expect(raised).toHaveLength(1)
+  tracked.delete('a')
+  pass({ folded: false, focused: false, token: 'two' })
+  expect(tracked.get('a')).toMatchObject({ values: { changed: false }, token: 'two' })
+  expect(raised).toHaveLength(1)
+  const take = () => true
+  observe(tracked, signalsOn(imageWith({ a: ['visible'] })), () => ({ ...at(0, 0), token: 'three' }), VIEW, take)
+  expect(tracked.get('a')?.token).toBeUndefined()
+  observe(tracked, signalsOn(imageWith({ a: ['changed', 'visible'] })), () => ({ ...at(0, 0), token: 'three' }), VIEW, take)
+  expect(tracked.get('a')).toMatchObject({ values: { changed: false, visible: true }, token: 'three' })
+})
+
+test('status flips between ready and error, carried with every other switched-on signal', () => {
+  const { raised, pass } = passes(['changed', 'focused', 'status'], { ...at(0, 0), token: 't', status: 'ready' })
+  pass({ ...at(0, 0), token: 't', status: 'ready' })
+  expect(raised).toEqual([])
+  pass({ ...at(0, 0), token: 't', status: 'error' })
+  pass({ ...at(0, 0), token: 't', status: 'error' })
+  pass({ ...at(0, 0), focused: true, token: 'u', status: 'ready' })
+  expect(raised).toEqual([
+    ['signal.status', { capsule: 'a', value: 'error', signals: { changed: false, focused: false, status: 'error' } }],
+    ['signal.changed', { capsule: 'a', value: true, signals: { changed: true, focused: true, status: 'ready' } }],
+    ['signal.focused', { capsule: 'a', value: true, signals: { changed: true, focused: true, status: 'ready' } }],
+    ['signal.status', { capsule: 'a', value: 'ready', signals: { changed: true, focused: true, status: 'ready' } }],
+  ])
 })

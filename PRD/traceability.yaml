@@ -17802,6 +17802,9 @@ files:
     reviewed_revision: 1
     review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
       capsule focusable.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: BRN-0019
     reviewed_revision: 1
     review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
@@ -17830,6 +17833,9 @@ files:
     reviewed_revision: 1
     review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
       capsule focusable.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: BRN-0027
     reviewed_revision: 1
     review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
@@ -17842,36 +17848,6 @@ files:
     reviewed_revision: 1
     review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
       capsule focusable.
-  - id: BRN-0038
-    reviewed_revision: 1
-    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
-      capsule focusable.
-  - id: BRN-0039
-    reviewed_revision: 1
-    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
-      capsule focusable.
-  - id: REQ-0023
-    reviewed_revision: 2
-    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
-      capsule focusable.
-  - id: REQ-0036
-    reviewed_revision: 2
-    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
-      capsule focusable.
-  - id: ARC-0012
-    reviewed_revision: 3
-    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
-      capsule focusable.
-  - id: IMP-0012
-    reviewed_revision: 4
-    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
-      capsule focusable.
-  - id: BRN-0017
-    reviewed_revision: 2
-    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  - id: BRN-0026
-    reviewed_revision: 1
-    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: BRN-0032
     reviewed_revision: 1
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
@@ -17887,95 +17863,128 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  - id: REQ-0028
-    reviewed_revision: 2
-    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  - id: ARC-0015
-    reviewed_revision: 6
-    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  - id: IMP-0014
-    reviewed_revision: 5
-    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  - id: TST-0012
-    reviewed_revision: 6
-    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  - id: REQ-0033
-    reviewed_revision: 3
-    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
-      per part.
-  - id: IMP-0019
-    reviewed_revision: 5
-    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
-      per part.
-  - id: REQ-0029
-    reviewed_revision: 2
-    review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
-  - id: IMP-0015
-    reviewed_revision: 5
-    review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
-  - id: REQ-0034
-    reviewed_revision: 2
-    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
-      moving the frame.
-  - id: IMP-0020
-    reviewed_revision: 6
-    review_note: Reviewed IMP-0020 revision 6 - implemented with evidence in the 2026-11-02 re-audit (ticket 2464); this file mapping is unchanged.
-  - id: REQ-0040
-    reviewed_revision: 3
-    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
-      contained failures.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: REQ-0022
     reviewed_revision: 9
     review_note: Ticket 1596 - App loads from a loopback store with the profile, and refuses any other
       address.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
   - id: REQ-0025
     reviewed_revision: 3
     review_note: Ticket 1596 - the store's saved values show on screen, with misfits shown on their capsule.
   - id: REQ-0026
     reviewed_revision: 2
     review_note: Ticket 1596 - App reads the store's app_image and setting_values procedures.
-  - id: ARC-0014
-    reviewed_revision: 5
-    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
-  - id: IMP-0010
-    reviewed_revision: 4
-    review_note: Ticket 1596 - the store's read side drives App when started with ?store=.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
   - id: REQ-0030
     reviewed_revision: 3
     review_note: 'Ticket 1657: resolved frameless surfaces and independent on_top/layer priorities; layer
       1 preserves existing order without trapping descendants.'
-  - id: IMP-0017
-    reviewed_revision: 7
-    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: REQ-0031
     reviewed_revision: 3
     review_note: Ticket 1877 - resolves a setting field's binding inside its boundary, so a bad binding shows
       one error on the field.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2104 - use resolved capsule titles for Rename and menu labels.
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
+  - id: REQ-0035
+    reviewed_revision: 2
+    review_note: Ticket 2707 - gives an app_map capsule every capsule in the image as its rows (src/app-map.tsx).
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: REQ-0044
+    reviewed_revision: 2
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 2.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
+  - id: ARC-0014
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: ARC-0016
+    reviewed_revision: 3
+    review_note: Ticket 2707 - the map's structure view draws the capsule tree from the image, worked out once per drawing.
+  - id: ARC-0021
+    reviewed_revision: 3
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 3.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1596 - the store's read side drives App when started with ?store=.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
+      capsule focusable.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
   - id: IMP-0016
     reviewed_revision: 5
     review_note: Ticket 1877 - passes the bound setting, with its stored-value refusals, to the setting_field
       renderer.
-  - id: REQ-0032
-    reviewed_revision: 2
-    review_note: Ticket 2104 - use resolved capsule titles for Rename and menu labels.
+  - id: IMP-0017
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: IMP-0018
     reviewed_revision: 5
     review_note: Ticket 2104 - personal Rename and one shared title helper.
-  - id: TST-0018
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
+  - id: IMP-0020
     reviewed_revision: 6
-    review_note: Ticket 2095 - About opens from the brand and shows loaded app facts with keyed labels and English fallbacks.
-  - id: TST-0014
-    reviewed_revision: 7
-    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  - id: REQ-0035
-    reviewed_revision: 2
-    review_note: Ticket 2707 - gives an app_map capsule every capsule in the image as its rows (src/app-map.tsx).
-  - id: ARC-0016
-    reviewed_revision: 3
-    review_note: Ticket 2707 - the map's structure view draws the capsule tree from the image, worked out once per drawing.
+    review_note: Reviewed IMP-0020 revision 6 - implemented with evidence in the 2026-11-02 re-audit (ticket 2464); this file mapping is unchanged.
   - id: IMP-0021
     reviewed_revision: 5
     review_note: Ticket 2707 - first slice of the app map, the structure view with search; passes its rows to the renderer.
+  - id: IMP-0025
+    reviewed_revision: 3
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 3.
+  - id: TST-0012
+    reviewed_revision: 6
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: TST-0014
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
+  - id: TST-0018
+    reviewed_revision: 6
+    review_note: Ticket 2095 - About opens from the brand and shows loaded app facts with keyed labels and English fallbacks.
   reviewed_sha256: 3b02e50b1dcd7afabe02e0ebe30c7e44dbb2aada273f6d1f89e5e4ed7eb8f890
 - path: app/src/app-map.test.ts
   role: test
@@ -18420,14 +18429,6 @@ files:
   reason: Ticket 1548 - one app session for settings-bound bars and pop-out capsules, with per-capsule
     errors. Ticket 1640 keeps runtime load failures separate from errors starting individual machines.
   references:
-  - id: ARC-0012
-    reviewed_revision: 3
-    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
-      contained failures.
-  - id: ARC-0013
-    reviewed_revision: 4
-    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
-      contained failures.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
@@ -18464,6 +18465,9 @@ files:
     reviewed_revision: 1
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1596 round 2 - required origin of REQ-0022 for the runtime's compiled image.
   - id: BRN-0019
     reviewed_revision: 1
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
@@ -18492,6 +18496,9 @@ files:
     reviewed_revision: 1
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of REQ-0022 for the runtime's compiled image.
   - id: BRN-0027
     reviewed_revision: 1
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
@@ -18504,36 +18511,6 @@ files:
     reviewed_revision: 1
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  - id: BRN-0038
-    reviewed_revision: 1
-    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
-      contained failures.
-  - id: BRN-0039
-    reviewed_revision: 1
-    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
-      contained failures.
-  - id: IMP-0012
-    reviewed_revision: 4
-    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
-      contained failures.
-  - id: REQ-0023
-    reviewed_revision: 2
-    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
-      contained failures.
-  - id: REQ-0036
-    reviewed_revision: 2
-    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
-      contained failures.
-  - id: REQ-0040
-    reviewed_revision: 3
-    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
-      contained failures.
-  - id: BRN-0017
-    reviewed_revision: 2
-    review_note: Ticket 1596 round 2 - required origin of REQ-0022 for the runtime's compiled image.
-  - id: BRN-0026
-    reviewed_revision: 1
-    review_note: Ticket 1596 round 2 - required origin of REQ-0022 for the runtime's compiled image.
   - id: BRN-0032
     reviewed_revision: 1
     review_note: Ticket 1596 round 2 - required origin of REQ-0022 for the runtime's compiled image.
@@ -18549,10 +18526,22 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 1596 round 2 - required origin of REQ-0022 for the runtime's compiled image.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
   - id: REQ-0022
     reviewed_revision: 9
     review_note: Ticket 1596 round 2 - the session opens the compiled image, not the copy holding the
       profile's stored values.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
   - id: REQ-0025
     reviewed_revision: 3
     review_note: Ticket 1596 round 2 - stored values change the drawn bar but never the image the runtime
@@ -18560,18 +18549,47 @@ files:
   - id: REQ-0026
     reviewed_revision: 2
     review_note: Ticket 1596 round 2 - bar bindings follow the drawn image's resolved layers.
-  - id: ARC-0014
-    reviewed_revision: 5
-    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
-  - id: IMP-0010
-    reviewed_revision: 4
-    review_note: Ticket 1596 round 2 - the bar runtime opens the store's image as compiled.
   - id: REQ-0029
     reviewed_revision: 2
     review_note: Ticket 2299 - the bar runtime exposes a program's status output to the status line.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: REQ-0044
+    reviewed_revision: 2
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 2.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: ARC-0014
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
+  - id: ARC-0021
+    reviewed_revision: 3
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 3.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1596 round 2 - the bar runtime opens the store's image as compiled.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2299 - the bar runtime exposes a program's status output to the status line.
+  - id: IMP-0025
+    reviewed_revision: 3
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 3.
   reviewed_sha256: 396635114696cc9c2265532d7a10b47f1e5ac7690166cf6e5b21739c04241c72
 - path: app/command-browser.test.mjs
   role: test
@@ -18905,14 +18923,6 @@ files:
   mode: inline
   reason: Ticket 1548 - settings-bound show and pop-out contracts with named instances in one app session.
   references:
-  - id: ARC-0012
-    reviewed_revision: 3
-    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
-      and startup errors stay per capsule.
-  - id: ARC-0013
-    reviewed_revision: 4
-    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
-      and startup errors stay per capsule.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
@@ -18949,6 +18959,9 @@ files:
     reviewed_revision: 1
     review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
       and startup errors stay per capsule.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2299 - origin of IMP-0015, whose status-line evidence this file carries.
   - id: BRN-0019
     reviewed_revision: 1
     review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
@@ -18977,6 +18990,9 @@ files:
     reviewed_revision: 1
     review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
       and startup errors stay per capsule.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2299 - origin of IMP-0015, whose status-line evidence this file carries.
   - id: BRN-0027
     reviewed_revision: 1
     review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
@@ -18989,36 +19005,6 @@ files:
     reviewed_revision: 1
     review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
       and startup errors stay per capsule.
-  - id: BRN-0038
-    reviewed_revision: 1
-    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
-      and startup errors stay per capsule.
-  - id: BRN-0039
-    reviewed_revision: 1
-    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
-      and startup errors stay per capsule.
-  - id: IMP-0012
-    reviewed_revision: 4
-    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
-      and startup errors stay per capsule.
-  - id: REQ-0023
-    reviewed_revision: 2
-    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
-      and startup errors stay per capsule.
-  - id: REQ-0036
-    reviewed_revision: 2
-    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
-      and startup errors stay per capsule.
-  - id: REQ-0040
-    reviewed_revision: 3
-    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
-      and startup errors stay per capsule.
-  - id: BRN-0017
-    reviewed_revision: 2
-    review_note: Ticket 2299 - origin of IMP-0015, whose status-line evidence this file carries.
-  - id: BRN-0026
-    reviewed_revision: 1
-    review_note: Ticket 2299 - origin of IMP-0015, whose status-line evidence this file carries.
   - id: BRN-0032
     reviewed_revision: 1
     review_note: Ticket 2299 - origin of IMP-0015, whose status-line evidence this file carries.
@@ -19034,12 +19020,53 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 2299 - origin of IMP-0015, whose status-line evidence this file carries.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
+      and startup errors stay per capsule.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
+      and startup errors stay per capsule.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
+      and startup errors stay per capsule.
   - id: REQ-0029
     reviewed_revision: 2
     review_note: Ticket 2299 - a capsule program's status output is evaluated once per session for its status line.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
+      and startup errors stay per capsule.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
+      and startup errors stay per capsule.
+  - id: REQ-0044
+    reviewed_revision: 2
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 2.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
+      and startup errors stay per capsule.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
+      and startup errors stay per capsule.
+  - id: ARC-0021
+    reviewed_revision: 3
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 3.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
+      and startup errors stay per capsule.
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2299 - a capsule program's status output is evaluated once per session for its status line.
+  - id: IMP-0025
+    reviewed_revision: 3
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 3.
   reviewed_sha256: 3531d95526c4e1982f4d2f5f26245ec6c7f6eadf6203a5099935ab498bc63205
 - path: app/src/collapse-order.test.tsx
   role: test
@@ -19646,10 +19673,7 @@ files:
 - path: app/src/effect-handlers.tsx
   role: implementation
   mode: inline
-  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013
-    BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028
-    BRN-0030 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039
-    REQ-0040 REQ-0041 ARC-0013 IMP-0011).
+  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0034 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0044 ARC-0013 ARC-0021 IMP-0011 IMP-0025).
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -19708,6 +19732,12 @@ files:
   - id: BRN-0030
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
   - id: BRN-0038
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
@@ -19744,12 +19774,21 @@ files:
   - id: REQ-0041
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: REQ-0044
+    reviewed_revision: 2
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 2.
   - id: ARC-0013
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: ARC-0021
+    reviewed_revision: 3
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 3.
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: IMP-0025
+    reviewed_revision: 3
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 3.
   reviewed_sha256: 493fa44f40f28acedb5c05f70525ba4356d3750275e39c8f76d82e42d53b1ef4
 - path: app/src/fixtures/compiled.ts
   role: test
@@ -31197,14 +31236,6 @@ files:
   reason: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain contained
     failures.
   references:
-  - id: ARC-0012
-    reviewed_revision: 3
-    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
-      contained failures.
-  - id: ARC-0013
-    reviewed_revision: 4
-    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
-      contained failures.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
@@ -31241,6 +31272,9 @@ files:
     reviewed_revision: 1
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2299 - origin of IMP-0015, whose status-line evidence this file carries.
   - id: BRN-0019
     reviewed_revision: 1
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
@@ -31269,6 +31303,9 @@ files:
     reviewed_revision: 1
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2299 - origin of IMP-0015, whose status-line evidence this file carries.
   - id: BRN-0027
     reviewed_revision: 1
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
@@ -31281,36 +31318,6 @@ files:
     reviewed_revision: 1
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  - id: BRN-0038
-    reviewed_revision: 1
-    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
-      contained failures.
-  - id: BRN-0039
-    reviewed_revision: 1
-    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
-      contained failures.
-  - id: IMP-0012
-    reviewed_revision: 4
-    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
-      contained failures.
-  - id: REQ-0023
-    reviewed_revision: 2
-    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
-      contained failures.
-  - id: REQ-0036
-    reviewed_revision: 2
-    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
-      contained failures.
-  - id: REQ-0040
-    reviewed_revision: 3
-    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
-      contained failures.
-  - id: BRN-0017
-    reviewed_revision: 2
-    review_note: Ticket 2299 - origin of IMP-0015, whose status-line evidence this file carries.
-  - id: BRN-0026
-    reviewed_revision: 1
-    review_note: Ticket 2299 - origin of IMP-0015, whose status-line evidence this file carries.
   - id: BRN-0032
     reviewed_revision: 1
     review_note: Ticket 2299 - origin of IMP-0015, whose status-line evidence this file carries.
@@ -31326,27 +31333,68 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 2299 - origin of IMP-0015, whose status-line evidence this file carries.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
   - id: REQ-0029
     reviewed_revision: 2
     review_note: Ticket 2299 - the runtime's evaluate returns a program's interface outputs, including the status output the status line reads.
-  - id: IMP-0015
-    reviewed_revision: 5
-    review_note: Ticket 2299 - the runtime's evaluate returns a program's interface outputs, including the status output the status line reads.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: REQ-0044
+    reviewed_revision: 2
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 2.
   - id: REQ-0047
     reviewed_revision: 2
     review_note: Ticket 2785 - a session's command call gives a command's steps or its refusal.
-  - id: ARC-0022
-    reviewed_revision: 3
-    review_note: Ticket 2785 - the app's wrapper for the runtime's command parser.
-  - id: IMP-0026
-    reviewed_revision: 5
-    review_note: Ticket 2785 - the command call the command line reads its text through.
   - id: REQ-0048
     reviewed_revision: 2
     review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: ARC-0021
+    reviewed_revision: 3
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 3.
+  - id: ARC-0022
+    reviewed_revision: 3
+    review_note: Ticket 2785 - the app's wrapper for the runtime's command parser.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2299 - the runtime's evaluate returns a program's interface outputs, including the status output the status line reads.
+  - id: IMP-0025
+    reviewed_revision: 3
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 3.
+  - id: IMP-0026
+    reviewed_revision: 5
+    review_note: Ticket 2785 - the command call the command line reads its text through.
   reviewed_sha256: e10fd1916f38276687c09eb90aff87ca9daca0229ca6d48f0ff820212eb2ea78
 - path: app/src/schema-digest.test.ts
   role: test
@@ -32877,12 +32925,6 @@ files:
     Ticket 2029 makes resetSetting take a list, one personal reset entry per value, for Reset all.
     Ticket 2373 adds makeDefault - one change set putting the person's value as the shared value and resetting theirs.
   references:
-  - id: REQ-0038
-    reviewed_revision: 2
-    review_note: Goal 10 - the store address's layout-switch fault, which makes a layout switch fail part way so the store refuses it whole, and the code leading each store refusal on the app.
-  - id: REQ-0040
-    reviewed_revision: 3
-    review_note: Ticket 1548 round 2 - stored machine references share the renderer's exact state contracts.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0010, cited for the store client.
@@ -32979,52 +33021,58 @@ files:
   - id: REQ-0026
     reviewed_revision: 2
     review_note: Ticket 1596 - the app reads stored values through the store's setting_values read path.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 1901 - saveSettings stores a moved floating capsule's float_x and float_y as personal values.
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Ticket 1877 - a stored value reaches a setting the compiler left out, and setting fields label their setting
+      from the shared definition lookup.
   - id: REQ-0036
     reviewed_revision: 2
     review_note: Ticket 1596 - a refused stored value shows its reason on its capsule.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Goal 10 - the store address's layout-switch fault, which makes a layout switch fail part way so the store refuses it whole, and the code leading each store refusal on the app.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1548 round 2 - stored machine references share the renderer's exact state contracts.
+  - id: REQ-0044
+    reviewed_revision: 2
+    review_note: Ticket 2759 - cited because IMP-0025 implements it; this content-history slice keeps no token or state signal.
+  - id: REQ-0045
+    reviewed_revision: 2
+    review_note: Ticket 2759 - every saved change set is kept with its maker and store sequence number.
+  - id: REQ-0046
+    reviewed_revision: 2
+    review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
   - id: ARC-0012
     reviewed_revision: 3
     review_note: Ticket 1596 - the renderer engine resolves the store's shared, personal and override layers.
   - id: ARC-0014
     reviewed_revision: 5
     review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1901 - one change set of two set entries, each a whole setting-value document.
+  - id: ARC-0021
+    reviewed_revision: 3
+    review_note: Ticket 2759 - the capsule store keeps every change set as the content history.
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1596 - the store's read side reaches the app over the Fork host's call route.
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Ticket 1596 - the engine's loader and resolver take the store's image and stored values.
-  - id: REQ-0031
-    reviewed_revision: 3
-    review_note: Ticket 1877 - a stored value reaches a setting the compiler left out, and setting fields label their setting
-      from the shared definition lookup.
   - id: IMP-0016
     reviewed_revision: 5
     review_note: Ticket 1877 - stored values fill the six layers a setting field resolves, entry left out or not.
-  - id: REQ-0030
-    reviewed_revision: 3
-    review_note: Ticket 1901 - saveSettings stores a moved floating capsule's float_x and float_y as personal values.
-  - id: ARC-0015
-    reviewed_revision: 6
-    review_note: Ticket 1901 - one change set of two set entries, each a whole setting-value document.
   - id: IMP-0017
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  - id: REQ-0045
-    reviewed_revision: 2
-    review_note: Ticket 2759 - every saved change set is kept with its maker and store sequence number.
-  - id: ARC-0021
-    reviewed_revision: 3
-    review_note: Ticket 2759 - the capsule store keeps every change set as the content history.
   - id: IMP-0025
     reviewed_revision: 3
     review_note: Ticket 2759 - the first slice of content-history lookup from kept change sets.
-  - id: REQ-0044
-    reviewed_revision: 2
-    review_note: Ticket 2759 - cited because IMP-0025 implements it; this content-history slice keeps no token or state signal.
-  - id: REQ-0046
-    reviewed_revision: 2
-    review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
   reviewed_sha256: fac8dfc719556f3e6592141aeaa94fa006e3976bf63526cea8b77d74f94cff17
 - path: app/src/stored-layers.test.tsx
   role: test
@@ -100934,35 +100982,16 @@ files:
   reason: Ticket 579 - expose checked-state bindings and opaque accepted tokens while preserving trial
     APIs. Ticket 721 round 4 checks constructor source names and exposes the shared uniqueness check.
   references:
-  - id: ARC-0011
-    reviewed_revision: 3
-    review_note: Ticket 355 - reviewed image fields, named sources, canonical encoding and schema validation.
-  - id: IMP-0009
-    reviewed_revision: 6
-    review_note: Reviewed IMP-0009 revision 6 (ticket 2685) - only its evidence moved to tests/app_image.rs; no change needed here.
-  - id: REQ-0023
-    reviewed_revision: 2
-    review_note: Ticket 355 - emitted capsules carry their type's renderer id and checked image contract.
-  - id: BRN-0025
-    reviewed_revision: 1
-    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
-      and bounded baseline reuse; logic and text remain refused.
-  - id: REQ-0024
-    reviewed_revision: 3
-    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
-      and bounded baseline reuse; logic and text remain refused.
-  - id: ARC-0009
-    reviewed_revision: 3
-    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
-      and bounded baseline reuse; logic and text remain refused.
-  - id: IMP-0007
-    reviewed_revision: 4
-    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
-      and bounded baseline reuse; logic and text remain refused.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
@@ -100987,26 +101016,71 @@ files:
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 477 - an origin of the capability matrix the library generates.
   - id: BRN-0019
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
   - id: BRN-0021
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 292 - shared parse contract and JavaScript-compatible numeric decoding.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
+      trials rebuild it.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 292 - shared parse contract and JavaScript-compatible numeric decoding.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
+      and bounded baseline reuse; logic and text remain refused.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 725 documents the catalogue and capsule manual.
   - id: BRN-0027
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 292 - shared parse contract and JavaScript-compatible numeric decoding.
   - id: BRN-0030
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix the library generates.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix the library generates.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix the library generates.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix the library generates.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 477 - an origin of the capability matrix the library generates.
   - id: BRN-0038
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
+      trials rebuild it.
   - id: REQ-0007
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
@@ -101027,22 +101101,13 @@ files:
     reviewed_revision: 1
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  - id: TST-0007
-    reviewed_revision: 4
-    review_note: Ticket 292 - stored number range, finite boundary rounding, underflow and numeric strings.
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Ticket 292 - shared parse contract and JavaScript-compatible numeric decoding.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Ticket 292 - shared parse contract and JavaScript-compatible numeric decoding.
-  - id: BRN-0028
+  - id: REQ-0023
     reviewed_revision: 2
-    review_note: Ticket 292 - shared parse contract and JavaScript-compatible numeric decoding.
-  - id: IMP-0008
-    reviewed_revision: 5
-    review_note: Ticket 2717 - reviewed IMP-0008 revision 5 - comments now name validate.mjs as retired;
-      no code change.
+    review_note: Ticket 355 - emitted capsules carry their type's renderer id and checked image contract.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
+      and bounded baseline reuse; logic and text remain refused.
   - id: REQ-0025
     reviewed_revision: 3
     review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
@@ -101051,74 +101116,9 @@ files:
     reviewed_revision: 2
     review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
       and catalogue name suggestions.
-  - id: ARC-0014
-    reviewed_revision: 5
-    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
-  - id: IMP-0010
-    reviewed_revision: 4
-    review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
-      trials rebuild it.
-  - id: BRN-0023
-    reviewed_revision: 1
-    review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
-      trials rebuild it.
-  - id: BRN-0039
-    reviewed_revision: 1
-    review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
-      trials rebuild it.
-  - id: REQ-0050
-    reviewed_revision: 2
-    review_note: Ticket 477 - the library's matrix entry point, generated after the complete checker accepts,
-      and the comparison --check uses.
-  - id: ARC-0023
-    reviewed_revision: 2
-    review_note: Ticket 477 - the library's matrix entry point, generated after the complete checker accepts,
-      and the comparison --check uses.
-  - id: IMP-0028
-    reviewed_revision: 5
-    review_note: Reviewed IMP-0028 revision 5 (ticket 2685) - only its evidence moved to tests/matrix_views.rs; no change needed here.
-  - id: BRN-0017
-    reviewed_revision: 2
-    review_note: Ticket 477 - an origin of the capability matrix the library generates.
-  - id: BRN-0032
-    reviewed_revision: 1
-    review_note: Ticket 477 - an origin of the capability matrix the library generates.
-  - id: BRN-0033
-    reviewed_revision: 1
-    review_note: Ticket 477 - an origin of the capability matrix the library generates.
-  - id: BRN-0034
-    reviewed_revision: 1
-    review_note: Ticket 477 - an origin of the capability matrix the library generates.
-  - id: BRN-0035
-    reviewed_revision: 1
-    review_note: Ticket 477 - an origin of the capability matrix the library generates.
-  - id: BRN-0036
-    reviewed_revision: 1
-    review_note: Ticket 477 - an origin of the capability matrix the library generates.
   - id: REQ-0034
     reviewed_revision: 2
     review_note: Ticket 725 generates and checks the catalogue and capsule manual.
-  - id: ARC-0015
-    reviewed_revision: 6
-    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
-  - id: IMP-0020
-    reviewed_revision: 6
-    review_note: Reviewed IMP-0020 revision 6 - implemented with evidence in the 2026-11-02 re-audit (ticket 2464); this file mapping is unchanged.
-  - id: BRN-0008
-    reviewed_revision: 1
-    review_note: Ticket 725 documents the catalogue and capsule manual.
-  - id: BRN-0009
-    reviewed_revision: 1
-    review_note: Ticket 725 documents the catalogue and capsule manual.
-  - id: BRN-0020
-    reviewed_revision: 1
-    review_note: Ticket 725 documents the catalogue and capsule manual.
-  - id: BRN-0026
-    reviewed_revision: 1
-    review_note: Ticket 725 documents the catalogue and capsule manual.
-  - id: IMP-0022
-    reviewed_revision: 5
-    review_note: Reviewed IMP-0022 revision 5 - only its status (implemented) and its checker's name (capc) changed; this file's role is unchanged.
   - id: REQ-0037
     reviewed_revision: 3
     review_note: Ticket 2507 - a requirement IMP-0022 implements, cited with it.
@@ -101134,9 +101134,66 @@ files:
   - id: REQ-0041
     reviewed_revision: 3
     review_note: Ticket 2507 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0044
+    reviewed_revision: 2
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 2.
+  - id: REQ-0050
+    reviewed_revision: 2
+    review_note: Ticket 477 - the library's matrix entry point, generated after the complete checker accepts,
+      and the comparison --check uses.
   - id: REQ-0051
     reviewed_revision: 1
     review_note: Ticket 2507 - a requirement IMP-0022 implements, cited with it.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
+      and bounded baseline reuse; logic and text remain refused.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 355 - reviewed image fields, named sources, canonical encoding and schema validation.
+  - id: ARC-0014
+    reviewed_revision: 5
+    review_note: Reviewed ARC-0014 revision 5 - only its status (accepted) and evidence changed; this file's role is unchanged.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+  - id: ARC-0021
+    reviewed_revision: 3
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 3.
+  - id: ARC-0023
+    reviewed_revision: 2
+    review_note: Ticket 477 - the library's matrix entry point, generated after the complete checker accepts,
+      and the comparison --check uses.
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
+      and bounded baseline reuse; logic and text remain refused.
+  - id: IMP-0008
+    reviewed_revision: 5
+    review_note: Ticket 2717 - reviewed IMP-0008 revision 5 - comments now name validate.mjs as retired;
+      no code change.
+  - id: IMP-0009
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0009 revision 6 (ticket 2685) - only its evidence moved to tests/app_image.rs; no change needed here.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
+      trials rebuild it.
+  - id: IMP-0020
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0020 revision 6 - implemented with evidence in the 2026-11-02 re-audit (ticket 2464); this file mapping is unchanged.
+  - id: IMP-0022
+    reviewed_revision: 5
+    review_note: Reviewed IMP-0022 revision 5 - only its status (implemented) and its checker's name (capc) changed; this file's role is unchanged.
+  - id: IMP-0025
+    reviewed_revision: 3
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 3.
+  - id: IMP-0028
+    reviewed_revision: 5
+    review_note: Reviewed IMP-0028 revision 5 (ticket 2685) - only its evidence moved to tests/matrix_views.rs; no change needed here.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 292 - stored number range, finite boundary rounding, underflow and numeric strings.
   reviewed_sha256: 574450940b0bf9e7ea44bba1bcb86fbef89c5627e59678899543c40d29c551c1
 - path: crates/capsule-compiler/src/logic.rs
   role: implementation
@@ -106365,6 +106422,93 @@ files:
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
   reviewed_sha256: 5964eed7dbfe5ad3340d4998ca917ed163ef01e97f5328c991328cc489245066
+- path: crates/capsule-runtime-wasm/tests/token.rs
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0034 BRN-0038 BRN-0039 REQ-0044 ARC-0021 IMP-0025 TST-0029).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: REQ-0044
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0021
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0025
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: TST-0029
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  reviewed_sha256: null
 - path: crates/capsule-runtime/src/trace.rs
   role: implementation
   mode: inline
@@ -108533,6 +108677,93 @@ files:
     reviewed_revision: 1
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
   reviewed_sha256: 56a1fcb60a644a01c2890e27cf67f05e3b683e5be18dd223b1e62c2d0d952597
+- path: crates/capsule-runtime/tests/token.rs
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0034 BRN-0038 BRN-0039 REQ-0044 ARC-0021 IMP-0025 TST-0029).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: REQ-0044
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0021
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0025
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: TST-0029
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  reviewed_sha256: null
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
@@ -109679,6 +109910,9 @@ files:
   - id: BRN-0016
     reviewed_revision: 1
     review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Origin of the error-handling acceptance test.
   - id: BRN-0019
     reviewed_revision: 1
     review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
@@ -109700,6 +109934,9 @@ files:
   - id: BRN-0025
     reviewed_revision: 1
     review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Origin of the error-handling acceptance test.
   - id: BRN-0027
     reviewed_revision: 1
     review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
@@ -109709,6 +109946,21 @@ files:
   - id: BRN-0030
     reviewed_revision: 1
     review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Origin of the error-handling acceptance test.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of the error-handling acceptance test.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of the error-handling acceptance test.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Origin of the error-handling acceptance test.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Origin of the error-handling acceptance test.
   - id: BRN-0038
     reviewed_revision: 1
     review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
@@ -109727,9 +109979,15 @@ files:
   - id: REQ-0015
     reviewed_revision: 1
     review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1051 round 2 - read package-setting metadata from the compiled image.
   - id: REQ-0024
     reviewed_revision: 3
     review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1051 round 2 - shared setting definitions retain their declared value types.
   - id: REQ-0037
     reviewed_revision: 3
     review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
@@ -109759,10 +110017,25 @@ files:
       test execution reads only declared snapshots and never dispatches effects. Round 2 records program
       producer outcomes at the evaluator boundary, including failures before node evaluation, without
       duplicating script producer outcomes.
+  - id: REQ-0044
+    reviewed_revision: 2
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 2.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1051 round 2 - package defaults are shared image data, with sparse capsule entries.
   - id: ARC-0013
     reviewed_revision: 4
     review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
       Ticket 1276 documents timer steps working out their timer rule through its own inputs.
+  - id: ARC-0021
+    reviewed_revision: 3
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 3.
+  - id: IMP-0009
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0009 revision 6 (ticket 2685) - only its evidence moved to tests/app_image.rs; no change needed here.
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
@@ -109777,6 +110050,13 @@ files:
       Ticket 1276 documents the timer steps and the timer's skipped reread of a timer_start's started.
       Ticket 1268 loads the image's machines, keeps their state in the Session and documents machine runs.
       Ticket 1513 exposes committed shared values through a read-only accessor for its JSON host boundary.
+  - id: IMP-0025
+    reviewed_revision: 3
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 3.
+  - id: TST-0009
+    reviewed_revision: 6
+    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
+      and the differential to capc's corpus and nearest-name tests; no change needed here.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 - run a script from a trigger along its flow, within its step and time budgets,
@@ -109788,46 +110068,6 @@ files:
       trigger boundaries. Ticket 1156 round 4 centralises admission for every runtime read and produced
       value, carries proven ownership through input collection and call results, retries refused reads,
       and documents host-owned recordings and control metadata.
-  - id: ARC-0011
-    reviewed_revision: 3
-    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  - id: REQ-0023
-    reviewed_revision: 2
-    review_note: Ticket 1051 round 2 - read package-setting metadata from the compiled image.
-  - id: REQ-0026
-    reviewed_revision: 2
-    review_note: Ticket 1051 round 2 - shared setting definitions retain their declared value types.
-  - id: ARC-0012
-    reviewed_revision: 3
-    review_note: Ticket 1051 round 2 - package defaults are shared image data, with sparse capsule entries.
-  - id: IMP-0009
-    reviewed_revision: 6
-    review_note: Reviewed IMP-0009 revision 6 (ticket 2685) - only its evidence moved to tests/app_image.rs; no change needed here.
-  - id: TST-0009
-    reviewed_revision: 6
-    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
-      and the differential to capc's corpus and nearest-name tests; no change needed here.
-  - id: BRN-0017
-    reviewed_revision: 2
-    review_note: Origin of the error-handling acceptance test.
-  - id: BRN-0026
-    reviewed_revision: 1
-    review_note: Origin of the error-handling acceptance test.
-  - id: BRN-0032
-    reviewed_revision: 1
-    review_note: Origin of the error-handling acceptance test.
-  - id: BRN-0033
-    reviewed_revision: 1
-    review_note: Origin of the error-handling acceptance test.
-  - id: BRN-0034
-    reviewed_revision: 1
-    review_note: Origin of the error-handling acceptance test.
-  - id: BRN-0035
-    reviewed_revision: 1
-    review_note: Origin of the error-handling acceptance test.
-  - id: BRN-0036
-    reviewed_revision: 1
-    review_note: Origin of the error-handling acceptance test.
   - id: TST-0023
     reviewed_revision: 5
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
@@ -138872,9 +139112,6 @@ files:
   reason: Ticket 1599 validates and forwards instance only on machine operations, and groups inspection
     by machine and instance while preserving the default-only shape; all operations reuse one session.
   references:
-  - id: ARC-0013
-    reviewed_revision: 4
-    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
@@ -138902,6 +139139,9 @@ files:
   - id: BRN-0016
     reviewed_revision: 1
     review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 2.
   - id: BRN-0019
     reviewed_revision: 1
     review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
@@ -138923,6 +139163,9 @@ files:
   - id: BRN-0025
     reviewed_revision: 1
     review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2785 - the command call's malformed requests are refused before it reads anything.
   - id: BRN-0027
     reviewed_revision: 1
     review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
@@ -138932,14 +139175,26 @@ files:
   - id: BRN-0030
     reviewed_revision: 1
     review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
   - id: BRN-0038
     reviewed_revision: 1
     review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
   - id: BRN-0039
     reviewed_revision: 1
-    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
-  - id: IMP-0011
-    reviewed_revision: 4
     review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
   - id: REQ-0008
     reviewed_revision: 1
@@ -138971,42 +139226,36 @@ files:
   - id: REQ-0041
     reviewed_revision: 3
     review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
-  - id: BRN-0026
-    reviewed_revision: 1
-    review_note: Ticket 2785 - the command call's malformed requests are refused before it reads anything.
+  - id: REQ-0044
+    reviewed_revision: 2
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 2.
   - id: REQ-0047
     reviewed_revision: 2
     review_note: Ticket 2785 - the command call gives a command's steps, or its refusal with the reason and choices.
-  - id: ARC-0022
-    reviewed_revision: 3
-    review_note: Ticket 2785 - the parser exposed through the ABI, reading only the session's image and the stored values given.
-  - id: IMP-0026
-    reviewed_revision: 5
-    review_note: Ticket 2785 - one ABI call taking the command text and returning the steps or the refusal.
-  - id: BRN-0017
-    reviewed_revision: 2
-    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 2.
-  - id: BRN-0032
-    reviewed_revision: 1
-    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
-  - id: BRN-0033
-    reviewed_revision: 1
-    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
-  - id: BRN-0034
-    reviewed_revision: 1
-    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
-  - id: BRN-0035
-    reviewed_revision: 1
-    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
-  - id: BRN-0036
-    reviewed_revision: 1
-    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
   - id: REQ-0048
     reviewed_revision: 2
     review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: ARC-0021
+    reviewed_revision: 3
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 3.
+  - id: ARC-0022
+    reviewed_revision: 3
+    review_note: Ticket 2785 - the parser exposed through the ABI, reading only the session's image and the stored values given.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: IMP-0025
+    reviewed_revision: 3
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 3.
+  - id: IMP-0026
+    reviewed_revision: 5
+    review_note: Ticket 2785 - one ABI call taking the command text and returning the steps or the refusal.
   reviewed_sha256: e903cb1dbaf2c7516cff047bcc2e4aec06049ada965fc9959553f27451498026
 - path: crates/capsule-runtime-wasm/tests/abi.rs
   role: test

@@ -1,6 +1,6 @@
-// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0029 REQ-0036 REQ-0040 ARC-0012 ARC-0013 IMP-0012 IMP-0015
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0029 REQ-0036 REQ-0040 REQ-0044 ARC-0012 ARC-0013 ARC-0021 IMP-0012 IMP-0015 IMP-0025
 import { givenImage, object, setting, type AppImage, type Fields } from './image'
-import { type Effect, type Kept, type Lasting, type MachineRun, type Runtime, type RunChain, type ScriptRun, type RuntimeInputs, type RuntimeSnapshot, type Trace } from './runtime'
+import { type Effect, type Kept, type Lasting, type MachineRun, type Runtime, type RunChain, type ScriptRun, type RuntimeInputs, type RuntimeSnapshot, type StoredRow, type Trace } from './runtime'
 
 // Each engine mechanic a machine decides (decisions capsules_name_their_machines, drag_and_layout_machines): the setting
 // that names its machine and the exact states the app reads. capc checks the same table (resolve.rs MACHINE_SETTINGS).
@@ -153,6 +153,9 @@ export interface CapsuleMachines {
   // an independent input came first; a person's event to any machine ends every chain.
   raise(event: string, payload: { capsule: string } & Record<string, unknown>, fresh?: boolean): number
   scriptFailures: Record<string, Record<string, string>>
+  // Goal 15: the capsule's token from this session against the stored values given, or undefined when the runtime
+  // refuses it or the session has closed (decision capsule_signals).
+  token(capsule: string, stored: StoredRow[]): string | undefined
   close(): void
 }
 
@@ -418,6 +421,10 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
       }
     },
     stamp: program => stamps.get(program) ?? 0,
+    token(capsule, stored) {
+      if (closed) return undefined
+      try { return session.token([capsule], stored).tokens[capsule] } catch { return undefined }
+    },
     close() {
       closed = true
       for (const step of steps.values()) clearTimeout(step)

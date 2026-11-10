@@ -1,11 +1,11 @@
-// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0029 REQ-0036 REQ-0040 ARC-0012 ARC-0013 IMP-0012 IMP-0015
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0029 REQ-0036 REQ-0040 REQ-0044 ARC-0012 ARC-0013 ARC-0021 IMP-0012 IMP-0015 IMP-0025
 // trace: BRN-0017 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0022 REQ-0025 REQ-0026 ARC-0014 IMP-0010
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { FoldStore } from './fold'
 import { type AppImage } from './image'
 import { LastingHost } from './lasting'
 import { loadRuntime, type Effect, type Trace } from './runtime'
-import type { StoredValueError } from './store'
+import { storedRows, type StoredValueError } from './store'
 import { isFloating, isShown, kinds, machineBindings, startCapsuleMachines, type CapsuleMachines, type CapsuleStates, type MachineKind,
   type ProgramClock } from './capsule-machines'
 
@@ -42,6 +42,10 @@ export interface BarRuntime {
   // new and hasn't been told anything yet.
   // fresh: an independent input (a window resize) came since the last raise, so no run before it caused this one.
   raise?(event: string, payload: { capsule: string } & Record<string, unknown>, fresh?: boolean): boolean
+  // Goal 15: a capsule's token, worked out by the session on screen against the stored values the image's layers take
+  // (decision capsule_signals), or undefined while no session is open or the runtime refuses it. A new session or new
+  // stored values give a new function, so a caller holding tokens knows to work them out again (src/signals.ts).
+  token?(capsule: string): string | undefined
   // The trace of a capsule's failed machine run, which its alert offers to show (goal 13).
   traceFor?(id: string): Trace | undefined
   popOut(id: string): string | undefined
@@ -136,6 +140,8 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
     if (machines.raise(event, payload, fresh) > 0) redraw(previous => previous + 1)
     return true
   }, [machines])
+  const rows = useMemo(() => store?.values ? storedRows(store.values, store.address.profile, locale) : [], [store, locale])
+  const token = useCallback((capsule: string) => machines?.token(capsule, rows), [machines, rows])
   // Events go to the newest machines. A replacement takes its states from the machines on screen as it starts, so an
   // event that reached those after that, before the screen draws the replacement, would be lost (a store refresh while
   // a bar is open opens a new session, and Escape then left the bar open).
@@ -166,6 +172,7 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
       return [...new Set(said.filter(Boolean))].join(' ') || undefined
     },
     raise,
+    token,
     traceFor: id => kinds.map(kind => machines?.failures[id]?.[kind]?.trace).find(Boolean),
     popOut: id => machines?.state(id, 'pop_out'),
     floating: id => isFloating(machines?.state(id, 'pop_out')),
@@ -179,7 +186,7 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
     },
     lastingErrors,
     onEffect,
-  }), [bindings, bound, machines, error, draw, watch, raise, version, lastingErrors, onEffect])
+  }), [bindings, bound, machines, error, draw, watch, raise, token, version, lastingErrors, onEffect])
 }
 
 declare global { interface Window { capsuleMachines?: () => CapsuleStates } }

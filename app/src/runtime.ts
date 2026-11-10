@@ -1,4 +1,4 @@
-// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0029 REQ-0036 REQ-0040 ARC-0012 ARC-0013 IMP-0012 IMP-0015
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0029 REQ-0036 REQ-0040 REQ-0044 ARC-0012 ARC-0013 ARC-0021 IMP-0012 IMP-0015 IMP-0025
 // trace: REQ-0047 ARC-0022 IMP-0026
 // trace: REQ-0048 REQ-0050
 export type RuntimeInputs = Record<string, Record<string, unknown>>
@@ -55,6 +55,7 @@ export type RuntimeSnapshot = Record<string, { state?: string; instances?: Recor
 export type CommandReply = { steps: { capsule: string; action: string; setting: string; value?: unknown }[] }
   | { refused: { at: number; reason: string; choices: string[] } }
 export type StoredRow = [string, string, string, unknown]
+export interface TokenReply { tokens: Record<string, string>; refused: Record<string, { code: string; reason: string }> }
 export interface RuntimeSession {
   // trace names the run (a dotted id) when the reply should carry its trace.
   start(machine: string, inputs?: RuntimeInputs, instance?: string, trace?: string): MachineRun
@@ -64,6 +65,9 @@ export interface RuntimeSession {
   // at is the run's recorded time, in ms since 1970, which a program's time-keeping rules (cycle, timer) read.
   evaluate(program: string, inputs?: RuntimeInputs, at?: number): Evaluation
   command(text: string, stored?: StoredRow[]): CommandReply
+  // Goal 15 (decision capsule_signals): each named capsule's token, the hash of its resolved state against the stored
+  // values given, or why it has none. The session keeps nothing.
+  token(capsules: string[], stored?: StoredRow[]): TokenReply
   state(machine: string, instance?: string): string | undefined
   states(instance?: string): Record<string, string>
   snapshot(): RuntimeSnapshot
@@ -144,6 +148,7 @@ export async function loadRuntime(source: BufferSource | Response): Promise<Runt
       evaluate: (program, inputs, at) => request<Evaluation>('evaluate', { program,
         inputs: { ...recorded(inputs), ...at !== undefined && { at } } }),
       command: (text, stored = []) => request<CommandReply>('command', { text, stored }),
+      token: (capsules, stored = []) => request<TokenReply>('token', { capsules, stored }),
       keep(kept) {
         const { kept_refused: keptRefused, lasting } = request<{ kept_refused: NonNullable<RuntimeSession['keptRefused']>; lasting: Lasting[] }>(
           'keep', { kept: given(kept) })

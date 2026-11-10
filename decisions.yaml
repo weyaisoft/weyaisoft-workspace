@@ -1001,6 +1001,8 @@ decisions:
       - "Core catalogue 11 (five events, two effects) and settings catalogue 7 (five settings); images, matrix and examples rebuilt."
       - "Nothing is measured, hashed or raised for a capsule with every signal off."
       - "Goal 21's done line includes the status signal flipping for loading, empty and stale."
+      - "Only a window resize, or a person's key, pointer, wheel or touch since the last pass, starts fresh signal chains; a scroll or focus change on its own continues the chain, since a run's navigate can cause it (goal 15b review, 2026-11-10)."
+      - "The runtime works the token out on request (the token call), against the session's image and the stored values the host gives; the app holds it, once per session and stored values, and again after retokenise."
   - id: package_effects_in_image
     date: "2026-11-09"
     title: A package's effect actions travel in the app image's effects table, as its units do
