@@ -339,6 +339,7 @@ body { margin: 0; }
 .rollback-row label, .rollback-line, .rollback-why { grid-column: 2; min-width: 0; }
 .rollback-id, .rollback-line { color: var(--theme-text_2); font-size: 0.85em; }
 .rollback-why, .rollback-new { margin: 0; font-size: 0.85em; grid-column: 2; }
+.rollback-added { display: block; overflow-wrap: anywhere; }
 .history-before { display: flex; flex-wrap: wrap; padding-block: 4px; overflow-wrap: anywhere; }
 .rollback-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 /* Goal 24b: Compare two times above the History list (src/history-diff.tsx): its title, the two times and Compare on one

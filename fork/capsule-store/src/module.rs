@@ -216,6 +216,22 @@ pub fn undo_change_set(ctx: &ReducerContext, revision: u64, profile: String) -> 
     log::info!("UNDO_END {}", json!({"revision":revision,"accepted":outcome.is_ok(),"linear_bytes":linear_bytes()}));
     outcome.map(|_| ())
 }
+/// Roll back (goal 24c, REQ-0046), checked only: which capsules changed since `revision`, which a rollback of
+/// `capsules` adds and why, and the check's report for the whole change set (`change_set` carrying the values chosen,
+/// its maker and intent), as JSON. Nothing is saved, and no capsule's definition is returned.
+#[procedure]
+pub fn rollback_plan(ctx: &mut ProcedureContext, revision: u64, capsules: Vec<String>, change_set: String) -> Result<String,String> {
+    ctx.with_tx(|tx| super::rollback(&mut Tables(tx), revision, &capsules, &change_set, true, &mut Timers::default()).map(|plan| plan.json().to_string()))
+}
+/// Roll back (goal 24c, REQ-0046): `capsules` and the capsules their rollback needs put back as they were right after
+/// `revision`, with `change_set`'s values, as one checked change set, or a refusal with the reasons and nothing written.
+/// The store builds the definitions from the log itself, so no client reads or sends them.
+#[reducer]
+pub fn rollback_capsules(ctx: &ReducerContext, revision: u64, capsules: Vec<String>, change_set: String) -> Result<(),String> {
+    let outcome = super::rollback(&mut Tables(ctx), revision, &capsules, &change_set, false, &mut Timers::default());
+    log::info!("ROLLBACK {}", json!({"revision":revision,"capsules":capsules.len(),"accepted":outcome.is_ok()}));
+    outcome.map(|_| ())
+}
 #[reducer]
 pub fn apply_change_set(ctx: &ReducerContext, name: String, change_set: String) -> Result<(),String> {
     log::info!("S4_BEGIN {}", json!({"name":name,"linear_bytes":linear_bytes()}));

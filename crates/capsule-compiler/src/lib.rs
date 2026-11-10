@@ -19,6 +19,7 @@ mod tzdata;
 pub mod manual;
 // The native schema checker, shared with the runtime for the structured values a host gives it.
 pub use schema::{Schemas, DOCUMENT_TYPES};
+pub use resolve::capsule_references;
 /// The SHA-256, in lowercase hex, of a value's canonical JSON: shared with the runtime, which fingerprints a capsule's
 /// resolved state with it (goal 15, decision capsule_signals).
 pub fn canonical_digest(v: &serde_json::Value) -> String {

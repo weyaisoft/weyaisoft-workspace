@@ -172,6 +172,14 @@ active_tasks:
       - "Branch fix/redraw-in-place - drawing() keeps its components across images; they read image, scene and locale from DrawnContext. keyboard-reach 14 and rollback 4 passed; the new check failed on main's old App.tsx."
       - "The whole app suite then found the error boundaries cleared an error in the commit that caught it (bar-icon-browser's error fallback); fixed with getDerivedStateFromProps. Whole app suite: 128 files, 3090 passed, 3 skipped. Internal review: four rounds, the last a pass; all must-fix and should-fix items fixed, notes on PRD/triage.md."
     blockers: []
+  - id: goal24c_rollback_dependants
+    outcome: "Goal 24 slice c (REQ-0046) - a rollback puts capsules' definitions back as well as their values, adds the capsules a reference needs, and is refused whole when it can't be done."
+    status: in_progress
+    acceptance_check: "From a History entry's Roll back to here…, the panel lists the capsules put or deleted since with how their definitions differ (one the log can't give disabled with the store's reason); choosing one lists the capsules the store adds so no reference breaks, with the reference, or shows why its check refuses and saves nothing; Roll back saves the definitions and values as one change set by the person, a new History entry; on a store copy, rolling back a capsule added since removes it and the capsules still naming it go back too."
+    evidence:
+      - "Decision (builder, wwud) - rollback_with_dependants."
+      - "Store (fork/capsule-store) - rollback and definition_at in src/lib.rs, the rollback_plan procedure and rollback_capsules reducer in src/module.rs; crates/capsule-compiler/src/resolve.rs capsule_references made public for it. tests/rollback.rs 4 passed (a capsule new since goes with those still naming it; a definition put back brings what it names and keeps the revision rule; what the log can't account for, a refused value, a revision outside the log and a change set with its own puts refuse the whole rollback, writing nothing; a store with no log rolls nothing back). Each of four mutations (no needed capsule added, no naming capsule added, no skip of an unchanged definition, a capsule new since taken as present) fails a test. capsule-compiler tests all passed."
+      - "App - app/src/store.ts rollbackPlan and saveRollback's definitions (rollback_capsules), app/src/rollback.tsx lists definitions and the plan, the fake store's rollback_plan and rollback_capsules, 10 words, store bindings regenerated (Fork CLI 2.7.0). rollback.test.tsx 26 passed (4 new); each of four panel mutations fails a test; tsc clean."
   - id: goal24b_history_diff
     outcome: "Goal 24 slice b (REQ-0045) - the History page compares two times: every stored value field the reader may see that changed between them, by capsule."
     status: in_progress

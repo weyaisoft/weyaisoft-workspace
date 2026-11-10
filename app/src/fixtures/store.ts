@@ -33,6 +33,11 @@
 // setting_values_as_of at the last saved at or before time, by saved_ms in revision order, or a refusal naming the saved
 // times those entries cover when time is before the oldest of them or after Date.now(), and naming none when there are
 // none.
+// Goal 24c adds rollback_plan(revision, capsules, change_set) and rollback_capsules(revision, capsules, change_set). The
+// fake holds no capsule definitions, so a test gives the plan (rollback): what the store lists since the revision and what
+// it chooses and refuses for the capsules asked; with none given, nothing is listed and each capsule asked is chosen as
+// present. rollback_capsules refuses as the plan does, else saves the change set's values through apply_change_set (the
+// definitions it would add are the plan's, which a test reads from the call).
 // Goal 20 adds the put of an exact use moved up: an image capsule offered a revision (decision use_revision_latest), put
 // at its next revision as declared but pinning the offered revision. Saved, the image carries the new declaration and
 // the capsule's offer goes, as the store's next image runs its component today.
@@ -84,7 +89,10 @@ export function row(doc: ValueDocument, index = 0) {
 // A stored person-state row (ticket 1643): one per capsule, field and profile, as the store keeps it.
 export interface StateRow { capsule: string; field: string; profile: string; value: unknown; revision: number }
 type Procedure = 'app_image' | 'setting_values' | 'person_state' | 'apply_change_set' | 'read_world_revision' | 'history' | 'undo_change_set'
-  | 'setting_values_as_of' | 'setting_values_as_of_time' | 'lasting'
+  | 'setting_values_as_of' | 'setting_values_as_of_time' | 'lasting' | 'rollback_plan' | 'rollback_capsules'
+// A capsule in a rollback plan, as the store's rollback_plan writes it (fork/capsule-store/src/lib.rs RollbackCapsule).
+export interface PlannedJson { id: string; now: boolean; then: 'present' | 'absent' | 'unknown'; reason?: string
+  added_by?: { capsule: string; field: string; side: 'refers' | 'needed' } }
 // Decision variable_lifetimes (12d): a stored person- or world-lifetime variable value; profile '' for a world value and
 // instance '' for none, as the store's LastingValue rows hold them.
 export interface LastingRow { variable: string; instance: string; profile: string; value: unknown; revision: number }
@@ -110,6 +118,8 @@ export interface FakeStore {
   history?: HistoryEntry[]
   // 12d: the stored lasting values.
   lasting?: LastingRow[]
+  // Goal 24c: the store's rollback plan for a revision and the capsules asked (none: only the listing).
+  rollback?: (revision: number, capsules: string[]) => { listed?: PlannedJson[]; chosen?: PlannedJson[]; refusals?: string[] }
 }
 const TOKEN = /^[a-z][a-z0-9_-]{0,63}$/
 // A refusal as the store's reducer returns it: HTTP 530 with the compiler's report (fork/capsule-store/run-fork.py).
@@ -152,9 +162,9 @@ export function fakeStore(store: FakeStore) {
     const name = /\/v1\/database\/[^/]+\/call\/([a-z_]+)$/.exec(url)?.[1] as Procedure | undefined
     if (!url.startsWith(at + '/v1/database/') || init.method !== 'POST' || !name ||
         !['app_image', 'setting_values', 'person_state', 'apply_change_set', 'read_world_revision', 'history', 'undo_change_set',
-          'setting_values_as_of', 'setting_values_as_of_time', 'lasting'].includes(name))
+          'setting_values_as_of', 'setting_values_as_of_time', 'lasting', 'rollback_plan', 'rollback_capsules'].includes(name))
       return new Response('not found', { status: 404 })
-    if ((name === 'apply_change_set' || name === 'undo_change_set') && store.unreachableWrites) throw new TypeError('Failed to fetch')
+    if ((name === 'apply_change_set' || name === 'undo_change_set' || name === 'rollback_capsules') && store.unreachableWrites) throw new TypeError('Failed to fetch')
     const raw = store.reply?.[name]
     if (raw) return new Response(raw.body, { status: raw.status ?? 200, headers: { 'Content-Type': 'application/json' } })
     if (name === 'app_image' && store.image === undefined) throw Error('fakeStore: no image configured')
@@ -263,6 +273,22 @@ export function fakeStore(store: FakeStore) {
             option(doc.scope === 'locale' ? doc.locale : undefined), reason]),
           // With no catalogue step, each value's current form is the value itself.
           held.filter(shown).map((doc, index) => [row(doc, index)[0], option(JSON.stringify(doc)), option(undefined)])]]
+    } else if (name === 'rollback_plan' || name === 'rollback_capsules') {
+      if (!Array.isArray(body) || body.length !== 3 || !Number.isSafeInteger(body[0]) || body[0] < 0 || !Array.isArray(body[1]) ||
+          body[1].some(c => typeof c !== 'string') || typeof body[2] !== 'string')
+        return new Response(`${name} takes a u64 revision, a list of strings and the change set text`, { status: 400 })
+      const [revision, capsules] = body as [number, string[]]
+      const plan = store.rollback?.(revision, capsules) ?? {}
+      const chosen = plan.chosen ?? capsules.map(id => ({ id, now: true, then: 'present' as const }))
+      const report = { refusals: (plan.refusals ?? []).map(message => ({ phase: 'resolve', code: 'R_ROLLBACK', capsule: '', path: `rollback.${revision}`,
+        message, fix: '', nearest: [] })), skipped: [], documents: 0 }
+      if (name === 'rollback_plan') reply = [0, JSON.stringify({ revision, listed: plan.listed ?? [], chosen, report })]
+      else if (report.refusals.length) return new Response(JSON.stringify(report), { status: 530, headers: { 'Content-Type': 'application/json' } })
+      else {
+        let id: unknown
+        try { id = JSON.parse(body[2]).id } catch { return refused('S_PARSE', `rollback.${revision}`, 'the change set is not JSON') }
+        return fetch(url.replace(/rollback_capsules$/, 'apply_change_set'), { method: 'POST', headers: init.headers, body: JSON.stringify([id, body[2]]) })
+      }
     } else if (name === 'person_state') {
       // person_state(profile, capsule) returns only that profile's rows, optionally for one capsule; with no profile,
       // nothing (ticket 1643, REQ-0022).

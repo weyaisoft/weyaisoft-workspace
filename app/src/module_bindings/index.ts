@@ -37,6 +37,7 @@ import {
 import AdoptShippedCoreReducer from "./adopt_shipped_core_reducer";
 import ApplyChangeSetReducer from "./apply_change_set_reducer";
 import LoadWorldBatchReducer from "./load_world_batch_reducer";
+import RollbackCapsulesReducer from "./rollback_capsules_reducer";
 import UndoChangeSetReducer from "./undo_change_set_reducer";
 
 // Import all procedure arg schemas
@@ -45,6 +46,7 @@ import * as HistoryProcedure from "./history_procedure";
 import * as LastingProcedure from "./lasting_procedure";
 import * as PersonStateProcedure from "./person_state_procedure";
 import * as ReadWorldRevisionProcedure from "./read_world_revision_procedure";
+import * as RollbackPlanProcedure from "./rollback_plan_procedure";
 import * as SettingValuesProcedure from "./setting_values_procedure";
 import * as SettingValuesAsOfProcedure from "./setting_values_as_of_procedure";
 import * as SettingValuesAsOfTimeProcedure from "./setting_values_as_of_time_procedure";
@@ -74,6 +76,7 @@ const reducersSchema = __reducers(
   __reducerSchema("adopt_shipped_core", AdoptShippedCoreReducer),
   __reducerSchema("apply_change_set", ApplyChangeSetReducer),
   __reducerSchema("load_world_batch", LoadWorldBatchReducer),
+  __reducerSchema("rollback_capsules", RollbackCapsulesReducer),
   __reducerSchema("undo_change_set", UndoChangeSetReducer),
 );
 
@@ -84,6 +87,7 @@ const proceduresSchema = __procedures(
   __procedureSchema("lasting", LastingProcedure.params, LastingProcedure.returnType),
   __procedureSchema("person_state", PersonStateProcedure.params, PersonStateProcedure.returnType),
   __procedureSchema("read_world_revision", ReadWorldRevisionProcedure.params, ReadWorldRevisionProcedure.returnType),
+  __procedureSchema("rollback_plan", RollbackPlanProcedure.params, RollbackPlanProcedure.returnType),
   __procedureSchema("setting_values", SettingValuesProcedure.params, SettingValuesProcedure.returnType),
   __procedureSchema("setting_values_as_of", SettingValuesAsOfProcedure.params, SettingValuesAsOfProcedure.returnType),
   __procedureSchema("setting_values_as_of_time", SettingValuesAsOfTimeProcedure.params, SettingValuesAsOfTimeProcedure.returnType),
