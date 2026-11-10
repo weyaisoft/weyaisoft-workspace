@@ -3293,6 +3293,7 @@ entries:
       - scripts/merged_leftovers.py
       - scripts/tests/test_merged_leftovers.py
       - scripts/ci.py
+  - date: "2026-11-10"
     task_id: goal23c_map_minimap
     summary: Goal 23 slice c - a minimap strip above the app map's tree draws each shown row as a bar, marks the current row and outlines the rows on screen, stays at the top of the window as the page scrolls, and a click there focuses and shows the row under it.
     status: verified
