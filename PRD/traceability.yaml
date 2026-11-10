@@ -10790,7 +10790,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: c37b53108e4c184298e4c4aa002c1ba310f248fbeff3703a94c35d7ec426feca
+  reviewed_sha256: 89b15807393361405983e4d6cdb3bc7ea7b453a4c5325e9c972375e25f237865
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -11171,7 +11171,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: 833711bfe0341a0f74bf3b32f03f88bf0888c6fd2383f782fbc43eeb6c9d1048
+  reviewed_sha256: aabf835b80ccd21a9bcb852609df0517f5bd8d22b5e720e188ecb271f31c0183
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -36637,7 +36637,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: a3ae853fd9d9bc42340eaed36ee5d4fbb10c13be9b2151dd8776abc3357948dc
+  reviewed_sha256: eee6615ec4fea20226bfe6c6234a27f2aeb0443913444a0d227995d457066de0
 - path: capsuleer-schemas/catalogue/releases/settings-2.json
   role: support
   mode: manifest
@@ -37801,7 +37801,7 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
       and the differential to capc's corpus and nearest-name tests; no change needed here.
-  reviewed_sha256: 544cd2ae7cb4f6a48aa449a732c7c205ff2b30639e43ba7ea1f947ce07f28a0e
+  reviewed_sha256: 0e05696010aa48f7fe4cd68fea6c6b252b618145d0f211032161fc1909f9950f
 - path: capsuleer-schemas/examples/invalid/app-with-home.json
   role: support
   mode: manifest
@@ -89102,7 +89102,7 @@ files:
   - id: REQ-0010
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: null
+  reviewed_sha256: 01ca70b4713324471d0f31bf684a5774592d33334231226f1b017c271458aa11
 - path: capsuleer-schemas/examples/invalid/value-types-canonical-differs.json
   role: test
   mode: manifest
@@ -91560,7 +91560,7 @@ files:
   - id: REQ-0010
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: null
+  reviewed_sha256: 6ef984d646401b207fa480f3d90b759420e9c7a098b7df202d2617c58e6e2d7a
 - path: capsuleer-schemas/examples/valid/logic-variables-select.json
   role: support
   mode: manifest
@@ -94921,7 +94921,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 89fdec26b08c7f67c165406989fbf94439cc1e5ec9aa58b0ae5d2ce9e1ce6eaf
+  reviewed_sha256: 53cbce5f5cc13627321ceffb67b21ed9c2334c1eb808636387ee7d5deff32465
 - path: capsuleer-schemas/examples/valid/trace-record.json
   role: test
   mode: manifest
@@ -96618,7 +96618,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 061acac8be1ea41c751059dc96c255cfce530f4e0eb52d7ddfed696baf09be24
+  reviewed_sha256: 4b3f0a036e20b1984392a27b207ac5575651f185e0edb5463ebc6a5acdc03ff0
 - path: capsuleer-schemas/matrix/report.json
   role: support
   mode: generated
@@ -96866,7 +96866,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: a335a0a37cef290bd1123717f16d2c349c414df6f29dfc735065b6e649f0d7d1
+  reviewed_sha256: 068b9616b07e025a5f471e5c9972336c67087cff83ce07d88a21edeb31dea01e
 - path: capsuleer-schemas/matrix/types.json
   role: support
   mode: generated
@@ -97473,7 +97473,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 2c15392a95e0f59b49780a53814d8c99f35b344f55e3530e123119e0caf8df13
+  reviewed_sha256: 2387c7b0a17c24378b06239226a3d8dd56e00640617d75d3ac9516c8e98fea22
 - path: capsuleer-schemas/schemas/change-set.schema.json
   role: implementation
   mode: manifest
@@ -106687,7 +106687,7 @@ files:
   - id: REQ-0010
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: null
+  reviewed_sha256: 8247e500ab1f41e1cb464e0b08ddf0abcb90f5c5c32c494fd20fc0769a530ff9
 - path: crates/capsule-runtime-wasm/tests/lifetimes.rs
   role: implementation
   mode: inline
@@ -112540,7 +112540,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 8ef72e99c897742e2412d71c480763c02cb9780d07b12cd172b99601e92b61f3
+  reviewed_sha256: 6a62dbb8a50ff7cd926d1d05523228932b58b90dbd521153fedfec926ef3230c
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -112925,7 +112925,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 17be61d78a67b5a55e95d8760decbb6bda5fa862740018391c9f4807caf69700
+  reviewed_sha256: a82c9ab435837810b6830e3ec745160b3b6fddbb3a860ad0fe8598d2501eb440
 - path: decisions.yaml
   role: support
   mode: inline
@@ -112943,7 +112943,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 6656c0f7022330a9e714cb856d96d443f1780f60dea18fc6f97fc8753cc37cae
+  reviewed_sha256: eb523a2fb1e226007591b246934b3f9e2fd2421808f4a7d504730f8b2821c2a0
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -117994,7 +117994,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 0bab4e2323ffed382b3cd560290581fc75487956bb4d02716fd3ea0d3a8a8d0f
+  reviewed_sha256: 64fea5343f0a14f6c9ad06ec538728306b13ef5f97ce9d70a1a49f8e99b70cca
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -132312,7 +132312,7 @@ files:
   - packages/cas/frame/pages.support.text.json
   - packages/cas/frame/text.en-GB.json
   - packages/cas/frame/pages.settings.layout-lock.json
-  reviewed_sha256: 312c33724ff29c69df0ddbf445d152414675342751cb56dea9c67e343dd19786
+  reviewed_sha256: 5e38de6246fe8bc8375e5b032be9a5eef83d263b1f6f6f04eae661f3894e0010
 - path: patterns.yaml
   role: support
   mode: inline
