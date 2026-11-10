@@ -282,7 +282,8 @@ export async function settingValuesAsOf(address: StoreAddress, revision: number,
 // now is refused, with the store's reason naming the saved times its log covers; the app never falls back to now.
 export async function settingValuesAsOfTime(address: StoreAddress, timeMs: number, fetcher: Fetcher = (input, init) => fetch(input, init)):
   Promise<AsOf> {
-  if (!unsigned(timeMs)) throw Error('A time is a whole number of milliseconds from 0.')
+  // A Date holds at most 8.64e15 ms, so a later time has no date to name.
+  if (!unsigned(timeMs) || timeMs > 8.64e15) throw Error('A time is a whole number of milliseconds from 0 to 8640000000000000.')
   const reply = await call(address, 'setting_values_as_of_time', [timeMs, none, some(address.profile)], fetcher)
   return asOfReply(reply, address.profile, 'setting_values_as_of_time', `at ${new Date(timeMs).toISOString()}`, found => unsigned(found, 1))
 }

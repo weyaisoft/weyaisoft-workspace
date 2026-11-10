@@ -461,11 +461,6 @@ fn readable(field: &str, entry: &Value, person: Option<&str>) -> bool {
         _ => true,
     }
 }
-/// The read path for content history (ticket 2759, goal 24): at most `limit` logged change sets the reader may see, newest
-/// first, each summarised as its revision, name, maker, saved time, intent and the counts of its entries the reader may
-/// see. A change set whose every entry belongs to another person or profile is left out (REQ-0045), and a change set's
-/// text is never returned: it can carry another person's personal values (REQ-0022). A logged entry that isn't a JSON
-/// object, or whose maker isn't one, is refused rather than guessed at, whoever it belongs to.
 /// A logged change set's counts as `person` may see them - only the entries readable says they may - or none when it holds
 /// entries and every one is someone else's, so the reader isn't shown it at all.
 fn shown_counts(change: &Value, person: Option<&str>) -> Option<ChangeCounts> {
@@ -476,6 +471,11 @@ fn shown_counts(change: &Value, person: Option<&str>) -> Option<ChangeCounts> {
         state:count("state") + count("state_reset") + count("lasting") + count("lasting_reset"), themes:count("themes"), catalogues:count("catalogues"), types:count("types") };
     (!others || counts != ChangeCounts::default()).then_some(counts)
 }
+/// The read path for content history (ticket 2759, goal 24): at most `limit` logged change sets the reader may see, newest
+/// first, each summarised as its revision, name, maker, saved time, intent and the counts of its entries the reader may
+/// see. A change set whose every entry belongs to another person or profile is left out (REQ-0045), and a change set's
+/// text is never returned: it can carry another person's personal values (REQ-0022). A logged entry that isn't a JSON
+/// object, or whose maker isn't one, is refused rather than guessed at, whoever it belongs to.
 pub fn history(store: &impl Backend, limit: u32, person: Option<&str>) -> Result<Vec<HistoryEntry>,String> {
     let mut log = store.log();
     log.sort_by(|a,b| b.revision.cmp(&a.revision));
@@ -495,28 +495,29 @@ pub fn history(store: &impl Backend, limit: u32, person: Option<&str>) -> Result
     Ok(entries)
 }
 /// As of a time (goal 24, REQ-0045): the revision that held at `time_ms` for `person`, in milliseconds since 1970 as the
-/// log's saved times are - the last logged change set, in revision order, saved at or before it that history shows them,
-/// or the oldest logged revision when it shows them none by then. A change set history leaves out changes nothing the
-/// reader may read, so their values are the same either side of it, and the revision given never moves at its save time,
-/// which would tell them when it was saved. A time before the oldest logged save is refused, since what held before the
-/// log began has no known start, and so is a time after the store's clock; each refusal names the saved times the log
-/// covers. A log with nothing in it covers no time, and a malformed logged change set is refused, as history refuses it.
+/// log's saved times are. Only the change sets history shows the reader count: one it leaves out changes nothing they may
+/// read, so their values are the same either side of it, and neither the revision given nor a refusal's range ever moves
+/// at its save time, which would tell them when it was saved. Of those, the answer is the last, in revision order, saved
+/// at or before the time, so a clock that stepped back never puts a later revision before an earlier one. A time before
+/// the oldest of them is refused, since nothing the reader may see is known to hold before it, and so is a time after the
+/// store's clock; each refusal names the saved times the reader's history covers. With none to show, nothing is covered
+/// and no save time is named. A malformed logged change set is refused, as history refuses it.
 pub fn revision_at(store: &impl Backend, time_ms: u64, person: Option<&str>) -> Result<u64,String> {
     let mut log = store.log();
     log.sort_by_key(|row| row.revision);
-    let Some(oldest) = log.first() else {
-        return Err(format!("History holds no saved changes yet, so it can't look back to time {time_ms}"));
+    let mut shown = vec![];
+    for row in log {
+        let change = logged(&row).ok_or_else(|| format!("logged change set {} is not a JSON object", row.revision))?;
+        if shown_counts(&change, person).is_some() { shown.push(row); }
+    }
+    let Some(oldest) = shown.first() else {
+        return Err(format!("History holds no saved changes you can see yet, so it can't look back to time {time_ms}"));
     };
     let now = store.now_ms();
-    let range = format!("the log covers saved times {} to {now} (milliseconds since 1970)", oldest.saved_ms);
-    if time_ms < oldest.saved_ms { return Err(format!("Time {time_ms} is before the log began; {range}")); }
+    let range = format!("your history covers saved times {} to {now} (milliseconds since 1970)", oldest.saved_ms);
+    if time_ms < oldest.saved_ms { return Err(format!("Time {time_ms} is before your history began; {range}")); }
     if time_ms > now { return Err(format!("Time {time_ms} is after now; {range}")); }
-    let mut revision = oldest.revision;
-    for row in log.iter().take_while(|row| row.saved_ms <= time_ms) {
-        let change = logged(row).ok_or_else(|| format!("logged change set {} is not a JSON object", row.revision))?;
-        if shown_counts(&change, person).is_some() { revision = row.revision; }
-    }
-    Ok(revision)
+    Ok(shown.iter().take_while(|row| row.saved_ms <= time_ms).last().map_or(oldest.revision, |row| row.revision))
 }
 /// The stored values that held at `time_ms` (goal 24): setting_values_as_of at the revision revision_at gives, with its
 /// refusals.

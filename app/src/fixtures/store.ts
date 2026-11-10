@@ -29,10 +29,10 @@
 // out from the change sets it accepted, with what it can't give named, or a refusal naming the range its log covers. The
 // revision just before the log's oldest entry gives the state before it, every logged entry undone. It holds no setting
 // catalogue steps, so each value's current form (forward) is the value itself.
-// Goal 24 adds setting_values_as_of_time(time, capsule, person), as the store's: setting_values_as_of at the last revision
-// saved at or before time that history shows the person (the oldest when it shows them none by then), by the entries'
-// saved_ms in revision order, or a refusal naming the saved times the log covers when time is before its oldest save or
-// after Date.now().
+// Goal 24 adds setting_values_as_of_time(time, capsule, person), as the store's: of the entries history shows the person,
+// setting_values_as_of at the last saved at or before time, by saved_ms in revision order, or a refusal naming the saved
+// times those entries cover when time is before the oldest of them or after Date.now(), and naming none when there are
+// none.
 // Goal 20 adds the put of an exact use moved up: an image capsule offered a revision (decision use_revision_latest), put
 // at its next revision as declared but pinning the offered revision. Saved, the image carries the new declaration and
 // the capsule's offer goes, as the store's next image runs its component today.
@@ -220,15 +220,14 @@ export function fakeStore(store: FakeStore) {
     } else if (name === 'setting_values_as_of_time') {
       if (!Array.isArray(body) || body.length !== 3 || !Number.isSafeInteger(body[0]) || body[0] < 0 || argument(body[1]) === false || argument(body[2]) === false)
         return new Response('setting_values_as_of_time takes a u64 time and two optional strings', { status: 400 })
-      const time = body[0] as number, now = Date.now(), oldest = world.log[0]
-      const range = oldest && `the log covers saved times ${oldest.saved_ms} to ${now} (milliseconds since 1970)`
-      if (!oldest) reply = [1, `History holds no saved changes yet, so it can't look back to time ${time}`]
-      else if (time < oldest.saved_ms) reply = [1, `Time ${time} is before the log began; ${range}`]
+      // Only the entries history shows the person count, for the answer and for the range a refusal names.
+      const time = body[0] as number, now = Date.now(), shown = world.log.filter(e => shownTo(e, argument(body[2]) as string | undefined))
+      const oldest = shown[0], range = oldest && `your history covers saved times ${oldest.saved_ms} to ${now} (milliseconds since 1970)`
+      if (!oldest) reply = [1, `History holds no saved changes you can see yet, so it can't look back to time ${time}`]
+      else if (time < oldest.saved_ms) reply = [1, `Time ${time} is before your history began; ${range}`]
       else if (time > now) reply = [1, `Time ${time} is after now; ${range}`]
       else {
-        // The last entry saved by then that history shows the person, or the oldest when it shows them none by then.
-        const by = world.log.findIndex(e => e.saved_ms > time), person = argument(body[2]) as string | undefined
-        const revision = world.log.slice(0, by < 0 ? world.log.length : by).filter(e => shownTo(e, person)).at(-1)?.revision ?? oldest.revision
+        const by = shown.findIndex(e => e.saved_ms > time), revision = shown[(by < 0 ? shown.length : by) - 1].revision
         return fetch(url.replace(/_time$/, ''), { method: 'POST', headers: init.headers, body: JSON.stringify([revision, body[1], body[2]]) })
       }
     } else if (name === 'setting_values_as_of') {
