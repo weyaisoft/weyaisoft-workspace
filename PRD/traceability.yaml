@@ -18252,7 +18252,7 @@ files:
   - id: TST-0028
     reviewed_revision: 3
     review_note: Cited when goal 14 gave the map its coordinates; reviewed against revision 3.
-  reviewed_sha256: 774555993e7f3d7a63325ca703194e4fdaa496ecbd597b25b6bd637a1178ad0c
+  reviewed_sha256: a2ceeb8ca563b98ccbf0c7ee6461d486fe7bb0001dd6f2630906f30953459a50
 - path: app/src/app-map.tsx
   role: implementation
   mode: inline
@@ -100514,7 +100514,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 1eacadd01e91ae2ce03af63e7cf53cfbaa056a6c04b4863d1e665c7ceaf8f4da
+  reviewed_sha256: 42d02dd41d128442e1181f8c110b3df5781c7ce77ff7c3fb7756a4094232c3c7
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
