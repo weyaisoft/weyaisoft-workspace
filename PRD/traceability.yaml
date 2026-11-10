@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: e1ab6d5190d000a62e81489afb8087eec1e397a0b39fecb253c4da7880ab89e8
+  reviewed_sha256: b52a5b6d8340160733d97ddc8d193a76a40106de37bf2952cf59b9b3ff23eda7
 - path: README.md
   role: support
   mode: inline
@@ -100619,7 +100619,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 3a9bd4223dcbe62a4d409130e1b98e20d956d054a465686a0b1cd429e4f21fd0
+  reviewed_sha256: 73ff3893a73b6ccc77da6db87537a0a173a2a7a1bbc25026b89c15bf95257ebf
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -119572,7 +119572,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 296b95f8328d8f7738027b1870584dc7243e7fe968bfbb6fe2e291fbff813d6f
+  reviewed_sha256: 29e56a8644f65e73161b02d1724f2cd8751f21dcb3895e0bf84756a84aa74563
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -135971,7 +135971,7 @@ files:
   - id: IMP-0004
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 15a904e0344c5faad88ad7f0372b1db622fb10878381bc16e0f5eac331d62209
+  reviewed_sha256: 86e8595ffe92edc611a8c7a72f63cfafa66b98cfcdff1b3f0075594083b292d1
 - path: scripts/probe_brief.py
   role: implementation
   mode: inline
@@ -137620,7 +137620,7 @@ files:
   - id: TST-0004
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: a3afeb0bf5d4e01a79529d19638580b9fbce4a6e94e8afb97027fc136d4cf7ca
+  reviewed_sha256: 8e88dd1dfd9e2f151b929a3ad5b754103ca9f2b01521c3428ba07a6d18651468
 - path: scripts/tests/test_probe_brief.py
   role: test
   mode: inline
