@@ -13166,7 +13166,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 39f236c5db711b2ec6115b5c1fadee0bac5f8b9eb44c2b9a484fe0646c0020aa
+  reviewed_sha256: 0b1013e5b28cbcb13e5a788268c589ec8a14dbb80272c5774bdb7b3fec80af0c
 - path: app/map-browser.test.mjs
   role: test
   mode: inline
@@ -25950,7 +25950,7 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: d45b5d8759e03a2929a558fb29900aa63c4a2d4214aa6ea0d2a6b2d7b26664a8
+  reviewed_sha256: acb91cbb7280d339a3c03a609f7f15f34192d343071becd8d51dbcdd225d5eb3
 - path: app/text-keys-screen.test.mjs
   role: test
   mode: inline
@@ -34170,7 +34170,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 - the contrast check computes WCAG AA ratios from the dark theme's tokens;
       switching themes, theme rules and reduced motion are later IMP-0019 work.
-  reviewed_sha256: 724a53adb0f08a98f61b6908893cb7c30aecddbc3a1c5c151f649dd86fa77b39
+  reviewed_sha256: c4fdb545c13a98dc3f6345d4623cdb7c07673b97854de91a58c56d2aaa45eb05
 - path: app/src/theme.ts
   role: implementation
   mode: inline
@@ -35076,7 +35076,7 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 3dfcd1e9da510f2a793d30f4a81842e809e30e5af6585bf4a9a9e97486840341
+  reviewed_sha256: d3d3baf6f6e937cd1ce34d3dcc01a6d90202e0472bff3130f6c61d359dfaa1f6
 - path: app/tsconfig.json
   role: support
   mode: manifest
@@ -35764,7 +35764,7 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Ticket 2679 - picks Light from Settings at 1440 and 375 px; frame, page, bar and floating note restyle at once, a reload keeps it, Reset brings dark back.
-  reviewed_sha256: 0aa30fe6c8cf7d3752511920610afe528469bf2d9b0073bed0d04e31820fbac9
+  reviewed_sha256: fe78bc856a83a558573313a5256ee117472bf6cbffafd0560c4b48cbe6739e71
 - path: app/test-scheduling.test.mjs
   role: test
   mode: inline
