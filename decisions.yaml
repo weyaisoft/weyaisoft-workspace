@@ -1283,6 +1283,31 @@ decisions:
     consequences:
       - "fork/capsule-store/src/lib.rs (rollback, definition_at), src/module.rs (rollback_plan, rollback_capsules), crates/capsule-compiler/src/resolve.rs (capsule_references made public), app/src/store.ts (rollbackPlan, saveRollback's definitions), app/src/rollback.tsx, the panel's words in packages/cas/frame/text.en-GB.json, and regenerated store bindings."
       - "A capsule edited since but last written before the log began can't be rolled back; the log would need its baseline (PRD/triage.md)."
+  - id: redraw_from_content_history
+    date: "2026-11-10"
+    title: A redraw draws the whole app as of a revision from content history, in place and read-only, refusing what the log can't give
+    status: accepted
+    context: >-
+      Goal 24 (REQ-0045) asks for a redraw of how a capsule looked at a time that matches a box-map capture taken then. A
+      capsule's box comes from the whole app's layout - its host, its siblings and the values that place them - so one
+      capsule drawn alone wouldn't match. Moves, sizes and placements are personal setting values saved in change sets,
+      and the log holds every put, delete, text write, set and reset since it began; slice a gave the store values as of a
+      revision. Live-state history (resolved state, box and signals) is slice e. A later catalogue step also migrates
+      capsules' own values without logging them as puts, and theme, type and schema revisions replace documents.
+    decision: >-
+      Decided by the builder (wwud; owner can overturn). The store's image_as_of(revision, person) walks every later
+      change set back from the rows now - each capsule a later one put or deleted as definition_at gives it, each text
+      entry with the value last written by then (a key new since left out, with a text document it alone filled), and the
+      values setting_values_as_of gives that reader - and the compiler checks and emits it as it does the store's image.
+      A revision outside the log, a gap, a later change set that revised types, themes, catalogues or schemas, and any
+      capsule, text entry or value the log can't give refuse the redraw, each named; nothing is guessed. A History entry's
+      "How it looked…" draws that image with those values in place of now, at the same place and size, inert, under a
+      fixed banner naming the revision with Back to now (and Escape), focus going back to the control that opened it; a
+      refusal shows its reason on the entry and now stays drawn.
+    consequences:
+      - "fork/capsule-store/src/lib.rs (image_as_of), src/module.rs (the image_as_of procedure), app/src/redraw.tsx, app/src/store.ts (imageAsOf), app/src/history.tsx, app/src/App.tsx, the regenerated bindings, six words in packages/cas/frame/text.en-GB.json."
+      - "On owner's store every revision before the CAS refresh is refused: the refresh rewrote capsules loaded before the log began, and the catalogue steps and theme revisions before it can't be walked back yet (PRD/triage.md)."
+      - "The History list in a redraw reads the live store, so its height (and the capsules that hold or follow it) is now's."
   - id: history_compare_two_times
     date: "2026-11-10"
     title: History compares the stored values the reader may see at two UK times, field by field
