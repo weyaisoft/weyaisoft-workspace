@@ -993,9 +993,9 @@ decisions:
       signal is switched on, or after a reset, sets the baseline and raises nothing. The token is the runtime's hash
       of the capsule's canonical resolved state: its compiled content and every setting after all layers, so a write
       shadowed by a higher layer leaves it alone; it is held in the running app, never stored. Two effect actions a
-      script takes, retokenise and reset_signals, have a fixed signals handler. Status is ready or error from what
-      the app knows today (a capsule error or a failed script); goal 21 adds loading, empty and stale to the same
-      status. Raised signal runs carry the chain of the run that caused them, as decision host_raised_chains does
+      script takes, retokenise and reset_signals, have a fixed signals handler. Status is a choice of ready, loading,
+      empty, stale and error declared in full now, so goal 21 needs no core release; until goal 21 the app raises only
+      ready or error, from what it knows today (a capsule error or a failed script). Raised signal runs carry the chain of the run that caused them, as decision host_raised_chains does
       for layout.box, so a capsule reacting to its own signals stops at its chain budget.
     consequences:
       - "Core catalogue 11 (five events, two effects) and settings catalogue 7 (five settings); images, matrix and examples rebuilt."

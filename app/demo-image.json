@@ -1,8 +1,8 @@
 {
  "built_against": {
-  "core": 10,
+  "core": 11,
   "schema_index": "e9a7908235110337c25b338948bc91cf5277bd25f3102803eeae14d03de1b267",
-  "setting_catalogue": 6
+  "setting_catalogue": 7
  },
  "capsules": {
   "acme.heatmap.main": {
@@ -6981,6 +6981,16 @@
    "setting.behaviour.show.label": {"source":{"path":"/entries/setting.behaviour.show.label","text":"en-GB"},"text":"Show"},
    "setting.behaviour.show_machine.help": {"source":{"path":"/entries/setting.behaviour.show_machine.help","text":"en-GB"},"text":"The state machine that decides whether a bar is open; its states must be exactly hidden and visible."},
    "setting.behaviour.show_machine.label": {"source":{"path":"/entries/setting.behaviour.show_machine.label","text":"en-GB"},"text":"Show machine"},
+   "setting.behaviour.signal_changed.help": {"source":{"path":"/entries/setting.behaviour.signal_changed.help","text":"en-GB"},"text":"When on, the capsule keeps a fingerprint of its content and settings and raises signal.changed when it starts or stops differing from the one taken when this was switched on or last reset. Off costs nothing."},
+   "setting.behaviour.signal_changed.label": {"source":{"path":"/entries/setting.behaviour.signal_changed.label","text":"en-GB"},"text":"Says when it changes"},
+   "setting.behaviour.signal_focused.help": {"source":{"path":"/entries/setting.behaviour.signal_focused.help","text":"en-GB"},"text":"When on, the capsule raises signal.focused when focus moves into it or leaves it. Off costs nothing."},
+   "setting.behaviour.signal_focused.label": {"source":{"path":"/entries/setting.behaviour.signal_focused.label","text":"en-GB"},"text":"Says when it has focus"},
+   "setting.behaviour.signal_moved.help": {"source":{"path":"/entries/setting.behaviour.signal_moved.help","text":"en-GB"},"text":"When on, the capsule raises signal.moved when its box starts or stops differing from the box taken when this was switched on or last reset. Off costs nothing."},
+   "setting.behaviour.signal_moved.label": {"source":{"path":"/entries/setting.behaviour.signal_moved.label","text":"en-GB"},"text":"Says when it moves"},
+   "setting.behaviour.signal_status.help": {"source":{"path":"/entries/setting.behaviour.signal_status.help","text":"en-GB"},"text":"When on, the capsule raises signal.status when its status changes, such as from ready to error. Off costs nothing."},
+   "setting.behaviour.signal_status.label": {"source":{"path":"/entries/setting.behaviour.signal_status.label","text":"en-GB"},"text":"Says its status"},
+   "setting.behaviour.signal_visible.help": {"source":{"path":"/entries/setting.behaviour.signal_visible.help","text":"en-GB"},"text":"When on, the capsule raises signal.visible when it comes into view (drawn, not hidden or folded, and at least partly on screen) or leaves it. Being covered doesn't count. Off costs nothing."},
+   "setting.behaviour.signal_visible.label": {"source":{"path":"/entries/setting.behaviour.signal_visible.label","text":"en-GB"},"text":"Says when it shows"},
    "setting.behaviour.spatial.help": {"source":{"path":"/entries/setting.behaviour.spatial.help","text":"en-GB"},"text":"When on, the capsule is told its box after each layout and resize, in pixels and as fractions of the screen, and where the capsules it is connected to or names are. Off costs nothing."},
    "setting.behaviour.spatial.label": {"source":{"path":"/entries/setting.behaviour.spatial.label","text":"en-GB"},"text":"Knows where it is"},
    "setting.behaviour.splittable.help": {"source":{"path":"/entries/setting.behaviour.splittable.help","text":"en-GB"},"text":"Splittable (behaviour): on or off. It can be set for everyone or just for you."},

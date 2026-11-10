@@ -2291,9 +2291,9 @@ export namespace core_schema {
   export type TriggerKindName = "call" | "event" | "button" | "clock" | "change";
 
   /**
-   * The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money.
+   * The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money. signals: retokenises a capsule or resets its signals' baselines (REQ-0044).
    */
-  export type EffectActionHandler = "notice" | "navigate" | "request";
+  export type EffectActionHandler = "notice" | "navigate" | "request" | "signals";
 
   /**
    * What the app itself ships: the approved renderers (the only code that draws capsules, which packages can name but not supply), the core units, the core capsule types, the signature of every logic op, the events logic can listen to and the effect actions a script can take.
@@ -2524,7 +2524,7 @@ export namespace core_schema {
     id: value_types.DottedId;
     purpose: string;
     /**
-     * The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money.
+     * The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money. signals: retokenises a capsule or resets its signals' baselines (REQ-0044).
      */
     handler: EffectActionHandler;
     ports: Array<EffectParameter>;

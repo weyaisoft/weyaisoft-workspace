@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/setting-catalogue@1",
- "version": 6,
+ "version": 7,
  "settings": [
   {
    "id": "logic.wait_timeout_ms",
@@ -1318,6 +1318,56 @@
    "label_key": "setting.behaviour.spatial.label",
    "since": 6,
    "help_key": "setting.behaviour.spatial.help"
+  },
+  {
+   "id": "behaviour.signal_changed",
+   "group": "behaviour",
+   "value_type": { "kind": "bool" },
+   "default": false,
+   "scopes": ["shared", "personal"],
+   "label_key": "setting.behaviour.signal_changed.label",
+   "since": 7,
+   "help_key": "setting.behaviour.signal_changed.help"
+  },
+  {
+   "id": "behaviour.signal_moved",
+   "group": "behaviour",
+   "value_type": { "kind": "bool" },
+   "default": false,
+   "scopes": ["shared", "personal"],
+   "label_key": "setting.behaviour.signal_moved.label",
+   "since": 7,
+   "help_key": "setting.behaviour.signal_moved.help"
+  },
+  {
+   "id": "behaviour.signal_visible",
+   "group": "behaviour",
+   "value_type": { "kind": "bool" },
+   "default": false,
+   "scopes": ["shared", "personal"],
+   "label_key": "setting.behaviour.signal_visible.label",
+   "since": 7,
+   "help_key": "setting.behaviour.signal_visible.help"
+  },
+  {
+   "id": "behaviour.signal_focused",
+   "group": "behaviour",
+   "value_type": { "kind": "bool" },
+   "default": false,
+   "scopes": ["shared", "personal"],
+   "label_key": "setting.behaviour.signal_focused.label",
+   "since": 7,
+   "help_key": "setting.behaviour.signal_focused.help"
+  },
+  {
+   "id": "behaviour.signal_status",
+   "group": "behaviour",
+   "value_type": { "kind": "bool" },
+   "default": false,
+   "scopes": ["shared", "personal"],
+   "label_key": "setting.behaviour.signal_status.label",
+   "since": 7,
+   "help_key": "setting.behaviour.signal_status.help"
   },
   {
    "id": "lifecycle.protected",

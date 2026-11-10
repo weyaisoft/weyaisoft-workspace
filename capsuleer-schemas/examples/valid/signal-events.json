@@ -1,0 +1,239 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "signalseen",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": {
+    "schema_versions": {},
+    "renderers": []
+  },
+  "capsules": [
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "signalseen.s",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "signalseen"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "signalseen"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.signalseen.s.title",
+        "intent": "Resets a capsule's signals when it comes into view.",
+        "description": "A script that starts on the signal visible event, reads the capsule, its new value and every signal it has switched on, and takes the reset signals effect for that capsule."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 1
+        }
+      },
+      "flow": [
+        {
+          "from": "signalseen.s.start",
+          "exit": "next",
+          "to": "signalseen.s.reset"
+        },
+        {
+          "from": "signalseen.s.reset",
+          "exit": "next",
+          "to": "signalseen.s.end"
+        }
+      ],
+      "wires": [
+        {
+          "from": {
+            "capsule": "signalseen.s.start",
+            "port": "capsule"
+          },
+          "to": {
+            "capsule": "signalseen.s.reset",
+            "port": "capsule"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "signalseen.s.start",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "signalseen"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "signalseen"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.signalseen.s.start.title",
+        "intent": "Resets a capsule's signals when it comes into view.",
+        "description": "A script that starts on the signal visible event, reads the capsule, its new value and every signal it has switched on, and takes the reset signals effect for that capsule."
+      },
+      "home": {
+        "capsule": "signalseen.s",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "event",
+          "ref": "signal.visible"
+        }
+      },
+      "ports": [
+        {
+          "name": "capsule",
+          "direction": "out",
+          "value_type": {
+            "kind": "ref",
+            "to": "capsule"
+          }
+        },
+        {
+          "name": "value",
+          "direction": "out",
+          "value_type": {
+            "kind": "bool"
+          }
+        },
+        {
+          "name": "signals",
+          "direction": "out",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "changed": {
+                "kind": "bool"
+              },
+              "moved": {
+                "kind": "bool"
+              },
+              "visible": {
+                "kind": "bool"
+              },
+              "focused": {
+                "kind": "bool"
+              },
+              "status": {
+                "kind": "choice",
+                "values": [
+                  "ready",
+                  "loading",
+                  "empty",
+                  "stale",
+                  "error"
+                ]
+              }
+            },
+            "required": []
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "signalseen.s.reset",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "signalseen"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "signalseen"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.signalseen.s.reset.title",
+        "intent": "Resets a capsule's signals when it comes into view.",
+        "description": "A script that starts on the signal visible event, reads the capsule, its new value and every signal it has switched on, and takes the reset signals effect for that capsule."
+      },
+      "home": {
+        "capsule": "signalseen.s",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "effect",
+          "action": "reset_signals",
+          "moves_money": false,
+          "needs_approval": false
+        }
+      },
+      "ports": [
+        {
+          "name": "capsule",
+          "direction": "in",
+          "value_type": {
+            "kind": "ref",
+            "to": "capsule"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "signalseen.s.end",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "signalseen"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "signalseen"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.signalseen.s.end.title",
+        "intent": "Resets a capsule's signals when it comes into view.",
+        "description": "A script that starts on the signal visible event, reads the capsule, its new value and every signal it has switched on, and takes the reset signals effect for that capsule."
+      },
+      "home": {
+        "capsule": "signalseen.s",
+        "host": "steps"
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      }
+    }
+  ],
+  "text": {
+    "capsule.signalseen.s.title": "signalseen.s",
+    "capsule.signalseen.s.start.title": "signalseen.s.start",
+    "capsule.signalseen.s.reset.title": "signalseen.s.reset",
+    "capsule.signalseen.s.end.title": "signalseen.s.end"
+  }
+}

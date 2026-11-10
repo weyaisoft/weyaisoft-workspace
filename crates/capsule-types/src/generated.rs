@@ -3490,7 +3490,7 @@ pub mod core_schema {
         Change,
     }
 
-    /// The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money.
+    /// The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money. signals: retokenises a capsule or resets its signals' baselines (REQ-0044).
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
     pub enum EffectActionHandler {
         #[serde(rename = "notice")]
@@ -3499,6 +3499,8 @@ pub mod core_schema {
         Navigate,
         #[serde(rename = "request")]
         Request,
+        #[serde(rename = "signals")]
+        Signals,
     }
 
     /// What the app itself ships: the approved renderers (the only code that draws capsules, which packages can name but not supply), the core units, the core capsule types, the signature of every logic op, the events logic can listen to and the effect actions a script can take.
@@ -3921,7 +3923,7 @@ pub mod core_schema {
         pub id: super::value_types::DottedId,
         #[serde(rename = "purpose")]
         pub purpose: String,
-        /// The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money.
+        /// The engine's fixed handlers. notice: shows a notice in the app. navigate: opens, shows or focuses a capsule. request: sends a request to an outside service the app's owner has set up; the only handler that can reach money. signals: retokenises a capsule or resets its signals' baselines (REQ-0044).
         #[serde(rename = "handler")]
         pub handler: EffectActionHandler,
         #[serde(rename = "ports")]
