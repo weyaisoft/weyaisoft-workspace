@@ -3114,6 +3114,7 @@ entries:
       - "UI check (internal qa-high, headless, store copy, 1440, 375 and 320 px and by keyboard): pass with three non-blocking points - the word mid-heading beside a fold toggle and the state missing from Tab focus, both fixed; every capsule marked, logged on triage for owner."
       - "Follow-up review (internal review-high) of the fixes: pass with three non-blocking points, all taken - the toggle rule in place of the word's margin, a Loading describedby check, the triage row's wording (46809ba7)."
       - "Live check on a copy of owner's store (temp/cas-21, store port 3422) - 20 capsules drawn at 1440 and 320 px; with the store stopped all 20 show Stale, 19 name their word as their description and the one that draws no word names none; with the store back all marks go; a table with no rows added to the copy shows Nothing here yet, marked empty, at both widths; no sideways overflow; the only console errors are the failed reconnects while the store was down."
+      - "Gate - scripts/ci.py --event pr --base origin/main: 14 checks passed in 128.2s and 13 impacted steps in 2705.7s (cargo test 402.1s and capsule-store 638.9s, vitest related on 29 changed files 1266.1s)."
     evidence:
       - app/src/capsule-state.test.tsx
       - app/src/live-store.test.tsx
