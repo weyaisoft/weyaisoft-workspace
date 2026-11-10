@@ -1102,3 +1102,27 @@ decisions:
       A confidential setting changing doesn't flip its capsule's changed signal; that flip would itself say the secret
       changed. The store refuses a change set wiring a secret into text with the same diagnostic, so the hands-on check
       is a refused change set on a copy of owner's store.
+  - id: use_revision_latest
+    date: "2026-11-10"
+    title: A use's revision is an exact number or latest, and a following use is pinned in the image at each compile
+    status: accepted
+    context: >-
+      Goal 20 (REQ-0007, REQ-0010) asks that a use either pins an exact revision or follows the latest, and that a type
+      default change reaches every capsule with no value of its own. A use's revision was an integer only, and the
+      image already pinned the component's revision under /declaration/logic/op/component.
+    decision: >-
+      Decided by the builder (wwud; owner can overturn). capsule.schema.json takes a use's revision as an integer of
+      at least 1 or the word latest; any other word is refused by the schema (S_ALTERNATIVE). A following use is pinned
+      in the image to the component's revision at that compile, so a new component revision reaches it at the next
+      compile without a change set, and only exact pins get an offer to move up. Type defaults already reach every
+      capsule of the type without an own value through the image's type_default layer; a test now proves it.
+    consequences: >-
+      A follower's behaviour can change when its component's revision moves, which is what latest asks for; its image
+      pin names the revision it ran against, so traces stay exact. Offers to exact consumers, held type revisions in a
+      running app and the waiting-for-restart notice are the next slices of goal 20.
+      Slice 20b (builder, wwud): an exact pin keeps running the revision it names. When a change set raises a component
+      past an exact pin, the compiler holds the pinned revision as a capsuleer/held-revision@1 document (its capsules as
+      they were), saved as a document of its own, and drops it once no use pins it; a behind pin with nothing held is
+      refused (R_COMPONENT_UNHELD). The image files each held copy under {capsule}@{component}@{revision} with held,
+      points the use's execution at the held root and gives the use an offer of the revision now; its declaration stays
+      as written. Moving up is an ordinary change set putting the use at its next revision with the new pin.

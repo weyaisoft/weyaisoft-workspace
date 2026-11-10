@@ -3122,3 +3122,26 @@ entries:
       - capsuleer-schemas/examples/invalid/secret-bound-text.json
       - capsuleer-schemas/examples/invalid/text-wired-secret.json
       - capsuleer-schemas/examples/invalid/secret-wired-other-purpose.json
+  - date: "2026-11-10"
+    task_id: goal20_component_type_revisions
+    summary: Goal 20 slices a and b - a use pins an exact component revision or follows the latest; a changed type default reaches every capsule without its own value; an exact use behind its component keeps running the revision it pins, held, and its Map row offers the newer revision with Move up.
+    status: verified
+    changes:
+      - "20a - a use revision is an exact number or latest (capsuleer-schemas/schemas/capsule.schema.json, catalogue/core.json); a follower is pinned to its component's newest revision at each compile; a changed type default reaches a capsule without its own value while an own value wins (fff25377)."
+      - "20b - a change set raising a component past an exact pin holds the pinned revision as a capsuleer/held-revision@1 document (schemas/held-revision.schema.json), stored as its own row and dropped when the last pin moves up; capc refuses R_COMPONENT_UNHELD, R_HELD_UNPINNED, R_HELD_SHAPE and R_HELD_REFERENCE; the image files held copies under {capsule}@{component}@{revision} with the use's offer; the runtime runs the held copy for that use; the app leaves held copies out of what it draws and the Map row says which revision is available, with Move up saving the use pinning it (bcbded8a, d1a878c7)."
+      - "UI check fix - a refused Move up keeps its own message on its row through other live updates until Move up is pressed again or the offer goes; the offer doesn't wrap mid-phrase and its words are spaced (27c3f7d8)."
+      - "Gate fixes - catalogue/core.json steps to version 12 for the use revision word (its sha256 recorded in scripts/tests/test_setting_catalogue_versions.py); a capsule homed in the component it pins pins nothing for the unraised-component rule, since the interface check already refuses that cycle (crates/capsule-compiler/src/resolve.rs, components_raised), which the corpus's pinned refusals had caught."
+      - "PRD/triage.md - the untested delete or re-home raise and incremental no-hold paths; no test of a map, filter, reduce or group pin; a held document's order assumption; the delete refusal not naming the use."
+    verification:
+      - "Rust - capsule-compiler use_revisions 9 and refusal_codes 3, capsule-runtime held_revisions 2, capsule-store held_revisions 1 passed (re-review's runs)."
+      - "From app/ - move-up.test.tsx 5 passed (the refusal test fails without the fix: no alert after a live update); related app tests 1631 passed, the one failure gallery.test.tsx, fixed on main (92a5478c)."
+      - "Reviews (internal review-high): round 1 fail - a capsule of today could name a held copy, and older worlds might refuse to load; fixed with R_HELD_REFERENCE and a load check of a fresh copy of owner's store. Round 2 pass; its three non-blocking points are on triage."
+      - "UI checks (internal qa-high, headless, store copy temp/cas-20, store port 3420): round 1 fail - a Move up refusal vanished on the next store update; fixed. Round 2 pass at 1440, 375 and 320 px and by keyboard: a real R_WORLD_REVISION refusal and a simulated one stayed through other updates, the layout lock blocks with its reason, no sideways overflow, no console errors (screenshots in temp/qa-20b, not kept)."
+      - "Live check on that copy: adding the use-component example and raising lib.min_level held revision 1 (three held copies); lib.check.minlevel's row read 'Revision 2 available' with Move up at 1440 and 320 px; Move up by keyboard at 320 px saved pin 2, the held copies left the image, focus stayed on the row, no browser errors."
+      - "Local gate: scripts/ci.py --event pr --base origin/main exit 0; scripts/validate_traceability.py --base origin/main passed."
+    evidence:
+      - crates/capsule-compiler/tests/use_revisions.rs
+      - crates/capsule-runtime/tests/held_revisions.rs
+      - fork/capsule-store/tests/held_revisions.rs
+      - app/src/move-up.test.tsx
+      - capsuleer-schemas/schemas/held-revision.schema.json

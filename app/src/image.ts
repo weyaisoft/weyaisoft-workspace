@@ -18,6 +18,9 @@ export interface Capsule {
   family?: { binding: { kind: string; key: string } }
   ports: { name: string; direction: string; value_type: { kind: string; unit?: string } }[]
   settings: Record<string, { policy: string; layers?: Record<string, { value?: unknown }> }>
+  // An exact use running a held revision of its component (decision use_revision_latest): the component and its revision
+  // now, which moving the use up would run.
+  offer?: { component: string; revision: number }
 }
 export interface AppImage {
   schema: 'capsuleer/app-image@1'
@@ -77,23 +80,32 @@ export async function readImage(value: unknown): Promise<AppImage> {
   }
   if (!object(value.capsules) || !object(value.text)) throw Error('The image has no capsule or text table.')
   const table = value.capsules
+  // A held copy (decision use_revision_latest) is filed under the capsule's id, its component's and the revision held. The
+  // runtime runs it for the use that pins it; the app draws, lists and edits only today's capsules, so it leaves it out.
+  const isHeld = (id: string) => {
+    const entry = table[id], held = object(entry) ? entry.held : undefined
+    return object(held) && object((entry as Fields).declaration) && ((entry as Fields).declaration as Fields).id === held.capsule
+      && `${held.capsule}@${held.component}@${held.revision}` === id
+  }
+  const held = Object.keys(table).filter(isHeld)
   const broken = Object.keys(table).filter(id => {
     const entry = table[id]
+    if (held.includes(id)) return false
     if (!object(entry) || !object(entry.declaration) || entry.declaration.id !== id) return true
     const { declaration: { type }, text, home, renderer } = entry
     return !object(type) || typeof type.id !== 'string' || !object(text) || typeof text.title_key !== 'string' ||
       (home !== undefined && !(object(home) && typeof home.capsule === 'string' && typeof home.host === 'string')) ||
       (renderer !== undefined && typeof renderer !== 'string')
   })
-  const capsules = Object.fromEntries(Object.entries(table).filter(([id]) => !broken.includes(id)))
+  const capsules = Object.fromEntries(Object.entries(table).filter(([id]) => !broken.includes(id) && !held.includes(id)))
   if (Object.keys(capsules).length === 0) throw Error('The image has no valid capsule entry.')
   const given = value as unknown as AppImage
   const { schemaDigests } = await import('./schema-digest')
   if (!(await schemaDigests(given)).has(against.schema_index))
     throw Error('The image and renderer schema digests differ. Recompile the image.')
-  if (broken.length === 0) return given
+  if (broken.length === 0 && held.length === 0) return given
   const image = { ...given, capsules } as AppImage
-  refusedEntries.set(image, broken.map(id => {
+  if (broken.length > 0) refusedEntries.set(image, broken.map(id => {
     const home = (table[id] as Fields | null)?.home
     const place = object(home) && typeof home.capsule === 'string' && Object.hasOwn(capsules, home.capsule) ? home.capsule : undefined
     return { id, message: `Invalid compiled capsule entry: ${id}.`, ...(place === undefined ? {} : { place }) }

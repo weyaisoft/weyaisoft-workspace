@@ -99,6 +99,7 @@ run before any example is checked.
 | `schemas/renderer-props.schema.json` | The format of the renderer contract table |
 | `schemas/core.schema.json` | What the app ships: approved renderers, core units, core types, every op's signature, the events logic listens to, the effect actions scripts take, and built-in capsules such as the default menu (`catalogue/core.json`) |
 | `schemas/package.schema.json` | How another project ships capsules: data only, namespaced, with any units, events and effect actions of its own |
+| `schemas/held-revision.schema.json` | A revision of a component an exact use still pins, kept as it was when a change set raised the component past it (goal 20); the compiler writes and drops these documents, never a person |
 | `schemas/migration.schema.json` | Moving stored data between versions: declarative steps, one version at a time |
 | `schemas/schema-index.schema.json` | The format of `schemas/index.json`: each installed schema's file, `$id` and one-line purpose |
 
