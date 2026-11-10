@@ -183,8 +183,9 @@ pub fn history(ctx: &mut ProcedureContext, limit: u32, person: Option<String>) -
 pub fn setting_values_as_of(ctx: &mut ProcedureContext, revision: u64, capsule: Option<String>, person: Option<String>) -> Result<SettingValuesAsOf,String> {
     ctx.with_tx(|tx| super::setting_values_as_of(&Tables(tx), revision, capsule.as_deref(), person.as_deref()))
 }
-/// The same as of a time (goal 24): the values that held at `time_ms`, milliseconds since 1970, at the last revision saved
-/// at or before it. A time before the log's oldest save or after now is refused, naming the saved times the log covers.
+/// The same as of a time (goal 24): the values that held at `time_ms`, milliseconds since 1970, at the last revision
+/// history shows the reader saved at or before it. A time before the oldest of those or after now is refused, naming the
+/// saved times the reader's history covers.
 #[procedure]
 pub fn setting_values_as_of_time(ctx: &mut ProcedureContext, time_ms: u64, capsule: Option<String>, person: Option<String>) -> Result<SettingValuesAsOf,String> {
     ctx.with_tx(|tx| super::setting_values_as_of_time(&Tables(tx), time_ms, capsule.as_deref(), person.as_deref()))
