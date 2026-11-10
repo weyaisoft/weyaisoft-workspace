@@ -181,6 +181,7 @@ def main(argv=None):
         return code
     except Refused as error:
         print(f"ci: {error}", file=sys.stderr)
+        print("ci: gate failed", flush=True)
         return 1
 
 

@@ -205,6 +205,7 @@ class CiAcceptanceTests(unittest.TestCase):
         self.assertEqual(runner.calls, [])
         self.assertNotIn("Traceback", out + err)
         self.assertIn("invalid-base", out + err)
+        self.assertEqual(out.splitlines()[-1], "ci: gate failed", "a refused gate still says it is over")
 
     # Done 2: failure output is bounded and subsequent steps never run.
     def test_failure_stops_at_the_first_failed_step_and_reports_command_exit_and_last_40_lines(self):

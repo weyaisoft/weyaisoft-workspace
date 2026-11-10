@@ -16,7 +16,8 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import merged_leftovers  # noqa: E402
 
-ENV = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t",
+# Without inherited GIT_* variables: run from a git hook they point git at the hook's repository.
+ENV = {**{k: v for k, v in os.environ.items() if not k.startswith("GIT_")}, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t",
        "GIT_COMMITTER_EMAIL": "t@t"}
 
 
@@ -68,11 +69,8 @@ class Sweep(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.top = Path(self.temp.name)
         self.repo = Repo(self.top)
-        self.idle = patch.object(merged_leftovers, "in_use", return_value=set())
-        self.idle.start()
 
     def tearDown(self):
-        self.idle.stop()
         for link in self.top.rglob("node_modules"):
             if merged_leftovers.is_link(link):
                 os.rmdir(link)
@@ -114,13 +112,72 @@ class Sweep(unittest.TestCase):
         self.assertIn("uncommitted", left[0])
         self.assertIn("feat/dirty", self.branches(), "a checked-out branch is never deleted")
 
-    def test_a_worktree_a_running_process_names_is_left_for_later(self):
+    def test_a_worktree_a_process_works_inside_is_left_whole_for_later(self):
         busy = self.repo.worktree("busy", "feat/busy")
+        (busy / "app").mkdir()
+        junction(busy / "app" / "node_modules", self.repo.shared)
         self.repo.merge("feat/busy")
-        with patch.object(merged_leftovers, "in_use", return_value={busy}):
+        process = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"], cwd=busy / "app",
+                                   creationflags=merged_leftovers.HIDDEN)
+        try:
             removed, left = merged_leftovers.sweep(self.repo.root)
-        self.assertTrue(busy.exists())
+        finally:
+            process.kill()
+            process.wait()
+        self.assertTrue((busy / "busy.txt").is_file())
+        self.assertTrue((busy / "app" / "node_modules" / "pkg" / "index.js").is_file(), "its junction stays")
+        self.assertIn("feat/busy", self.branches())
         self.assertEqual((removed, left), ([], []))
+        removed, left = merged_leftovers.sweep(self.repo.root)
+        self.assertFalse(busy.exists(), (removed, left))
+
+    def test_fresh_branches_and_checkouts_on_main_stay_after_main_moves_on(self):
+        fresh = self.repo.worktree("fresh", "feat/fresh", commit=False)
+        (fresh / "app").mkdir()
+        junction(fresh / "app" / "node_modules", self.repo.shared)
+        git(self.repo.root, "branch", "later", "origin/main")
+        detached = self.top / "proj-detached"
+        git(self.repo.root, "worktree", "add", "-q", "--detach", str(detached), "origin/main")
+        (detached / "store.db").write_text("live data\n")
+        (self.repo.root / ".git" / "info").mkdir(exist_ok=True)
+        with open(self.repo.root / ".git" / "info" / "exclude", "a") as exclude:
+            exclude.write("store.db\n")
+        self.repo.worktree("other", "feat/other")
+        self.repo.merge("feat/other")  # main moves on past where the fresh ones started
+        merged_leftovers.sweep(self.repo.root)
+        self.assertTrue(fresh.exists())
+        self.assertTrue((detached / "store.db").is_file(), "an ignored file in a checkout on main survives")
+        self.assertIn("feat/fresh", self.branches())
+        self.assertIn("later", self.branches())
+
+    def test_a_merged_worktree_whose_status_git_cannot_read_is_kept_and_named(self):
+        broken = self.repo.worktree("broken", "feat/broken")
+        self.repo.merge("feat/broken")
+        (broken / "unsaved.txt").write_text("unsaved\n")
+        index = Path(git(broken, "rev-parse", "--path-format=absolute", "--git-path", "index"))
+        index.write_bytes(b"not an index")
+        removed, left = merged_leftovers.sweep(self.repo.root)
+        self.assertTrue((broken / "unsaved.txt").is_file())
+        self.assertEqual(len(left), 1, (removed, left))
+        self.assertIn("can't read its status", left[0])
+
+    def test_a_locked_worktree_stays(self):
+        locked = self.repo.worktree("locked", "feat/locked")
+        git(self.repo.root, "worktree", "lock", str(locked))
+        self.repo.merge("feat/locked")
+        removed, left = merged_leftovers.sweep(self.repo.root)
+        self.assertTrue(locked.exists())
+        self.assertEqual((removed, left), ([], []))
+
+    def test_what_a_half_done_removal_left_is_cleared_on_the_next_run(self):
+        aside = self.top / ".proj-gone.removing"
+        (aside / "app").mkdir(parents=True)
+        (aside / "app" / "left.txt").write_text("x\n")
+        junction(aside / "app" / "node_modules", self.repo.shared)
+        removed, left = merged_leftovers.sweep(self.repo.root)
+        self.assertFalse(aside.exists())
+        self.assertTrue((self.repo.shared / "pkg" / "index.js").is_file(), "the shared install must survive")
+        self.assertEqual((removed, left), ([f"what was left of {aside}"], []))
 
     def test_a_merged_branch_with_no_worktree_is_deleted_and_an_unmerged_one_kept(self):
         git(self.repo.root, "checkout", "-q", "-b", "side")
@@ -184,9 +241,13 @@ class Main(unittest.TestCase):
         self.assertEqual(said["decision"], "block")
         self.assertIn("worktree D:/x (feat/x)", said["reason"])
 
-    def test_stop_blocks_only_while_something_is_left(self):
-        out, _ = self.run_hook({"hook_event_name": "Stop", "stop_hook_active": True}, ([], ["worktree D:/y is dirty"]))
+    def test_stop_blocks_once_and_only_while_something_is_left(self):
+        out, _ = self.run_hook({"hook_event_name": "Stop", "stop_hook_active": False}, ([], ["worktree D:/y is dirty"]))
         self.assertEqual(json.loads(out)["decision"], "block")
+        out, _ = self.run_hook({"hook_event_name": "Stop", "stop_hook_active": True}, ([], ["worktree D:/y is dirty"]))
+        said = json.loads(out)
+        self.assertNotIn("decision", said, "a turn already held by a Stop hook is never trapped")
+        self.assertIn("worktree D:/y is dirty", said["systemMessage"])
         out, _ = self.run_hook({"hook_event_name": "Stop"}, (["branch feat/z"], []))
         self.assertNotIn("decision", json.loads(out))
         out, _ = self.run_hook({"hook_event_name": "Stop"})
