@@ -1933,7 +1933,7 @@ files:
   - id: IMP-0004
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 9f71f5f56ae2ce5837408226750280af1e7f0a3ce5e6adbc868b7f750b2f92bd
+  reviewed_sha256: 6b581ac22ce7ee2fd98513ddc5e740e4b467611301e8f82ad35d1159b3b371db
 - path: .claude/skills/capsuleer-build/SKILL.md
   role: implementation
   mode: inline
@@ -1951,7 +1951,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 3
     review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
-  reviewed_sha256: 1b76ad9963e49244f3db09a8f370e9eada3816f134fb05a2ea4fb42353cc4c84
+  reviewed_sha256: 6749658aae81082900a82f69535c6842605037e4179ac90e0de4ff530975c8bd
 - path: .claude/skills/capsuleer-records/SKILL.md
   role: implementation
   mode: inline
@@ -119572,7 +119572,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 3676f77c64683edd1a5c9da74b778fc3c755a6a13be1086289088ef84204d243
+  reviewed_sha256: 4b93345d9068ed81c4099fd8bb658c8f41155992b8cc4b55732ee74d848dc637
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -134964,7 +134964,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 81e9d469727576d4ecbaeccce2131d6ccc10403ab4d8df7e937fff74c06bd14b
+  reviewed_sha256: 014d685a66b5d39fd755ba4079c8422bb027d4120acc3797ed4ba1238ca0f10d
 - path: scripts/README.md
   role: support
   mode: inline
@@ -135236,7 +135236,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Ticket 1957 - standard-library runner over ci_paths.selection and the workflow's steps.
-  reviewed_sha256: 20ebe96bc92eb084d92a513b781fba942f13cbdaa3ed7f7f790b12e6cf5b571e
+  reviewed_sha256: faa57bc458b3d3ed3091b33c02cf0c6015ae9457ee8a433b0d175f43674615c5
 - path: scripts/ci_paths.py
   role: implementation
   mode: inline
@@ -135881,7 +135881,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: adf026f19e46c2b2d10b3fa2c630d913fb30b503601a44c168d84ff9585034ef
+  reviewed_sha256: c77afb46f082abbb24c7a23fb506a55f934cfaccc27b292815c4728fdbca17ea
 - path: scripts/keep_moving.py
   role: implementation
   mode: inline
@@ -135971,7 +135971,7 @@ files:
   - id: IMP-0004
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: null
+  reviewed_sha256: a38b4aac3839c2555e502fdc2fbb35f4bbb95fb19913da6130f2652ae1107e7c
 - path: scripts/probe_brief.py
   role: implementation
   mode: inline
@@ -136558,7 +136558,7 @@ files:
   - id: TST-0001
     reviewed_revision: 1
     review_note: Ticket 1957 - acceptance tests for the local runner.
-  reviewed_sha256: 9b99204a9bff0f028af2f7aa89fa80984533dda5d64b97cea4f08735a12ff88c
+  reviewed_sha256: 36963b9a05de8a5bbdf9d52d35e1e1d9c0fd5669291a3c5f78afe56e422b5ff9
 - path: scripts/tests/test_ci_edges.py
   role: test
   mode: inline
@@ -137416,7 +137416,7 @@ files:
   - id: TST-0001
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 5056378dbdbc320f5fbb84fbf60bb6ed58c6b335059fa5847c68a6b1d63e9d6f
+  reviewed_sha256: b45152162bbbd78d1bb5b9beb87db1c1839bc8e5d2d667ea3742fd4ec8de8682
 - path: scripts/tests/test_keep_moving.py
   role: test
   mode: inline
@@ -137620,7 +137620,7 @@ files:
   - id: TST-0004
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: null
+  reviewed_sha256: 489a1b54d14013c3c722d029bb35c377f616f4e20a735715af9f37de269f4e26
 - path: scripts/tests/test_probe_brief.py
   role: test
   mode: inline
