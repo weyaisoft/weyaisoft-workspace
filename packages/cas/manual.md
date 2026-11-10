@@ -503,6 +503,13 @@
 - Intent: Draw the shell's capsules as a tree and find one by name or id.
 - Description: The app map's structure view: one row for each compiled capsule in the image, under its home, with a search field that keeps the matching rows and their ancestors.
 
+### cas.pages.map.types
+
+- Type: app_map
+- Title: Types
+- Intent: Show what every capsule type can do, contain and drive, from the capability matrix.
+- Description: The app map's matrix view: one row for each capsule type in the capability matrix, which opens to its renderer, forms, parts, what each host can hold, the events it can raise and the actions it accepts. It sits first on the Map page, folded, so the capsule tree stays one Tab stop away.
+
 ### cas.pages.revisions
 
 - Type: page

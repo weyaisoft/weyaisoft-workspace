@@ -16,7 +16,7 @@ import { drawsBody, Icon } from './forms'
 import { FoldToggle } from './fold'
 import { SettingField, type BoundSetting } from './setting-field'
 import { aboutBrandName } from './about'
-import { AppMap, type MapRow } from './app-map'
+import { AppMap, MapTypes, type MapRow } from './app-map'
 import { History } from './history'
 import { CommandLine } from './command'
 
@@ -134,7 +134,10 @@ function MenuRenderer(v: RendererView) {
   return <Surface view={v}><ul>{menu?.items?.filter(i => i.label_key).map((item, n) => <li key={n} {...v.part('item')}>{v.word(item.label_key!)}</li>)}</ul></Surface>
 }
 function KeymapRenderer(v: RendererView) { return <Surface view={v} /> }
-function AppMapRenderer(v: RendererView) { return <Surface view={v} head="head" title="title"><AppMap view={v} /></Surface> }
+// An app_map draws the capsule tree, or with its view input types the capability matrix (goal 16).
+function AppMapRenderer(v: RendererView) {
+  return <Surface view={v} head="head" title="title">{v.inputs.view === 'types' ? <MapTypes view={v} /> : <AppMap view={v} />}</Surface>
+}
 // The store's saved change sets, newest first (src/history.tsx).
 function HistoryRenderer(v: RendererView) { return <Surface view={v} head="head" title="title"><History view={v} /></Surface> }
 // A labelled field whose text, on Enter, runs as one strict command (src/command.tsx); its title is the field's label.
