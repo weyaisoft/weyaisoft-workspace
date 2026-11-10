@@ -258,15 +258,18 @@ for (const width of [1440, 375]) {
       const rows = await page.locator('[data-map-row]').evaluateAll(each => each.map(row => row.dataset.mapRow))
       const seen = () => page.locator('[data-map-minimap-seen]').getAttribute('x').then(Number)
       const before = await seen()
-      // A row three quarters along: the click makes it current, focused and on screen.
-      const target = Math.floor(rows.length * 0.75)
+      // A row three quarters along: the click makes the row under the pointer current, focused and on screen. At phone
+      // width a row is under a pixel wide, so the pointer's pixel holds that row or its neighbour.
+      const target = Math.floor(rows.length * 0.75), slack = Math.ceil(rows.length / box.width)
       await minimap.click({ position: { x: (target + 0.5) / rows.length * box.width, y: 20 } })
-      await expect.poll(focused.bind(null, page)).toBe(`row:${rows[target]}`)
-      const row = await page.locator(`[data-map-row="${rows[target]}"]`).boundingBox()
+      await expect.poll(focused.bind(null, page)).toMatch(/^row:/)
+      const picked = (await focused(page)).slice(4)
+      expect(Math.abs(rows.indexOf(picked) - target)).toBeLessThanOrEqual(slack)
+      const row = await page.locator(`[data-map-row="${picked}"]`).boundingBox()
       const viewport = page.viewportSize()
       expect(row.y).toBeGreaterThanOrEqual(0)
       expect(row.y + row.height).toBeLessThanOrEqual(viewport.height)
-      expect(await page.locator('[data-map-minimap-current]').getAttribute('data-map-minimap-current')).toBe(rows[target])
+      expect(await page.locator('[data-map-minimap-current]').getAttribute('data-map-minimap-current')).toBe(picked)
       await expect.poll(seen).toBeGreaterThan(before)
       expect(await fits(page)).toBe(true)
       expect(errors).toEqual([])
