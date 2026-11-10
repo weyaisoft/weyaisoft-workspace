@@ -501,7 +501,7 @@
 - Type: app_map
 - Title: Capsules
 - Intent: Draw the shell's capsules as a tree and find one by name or id.
-- Description: The app map's structure view: one row for each compiled capsule in the image, under its home, with a search field that keeps the matching rows and their ancestors.
+- Description: The app map's structure view: one row for each compiled capsule in the image, under its home, with a search field that keeps the matching rows and their ancestors, and a minimap above it that marks the current row and the rows on screen and jumps to a row on a click.
 
 ### cas.pages.map.types
 

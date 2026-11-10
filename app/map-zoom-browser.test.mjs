@@ -272,6 +272,12 @@ for (const width of [1440, 375]) {
       expect(row.y + row.height).toBeLessThanOrEqual(viewport.height)
       expect(await page.locator('[data-map-minimap-current]').getAttribute('data-map-minimap-current')).toBe(picked)
       await expect.poll(seen).toBeGreaterThan(before)
+      // The minimap stays in the window above the picked row, which it doesn't cover, and still does after more scrolling.
+      const strip = await minimap.boundingBox()
+      expect(strip.y).toBeGreaterThanOrEqual(0)
+      expect(strip.y + strip.height).toBeLessThanOrEqual(row.y)
+      await page.mouse.wheel(0, 2000)
+      await expect.poll(() => minimap.boundingBox().then(after => Math.round(after.y))).toBe(0)
       expect(await fits(page)).toBe(true)
       expect(errors).toEqual([])
     } finally { await page.close() }

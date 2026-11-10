@@ -179,6 +179,7 @@ active_tasks:
     evidence:
       - "Decision (builder, wwud) - map_minimap."
       - "Branch feat/map-minimap from feat/map-wires - src/app-map.tsx Minimap. src/map-minimap.test.tsx 2 passed with the map's other unit and jsdom tests (35); tsc clean."
+      - "Review and UI check fixes - the minimap stays at the top of the window as the page scrolls, counts only the rows below it as on screen and outlines them, a picked row lands centred and clear of it, the current row's mark keeps its size; the tree's help text names the strip. Related to src/app-map.tsx 2100 passed, map-zoom-browser.test.mjs 14 passed; tsc clean."
     blockers: []
   - id: goal23b_map_wires
     outcome: "Goal 23 slice b (REQ-0035) - a zoom draws its children as a diagram, thin lines for value wires and thick ones for a script's order, lists the order in words, and each stub zooms to where its other end is drawn."

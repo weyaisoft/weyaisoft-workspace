@@ -89,7 +89,7 @@
     "cas.header.map.help": "Select Map to see every capsule in the workspace and search for one.",
     "cas.navigation.map.help": "Select Map to see every capsule in the workspace and search for one.",
     "cas.pages.map.tree.title": "Capsules",
-    "cas.pages.map.tree.help": "Each row is one capsule, under the capsule it lives in, with its name and id. Type in the search field to keep only the capsules whose name or id contains the text. Press Enter on a row, or select Zoom in, to see that capsule's children, their ports and the wires between them; Escape zooms out.",
+    "cas.pages.map.tree.help": "Each row is one capsule, under the capsule it lives in, with its name and id. Type in the search field to keep only the capsules whose name or id contains the text. Press Enter on a row, or select Zoom in, to see that capsule's children, their ports and the wires between them; Escape zooms out. The strip above the tree draws each row as a bar, marks the current one and outlines the rows on screen; select a place on it to jump to that row.",
     "cas.map.search": "Search by name or id",
     "cas.map.hidden": "Hidden",
     "cas.map.final": "Can't be brought back",
