@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 00a5aed8f4084114fbfe9409e0b3204c3d3702e6488b11583155b08ff5275386
+  reviewed_sha256: 45a6da7592e3d720d799530307b991a681f107e62489496b93b3e2fbc94d533c
 - path: README.md
   role: support
   mode: inline
@@ -77861,7 +77861,7 @@ files:
   - id: TST-0036
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: fa5603684e0af143d4e0ba280e87bfe6543a12d49c9f3ad911262593b48451dc
+  reviewed_sha256: 4c58637159599031caa2a2662cddda8fec0183ad4d928a775a6219f4b84f3c82
 - path: capsuleer-schemas/examples/invalid/secret-chosen-source.json
   role: test
   mode: manifest
@@ -87882,7 +87882,7 @@ files:
   - id: TST-0036
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: a50d554f688cec21f8f79948722b38fc8d28e490daf64eedf756094c33bc3a3f
+  reviewed_sha256: 62074a91bfb6e52c08d8eac9d434a66f21890e77502bca56bc146327bf12c526
 - path: capsuleer-schemas/examples/invalid/token-wrong-kind.json
   role: support
   mode: manifest
@@ -99302,7 +99302,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 0c2b27153b80798f7a21b7c56773c87932528c6f52ed7a455e73d0cafda46f0a
+  reviewed_sha256: b58c48de26b78e76b212a262823f95bcbdd7d9306d0dbfe30499e5c4f5481ec0
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -103008,7 +103008,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 2c624beee278ee63b7e365e6e6026181d4c28332a27c59f9405b2a17b8eaa474
+  reviewed_sha256: 1fd5c12a91c0c9e901ef333c30f696c7e9ceccb0288a30df413aa9126e21acc8
 - path: crates/capsule-compiler/src/tzdata.rs
   role: implementation
   mode: inline
@@ -117994,7 +117994,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 0bab4e2323ffed382b3cd560290581fc75487956bb4d02716fd3ea0d3a8a8d0f
+  reviewed_sha256: 72fd3b589970a90f5b3aeff4cbd74634404342d43b9d64757d4d5c48ba129d57
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
