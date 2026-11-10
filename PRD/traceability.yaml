@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 5e92edb962b4cfc3ceffc85aec417cd046dae0216d2cc3b82cc4ed6c44fb42de
+  reviewed_sha256: 5cc5ce706f8a15dd7eaf6d0e2ffa68c20e831c265b5a263ad0b32b45120589b8
 - path: README.md
   role: support
   mode: inline
@@ -13280,7 +13280,7 @@ files:
   - id: TST-0028
     reviewed_revision: 3
     review_note: Cited when goal 14 gave the map its coordinates; reviewed against revision 3.
-  reviewed_sha256: 6642e509f3d9674a4b203d02880158367c660641c60d9b686fd6e525363e94c0
+  reviewed_sha256: 431d52c1c657ff08841cbcca61092af013d6685cefc84e2abe29a4e91092b542
 - path: app/map-types-browser.test.mjs
   role: test
   mode: inline
@@ -13514,7 +13514,7 @@ files:
   - id: TST-0019
     reviewed_revision: 5
     review_note: Ticket 2763 - the app map zooms into a capsule and back.
-  reviewed_sha256: 91cac368edc97ffeaabc36f728c88989151c224bc6fcbbba4d202c220592e190
+  reviewed_sha256: 068c06a499a0e68aaca415a075773f5b4af76679c97dbb17f6b9a43c19b2ff70
 - path: app/help-browser.test.mjs
   role: test
   mode: inline
@@ -100724,7 +100724,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 21828107dc37a2709e2eebf6b3167bf4f42904281a7368a61af128c67378b9f6
+  reviewed_sha256: 758f3964e32b4f15c96e70c5f26f7aa74a6993b498245d78446c0ea7b88a8e5c
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -119677,7 +119677,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: b7c1db9ef7c52ac04eb01acd9a0cf3113f74aca64ee4ecfde9503ead7dbe4cd7
+  reviewed_sha256: 909db5d78ea45dc3a571a1b3792cbd90630489e4a6eee589beb30761459b5fe2
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
