@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: df7be8cac7467994f8e093503be28fe68489e9afaef0e73d64e9d2064745c893
+  reviewed_sha256: 45ca09308791ac9f3ee9d8755569f78cd6801eb4b743b2f10a03abfdb1d25322
 - path: README.md
   role: support
   mode: inline
@@ -18469,7 +18469,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: b9dffa655d04fb5f763702331524148f98dc5739fc0f827f4716e8f9745bbabf
+  reviewed_sha256: 08c649c098a33e147b7d1af01974d337e571ca61ad9497fc846ecc633c4a8e3d
 - path: app/src/bar-runtime.test.tsx
   role: test
   mode: inline
@@ -24480,7 +24480,7 @@ files:
   - id: TST-0030
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 768dac2d66aa146619ea364c8a4ceb4ad0c403972e08f92f9f516bdefe9d1459
+  reviewed_sha256: bd0ecdbb8b4b4631cf9d2a38edd512ad3ad970afc16f87622922525b0cf524a0
 - path: app/src/history-diff.tsx
   role: implementation
   mode: inline
@@ -24570,7 +24570,7 @@ files:
   - id: IMP-0025
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 3e7396f678ceb5d8de8ed772a92b039b9efbb2798e83750fe530992756a2b31a
+  reviewed_sha256: 6ce3bcd860d4a2d4c9ae02a274987e451cd10caeea8b849858cf350f45858b3c
 - path: app/src/lasting.test.ts
   role: test
   mode: inline
@@ -34601,7 +34601,7 @@ files:
   - id: IMP-0025
     reviewed_revision: 3
     review_note: Ticket 2759 - the first slice of content-history lookup from kept change sets.
-  reviewed_sha256: 0169e8aadf30f100624cdd14062a7054ea3022b68f05f2b738d181b4d20163d1
+  reviewed_sha256: e50dbce76c0defe6baf3bdc8466f8166718ef90071f8177c5d3ab438b82bac44
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline
@@ -101268,7 +101268,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 0a47d5d199ce2c6eee4035cb00266c0af31e94ab7a7c62634de2b57062968f88
+  reviewed_sha256: 3e65625a5347d74719bc2ead5f35dd1a719fbf37c1ef852b3b8fcb0b3b564aa5
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
