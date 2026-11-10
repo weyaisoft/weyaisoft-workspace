@@ -3078,6 +3078,7 @@ entries:
       - app/src/signals-hook.test.tsx
       - app/src/gallery.test.tsx
       - packages/cas/frame/pages.showcase.signals.json
+  - date: "2026-11-10"
     task_id: goal16_capability_matrix
     summary: Goal 16 finished - the capability matrix lists each type's actions from the rule the image's capabilities use, the Map page's Types capsule shows every type's forms, contents, events and actions, and the command bar offers exactly a type's matrix actions.
     status: verified
