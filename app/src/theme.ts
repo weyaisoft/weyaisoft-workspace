@@ -1,7 +1,7 @@
 // trace: REQ-0030 IMP-0017
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0033 REQ-0036 ARC-0012 IMP-0012 IMP-0019
 import { useEffect, useLayoutEffect, useMemo, useState, type CSSProperties } from 'react'
-import { numberSetting, object, resolvedSetting, setting, type AppImage, type Capsule, type Layer } from './image'
+import { hostsFor, numberSetting, object, resolvedSetting, setting, type AppImage, type Capsule, type Layer } from './image'
 
 export type TokenKind = 'colour' | 'px' | 'font' | 'font_size' | 'shadow' | 'animation' | 'wallpaper' | 'density' | 'shape'
 export interface Theme {
@@ -90,14 +90,21 @@ function optionalToken(theme: Theme, name: string): string | undefined {
 }
 // The frame's shape for every capsule that sets none of its own (goal 22): the theme's shape token, else rounded.
 export const themeShape = (theme: Theme): string => optionalToken(theme, 'shape') ?? 'rounded'
+// The shapes style.css draws by clipping the capsule, which cuts everything inside it and starts a stacking context.
+const CLIPPED: readonly string[] = ['bevel', 'notch', 'scoop']
 // A capsule's shape: its own appearance.shape when set above the catalogue default (a type default, its own value, a
-// shared or personal one), else the theme's. Undefined for rounded, the stylesheet's own.
-export function capsuleShape(image: AppImage, id: string, theme: string): string | undefined {
+// shared or personal one), else the theme's. Undefined for rounded, the stylesheet's own. The app and its pages fill
+// the window, so they keep their plain corners. A clipped shape frames only a capsule that hosts no others, drawn in
+// full and not floating; any other draws rounded, so no hosted or floating capsule, icon badge, marker or grip is cut
+// away or trapped beneath its parent.
+export function capsuleShape(image: AppImage, id: string, theme: string, drawn: { form: string; floats: boolean }): string | undefined {
   const capsule = image.capsules[id]
   const own = resolvedSetting(image, capsule, 'appearance.shape')
   const shape = own && own.layer !== 'catalogue_default' ? own.value : theme
   if (typeof shape !== 'string' || !(SHAPES as readonly string[]).includes(shape)) throw Error(`${id}'s shape ${String(shape)} is not one the frame draws. Recompile the image.`)
-  return shape === 'rounded' ? undefined : shape
+  if (shape === 'rounded' || capsule.renderer === 'app' || capsule.renderer === 'page') return undefined
+  if (CLIPPED.includes(shape) && (hostsFor(capsule).length > 0 || drawn.form !== 'full' || drawn.floats)) return undefined
+  return shape
 }
 
 // Each Design property: its CSS property, and either the token kind it takes or its literal reader. A rule's

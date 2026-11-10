@@ -858,8 +858,8 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
     // A capsule that gave way to its row's lack of room (ticket 2427) stays its icon: in full it would not fit, so its
     // alerts are still drawn and announced inside the icon.
     const { shape, problem } = shapeOf(capsule, form, alerted && !gaveWay)
-    // Goal 22: its own appearance.shape, else the theme's; style.css draws each, a clipped one with its focus ring inside.
-    const outline = capsuleShape(image, id, useContext(ThemeShapeContext))
+    // Goal 22: its own appearance.shape, else the theme's (capsuleShape says which capsules a clipped one frames).
+    const outline = capsuleShape(image, id, useContext(ThemeShapeContext), { form: shape, floats: !!floats })
     const opacity = capsuleOpacity(capsule)
     const opacityRule = opacitySheet(id, opacity)
     // Neutral priorities (off, or layer 1 without on_top) preserve the existing order without a stacking
