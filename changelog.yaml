@@ -3112,6 +3112,7 @@ entries:
       - "Rust - capsule-compiler suite passed after the binding fix (35 test binaries, no failures); capsule-runtime token and scripts tests passed (191 + 5); corpus passed after the review fixes."
       - "Live check on a fresh copy of owner's store (temp/cas-17): a check-only change set wiring a secret capsule into a script's text output was refused by the store - HTTP 530 with L_SECRET_WIRE 'wire qa.leak.token -> qa.leak.end would put a status_api secret into a text value'; world revision 9 before and after, nothing stored."
       - "Reviews (internal review-high): round 1 fail - a secret could reach a text port through a context binding; fixed with T_SECRET_BINDING and three new pinned examples. Round 2 pass; its non-blocking points taken (the binding's fix text, dead text keys in two examples, a line reference in triage), except that secret-wired-other-purpose.json keeps two keys and uses where one would do, which shows the refusal both ways."
+      - "Gates - scripts/ci.py --event pr --base origin/main passed (14 steps, then 10 impacted-test steps in 1541.2 s, including vitest related on 19 changed files); scripts/validate_traceability.py --base origin/main passed."
     evidence:
       - crates/capsule-compiler/src/logic.rs
       - crates/capsule-compiler/src/types.rs
