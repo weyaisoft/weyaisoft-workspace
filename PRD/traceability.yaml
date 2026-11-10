@@ -17880,7 +17880,7 @@ files:
   - id: TST-0014
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 1b320cc7abd695a990185321826433183b45bbc2c19aff65c5e6eb539526c4fb
+  reviewed_sha256: 21479da960edfe30b8cd077cecc27af6829c6391dd06d67a4b7b74a45f9ef52d
 - path: app/src/App.tsx
   role: implementation
   mode: inline
