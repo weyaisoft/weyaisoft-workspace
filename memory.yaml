@@ -51,6 +51,13 @@ open_questions: []
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
+  - id: goal16_capability_matrix
+    outcome: "Goal 16 (REQ-0050) - the capability matrix lists each type's actions, the app map shows the matrix, and the command bar's suggestions come from the same source."
+    status: in_progress
+    acceptance_check: "The matrix regenerates identically and lists every type's actions (those its settings at policy on accept); each image capsule's capabilities equal its type's matrix actions, so the command bar offers exactly them; the app map shows each type's forms, contents, events and actions at 1440, 375 and 320 px. Hands-on - open the matrix and find any capsule type's forms, contents and events."
+    evidence:
+      - "Branch feat/matrix-actions (worktree D:/Projects/Capsuleer-g16). 16a - the matrix's actions_accepted per type comes from emit's accepts, the rule the image's capabilities use; matrix_views tests tie the two and prove a type with every setting off accepts none."
+    blockers: []
   - id: goal15_capsule_signals
     outcome: "Goal 15 (REQ-0044, IMP-0025) - a capsule can switch on, one by one, signals saying whether it has changed, moved, is visible, has focus and its status, each raising its event when it flips, with a token fingerprinting its resolved state that a retokenise action refreshes; everything is off by default and costs nothing while off."
     status: in_progress
