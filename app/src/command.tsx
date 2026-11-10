@@ -152,10 +152,10 @@ function useCommandSession(compiled: AppImage | undefined, locale: string): Runt
 export function useCommandLines(compiled?: AppImage, store?: FoldStore, locale = 'en-GB'): CommandLines {
   const [lines, setLines] = useState<ReadonlyMap<string, Line>>(new Map())
   const running = useRef(new Set<string>()).current
-  // The session opens once a line has text, so a shell nobody types a command in opens none. Nothing can be saved without a
-  // store, so without one nothing is read or previewed.
+  // The session opens once a line has text or a focus (goal 25a), so a shell nobody uses the command line in opens none.
+  // Nothing can be saved without a store, so without one nothing is read or previewed.
   const used = useRef(false)
-  if (!used.current && [...lines.values()].some(line => line.text !== '')) used.current = true
+  if (!used.current && [...lines.values()].some(line => line.text !== '' || line.focus !== undefined)) used.current = true
   const session = useCommandSession(store && used.current ? compiled : undefined, locale)
   const values = store?.values, profile = store?.address.profile
   const rows = useMemo(() => values && profile ? storedRows(values, profile, locale) : [], [values, profile, locale])
@@ -245,12 +245,14 @@ export function CommandLine({ view, locale = new URLSearchParams(window.location
         event.preventDefault(); accept(offered.items[active])
       }
     }
-    // Focus anywhere outside this line names the capsule it is in (the innermost), which the field reads with next.
+    // Focus anywhere outside this line names the capsule it is in (the innermost), which the field reads with next. A
+    // capsule the line lives in (its bar, which the keyboard passes through on the way to the field) is not one.
     const focused = (event: FocusEvent) => {
       const target = event.target instanceof Element ? event.target : undefined
-      if (!target || section.contains(target)) return
-      const owner = target.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')
-      if (owner) before.current = owner
+      const owner = target?.closest('[data-capsule-id]')
+      if (!owner || owner.contains(section)) return
+      const id = owner.getAttribute('data-capsule-id')
+      if (id) before.current = id
     }
     document.addEventListener('focusin', focused)
     section.addEventListener('capsule-dispatch', dispatched)
@@ -311,7 +313,7 @@ export function CommandLine({ view, locale = new URLSearchParams(window.location
       onChange={event => lines.set(capsule, { text: event.target.value, active: -1, closed: false,
         caret: event.target.selectionStart ?? undefined, ...cleared(shown) })}
       onKeyDown={keyDown}
-      onFocus={() => { setInField(true); if (before.current !== focus) lines.set(capsule, { focus: before.current }) }}
+      onFocus={() => { setInField(true); if (before.current !== undefined && before.current !== focus) lines.set(capsule, { focus: before.current }) }}
       onBlur={() => setInField(false)}
       {...view.part('value')} />
     <ul id={`${id}-suggestions`} className="command-suggestions" role="listbox" aria-label={said(view.word, WORDS.suggestions)} hidden={!open}>
