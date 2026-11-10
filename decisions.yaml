@@ -1007,6 +1007,30 @@ decisions:
       - "Only a window resize, or a person's key, pointer, wheel or touch since the last pass, starts fresh signal chains; a scroll or focus change on its own continues the chain, since a run's navigate can cause it (goal 15b review, 2026-11-10)."
       - "The runtime works the token out on request (the token call), against the session's image and the stored values the host gives; the app holds it, once per session and stored values, and again after retokenise."
       - "A raised run that fails, or succeeds after a failure the app shows (the run op's failed_before), counts as a change and gives back its chain, since either flips the status signal; so a capsule reacting to its own status stops at its chain budget, and a run refused for its budget keeps the exhausted chain until a fresh input. A run the runtime refuses outright (a payload its trigger refuses) gives back no chain, so the app keeps the one it handed in."
+  - id: map_layers
+    date: "2026-11-10"
+    title: The app map shows one layer at a time, and Locate shows a capsule in the shell
+    status: accepted
+    context: >-
+      Goal 23 (REQ-0035) asks for layers for structure, logic and wires, data bindings and settings, settings items in
+      the map, and that selecting a capsule shows where it is in the shell. The map's tree already draws every capsule
+      under its home with search; the image holds each logic capsule's renderer (logic_graph or logic_node), its wires,
+      a machine's states, each capsule's bindings and family binding, each setting's layers, and the image's own
+      settings, with the confidential ones listed.
+    decision: >-
+      Decided by the builder (wwud; owner can overturn). A Layer choice (a select, one Tab stop) sits above the search.
+      Structure keeps every row. Logic keeps each logic_graph with its type, parts and wires and a machine's states,
+      and each logic_node with its op. Data bindings keeps each capsule with a well-formed input binding (port, source
+      kind and ref) or a family binding. Settings keeps each capsule with a setting resolved above the catalogue
+      default, its value and the layer it comes from, and lists the image's own settings above the tree. A layer keeps
+      its items' ancestors so each shows where it lives, and search narrows within the layer. A confidential setting's
+      value is never shown. The focused row offers Locate beside Zoom in: it refuses on the row a hidden capsule, one
+      inside a hidden capsule, or one no page holds and nothing holding it is drawn; otherwise it opens the page that
+      holds the capsule and focuses it, or the nearest drawn capsule holding it, with a notice whose Dismiss focuses
+      that capsule again. Nothing is saved; the layer resets when the Map is drawn anew.
+    consequences:
+      - "app/src/app-map.tsx mapLayer and the Layer choice; app/src/locate.tsx useLocate, given to the app_map renderer as locate; 24 words in packages/cas/frame/text.en-GB.json."
+      - "Logic drawn as wires (thin for values, thick for order), a stub that zooms to its other end, the minimap and the matrix views are later slices of goal 23."
   - id: matrix_in_app_map
     date: "2026-11-10"
     title: The app map shows the capability matrix as a Types capsule, and the command bar offers each type's matrix actions

@@ -31,6 +31,8 @@ export interface AppImage {
   themes?: Record<string, Theme>
   settings?: Record<string, { definition: { value_type: Fields; default: unknown }; layers: Record<string, Fields> }>
   capsules: Record<string, Capsule>
+  // Each machine by its capsule id, as capc compiles it; the app map's logic layer names its states.
+  machines?: Record<string, { states?: unknown }>
   text: Record<string, Record<string, { text: string }>>
   // The settings the labels make confidential (capc emit): a history says they changed, never their values.
   confidential_settings?: string[]

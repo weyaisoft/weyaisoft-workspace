@@ -43,6 +43,7 @@ import { HistoryContext, useHistoryMemory } from './history'
 import './style.css'
 import { MachineTrace } from './machine-trace'
 import { useEffectHandlers } from './effect-handlers'
+import { useLocate } from './locate'
 
 type Point = { x: number; y: number }
 export interface CapsuleBox {
@@ -366,7 +367,9 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
   }, barRuntime?.raise)
   // What a live machine run asks the app to do (goal 13): its notices show with the store's own.
   const effectNotices = useEffectHandlers(barRuntime, image, locale, pages, frame.choosePage, elements.current, root, signals)
-  const shownNotices = effectNotices ? <>{notices}{effectNotices}</> : notices
+  // The app map's Locate (goal 23): shows a capsule's page and focuses it; its notice shows with the others.
+  const located = useLocate(image, locale, pages, frame.choosePage, elements.current, root)
+  const shownNotices = effectNotices || located.notice ? <>{notices}{effectNotices}{located.notice}</> : notices
   const dock = useDockMoves(image, locale, root, elements.current, moved.moves, drawn,
     () => framedCapsules(image, layout, root, frame, folds, given), machines?.drag)
   // The drawing components keep their identity while the frame state or the image changes, so choosing a page, tab or
@@ -377,7 +380,8 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
   const map = useMemo(() => { let mapped: MapRow[] | undefined; return () => mapped ??= mapRows(image, locale) }, [image, locale])
   // The app map's coordinates are the box map's (goal 14): the same measure as window.capsuleBoxes and layout.box.
   const boxes = useMemo(() => boxOf(elements.current), [])
-  const drawnNow = useMemo(() => ({ image, layout, locale, floatRanks, map, boxes }), [image, layout, locale, floatRanks, map, boxes])
+  const locate = located.locate
+  const drawnNow = useMemo(() => ({ image, layout, locale, floatRanks, map, boxes, locate }), [image, layout, locale, floatRanks, map, boxes, locate])
   useLayoutEffect(() => {
     const element = elements.current.get(root)
     if (element) return keepStacking(image, element, elements.current)
@@ -648,12 +652,13 @@ function SpacingHost({ owner, host, gap, structure, image, sequence, framed = fa
 interface Drawn {
   image: AppImage; layout: Scene; locale: string; floatRanks: ReturnType<typeof floatingPriorities>; map: () => MapRow[]
   boxes: BoxOf
+  locate: (id: string) => string | undefined
 }
 const DrawnContext = createContext<Drawn | undefined>(undefined)
 
 function drawing(registry: Record<string, Renderer>, contracts: Record<string, Contract>, elements: Map<string, HTMLElement>) {
   function Content({ id, ancestors, form, problem }: { id: string; ancestors: string[]; form: Form; problem?: string }) {
-    const { image, layout, locale, map, boxes } = useContext(DrawnContext)!
+    const { image, layout, locale, map, boxes, locate } = useContext(DrawnContext)!
     const frame = useFrame(), folds = useContext(FoldContext), stored = useContext(StoredContext)
     const capsule = image.capsules[id]
     // lifecycle.runs_hidden: while this capsule draws its program's status or count, a timed program's steps redraw this
@@ -797,6 +802,7 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
         op={opName(capsule)} ports={capsule.ports} binding={capsule.family?.binding} setting={bound}
         status={status} count={count} map={renderer === 'app_map' ? map() : undefined}
         boxes={renderer === 'app_map' ? boxes : undefined}
+        locate={renderer === 'app_map' ? locate : undefined}
         world={renderer === 'history' ? { image, locale } : undefined}
         part={name => ({ 'data-part': name, 'data-part-of': id })}
         folded={folds.folded(id)} fold={foldable(capsule) ? () => folds.toggle(id) : undefined} /></>

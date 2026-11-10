@@ -5,7 +5,7 @@
 // id when there is none; search ignores case and keeps each match's ancestors.
 import { expect, test } from 'vitest'
 import casImage from '../cas-image.json'
-import { boxTemplate, boxWords, mapMatches, mapRows } from './app-map'
+import { boxTemplate, boxWords, mapLayer, mapMatches, mapRows, mapSay } from './app-map'
 import type { AppImage } from './image'
 
 const image = (capsules: Record<string, { home?: string; title?: string }>, words: Record<string, string> = {}) => ({
@@ -65,4 +65,91 @@ test('a box reads in the map\'s words, layout.box\'s decimals, units kept with t
   const older = boxTemplate(key => { throw Error(`no text for ${key}`) })
   expect(boxWords(older, box)).toBe('At 84.875, 137.5 px, 38.734375 × 26 px')
   expect(boxWords(boxTemplate(() => ' '), { x: -0, y: 0.1 + 0.2, width: 1e-10, height: 2 })).toBe('At 0, 0.3 px, 0 × 2 px')
+})
+
+// Goal 23 (decision map_layers): each layer's items and their lines, from the image alone.
+const layered = (capsules: Record<string, Record<string, unknown>>, extra: Record<string, unknown> = {}) => ({
+  capsules: Object.fromEntries(Object.entries(capsules).map(([id, fields]) => [id, {
+    text: {}, settings: {}, ...fields, declaration: { id, type: { id: 'note', version: 1 }, ...fields.declaration as object } }])),
+  text: { 'en-GB': {} }, ...extra,
+}) as unknown as AppImage
+const say = (key: string, gaps: Record<string, string> = {}) => `${key}(${Object.entries(gaps).map(([gap, value]) => `${gap}=${value}`).join(',')})`
+const own = (value: unknown) => ({ policy: 'free', layers: { catalogue_default: { value: 0 }, own: { value } } })
+
+test('structure is no layer: every row stays', () => {
+  expect(mapLayer(layered({ a: {} }), 'structure', say)).toBeUndefined()
+})
+
+test('logic lists each graph with its type, parts and wires, a machine\'s states, and each step\'s op', () => {
+  const view = mapLayer(layered({
+    run: { renderer: 'logic_graph', declaration: { type: { id: 'script', version: 1 },
+      wires: [{ from: { capsule: 'run.a', port: 'out' }, to: { capsule: 'run.b', port: 'in' } }, { from: 'bad' }] } },
+    'run.a': { renderer: 'logic_node', home: { capsule: 'run' }, declaration: { logic: { op: { name: 'const' } } } },
+    'run.b': { renderer: 'logic_node', home: { capsule: 'run' }, declaration: { type: { id: 'end', version: 1 } } },
+    page: { renderer: 'page' },
+  }, { machines: { run: { states: { docked: {}, floating: {} } } } }), 'logic', say)!
+  expect(Object.fromEntries(view.lines)).toEqual({
+    run: ['cas.map.logic_graph(type=script,parts=2,wires=1)', 'cas.map.logic_states(list=docked, floating)'],
+    'run.a': ['cas.map.logic_step(op=const)'], 'run.b': ['cas.map.logic_step(op=end)'] })
+  expect(view.settings).toEqual([])
+})
+
+test('bindings lists each well-formed input binding and what a family member stands for', () => {
+  const view = mapLayer(layered({
+    add: { declaration: { bindings: [{ port: 'a', source: { kind: 'variable', ref: 'count' } }, { port: 'b' }, 'bad'] } },
+    tab: { family: { binding: { kind: 'record', key: 'cas.pages.showcase' } } },
+    plain: {},
+  }), 'bindings', say)!
+  expect(Object.fromEntries(view.lines)).toEqual({ add: ['cas.map.binding(port=a,kind=variable,ref=count)'],
+    tab: ['cas.map.stands_for(kind=record,key=cas.pages.showcase)'] })
+})
+
+test('settings lists each setting above the catalogue default with its layer, the image\'s own settings, and never a confidential value', () => {
+  const view = mapLayer(layered({
+    a: { settings: { 'placement.order': own(2), 'text.secret': own('hush'),
+      'appearance.opacity': { policy: 'free', layers: { catalogue_default: { value: 100 } } } } },
+    b: { settings: { 'placement.order': { policy: 'off', layers: { own: { value: 4 } } } } },
+  }, { confidential_settings: ['text.secret', 'content.hidden'], settings: {
+    'content.zoom': { definition: { default: 5 }, layers: { catalogue_default: { value: 5 }, personal: { value: 7 } } },
+    'content.hidden': { definition: { default: 'x' }, layers: { own: { value: 'shh' } } },
+    'content.plain': { definition: { default: { a: 1 } }, layers: { own: { empty: true } } },
+  } }), 'settings', say)!
+  expect(Object.fromEntries(view.lines)).toEqual({ a: [
+    'cas.map.setting(setting=placement.order,value=2,layer=cas.map.from_own())',
+    'cas.map.setting(setting=text.secret,value=cas.map.confidential(),layer=cas.map.from_own())'] })
+  expect(view.settings).toEqual([
+    'cas.map.setting(setting=content.hidden,value=cas.map.confidential(),layer=cas.map.from_own())',
+    'cas.map.setting(setting=content.plain,value={"a":1},layer=cas.map.from_catalogue_default())',
+    'cas.map.setting(setting=content.zoom,value=7,layer=cas.map.from_personal())'])
+  expect(JSON.stringify(view, (_, value) => value instanceof Map ? Object.fromEntries(value) : value)).not.toMatch(/hush|shh/)
+})
+
+test('a layer keeps its items and their ancestors, and search narrows within it', () => {
+  const rows = mapRows(image({ app: {}, 'app.page': { home: 'app' }, 'app.page.run': { home: 'app.page' }, 'app.bar': { home: 'app' },
+    'app.bar.step': { home: 'app.bar' } }), 'en-GB')
+  const only = new Set(['app.page.run', 'app.bar.step'])
+  expect([...mapMatches(rows, '', only)].sort()).toEqual(['app', 'app.bar', 'app.bar.step', 'app.page', 'app.page.run'])
+  expect([...mapMatches(rows, 'RUN', only)].sort()).toEqual(['app', 'app.page', 'app.page.run'])
+  expect([...mapMatches(rows, 'app.page', only)].sort()).toEqual(['app', 'app.page', 'app.page.run'])
+  expect([...mapMatches(rows, '', new Set())]).toEqual([])
+})
+
+test('the CAS image: every logic capsule is in the logic layer, every bound one in bindings, every word is in the text table', () => {
+  const cas = casImage as unknown as AppImage
+  const word = (key: string) => cas.text['en-GB'][key].text
+  const strict = mapSay(word), asked: string[] = []
+  const check = (key: string, gaps?: Record<string, string>) => { asked.push(key); return strict(key, gaps) }
+  const logic = mapLayer(cas, 'logic', check)!, bindings = mapLayer(cas, 'bindings', check)!, settings = mapLayer(cas, 'settings', check)!
+  const ids = Object.keys(cas.capsules)
+  expect([...logic.lines.keys()].sort()).toEqual(ids.filter(id => ['logic_graph', 'logic_node'].includes(cas.capsules[id].renderer ?? '')).sort())
+  expect([...bindings.lines.keys()].sort()).toEqual(ids.filter(id => {
+    const capsule = cas.capsules[id] as unknown as { declaration: { bindings?: unknown[] }; family?: unknown }
+    return (capsule.declaration.bindings?.length ?? 0) > 0 || capsule.family !== undefined
+  }).sort())
+  expect(logic.lines.get('casmachines.popout')).toContain('States: docked, floating')
+  expect(settings.settings.some(line => line.includes('(confidential)') || line.includes('= confidential'))).toBe(true)
+  for (const key of new Set([...asked, 'cas.map.layer', 'cas.map.layer_none', 'cas.map.app_settings', 'cas.map.locate', 'cas.map.locate_hidden',
+    'cas.map.locate_undrawn', 'cas.map.located_in', ...['structure', 'logic', 'bindings', 'settings'].map(each => `cas.map.layers.${each}`)]))
+    expect(() => word(key), key).not.toThrow()
+  expect(mapSay(() => { throw Error('none') })('cas.map.locate')).toBe('cas.map.locate')
 })

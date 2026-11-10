@@ -50,6 +50,8 @@ export interface RendererView {
   // An app_map's box map: a drawn capsule's box by the measure window.capsuleBoxes gives agents and layout.box reports
   // (goal 14), so the map and agents use the same coordinates.
   boxes?: BoxOf
+  // An app_map's Locate (goal 23, src/locate.ts): shows the capsule in the shell, or gives the reason it can't.
+  locate?: (id: string) => string | undefined
   // A history's drawn image and locale, which its rollback panel reads capsule titles, setting labels and layers from
   // (src/rollback.tsx).
   world?: { image: AppImage; locale: string }

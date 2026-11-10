@@ -24694,6 +24694,30 @@ files:
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 888af0d3886db348665a43880f9a3b6945603dc755275f7b710280a870fe1b7c
+- path: app/src/locate.tsx
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0017 BRN-0023 BRN-0032 REQ-0035 ARC-0016 IMP-0021).
+  references:
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0035
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0016
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0021
+    reviewed_revision: 5
+    review_note: Mapped when the file was added; reviewed against revision 5.
+  reviewed_sha256: null
 - path: app/src/machine-trace.tsx
   role: implementation
   mode: inline
@@ -24802,6 +24826,33 @@ files:
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
   reviewed_sha256: 340c3a7c03216b5dce8269ef5bab39d131bcf144902c4bd1f228d57c725678c7
+- path: app/src/map-layers.test.tsx
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0017 BRN-0023 BRN-0032 REQ-0035 ARC-0016 IMP-0021 TST-0019).
+  references:
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0035
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0016
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0021
+    reviewed_revision: 5
+    review_note: Mapped when the file was added; reviewed against revision 5.
+  - id: TST-0019
+    reviewed_revision: 5
+    review_note: Mapped when the file was added; reviewed against revision 5.
+  reviewed_sha256: null
 - path: app/src/map-types.test.tsx
   role: test
   mode: inline

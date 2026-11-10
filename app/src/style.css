@@ -236,6 +236,11 @@ body { margin: 0; }
 [data-form="icon"] > .capsule-count-badge { position: absolute; top: 0; right: 0; min-width: 0; margin: 0; padding: 0 3px; font-size: 0.65em; }
 /* The app map (src/app-map.tsx, ticket 2707): its labelled search field, then one row per capsule, indented under its
    home. A long id wraps rather than widen the page at 375 px; each row is at least 24 px high to point at. */
+/* Goal 23: the Layer choice above the search, laid out as the search field is; a layer row's lines read as a zoom
+   node's ports do. */
+.app-map-layer { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 8px; }
+.app-map-layer > select { min-height: 24px; max-width: 100%; font: inherit; color: var(--theme-text); background: var(--theme-surface); border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); padding: 0 4px; }
+.app-map-layer > select:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 1px; }
 .app-map-search { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 8px; }
 .app-map-search > input { flex: 1 1 12em; min-width: 0; max-width: 100%; min-height: 24px; font: inherit; color: var(--theme-text); background: var(--theme-surface); border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); padding: 2px 6px; }
 .app-map-tree { list-style: none; margin: 0; padding: 0; }
