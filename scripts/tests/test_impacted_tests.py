@@ -391,6 +391,17 @@ class Run(unittest.TestCase):
         self.assertIn("FAILED first", err.getvalue())
         self.assertIn("boom", err.getvalue())
 
+    def test_each_step_says_when_it_starts_and_when_it_passes(self):
+        steps = [{"name": "first", "cwd": ROOT, "run": [sys.executable, "-c", "pass"]},
+                 {"name": "second", "cwd": ROOT, "run": [sys.executable, "-c", "pass"]}]
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(impacted_tests.run(steps), 0)
+        lines = out.getvalue().splitlines()
+        self.assertEqual([line.split()[0] + " " + line.split()[-1] for line in lines[:4]],
+                         ["run first", "ok first", "run second", "ok second"])
+        self.assertTrue(lines[-1].startswith("impacted tests: 2 steps passed"))
+
     def test_a_traced_step_is_shown_as_the_plain_unittest_run(self):
         step = {"name": "scripts test test_x.py", "traced": "test_x.py", "run": ["python", "-c", "long"]}
         self.assertEqual(impacted_tests.shown(step),

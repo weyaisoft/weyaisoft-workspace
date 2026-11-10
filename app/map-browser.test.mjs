@@ -249,12 +249,14 @@ for (const width of [1440, 375]) {
       await expect.poll(() => tree.locator('[data-map-row="casmachines.popout"] [role="alert"]').allTextContents()).toEqual([word('cas.map.locate_undrawn')])
       expect(await shown(page)).toEqual([MAP])
       await layer.selectOption('structure')
-      // As a person would: type in the search, Tab into the rows it keeps, End to the Theme field's row (the last), then
-      // Tab past Zoom in to Locate.
+      // As a person would: type in the search, Tab into the rows it keeps, End to the last (the follow-device switch,
+      // which the search also keeps), up one to the Theme field's row, then Tab past Zoom in to Locate.
       await tree.locator('[data-map-search]').focus()
       await page.keyboard.type('cas.pages.settings.theme')
       await page.keyboard.press('Tab')
       await page.keyboard.press('End')
+      await expect.poll(() => page.evaluate(() => document.activeElement?.dataset.mapRow)).toBe('cas.pages.settings.theme-follow-device')
+      await page.keyboard.press('ArrowUp')
       await expect.poll(() => page.evaluate(() => document.activeElement?.dataset.mapRow)).toBe('cas.pages.settings.theme')
       await page.keyboard.press('Tab')
       await page.keyboard.press('Tab')
