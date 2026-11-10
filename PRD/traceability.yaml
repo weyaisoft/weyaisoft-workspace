@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 2c6c34bdd9e81e08651ac5a20d2f49a677bd23130ad99fa90a9088cb536946ce
+  reviewed_sha256: f42141b38ff548d3905ff2f1b3c3fd34aa82a396e05e422ade9e443be75d0406
 - path: README.md
   role: support
   mode: inline
@@ -12981,7 +12981,7 @@ files:
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Mapped when the file was added; reviewed against revision 6.
-  reviewed_sha256: 05e0aa58e2af32530b438221da9a85afc71a9c101573dd1ce34ba2f0e444fe3c
+  reviewed_sha256: 2dc858abb74fe0871997e5e7ca0e3672f38217bfde0a7aa6ed8bfaa004dfa87b
 - path: app/grip-overlap-browser.test.mjs
   role: test
   mode: inline
@@ -16370,7 +16370,7 @@ files:
   - id: TST-0018
     reviewed_revision: 6
     review_note: Ticket 2095 - exercise the header brand alongside the other focus stops in forward and reverse walks.
-  reviewed_sha256: 97e406196136efd663d2375b2cf2b7acfd039ae14c2dd692fcb4ad83ea96e2b6
+  reviewed_sha256: 02d1ba09c709eee83d2a4075a875c8ea7d4a8d87b278ce8bfe1a74d09ad415c2
 - path: app/screen-harness.html
   role: test
   mode: inline
