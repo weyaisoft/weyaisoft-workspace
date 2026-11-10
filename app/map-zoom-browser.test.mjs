@@ -272,6 +272,31 @@ for (const width of [1440, 375]) {
       expect(row.y + row.height).toBeLessThanOrEqual(viewport.height)
       expect(await page.locator('[data-map-minimap-current]').getAttribute('data-map-minimap-current')).toBe(picked)
       await expect.poll(seen).toBeGreaterThan(before)
+      // The minimap stays in the window above the picked row, which it doesn't cover, and still does after more scrolling.
+      const strip = await minimap.boundingBox()
+      expect(strip.y).toBeGreaterThanOrEqual(0)
+      expect(strip.y + strip.height).toBeLessThanOrEqual(row.y)
+      await page.mouse.wheel(0, 2000)
+      await expect.poll(() => minimap.boundingBox().then(after => Math.round(after.y))).toBe(0)
+      // A floating bar (positioned, with no z-index, later in the page) still paints over the stuck strip.
+      expect(await page.evaluate(() => {
+        const strip = document.querySelector('[data-map-minimap]').getBoundingClientRect(), bar = document.createElement('div')
+        bar.style.cssText = `position: fixed; left: ${strip.left}px; top: 0; width: 40px; height: 40px`
+        document.body.append(bar)
+        const over = document.elementFromPoint(strip.left + 20, 20) === bar
+        bar.remove()
+        return over
+      })).toBe(true)
+      // Keys and Tab never leave the focused row, or a button in it, under the strip, even with the row scrolled under it.
+      const clear = () => page.evaluate(() => document.activeElement.getBoundingClientRect().top >=
+        document.querySelector('[data-map-minimap]').getBoundingClientRect().bottom - 0.5)
+      for (const key of ['ArrowUp', 'Home', 'End', 'ArrowUp']) {
+        await page.keyboard.press(key)
+        await expect.poll(clear, key).toBe(true)
+      }
+      await page.mouse.wheel(0, (await page.evaluate(() => document.activeElement.getBoundingClientRect().top)) - 20)
+      await page.keyboard.press('Tab')
+      await expect.poll(clear, 'Tab').toBe(true)
       expect(await fits(page)).toBe(true)
       expect(errors).toEqual([])
     } finally { await page.close() }
@@ -306,9 +331,19 @@ for (const width of [1440, 375]) {
         await expect.poll(() => page.evaluate(() => document.querySelector('[data-map-diagram-box]').scrollLeft)).toBeGreaterThan(0)
         expect(await page.locator('[data-map-diagram-box]').getAttribute('aria-label')).toBe(word('cas.map.diagram'))
       }
-      // The box's own size, not a new zoom, decides whether it scrolls: narrowed in place, it becomes a focus stop.
-      await page.setViewportSize({ width: 320, height: 700 })
-      await expect.poll(() => page.evaluate(() => document.querySelector('[data-map-diagram-box]').tabIndex)).toBe(0)
+      // The box's own size, not a new zoom, decides whether it scrolls: climate.guard fits at 1440, and narrowed in place
+      // its box becomes a focus stop.
+      if (width === 1440) {
+        await page.keyboard.press('Escape')
+        await page.getByLabel(word('cas.map.search')).fill('climate.guard')
+        await page.locator('[data-map-row="climate.guard"]').focus()
+        await page.locator('[data-map-row="climate.guard"] .app-map-zoom').click()
+        await expect.poll(focused.bind(null, page)).toBe('crumb:climate.guard')
+        expect(await page.evaluate(() => { const box = document.querySelector('[data-map-diagram-box]'); return box.scrollWidth > box.clientWidth })).toBe(false)
+        expect(await page.evaluate(() => document.querySelector('[data-map-diagram-box]').tabIndex)).toBe(-1)
+        await page.setViewportSize({ width: 320, height: 700 })
+        await expect.poll(() => page.evaluate(() => document.querySelector('[data-map-diagram-box]').tabIndex)).toBe(0)
+      }
       expect(errors).toEqual([])
     } finally { await page.close() }
   })

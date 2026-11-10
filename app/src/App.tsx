@@ -19,7 +19,7 @@ import { DockMoveContext, useDockMoves } from './drag-move'
 import { capsuleTitle } from './rename'
 import { outerPart, renderers, type Renderer } from './renderers'
 import { mapRows, type MapRow } from './app-map'
-import { activeTheme, capsuleOpacity, designSheet, framelessStyle, opacitySheet, themeStyle, useReducedMotion } from './theme'
+import { activeTheme, capsuleOpacity, capsuleShape, themeShape, designSheet, framelessStyle, opacitySheet, ruleEdges, themeStyle, useColourScheme, useReducedMotion, useThemeClock } from './theme'
 import { collapseSequence, drawnForm, flowed } from './forms'
 import { attachKeys } from './keys'
 import { arrange, BarGrip, BarSlot, barSettings, FrameContext, FrameHost, frameProps, useFrame, useFrameState, type Form, type Frame } from './frame'
@@ -401,8 +401,14 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
   // Goal 14: each capsule whose behaviour.spatial is on is told its box after a layout pass or a resize (src/spatial.ts).
   useLayoutBoxes(image, () => measureCapsules(elements.current), barRuntime?.raise)
   // The picked theme's tokens are custom properties on the app root, which every capsule's style reads (ticket 2679).
-  const theme = useMemo(() => { try { return { style: themeStyle(activeTheme(image, root)) } } catch (error) { return { error: (error as Error).message } } },
-    [image, root])
+  // Goal 22: it follows the device's light or dark setting and the app's theme rules by page and time of day.
+  const scheme = useColourScheme(), now = useThemeClock(useMemo(() => ruleEdges(image, root), [image, root]))
+  const theme = useMemo(() => {
+    try {
+      const active = activeTheme(image, root, { device: scheme, page: frame.page, now })
+      return { style: themeStyle(active), shape: themeShape(active) }
+    } catch (error) { return { error: (error as Error).message } }
+  }, [image, root, scheme, frame.page, now])
   // The drawn app capsule's state.reduced_motion, published on the document root for style.css's motion rules (ticket 2317).
   useReducedMotion(image, root)
   const help = useHelp(image, root, elements.current)
@@ -426,7 +432,7 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
     <StoredContext.Provider value={stored}><SettingEditContext.Provider value={edits}><DockMoveContext.Provider value={dock}>
     <LayoutContext.Provider value={layouts}><NoticeContext.Provider value={shownNotices}><CommandLineContext.Provider value={commands}>
     <HistoryContext.Provider value={history}><DrawnContext.Provider value={drawnNow}><StoreStateContext.Provider value={states}>
-    <Draw id={root} ancestors={[]} style={theme.style} />
+    <ThemeShapeContext.Provider value={theme.shape!}><Draw id={root} ancestors={[]} style={theme.style} /></ThemeShapeContext.Provider>
     </StoreStateContext.Provider></DrawnContext.Provider></HistoryContext.Provider></CommandLineContext.Provider></NoticeContext.Provider>
     {/* Beside the capsules, so a redraw of them (a new image) never re-inserts what's already been spoken. */}
     <SettingAnnouncer />
@@ -661,6 +667,8 @@ interface Drawn {
   locate: (id: string) => string | undefined
 }
 const DrawnContext = createContext<Drawn | undefined>(undefined)
+// The drawn theme's shape token (goal 22), the frame's shape for every capsule that sets none of its own.
+const ThemeShapeContext = createContext('rounded')
 
 function drawing(registry: Record<string, Renderer>, contracts: Record<string, Contract>, elements: Map<string, HTMLElement>) {
   function Content({ id, ancestors, form, problem, state, stateId }: { id: string; ancestors: string[]; form: Form; problem?: string
@@ -879,6 +887,8 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
     // A capsule that gave way to its row's lack of room (ticket 2427) stays its icon: in full it would not fit, so its
     // alerts are still drawn and announced inside the icon.
     const { shape, problem } = shapeOf(capsule, form, alerted && !gaveWay)
+    // Goal 22: its own appearance.shape, else the theme's (capsuleShape says which capsules a clipped one frames).
+    const outline = capsuleShape(image, id, useContext(ThemeShapeContext), { form: shape, floats: !!floats })
     const opacity = capsuleOpacity(capsule)
     const opacityRule = opacitySheet(id, opacity)
     // Neutral priorities (off, or layer 1 without on_top) preserve the existing order without a stacking
@@ -887,7 +897,7 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
     useLayoutEffect(() => { elements.get(id)?.dispatchEvent(new Event('capsule-stack-change', { bubbles: true })) }, [id, floats, priority])
     const surface = <section data-capsule-id={id} data-renderer={capsule.renderer} data-form={shape}
       data-floating={floats ? 'true' : undefined} data-capsule-state={shownState} aria-busy={state === 'loading' ? true : undefined}
-      data-frameless={setting(capsule, 'appearance.frameless') === true ? 'true' : undefined}
+      data-frameless={setting(capsule, 'appearance.frameless') === true ? 'true' : undefined} data-shape={outline}
       data-part={outerPart(capsule.renderer ?? '', shape)} data-part-of={id} tabIndex={0}
       aria-label={floating ? `${title ?? ''} (${floatingLabel})` : title} data-pop-out={frame.machines?.popOut(id)} {...extra}
       style={{ ...style, ...extra.style, ...framelessStyle(capsule),

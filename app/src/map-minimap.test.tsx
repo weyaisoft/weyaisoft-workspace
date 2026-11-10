@@ -54,14 +54,19 @@ test('the minimap draws a bar per shown row, follows search and the layer, and m
   fireEvent.change(within(tree()).getByRole('combobox', { name: word('cas.map.layer') }), { target: { value: 'logic' } })
   expect(bars()).toBe(rowIds().length)
   // One row or none needs no minimap.
+  fireEvent.change(within(tree()).getByRole('combobox', { name: word('cas.map.layer') }), { target: { value: 'structure' } })
+  fireEvent.change(within(tree()).getByRole('searchbox'), { target: { value: 'acme.kilolux' } })
+  expect(rowIds()).toEqual(['acme.kilolux'])
+  expect(minimap()).toBeNull()
   fireEvent.change(within(tree()).getByRole('searchbox'), { target: { value: 'no such capsule' } })
+  expect(rowIds()).toEqual([])
   expect(minimap()).toBeNull()
 })
 
 test('a click on the minimap makes the row under it current, a focus stop with focus; the rows on screen are shaded', () => {
   render(<ImageView image={structuredClone(cas) as unknown as AppImage} pageId={MAP} />)
   const ids = rowIds()
-  vi.spyOn(SVGElement.prototype, 'getBoundingClientRect').mockReturnValue({ left: 100, width: ids.length * 2, top: 0, height: 40 } as DOMRect)
+  vi.spyOn(SVGElement.prototype, 'getBoundingClientRect').mockReturnValue({ left: 100, width: ids.length * 2, top: 0, bottom: 40, height: 40 } as DOMRect)
   const target = Math.floor(ids.length * 0.6)
   fireEvent.click(minimap()!, { clientX: 100 + target * 2 + 1 })
   const row = tree().querySelector<HTMLElement>(`[data-map-row="${CSS.escape(ids[target])}"]`)!
@@ -69,7 +74,12 @@ test('a click on the minimap makes the row under it current, a focus stop with f
   expect(row).toHaveAttribute('tabindex', '0')
   expect(row).toHaveAttribute('data-focus-stop')
   expect(minimap()!.querySelector('[data-map-minimap-current]')!.getAttribute('data-map-minimap-current')).toBe(ids[target])
-  // Rows 3 to 9 are on screen: a resize reads them again.
+  // A click past either end picks the first or last row.
+  fireEvent.click(minimap()!, { clientX: 100 + ids.length * 2 })
+  expect(document.activeElement).toBe(tree().querySelector(`[data-map-row="${CSS.escape(ids.at(-1)!)}"]`))
+  fireEvent.click(minimap()!, { clientX: 50 })
+  expect(document.activeElement).toBe(tree().querySelector(`[data-map-row="${CSS.escape(ids[0])}"]`))
+  // Rows 3 to 9 are in the window, but rows 3 and 4 are under the minimap (its bottom at 40): a resize reads 5 to 9.
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
     const index = ids.indexOf(this.dataset.mapRow ?? '')
     return (index < 0 ? { top: 0, bottom: 0, height: 0 } : { top: (index - 3) * 20, bottom: (index - 2) * 20, height: 20 }) as DOMRect
@@ -78,5 +88,8 @@ test('a click on the minimap makes the row under it current, a focus stop with f
   vi.spyOn(window, 'requestAnimationFrame').mockImplementation(callback => { callback(0); return 1 })
   act(() => { window.dispatchEvent(new Event('resize')) })
   const seen = minimap()!.querySelector('[data-map-minimap-seen]')!
-  expect([seen.getAttribute('x'), seen.getAttribute('width')]).toEqual(['3', '7'])
+  expect([seen.getAttribute('x'), seen.getAttribute('width')]).toEqual(['5', '5'])
+  // The current row's mark is 12px across whatever the row count: the strip is two pixels a row, so six rows.
+  const mark = minimap()!.querySelector('[data-map-minimap-mark]')!.getAttribute('d')!.match(/h (-?[\d.]+)/)![1]
+  expect(Number(mark)).toBe(6)
 })

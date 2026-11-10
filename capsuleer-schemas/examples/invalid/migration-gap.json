@@ -1,8 +1,8 @@
 {
  "schema": "capsuleer/migration@1",
  "layer": "setting-catalogue",
- "from_version": 8,
- "to_version": 9,
+ "from_version": 9,
+ "to_version": 10,
  "steps": [
   {
    "op": "retire_values",

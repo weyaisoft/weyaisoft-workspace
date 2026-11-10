@@ -3144,6 +3144,52 @@ entries:
       - capsuleer-schemas/examples/invalid/text-wired-secret.json
       - capsuleer-schemas/examples/invalid/secret-wired-other-purpose.json
   - date: "2026-11-10"
+    task_id: goal22a_theme_follow_rules
+    summary: Goal 22 slice a - with Follow device on, the app's theme follows the device's light or dark mode live; ordered theme rules by page and time of day pick the theme otherwise, and the person's own pick wins. Settings catalogue 8 adds appearance.theme_follow_device and appearance.theme_rules, and Settings shows a Follow device switch beside Theme.
+    status: verified
+    changes:
+      - "Settings catalogue 8 (release 7 kept, migration 8, ledger, text) with appearance.theme_follow_device and appearance.theme_rules; capc checks each rule (theme the world holds, times of day, page); decision theme_follow_rules_and_shapes."
+      - "app/src/theme.ts - activeTheme's order (own Follow device, own theme, first matching rule, Follow device for everyone, theme for everyone, default), the live device query, and a rule clock that aims at each edge's wall-clock time and reads the clock again when the page shows or takes focus; a Follow device value that isn't on or off is an error."
+      - "The Settings Follow device switch from a capsule document; one valid example (theme-follow-and-rules.json) and four refused ones; the store's catalogue tests step to version 8."
+      - "PRD/triage.md - the review and UI check points (global override and Follow device, a from-equals-to rule, a rule page naming a non-page, the Theme field showing the pick while Follow device chooses)."
+    verification:
+      - "From app/ - src/theme.test.tsx 29 passed; the sleep and Follow device value tests fail on the earlier theme.ts. fork/capsule-store - cargo test --test catalogue_revisions 19 passed, --test as_of 8 passed. capsule-compiler - incremental 23 passed, corpus 3 and catalogue_changes 5 passed. scripts.tests.test_dev_store_refresh 62 passed."
+      - "Code review (internal review-high): blocking - a stale trace hash and the store's catalogue tests not stepped to 8; non-blocking - the rule clock across a clock change and sleep, Follow device type, the example's page rule, a stale comment, no page-switch test. All fixed (53946699); the re-review passed, with three stale comments fixed after it."
+      - "UI check (internal qa-high, headless, store copy temp/cas-22): pass - keyboard Tab and Space turn the switch on and off with focus kept after the save redraws; mouse and label clicks work; with it on the app restyles in 110-157 ms on a device flip with no reload; at 1440, 375 and 320 no sideways overflow; announced as switch Follow device, checked; one non-blocking point on triage."
+      - "Live check on a fresh copy of owner's store (temp/cas-22, store port 3423) - the refresh stepped the setting catalogue from 1 to 8 one released version at a time; at 1440 and 320, Follow device on, the device going light restyled the app (surface #14171c to #f3f5f8) in 68 ms and 53 ms, and back again, with 1 page load, no sideways overflow and no console errors."
+      - "Local gate at ef49925f (scripts/ci.py --event pr --base origin/main, origin/main 3d739169) - 17 steps passed in 2846.7s, vitest related on 61 changed files 1486.2s."
+    evidence:
+      - app/src/theme.test.tsx
+      - app/src/theme.ts
+      - fork/capsule-store/tests/catalogue_revisions.rs
+  - date: "2026-11-10"
+    task_id: goal22b_theme_tokens
+    summary: Goal 22 slice b - a theme may carry a wallpaper (none, dots, grid, wash), a density (compact, comfortable, spacious) and a shape (rounded, square, squircle, bevel, notch, scoop), each under its own name; a capsule's own appearance.shape wins over the theme's. Goal 22 is finished with it.
+    status: verified
+    changes:
+      - "theme.schema.json gains the three token kinds, each a fixed list of values; capc refuses one under another name (T_TOKEN), and the three stay outside the rule that every theme declares the default theme's tokens (resolve.rs, emit.rs OPTIONAL_TOKEN_KINDS), so the shipped themes and any theme a store holds keep working (06170597)."
+      - "app/src/theme.ts - the wallpaper draws from the theme's own colours behind the app and its pages, the density scales the pad token, and capsuleShape gives each capsule its own shape or the theme's; app/src/App.tsx sets data-shape and app/src/style.css draws each shape, a clipped one with its focus ring inside the edge."
+      - "Review fix (f6a6c55f, decision theme_follow_rules_and_shapes) - a clipped shape (bevel, notch, scoop) frames only a capsule that hosts no others, drawn in full and not floating; the app and its pages are never shaped."
+      - "Examples - valid theme-blueprint.json (grid, compact, bevel) and capsule-own-shape.json; refused, pinned capsule-shape-unknown.json, theme-token-misnamed.json and theme-wallpaper-url.json. The Blueprint example is in the CAS and demo images, so the theme tests expect it, and the old-store test worlds leave it out (137b09f7, 843c2a72)."
+      - "PRD/triage.md - seven non-blocking findings from the reviews and the UI check (edges and focus rings on cut corners, padding under a cut, flat forms under square or squircle, a silent fallback for an own clipped shape, a rendered check of the drawn form, short capsules, overlays)."
+    verification:
+      - "Rust - capsule-compiler suite passed; capsule-store suite passed after the Blueprint exclusion (18 binaries, 131 tests); capc corpus passed (88 valid documents, 523 refused examples each with its pinned refusal, as the re-review ran it)."
+      - "App - src/theme.test.tsx 36 passed after the review fix, with tests that a clipped shape spares the app, pages, hosts, icons and floating capsules and that switching to a shipped theme clears shape, wallpaper and density; tsc clean."
+      - "Live check on a fresh copy of owner's store (temp/cas-22b, ports 3424/5294): Theme offered Dark and Light; Try a theme... with theme-blueprint.json added Blueprint; picking it set the grid wallpaper and a 9px pad and bevelled 20 capsules (25 before the review fix) with no page reload; no overflow at 1440 or 320; the focus ring 3px solid at -3px; back to Dark cleared every shape; 0 console errors."
+      - "Reviews (internal review-high): round 1 fail - clipped shapes cut floating children and trapped their stacking, cut the app's corners, and hid an icon's badge and marker; fixed in f6a6c55f. Round 2 pass; its non-blocking points on triage."
+      - "UI check (internal qa-high): pass - six pages at 1440, 375 and 320, keyboard only, Blueprint and four more shapes added through Try a theme...; Dark and Light unchanged; menus and the About modal close with Escape and return focus. Non-blocking points on triage."
+      - "Local gates at b766e1bc - scripts/ci.py --event pr --base origin/main passed (16 steps in 3022.1s, after merging origin/main and fixing test_dev_store_refresh for the Blueprint theme); scripts/validate_traceability.py --base origin/main passed."
+    evidence:
+      - app/src/theme.ts
+      - app/src/theme.test.tsx
+      - app/src/style.css
+      - capsuleer-schemas/schemas/theme.schema.json
+      - capsuleer-schemas/examples/valid/theme-blueprint.json
+      - capsuleer-schemas/examples/valid/capsule-own-shape.json
+      - capsuleer-schemas/examples/invalid/capsule-shape-unknown.json
+      - capsuleer-schemas/examples/invalid/theme-token-misnamed.json
+      - capsuleer-schemas/examples/invalid/theme-wallpaper-url.json
+  - date: "2026-11-10"
     task_id: goal20_component_type_revisions
     summary: Goal 20 slices a and b - a use pins an exact component revision or follows the latest; a changed type default reaches every capsule without its own value; an exact use behind its component keeps running the revision it pins, held, and its Map row offers the newer revision with Move up.
     status: verified
@@ -3183,3 +3229,45 @@ entries:
     evidence:
       - app/src/live-store.test.tsx
       - app/src/live-store.ts
+  - date: "2026-11-10"
+    task_id: goal23a_map_layers
+    summary: Goal 23 slice a - the app map shows one layer at a time (structure, logic and wires, data bindings, settings) with each item's lines and the image's own settings, and the focused row's Locate shows its capsule in the shell.
+    status: verified
+    changes:
+      - "Decision map_layers (builder, wwud). app/src/app-map.tsx - mapLayer and the Layer choice: a logic graph's type, parts, wires and machine states, a step's op, each input binding and what a family member stands for, each setting above the catalogue default with its value and layer, and the app's own settings, searchable by setting; a confidential value shows as confidential; 26 CAS words (3f2e311f, 847909bf)."
+      - "app/src/locate.tsx - Locate opens the page holding the capsule and focuses it, or the nearest drawn capsule holding it with a notice whose Dismiss is a focus stop; it refuses on its row a capsule no page or bar holds, a hidden one (saying when Restore can't bring it back) or one inside a hidden capsule (3f2e311f, 964caff9, d0741575)."
+      - "app/src/store.ts withStoredValues - the drawn image lists a setting with any value stored secret in confidential_settings, as capc labels it, so an image emitted before the secret was stored still hides it (63d34ad9)."
+      - "app/screen-check.mjs names the map's Layer choice and Locate as focus stops (63d34ad9)."
+      - "PRD/triage.md - the effect notice's Dismiss focus gap, Locate inside a closed bar, the bottom bar's closed strip outline, and another person's secret personal value."
+    verification:
+      - "From app/ - src/app-map.test.ts 13 and src/map-layers.test.tsx 5 passed; tsc clean. The stored-secret and search checks each failed with their fix taken out. Browser: map, map-types, keyboard-reach, map-zoom, keyboard-pass and hide-restore, 61 passed; frameless-edges-screen 12 passed after the screen check learnt the new stops."
+      - "Code review (internal review-high): round 1 fail - the new Tab stops broke the browser tests, and the app settings resolved in key order; fixed. Round 2 fail - the new files lacked their trace origins; fixed. Round 3 pass, with two points: a value stored secret after the image was emitted showed, and search ignored the app settings; both fixed (63d34ad9). Round 4 pass, with two non-blocking points: another person's secret personal value (triage), and a stronger stored-secret test."
+      - "UI check (internal qa-high, headless, store copy, 1440, 375 and 320 px and by keyboard): fail - the notice's Dismiss was no focus stop and under 24 px; both fixed (964caff9); three other points on triage."
+      - "Live check on a copy of owner's store (temp/cas-23, store port 3423) - the Layer choice offers four layers; structure 580 rows, logic 493, bindings 159, settings 140 with 2 app settings, the confidential one shown as confidential; search theme in settings keeps 3 rows; Locate of cas.pages.settings.theme opens the Settings page and focuses it; no sideways overflow at 1440 or 320 px; one page load, no console errors."
+      - "Local gate - scripts/ci.py --event pr --base origin/main: 14 steps passed (119.9s)."
+    evidence:
+      - app/src/app-map.test.ts
+      - app/src/map-layers.test.tsx
+      - app/map-browser.test.mjs
+      - app/src/locate.tsx
+  - date: "2026-11-10"
+    task_id: goal23b_map_wires
+    summary: Goal 23 slice b - a zoom on the app map draws its children as a diagram, thin lines for value wires and thick ones for a script's order, with the order in words, and each stub zooms to where its other end is drawn and offers Locate there.
+    status: verified
+    changes:
+      - "Decision map_wires (builder, wwud). app/src/app-map.tsx Diagram - boxes in columns by longest path, a line that skips columns takes a slot in each column it crosses so it runs between boxes, loops (found by a walk in node order) run over the top in lanes and tracks of their own, each line leaves and enters at its own point an arrow apart (a box grows to fit), lands on a straight 14px run, and every gap widens to the steepest climb; arrows keep one size in drawing units; boxes fit their measured titles; the drawing shrinks to 0.8 at most, then scrolls in its own box, a labelled focus stop while it scrolls (11ad4b34, 000e85eb, 2eac8c85, 503d80e6, ee806d4a, 51569f0b)."
+      - "app/src/app-map.tsx - a stub zooms to its other end's parent and focuses that end's node, which offers Locate (refused with its reason where the shell draws no such capsule); a stub to a missing capsule stays words; 3 CAS words (cas.map.diagram among them)."
+      - "app/screen-check.mjs names the diagram's box as a focus stop; app/src/style.css draws the diagram box and clears the Locate ring from the id."
+      - "PRD/triage.md - a tree-row click moving focus to the Capsules section, and layer search saying no capsule matches when the layer hides it."
+    verification:
+      - "From app/ - src/map-wires.test.tsx 10, src/map-zoom.test.ts and src/map-layers.test.tsx: 28 passed; related to src/app-map.tsx 2096 passed; map-zoom-browser.test.mjs 12 passed; tsc clean. The climb-gap check failed with the climb term taken out (expected 42 to be at least 42.67). The narrowing check passes with the ResizeObserver taken out too, since a window resize re-renders the page; the observer stays for a box that changes size without one."
+      - "Code review (internal review-high): round 1 pass, with the drawing unreadable at phone width and the pop-out machine having no stub (both taken up). Round 2 fail - ends at a busy box 3 to 4px apart under 24px stroke-sized arrows; fixed (503d80e6). Round 3 pass, with four fixes lacking tests; tests added (ee806d4a). Round 4 pass, with five small points (a climb-gap test, the final-run check, the gap comment, a shadowed name, the resize check proving nothing at 375); all fixed (51569f0b)."
+      - "UI check (internal qa-high, headless, store copy, 1440, 375 and 320 px and by keyboard): round 1 fail - lines under boxes, the pop-out machine has no stub, an unreadable scale and stacked arrows; fixed (000e85eb, 503d80e6). Round 2 pass over all 580 zooms and 8 stubs, by keyboard and mouse, with three points: climbing lines bunching (fixed, ee806d4a), the Locate ring over the id (fixed, ee806d4a), layer search wording (triage)."
+      - "Live check on a copy of owner's store (temp/cas-23b, store port 3424) - alerts.log draws a 1.5px value line and a 4px order line with its order in words, at 1440 and 320 px; on climate.guard.checks Tab reaches the stub and Enter arrives at climate.guard.pick, focused, with 4 value lines; the Logic layer finds both pop-out machines, casmachines.popout zooming to 7 nodes, 0 stubs and a diagram; no sideways overflow; one page load, no console errors. Screenshots of errorcases.s and signals.flips show no line through a box and each arrow at its own point, and the arrived node's focused Locate clear of the id."
+      - "The goal's check names the pop-out machine for clicking a stub and pressing Locate; on this store neither pop-out machine has a stub and Locate refuses both, so the check ran on climate.guard.checks (decision map_wires) - put to owner."
+      - "Local gate - scripts/ci.py --event pr --base origin/main: 14 steps passed (105.6s)."
+    evidence:
+      - app/src/app-map.tsx
+      - app/src/map-wires.test.tsx
+      - app/map-zoom-browser.test.mjs
+      - app/screen-check.mjs

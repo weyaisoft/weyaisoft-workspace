@@ -168,16 +168,16 @@ fn as_of_just_before_the_oldest_entry_undoes_every_entry() {
     assert_eq!(setting_values_as_of(&later, 0, None, None).unwrap_err(), "Revision 0 is before the log began; the log covers revisions 2 to 3");
 }
 
-/// The shipped world at setting catalogue version 7 without the corpus change set that steps from it, on a build that
-/// ships 8, as catalogue_revisions.rs plays a carried migration.
-fn catalogue_store() -> MemoryStore { load(&["examples/valid/change-set-catalogue-revision.json"], Some(8)) }
+/// The shipped world at setting catalogue version 8 without the corpus change set that steps from it, on a build that
+/// ships 9, as catalogue_revisions.rs plays a carried migration.
+fn catalogue_store() -> MemoryStore { load(&["examples/valid/change-set-catalogue-revision.json"], Some(9)) }
 fn example(file: &str) -> Value {
     let (_, text) = embedded::BASELINE.iter().find(|(name, _)| name.replace('\\', "/").ends_with(&format!("examples/valid/{file}"))).unwrap();
     let mut change: Value = serde_json::from_str(text).unwrap();
     change["check_only"] = json!(false);
     change
 }
-/// The valid example's step from 7 to 8 at `base`, carrying a migration that maps the stored opacity override of 90 to
+/// The valid example's step from 8 to 9 at `base`, carrying a migration that maps the stored opacity override of 90 to
 /// 50 and retires every layout.width value.
 fn migrating(base: u64) -> Value {
     let mut change = example("change-set-catalogue-revision.json");
@@ -185,7 +185,7 @@ fn migrating(base: u64) -> Value {
     change["catalogues"][0]["revise"] = json!([{"id":"appearance.opacity","group":"appearance",
         "value_type":{"kind":"int","min":0,"max":50,"unit":"percent"},"default":50,"scopes":["shared","personal"],
         "label_key":"setting.appearance.opacity.label","since":1,"help_key":"setting.appearance.opacity.help"}]);
-    change["catalogues"][0]["migration"] = json!({"schema":"capsuleer/migration@1","layer":"setting-catalogue","from_version":7,"to_version":8,"steps":[
+    change["catalogues"][0]["migration"] = json!({"schema":"capsuleer/migration@1","layer":"setting-catalogue","from_version":8,"to_version":9,"steps":[
         {"op":"map_value","setting":"appearance.opacity","map":[{"from":90,"to":50}]},
         {"op":"retire_values","setting":"layout.width","reason":"Widths are set by the layout now."}]});
     change

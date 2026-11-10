@@ -3519,7 +3519,7 @@ export namespace text {
 export namespace theme {
 
   /**
-   * A theme is a set of named tokens. Design part styles and appearance settings refer to tokens by name; a theme switch changes every part that refers to a token. Each token has a kind so a colour token can't be used as a size.
+   * A theme is a set of named tokens. Design part styles and appearance settings refer to tokens by name; a theme switch changes every part that refers to a token. Each token has a kind so a colour token can't be used as a size. A wallpaper, density or shape token is named for its kind: wallpaper draws behind the app and its pages from the theme's own colours (never a URL), density scales the pad token (compact 0.75, comfortable 1, spacious 1.5), and shape is the frame's shape for every capsule that sets no appearance.shape of its own.
    */
   export interface Theme {
     schema: ThemeSchema;
@@ -3534,7 +3534,7 @@ export namespace theme {
 
   export type ThemeColourScheme = "dark" | "light";
 
-  export type ThemeTokensValue = ThemeTokensValueColour | ThemeTokensValuePx | ThemeTokensValueFont | ThemeTokensValueShadow | ThemeTokensValueFontSize | ThemeTokensValueAnimation;
+  export type ThemeTokensValue = ThemeTokensValueColour | ThemeTokensValuePx | ThemeTokensValueFont | ThemeTokensValueShadow | ThemeTokensValueFontSize | ThemeTokensValueAnimation | ThemeTokensValueWallpaper | ThemeTokensValueDensity | ThemeTokensValueShape;
 
   export interface ThemeTokensValueColour {
     kind: ThemeTokensValueColourKind;
@@ -3583,6 +3583,33 @@ export namespace theme {
   export type ThemeTokensValueAnimationKind = "animation";
 
   export type ThemeTokensValueAnimationValue = "none" | "pulse" | "glow" | "shimmer" | "fade_in" | "slide_in";
+
+  export interface ThemeTokensValueWallpaper {
+    kind: ThemeTokensValueWallpaperKind;
+    value: ThemeTokensValueWallpaperValue;
+  }
+
+  export type ThemeTokensValueWallpaperKind = "wallpaper";
+
+  export type ThemeTokensValueWallpaperValue = "none" | "dots" | "grid" | "wash";
+
+  export interface ThemeTokensValueDensity {
+    kind: ThemeTokensValueDensityKind;
+    value: ThemeTokensValueDensityValue;
+  }
+
+  export type ThemeTokensValueDensityKind = "density";
+
+  export type ThemeTokensValueDensityValue = "compact" | "comfortable" | "spacious";
+
+  export interface ThemeTokensValueShape {
+    kind: ThemeTokensValueShapeKind;
+    value: ThemeTokensValueShapeValue;
+  }
+
+  export type ThemeTokensValueShapeKind = "shape";
+
+  export type ThemeTokensValueShapeValue = "rounded" | "square" | "squircle" | "bevel" | "notch" | "scoop";
 }
 
 /**
