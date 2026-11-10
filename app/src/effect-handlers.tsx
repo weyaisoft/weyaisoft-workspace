@@ -7,15 +7,19 @@ import type { AppImage } from './image'
 // effect_handlers_in_cas). navigate shows the page the capsule is, or else focuses the capsule; notice shows its message's
 // text in the app's notice area, to whoever is using the app, since CAS runs for one person; request needs an approval
 // this app has no screen for yet, so it says so and runs nothing, as does a handler the app doesn't know.
-// A navigate or notice given no usable value (a secret, or one the runtime doesn't know) says so rather than guessing.
+// signals takes reset_signals: the capsule's signals take new baselines at their next observation (goal 15, decision
+// capsule_signals).
+// A navigate, notice or signals effect given no usable value (a secret, or one the runtime doesn't know) says so rather
+// than guessing.
 // Dismissing a notice hands focus to the next notice's Dismiss, else the previous one's, else the app root.
 export function useEffectHandlers(runtime: BarRuntime | undefined, image: AppImage, locale: string, pages: string[],
-  choosePage: (page: string) => void, elements: Map<string, HTMLElement>, root?: string): ReactNode {
+  choosePage: (page: string) => void, elements: Map<string, HTMLElement>, root?: string,
+  resetSignals?: (capsule: string) => void): ReactNode {
   const [notices, setNotices] = useState<{ key: number; text: string }[]>([])
   const [focus, setFocus] = useState<{ id: string; key: number }>()
   const keys = useRef(0)
-  const now = useRef({ image, locale, pages, choosePage })
-  now.current = { image, locale, pages, choosePage }
+  const now = useRef({ image, locale, pages, choosePage, resetSignals })
+  now.current = { image, locale, pages, choosePage, resetSignals }
   const word = (key: string) => now.current.image.text[now.current.locale]?.[key]?.text ?? key
   useEffect(() => runtime?.onEffect?.((effect: HandedEffect) => {
     const notice = (text: string) => setNotices(previous => [...previous, { key: ++keys.current, text }])
@@ -27,7 +31,10 @@ export function useEffectHandlers(runtime: BarRuntime | undefined, image: AppIma
       else setFocus({ id: target, key: ++keys.current })
     } else if (effect.handler === 'notice') notice(message === undefined ? `${word('cas.effect.no_value')} ${effect.action}` : word(message))
     else if (effect.handler === 'request') notice(`${word('cas.effect.awaits_approval')} ${effect.action}`)
-    else notice(`${word('cas.effect.cannot_run')} ${effect.action}`)
+    else if (effect.handler === 'signals' && effect.action === 'reset_signals' && now.current.resetSignals) {
+      if (target === undefined) notice(`${word('cas.effect.no_value')} ${effect.action}`)
+      else now.current.resetSignals(target)
+    } else notice(`${word('cas.effect.cannot_run')} ${effect.action}`)
   }), [runtime?.onEffect])
   // After the run's redraw, so a capsule that moved (a pop-out) is focused where it is now drawn.
   useEffect(() => { if (focus) elements.get(focus.id)?.focus() }, [focus, elements])

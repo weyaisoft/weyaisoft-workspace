@@ -33,6 +33,7 @@ import { useBarRuntime, type BarRuntime } from './bar-runtime'
 import { floatingLabel } from './capsule-machines'
 import { useBarSizes } from './bar-size'
 import { useLayoutBoxes } from './spatial'
+import { useRendererSignals } from './signals'
 import { countBadge, drawsOutputs, statusLine } from './status-line'
 import { fittedImage, type StoredValueError } from './store'
 import { useKeepFocus, useLiveStore } from './live-store'
@@ -350,8 +351,15 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
     (refusedEntriesOf(compiled ?? saved).some(entry => entry.id === pageId) || layout.unplaced.has(pageId)) ? undefined : pageId,
   [pageId, pages, compiled, saved, layout])
   const frame = useFrameState(root, pages, shownPage, barRuntime, barSizes)
+  // Goal 15: each capsule that switches on its moved, visible or focused signal is told when it flips (src/signals.ts).
+  // A capsule with no client box (display: none, as a hidden form) isn't drawn.
+  const resetSignals = useRendererSignals(image, id => {
+    const element = elements.current.get(id)
+    return element?.isConnected && element.getClientRects().length ? measureCapsule(id, element).box : undefined
+  }, id => foldable(image.capsules[id]) && folds.folded(id), id => elements.current.get(id)?.contains(document.activeElement) ?? false,
+  barRuntime?.raise)
   // What a live machine run asks the app to do (goal 13): its notices show with the store's own.
-  const effectNotices = useEffectHandlers(barRuntime, image, locale, pages, frame.choosePage, elements.current, root)
+  const effectNotices = useEffectHandlers(barRuntime, image, locale, pages, frame.choosePage, elements.current, root, resetSignals)
   const shownNotices = effectNotices ? <>{notices}{effectNotices}</> : notices
   const dock = useDockMoves(image, locale, root, elements.current, moved.moves, drawn,
     () => framedCapsules(image, layout, root, frame, folds, given), machines?.drag)

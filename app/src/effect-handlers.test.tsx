@@ -26,12 +26,12 @@ const known = (value: string) => ({ state: 'known', value })
 const effect = (handler: string, action: string, ports: HandedEffect['ports']): HandedEffect =>
   ({ step: `${action}.step`, action, handler, ports, moves_money: false, needs_approval: handler === 'request', compensation_of: null, capsule: 'app.thing' })
 
-function setUp() {
+function setUp(resetSignals?: (capsule: string) => void) {
   const takers = new Set<(effect: HandedEffect) => void>()
   const runtime = { onEffect(take: (effect: HandedEffect) => void) { takers.add(take); return () => { takers.delete(take) } } } as unknown as BarRuntime
   const choosePage = vi.fn(), elements = new Map<string, HTMLElement>()
   function Host() {
-    const notices = useEffectHandlers(runtime, image, 'en-GB', ['app.page'], choosePage, elements, 'app.thing')
+    const notices = useEffectHandlers(runtime, image, 'en-GB', ['app.page'], choosePage, elements, 'app.thing', resetSignals)
     return <div><button type="button" ref={element => { if (element) elements.set('app.thing', element) }}>Thing</button>{notices}</div>
   }
   const view = render(<Host />)
@@ -114,4 +114,20 @@ test('a navigate or notice given no usable value, such as a secret, says so and 
     "This action was given nothing the app can use, so it hasn't run: notify",
   ])
   expect(choosePage).not.toHaveBeenCalled()
+})
+
+// Goal 15 (REQ-0044, decision capsule_signals): reset_signals, on the signals handler, makes the capsule it names take new
+// baselines; one given no usable capsule says so. Any other signals action is one this slice's app can't run yet.
+test('reset_signals resets the signals of the capsule it names', () => {
+  const reset = vi.fn()
+  const { hand } = setUp(reset)
+  hand(effect('signals', 'reset_signals', { capsule: known('app.thing') }))
+  expect(reset).toHaveBeenCalledWith('app.thing')
+  expect(screen.queryByRole('status')).toBeNull()
+  hand(effect('signals', 'reset_signals', { capsule: { state: 'secret' } as unknown as HandedEffect['ports'][string] }))
+  expect(reset).toHaveBeenCalledTimes(1)
+  expect(screen.getByRole('status')).toHaveTextContent(`${words['cas.effect.no_value']} reset_signals`)
+  hand(effect('signals', 'retokenise', { capsule: known('app.thing') }))
+  expect(reset).toHaveBeenCalledTimes(1)
+  expect(screen.getAllByRole('status')[1]).toHaveTextContent(`${words['cas.effect.cannot_run']} retokenise`)
 })
