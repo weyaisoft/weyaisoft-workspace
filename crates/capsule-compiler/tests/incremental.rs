@@ -1245,7 +1245,7 @@ fn catalogue_revisions_save_as_a_full_check_of_the_saved_world() {
     assert!(session.state_binding(1) != Session::with_world(&options).state_binding(1), "the catalogue is part of the binding");
 
     // A world without the held step: the shipped corpus at version 8, which holds no migration from 8 (ticket 2697, goals
-    // 1, 12, 14 and 15). A set first saves stored values the documents don't hold, then the revision to 8 caps opacity at 50 and carries a
+    // 1, 12, 14, 15 and 22). A set first saves stored values the documents don't hold, then the revision to 9 caps opacity at 50 and carries a
     // migration that maps the saved override of 90 to 50 and weight.panel's own weight of 3 to 2, and retires every
     // layout.width value.
     let held = ["change-set-catalogue-revision.json"];

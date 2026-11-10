@@ -321,7 +321,7 @@ fn image(store: &MemoryStore) -> Value { serde_json::from_str(&store.image.as_re
 /// themes, and a restarted store holds light.
 #[test]
 fn a_theme_the_world_lacks_saves_as_a_row_of_its_own_and_the_next_emit_carries_it() {
-    let mut store = loaded(&["themes/light.json"], None);
+    let mut store = loaded(&["themes/light.json", "examples/valid/theme-follow-and-rules.json"], None);
     emit_app_image(&mut store).unwrap();
     assert_eq!(image(&store)["themes"].as_object().unwrap().keys().collect::<Vec<_>>(), ["dark"]);
     let values = store.settings.clone();
@@ -428,16 +428,16 @@ fn an_old_stores_first_refresh_step_with_the_shipped_themes_passes_the_release_c
 
 /// Goal 2: a store more than one version behind is stepped by the build's refresh through each version this build
 /// released (setting-ledger.json's records), one set each. A build that ships 8 saves an old store's step from 1 to 2,
-/// then its steps from 2 to 3, 3 to 4, 4 to 5, 5 to 6 and 6 to 7 under the migrations the world holds, each as the refresh builds it from the
+/// then its steps from 2 to 3, 3 to 4, 4 to 5, 5 to 6, 6 to 7 and 7 to 8 under the migrations the world holds, each as the refresh builds it from the
 /// release (store_trust: a step saves only what was released); a version it never released stays refused.
 /// The step to 4 revises appearance.theme from a choice to a theme reference: a stored light survives it, and only
 /// after it can a person pick a theme the world adds. Goal 12: the step to 5 adds the drag and layout-switch machine
-/// settings, and the stored light survives that too. Goal 14: the step to 6 adds behaviour.spatial, and goal 15's step to 7 the
-/// five behaviour.signal_* switches.
+/// settings, and the stored light survives that too. Goal 14: the step to 6 adds behaviour.spatial, goal 15's step to 7 the
+/// five behaviour.signal_* switches, and goal 22's step to 8 Follow device and the theme rules.
 /// Expected red before the fix: the step to 2 was refused with R_CATALOGUE_SHIPPED on a build that ships 3.
 #[test]
 fn a_store_behind_steps_through_each_released_version_to_the_shipped_one() {
-    assert_eq!(released_catalogue_versions(), [2, 3, 4, 5, 6, 7]);
+    assert_eq!(released_catalogue_versions(), [2, 3, 4, 5, 6, 7, 8]);
     let mut store = old(None);
     assert_eq!(store.ships_catalogue_version(), 8);
     // The step to 2 brings the settings since 2 as release 2 defined them, as refresh sends it (appearance.theme among
@@ -494,15 +494,23 @@ fn a_store_behind_steps_through_each_released_version_to_the_shipped_one() {
     apply(&mut store, &sixth).unwrap_or_else(|e| panic!("the released step to version 6: {e}"));
     assert_eq!(tagged(&store, "capsuleer/setting-catalogue@1")[0]["version"], 6);
     assert_eq!(held(&store), Some(json!("light")), "the stored light survives the step to 6 as well");
-    // Goal 15: the step to the shipped 7 adds the five signal switches, revising nothing.
-    let last = refresh_step(&store);
-    let added: Vec<&Value> = last["catalogues"][0]["add"].as_array().unwrap().iter().map(|s| &s["id"]).collect();
+    // Goal 15: the step to 7 adds the five signal switches, revising nothing.
+    let seventh = refresh_step(&store);
+    let added: Vec<&Value> = seventh["catalogues"][0]["add"].as_array().unwrap().iter().map(|s| &s["id"]).collect();
     assert_eq!(added, [&json!("behaviour.signal_changed"), &json!("behaviour.signal_moved"), &json!("behaviour.signal_visible"),
         &json!("behaviour.signal_focused"), &json!("behaviour.signal_status")]);
-    assert_eq!(last["catalogues"][0]["revise"], json!([]));
-    apply(&mut store, &last).unwrap_or_else(|e| panic!("the step to the shipped version 7: {e}"));
+    assert_eq!(seventh["catalogues"][0]["revise"], json!([]));
+    apply(&mut store, &seventh).unwrap_or_else(|e| panic!("the released step to version 7: {e}"));
     assert_eq!(tagged(&store, "capsuleer/setting-catalogue@1")[0]["version"], 7);
     assert_eq!(held(&store), Some(json!("light")), "the stored light survives the step to 7 as well");
+    // Goal 22: the step to the shipped 8 adds Follow device and the theme rules, revising nothing.
+    let last = refresh_step(&store);
+    let added: Vec<&Value> = last["catalogues"][0]["add"].as_array().unwrap().iter().map(|s| &s["id"]).collect();
+    assert_eq!(added, [&json!("appearance.theme_follow_device"), &json!("appearance.theme_rules")]);
+    assert_eq!(last["catalogues"][0]["revise"], json!([]));
+    apply(&mut store, &last).unwrap_or_else(|e| panic!("the step to the shipped version 8: {e}"));
+    assert_eq!(tagged(&store, "capsuleer/setting-catalogue@1")[0]["version"], 8);
+    assert_eq!(held(&store), Some(json!("light")), "the stored light survives the step to 8 as well");
     // A person's value naming a theme the same set adds now fits.
     apply(&mut store, &with_sea(person("sea", Some(1), 8))).unwrap_or_else(|e| panic!("an added theme picked at version 8: {e}"));
     assert_eq!(held(&store), Some(json!("sea")));
@@ -611,11 +619,11 @@ fn a_catalogue_step_holding_content_this_build_did_not_release_is_refused() {
     assert_eq!(released_added["catalogues"][0]["add"][0]["id"], "behaviour.drag_machine");
     released_added["catalogues"][0]["add"][0]["label_key"] = json!("setting.appearance.opacity.label");
     refused_unreleased(&at_4, vec![("changed setting at a released version", released_added)], "spec.catalogues[0]", 5);
-    // At the shipped version: the step from 6 to 7 adds the signal switches; one with another default is refused.
+    // At the shipped version: the step from 7 to 8 adds Follow device and the theme rules; one with another default is refused.
     let mut at_7 = at_4.clone();
     while held_version(&at_7) < 7 { let step = refresh_step(&at_7); apply(&mut at_7, &step).unwrap_or_else(|e| panic!("real step: {e}")); }
     let mut shipped_changed = refresh_step(&at_7);
-    assert_eq!(shipped_changed["catalogues"][0]["add"][0]["id"], "behaviour.signal_changed");
+    assert_eq!(shipped_changed["catalogues"][0]["add"][0]["id"], "appearance.theme_follow_device");
     shipped_changed["catalogues"][0]["add"][0]["default"] = json!(true);
     refused_unreleased(&at_7, vec![("changed setting at the shipped version", shipped_changed)], "spec.catalogues[0]", 8);
     // A world without the step's migration (the newest, since the chain it holds can have no gap) takes it carried, and
@@ -657,10 +665,12 @@ fn the_refreshs_released_steps_are_accepted_one_after_another() {
     }
     // A store loaded while version 1 already listed the settings release 2 dates since 2 (commits 7eb80c33 to 5dc839fa)
     // holds them since 1, which no step can change: its step to 2 revises nothing and is still the release. Its ledger
-    // names only release 2's settings, since those added later (goal 12's machines at 5, goal 14's spatial at 6, goal 15's signals at 7) weren't
+    // names only release 2's settings, since those added later (goal 12's machines at 5, goal 14's spatial at 6, goal 15's signals at 7, goal 22's theme settings at 8) weren't
     // written yet.
     let early_ids: Vec<Value> = release_file(2)["settings"].as_array().unwrap().iter().map(|s| s["id"].clone()).collect();
-    let sources = embedded::BASELINE.iter().filter(|(n, _)| !n.replace('\\', "/").ends_with(UNHELD[0])).map(|(n, t)| {
+    // Left out: the corpus change set, and goal 22's example, which uses settings released after 2.
+    const LATER: [&str; 2] = [UNHELD[0], "examples/valid/theme-follow-and-rules.json"];
+    let sources = embedded::BASELINE.iter().filter(|(n, _)| !LATER.iter().any(|u| n.replace('\\', "/").ends_with(u))).map(|(n, t)| {
         let mut doc: Value = serde_json::from_str(t).unwrap();
         if doc["schema"] == "capsuleer/setting-catalogue@1" {
             doc = release_file(2);

@@ -169,6 +169,7 @@ export function activeTheme(image: AppImage, root: string, context: ThemeContext
     return themes[id]
   }
   const picked = resolvedSetting(image, capsule, 'appearance.theme'), follow = resolvedSetting(image, capsule, 'appearance.theme_follow_device')
+  if (follow !== undefined && typeof follow.value !== 'boolean') throw Error(`Follow device on ${root} is ${JSON.stringify(follow.value)}, not on or off. Recompile the image.`)
   const device = () => {
     const base = named(picked?.value)
     if (!context.device || base.colour_scheme === context.device) return base
@@ -204,7 +205,9 @@ const localTime = (at = new Date()) => ((at.getHours() * 60 + at.getMinutes()) *
 // The time of day the app's theme rules see, while any rule has a window: the latest window edge (midnight counts as one)
 // at or before the local time now. Rules only change at their edges, so this holds still between them and the theme isn't
 // worked out again on every render; a timer at the next edge moves it on, and one firing a little early sets itself
-// again. Undefined while no rule has a window, which sets no timer.
+// again. The timer aims at the edge's wall-clock time (so a clock change moves it with the clock), and the clock is read
+// again when the page shows or takes focus, since a sleeping device fires timers late. Undefined while no rule has a
+// window, which sets no timer.
 export function useThemeClock(edges: number[]): number | undefined {
   const [ticks, tick] = useState(0)
   const key = edges.length ? [...new Set([0, ...edges])].sort((a, b) => a - b).join(',') : ''
@@ -213,10 +216,18 @@ export function useThemeClock(edges: number[]): number | undefined {
   const now = key ? at.filter(edge => edge <= current).at(-1) : undefined
   useEffect(() => {
     if (!key) return
-    const from = localTime()
-    const wait = Math.min(...key.split(',').map(Number).map(edge => (edge - from + DAY) % DAY || DAY))
-    const timer = setTimeout(() => tick(n => n + 1), wait)
-    return () => clearTimeout(timer)
+    const now = new Date()
+    const next = (edge: number) => {
+      const at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, edge)
+      if (at <= now) at.setDate(at.getDate() + 1)
+      return at.getTime()
+    }
+    const wait = Math.min(...key.split(',').map(Number).map(next)) - Date.now()
+    const again = () => { if (document.visibilityState !== 'hidden') tick(n => n + 1) }
+    const timer = setTimeout(again, Math.max(wait, 0))
+    document.addEventListener('visibilitychange', again)
+    window.addEventListener('focus', again)
+    return () => { clearTimeout(timer); document.removeEventListener('visibilitychange', again); window.removeEventListener('focus', again) }
   }, [key, ticks])
   return now
 }

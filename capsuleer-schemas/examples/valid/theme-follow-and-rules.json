@@ -13,14 +13,14 @@
  "text": {
   "title_key": "capsule.header.title",
   "intent": "Follows the device and switches theme by page and time.",
-  "description": "Follow device is on; the light theme shows on this app's own page, and from 07:00 to 19:00 elsewhere, and the dark one from 22:00 to 06:00."
+  "description": "Follow device is on; the light theme shows on the rooms page, and from 07:00 to 19:00 on other pages, and the dark one from 22:00 to 06:00."
  },
  "values": {
   "appearance.theme_follow_device": true,
   "appearance.theme_rules": [
    {
     "theme": "light",
-    "page": "theme.follow.rules"
+    "page": "rooms"
    },
    {
     "theme": "light",

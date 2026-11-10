@@ -299,6 +299,38 @@ test('a timed theme rule restyles the drawn app at its window\'s edge with no re
   } finally { vi.useRealTimers() }
 })
 
+// A sleeping device fires its timers late: the clock is read again when the page shows, so the theme is right at once.
+test('after the device sleeps past a rule\'s edge, showing the page again restyles the app', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+  try {
+    vi.setSystemTime(new Date(2026, 10, 10, 16, 0, 0, 0))
+    const image = await readImage(layered(['appearance.theme_rules', 'shared', [{ theme: 'light', from: 9 * HOUR, to: 17 * HOUR }]]))
+    const { container } = render(<ImageView image={image} appId="cas.app" />)
+    const surface = () => container.querySelector<HTMLElement>('[data-capsule-id="cas.app"]')!.style.getPropertyValue('--theme-surface')
+    expect(surface()).toBe(cas.themes.light.tokens.surface.value)
+    // The wall clock moves on to 18:00 while no timer runs, as on a laptop with its lid shut.
+    vi.setSystemTime(new Date(2026, 10, 10, 18, 0, 0, 0))
+    act(() => { document.dispatchEvent(new Event('visibilitychange')) })
+    expect(surface()).toBe(cas.themes.dark.tokens.surface.value)
+  } finally { vi.useRealTimers() }
+})
+
+test('a theme rule for one page restyles the drawn app when that page opens and when it closes', async () => {
+  const image = await readImage(layered(['appearance.theme_rules', 'shared', [{ theme: 'light', page: 'cas.pages.settings' }]]))
+  const view = render(<ImageView image={image} appId="cas.app" pageId="cas.pages.home" />)
+  const surface = () => view.container.querySelector<HTMLElement>('[data-capsule-id="cas.app"]')!.style.getPropertyValue('--theme-surface')
+  expect(surface()).toBe(cas.themes.dark.tokens.surface.value)
+  view.rerender(<ImageView image={image} appId="cas.app" pageId="cas.pages.settings" />)
+  expect(surface()).toBe(cas.themes.light.tokens.surface.value)
+  view.rerender(<ImageView image={image} appId="cas.app" pageId="cas.pages.home" />)
+  expect(surface()).toBe(cas.themes.dark.tokens.surface.value)
+})
+
+test('a Follow device value that is not on or off is an error, never read as on', () => {
+  expect(() => themeOf(layered(['appearance.theme_follow_device', 'shared', 'yes']), { device: 'light' }))
+    .toThrow('Follow device on cas.app is "yes", not on or off. Recompile the image.')
+})
+
 test('Settings shows a Follow device switch beside the Theme field', async () => {
   const image = await readImage(structuredClone(cas))
   const { container } = render(<ImageView image={image} pageId="cas.pages.settings" />)
