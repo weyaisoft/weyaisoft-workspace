@@ -635,3 +635,9 @@ patterns:
     approach: "When a change adds or changes a packages/cas/frame capsule, grep app/ for tests naming a sibling capsule id (the same page or showcase) and run them in their own vitest project; when it changes a file under capsuleer-schemas/schemas, run the whole capsule-compiler test suite."
     examples:
       - "2026-11-10 - goal 16's Types capsule broke shown.test.tsx (caught by review) and its view purpose broke renderer_props (caught on goal 17's branch); goal 15's signals showcase broke gallery.test.tsx (caught by the PR gate)."
+  - id: gate_ends_at_its_last_line
+    name: A gate has passed only at its own end line
+    context: Running scripts/ci.py --event pr in the background with its output in a log, and deciding when it has passed.
+    approach: "Read the log, not the shell's exit, and count the gate as passed only at its last line, `ci: gate passed`. The workflow steps' total comes halfway, before the impacted tests (cargo test, vitest related), which take most of the time. A step that prints nothing for a long time is still running; each step prints `run <name>` as it starts, so the log names it. Never stop a gate that hasn't printed its end line."
+    examples:
+      - "2026-11-10: goal 23a's and 23b's gates printed \"total ... 14 steps passed\" and were taken as passed. 23a's was then stopped during cargo test, and 23b's was killed by the 30-minute background limit during vitest related, so both merged (PRs #535, #536) without their impacted tests finishing. scripts/ci.py now ends with `ci: gate passed` or `ci: gate failed`, and both runners print `run <name>` as each step starts."

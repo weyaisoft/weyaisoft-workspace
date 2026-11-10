@@ -121,6 +121,8 @@ def run(chosen, base, event):
                   "TRACE_BASE": base, "TRACE_EVENT": EVENTS[event],
                   "RUNNER_TEMP": temp.as_posix(), "GITHUB_OUTPUT": (temp / "output").as_posix()}
         for step in chosen:
+            # Each step says when it starts, so a log read while a long step runs shows which one it is.
+            print(f"run          {step['name']}", flush=True)
             started = time.monotonic()
             try:
                 # Actions runs a step's script with `bash -e`.
@@ -140,7 +142,7 @@ def run(chosen, base, event):
                     print(f"  {line}", file=sys.stderr)
                 return 1
             print(f"ok {seconds:7.1f}s  {step['name']}", flush=True)
-    print(f"total {total:.1f}s, {len(chosen)} steps passed")
+    print(f"workflow steps: {len(chosen)} passed in {total:.1f}s", flush=True)
     return 0
 
 
@@ -174,9 +176,12 @@ def main(argv=None):
         code = run(chosen, args.base, args.event)
         if code == 0 and args.event == "pr":
             code = impacted_tests.main(["--base", args.base])
+        # The one line that says the whole gate is over; nothing before it means the gate has finished.
+        print(f"ci: gate {'passed' if code == 0 else 'failed'}", flush=True)
         return code
     except Refused as error:
         print(f"ci: {error}", file=sys.stderr)
+        print("ci: gate failed", flush=True)
         return 1
 
 
