@@ -10790,7 +10790,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 6db762df6950beff56b582b1669367f9b8e9eb46fce5c57456cc8bae50a04f0a
+  reviewed_sha256: fa7fb8f824d6f624f5f0afbef6ca0fd7f67280844fd88c34fbf280484b31659f
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -11171,7 +11171,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: 0272607a33460b48cf413cd52475c67d3112d173c39b83aa65edd0f6cebdd3bf
+  reviewed_sha256: 68b586d94f6a4f3913d2420d8517101144cbda7b5581950e1e0613a213a7c3ed
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -18138,7 +18138,7 @@ files:
   - id: TST-0018
     reviewed_revision: 6
     review_note: Ticket 2095 - About opens from the brand and shows loaded app facts with keyed labels and English fallbacks.
-  reviewed_sha256: 687ad968d27bb029ed725d3d2147903d9bd99964d41ad63abce9a67f86c60dd6
+  reviewed_sha256: 6f69bc10ef824185984fd61f23920fba3fb7baf6eb757fa671f9d123bd776a1a
 - path: app/src/app-map.test.ts
   role: test
   mode: inline
@@ -33913,7 +33913,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 5ab5a99600fab0a71a2ee4b4e706f849918fc707958256a399d582567ec4f95c
+  reviewed_sha256: 876d56cb76f8e72cf2297782b3fd26def673a56dfb55cc289f44216af1944ec3
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
@@ -34170,7 +34170,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 - the contrast check computes WCAG AA ratios from the dark theme's tokens;
       switching themes, theme rules and reduced motion are later IMP-0019 work.
-  reviewed_sha256: 8076290b8c9075a287eb9183efdc7ee8c35fc3dcd9a3b106e3c96ac2c94f397c
+  reviewed_sha256: 724a53adb0f08a98f61b6908893cb7c30aecddbc3a1c5c151f649dd86fa77b39
 - path: app/src/theme.ts
   role: implementation
   mode: inline
@@ -34324,7 +34324,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 1bbfe264172d3821c48635fde14550fd283064401742bf0b38126af3862f9207
+  reviewed_sha256: 2a7232b75f994d3b7f04af77ab6119ef05c8df97f7b76ba5d3870f741d09198d
 - path: app/setting-field-edit-browser.test.mjs
   role: test
   mode: inline
@@ -36441,7 +36441,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: a5db77a145500f6c616918829148e7c97f57fc8555da6fba82c50fd1b80c719b
+  reviewed_sha256: df02a4f575b9f464cc34856b8e90dfa54041c08e448af27cb1888299cea67ced
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -37836,7 +37836,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 8539e09974493ad522e98e0044a77da8c23ca563817bc917c5083cd2a2f27303
+  reviewed_sha256: 762d902bfe8097775e11b3b8cd1df39b848195c757b64bd4fd5aa468a6982a84
 - path: capsuleer-schemas/examples/app-image/invalid/missing-residual-pin.json
   role: support
   mode: manifest
@@ -38005,7 +38005,7 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
       and the differential to capc's corpus and nearest-name tests; no change needed here.
-  reviewed_sha256: 286c4ad3b4d37e888884d0ee0b3b90ce0ccb3d17973574c526c3b49a87b95627
+  reviewed_sha256: 2feffa21477653bda51adce21b8d54a0c14390aa8409e1cf2b12436c2582fd16
 - path: capsuleer-schemas/examples/invalid/app-with-home.json
   role: support
   mode: manifest
@@ -97358,7 +97358,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: a335a0a37cef290bd1123717f16d2c349c414df6f29dfc735065b6e649f0d7d1
+  reviewed_sha256: fe3fef8854641837bf897b7fed1501caf0c1acc24ca82a0f52f6ec0fd65f5689
 - path: capsuleer-schemas/matrix/types.json
   role: support
   mode: generated
@@ -97593,7 +97593,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: c15a520d724ea9b8658b24c2382a0c5711db685c33a7b8ec2a466bc6d6968846
+  reviewed_sha256: 6513687cdd29499370562f5d689f958a626db85a16515da9e853184b06f2ad51
 - path: capsuleer-schemas/schemas/capsule-type.schema.json
   role: support
   mode: manifest
@@ -99325,7 +99325,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed REQ-0007 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here.
-  reviewed_sha256: c8eaea7fb11e4235f08c54bd017a533e8cefb8558ac871ae9df785883aa06ce7
+  reviewed_sha256: f52d8a1f919ffe728776fd037524f698ede5dbb9dd163b0759d300c637c6b27f
 - path: capsuleer-schemas/schemas/trace.schema.json
   role: implementation
   mode: manifest
@@ -101652,7 +101652,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 11f4be2c8b8df2de2296328e5d432b22157617a4d3765d62681f2633519f3851
+  reviewed_sha256: 1a8e088f1722119fcb91d143a1493f820962c8ae3dbe2e55e624a73fbb8ad1d3
 - path: crates/capsule-compiler/src/evolution.rs
   role: implementation
   mode: inline
@@ -102928,7 +102928,7 @@ files:
   - id: REQ-0051
     reviewed_revision: 1
     review_note: Ticket 2507 - a requirement IMP-0022 implements, cited with it.
-  reviewed_sha256: 2370464a9189826e0d25c8057e27bcfdade4b7cd337d30924c8df73370aaa788
+  reviewed_sha256: ebed7958a5510e032feb89c83b0ef7113c87c71a48ab5a4314c51a85fd7618d1
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -113020,7 +113020,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 8ef72e99c897742e2412d71c480763c02cb9780d07b12cd172b99601e92b61f3
+  reviewed_sha256: 719e2ee76fc4a5c7be377c36eeece11607d2cdb76e9ed7e6266e4fff068167d2
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -113405,7 +113405,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 17be61d78a67b5a55e95d8760decbb6bda5fa862740018391c9f4807caf69700
+  reviewed_sha256: 6609faa54d96165aabb7c328c2e5f1210c51294defef2b68300f6fbbbe38be4d
 - path: decisions.yaml
   role: support
   mode: inline
@@ -113423,7 +113423,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 431ffbaf3ccf496927ea0ed1c24db3d90ce15ce72cfa2eeaa4b16d562b010bfd
+  reviewed_sha256: f8fc5ad29cb18c5f51f43bbb196c6e44073e155bc48bc1bc5915cbfa3d06678c
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -118474,7 +118474,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 5c7bd690072df0496288d8fe0ad76e5555b31ed90df9e66f5b39fd099b5d298e
+  reviewed_sha256: b6d10aeb16e618b9eff5b7660ca73cd411a08d720ee0d53cae8611fc696757f8
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -123531,7 +123531,7 @@ files:
 - path: capsuleer-schemas/examples/invalid/capsule-shape-unknown.json
   role: test
   mode: manifest
-  reason: 'JSON fixture: a capsule's appearance.shape naming a shape the catalogue lacks, refused (goal 22).'
+  reason: 'JSON fixture: a capsule''s appearance.shape naming a shape the catalogue lacks, refused (goal 22).'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -123623,7 +123623,7 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Goal 22 - a fixture for Follow device and the theme rules this acceptance test covers; reviewed against revision 5.
-  reviewed_sha256: ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+  reviewed_sha256: 9eeb4296ee49ce31adceb35da2bc38e7d03dd3cd3ab8b7a7f2eaa4115c876360
 - path: capsuleer-schemas/examples/invalid/theme-token-misnamed.json
   role: test
   mode: manifest
@@ -123719,7 +123719,7 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Goal 22 - a fixture for Follow device and the theme rules this acceptance test covers; reviewed against revision 5.
-  reviewed_sha256: ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+  reviewed_sha256: 318319bd629a3822cb5bf27ddc319417e9ce329cdefb0826e824137f52635e55
 - path: capsuleer-schemas/examples/invalid/theme-wallpaper-url.json
   role: test
   mode: manifest
@@ -123815,11 +123815,11 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Goal 22 - a fixture for Follow device and the theme rules this acceptance test covers; reviewed against revision 5.
-  reviewed_sha256: ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+  reviewed_sha256: 4fd62f9e76e23815f0e6244aa074f444598cda5cc1339674ed1d873f9b7af39b
 - path: capsuleer-schemas/examples/valid/capsule-own-shape.json
   role: test
   mode: manifest
-  reason: 'JSON fixture: a capsule setting its own notched shape, which wins over the theme's shape token (goal 22).'
+  reason: 'JSON fixture: a capsule setting its own notched shape, which wins over the theme''s shape token (goal 22).'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -123911,7 +123911,7 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Goal 22 - a fixture for Follow device and the theme rules this acceptance test covers; reviewed against revision 5.
-  reviewed_sha256: ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+  reviewed_sha256: 4362e396827595cf9f4547370d60ab1c53aa8f425218fd9e37f47457e70157ad
 - path: capsuleer-schemas/examples/valid/theme-blueprint.json
   role: test
   mode: manifest
@@ -124007,7 +124007,7 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Goal 22 - a fixture for Follow device and the theme rules this acceptance test covers; reviewed against revision 5.
-  reviewed_sha256: ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+  reviewed_sha256: d4f48db3522fdc2e961d43e1c6740b5927829f823d26ab07192eafdf500b5572
 - path: capsuleer-schemas/examples/invalid/theme-rules-no-theme.json
   role: test
   mode: manifest
@@ -133848,7 +133848,7 @@ files:
   - packages/cas/frame/pages.support.text.json
   - packages/cas/frame/text.en-GB.json
   - packages/cas/frame/pages.settings.layout-lock.json
-  reviewed_sha256: 312c33724ff29c69df0ddbf445d152414675342751cb56dea9c67e343dd19786
+  reviewed_sha256: 94b0283bd98783063ded2376bc54b86c489e64abc4f23fc00e1fa1951e4d37ee
 - path: patterns.yaml
   role: support
   mode: inline
