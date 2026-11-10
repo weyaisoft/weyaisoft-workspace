@@ -3061,7 +3061,7 @@ export namespace renderer_contracts {
         version: 1;
         props: {
           view: {
-            purpose: "What it draws. capsules - the image's compiled capsules, one row each as a tree by its home, labelled by its text.title_key (its id when it has none) and its id, with a search field over them. types - each capsule type from the capability matrix (capsuleer-schemas/matrix) with its renderer, forms, parts, what each host can hold, the events it can raise and the actions it accepts.";
+            purpose: "What it draws. capsules - the image's capsules as a tree by home, each labelled by its title (or its id) and its id, with a search field. types - each capsule type from the capability matrix with its renderer, forms, parts, what each host holds, its events and the actions it accepts.";
             value_type: {
               kind: "choice";
               values: [
