@@ -97358,7 +97358,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: a335a0a37cef290bd1123717f16d2c349c414df6f29dfc735065b6e649f0d7d1
+  reviewed_sha256: e444fe76e14adce364cab6e9a9fd410240e1dff7e04274d6f89a1be8fb48a49b
 - path: capsuleer-schemas/matrix/types.json
   role: support
   mode: generated
@@ -97593,7 +97593,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: c15a520d724ea9b8658b24c2382a0c5711db685c33a7b8ec2a466bc6d6968846
+  reviewed_sha256: 6513687cdd29499370562f5d689f958a626db85a16515da9e853184b06f2ad51
 - path: capsuleer-schemas/schemas/capsule-type.schema.json
   role: support
   mode: manifest
