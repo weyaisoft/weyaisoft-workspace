@@ -18,7 +18,7 @@
 // drawn in the zoom between those children, wherever it is declared; a capsule's own pass-through wire (both ends on its
 // own ports) is a self-wire on its node in its parent's zoom, and in its own zoom, so a capsule with no home shows it too.
 // Goal 14: the focused row of a capsule drawn on screen gives its box (cas.map.box), from the measure agents read
-// (window.capsuleBoxes) and layout.box reports, in the same decimals, and follows a resize.
+// (window.capsuleBoxes) and layout.box reports, in the same decimals, after each layout pass layout.box follows.
 import { useContext, useEffect, useId, useLayoutEffect, useMemo, useReducer, useRef, useState, type KeyboardEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { object, setting, type AppImage, type Fields } from './image'
@@ -190,15 +190,15 @@ export function AppMap({ view }: { view: RendererView }) {
   const shown = rows.filter(row => kept.has(row.id))
   // The row Tab reaches: the last one focused while it's shown, or the first shown row.
   const current = shown.some(row => row.id === active) ? active : shown[0]?.id
-  // The current row's box, measured after each commit and each resize, while its capsule is drawn.
+  // The current row's box while its capsule is drawn, measured after each commit of the map and each layout pass.
   const [box, setBox] = useState<string>()
-  const [resized, resize] = useReducer((n: number) => n + 1, 0)
-  useEffect(() => { addEventListener('resize', resize); return () => removeEventListener('resize', resize) }, [])
+  const [, passed] = useReducer((n: number) => n + 1, 0)
+  const boxes = view.boxes
+  useEffect(() => boxes?.watch(passed), [boxes])
   useLayoutEffect(() => {
-    const found = current === undefined ? undefined : view.boxes?.().find(each => each.id === current)?.box
+    const found = current === undefined ? undefined : boxes?.of(current)
     setBox(found && boxWords(view.word, found))
   })
-  void resized
   // The zoomed capsule, drawn from the image the engine draws (the layout context's), while the image holds it.
   const image = useContext(LayoutContext)?.image
   const [zoom, setZoom] = useState<string>()

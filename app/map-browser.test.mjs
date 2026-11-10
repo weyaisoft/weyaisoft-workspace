@@ -6,7 +6,9 @@
 // ignoring case, and their ancestors; clearing it shows them all. The search field and the tree are reached by Tab,
 // and the arrow keys move between rows.
 // Goal 14: the focused row of a capsule drawn on screen gives its box, the one the box map (window.capsuleBoxes, what
-// agents read) measures, in layout.box's decimals, and follows a resize; a row of a capsule not drawn gives none.
+// agents read) measures, in layout.box's decimals. It follows a resize and a layout change that redraws nothing (as a
+// header wrapping a frame later does), in page pixels while the page is scrolled; a row of a capsule not drawn, or no
+// row at all, gives none.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -192,10 +194,24 @@ for (const width of [1440, 375]) {
       await page.setViewportSize({ width: width === 1440 ? 375 : 1440, height: 900 })
       const second = await follows(TREE)
       expect(second, 'the box followed the resize').not.toBe(first)
+      // A layout change no render or resize made, while the page is scrolled: the header grows, and the tree moves down.
+      await page.evaluate(() => { document.body.style.paddingBottom = '3000px'; window.scrollTo(0, 60) })
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(60)
+      await page.evaluate(() => { document.querySelector('[data-capsule-id="cas.header"]').style.paddingTop = '45px' })
+      const third = await follows(TREE)
+      expect(third, 'the box followed the layout change').not.toBe(second)
+      await page.evaluate(() => { document.body.style.paddingBottom = ''; window.scrollTo(0, 0)
+        document.querySelector('[data-capsule-id="cas.header"]').style.paddingTop = '' })
       // Only the focused row gives a box, and a capsule that isn't drawn has none.
       expect(await page.locator('[data-map-box]').count()).toBe(1)
       await page.locator(`[data-capsule-id="${TREE}"] [data-map-search]`).fill('cas.pages.home')
       await page.locator('[data-map-row="cas.pages.home"] .app-map-title').click()
+      await expect.poll(() => page.locator('[data-map-box]').count()).toBe(0)
+      // A search that hides the focused row moves the box to the first row shown; one that matches nothing shows none.
+      await page.locator(`[data-capsule-id="${TREE}"] [data-map-search]`).fill(MAP)
+      const top = (await rows(page))[0].id
+      await follows(top)
+      await page.locator(`[data-capsule-id="${TREE}"] [data-map-search]`).fill('no capsule is called this')
       await expect.poll(() => page.locator('[data-map-box]').count()).toBe(0)
       expect(errors).toEqual([])
     } finally { await page.close() }
