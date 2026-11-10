@@ -8,15 +8,19 @@ import { type Infer as __Infer } from "spacetimedb";
 // Import all procedure arg schemas
 import * as AppImageProcedure from "../app_image_procedure";
 import * as HistoryProcedure from "../history_procedure";
+import * as LastingProcedure from "../lasting_procedure";
 import * as PersonStateProcedure from "../person_state_procedure";
 import * as ReadWorldRevisionProcedure from "../read_world_revision_procedure";
 import * as SettingValuesProcedure from "../setting_values_procedure";
 import * as SettingValuesAsOfProcedure from "../setting_values_as_of_procedure";
+import * as SettingValuesAsOfTimeProcedure from "../setting_values_as_of_time_procedure";
 
 export type AppImageArgs = __Infer<typeof AppImageProcedure.params>;
 export type AppImageResult = __Infer<typeof AppImageProcedure.returnType>;
 export type HistoryArgs = __Infer<typeof HistoryProcedure.params>;
 export type HistoryResult = __Infer<typeof HistoryProcedure.returnType>;
+export type LastingArgs = __Infer<typeof LastingProcedure.params>;
+export type LastingResult = __Infer<typeof LastingProcedure.returnType>;
 export type PersonStateArgs = __Infer<typeof PersonStateProcedure.params>;
 export type PersonStateResult = __Infer<typeof PersonStateProcedure.returnType>;
 export type ReadWorldRevisionArgs = __Infer<typeof ReadWorldRevisionProcedure.params>;
@@ -25,4 +29,6 @@ export type SettingValuesArgs = __Infer<typeof SettingValuesProcedure.params>;
 export type SettingValuesResult = __Infer<typeof SettingValuesProcedure.returnType>;
 export type SettingValuesAsOfArgs = __Infer<typeof SettingValuesAsOfProcedure.params>;
 export type SettingValuesAsOfResult = __Infer<typeof SettingValuesAsOfProcedure.returnType>;
+export type SettingValuesAsOfTimeArgs = __Infer<typeof SettingValuesAsOfTimeProcedure.params>;
+export type SettingValuesAsOfTimeResult = __Infer<typeof SettingValuesAsOfTimeProcedure.returnType>;
 

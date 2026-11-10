@@ -116,7 +116,7 @@ fn the_undo_is_in_history_with_its_maker_and_intent() {
     set_width(&mut store, "mia", 1111, None);
     store.clock_ms = SAVED_MS + 60_000;
     undo(&mut store, 1, "mia").unwrap();
-    let entries = history(&store, 10).unwrap();
+    let entries = history(&store, 10, Some("mia")).unwrap();
     assert_eq!(entries.iter().map(|e| e.revision).collect::<Vec<_>>(), vec![2, 1], "the undo is at the top; the undone entry stays");
     assert_eq!(entries[0], HistoryEntry { revision:2, name:"undo.1".into(), made_by:Maker { kind:"person".into(), id:"mia".into() },
         saved_ms:SAVED_MS + 60_000, intent:"Undo revision 1".into(), counts:ChangeCounts { reset:1, ..ChangeCounts::default() } });
@@ -191,7 +191,7 @@ fn undoing_an_undo_puts_the_undone_state_back() {
     assert_eq!(held(&store, &address(Some("mia"))), Some((json!(1111), 3)));
     undo(&mut store, 3, "mia").unwrap();
     assert_eq!(held(&store, &address(Some("mia"))), Some((json!(1222), 4)), "the redo returns the undone value");
-    assert_eq!(history(&store, 1).unwrap()[0].intent, "Undo revision 3");
+    assert_eq!(history(&store, 1, Some("mia")).unwrap()[0].intent, "Undo revision 3");
     // An undo that removed a value is undone by putting it back.
     let mut fresh = loaded();
     set_width(&mut fresh, "mia", 1111, None);

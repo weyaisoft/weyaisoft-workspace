@@ -1303,3 +1303,30 @@ decisions:
       refused (R_COMPONENT_UNHELD). The image files each held copy under {capsule}@{component}@{revision} with held,
       points the use's execution at the held root and gives the use an offer of the revision now; its declaration stays
       as written. Moving up is an ordinary change set putting the use at its next revision with the new pin.
+  - id: history_scope_and_time
+    date: "2026-11-10"
+    title: History shows each reader only change sets they may see, and as-of takes a time as well as a revision
+    status: accepted
+    context: >-
+      Goal 24 (REQ-0045) asks that one profile's history can't be read by another and that a question about a time the
+      history doesn't cover returns no record with the covered range. The store's history procedure summarised every
+      logged change set for any caller, and its as-of read took only a revision. A change set can mix shared entries
+      (capsules, text, shared values, themes, catalogues, types, world lasting values) with personal values, person state
+      and lasting values that each belong to one profile. Saved times come from the store's clock, which can step back.
+    decision: >-
+      Decided by the builder (wwud; owner can overturn). history takes the reader's person, as setting_values does. Each
+      change set's counts count only the entries the reader may see - shared ones and the reader's own - and a change set
+      that has entries, all of them another person's or profile's, is left out; one with no entries at all is everyone's.
+      The limit counts only what the reader sees. A malformed log entry is refused whoever it belongs to. As of a time
+      counts only the change sets history shows the reader: one it leaves out changes nothing they may read, so their
+      values are the same either side of it, and neither the revision given nor a refusal's range may move at its save
+      time, which would tell them when it was saved (goal 24a review, two rounds). The answer is the last of them, in
+      revision order, saved at or before the time, so a clock that stepped back never puts a later revision before an
+      earlier one. A time before the oldest of them is refused, because nothing the reader may see is known to hold before
+      it, and so is a time after the store's clock; each refusal names the saved times the reader's history covers, in
+      milliseconds since 1970 as they are stored, for the app to word. With nothing to show, no time is covered and no
+      save time is named.
+    consequences:
+      - "fork/capsule-store: history(limit, person), revision_at and setting_values_as_of_time, with their procedures; app/src/store.ts loadHistory sends the profile and settingValuesAsOfTime reads by time; the app's bindings are regenerated."
+      - "A time picker, the diff between two times and the redraw are later slices of goal 24."
+      - "A change set that mixes the reader's entries with another person's shows the reader its maker, name and intent, which can describe the other person's change (PRD/triage.md)."

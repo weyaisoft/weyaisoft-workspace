@@ -112,8 +112,8 @@ fn an_adoption_is_logged_as_the_systems() {
     assert_eq!(serde_json::from_str::<Value>(&row.made_by).unwrap(), json!({"kind":"system","id":"capsuleer"}));
     let body: Value = serde_json::from_str(&row.change_set).unwrap();
     assert_eq!((&body["core"], &body["replaced"]), (&json!(version), &json!(version - 1)));
-    let entries = history(&store, 10).unwrap();
-    assert_eq!(entries.len(), 1);
+    let entries = history(&store, 10, None).unwrap();
+    assert_eq!(entries.len(), 1, "the system's adoption is everyone's to see");
     let entry = &entries[0];
     assert_eq!((&entry.made_by, &entry.counts), (&Maker { kind:"system".into(), id:"capsuleer".into() }, &ChangeCounts::default()));
     assert!(entry.intent.contains(&format!("version {version}")), "{}", entry.intent);
@@ -130,8 +130,9 @@ fn a_restart_keeps_the_log_and_logs_on() {
     for (how, mut restarted) in [("checkpoint", store.clone()), ("rows", MemoryStore { checked: None, ..store.clone() })] {
         restarted.cache = Default::default();
         save(&mut restarted, "second", "ann", 1333, false).unwrap();
-        let names: Vec<_> = history(&restarted, 10).unwrap().into_iter().map(|e| (e.revision, e.name)).collect();
-        assert_eq!(names, vec![(2, "second".to_string()), (1, "first".to_string())], "{how}");
+        let names = |person| history(&restarted, 10, Some(person)).unwrap().into_iter().map(|e| (e.revision, e.name)).collect::<Vec<_>>();
+        assert_eq!((names("mia"), names("ann")), (vec![(1, "first".to_string())], vec![(2, "second".to_string())]), "{how}");
+        assert_eq!(restarted.log.len(), 2, "{how}");
     }
 }
 
@@ -141,28 +142,78 @@ fn history_is_newest_first_with_a_limit_and_counts() {
     save(&mut store, "first", "mia", 1111, true).unwrap();
     store.clock_ms = SAVED_MS + 60_000;
     save(&mut store, "second", "ann", 1333, false).unwrap();
-    let entries = history(&store, 10).unwrap();
+    let entries = history(&store, 10, Some("ann")).unwrap();
     assert_eq!(entries.iter().map(|e| e.revision).collect::<Vec<_>>(), vec![2, 1]);
     assert_eq!(entries[1], HistoryEntry { revision:1, name:"first".into(), made_by:Maker { kind:"person".into(), id:"mia".into() },
         saved_ms:SAVED_MS, intent:"Save mia's width".into(),
-        counts:ChangeCounts { put:1, set:1, text:1, ..ChangeCounts::default() } });
+        counts:ChangeCounts { put:1, text:1, ..ChangeCounts::default() } }, "ann sees mia's shared capsule and text, not her width");
+    assert_eq!(history(&store, 10, Some("mia")).unwrap()[0].counts, ChangeCounts { put:1, set:1, text:1, ..ChangeCounts::default() });
     assert_eq!(entries[0].saved_ms, SAVED_MS + 60_000);
-    assert_eq!(history(&store, 1).unwrap().iter().map(|e| e.revision).collect::<Vec<_>>(), vec![2]);
-    assert!(history(&store, 0).unwrap().is_empty());
+    assert_eq!(history(&store, 1, Some("ann")).unwrap().iter().map(|e| e.revision).collect::<Vec<_>>(), vec![2]);
+    assert_eq!(history(&store, 1, Some("mia")).unwrap().iter().map(|e| e.revision).collect::<Vec<_>>(), vec![1],
+        "the limit counts only the change sets the reader may see");
+    assert!(history(&store, 0, Some("ann")).unwrap().is_empty());
 }
 
 #[test]
-fn another_profiles_personal_set_is_summarised_without_its_values() {
+fn another_profiles_personal_set_is_left_out_and_its_own_is_summarised_without_its_values() {
     let mut store = loaded();
     save(&mut store, "settings.ann", "ann", 1987, false).unwrap();
     assert!(store.log[&1].change_set.contains("1987"), "the store keeps the whole set for rollback");
-    let entries = history(&store, 10).unwrap();
+    assert!(history(&store, 10, Some("mia")).unwrap().is_empty(), "mia can't read ann's history");
+    assert!(history(&store, 10, None).unwrap().is_empty(), "nor can a reader with no profile");
+    let entries = history(&store, 10, Some("ann")).unwrap();
     assert_eq!(entries.len(), 1);
     let shown = format!("{entries:?}");
     for private in ["1987", "layout.width", "rooms.main", "setting-value"] {
         assert!(!shown.contains(private), "history must not return {private}: {shown}");
     }
     assert_eq!(entries[0].counts, ChangeCounts { set:1, ..ChangeCounts::default() });
+}
+
+#[test]
+fn person_state_and_lasting_values_count_only_for_their_own_profile() {
+    let mut store = loaded();
+    let state = |profile: &str| json!({"capsule":"rooms.main","field":"open","profile":profile,"value":true});
+    let lasting = |profile: &str| json!({"variable":"seen","instance":"","profile":profile,"value":1});
+    store.log.insert(1, ChangeSetLog { revision:1, name:"state".into(), made_by:json!({"kind":"person","id":"ann"}).to_string(), saved_ms:SAVED_MS,
+        change_set:json!({"intent":"Open the room","state":[state("ann")],"state_reset":[state("mia")],
+            "lasting":[lasting("ann"), lasting("")],"lasting_reset":[lasting("mia")]}).to_string() });
+    let counts = |store: &MemoryStore, person| history(store, 10, person).unwrap().into_iter().map(|e| e.counts.state).collect::<Vec<_>>();
+    assert_eq!(counts(&store, Some("ann")), vec![3], "ann's state, ann's lasting value and the world's");
+    assert_eq!(counts(&store, Some("mia")), vec![3], "mia's state reset and lasting reset, and the world's lasting value");
+    assert_eq!(counts(&store, Some("bo")), vec![1], "only the world's lasting value");
+    assert_eq!(counts(&store, None), vec![1]);
+    store.log.get_mut(&1).unwrap().change_set = json!({"intent":"Open the room","state":[state("ann")]}).to_string();
+    assert_eq!((counts(&store, Some("ann")), counts(&store, Some("bo"))), (vec![1], vec![]), "a set with only ann's state is hers alone");
+}
+
+#[test]
+fn another_profiles_personal_reset_is_left_out_and_a_shared_one_counts_for_everyone() {
+    let mut store = loaded();
+    let reset = |scope: &str, person: Option<&str>| {
+        let mut entry = json!({"capsule":"rooms.main","setting":"layout.width","scope":scope,"revision":1});
+        if let Some(person) = person { entry["person"] = json!(person); }
+        entry
+    };
+    store.log.insert(1, ChangeSetLog { revision:1, name:"undo".into(), made_by:json!({"kind":"person","id":"ann"}).to_string(), saved_ms:SAVED_MS,
+        change_set:json!({"intent":"Undo ann's width","reset":[reset("personal", Some("ann"))]}).to_string() });
+    let resets = |store: &MemoryStore, person| history(store, 10, person).unwrap().into_iter().map(|e| e.counts.reset).collect::<Vec<_>>();
+    assert_eq!(resets(&store, Some("ann")), vec![1], "ann's own undo is hers");
+    assert_eq!(resets(&store, Some("mia")), Vec::<u64>::new(), "mia can't read ann's undo");
+    assert_eq!(resets(&store, None), Vec::<u64>::new(), "nor can a reader with no profile");
+    store.log.get_mut(&1).unwrap().change_set = json!({"intent":"Undo widths",
+        "reset":[reset("personal", Some("ann")), reset("shared", None)]}).to_string();
+    assert_eq!((resets(&store, Some("ann")), resets(&store, Some("mia")), resets(&store, None)), (vec![2], vec![1], vec![1]),
+        "a shared reset counts for everyone, ann's personal one only for her");
+}
+
+#[test]
+fn an_empty_change_set_is_everyones() {
+    let mut store = loaded();
+    store.log.insert(1, ChangeSetLog { revision:1, name:"empty".into(), made_by:json!({"kind":"person","id":"ann"}).to_string(), saved_ms:SAVED_MS,
+        change_set:json!({"intent":"Nothing"}).to_string() });
+    assert_eq!(history(&store, 10, Some("mia")).unwrap().len(), 1);
 }
 
 #[test]
@@ -173,6 +224,6 @@ fn a_malformed_log_entry_is_refused_not_guessed() {
         let mut broken = store.clone();
         let row = broken.log.get_mut(&1).unwrap();
         (row.made_by, row.change_set) = (made_by.into(), change_set.into());
-        assert!(history(&broken, 10).is_err(), "{made_by} {change_set}");
+        assert!(history(&broken, 10, Some("ann")).is_err(), "refused even for a reader the entry may not belong to: {made_by} {change_set}");
     }
 }

@@ -205,13 +205,14 @@ function historyRow(value: unknown): HistoryEntry {
   return { revision, name, made_by: { kind, id }, saved_ms, intent,
     counts: Object.fromEntries(HISTORY_COUNTS.map((count, n) => [count, counts[n]])) as HistoryEntry['counts'] }
 }
-// The store's newest saved change sets, at most limit, newest first, through its history procedure (ticket 2759). Its
-// reply is a Result: [0, entries], or [1, reason] when the store can't read its log. Anything malformed, or not newest
-// first, is refused.
+// The newest saved change sets the profile may see, at most limit, newest first, through the store's history procedure
+// (ticket 2759, goal 24): one holding only another profile's entries is left out, and each counts only the profile's own
+// and shared entries. Its reply is a Result: [0, entries], or [1, reason] when the store can't read its log. Anything
+// malformed, or not newest first, is refused.
 export async function loadHistory(address: StoreAddress, limit: number, fetcher: Fetcher = (input, init) => fetch(input, init)):
   Promise<HistoryEntry[]> {
   if (!unsigned(limit, 1) || limit > 0xffffffff) throw Error('A history limit is a whole number from 1.')
-  const reply = await call(address, 'history', [limit], fetcher)
+  const reply = await call(address, 'history', [limit, some(address.profile)], fetcher)
   if (Array.isArray(reply) && reply.length === 2 && reply[0] === 1 && typeof reply[1] === 'string')
     throw Error(`The store could not read its history: ${reply[1]}`)
   if (!Array.isArray(reply) || reply.length !== 2 || reply[0] !== 0 || !Array.isArray(reply[1]))
@@ -269,20 +270,36 @@ function forwardRow(value: unknown, of: StoredValue, id: string, profile: string
 // and each value's current form (forward, in the values' order), which a rollback compares and saves. Its reply is a
 // Result: [0, [revision, values, unknown, forward]], or [1, reason] when the revision is outside the log (the reason names
 // the range it covers). Anything malformed, for another revision or another person, is refused.
+export type AsOf = { revision: number; values: StoredValue[]; unknown: UnknownValue[]; forward: ForwardValue[] }
 export async function settingValuesAsOf(address: StoreAddress, revision: number, fetcher: Fetcher = (input, init) => fetch(input, init)):
-  Promise<{ revision: number; values: StoredValue[]; unknown: UnknownValue[]; forward: ForwardValue[] }> {
+  Promise<AsOf> {
   if (!unsigned(revision)) throw Error('A revision is a whole number from 0.')
   const reply = await call(address, 'setting_values_as_of', [revision, none, some(address.profile)], fetcher)
+  return asOfReply(reply, address.profile, 'setting_values_as_of', `as of revision ${revision}`, found => found === revision)
+}
+// The same as of a time (goal 24, REQ-0045): the values that held at timeMs, milliseconds since 1970, at the last
+// revision the store saved by then, through its setting_values_as_of_time. A time before the store's log began or after
+// now is refused, with the store's reason naming the saved times its log covers; the app never falls back to now.
+export async function settingValuesAsOfTime(address: StoreAddress, timeMs: number, fetcher: Fetcher = (input, init) => fetch(input, init)):
+  Promise<AsOf> {
+  // A Date holds at most 8.64e15 ms, so a later time has no date to name.
+  if (!unsigned(timeMs) || timeMs > 8.64e15) throw Error('A time is a whole number of milliseconds from 0 to 8640000000000000.')
+  const reply = await call(address, 'setting_values_as_of_time', [timeMs, none, some(address.profile)], fetcher)
+  return asOfReply(reply, address.profile, 'setting_values_as_of_time', `at ${new Date(timeMs).toISOString()}`, found => unsigned(found, 1))
+}
+// An as-of reply: [0, [revision, values, unknown, forward]], or [1, reason]. Anything malformed, for a revision that isn't
+// the one asked for, or for another person, is refused.
+function asOfReply(reply: unknown, profile: string, procedure: string, when: string, wanted: (revision: unknown) => boolean): AsOf {
   if (Array.isArray(reply) && reply.length === 2 && reply[0] === 1 && typeof reply[1] === 'string')
-    throw Error(`The store can't give the values as of revision ${revision}: ${reply[1]}`)
+    throw Error(`The store can't give the values ${when}: ${reply[1]}`)
   if (!Array.isArray(reply) || reply.length !== 2 || reply[0] !== 0 || !Array.isArray(reply[1]) || reply[1].length !== 4 ||
-      reply[1][0] !== revision || !Array.isArray(reply[1][1]) || !Array.isArray(reply[1][2]) || !Array.isArray(reply[1][3]) ||
+      !wanted(reply[1][0]) || !Array.isArray(reply[1][1]) || !Array.isArray(reply[1][2]) || !Array.isArray(reply[1][3]) ||
       reply[1][3].length !== reply[1][1].length)
-    throw Error(`The store's setting_values_as_of reply is not the values as of revision ${revision}.`)
-  const [, rows, unknown, forward] = reply[1] as [number, unknown[], unknown[], unknown[]]
-  const values = rows.map(entry => settingValueRow(entry, address.profile))
-  return { revision, values, unknown: unknown.map(entry => unknownRow(entry, address.profile)),
-    forward: forward.map((entry, n) => forwardRow(entry, values[n], (rows[n] as unknown[])[0] as string, address.profile)) }
+    throw Error(`The store's ${procedure} reply is not the values ${when}.`)
+  const [revision, rows, unknown, forward] = reply[1] as [number, unknown[], unknown[], unknown[]]
+  const values = rows.map(entry => settingValueRow(entry, profile))
+  return { revision, values, unknown: unknown.map(entry => unknownRow(entry, profile)),
+    forward: forward.map((entry, n) => forwardRow(entry, values[n], (rows[n] as unknown[])[0] as string, profile)) }
 }
 
 // Rolling back (goal 7, REQ-0046): one change set at the given world revision, through apply_change_set, that makes the

@@ -17,6 +17,9 @@
 // one (no renderer, ports or hosts; every setting off, as the image's other layout capsules have them) and its title text.
 // Ticket 2759 adds history(limit): the store's change set log, newest first, at most limit entries, as the Result the
 // module returns ([0, entries]); each accepted change set adds an entry at the revision it makes, stamped Date.now().
+// Goal 24 adds its person, as the store's: an accepted change set's set and reset entries count only when shared or that
+// person's own, and one whose every entry is another person's is left out. An entry given in history has no entries to
+// read, so it shows as given.
 // Ticket 2782 adds undo_change_set(revision, profile), as the store's (fork/capsule-store/src/lib.rs undo_change_set):
 // it works out the inverse of the profile's own logged set and reset entries from the change sets it accepted, and
 // applies it through apply_change_set as undo.<revision> (so changeSets() lists it), or refuses with the reason.
@@ -26,6 +29,10 @@
 // out from the change sets it accepted, with what it can't give named, or a refusal naming the range its log covers. The
 // revision just before the log's oldest entry gives the state before it, every logged entry undone. It holds no setting
 // catalogue steps, so each value's current form (forward) is the value itself.
+// Goal 24 adds setting_values_as_of_time(time, capsule, person), as the store's: of the entries history shows the person,
+// setting_values_as_of at the last saved at or before time, by saved_ms in revision order, or a refusal naming the saved
+// times those entries cover when time is before the oldest of them or after Date.now(), and naming none when there are
+// none.
 // Goal 20 adds the put of an exact use moved up: an image capsule offered a revision (decision use_revision_latest), put
 // at its next revision as declared but pinning the offered revision. Saved, the image carries the new declaration and
 // the capsule's offer goes, as the store's next image runs its component today.
@@ -77,7 +84,7 @@ export function row(doc: ValueDocument, index = 0) {
 // A stored person-state row (ticket 1643): one per capsule, field and profile, as the store keeps it.
 export interface StateRow { capsule: string; field: string; profile: string; value: unknown; revision: number }
 type Procedure = 'app_image' | 'setting_values' | 'person_state' | 'apply_change_set' | 'read_world_revision' | 'history' | 'undo_change_set'
-  | 'setting_values_as_of' | 'lasting'
+  | 'setting_values_as_of' | 'setting_values_as_of_time' | 'lasting'
 // Decision variable_lifetimes (12d): a stored person- or world-lifetime variable value; profile '' for a world value and
 // instance '' for none, as the store's LastingValue rows hold them.
 export interface LastingRow { variable: string; instance: string; profile: string; value: unknown; revision: number }
@@ -121,6 +128,17 @@ export function fakeStore(store: FakeStore) {
     doc.scope === 'locale' ? doc.locale : null])
   const sets = (change: Record<string, unknown> | undefined) => (Array.isArray(change?.set) ? change.set : []) as { value: ValueDocument; replaces_revision: number | null }[]
   const resets = (change: Record<string, unknown> | undefined) => (Array.isArray(change?.reset) ? change.reset : []) as (Partial<ValueDocument> & { revision: number })[]
+  // A logged entry as person may see it - its set and reset counts only theirs and the shared ones - or none when it holds
+  // set or reset entries and every one is someone else's, as the store's history leaves such a change set out.
+  const shownTo = (e: HistoryEntry, person: string | undefined): HistoryEntry | undefined => {
+    const change = kept.get(e.revision)
+    if (!change) return e
+    const mine = (doc: Partial<ValueDocument>) => doc.scope !== 'personal' || (person !== undefined && doc.person === person)
+    const set = sets(change).filter(entry => mine(entry.value)).length, reset = resets(change).filter(mine).length
+    const counts = { ...e.counts, set, reset }
+    const others = set < sets(change).length || reset < resets(change).length
+    return others && HISTORY_COUNTS.every(count => counts[count] === 0) ? undefined : { ...e, counts }
+  }
   // The value the newest kept set before `before` wrote at the address as that stored revision.
   const written = (key: string, stored: number, before: number) => [...kept].filter(([made]) => made < before).reverse()
     .map(([, c]) => sets(c).find(e => address(e.value) === key && e.value.revision === stored)?.value).find(Boolean)
@@ -134,7 +152,7 @@ export function fakeStore(store: FakeStore) {
     const name = /\/v1\/database\/[^/]+\/call\/([a-z_]+)$/.exec(url)?.[1] as Procedure | undefined
     if (!url.startsWith(at + '/v1/database/') || init.method !== 'POST' || !name ||
         !['app_image', 'setting_values', 'person_state', 'apply_change_set', 'read_world_revision', 'history', 'undo_change_set',
-          'setting_values_as_of', 'lasting'].includes(name))
+          'setting_values_as_of', 'setting_values_as_of_time', 'lasting'].includes(name))
       return new Response('not found', { status: 404 })
     if ((name === 'apply_change_set' || name === 'undo_change_set') && store.unreachableWrites) throw new TypeError('Failed to fetch')
     const raw = store.reply?.[name]
@@ -149,10 +167,12 @@ export function fakeStore(store: FakeStore) {
       if (!Array.isArray(body) || body.length !== 0) return new Response('read_world_revision takes no arguments', { status: 400 })
       reply = option([0, world.revision, option(store.image === null ? undefined : world.revision)])
     } else if (name === 'history') {
-      // history(limit): the newest entries first, never a change set's text (REQ-0022).
-      if (!Array.isArray(body) || body.length !== 1 || !Number.isSafeInteger(body[0]) || body[0] < 0 || body[0] > 0xffffffff)
-        return new Response('history takes one u32 limit', { status: 400 })
-      reply = [0, [...world.log].reverse().slice(0, body[0]).map(e => [e.revision, e.name, [e.made_by.kind, e.made_by.id], e.saved_ms,
+      // history(limit, person): the newest entries the person may see first, never a change set's text (REQ-0022, REQ-0045).
+      const person = Array.isArray(body) && body.length === 2 ? argument(body[1]) : false
+      if (!Array.isArray(body) || person === false || !Number.isSafeInteger(body[0]) || body[0] < 0 || body[0] > 0xffffffff)
+        return new Response('history takes a u32 limit and an optional person', { status: 400 })
+      const seen = [...world.log].reverse().flatMap(e => shownTo(e, person) ?? [])
+      reply = [0, seen.slice(0, body[0]).map(e => [e.revision, e.name, [e.made_by.kind, e.made_by.id], e.saved_ms,
         e.intent, HISTORY_COUNTS.map(count => e.counts[count])])]
     } else if (name === 'undo_change_set') {
       if (!Array.isArray(body) || body.length !== 2 || !Number.isSafeInteger(body[0]) || body[0] < 1 || typeof body[1] !== 'string')
@@ -197,6 +217,19 @@ export function fakeStore(store: FakeStore) {
         base_world_revision: world.revision, check_only: false, put: [], delete: [], text: {}, state: [], set, reset }
       return fetch(url.replace(/undo_change_set$/, 'apply_change_set'), { method: 'POST', headers: init.headers,
         body: JSON.stringify([at, JSON.stringify(undo)]) })
+    } else if (name === 'setting_values_as_of_time') {
+      if (!Array.isArray(body) || body.length !== 3 || !Number.isSafeInteger(body[0]) || body[0] < 0 || argument(body[1]) === false || argument(body[2]) === false)
+        return new Response('setting_values_as_of_time takes a u64 time and two optional strings', { status: 400 })
+      // Only the entries history shows the person count, for the answer and for the range a refusal names.
+      const time = body[0] as number, now = Date.now(), shown = world.log.filter(e => shownTo(e, argument(body[2]) as string | undefined))
+      const oldest = shown[0], range = oldest && `your history covers saved times ${oldest.saved_ms} to ${now} (milliseconds since 1970)`
+      if (!oldest) reply = [1, `History holds no saved changes you can see yet, so it can't look back to time ${time}`]
+      else if (time < oldest.saved_ms) reply = [1, `Time ${time} is before your history began; ${range}`]
+      else if (time > now) reply = [1, `Time ${time} is after now; ${range}`]
+      else {
+        const by = shown.findIndex(e => e.saved_ms > time), revision = shown[(by < 0 ? shown.length : by) - 1].revision
+        return fetch(url.replace(/_time$/, ''), { method: 'POST', headers: init.headers, body: JSON.stringify([revision, body[1], body[2]]) })
+      }
     } else if (name === 'setting_values_as_of') {
       // setting_values_as_of(revision, capsule, person), as the store's: the values right after revision, from the current
       // ones with each later kept change set's set and reset entries undone, newest first, and what the log can't give,
