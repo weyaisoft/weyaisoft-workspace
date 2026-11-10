@@ -107,12 +107,19 @@ says. While a review runs, start on the next slice.
    reads committed records only, accepts a merge whose diff carries `changelog.yaml`, and refuses to end a turn
    while a merge, a finished task or a work branch is unrecorded.
 3. Run the local gates: `python -B scripts/ci.py --event pr --base origin/main` (quick gates, then the impacted
-   tests) and the validator. These are the whole gate. GitHub runs only the pull-request gates, and nothing runs a
+   tests) and the validator. These are the whole gate, and it has passed only when its last line reads
+   `ci: gate passed`: "workflow steps: N passed" comes halfway, before the impacted tests. Run it in the
+   background with its output in a file and read that file for progress (each step prints `run <name>` as it
+   starts) rather than waiting for the shell to end; never stop a gate that is still printing. GitHub runs only the pull-request gates, and nothing runs a
    whole suite after a merge (decision `no_github_push_run`), so there is no post-merge run to watch or chase.
    Don't add whole-suite runs on top of the gate: owner has had to switch them off more than once.
 4. Push, open the pull request (`gh pr create`: problem, resulting behaviour, validation, limits; end with the
    attribution line), and merge it once the local gates pass. Don't ask first, never force-push.
-5. Clean up the worktree, branch and store copy (skill `housekeeping`).
+5. Clean up the worktree, branch and store copy (skill `housekeeping`). The hook `scripts/merged_leftovers.py` does
+   the Git part by itself after `gh pr merge` and at every Stop: it removes each clean worktree of this repository
+   whose commit is in main (unlinking its node_modules junction first), deletes merged branches and stray
+   `Capsuleer-*` folders, and blocks the turn on anything it can't clear. Stop the store copy before the merge, keep
+   logs in the worktree's `temp/` rather than in `D:/Projects`, and run nothing from a merged worktree.
 
 ## 8. Report
 

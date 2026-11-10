@@ -401,10 +401,10 @@ test('Protected comes after the store\'s and the layout lock\'s reasons and befo
   expect(shownReason(() => { throw Error('missing') }, store, false, undefined, true)).toBe('Protected')
 })
 
-test('the Map\'s tree and Types, both Map tabs and the Gallery\'s Protected capsule resolve lifecycle.protected true from their own values', () => {
+test('the Map\'s tree, Types and What drives what, both Map tabs and the Gallery\'s Protected capsule resolve lifecycle.protected true from their own values', () => {
   const image = casImage()
   const protectedIds = Object.keys(image.capsules).filter(id => resolvedSetting(image, image.capsules[id], PROTECTED)?.value === true)
-  expect(protectedIds.sort()).toEqual(['cas.header.map', 'cas.navigation.map', 'cas.pages.map.tree', 'cas.pages.map.types', 'cas.pages.showcase.protected'])
+  expect(protectedIds.sort()).toEqual(['cas.header.map', 'cas.navigation.map', 'cas.pages.map.drives', 'cas.pages.map.tree', 'cas.pages.map.types', 'cas.pages.showcase.protected'])
   for (const id of protectedIds) expect(resolvedSetting(image, image.capsules[id], PROTECTED)?.layer).toBe('own')
 })
 
@@ -413,6 +413,7 @@ test.each([
   ['cas.navigation.map', ''],
   ['cas.pages.map.tree', MAP],
   ['cas.pages.map.types', MAP],
+  ['cas.pages.map.drives', MAP],
   ['cas.pages.showcase.protected', 'cas.pages.showcase'],
 ])('%s\'s Hide is disabled with Protected and saves nothing; its other entries are as they are unprotected', async (id, page) => {
   await withStore(unprotect(id), {}, page)
