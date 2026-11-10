@@ -183,7 +183,7 @@ active_tasks:
     blockers: []
   - id: goal23a_map_layers
     outcome: "Goal 23 slice a (REQ-0035) - the app map shows one layer at a time (structure, logic and wires, data bindings, settings), with each layer item's lines and the image's own settings, and the focused row's Locate shows its capsule in the shell."
-    status: in_progress
+    status: done
     acceptance_check: "On the Map page the Layer choice keeps the logic, bindings or settings rows with their lines and their ancestors, search works inside a layer, a confidential setting's value never shows, and Locate opens the page holding a capsule and focuses it (or the nearest drawn capsule holding it, with a notice), refusing on its row a hidden capsule or one no page or bar holds; review and UI check pass; a live check on a copy of owner's store; the local gate and the validator pass."
     evidence:
       - "Decision (builder, wwud) - map_layers."
@@ -207,6 +207,23 @@ active_tasks:
       - "Branch feat/spatial-chains (in progress) - the chain carried across host-raised runs (dc961261, 633854c8; review round 1 pass, points taken); the showcase capsule Where it is, whose status line gives the box layout.box reports (f6a27889, 98298999; review round 2 fail on six file-map entries missing origins, fixed by merging feat/spatial-events, three small points taken in d1c6597c); the app map's focused row gives its capsule's box from the box map agents read (07e15c58; code review pass; UI check fail - the readout missed a layout change that redrew nothing, at 375 to 320 px - being fixed so it follows the same layout passes as layout.box)."
       - "Live check on a copy of owner's store (temp/cas-14c, store port 3399), before the UI check's fix - at 1440, 375 and 320 px the Where it is status line and the map row's box equal window.capsuleBoxes(), no sideways overflow, no console errors."
       - "Done 2026-11-10 - reviews, UI checks, tests and the live check are in changelog.yaml (goal14c_spatial_checks). Goal 14 is finished; next is goal 15 (REQ-0044)."
+    blockers: []
+  - id: goal22a_theme_follow_rules
+    outcome: "Goal 22 slice a (REQ-0033, TST-0017) - the app's theme follows the device's light or dark mode when Follow device is on, ordered theme rules by page and time of day pick it otherwise, and the person's own pick wins; settings catalogue 8 adds appearance.theme_follow_device and appearance.theme_rules, and Settings shows a Follow device switch."
+    status: done
+    acceptance_check: "Follow device restyles the drawn app live when the device flips, a timed rule restyles at its window's edge with no reload, rules apply in order by page and time and the person's own pick wins (src/theme.test.tsx); capc refuses a rule naming an unknown theme, a time past the day, a rule with no theme and Follow device as text; a store at catalogue 7 steps to 8; a review, a UI check and a live check on a copy of owner's store (Settings, Theme, Follow device, then the device's colour scheme flipped) pass; the local gate and the validator pass."
+    evidence:
+      - "Decision theme_follow_rules_and_shapes (builder, wwud) - Follow device as an on/off setting, rules shared only, the person's own value first."
+      - "Branch feat/device-theme - settings catalogue 8 (release 7 kept, migration 8, ledger, text), src/theme.ts (activeTheme order, live device query, rule clock), the Settings switch, one valid and four refused examples. src/theme.test.tsx and try-theme 39 passed (the live restyle tests fail without the App wiring); capc corpus 86 valid, 520 refused; the dev-store and catalogue-version Python tests passed."
+      - "Done 2026-11-10 - review, re-review, UI check, store tests and live check are in changelog.yaml (goal22a_theme_follow_rules). Slice 22b (wallpaper, density and shape tokens, a capsule's own shape) is next, on feat/theme-shapes."
+    blockers: []
+  - id: goal22b_theme_tokens
+    outcome: "Goal 22 slice b (REQ-0033, TST-0017) - themes may carry a wallpaper, a density and a shape token, each under its own name; the wallpaper draws behind the app and its pages from the theme's own colours, the density scales the pad token, and the shape frames every capsule that sets no appearance.shape of its own, a capsule's own shape winning; each has valid and refused examples."
+    status: done
+    acceptance_check: "The Blueprint theme's grid wallpaper and compact density draw on the app, its bevel frames each leaf capsule drawn in full while the app, its pages, hosts, small forms and floating capsules keep plain or rounded corners, a capsule's own notch wins and a person's own rounded wins, switching back to a shipped theme clears all three, and the shipped themes change nothing (src/theme.test.tsx); capc refuses a misnamed token, a URL wallpaper and an unknown shape (examples/invalid); live on a store copy, Blueprint added with Try a theme... and picked restyles the app with no reload and no overflow at 1440 or 320 px."
+    evidence:
+      - "Decision theme_follow_rules_and_shapes (builder, wwud) - the three kinds optional per theme, so the shipped themes and any saved theme keep working; slice b on branch feat/theme-shapes."
+      - "Done 2026-11-10 - review round 1 failed (clipped shapes cut floating children, icon badges and the app's corners), fixed in f6a6c55f; round 2 passed; UI check passed; live check on temp/cas-22b passed; non-blocking findings on PRD/triage.md."
     blockers: []
   - id: goal13d_effect_handlers
     outcome: "Goal 13 slice d (REQ-0041, 'declared effects run through their fixed handlers') - CAS runs the effects a state machine run hands it: a navigate effect (open_capsule) shows the page or focuses the capsule it names, and a notice effect (notify) shows its text in the app's notice area. A request effect, which needs an approval CAS has no screen for yet, shows a notice saying it is waiting instead of being dropped."

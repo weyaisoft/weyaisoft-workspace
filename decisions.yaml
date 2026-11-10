@@ -1191,6 +1191,45 @@ decisions:
       A confidential setting changing doesn't flip its capsule's changed signal; that flip would itself say the secret
       changed. The store refuses a change set wiring a secret into text with the same diagnostic, so the hands-on check
       is a refused change set on a copy of owner's store.
+  - id: theme_follow_rules_and_shapes
+    date: "2026-11-10"
+    title: The theme follows the device or ordered rules unless the person picked one, and themes carry wallpaper, density and shape
+    status: accepted
+    context: >-
+      Goal 22 (REQ-0033) asks for a Follow device theme that restyles live when Windows flips light and dark, theme
+      rules by time and page applied in order with the person's own pick winning, and wallpaper, density and shape tokens,
+      with a capsule able to set its own shape, each with valid and refused examples. appearance.theme is a reference to
+      a theme the world holds (decision theme_setting_refers_to_world_themes); themes carry colour_scheme dark or light;
+      appearance.shape is in the catalogue but nothing reads it.
+    decision: >-
+      Decided by the builder (wwud; owner can overturn). Settings catalogue 8 adds appearance.theme_follow_device, on
+      or off (default off; shared and personal), and appearance.theme_rules, a list of up to 32 rules
+      {theme, page?, from?, to?} (shared only): theme refers to a theme the world holds, page names a capsule, from and to
+      are times of day (from inclusive, to exclusive; either may be left open), and a window whose from is after its to
+      wraps midnight. The app's theme is worked out in this order: the person's own value (personal layer or a global
+      override) wins, Follow device on first, then their appearance.theme (their own Follow device off picks nothing);
+      otherwise the first rule whose page is the page shown (or that names none) and whose window holds the local time
+      now (or that has none); otherwise Follow device for everyone, then appearance.theme and the image's default. A
+      rule naming a theme the image lacks, or a malformed rule, is an error, never a fallback.
+      Following the device picks, among the world's themes whose colour_scheme matches prefers-color-scheme, the one
+      appearance.theme names, else the image's default, else the first by id; with none matching it keeps the picked
+      theme. The device query and the rule clock are live, so a flip or a window boundary restyles with no reload.
+      Themes may carry three more token kinds: wallpaper (none, dots, grid or wash, drawn from the theme's own colours,
+      never a URL), density (compact, comfortable or spacious, scaling the pad token) and shape (one of appearance.shape's
+      values, the frame's shape for capsules that don't set their own). A capsule's own appearance.shape, set above the
+      catalogue default, wins over the theme's shape token.
+    consequences: >-
+      Wallpaper never loads anything from outside the image. A clipped shape (bevel, notch, scoop) keeps its focus ring
+      inside the clip so keyboard focus stays visible. Settings, Theme gains a Follow device field drawn from a capsule
+      document. Slices - 22a Follow device, the rules and own pick at settings catalogue 8; 22b the three token kinds and
+      the capsule shape. The three kinds are each theme's own choice, outside the rule that every theme declares the
+      default theme's tokens, and each is read under its own name (a token named otherwise is refused): a theme without
+      one draws no wallpaper, at comfortable density, in the rounded shape, so the shipped themes and any theme a store
+      already holds keep working unchanged. A wallpaper is fixed behind the app and its pages; a frameless capsule keeps
+      its content's corners. The app and its pages fill the window and are never shaped. A clipped shape cuts everything
+      inside a capsule, so it frames only a capsule that hosts no others, drawn in full and not floating; any other
+      draws rounded (square and squircle, which cut nothing, frame any capsule), so no hosted or floating capsule, icon
+      badge, marker or grip is cut away (goal 22b review).
   - id: use_revision_latest
     date: "2026-11-10"
     title: A use's revision is an exact number or latest, and a following use is pinned in the image at each compile

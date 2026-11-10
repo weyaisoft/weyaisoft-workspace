@@ -128,16 +128,22 @@ test('settings lists each setting above the catalogue default with its layer, th
 })
 
 test('a setting with a value stored secret is confidential in the drawn image, which an image emitted before it was stored does not list', () => {
-  const compiled = layered({ a: { settings: { 'text.note': own('hush') } } }, { settings: {
-    'content.key': { definition: { default: 'x' }, layers: { own: { value: 'shh' } } } } })
+  // text.note has a shared slot, so a stored shared value lands in the drawn image.
+  const compiled = layered({ a: { settings: { 'text.note': { policy: 'free', layers: { catalogue_default: { value: 0 }, shared: { value: 'hush' } } } } } }, { settings: {
+    'content.key': { definition: { default: 'x' }, layers: { own: { value: 'shh' } } },
+    'text.note': { definition: { value_type: { kind: 'text' } } } } })
   const value = (setting: string, secret?: boolean): StoredValue => ({ schema: 'capsuleer/setting-value@1', capsule: 'a', setting,
-    scope: 'shared', value: 'stored', revision: 1, ...(secret === undefined ? {} : { secret }) })
+    scope: 'shared', value: `stored ${setting}`, revision: 1, ...(secret === undefined ? {} : { secret }) })
   const drawn = withStoredValues(compiled, [value('text.note', true), value('content.key', true), value('text.plain', false)], 'person.one').image
   expect(drawn.confidential_settings).toEqual(['content.key', 'text.note'])
   expect(compiled.confidential_settings).toBeUndefined()
   const view = mapLayer(drawn, 'settings', say)!
-  expect(JSON.stringify([...view.lines.values(), view.settings])).not.toMatch(/hush|shh/)
-  expect(withStoredValues(compiled, [value('text.note')], 'person.one').image.confidential_settings).toBeUndefined()
+  // Neither the compiled values nor the shared values stored secret over them show in the Settings layer.
+  expect(JSON.stringify([...view.lines.values(), view.settings])).not.toMatch(/hush|shh|stored text\.note|stored content\.key/)
+  const open = withStoredValues(compiled, [value('text.note')], 'person.one').image
+  expect(open.confidential_settings).toBeUndefined()
+  // The same value stored not secret lands in the shared slot and shows in the layer.
+  expect(JSON.stringify([...mapLayer(open, 'settings', say)!.lines.values()])).toMatch(/stored text\.note/)
 })
 
 test('a layer keeps its items and their ancestors, and search narrows within it', () => {

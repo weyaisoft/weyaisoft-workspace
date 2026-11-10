@@ -1,0 +1,28 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "theme.follow.text",
+ "type": {
+  "id": "app",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "system",
+  "id": "capsuleer"
+ },
+ "text": {
+  "title_key": "capsule.header.title",
+  "intent": "Refuses Follow device given as text.",
+  "description": "Follow device is on or off; \"yes\" is text."
+ },
+ "values": {
+  "appearance.theme_follow_device": "yes"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "system",
+   "id": "capsuleer"
+  },
+  "created_ms": 1794268800000
+ }
+}

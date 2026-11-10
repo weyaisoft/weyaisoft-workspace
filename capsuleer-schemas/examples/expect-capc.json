@@ -39,10 +39,15 @@
   "path": ".capsules[0].text.description",
   "message": "its description is a placeholder"
  },
+ "capsule-shape-unknown.json": {
+  "code": "T_VALUE",
+  "path": ".values.appearance.shape",
+  "message": "value is not a declared choice"
+ },
  "catalogue-version-no-migration.json": {
   "code": "E_CATALOGUE_MIGRATION",
   "path": ".version",
-  "message": "setting catalogue is at version 8 but has no migration from 7 to 8"
+  "message": "setting catalogue is at version 9 but has no migration from 8 to 9"
  },
  "change-set-bad-capsule.json": {
   "code": "R_UNKNOWN_NAME",
@@ -57,7 +62,7 @@
  "change-set-catalogue-add-since.json": {
   "code": "R_CATALOGUE_ADD_SINCE",
   "path": ".catalogues[0].add[0]",
-  "message": "setting appearance.badge is since 1, not the new version 8"
+  "message": "setting appearance.badge is since 1, not the new version 9"
  },
  "change-set-catalogue-core.json": {
   "code": "R_CATALOGUE_CORE",
@@ -67,12 +72,12 @@
  "change-set-catalogue-migration-held.json": {
   "code": "R_CATALOGUE_MIGRATION_HELD",
   "path": ".catalogues[0].migration",
-  "message": "the world already holds the setting catalogue's migration from 6 to 7"
+  "message": "the world already holds the setting catalogue's migration from 7 to 8"
  },
  "change-set-catalogue-migration-step.json": {
   "code": "R_CATALOGUE_MIGRATION_STEP",
   "path": ".catalogues[0].migration",
-  "message": "the migration must move the setting catalogue from 7 to 8"
+  "message": "the migration must move the setting catalogue from 8 to 9"
  },
  "change-set-catalogue-migration-target.json": {
   "code": "R_UNKNOWN_NAME",
@@ -82,7 +87,7 @@
  "change-set-catalogue-new.json": {
   "code": "R_CATALOGUE_NEW",
   "path": ".catalogues[0]",
-  "message": "there is no new setting catalogue; replaces_version must name the held version 7"
+  "message": "there is no new setting catalogue; replaces_version must name the held version 8"
  },
  "change-set-catalogue-revise-group.json": {
   "code": "R_CATALOGUE_REVISE_GROUP",
@@ -107,7 +112,7 @@
  "change-set-catalogue-stale.json": {
   "code": "R_CATALOGUE_REPLACES_VERSION",
   "path": ".catalogues[0].replaces_version",
-  "message": "setting catalogue replaces version 8, held version 7"
+  "message": "setting catalogue replaces version 9, held version 8"
  },
  "change-set-catalogue-twice.json": {
   "code": "R_CATALOGUE_TWICE",
@@ -122,7 +127,7 @@
  "change-set-catalogue-version-skip.json": {
   "code": "R_CATALOGUE_NEXT_VERSION",
   "path": ".catalogues[0].version",
-  "message": "setting catalogue has version 9, expected 8"
+  "message": "setting catalogue has version 10, expected 9"
  },
  "change-set-component-unraised.json": {
   "code": "R_COMPONENT_UNRAISED",
@@ -292,7 +297,7 @@
  "codes-catalogue-no-migration.json": {
   "code": "R_CATALOGUE_MIGRATION_MISSING",
   "path": ".catalogues[0]",
-  "message": "the setting catalogue's step from 7 to 8 needs a migration, and the world holds none"
+  "message": "the setting catalogue's step from 8 to 9 needs a migration, and the world holds none"
  },
  "codes-delete-wrong-revision.json": {
   "code": "R_DELETE_REVISION",
@@ -1182,7 +1187,7 @@
  "migration-gap.json": {
   "code": "E_MIGRATION_GAP",
   "path": ".from_version",
-  "message": "migrations setting-catalogue: the chain has a gap: no migration from version 7"
+  "message": "migrations setting-catalogue: the chain has a gap: no migration from version 8"
  },
  "name-too-long.json": {
   "code": "T_VALUE",
@@ -2428,6 +2433,36 @@
   "code": "L_SECRET_WIRE",
   "path": ".capsules[0].wires[0]",
   "message": "wire leakpass.report -> leakpass.report.post would pass a text value off as a status_api secret"
+ },
+ "theme-follow-device-text.json": {
+  "code": "T_VALUE",
+  "path": ".values.appearance.theme_follow_device",
+  "message": "expected true/false"
+ },
+ "theme-rules-no-theme.json": {
+  "code": "T_VALUE",
+  "path": ".values.appearance.theme_rules[0]",
+  "message": "missing \"theme\""
+ },
+ "theme-rules-time.json": {
+  "code": "T_VALUE",
+  "path": ".values.appearance.theme_rules[0].to",
+  "message": "expected time_of_day 0..86399999 ms after midnight"
+ },
+ "theme-rules-unknown-theme.json": {
+  "code": "T_VALUE",
+  "path": ".values.appearance.theme_rules[0].theme",
+  "message": "the world holds no theme sepia"
+ },
+ "theme-token-misnamed.json": {
+  "code": "T_TOKEN",
+  "path": ".tokens.corner",
+  "message": "a shape token must be named shape; theme misnamed names it corner"
+ },
+ "theme-wallpaper-url.json": {
+  "code": "S_ENUM",
+  "path": ".tokens.wallpaper.value",
+  "message": "value is not in [\"none\",\"dots\",\"grid\",\"wash\"]"
  },
  "token-wrong-kind.json": {
   "code": "T_TOKEN",

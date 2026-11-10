@@ -26,6 +26,17 @@ kinds differ from the default theme's, since a switch restyles through the same 
 in every shipped theme, so a theme failing it is refused with its failing pair, and a literal pair that fails is refused
 once per theme.
 
+Settings catalogue 8 adds two more (decision `theme_follow_rules_and_shapes`). `appearance.theme_follow_device` is on or
+off (default off; shared and personal): on, the app takes the theme whose colour scheme matches the device's light or
+dark mode, preferring the one `appearance.theme` names, then the default theme, then the first by id, and restyles live
+when the device flips. `appearance.theme_rules` is a list of up to 32 rules (shared only), each naming a `theme` the
+world holds and optionally a `page` (a capsule) and a window `from` and `to` (times of day; `from` inclusive, `to`
+exclusive; a window whose `from` is after its `to` wraps midnight). The first rule that matches the page shown and the
+local time wins, and a window's edge restyles with no reload. A value the person set for themselves (personal layer or a
+global override) comes first: their Follow device on, else their own `appearance.theme`; then the rules; then Follow
+device for everyone, then `appearance.theme` and the default. A rule naming a theme the world lacks is refused, never
+passed over.
+
 ## Decisions this set is built on (the owner, 26 Oct 2026)
 
 1. **Everything is a capsule:** screen panels, bars, pages, docks, controls, tabs, table cells, setting fields and
@@ -92,7 +103,7 @@ run before any example is checked.
 | `schemas/capsule.schema.json` | **The First Capsule**: identity, family, text keys, home, renderer inputs, ports, bindings, logic op, wires, verdict, script flow, instance values |
 | `schemas/capsule-type.schema.json` | A capsule type: renderer, forms, defaults, policy, Design parts, hosts, fixed ports, family, logic op |
 | `schemas/design.schema.json` | Design: named parts and the part style (properties per state: base, hover, active, focus, selected, disabled) |
-| `schemas/theme.schema.json` | A theme: kinded tokens (colour, px, font, font size, shadow, animation) |
+| `schemas/theme.schema.json` | A theme: kinded tokens (colour, px, font, font size, shadow, animation), and an optional wallpaper, density and shape, each named for its kind |
 | `schemas/keymap.schema.json` | Hotkeys: triggers (chord, sequence, hold + wheel, hold + click, long press), targets (action, setting, menu, capsule), scope (global, focused, hovered) |
 | `schemas/menu.schema.json` | A right-click menu's items: action, setting (toggle, picker or field), part style, submenu, linked menu, Layouts, separator |
 | `schemas/renderer-contracts.json` | Each catalogue renderer's input contract, keyed by renderer id: the `content.props` it reads (name, value type, required, default) |
