@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 11fb5b7fbf6081e0a87b32f7497523e93ba9bd656890b4098e075af7ed064fdc
+  reviewed_sha256: ab0daa8d4e633c46a7391a9b4fa5392d22dc08b533f3142ec57f5c9fdc0c68f3
 - path: README.md
   role: support
   mode: inline
@@ -18138,7 +18138,7 @@ files:
   - id: TST-0018
     reviewed_revision: 6
     review_note: Ticket 2095 - About opens from the brand and shows loaded app facts with keyed labels and English fallbacks.
-  reviewed_sha256: 91e22426a409e1ae041f2280915ab611af92bf92720f1a7a8921a517ac638b32
+  reviewed_sha256: 76cfaffd23c48895d2667dc2591470f2334a0c6d2d8015cfaf4a287e584c4877
 - path: app/src/app-map.test.ts
   role: test
   mode: inline
@@ -19310,7 +19310,7 @@ files:
   - id: TST-0020
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: d73fa877a82abb37d5cc0a8700b4158b229eabefbdd3b032ace777b6f40d3fe8
+  reviewed_sha256: 851d1c413f923ced6957e2bfa68727b2b9ed1e096429dbe95047899d0b2f4d0c
 - path: app/src/capsule-state.ts
   role: implementation
   mode: inline
@@ -19388,7 +19388,7 @@ files:
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 4fa50a759b54b8de6dfacc1866f8fc78618d334a5f5dd8e9cbf468386442ffa5
+  reviewed_sha256: df54eb72e1c0103bd4d616b973208ec58e017a664b21f2c951f85d645bbbe55f
 - path: app/src/collapse-order.test.tsx
   role: test
   mode: inline
@@ -27761,7 +27761,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
       UI state, atomic failure and reconnect recovery.
-  reviewed_sha256: eb50a0a0ba00440e8e37241189d6cf72b23cb25e56129909ad7ec3161157137e
+  reviewed_sha256: 1367bcfdfab3fca9a44050759addc03e1975ec5eeeff6fc7a02ecdc956e24d9b
 - path: app/src/live-store.ts
   role: implementation
   mode: inline
@@ -113048,7 +113048,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 6aa36e6bfbd31ae46c9a4e3f2a7ef1bfb5827397accd5a2b6f08abea1c07bde1
+  reviewed_sha256: 07b5b5579e415f836db3a95c26d246dbe9a3afeb1bb10923e044123f483d1d2e
 - path: docs/dashboard/README.md
   role: support
   mode: inline
