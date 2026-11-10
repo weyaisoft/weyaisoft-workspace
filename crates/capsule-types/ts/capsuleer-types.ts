@@ -3047,7 +3047,7 @@ export namespace package {
 export namespace renderer_contracts {
 
   /**
-   * What each catalogue renderer reads from a capsule's content.props, looked up by renderer id: const.renderers.<renderer id>. The const is the one table every reader uses, in the format renderer-props.schema.json describes; a document valid against this schema is exactly that table. A renderer that takes no props says so in no_props, with where it reads its inputs instead; bar's one input, about, marks the app's brand.
+   * What each catalogue renderer reads from a capsule's content.props, looked up by renderer id: const.renderers.<renderer id>. The const is the one table every reader uses, in the format renderer-props.schema.json describes; a document valid against this schema is exactly that table. A renderer that takes no props says so in no_props, with where it reads its inputs instead; bar's one input, about, marks the app's brand, and app_map's, view, picks what the map draws.
    */
   export type RendererContracts = {
     schema: "capsuleer/renderer-contracts@1";
@@ -3059,8 +3059,20 @@ export namespace renderer_contracts {
       };
       app_map: {
         version: 1;
-        props: Record<string, never>;
-        no_props: "Takes no props. It draws the image's compiled capsules, not a host: one row each, as a tree by its home, labelled by its text.title_key (its id when it has none) and its id, with a search field over them.";
+        props: {
+          view: {
+            purpose: "What it draws. capsules - the image's capsules as a tree by home, each labelled by its title (or its id) and its id, with a search field. types - each capsule type from the capability matrix with its renderer, forms, parts, what each host holds, its events and the actions it accepts.";
+            value_type: {
+              kind: "choice";
+              values: [
+                "capsules",
+                "types"
+              ];
+            };
+            required: false;
+            default: "capsules";
+          };
+        };
       };
       bar: {
         version: 1;

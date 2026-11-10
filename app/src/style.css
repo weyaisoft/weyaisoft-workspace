@@ -267,6 +267,13 @@ body { margin: 0; }
 .app-map-wires { margin-top: 8px; overflow-wrap: anywhere; }
 .app-map-wires-title { margin: 0 0 4px; font-weight: 600; }
 .app-map-wires > ul { margin: 0; padding-inline-start: 16px; }
+/* The app map's matrix view (goal 16, decision matrix_in_app_map): one disclosure row per capsule type, its lines indented
+   under it and wrapping at any width. */
+.app-map-types { list-style: none; margin: 0; padding: 0; overflow-wrap: anywhere; }
+.app-map-types > li { padding-block: 2px; }
+.app-map-types summary { min-height: 24px; cursor: pointer; border-radius: var(--theme-radius); }
+.app-map-types summary:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 1px; }
+.app-map-types details > p { padding-inline-start: 16px; }
 /* The history (src/history.tsx, ticket 2759): one row per saved change set, its revision, time, maker, intent and
    counts wrapping onto more lines on a narrow screen rather than overflowing it. */
 .history-list { list-style: none; margin: 0; padding: 0; }

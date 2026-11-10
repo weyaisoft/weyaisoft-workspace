@@ -1005,6 +1005,29 @@ decisions:
       - "Only a window resize, or a person's key, pointer, wheel or touch since the last pass, starts fresh signal chains; a scroll or focus change on its own continues the chain, since a run's navigate can cause it (goal 15b review, 2026-11-10)."
       - "The runtime works the token out on request (the token call), against the session's image and the stored values the host gives; the app holds it, once per session and stored values, and again after retokenise."
       - "A raised run that fails, or succeeds after a failure the app shows (the run op's failed_before), counts as a change and gives back its chain, since either flips the status signal; so a capsule reacting to its own status stops at its chain budget, and a run refused for its budget keeps the exhausted chain until a fresh input. A run the runtime refuses outright (a payload its trigger refuses) gives back no chain, so the app keeps the one it handed in."
+  - id: matrix_in_app_map
+    date: "2026-11-10"
+    title: The app map shows the capability matrix as a Types capsule, and the command bar offers each type's matrix actions
+    status: accepted
+    context: >-
+      Goal 16 (REQ-0050) asks that the app map shows the capability matrix and that the command bar's suggestions come
+      from it. The matrix (capsuleer-schemas/matrix) is generated from the same schemas the app is built with, and
+      readImage refuses an image whose schema digest differs, so the matrix the app bundles always matches the image it
+      draws. The command bar offers an image capsule's capabilities, which capc emit computes; until 16a the matrix's
+      actions_accepted were empty.
+    decision: >-
+      Decided by the builder (wwud; owner can overturn). The app_map renderer gains an optional view input (capsules,
+      the default, or types), and CAS's Map page gets a second app_map capsule, cas.pages.map.types, with view types: it
+      sits first on the page, folded by default (behaviour.folded_default), so the capsule tree stays one Tab stop away,
+      and draws one closed disclosure row per matrix type that opens to its renderer, forms, parts, what each host can
+      hold, its events and its actions. The view loads types.json and contains.json in their own chunk. The matrix's
+      actions_accepted and the image's capabilities use one rule (capc emit's accepts), so "the command bar's
+      suggestions come from the matrix" is proved by tests that tie the two rather than by the app reading the matrix
+      at run time.
+    consequences:
+      - "capsuleer-schemas/schemas/renderer-contracts.json declares app_map's view; packages/cas/frame/pages.map.types.json sets it; app/src/app-map.tsx MapTypes draws it."
+      - "crates/capsule-compiler/tests/matrix_views.rs proves each image capsule's capabilities equal its type's matrix row; crates/capsule-runtime/tests/command.rs proves the actions a command offers after any capsule's id are that row."
+      - "app/src/map-types.test.tsx and app/map-types-browser.test.mjs prove the view at 1440, 375 and 320 px, by keyboard."
   - id: status_line_wraps
     date: "2026-11-10"
     title: A status line in full or compact form wraps rather than cut off

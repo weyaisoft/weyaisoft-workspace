@@ -2,9 +2,9 @@
 // trace: REQ-0050 REQ-0025 REQ-0026 ARC-0009 ARC-0023 IMP-0008 IMP-0028
 // trace: BRN-0039 REQ-0024 ARC-0014 IMP-0010
 //! The capability matrix (capsuleer-schemas/matrix): what each type can do, contain and drive, generated from the
-//! checked world as matrix.mjs generates it. Ports come from the types phase, and every capability probe (can this
+//! checked world. Ports come from the types phase, and every capability probe (can this
 //! type emit that event, can that script type hear it) is a trial world checked by this compiler's own phases.
-use super::{check, confidentiality::event_of, policy, types, CheckCache, World};
+use super::{check, confidentiality::event_of, emit::accepts, policy, types, CheckCache, World};
 use crate::{
     canonical::{json as canonical, text_order},
     list, s,
@@ -160,6 +160,9 @@ pub(crate) fn generate(cache: &mut CheckCache, schemas: &Schemas, sources: Vec<S
         .iter()
         .map(|(id, t)| {
             let open: Vec<_> = settings.iter().filter(|(sid, _)| policy(t, sid) != "off").collect();
+            // The catalogue actions a capsule of this type accepts, by the rule its capability list follows (emit.rs).
+            let on = settings.iter().filter(|(sid, _)| policy(t, sid) == "on").count();
+            let actions: Vec<_> = w.table("action").iter().filter(|(_, a)| accepts(&a.value, on)).map(|(id, _)| id.as_str()).collect();
             let mut forms: Vec<_> = list(&t["forms"]).iter().map(s).collect();
             forms.sort_by(|a, b| text_order(a, b));
             let mut groups: Vec<_> = open.iter().map(|(_, d)| s(&d["group"])).collect::<BTreeSet<_>>().into_iter().collect();
@@ -171,7 +174,7 @@ pub(crate) fn generate(cache: &mut CheckCache, schemas: &Schemas, sources: Vec<S
             let mut row = json!({"id":id,"renderer":t["renderer"],"forms":forms,"setting_groups":groups,
                 "settings":open.iter().map(|(sid, _)| json!({"id":sid,"policy":policy(t, sid)})).collect::<Vec<_>>(),
                 "events_raised":events.iter().filter(|(e, _)| producers[e].contains(id)).map(|(e, _)| *e).collect::<Vec<_>>(),
-                "actions_accepted":[],"switchable_abilities":switchable.collect::<Vec<_>>()});
+                "actions_accepted":actions,"switchable_abilities":switchable.collect::<Vec<_>>()});
             // A type with no renderer (ticket 2536, a named layout) has no renderer in its row, as matrix.mjs writes it.
             if t["renderer"].is_null() {
                 row.as_object_mut().unwrap().remove("renderer");
@@ -246,7 +249,7 @@ pub(crate) fn generate(cache: &mut CheckCache, schemas: &Schemas, sources: Vec<S
     }
     contract_errors.sort_by(|a, b| text_order(a, b));
     contract_errors.dedup();
-    let actions_status = "Type action columns await capability lists (IMP-0026).";
+    let actions_status = "Each type's actions_accepted are the catalogue actions its capsules' capability lists name: an action whose every argument takes a setting or a setting's value, which needs a setting the type's policy leaves on.";
     let gaps = discovery_gaps.len();
     let report = json!({"contract_errors":contract_errors,"discovery_gaps":discovery_gaps,"sources":sources,"actions_status":actions_status,
         "port_scope":"Concrete signature instances from checked examples. Each group pairs every output with every input at its exact value type and unit. Retain witness parameters and component/flow rules; raw signatures describe other parameterisations.",

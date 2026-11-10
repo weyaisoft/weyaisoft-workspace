@@ -464,7 +464,7 @@ mod image_file_tests {
 
 // trace: BRN-0017 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0050 ARC-0023 IMP-0028
 /// The capability matrix's four files as canonical JSON, with the contract errors that fail it and how many discovery
-/// gaps it reports (capsuleer-schemas/matrix, which matrix.mjs also writes).
+/// gaps it reports (capsuleer-schemas/matrix).
 pub struct Matrix {
     pub files: Vec<(&'static str, String)>,
     pub contract_errors: Vec<String>,

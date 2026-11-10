@@ -5,8 +5,8 @@
 // menu's capsule as one change set, the capsule leaves the shell and its host takes focus; Restore saves true and the
 // capsule is drawn again in its place. Both are disabled with the store's, the layout lock's or the setting's reason,
 // and a refused save says why. A hidden capsule's descendants keep their own rows and marks.
-// Ticket 2755: Hide is disabled with Protected for a capsule whose lifecycle.protected resolves true (the Map's tree,
-// both Map tabs and the Gallery's Protected capsule), after the store's and the layout lock's reasons; every other
+// Ticket 2755: Hide is disabled with Protected for a capsule whose lifecycle.protected resolves true (the Map's tree
+// and Types, both Map tabs and the Gallery's Protected capsule), after the store's and the layout lock's reasons; every other
 // entry of their menus is as it is unprotected, and Restore still brings back a protected capsule a stored value hides.
 // Ticket 2788: Hide asks first while lifecycle.ask_before_remove resolves true. Cancel or Escape saves nothing; the
 // question's Hide saves, with "Don't ask again" adding the person's lifecycle.ask_before_remove = false to the same change
@@ -401,10 +401,10 @@ test('Protected comes after the store\'s and the layout lock\'s reasons and befo
   expect(shownReason(() => { throw Error('missing') }, store, false, undefined, true)).toBe('Protected')
 })
 
-test('the Map\'s tree, both Map tabs and the Gallery\'s Protected capsule resolve lifecycle.protected true from their own values', () => {
+test('the Map\'s tree and Types, both Map tabs and the Gallery\'s Protected capsule resolve lifecycle.protected true from their own values', () => {
   const image = casImage()
   const protectedIds = Object.keys(image.capsules).filter(id => resolvedSetting(image, image.capsules[id], PROTECTED)?.value === true)
-  expect(protectedIds.sort()).toEqual(['cas.header.map', 'cas.navigation.map', 'cas.pages.map.tree', 'cas.pages.showcase.protected'])
+  expect(protectedIds.sort()).toEqual(['cas.header.map', 'cas.navigation.map', 'cas.pages.map.tree', 'cas.pages.map.types', 'cas.pages.showcase.protected'])
   for (const id of protectedIds) expect(resolvedSetting(image, image.capsules[id], PROTECTED)?.layer).toBe('own')
 })
 
@@ -412,6 +412,7 @@ test.each([
   ['cas.header.map', ''],
   ['cas.navigation.map', ''],
   ['cas.pages.map.tree', MAP],
+  ['cas.pages.map.types', MAP],
   ['cas.pages.showcase.protected', 'cas.pages.showcase'],
 ])('%s\'s Hide is disabled with Protected and saves nothing; its other entries are as they are unprotected', async (id, page) => {
   await withStore(unprotect(id), {}, page)

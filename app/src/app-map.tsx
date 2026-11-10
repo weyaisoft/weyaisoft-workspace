@@ -20,7 +20,7 @@
 // Goal 14: the focused row of a capsule drawn on screen gives its box (cas.map.box), from the measure agents read
 // (window.capsuleBoxes) and layout.box reports, in the same decimals. It reads that one box each frame while it shows,
 // so it equals what an agent reads at that moment, whatever moved the capsule.
-import { useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { Fragment, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { object, setting, type AppImage, type Fields } from './image'
 import { LayoutContext } from './layouts'
@@ -350,6 +350,55 @@ function Zoom({ view, zoom, title, go }: { view: RendererView; zoom: MapZoom; ti
         {fill('cas.map.wire', { from: name(wire.from), to: name(wire.to) })}</li>)}</ul>
     </section>}
   </>
+}
+
+// Goal 16 (REQ-0050, decision matrix_in_app_map): an app_map whose view input is types draws the capability matrix
+// (capsuleer-schemas/matrix), generated from the same schemas the image was built and checked against, so it agrees with
+// the image readImage accepted. One row per capsule type, a disclosure that opens to its renderer, forms, parts, what
+// each host can hold, the events it can raise and the actions it accepts (the actions the command bar offers for its
+// capsules). The matrix loads on first draw, in its own chunk.
+export interface TypeRow {
+  id: string; renderer?: string; forms: string[]; parts: string[]; hosts: { name: string; accepts: string[] }[]
+  events: string[]; actions: string[]
+}
+interface MatrixTypes { types: { id: string; renderer?: string; forms: string[]; events_raised: string[]; actions_accepted: string[] }[] }
+interface MatrixContains { types: { type: string; parts: { name: string }[]; hosts: { name: string; accepts: string[] }[] }[] }
+export function typeRows(types: MatrixTypes, contains: MatrixContains): TypeRow[] {
+  const held = new Map(contains.types.map(each => [each.type, each]))
+  return types.types.map(each => {
+    const inside = held.get(each.id)
+    return { id: each.id, ...(each.renderer === undefined ? {} : { renderer: each.renderer }), forms: each.forms,
+      parts: inside?.parts.map(part => part.name) ?? [], hosts: inside?.hosts.map(host => ({ name: host.name, accepts: host.accepts })) ?? [],
+      events: each.events_raised, actions: each.actions_accepted }
+  })
+}
+export const loadTypeRows = () => Promise.all([import('../../capsuleer-schemas/matrix/types.json'),
+  import('../../capsuleer-schemas/matrix/contains.json')]).then(([types, contains]) => typeRows(types.default, contains.default))
+const fillWords = (words: string, gaps: Record<string, string>) =>
+  Object.entries(gaps).reduce((text, [gap, value]) => text.replaceAll(`{${gap}}`, () => value), words)
+
+export function MapTypes({ view, load = loadTypeRows }: { view: RendererView; load?: () => Promise<TypeRow[]> }) {
+  const [rows, setRows] = useState<TypeRow[]>()
+  const [failed, setFailed] = useState<string>()
+  useEffect(() => {
+    let live = true
+    load().then(found => { if (live) setRows(found) }, (error: Error) => { if (live) setFailed(error.message) })
+    return () => { live = false }
+  }, [load])
+  if (failed !== undefined) return <p role="alert" className="capsule-error">{`${view.word('cas.map.types_failed')} ${failed}`}</p>
+  if (!rows) return <p role="status" className="app-map-none">{view.word('cas.map.types_loading')}</p>
+  const none = view.word('cas.map.type_none')
+  const line = (key: string, list: readonly string[], gaps: Record<string, string> = {}) =>
+    <p className="app-map-ports">{fillWords(view.word(key), { ...gaps, list: list.length > 0 ? list.join(', ') : none })}</p>
+  return <ul className="app-map-types" aria-label={view.title}>{rows.map(row => <li key={row.id} data-map-type={row.id}>
+    <details><summary data-focus-stop=""><code>{row.id}</code></summary>
+      {line('cas.map.type_renderer', row.renderer === undefined ? [] : [row.renderer])}
+      {line('cas.map.type_forms', row.forms)}
+      {line('cas.map.type_parts', row.parts)}
+      {row.hosts.map(host => <Fragment key={host.name}>{line('cas.map.type_host', host.accepts, { host: host.name })}</Fragment>)}
+      {line('cas.map.type_events', row.events)}
+      {line('cas.map.type_actions', row.actions)}
+    </details></li>)}</ul>
 }
 
 // The map's words for a box, from its text table; an image built before the word existed keeps the English.

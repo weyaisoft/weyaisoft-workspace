@@ -1,0 +1,20 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.map.types",
+  "type": { "id": "app_map", "version": 1 },
+  "revision": 1,
+  "owner": { "kind": "system", "id": "capsuleer" },
+  "text": {
+    "title_key": "cas.pages.map.types.title",
+    "help_key": "cas.pages.map.types.help",
+    "intent": "Show what every capsule type can do, contain and drive, from the capability matrix.",
+    "description": "The app map's matrix view: one row for each capsule type in the capability matrix, which opens to its renderer, forms, parts, what each host can hold, the events it can raise and the actions it accepts. It sits first on the Map page, folded, so the capsule tree stays one Tab stop away."
+  },
+  "home": { "capsule": "cas.pages.map", "host": "main" },
+  "content": { "props": { "view": "types" } },
+  "values": { "behaviour.foldable": true, "behaviour.folded_default": true, "behaviour.pop_out": false, "lifecycle.protected": true, "placement.order": 1 },
+  "state_fields": {
+    "folded": { "value_type": { "kind": "bool" }, "default": false, "lifetime": "person", "audience": "local" }
+  },
+  "origin": { "made_by": { "kind": "agent", "id": "claude" }, "created_ms": 1794268800000 }
+}

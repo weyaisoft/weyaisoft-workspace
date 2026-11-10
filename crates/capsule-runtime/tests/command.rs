@@ -306,3 +306,24 @@ fn a_reset_with_nothing_held_says_so_at_once() {
         refused(3, "You have no value of your own of text.name on cas.header.home to reset.", &[]));
 }
 
+
+/// Goal 16 (REQ-0050, decision matrix_in_app_map): the command bar's suggestions come from the capability matrix. For
+/// every capsule in the CAS image, the actions a command offers after its id are its type's actions_accepted in
+/// capsuleer-schemas/matrix/types.json, in that order.
+#[test]
+fn the_actions_a_command_offers_are_its_types_matrix_row() {
+    let matrix: Json = serde_json::from_slice(include_bytes!("../../../capsuleer-schemas/matrix/types.json")).unwrap();
+    let raw: Json = serde_json::from_slice(include_bytes!("../../../app/cas-image.json")).unwrap();
+    let row = |t: &str| -> Vec<String> {
+        let found = matrix["types"].as_array().unwrap().iter().find(|r| r["id"] == t).unwrap_or_else(|| panic!("no matrix row for {t}"));
+        found["actions_accepted"].as_array().unwrap().iter().map(|a| a.as_str().unwrap().to_string()).collect()
+    };
+    let mut offered = 0;
+    for (id, entry) in raw["capsules"].as_object().unwrap() {
+        let actions = row(entry["declaration"]["type"]["id"].as_str().unwrap());
+        let refusal = Session::new(image(), "en-GB").command(id, &Inputs::new()).unwrap_err();
+        assert_eq!((refusal.at, &refusal.choices), (1, &actions), "{id}");
+        offered += usize::from(!actions.is_empty());
+    }
+    assert!(offered > 0, "some capsule offers an action");
+}
