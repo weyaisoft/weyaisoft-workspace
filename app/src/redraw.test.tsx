@@ -135,6 +135,24 @@ test('the entries as of a revision are the newest the page showed then, read fur
   await expect(historyAsOf(address, -1, few.fetch)).rejects.toThrow('A revision is a whole number from 0.')
 })
 
+test('an element the app adds beside the banner while it shows is inert too, and only until Back to now', async () => {
+  const drawn = await then()
+  await withStore({ asOfImage: () => drawn })
+  fireEvent.click(opener(3))
+  const back = await screen.findByRole('button', { name: word('cas.history.redraw.back') })
+  const host = back.closest('[role="region"]')!.parentElement!
+  const added = document.createElement('button'), kept = document.createElement('button')
+  kept.setAttribute('inert', '')
+  host.append(added, kept)
+  await waitFor(() => expect(added).toHaveAttribute('inert'))
+  fireEvent.click(back)
+  await waitFor(() => expect(screen.queryByRole('region', { name: /How the app looked/ })).toBeNull())
+  // What the banner made inert stops being inert; what was inert before stays so.
+  expect(added).not.toHaveAttribute('inert')
+  expect(kept).toHaveAttribute('inert')
+  added.remove(); kept.remove()
+})
+
 test('Escape goes back to now too', async () => {
   const drawn = await then()
   await withStore({ asOfImage: () => drawn })

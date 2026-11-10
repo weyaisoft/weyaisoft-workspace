@@ -241,13 +241,13 @@ function historyRow(value: unknown): HistoryEntry {
   return { revision, name, made_by: { kind, id }, saved_ms, intent,
     counts: Object.fromEntries(HISTORY_COUNTS.map((count, n) => [count, counts[n]])) as HistoryEntry['counts'] }
 }
+// The History page shows this many of the newest entries; older ones stay in the store for the rollback slice.
+export const HISTORY_LIMIT = 100
+
 // The newest saved change sets the profile may see, at most limit, newest first, through the store's history procedure
 // (ticket 2759, goal 24): one holding only another profile's entries is left out, and each counts only the profile's own
 // and shared entries. Its reply is a Result: [0, entries], or [1, reason] when the store can't read its log. Anything
 // malformed, or not newest first, is refused.
-// The History page shows this many of the newest entries; older ones stay in the store for the rollback slice.
-export const HISTORY_LIMIT = 100
-
 export async function loadHistory(address: StoreAddress, limit: number, fetcher: Fetcher = (input, init) => fetch(input, init)):
   Promise<HistoryEntry[]> {
   if (!unsigned(limit, 1) || limit > 0xffffffff) throw Error('A history limit is a whole number from 1.')
