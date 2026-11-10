@@ -1531,6 +1531,7 @@ pub(super) fn trial(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>, 
                             crate::resolve::logic::article(s(&p["value_type"]["kind"]))
                         ),
                     );
+                    errors.last_mut().unwrap().fix = "Pass a secret only to a secret port of its purpose or to an effect input declared to take it; no binding turns a secret into text, a number or any other value.".into();
                 }
             }
             // A secret port is bound only to its component's secret input of the same purpose (as in the retired
