@@ -118,7 +118,7 @@ impl Summary {
         world.revision -= 1;
         errors.is_empty()
     }
-    pub(super) fn index_labels(&mut self, world: &World, typed: &types::Typed) { self.labels.index_order(world, &typed.ports); }
+    pub(super) fn index_labels(&mut self, world: &World, typed: &types::Typed) -> Result<(), String> { self.labels.index_order(world, &typed.ports) }
     /// Refresh only the units invalidated by the accepted edit. Graph/index
     /// reconstruction computes no verdicts; unchanged units keep their results.
     /// `values_moved`: the edit changed the stored values list other than by a load's append.

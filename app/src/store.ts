@@ -64,19 +64,21 @@ async function post(address: StoreAddress, name: string, args: unknown[], fetche
   if (response.redirected || response.type === 'opaqueredirect' || (response.url !== '' && response.url !== new URL(url).href))
     throw Error(`The store's ${name} redirected away from ${address.store}; the app follows no redirect.`)
   if (response.status === 530) {
-    let messages: string[] = []
-    try {
-      const report: unknown = JSON.parse(await response.text())
-      if (object(report) && Array.isArray(report.refusals))
-        messages = report.refusals.filter(r => object(r) && typeof r.message === 'string').map(r => {
-          const { code, message } = r as { code?: unknown; message: string }
-          return typeof code === 'string' && code !== '' && !message.startsWith(`${code}:`) ? `${code}: ${message}` : message
-        })
-    } catch { /* Not a report: the status alone is the reason. */ }
+    const messages = refusalMessages(await response.text())
     if (messages.length) throw Error(`The store refused the change: ${messages.join('; ')}.`)
   }
   if (!response.ok) throw Error(`The store's ${name} failed: HTTP ${response.status}.`)
   return response.text()
+}
+// The refusals in a compiler report's text, each with its code; none when the text isn't a report.
+function refusalMessages(text: string): string[] {
+  let report: unknown
+  try { report = JSON.parse(text) } catch { return [] }
+  if (!object(report) || !Array.isArray(report.refusals)) return []
+  return report.refusals.filter(r => object(r) && typeof r.message === 'string').map(r => {
+    const { code, message } = r as { code?: unknown; message: string }
+    return typeof code === 'string' && code !== '' && !message.startsWith(`${code}:`) ? `${code}: ${message}` : message
+  })
 }
 async function call(address: StoreAddress, name: string, args: unknown[], fetcher: Fetcher): Promise<unknown> {
   const text = await post(address, name, args, fetcher)
@@ -321,18 +323,65 @@ function asOfReply(reply: unknown, profile: string, procedure: string, when: str
 // saved now by the profile (the next revision after the one it replaces, or 1 when none is stored), and each reset entry
 // removes a value stored since, at its stored revision. It resolves when the store accepted the whole set; a refusal or an
 // unreachable store rejects with the reason, and the store writes none of it.
-export async function saveRollback(address: StoreAddress, base: number,
-  set: { value: StoredValue; replaces_revision: number | null }[],
-  reset: { capsule: string; setting: string; scope: StoredValue['scope']; person?: string; locale?: string; revision: number }[],
-  intent: string, fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<void> {
+// Goal 24c: with `definitions` (the revision and the capsules whose definitions go back too), the same change set goes
+// through the store's rollback_capsules instead, which adds those definitions as they were then, and the capsules they
+// need (rollbackPlan), and checks it all as one.
+export type RollbackSet = { value: StoredValue; replaces_revision: number | null }[]
+export type RollbackReset = { capsule: string; setting: string; scope: StoredValue['scope']; person?: string; locale?: string; revision: number }[]
+export interface Definitions { revision: number; capsules: string[] }
+function rollbackChange(address: StoreAddress, base: number, set: RollbackSet, reset: RollbackReset, intent: string) {
   const id = `rollback.${crypto.randomUUID()}`, now = Date.now()
-  const change = { schema: 'capsuleer/change-set@1', id, made_by: { kind: 'person', id: address.profile }, intent,
+  return { schema: 'capsuleer/change-set@1', id, made_by: { kind: 'person', id: address.profile }, intent,
     base_world_revision: base, check_only: false, put: [], delete: [], text: {}, state: [],
     set: set.map(({ value, replaces_revision }) => ({ replaces_revision,
       value: { ...value, revision: (replaces_revision ?? 0) + 1, changed_ms: now, changed_by: address.profile } })),
     reset: reset.map(({ capsule, setting, scope, person, locale, revision }) => ({ capsule, setting, scope,
       ...(scope === 'personal' ? { person } : {}), ...(scope === 'locale' ? { locale } : {}), revision })) }
-  await post(address, 'apply_change_set', [id, JSON.stringify(change)], fetcher)
+}
+export async function saveRollback(address: StoreAddress, base: number, set: RollbackSet, reset: RollbackReset,
+  intent: string, fetcher: Fetcher = (input, init) => fetch(input, init), definitions?: Definitions): Promise<void> {
+  const change = rollbackChange(address, base, set, reset, intent)
+  if (definitions) await post(address, 'rollback_capsules', [definitions.revision, definitions.capsules, JSON.stringify(change)], fetcher)
+  else await post(address, 'apply_change_set', [change.id, JSON.stringify(change)], fetcher)
+}
+
+// A capsule in a rollback's plan (goal 24c, REQ-0046): whether it exists now, its definition as of the revision (present,
+// absent, or unknown with the reason the log can't give it), and for one the store added, the capsule whose rollback
+// added it, the reference's field, and the side holding it - refers: it names that capsule, which would be gone; needed:
+// that capsule's definition then names it.
+export interface PlannedCapsule { id: string; now: boolean; then: 'present' | 'absent' | 'unknown'; reason?: string
+  addedBy?: { capsule: string; field: string; side: 'refers' | 'needed' } }
+// The plan: every capsule a change set put or deleted since the revision (listed), those the rollback takes (chosen: the
+// ones asked for, then each added), and why the store's check refuses it as chosen (none: it would save).
+export interface RollbackPlan { revision: number; listed: PlannedCapsule[]; chosen: PlannedCapsule[]; refusals: string[] }
+function planned(entry: unknown): PlannedCapsule {
+  const by = object(entry) ? entry.added_by : undefined
+  if (!object(entry) || typeof entry.id !== 'string' || typeof entry.now !== 'boolean' || !['present', 'absent', 'unknown'].includes(entry.then as string) ||
+      (entry.then === 'unknown') !== (typeof entry.reason === 'string') || (entry.reason !== undefined && typeof entry.reason !== 'string') ||
+      (by !== undefined && (!object(by) || typeof by.capsule !== 'string' || typeof by.field !== 'string' || !['refers', 'needed'].includes(by.side as string))))
+    throw Error('The store\'s rollback_plan reply names a capsule it doesn\'t describe.')
+  return { id: entry.id, now: entry.now, then: entry.then as PlannedCapsule['then'], ...typeof entry.reason === 'string' ? { reason: entry.reason } : {},
+    ...object(by) ? { addedBy: { capsule: by.capsule as string, field: by.field as string, side: by.side as 'refers' | 'needed' } } : {} }
+}
+// What rolling `capsules` back to `revision` with these values takes, through the store's rollback_plan, which checks it
+// as rollback_capsules would and writes nothing. With no capsules and no values, it only lists. Definitions never leave
+// the store: the plan names capsules. A refusal before anything is worked out (a revision outside the log) rejects.
+export async function rollbackPlan(address: StoreAddress, revision: number, capsules: string[], base: number, set: RollbackSet,
+  reset: RollbackReset, intent: string, fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<RollbackPlan> {
+  if (!unsigned(revision)) throw Error('A revision is a whole number from 0.')
+  const change = rollbackChange(address, base, set, reset, intent)
+  const reply = await call(address, 'rollback_plan', [revision, capsules, JSON.stringify(change)], fetcher)
+  if (Array.isArray(reply) && reply.length === 2 && reply[0] === 1 && typeof reply[1] === 'string') {
+    const messages = refusalMessages(reply[1])
+    throw Error(`The store can't plan a rollback to revision ${revision}: ${messages.length ? messages.join('; ') : reply[1]}`)
+  }
+  let plan: unknown
+  try { plan = Array.isArray(reply) && reply.length === 2 && reply[0] === 0 && typeof reply[1] === 'string' ? JSON.parse(reply[1]) : undefined }
+  catch { plan = undefined }
+  if (!object(plan) || plan.revision !== revision || !Array.isArray(plan.listed) || !Array.isArray(plan.chosen) || !object(plan.report) ||
+    !Array.isArray(plan.report.refusals) || !plan.report.refusals.every(r => object(r) && typeof r.message === 'string'))
+    throw Error(`The store's rollback_plan reply is not a plan for revision ${revision}.`)
+  return { revision, listed: plan.listed.map(planned), chosen: plan.chosen.map(planned), refusals: refusalMessages(JSON.stringify(plan.report)) }
 }
 
 // A person-state row the store keeps for the profile (ticket 1643): one per capsule and state field.

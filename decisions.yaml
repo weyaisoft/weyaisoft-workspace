@@ -675,7 +675,7 @@ decisions:
     title: One builder does all the work, and internal sub-agents review it; the InterChat team workflow is retired
     status: accepted
     context: The InterChat seat pool ran slow and lost work. Turns ran over an hour on unscoped test suites, steers and PC restarts lost two implement turns on 6 Nov, and only one feature ticket landed in the afternoon. owner, 2026-11-07 - "you are the only team member you must do all the work yourself. use your internal sub agents to review your work", "no external agents use your internal sub agent tool", "disable the interchat schedules check messages you wont be using interchat", and "quarantine/disable all interchat related hooks/skills/rules and workflows. and create a new set of skills and a new claude/agents.md", lightweight, naming skills without repeating them.
-    decision: This Claude Code session builds every change itself, following skill capsuleer-build, and gets each one reviewed by sub-agents through its own Agent tool on Claude models only (skill capsuleer-review). No InterChat seats, tickets, mail or bookings; no Codex, GPT, claude -p or other outside agents. A change merges once its local gates pass (scripts/ci.py --event pr and the validator, decision github_gate_retired); GitHub's check is information only. The InterChat skills and scripts are deleted; Git keeps them at fac90321 (decision keep_history_not_files). AGENTS.md and CLAUDE.md are rewritten short, naming skills for detail. A Stop hook (scripts/records_drift.py) refuses to end a turn while a merge or task is unrecorded.
+    decision: This Claude Code session builds every change itself, following skill capsuleer-build, and gets each one reviewed by one sub-agent through its own Agent tool on Claude models only (skill capsuleer-review); owner, 2026-11-10 - one builder, one reviewer - never more than one sub-agent, and none for building, scouting or lookups. No InterChat seats, tickets, mail or bookings; no Codex, GPT, claude -p or other outside agents. A change merges once its local gates pass (scripts/ci.py --event pr and the validator, decision github_gate_retired); GitHub's check is information only. The InterChat skills and scripts are deleted; Git keeps them at fac90321 (decision keep_history_not_files). AGENTS.md and CLAUDE.md are rewritten short, naming skills for detail. A Stop hook (scripts/records_drift.py) refuses to end a turn while a merge or task is unrecorded.
     consequences:
       - Supersedes dev_team_roles, role_workflow_skills, efficiency_rules, review_on_sol, terra_browser_testing, interchat_github_pr, independent_subagent_signoff, team_balance, fast_dev_seat, spec_stage_seats, interchat_scout, scout_stage_and_hosted_seats, merge_rounds_skip_qa, fresh_seat_pool, standing_lead_rules_from_owner (owner's standing rules now live in his own global instructions) and codex_findings_to_backlog (a Codex PR finding below P1 now becomes a PRD/triage.md row; a P1 that corrupts data, leaks a secret or breaks main is fixed before merging).
       - InterChat's client setting enabled=false is set for agent Capsuleer only (revision 2462), and .claude/settings.local.json overrides the plugin path for this project; other projects keep InterChat.
@@ -1303,6 +1303,35 @@ decisions:
       refused (R_COMPONENT_UNHELD). The image files each held copy under {capsule}@{component}@{revision} with held,
       points the use's execution at the held root and gives the use an offer of the revision now; its declaration stays
       as written. Moving up is an ordinary change set putting the use at its next revision with the new pin.
+  - id: rollback_with_dependants
+    date: "2026-11-10"
+    title: A rollback puts capsules' definitions back from the log, adds the capsules a reference needs, and is checked whole
+    status: accepted
+    context: >-
+      Goal 24 (REQ-0046) asks that rolling back a selection restores exactly those capsules, and that a rollback that would
+      break a reference (a home, wire, binding or use) is refused with the reasons or offered with its dependants added,
+      never half applied. Goal 7's rollback put back setting values only. The store's change set log holds every put and
+      delete since the log began, so a capsule's definition as of a revision can be worked out there; the compiler already
+      lists the references a delete would break (R_DELETE_USED). A baseline loaded before the log began has no logged
+      definition to go back to.
+    decision: >-
+      Decided by the builder (wwud; owner can overturn). The store works the rollback out itself, so definitions never
+      travel to the app: rollback_plan(revision, capsules, change_set) checks without saving and names capsules only;
+      rollback_capsules saves. A capsule's definition right after the revision is its body now when nothing touched it
+      since, else what the last logged put or delete at or before the revision left, else none when it was first put new
+      after the revision, else unknown. The chosen capsules grow until nothing more is needed: one that would be gone adds
+      every capsule whose references (capsule_references, the compiler's list for R_DELETE_USED) still name it; one put
+      back adds each capsule its definition then names that doesn't exist now; each added one rolls back to the same
+      revision. A capsule whose definition is unknown, a revision outside the log, or nothing that differs refuses the
+      whole rollback. Each capsule is put back at its next revision (a trace stamped with the revision it produces), put
+      new, or deleted, together with the app's values in one change set that apply_change_set checks whole, so a reference
+      still broken refuses it with the compiler's reasons. The History rollback panel lists capsules put or deleted since
+      beside the value rows (added since, removed since, changed since; disabled with the store's reason when unknown),
+      asks for the plan when a definition is chosen, lists the capsules it adds with the reference, or shows the refusal
+      and saves nothing.
+    consequences:
+      - "fork/capsule-store/src/lib.rs (rollback, definition_at), src/module.rs (rollback_plan, rollback_capsules), crates/capsule-compiler/src/resolve.rs (capsule_references made public), app/src/store.ts (rollbackPlan, saveRollback's definitions), app/src/rollback.tsx, the panel's words in packages/cas/frame/text.en-GB.json, and regenerated store bindings."
+      - "A capsule edited since but last written before the log began can't be rolled back; the log would need its baseline (PRD/triage.md)."
   - id: history_compare_two_times
     date: "2026-11-10"
     title: History compares the stored values the reader may see at two UK times, field by field

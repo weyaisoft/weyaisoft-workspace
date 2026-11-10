@@ -5,15 +5,17 @@
 // the log can't account for is disabled with the store's reason. Roll back saves one change set that makes exactly the
 // chosen capsules' values what they were then, by the person; a refusal shows in the panel and saves nothing; the rollback
 // is a new History entry by the person that offers Undo. Escape and Cancel close the panel and focus returns to its control.
+// Goal 24c: capsules put or deleted since are listed with how their definitions differ, and choosing one shows the
+// capsules the store adds so no reference breaks, or why its check refuses, and saves through rollback_capsules.
 import '@testing-library/jest-dom/vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App } from './App'
 import type { AppImage } from './image'
 import { schemaDigests } from './schema-digest'
-import { loadStoredValues, saveSettings } from './store'
+import { loadStoredValues, rollbackPlan, saveSettings } from './store'
 import { live } from './fixtures/live-connection'
-import { fakeStore, row as valueRow, stored, STORE, DB, PROFILE, storeQuery, type FakeStore, type ValueDocument } from './fixtures/store'
+import { fakeStore, row as valueRow, stored, STORE, DB, PROFILE, storeQuery, type FakeStore, type PlannedJson, type ValueDocument } from './fixtures/store'
 import cas from '../cas-image.json'
 
 vi.mock('./module_bindings', async original => {
@@ -464,4 +466,101 @@ test('a secret stored then and removed since still hides the setting', async () 
   await open(4)
   expect(box(4, NOTE)).toHaveAccessibleDescription(expect.stringContaining(SECRET.replace('{setting}', 'Opacity')))
   expect(panel(4).textContent).not.toMatch(/57|60/)
+})
+
+// Goal 24c: what the store's plan lists since revision 4, and what it adds for the capsules chosen.
+const LOST = "spec.lost was last written before the log began, so its definition as of revision 4 isn't known"
+const LISTED: PlannedJson[] = [{ id: 'spec.room', now: true, then: 'absent' }, { id: 'spec.old', now: false, then: 'present' },
+  { id: 'spec.both', now: false, then: 'absent' }, { id: 'spec.lost', now: true, then: 'unknown', reason: LOST }]
+const definitionBox = (revision: number, id: string) => within(panel(revision)).getByRole('checkbox', { name: new RegExp(id.replace('.', '\\.')) })
+const saveButton = (revision: number) => within(panel(revision)).getByRole('button', { name: word('cas.history.rollback.save') })
+
+test('capsules put or deleted since are listed by how their definitions differ; one the log can\'t give is disabled with its reason', async () => {
+  const asked: string[][] = []
+  await withStore({ rollback: (revision, capsules) => {
+    asked.push(capsules)
+    return revision !== 4 ? {} : capsules.length ? { chosen: capsules.map(id => LISTED.find(c => c.id === id)!) } : { listed: LISTED }
+  } }, threeSaves)
+  await open(4)
+  const region = panel(4)
+  expect(within(region).getAllByRole('checkbox').map(r => r.closest('li')!.dataset.capsule)).toEqual([APP, NOTE, 'spec.lost', 'spec.old', 'spec.room'])
+  expect(region.querySelector('li[data-capsule="spec.room"]')).toHaveTextContent(word('cas.history.rollback.definition.added'))
+  expect(region.querySelector('li[data-capsule="spec.old"]')).toHaveTextContent(word('cas.history.rollback.definition.removed'))
+  // Added and removed since: nothing differs, so it isn't listed.
+  expect(region.querySelector('li[data-capsule="spec.both"]')).toBeNull()
+  const lost = definitionBox(4, 'spec.lost')
+  expect(lost).toBeDisabled()
+  expect(lost).toHaveAccessibleDescription(expect.stringContaining(`Can't roll back its definition. ${LOST}.`))
+  // A value row keeps its line; the listing was asked with no capsules, and the chosen definitions planned in row order.
+  expect(region.querySelector(`li[data-capsule="${NOTE}"]`)).toHaveTextContent('55 → 100')
+  await waitFor(() => expect(asked).toContainEqual(['spec.old', 'spec.room']))
+  expect(asked[0]).toEqual([])
+})
+
+test('choosing a definition lists what the store adds so no reference breaks, and Roll back saves it through rollback_capsules', async () => {
+  const fake = await withStore({ rollback: (revision, capsules) => !capsules.length ? { listed: LISTED.slice(0, 1) } : { chosen: [
+    { id: 'spec.room', now: true, then: 'absent' },
+    { id: NAV, now: true, then: 'present', added_by: { capsule: 'spec.room', field: 'home.capsule', side: 'refers' } },
+    { id: 'spec.host', now: false, then: 'present', added_by: { capsule: NAV, field: 'family.of', side: 'needed' } }] } }, threeSaves)
+  await open(4)
+  const region = panel(4)
+  const also = await within(region).findByRole('list', { name: word('cas.history.rollback.also') })
+  expect([...also.querySelectorAll('li')].map(li => li.textContent)).toEqual([
+    `${title(NAV)} (${NAV}) - its home.capsule names spec.room, which goes`,
+    `spec.host (spec.host) - ${title(NAV)}'s family.of names it as it was then`])
+  expect(saveButton(4)).toBeEnabled()
+  // The status line stays in place, empty once the plan is read, so the next "checking" is announced.
+  expect(within(region).getByRole('status')).toHaveTextContent(/^$/)
+  act(() => saveButton(4).click())
+  await waitFor(() => expect(fake.world.revision).toBe(7))
+  const call = fake.calls.find(c => c.url.endsWith('/call/rollback_capsules'))!
+  const [revision, capsules, text] = call.body as [number, string[], string]
+  expect([revision, capsules]).toEqual([4, ['spec.room']])
+  const change = JSON.parse(text)
+  expect([change.put, change.delete, change.made_by, change.intent]).toEqual([[], [], { kind: 'person', id: PROFILE }, 'Roll back 3 capsules to revision 4'])
+  expect(change.reset.map((r: { capsule: string }) => r.capsule).sort()).toEqual([APP, NOTE])
+  expect(fake.calls.some(c => c.url.endsWith('/call/apply_change_set') && (c.body as string[])[0] === change.id)).toBe(true)
+})
+
+test('a rollback the store\'s check refuses shows why and saves nothing; without the definition the values save as before', async () => {
+  const refusal = 'R_DELETE_USED: spec.room is still named by cas.navigation home.capsule'
+  const fake = await withStore({ rollback: (_, capsules) => !capsules.length ? { listed: LISTED.slice(0, 1) }
+    : { chosen: [{ id: 'spec.room', now: true, then: 'absent' }], refusals: [refusal] } }, threeSaves)
+  await open(4)
+  const alert = await within(panel(4)).findByRole('alert')
+  expect(alert).toHaveTextContent(`This can't be rolled back as chosen. R_ROLLBACK: ${refusal}`)
+  expect(saveButton(4)).toBeDisabled()
+  act(() => definitionBox(4, 'spec.room').click())
+  await waitFor(() => expect(saveButton(4)).toBeEnabled())
+  expect(within(panel(4)).queryByRole('alert')).toBeNull()
+  act(() => saveButton(4).click())
+  await waitFor(() => expect(fake.world.revision).toBe(7))
+  expect(fake.calls.some(c => c.url.endsWith('/call/rollback_capsules'))).toBe(false)
+  expect(await mine(fake)).toEqual([[NAV, THICKNESS, 300]])
+})
+
+test('a listing or plan the store can\'t give is named, never guessed', async () => {
+  const outside = JSON.stringify({ refusals: [{ code: 'R_ROLLBACK', message: 'Revision 4 is outside the log; it can roll back to revisions 5 to 6' }] })
+  const fake = await withStore({ reply: { rollback_plan: { body: JSON.stringify([1, outside]) } } }, threeSaves)
+  act(() => control(4).click())
+  expect(await within(panel(4)).findByRole('alert')).toHaveTextContent("The capsules changed since revision 4 couldn't be listed: " +
+    "The store can't plan a rollback to revision 4: R_ROLLBACK: Revision 4 is outside the log; it can roll back to revisions 5 to 6")
+  // The values still roll back: their rows stay, and Roll back saves them.
+  expect(panel(4).querySelector(`li[data-capsule="${NOTE}"]`)).toHaveTextContent('55 → 100')
+  expect(saveButton(4)).toBeEnabled()
+  act(() => saveButton(4).click())
+  await waitFor(() => expect(fake.world.revision).toBe(7))
+  const fetcher = (body: unknown) => async () => new Response(JSON.stringify(body), { status: 200 })
+  const plan = (body: unknown) => rollbackPlan(address, 4, ['spec.room'], 6, [], [], 'Roll back', fetcher(body))
+  await expect(plan([0, '{"revision":5,"listed":[],"chosen":[],"report":{"refusals":[]}}'])).rejects.toThrow('is not a plan for revision 4')
+  await expect(plan([0, '{"revision":4,"listed":[{"id":"a","now":true,"then":"unknown"}],"chosen":[],"report":{"refusals":[]}}']))
+    .rejects.toThrow("names a capsule it doesn't describe")
+  await expect(plan([0, 'not json'])).rejects.toThrow('is not a plan for revision 4')
+  await expect(plan([0, '{"revision":4,"listed":[],"chosen":[],"report":{}}'])).rejects.toThrow('is not a plan for revision 4')
+  await expect(plan([0, '{"revision":4,"listed":[],"chosen":[],"report":{"refusals":[{"code":"R_X"}]}}'])).rejects.toThrow('is not a plan for revision 4')
+  await expect(plan([1, 'History holds no saved changes yet, so it can\'t roll back to revision 4']))
+    .rejects.toThrow("The store can't plan a rollback to revision 4: History holds no saved changes yet")
+  expect(await plan([0, JSON.stringify({ revision: 4, listed: [], report: { refusals: [] }, chosen: [{ id: 'spec.room', now: false, then: 'present',
+    added_by: { capsule: 'spec.child', field: 'home.capsule', side: 'needed' } }] })])).toEqual({ revision: 4, listed: [], refusals: [],
+    chosen: [{ id: 'spec.room', now: false, then: 'present', addedBy: { capsule: 'spec.child', field: 'home.capsule', side: 'needed' } }] })
 })

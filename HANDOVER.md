@@ -37,9 +37,9 @@ come from the checkout the session opens in, so keep `D:/Projects/Capsuleer` on 
     finished task or work branch that the committed records don't name, and `scripts/stale_tasks.py` reports
     finished background tasks still shown; `scripts/keep_moving.py` refuses a stop while goals remain and nothing
     runs in the background.
-- The internal reviewers were Claude sub-agents from the roadshow-progress plugin (`review-high`, `qa-high` and
-  others). Decision `solo_build_internal_review` says one builder does the work and internal sub-agents review it,
-  never Codex or GPT. If T3 Code changes who reviews, that is owner's call; record it as a decision.
+- The reviewer is one Claude sub-agent from the roadshow-progress plugin (`review-high`), covering the code and,
+  for a visible change, the UI. Decision `solo_build_internal_review`: one builder does the work and one sub-agent
+  reviews it, never more than one, never Codex or GPT. If T3 Code changes who reviews, that is owner's call; record it as a decision.
 - Gates before a merge: `temp/traceability-venv/Scripts/python.exe -B scripts/ci.py --event pr --base origin/main`
   and `scripts/validate_traceability.py --base origin/main`. GitHub's check is information only.
 - Python is the venv at `D:/Projects/Capsuleer/temp/traceability-venv`. A new worktree's app needs `npm ci` in

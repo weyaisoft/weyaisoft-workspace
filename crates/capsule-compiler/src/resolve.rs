@@ -172,7 +172,7 @@ impl CheckCache {
         if world.revision != revision { return Err("saved world revision differs from its binding".into()); }
         let typed: Arc<types::Typed> = Codec::decode(input)?; let dependencies = Codec::decode(input)?; let mut summary: Option<incremental::Summary> = Codec::decode(input)?;
         if summary.as_ref().is_some_and(|s| s.revision != revision) { return Err("saved summary revision differs".into()); }
-        if let Some(summary) = &mut summary { summary.index_labels(&world, &typed); }
+        if let Some(summary) = &mut summary { summary.index_labels(&world, &typed)?; }
         Ok(Self::accepted(world, typed, dependencies, summary))
     }
     pub(crate) fn advance(&mut self, mut accepted: Accepted, documents: &[(String, Value)], schemas: &Schemas, delta: &crate::checkpoint::Advance) -> u64 {
@@ -745,68 +745,7 @@ impl World {
         false
     }
     fn capsule_refs(&self, c: &Value) -> Vec<(String, String)> {
-        let mut refs = vec![];
-        for (path, v) in [
-            ("home.capsule", &c["home"]["capsule"]),
-            ("family.of", &c["family"]["of"]),
-            ("verdict.capsule", &c["verdict"]["capsule"]),
-            ("finally", &c["finally"]),
-        ] {
-            if let Some(id) = v.as_str() {
-                refs.push((path.into(), id.into()));
-            }
-        }
-        let o = self.op(c);
-        let field = match s(&o["name"]) {
-            "use" | "map" | "filter" | "reduce" | "group" => Some("component"),
-            "set" => Some("variable"),
-            "effect" => Some("compensate"),
-            "state_get" | "state_set" => Some("capsule"),
-            "timer_start" | "timer_cancel" => Some("timer"),
-            "trigger" if ["button", "change"].contains(&s(&o["on"])) => Some("ref"),
-            _ => None,
-        };
-        if let Some(f) = field {
-            if let Some(id) = o[f].as_str() {
-                refs.push((format!("logic.op.{f}"), id.into()));
-            }
-        }
-        for (i, w) in list(&c["wires"]).iter().enumerate() {
-            for end in ["from", "to"] {
-                refs.push((
-                    format!("wires[{i}].{end}.capsule"),
-                    s(&w[end]["capsule"]).into(),
-                ));
-            }
-        }
-        for (i, b) in list(&c["bindings"]).iter().enumerate() {
-            if s(&b["source"]["kind"]) == "variable" {
-                refs.push((
-                    format!("bindings[{i}].source.ref"),
-                    s(&b["source"]["ref"]).into(),
-                ));
-            }
-        }
-        for (i, f) in list(&c["flow"]).iter().enumerate() {
-            for end in ["from", "to"] {
-                refs.push((format!("flow[{i}].{end}"), s(&f[end]).into()));
-            }
-        }
-        if let Some(m) = c.get("machine") {
-            for (i, state) in list(&m["states"]).iter().enumerate() {
-                for phase in ["entry", "exit"] {
-                    for (j, a) in list(&state[phase]).iter().enumerate() {
-                        refs.push((format!("machine.states[{i}].{phase}[{j}]"), s(a).into()));
-                    }
-                }
-            }
-            for (i, tr) in list(&m["transitions"]).iter().enumerate() {
-                if let Some(id) = tr["guard"]["capsule"].as_str() {
-                    refs.push((format!("machine.transitions[{i}].guard.capsule"), id.into()));
-                }
-            }
-        }
-        refs
+        capsule_references(c)
     }
     /// Held revisions (decision use_revision_latest): each holds an earlier revision of a component that an exact
     /// use still pins, whole, with the component's copy at that revision and every other copy homed under it.
@@ -2403,7 +2342,9 @@ pub fn check(
                     *cache.shortcuts.entry(way).or_default() += 1;
                 }
                 if cache.capture_trial && [&errors, &type_errors, &logic_errors, &text_errors, &family_errors, &catalogue_errors, &policy_errors, &acceptance_errors, &confidentiality_errors].iter().all(|e| e.is_empty()) {
-                    let changed = changed.unwrap_or_else(|| trial.table("capsule").keys().cloned().collect());
+                    // Checked in full, every capsule counts as changed, those the change set deleted too: the summary
+                    // drops what it held for a capsule that's gone only when its id is among them.
+                    let changed = changed.unwrap_or_else(|| trial.table("capsule").keys().chain(w.table("capsule").keys()).cloned().collect());
                     cache.pending = Some(Accepted { world: trial, typed, changed, prose: same_semantics });
                 }
             }
@@ -3545,4 +3486,75 @@ mod tests {
         );
         assert_eq!(nearest("absent", std::iter::empty()), Vec::<String>::new());
     }
+}
+
+/// The capsules a capsule refers to, each with the field that names it: its home, family, verdict, finally, the capsule
+/// field of the op it writes (a use, map, filter, reduce or group's component, a set's variable, an effect's
+/// compensation, a state read or write's capsule, a timer, a button or change trigger's ref), its wires' ends, its
+/// variable bindings, its flow and its machine's entry and exit actions and guards. A delete is refused while any of these
+/// names the deleted capsule (R_DELETE_USED), and a rollback adds the capsules they name or that name it (goal 24c). A
+/// type's own op carries only its name, never a capsule field, so only an op the capsule writes is read.
+pub fn capsule_references(c: &Value) -> Vec<(String, String)> {
+    let mut refs = vec![];
+    for (path, v) in [
+        ("home.capsule", &c["home"]["capsule"]),
+        ("family.of", &c["family"]["of"]),
+        ("verdict.capsule", &c["verdict"]["capsule"]),
+        ("finally", &c["finally"]),
+    ] {
+        if let Some(id) = v.as_str() {
+            refs.push((path.into(), id.into()));
+        }
+    }
+    let o = if c["logic"]["op"].is_object() { c["logic"]["op"].clone() } else { Value::Null };
+    let field = match s(&o["name"]) {
+        "use" | "map" | "filter" | "reduce" | "group" => Some("component"),
+        "set" => Some("variable"),
+        "effect" => Some("compensate"),
+        "state_get" | "state_set" => Some("capsule"),
+        "timer_start" | "timer_cancel" => Some("timer"),
+        "trigger" if ["button", "change"].contains(&s(&o["on"])) => Some("ref"),
+        _ => None,
+    };
+    if let Some(f) = field {
+        if let Some(id) = o[f].as_str() {
+            refs.push((format!("logic.op.{f}"), id.into()));
+        }
+    }
+    for (i, w) in list(&c["wires"]).iter().enumerate() {
+        for end in ["from", "to"] {
+            refs.push((
+                format!("wires[{i}].{end}.capsule"),
+                s(&w[end]["capsule"]).into(),
+            ));
+        }
+    }
+    for (i, b) in list(&c["bindings"]).iter().enumerate() {
+        if s(&b["source"]["kind"]) == "variable" {
+            refs.push((
+                format!("bindings[{i}].source.ref"),
+                s(&b["source"]["ref"]).into(),
+            ));
+        }
+    }
+    for (i, f) in list(&c["flow"]).iter().enumerate() {
+        for end in ["from", "to"] {
+            refs.push((format!("flow[{i}].{end}"), s(&f[end]).into()));
+        }
+    }
+    if let Some(m) = c.get("machine") {
+        for (i, state) in list(&m["states"]).iter().enumerate() {
+            for phase in ["entry", "exit"] {
+                for (j, a) in list(&state[phase]).iter().enumerate() {
+                    refs.push((format!("machine.states[{i}].{phase}[{j}]"), s(a).into()));
+                }
+            }
+        }
+        for (i, tr) in list(&m["transitions"]).iter().enumerate() {
+            if let Some(id) = tr["guard"]["capsule"].as_str() {
+                refs.push((format!("machine.transitions[{i}].guard.capsule"), id.into()));
+            }
+        }
+    }
+    refs
 }

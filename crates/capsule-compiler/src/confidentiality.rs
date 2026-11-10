@@ -593,8 +593,13 @@ impl LabelBase {
         self.node_uses = vec![0; self.keys.len()];
         for &node in self.global.iter().chain(self.contributions.values().flat_map(|c| c.nodes.iter())) { self.node_uses[node as usize] += 1; }
     }
-    pub(super) fn index_order(&mut self, w: &World, ports: &types::Ports) {
-        if self.ordered { return; }
+    /// Refused when it holds a capsule the world doesn't: a state saved before deleted capsules left the summary, which
+    /// the store then rebuilds from its rows.
+    pub(super) fn index_order(&mut self, w: &World, ports: &types::Ports) -> Result<(), String> {
+        if self.ordered { return Ok(()); }
+        if let Some(gone) = self.contributions.keys().find(|id| w.table("capsule").get(*id).is_none()) {
+            return Err(format!("saved label summary holds {gone}, which the saved world doesn't"));
+        }
         let all = receivers(w, w.table("capsule").iter());
         let mut interner = Interner { base: Some(&self.index), own: HashMap::new(), keys: vec![], offset: self.keys.len() as u32 };
         for (id, contribution) in &mut self.contributions {
@@ -604,6 +609,7 @@ impl LabelBase {
         }
         self.ordered = true;
         self.index_updates();
+        Ok(())
     }
     pub(super) fn new(w: &World, ports: &types::Ports) -> Self {
         let mut interner = Interner { base: None, own: HashMap::new(), keys: vec![], offset: 0 };
@@ -1082,5 +1088,22 @@ mod tests {
         assert_eq!(reference["changed"], CHANGED);
         assert_eq!(reference["components"], serde_json::json!(COMPONENTS));
         // EVENT_WAITS is shared with types and checked both ways there (mirrored_reference_tables).
+    }
+    #[test]
+    fn a_restored_summary_holding_a_capsule_the_world_lacks_is_refused() {
+        let mut w = World::default();
+        for kind in ["capsule", "type", "op", "setting", "event"] {
+            w.tables.insert(kind, BTreeMap::new());
+        }
+        put(&mut w, "type", json!({"id":"plain"}));
+        put(&mut w, "capsule", json!({"id":"kept","type":{"id":"plain"}}));
+        put(&mut w, "capsule", json!({"id":"gone","type":{"id":"plain"}}));
+        let ports = types::Ports::new();
+        // As restore leaves it: decoded, not yet ordered against the world it was saved with.
+        let mut base = LabelBase::new(&w, &ports);
+        base.ordered = false;
+        assert_eq!(base.clone().index_order(&w, &ports), Ok(()));
+        w.tables.get_mut("capsule").unwrap().remove("gone");
+        assert_eq!(base.index_order(&w, &ports), Err("saved label summary holds gone, which the saved world doesn't".into()));
     }
 }
