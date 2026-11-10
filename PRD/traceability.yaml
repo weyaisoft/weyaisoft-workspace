@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 93ce572b77965ab3a8fbac7411c2b99903a9f2ce6073aa7f84aea5873c84de3f
+  reviewed_sha256: 0a70567e262e03d7ec420ad5d1bedc867d056aa96173d7fc3f9aadb823cfdc45
 - path: README.md
   role: support
   mode: inline
@@ -21231,7 +21231,7 @@ files:
   - id: TST-0030
     reviewed_revision: 3
     review_note: Ticket 2759 - the first content-history slice of TST-0030.
-  reviewed_sha256: e1039e0b431fbf2e1bc6da167ac0740633034a3f9627d8622876dc38acd36c03
+  reviewed_sha256: 762f62ebf1c3ff5a8e615089181f9716dc1076ec4e8a6f5a18b6d84601f0501a
 - path: app/src/fixtures/swap.ts
   role: test
   mode: inline
@@ -25103,7 +25103,7 @@ files:
   - id: TST-0030
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 0f2942648de1983a7d3cfc0679cef78783cc2bdf1806433787974d8c6075738d
+  reviewed_sha256: c68a5162cbec9dc48f9d2b33722df55a995338d4fa7b8d7b1aba0c81b4c25b19
 - path: app/src/live-history.tsx
   role: implementation
   mode: inline
@@ -25195,7 +25195,7 @@ files:
   - id: IMP-0025
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 3ac17408187b0e3baffb3dbead56683de5ed4984a9777e4a47c1eb78db6201ac
+  reviewed_sha256: ecafb3bb55dbe07dc5cbdcb711d119b95006a95efcea04000ccadc17d7ff469c
 - path: app/src/locate.tsx
   role: implementation
   mode: inline
@@ -31548,7 +31548,7 @@ files:
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: a746e13333b46d590a104951fb1f384c91077d0d150a45a7ad06595b0a5c6d4c
+  reviewed_sha256: e11a7ea8640a26046decb03200d6d9e4b8fffeba61a6529db12b4af7b820b784
 - path: app/src/module_bindings/types/procedures.ts
   role: implementation
   mode: generated
@@ -35557,7 +35557,7 @@ files:
   - id: IMP-0025
     reviewed_revision: 3
     review_note: Ticket 2759 - the first slice of content-history lookup from kept change sets.
-  reviewed_sha256: c17fde75f9ca0a1d1336e5dfe03b62af63b44f4207d1b1d79cbf15c0e5308489
+  reviewed_sha256: d635376fe486e435071aee7d8bf6286bfb8036ec5d27ddfebc9f72a6e0831ca1
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline
@@ -116245,7 +116245,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 152e6ac5c188fb83f2b26d070fb7f7537860b7545e9b0e70c28ea7ad3cfae68e
+  reviewed_sha256: 595ee81484822a0446806090b6ffbb0b1bf953d041d22c23650a75e57ccd8046
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -119095,7 +119095,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 013b391acb292c0e1cbfe076ba344edb38e4b19072e5a6ca9eae003d41ac63b7
+  reviewed_sha256: 2a5947b5bb6d31db7e86c5f5a8a9bd4cacbbb74abf2a698249e1297851f70958
 - path: app/test-fonts/DejaVuSans.ttf
   role: support
   mode: manifest
@@ -119393,7 +119393,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: 1cc8275e0b25a4414a3eea5efe30108a8963030e6b9f0af24029fab72260b6fc
+  reviewed_sha256: 4c72851cf8a07636bd041639ed760b72803fc222a4730d80ccfd05e252c220f1
 - path: fork/capsule-store/src/native.rs
   role: implementation
   mode: inline
@@ -119540,7 +119540,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: f37ab48567d36586bc440fae255a66ad9986186e74e3eff938a361dd6873621a
+  reviewed_sha256: 76f3a519760d74c062f40dc34adf32fa9b31fcd0cc612c11f0e903c0265c2922
 - path: fork/capsule-store/test_probe.py
   role: test
   mode: inline
@@ -120484,7 +120484,7 @@ files:
   - id: TST-0030
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 37748313e932e8ed18e711b246dae7dfc991080e1082f0d117d6e5533c5f4913
+  reviewed_sha256: 21fb3f768547e74bb2a390484f409a6379f2291c756c7aa9beb300e2aaec5394
 - path: fork/capsule-store/tests/person_state.rs
   role: test
   mode: inline
@@ -121638,7 +121638,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: ce2902a0c2ef4a8649ec4d212254e00a4e656967086250a864a9e9dec2a3aa31
+  reviewed_sha256: 449e41d8d3d11bd1cca239e370275da36e7a592c566ca458568dacdc15839b20
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
