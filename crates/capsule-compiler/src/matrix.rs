@@ -249,7 +249,7 @@ pub(crate) fn generate(cache: &mut CheckCache, schemas: &Schemas, sources: Vec<S
     }
     contract_errors.sort_by(|a, b| text_order(a, b));
     contract_errors.dedup();
-    let actions_status = "Each type's actions_accepted are the catalogue actions its capsules' capability lists name: an action whose every argument takes a setting or a setting's value, for a type with a setting its policy leaves on.";
+    let actions_status = "Each type's actions_accepted are the catalogue actions its capsules' capability lists name: an action whose every argument takes a setting or a setting's value, which needs a setting the type's policy leaves on.";
     let gaps = discovery_gaps.len();
     let report = json!({"contract_errors":contract_errors,"discovery_gaps":discovery_gaps,"sources":sources,"actions_status":actions_status,
         "port_scope":"Concrete signature instances from checked examples. Each group pairs every output with every input at its exact value type and unit. Retain witness parameters and component/flow rules; raw signatures describe other parameterisations.",

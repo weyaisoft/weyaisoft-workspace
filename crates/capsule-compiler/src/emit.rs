@@ -475,12 +475,9 @@ fn default_layers(definition: &Value, source: &Value) -> Value {
         "personal":if list(&definition["scopes"]).iter().any(|v|v == "personal") {json!({"store":"personal","source":scopes})} else {json!({"closed":"scope","source":scopes})},
         "global_override":{"store":"override","source":scopes}})
 }
-/// Whether a capsule with `on` settings at policy on accepts an action: each argument has allowed values for it.
-/// settings_on names one of those settings and setting_value is a value of the one named, so both need one; an
-/// unknown source has none.
-/// Whether a capsule accepts a catalogue action: every argument takes one of its settings or a setting's value, and it
-/// has at least one setting it may set (`on`, the settings its type's policy leaves on). The capability matrix lists a
-/// type's actions by the same rule (goal 16, REQ-0050).
+/// Whether a capsule accepts a catalogue action: every argument takes one of its settings or a setting's value, and so
+/// needs a setting its type's policy leaves on (`on` counts them); an action with no arguments needs none. The
+/// capability matrix lists a type's actions by the same rule (goal 16, REQ-0050).
 pub(super) fn accepts(action: &Value, on: usize) -> bool {
     list(&action["arguments"]).iter().all(|arg| matches!(s(&arg["values"]), "settings_on" | "setting_value") && on > 0)
 }
