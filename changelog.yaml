@@ -3344,6 +3344,7 @@ entries:
       - "Store (cargo test in fork/capsule-store) - history 11, as_of 10, undo 11, core_adoption 11 passed. App - as-of.test.ts and history.test.tsx 25 passed; related to store.ts and fixtures/store.ts 3020 passed, 3 skipped (at cf22ef85); tsc clean."
       - "Code review (internal review-high): round 1 fail - another profile's personal reset untested (test added, a mutation caught it) and as of a time moving at hidden save times (fixed, e3d3552a); round 2 fail - a refusal's range used a hidden oldest save (fixed, 8ddda571); round 3 pass, 8 mutations caught, two robustness points to triage and a stale procedure comment fixed."
       - "Live check on a copy of owner's store (temp/cas-24a, store port 3427) - another person's save shows in her history only and stays out of owner's values as of a later time; as of the middle save's time gives revision 6, the same as as of revision 6; times before the log and an hour ahead refused with the covered range; the History page at 1440 and 320 px, no sideways overflow, no console errors."
+      - "Local gate (scripts/ci.py --event pr --base origin/main) on 65af0ffd: ci: gate passed, 8 impacted steps in 2641.4s."
     evidence:
       - fork/capsule-store/src/lib.rs
       - fork/capsule-store/tests/as_of.rs
