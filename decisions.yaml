@@ -1064,6 +1064,25 @@ decisions:
     consequences:
       - "app/src/app-map.tsx mapZoom's order and lines, the Diagram, stub buttons and the arrived node; three words in packages/cas/frame/text.en-GB.json; app/screen-check.mjs names the new stops."
       - "The minimap and the matrix views are later slices of goal 23."
+  - id: map_minimap
+    date: "2026-11-10"
+    title: The app map's minimap is a strip of the shown rows that marks where you are and jumps there on a click
+    status: accepted
+    context: >-
+      Goal 23 (REQ-0035) asks for a minimap, and ARC-0016 says the minimap reads the image. The map's tree can hold
+      hundreds of rows (580 on owner's store), longer than a screen, and search and the Layer choice change which rows
+      show. The tree is one Tab stop whose arrow keys, Home and End reach every row.
+    decision: >-
+      Decided by the builder (wwud; owner can overturn). Above the tree, when more than one row shows, a 40 px strip as
+      wide as the map draws each shown row as a bar, left to right in tree order, taller the nearer the root. The
+      current row's bar is wide and full height with a mark above it, and the rows on screen are shaded behind, read
+      again once per frame after any scroll or resize. A click on the strip makes the row under the pointer current,
+      scrolls it into view and focuses it, as an arrow key moves it. The strip is a picture and a pointer shortcut,
+      hidden from assistive technology and no Tab stop: the tree's keys and search already reach every row. A zoom
+      draws no minimap; its breadcrumbs and diagram show where it is. Nothing is saved.
+    consequences:
+      - "app/src/app-map.tsx Minimap and pick; app/src/style.css."
+      - "The matrix views (contains and drives) are the last slice of goal 23."
   - id: matrix_in_app_map
     date: "2026-11-10"
     title: The app map shows the capability matrix as a Types capsule, and the command bar offers each type's matrix actions

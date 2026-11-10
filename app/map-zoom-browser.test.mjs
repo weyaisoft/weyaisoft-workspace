@@ -7,6 +7,8 @@
 // shows its focus, and nothing is wider than the page.
 // Goal 23 (decision map_wires): a stub is a button, reached by Tab, that zooms to where its other end is drawn and
 // focuses that end's node; a script's zoom draws its steps as a diagram with thin value lines and thick order lines.
+// Goal 23 (decision map_minimap): the minimap above the tree fits the width, a click on it focuses the row under the
+// pointer and shows it, and its shading follows the rows on screen as the page scrolls.
 // Goal 3: climate.guard's zoom draws the wire it declares from its child pick into climate.guard.check, a child of its
 // child checks, as a wire between pick and checks.
 import { afterAll, beforeAll, expect, test } from 'vitest'
@@ -242,6 +244,65 @@ for (const width of [1440, 375]) {
       expect(box.width).toBeGreaterThan(0)
       expect(box.x + box.width).toBeLessThanOrEqual(width)
       expect(await page.locator('[data-map-order]').innerText()).toBe(fill('cas.map.order_edge', { from: 'alerts.log.start', to: 'alerts.log.end', exit: 'next' }))
+      expect(await fits(page)).toBe(true)
+      expect(errors).toEqual([])
+    } finally { await page.close() }
+  })
+
+  test(`at ${width} px a click on the minimap focuses and shows the row under it, and its shading follows the scroll`, async () => {
+    const { page, errors } = await open(width)
+    try {
+      const minimap = page.locator('[data-map-minimap]')
+      const box = await minimap.boundingBox()
+      expect(box.height).toBe(40)
+      expect(box.x + box.width).toBeLessThanOrEqual(width)
+      const rows = await page.locator('[data-map-row]').evaluateAll(each => each.map(row => row.dataset.mapRow))
+      const seen = () => page.locator('[data-map-minimap-seen]').getAttribute('x').then(Number)
+      const before = await seen()
+      // A row three quarters along: the click makes the row under the pointer current, focused and on screen. At phone
+      // width a row is under a pixel wide, so the pointer's pixel holds that row or its neighbour.
+      const target = Math.floor(rows.length * 0.75), slack = Math.ceil(rows.length / box.width)
+      await minimap.click({ position: { x: (target + 0.5) / rows.length * box.width, y: 20 } })
+      await expect.poll(focused.bind(null, page)).toMatch(/^row:/)
+      const picked = (await focused(page)).slice(4)
+      expect(Math.abs(rows.indexOf(picked) - target)).toBeLessThanOrEqual(slack)
+      const row = await page.locator(`[data-map-row="${picked}"]`).boundingBox()
+      const viewport = page.viewportSize()
+      expect(row.y).toBeGreaterThanOrEqual(0)
+      expect(row.y + row.height).toBeLessThanOrEqual(viewport.height)
+      expect(await page.locator('[data-map-minimap-current]').getAttribute('data-map-minimap-current')).toBe(picked)
+      await expect.poll(seen).toBeGreaterThan(before)
+      // The minimap stays in the window above the picked row, which it doesn't cover, and still does after more scrolling.
+      const strip = await minimap.boundingBox()
+      expect(strip.y).toBeGreaterThanOrEqual(0)
+      expect(strip.y + strip.height).toBeLessThanOrEqual(row.y)
+      // A wheel scroll lands after the call returns: wait for the page to arrive before the next step.
+      const wheel = async dy => {
+        const [from, most] = await page.evaluate(() => [scrollY, document.documentElement.scrollHeight - innerHeight])
+        await page.mouse.wheel(0, dy)
+        await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(Math.round(Math.max(0, Math.min(most, from + dy))))
+      }
+      await wheel(2000)
+      await expect.poll(() => minimap.boundingBox().then(after => Math.round(after.y))).toBe(0)
+      // A floating bar (positioned, with no z-index, later in the page) still paints over the stuck strip.
+      expect(await page.evaluate(() => {
+        const strip = document.querySelector('[data-map-minimap]').getBoundingClientRect(), bar = document.createElement('div')
+        bar.style.cssText = `position: fixed; left: ${strip.left}px; top: 0; width: 40px; height: 40px`
+        document.body.append(bar)
+        const over = document.elementFromPoint(strip.left + 20, 20) === bar
+        bar.remove()
+        return over
+      })).toBe(true)
+      // Keys and Tab never leave the focused row, or a button in it, under the strip, even with the row scrolled under it.
+      const clear = () => page.evaluate(() => document.activeElement.getBoundingClientRect().top >=
+        document.querySelector('[data-map-minimap]').getBoundingClientRect().bottom - 0.5)
+      for (const key of ['ArrowUp', 'Home', 'End', 'ArrowUp']) {
+        await page.keyboard.press(key)
+        await expect.poll(clear, key).toBe(true)
+      }
+      await wheel((await page.evaluate(() => document.activeElement.getBoundingClientRect().top)) - 20)
+      await page.keyboard.press('Tab')
+      await expect.poll(clear, 'Tab').toBe(true)
       expect(await fits(page)).toBe(true)
       expect(errors).toEqual([])
     } finally { await page.close() }
