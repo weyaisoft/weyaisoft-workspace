@@ -15,11 +15,13 @@ branch, then, for the repository it lives in only:
 3. removes sibling `<repo>-*` folders that are not worktrees and hold nothing but junctions and empty folders
    (what a worktree leaves when its junction stopped `git worktree remove`).
 
-A worktree is first renamed aside; Windows refuses that while a process works inside it or holds a file in it open
-(a test run), so such a worktree is left whole for a later run. What it can't remove safely - a merged worktree with
-uncommitted work or whose status git can't read, a stray folder with files in it, a removal that failed - it names,
-and on Stop it blocks the turn once until that is dealt with. It never deletes anything
-that isn't committed and merged, so nothing is lost. A failure of its own (no git, unreadable input) lets work go on.
+Work git doesn't have keeps a worktree: uncommitted changes, untracked files and ignored files too, except links,
+build output (any target/, node_modules or __pycache__, and app/dist/) and temp/, the builder's scratch. A checkout whose temp/
+holds live data (Capsuleer-merge, owner's store) must be locked (`git worktree lock`), and a locked worktree is never
+touched. A worktree is first renamed aside; Windows refuses that while a process works inside it or holds a file in
+it open (a test run, a store copy), so such a worktree is left whole for a later run, and named. What it can't remove
+safely - a merged worktree holding work, a stray folder with files in it, a removal that failed - it names, and on
+Stop it blocks the turn once until that is dealt with. A failure of its own (no git, unreadable input) lets work go on.
 
     python -B scripts/merged_leftovers.py < hook.json
 """
@@ -120,15 +122,26 @@ def only_links(folder):
     return True
 
 
+def regenerable(relative):
+    """True for an ignored path a build or the builder's scratch makes again: temp/, app/dist/, and any target
+    (cargo's), node_modules, __pycache__ or .pytest_cache."""
+    parts = relative.split("/")
+    return parts[0] == "temp" or parts[:2] == ["app", "dist"] or \
+        any(part in {"target", "node_modules", "__pycache__", ".pytest_cache"} for part in parts)
+
+
 def uncommitted(tree):
-    """True when a worktree holds work git doesn't have, or git can't say; an untracked junction or link (a shared
-    install) is none."""
-    status = git(tree, "status", "--porcelain", "--untracked-files=normal", check=False)
+    """True when a worktree holds work git doesn't have - changes, untracked or ignored files - or git can't say. An
+    untracked or ignored junction or link (a shared install) is none, and nor is ignored regenerable output."""
+    status = git(tree, "status", "--porcelain", "--untracked-files=normal", "--ignored=matching", check=False)
     if status.returncode:
         return True
     for line in status.stdout.splitlines():
-        entry = tree / line[3:].strip().strip('"').rstrip("/")
-        if not (line.startswith("?? ") and (is_link(entry) or (entry.is_dir() and only_links(entry)))):
+        relative = line[3:].strip().strip('"').rstrip("/")
+        entry = tree / relative
+        if line.startswith("!! ") and regenerable(relative):
+            continue
+        if not (line[:3] in {"?? ", "!! "} and (is_link(entry) or (entry.is_dir() and only_links(entry)))):
             return True
     return False
 
@@ -141,26 +154,33 @@ def remove_tree(path):
 
 
 def sweep(root):
-    """Clear what's merged; return (removed, left) as lines a person can read."""
+    """Clear what's merged; return (removed, left, waiting) as lines a person can read: left needs the builder,
+    waiting clears itself once the process holding it ends or its lock is lifted."""
     git(root, "fetch", "-q", "origin", check=False)
     ref, branch = default_ref(root)
     tip = git(root, "rev-parse", ref).stdout.strip()
     own = mainline(root, tip)
-    removed, left = [], []
-    candidates = [t for t in worktrees(root)[1:] if t["branch"] != branch and t["head"] and not t["locked"]
-                  and ours(root, t["path"]) and merged(root, t["head"], tip, own)]
+    removed, left, waiting = [], [], []
+    candidates = [t for t in worktrees(root)[1:] if t["branch"] != branch and t["head"] and ours(root, t["path"])
+                  and merged(root, t["head"], tip, own)]
     for tree in candidates:
         path, name = tree["path"], tree["branch"] or f"detached at {tree['head'][:8]}"
+        if tree["locked"]:
+            waiting.append(f"worktree {path} ({name}) is merged but locked")
+            continue
         if path.exists():
             if uncommitted(path):
-                left.append(f"worktree {path} ({name}) is merged but holds uncommitted work, or git can't read its "
-                            f"status: commit or discard it, then remove it")
+                left.append(f"worktree {path} ({name}) is merged but holds work git doesn't have (changes, untracked "
+                            f"or ignored files outside temp/ and build output), or git can't read its status: keep "
+                            f"or discard it, then remove the worktree")
                 continue
-            aside = path.with_name(f".{path.name}.removing")
+            aside = root.parent / f".{root.name}-removing-{path.name}"
             try:
                 path.rename(aside)
             except OSError:
-                continue  # a process works inside it or holds a file in it open: left whole for a later run
+                waiting.append(f"worktree {path} ({name}) is merged but a process works in it or holds a file in it "
+                               f"open")
+                continue
             try:
                 unlink_links(aside)
                 remove_tree(aside)
@@ -174,12 +194,13 @@ def sweep(root):
         name, commit = line.rsplit(" ", 1)
         if name == branch or name in checked_out or not merged(root, commit, tip, own):
             continue
-        if git(root, "branch", "-d", name, check=False).returncode == 0:
+        # -D when -d refuses: the branch is merged into the remote's default branch, so nothing is lost.
+        if git(root, "branch", "-d", name, check=False).returncode == 0 or \
+                git(root, "branch", "-D", name, check=False).returncode == 0:
             removed.append(f"branch {name}")
         else:
-            git(root, "branch", "-D", name, check=False)  # merged into the remote's default branch, so nothing is lost
-            removed.append(f"branch {name}")
-    for aside in sorted(root.parent.glob(f".{root.name}-*.removing")):  # a merged worktree a removal left half done
+            left.append(f"branch {name} is merged but git would not delete it")
+    for aside in sorted(root.parent.glob(f".{root.name}-removing-*")):  # a merged worktree a removal left half done
         try:
             unlink_links(aside, depth=99)
             remove_tree(aside)
@@ -191,13 +212,16 @@ def sweep(root):
         if not folder.is_dir() or is_link(folder) or os.path.normcase(os.path.abspath(folder)) in registered:
             continue
         if only_links(folder):
-            unlink_links(folder, depth=99)
-            remove_tree(folder)
-            removed.append(f"stray folder {folder}")
+            try:
+                unlink_links(folder, depth=99)
+                remove_tree(folder)
+                removed.append(f"stray folder {folder}")
+            except OSError as error:
+                left.append(f"stray folder {folder} could not be removed: {error}")
         else:
             left.append(f"folder {folder} is not a worktree of this repository and holds files: look at it and remove "
                         f"it if it is a leftover")
-    return removed, left
+    return removed, left, waiting
 
 
 def main():
@@ -207,7 +231,7 @@ def main():
         if not stop and "gh pr merge" not in str((hook.get("tool_input") or {}).get("command", "")):
             return 0
         root = repo_root(Path(__file__).resolve().parent)
-        removed, left = sweep(root)
+        removed, left, waiting = sweep(root)
     except Exception:  # it tidies up; it never blocks work by breaking
         return 0
     said = []
@@ -215,6 +239,8 @@ def main():
         said.append("Cleared after the merge: " + "; ".join(removed) + ".")
     if left:
         said.append("Still to clear by hand: " + "; ".join(left) + ".")
+    if waiting:
+        said.append("Left for a later run: " + "; ".join(waiting) + ".")
     # A Stop blocks once; when the turn already continues from a Stop hook it only says so, so a leftover that needs
     # owner can never trap the session.
     if (left and not hook.get("stop_hook_active")) or (removed and not stop):
