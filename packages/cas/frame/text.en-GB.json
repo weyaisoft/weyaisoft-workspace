@@ -137,6 +137,8 @@
     "cas.map.app_settings": "App settings",
     "cas.map.locate": "Locate",
     "cas.map.locate_hidden": "It is hidden, so the shell doesn't draw it. Restore it first.",
+    "cas.map.locate_final": "It is hidden and can't be brought back, so the shell doesn't draw it.",
+    "cas.map.locate_inside_hidden": "It lives in {place}, which is hidden, so the shell doesn't draw it.",
     "cas.map.locate_undrawn": "The shell doesn't draw it: no page or bar holds it.",
     "cas.map.located_in": "{capsule} isn't drawn now, so this shows {place}, which holds it.",
     "cas.pages.revisions.title": "History",

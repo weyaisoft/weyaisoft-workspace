@@ -67,7 +67,7 @@ for (const width of [1440, 375]) test(`at ${width} px the note hidden from its m
   const focused = () => page.evaluate(() => {
     const element = document.activeElement
     return element?.dataset.mapRow !== undefined ? `row:${element.dataset.mapRow}` : element?.classList.contains('app-map-restore')
-      ? `restore:${element.closest('[data-map-row]').dataset.mapRow}` : element?.hasAttribute('data-map-search') ? 'search'
+      ? `restore:${element.closest('[data-map-row]').dataset.mapRow}` : element?.hasAttribute('data-map-search') ? 'search' : element?.hasAttribute('data-map-layer') ? 'layer'
         : element?.dataset.capsuleId ?? element?.tagName
   })
   const shown = () => page.evaluate(() => [...document.querySelectorAll('[data-renderer="page"]')].map(element => element.dataset.capsuleId))
@@ -110,6 +110,9 @@ for (const width of [1440, 375]) test(`at ${width} px the note hidden from its m
     expect((await restore.boundingBox()).height).toBeGreaterThanOrEqual(24)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
     await page.locator(`[data-capsule-id="${TREE}"]`).focus()
+    // Goal 23: the Layer choice is the stop before the search.
+    await page.keyboard.press('Tab')
+    expect(await focused()).toBe('layer')
     await page.keyboard.press('Tab')
     expect(await focused()).toBe('search')
     await page.keyboard.type(NOTE)

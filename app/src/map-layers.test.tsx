@@ -2,7 +2,7 @@
 // Goal 23 (REQ-0035, decision map_layers): on CAS's Map page, the Layer choice keeps one layer's rows with their lines,
 // and the focused row's Locate shows its capsule in the shell: it opens the page holding it and focuses it, or the
 // nearest capsule holding it that is drawn, with a notice; a hidden capsule, or one no page or bar holds, is refused
-// on its row with the reason.
+// on its row with the reason, naming the hidden capsule it lives in, and saying when Restore can't bring it back.
 import '@testing-library/jest-dom/vitest'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
@@ -116,9 +116,19 @@ test('Locate refuses a capsule no page or bar holds, and one that is hidden or l
   expect(within(row(MACHINE)!).getByRole('alert')).toHaveTextContent(word('cas.map.locate_undrawn'))
   expect(within(row(MACHINE)!).getByRole('button', { name: word('cas.map.locate') })).toHaveAccessibleDescription(word('cas.map.locate_undrawn'))
   locate(CHILD)
-  expect(within(row(CHILD)!).getByRole('alert')).toHaveTextContent(word('cas.map.locate_hidden'))
   expect(within(row(MACHINE)!).queryByRole('alert')).toBeNull()
+  expect(within(row(CHILD)!).getByRole('alert')).toHaveTextContent(word('cas.map.locate_inside_hidden').replace('{place}', title(PARENT)))
   locate(PARENT)
   expect(within(row(PARENT)!).getByRole('alert')).toHaveTextContent(word('cas.map.locate_hidden'))
   expect(document.querySelector(`[data-capsule-id="${SETTINGS}"]`)).toBeNull()
+})
+
+test('a hidden capsule Restore cannot bring back says so rather than offering Restore', () => {
+  const PARENT = 'cas.pages.showcase.compact'
+  render(<ImageView image={casImage(image => {
+    setFixed(image.capsules[PARENT], SHOWN, false)
+    setFixed(image.capsules[PARENT], 'lifecycle.restorable', false)
+  })} pageId={MAP} />)
+  locate(PARENT)
+  expect(within(row(PARENT)!).getByRole('alert')).toHaveTextContent(word('cas.map.locate_final'))
 })

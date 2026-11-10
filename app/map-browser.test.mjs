@@ -5,6 +5,8 @@
 // image, each under its home, with its title and id. Search keeps the rows whose title or id contains the text,
 // ignoring case, and their ancestors; clearing it shows them all. The search field and the tree are reached by Tab,
 // and the arrow keys move between rows.
+// Goal 23 (decision map_layers): the Layer choice keeps one layer's rows; Locate opens the page holding a capsule and
+// focuses it there after the redraw, by keyboard, and refuses on its row a capsule no page holds.
 // Goal 14: the focused row of a capsule drawn on screen gives its box, the one the box map (window.capsuleBoxes, what
 // agents read) measures, in layout.box's decimals. It follows a resize, a layout change that redraws nothing (as a
 // header wrapping a frame later does) and a move that leaves the page's size alone, in page pixels while the page is
@@ -139,9 +141,12 @@ for (const width of [1440, 375]) {
       await expect.poll(() => shown(page)).toEqual([MAP])
       const focused = () => page.evaluate(() => {
         const element = document.activeElement
-        return element?.dataset.mapRow !== undefined ? `row:${element.dataset.mapRow}` : element?.hasAttribute('data-map-search') ? 'search' : element?.dataset.capsuleId ?? element?.tagName
+        return element?.dataset.mapRow !== undefined ? `row:${element.dataset.mapRow}` : element?.hasAttribute('data-map-search') ? 'search' : element?.hasAttribute('data-map-layer') ? 'layer' : element?.dataset.capsuleId ?? element?.tagName
       })
       await page.locator(`[data-capsule-id="${TREE}"]`).focus()
+      // Goal 23: the Layer choice is the stop before the search.
+      await page.keyboard.press('Tab')
+      expect(await focused()).toBe('layer')
       await page.keyboard.press('Tab')
       expect(await focused()).toBe('search')
       await page.keyboard.type('note')
@@ -222,6 +227,39 @@ for (const width of [1440, 375]) {
       await follows(top)
       await page.locator(`[data-capsule-id="${TREE}"] [data-map-search]`).fill('no capsule is called this')
       await expect.poll(() => page.locator('[data-map-box]').count()).toBe(0)
+      expect(errors).toEqual([])
+    } finally { await page.close() }
+  })
+}
+
+for (const width of [1440, 375]) {
+  test(`at ${width} px a layer keeps its rows, and Locate by keyboard opens the capsule's page and focuses it`, async () => {
+    const { page, errors } = await open(width)
+    try {
+      await page.locator('[data-capsule-id="cas.header.map"]').click()
+      await expect.poll(() => shown(page)).toEqual([MAP])
+      const tree = page.locator(`[data-capsule-id="${TREE}"]`)
+      const layer = tree.getByRole('combobox', { name: word('cas.map.layer') })
+      await layer.selectOption('logic')
+      await expect.poll(async () => (await rows(page)).length).toBeLessThan(Object.keys(cas.capsules).length)
+      await expect(tree.locator('[data-map-row="casmachines.popout"] [data-map-line]').nth(1)).toHaveText('States: docked, floating')
+      // A capsule no page holds: refused on its row, which says why.
+      await tree.locator('[data-map-row="casmachines.popout"]').focus()
+      await tree.locator('[data-map-row="casmachines.popout"] [data-map-locate]').click()
+      await expect(tree.locator('[data-map-row="casmachines.popout"] [role="alert"]')).toHaveText(word('cas.map.locate_undrawn'))
+      expect(await shown(page)).toEqual([MAP])
+      await layer.selectOption('structure')
+      await tree.locator('[data-map-search]').fill('cas.pages.settings.theme')
+      const row = tree.locator('[data-map-row="cas.pages.settings.theme"]')
+      await row.focus()
+      await page.keyboard.press('Tab')
+      await page.keyboard.press('Tab')
+      expect(await page.evaluate(() => document.activeElement?.hasAttribute('data-map-locate'))).toBe(true)
+      await page.keyboard.press('Enter')
+      await expect.poll(() => shown(page)).toEqual(['cas.pages.settings'])
+      await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute('data-capsule-id'))).toBe('cas.pages.settings.theme')
+      expect(await page.locator('[data-locate-notice]').count()).toBe(0)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
       expect(errors).toEqual([])
     } finally { await page.close() }
   })

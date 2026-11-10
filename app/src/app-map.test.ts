@@ -110,7 +110,9 @@ test('settings lists each setting above the catalogue default with its layer, th
       'appearance.opacity': { policy: 'free', layers: { catalogue_default: { value: 100 } } } } },
     b: { settings: { 'placement.order': { policy: 'off', layers: { own: { value: 4 } } } } },
   }, { confidential_settings: ['text.secret', 'content.hidden'], settings: {
-    'content.zoom': { definition: { default: 5 }, layers: { catalogue_default: { value: 5 }, personal: { value: 7 } } },
+    // Kept alphabetically, as capc writes them: the value comes from the layer that resolves last, global_override.
+    'content.zoom': { definition: { default: 5 }, layers: { catalogue_default: { value: 5 }, global_override: { value: 9 }, own: { value: 6 },
+      personal: { value: 7 }, type_default: { value: 8 } } },
     'content.hidden': { definition: { default: 'x' }, layers: { own: { value: 'shh' } } },
     'content.plain': { definition: { default: { a: 1 } }, layers: { own: { empty: true } } },
   } }), 'settings', say)!
@@ -120,7 +122,7 @@ test('settings lists each setting above the catalogue default with its layer, th
   expect(view.settings).toEqual([
     'cas.map.setting(setting=content.hidden,value=cas.map.confidential(),layer=cas.map.from_own())',
     'cas.map.setting(setting=content.plain,value={"a":1},layer=cas.map.from_catalogue_default())',
-    'cas.map.setting(setting=content.zoom,value=7,layer=cas.map.from_personal())'])
+    'cas.map.setting(setting=content.zoom,value=9,layer=cas.map.from_global_override())'])
   expect(JSON.stringify(view, (_, value) => value instanceof Map ? Object.fromEntries(value) : value)).not.toMatch(/hush|shh/)
 })
 
@@ -149,7 +151,7 @@ test('the CAS image: every logic capsule is in the logic layer, every bound one 
   expect(logic.lines.get('casmachines.popout')).toContain('States: docked, floating')
   expect(settings.settings.some(line => line.includes('(confidential)') || line.includes('= confidential'))).toBe(true)
   for (const key of new Set([...asked, 'cas.map.layer', 'cas.map.layer_none', 'cas.map.app_settings', 'cas.map.locate', 'cas.map.locate_hidden',
-    'cas.map.locate_undrawn', 'cas.map.located_in', ...['structure', 'logic', 'bindings', 'settings'].map(each => `cas.map.layers.${each}`)]))
+    'cas.map.locate_undrawn', 'cas.map.located_in', 'cas.map.locate_final', 'cas.map.locate_inside_hidden', ...['structure', 'logic', 'bindings', 'settings'].map(each => `cas.map.layers.${each}`)]))
     expect(() => word(key), key).not.toThrow()
   expect(mapSay(() => { throw Error('none') })('cas.map.locate')).toBe('cas.map.locate')
 })

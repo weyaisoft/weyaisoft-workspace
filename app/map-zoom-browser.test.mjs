@@ -49,7 +49,8 @@ async function open(width) {
 // What has focus: a tree row, the search field, a row's Zoom in, a breadcrumb (all for Map), or else its tag.
 const focused = page => page.evaluate(() => {
   const element = document.activeElement
-  return element?.dataset.mapRow !== undefined ? `row:${element.dataset.mapRow}` : element?.hasAttribute('data-map-search') ? 'search'
+  return element?.dataset.mapRow !== undefined ? `row:${element.dataset.mapRow}` : element?.hasAttribute('data-map-search') ? 'search' : element?.hasAttribute('data-map-layer') ? 'layer'
+    : element?.classList.contains('app-map-locate') ? `locate:${element.closest('[data-map-row]').dataset.mapRow}`
     : element?.classList.contains('app-map-zoom') ? `zoom:${element.closest('[data-map-row]').dataset.mapRow}`
     : element?.closest('.app-map-path') ? `crumb:${element.dataset.mapCrumb ?? 'all'}` : element?.dataset.capsuleId ?? element?.tagName
 })
@@ -79,6 +80,9 @@ for (const width of [1440, 375]) {
     const { page, errors } = await open(width)
     try {
       await page.locator(`[data-capsule-id="${TREE}"]`).focus()
+      // Goal 23: the Layer choice is the stop before the search.
+      await page.keyboard.press('Tab')
+      expect(await focused(page)).toBe('layer')
       await page.keyboard.press('Tab')
       expect(await focused(page)).toBe('search')
       await page.keyboard.type('lib.min_level')
@@ -92,6 +96,12 @@ for (const width of [1440, 375]) {
       expect(await page.locator('.app-map-zoom').count()).toBe(1)
       expect(await outlined(page)).toBe(true)
       expect((await page.locator('.app-map-zoom').boundingBox()).height).toBeGreaterThanOrEqual(24)
+      // Goal 23: the row's Locate is the stop after Zoom in.
+      await page.keyboard.press('Tab')
+      expect(await focused(page)).toBe('locate:lib.min_level')
+      expect(await outlined(page)).toBe(true)
+      expect((await page.locator('.app-map-locate').boundingBox()).height).toBeGreaterThanOrEqual(24)
+      await page.keyboard.press('Shift+Tab')
       await page.keyboard.press('Shift+Tab')
       expect(await focused(page)).toBe('row:lib.min_level')
       await page.keyboard.press('Enter')

@@ -258,9 +258,10 @@ body { margin: 0; }
 .app-map-offer { margin-left: 8px; font-size: 0.85em; color: var(--theme-text_2); white-space: nowrap; }
 /* Ticket 2763: the focused row's Zoom in, and a zoom level: breadcrumbs, then one box per child with its ports and stubs,
    then the wires between them. Long ids and wire names wrap rather than widen the page at 375 px. */
-.app-map-zoom, .app-map-path button { min-height: 24px; font: inherit; color: var(--theme-text); background: var(--theme-surface); border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); padding: 0 8px; max-width: 100%; overflow-wrap: anywhere; text-align: start; }
-.app-map-zoom { margin-left: 8px; }
-.app-map-zoom:focus-visible, .app-map-path button:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 1px; }
+/* Goal 23: Locate looks as Zoom in does. */
+.app-map-zoom, .app-map-locate, .app-map-path button { min-height: 24px; font: inherit; color: var(--theme-text); background: var(--theme-surface); border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); padding: 0 8px; max-width: 100%; overflow-wrap: anywhere; text-align: start; }
+.app-map-zoom, .app-map-locate { margin-left: 8px; }
+.app-map-zoom:focus-visible, .app-map-locate:focus-visible, .app-map-path button:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 1px; }
 .app-map-path > ol { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; list-style: none; margin: 0 0 8px; padding: 0; }
 .app-map-path li { display: flex; align-items: center; gap: 4px; min-width: 0; max-width: 100%; }
 .app-map-path li + li::before { content: "›"; color: var(--theme-text_2); }

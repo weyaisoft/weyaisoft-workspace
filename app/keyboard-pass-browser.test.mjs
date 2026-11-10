@@ -114,6 +114,7 @@ const mapFocus = page => page.evaluate(() => {
   const element = document.activeElement
   return element?.dataset.mapRow !== undefined ? `row:${element.dataset.mapRow}` : element?.hasAttribute('data-map-search') ? 'search'
     : element?.classList.contains('app-map-restore') ? `restore:${element.closest('[data-map-row]').dataset.mapRow}`
+      : element?.classList.contains('app-map-locate') ? `locate:${element.closest('[data-map-row]').dataset.mapRow}`
       : element?.classList.contains('app-map-zoom') ? `zoom:${element.closest('[data-map-row]').dataset.mapRow}`
         : element?.closest('.app-map-path') ? `crumb:${element.dataset.mapCrumb ?? 'all'}` : element?.dataset.capsuleId ?? element?.tagName
 })

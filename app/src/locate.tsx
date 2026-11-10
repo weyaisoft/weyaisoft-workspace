@@ -1,13 +1,14 @@
 // trace: BRN-0017 BRN-0023 BRN-0032 REQ-0035 ARC-0016 IMP-0021
 // Goal 23 (REQ-0035, decision map_layers): the app map's Locate shows a capsule in the shell. It refuses, with the
-// reason, a capsule that is hidden or lives in a hidden one, and one the shell has no place for (no page holds it and
+// reason, a capsule that is hidden (saying whether Restore can bring it back) or lives in a hidden one (naming it), and one the shell has no place for (no page holds it and
 // nothing it lives in is drawn). Otherwise it shows the page that holds it, then, after that redraw, scrolls to and
 // focuses the capsule, or, when the capsule itself isn't drawn there (a folded capsule, a closed tab, a form with no
 // body), the nearest capsule it lives in that is, and says so in a notice; dismissing it focuses that capsule again.
 // Nothing is saved.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { fillWords } from './app-map'
 import { setting, text, type AppImage } from './image'
-import { SHOWN } from './shown'
+import { isFinal, SHOWN } from './shown'
 
 const drawn = (element: HTMLElement | undefined): element is HTMLElement => !!element?.isConnected && element.getClientRects().length > 0
 
@@ -18,7 +19,7 @@ export function useLocate(image: AppImage, locale: string, pages: readonly strin
   const word = (key: string, gaps: Record<string, string> = {}) => {
     let words = key
     try { words = text(now.current.image, now.current.locale, key) } catch { /* An image built before goal 23's words. */ }
-    return Object.entries(gaps).reduce((line, [gap, value]) => line.replaceAll(`{${gap}}`, () => value), words)
+    return fillWords(words, gaps)
   }
   const title = (id: string) => {
     try { return text(now.current.image, now.current.locale, now.current.image.capsules[id].text.title_key) } catch { return id }
@@ -37,7 +38,10 @@ export function useLocate(image: AppImage, locale: string, pages: readonly strin
     const { image: current, pages: shown, choosePage: choose } = now.current
     if (!Object.hasOwn(current.capsules, id)) return word('cas.map.locate_undrawn')
     const lives = chain(id)
-    if (lives.some(at => setting(current.capsules[at], SHOWN) === false)) return word('cas.map.locate_hidden')
+    if (setting(current.capsules[id], SHOWN) === false)
+      return word(isFinal(current, current.capsules[id]) ? 'cas.map.locate_final' : 'cas.map.locate_hidden')
+    const hidden = lives.find(at => setting(current.capsules[at], SHOWN) === false)
+    if (hidden !== undefined) return word('cas.map.locate_inside_hidden', { place: title(hidden) })
     const page = lives.find(at => shown.includes(at))
     if (page === undefined && !lives.some(at => drawn(elements.get(at)))) return word('cas.map.locate_undrawn')
     if (page !== undefined) choose(page)

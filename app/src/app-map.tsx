@@ -10,7 +10,7 @@
 // refused save shows on its row. The focused row's Restore is the Tab stop after it; the others are reached by the arrows.
 // lifecycle.transient (goal 2): a hidden transient capsule (src/shown.ts) is gone for the person, so it and everything in
 // it have no rows, are no zoom's nodes, and no wire to or from any of them is drawn or stubbed.
-// Ticket 2763: Enter on a row, or its Zoom in (the focused row's last Tab stop), zooms to that capsule: its direct
+// Ticket 2763: Enter on a row, or its Zoom in (the Tab stop after the row and its Restore or Move up), zooms to that capsule: its direct
 // children, each with its ports, the wires its declaration draws between them, and on each child a stub for every wire
 // in the image that crosses the zoomed capsule's edge there (mapZoom). Breadcrumbs above it zoom to any capsule it lives
 // in, or back to the whole tree, and Escape zooms out one level. Nothing is saved.
@@ -24,7 +24,7 @@
 // (window.capsuleBoxes) and layout.box reports, in the same decimals. It reads that one box each frame while it shows,
 // so it equals what an agent reads at that moment, whatever moved the capsule.
 // Goal 23 (decision map_layers): a Layer choice above the search keeps the rows of one layer (mapLayer) with their lines,
-// and the focused row's Locate shows its capsule in the shell (the engine's locate, src/locate.ts) or says on the row why
+// and the focused row's Locate shows its capsule in the shell (the engine's locate, src/locate.tsx) or says on the row why
 // it can't.
 import { Fragment, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { flushSync } from 'react-dom'
@@ -162,7 +162,8 @@ export function mapLayer(image: AppImage, layer: MapLayer, say: Say): MapLayerVi
     }
     for (const [id, entry] of Object.entries(image.settings ?? {}).sort(([a], [b]) => compare(a, b))) {
       let value: unknown = entry.definition.default, from = 'catalogue_default'
-      for (const [name, fixed] of Object.entries(entry.layers ?? {})) if (object(fixed) && Object.hasOwn(fixed, 'value')) { value = fixed.value; from = name }
+      // In the order layers resolve (image.ts LAYERS), whatever order the image keeps them in.
+      for (const name of LAYERS) { const fixed = entry.layers?.[name]; if (object(fixed) && Object.hasOwn(fixed, 'value')) { value = fixed.value; from = name } }
       settings.push(say('cas.map.setting', { setting: id, value: shown(id, value), layer: layerWord(from) }))
     }
   }
@@ -425,7 +426,7 @@ export function AppMap({ view }: { view: RendererView }) {
           revision={row.offer} reason={shownReason(view.word, store, locked, undefined)} move={() => { void moveUse(row.id, row.offer!) }} />}
         {row.id === current && image && <> <button type="button" className="app-map-zoom" data-focus-stop=""
           onClick={() => zoomTo(row.id)}>{view.word('cas.map.zoom_in')}</button></>}
-        {row.id === current && view.locate && <> <button type="button" className="app-map-zoom" data-focus-stop="" data-map-locate=""
+        {row.id === current && view.locate && <> <button type="button" className="app-map-locate" data-focus-stop="" data-map-locate=""
           aria-describedby={unlocated?.id === row.id ? `${prefix}-${row.id}-unlocated` : undefined}
           onClick={() => locate(row.id)}>{say('cas.map.locate')}</button></>}
         {row.id === current && box && <> <span className="app-map-box" data-map-box="">{box}</span></>}
@@ -496,7 +497,7 @@ export function typeRows(types: MatrixTypes, contains: MatrixContains): TypeRow[
 }
 export const loadTypeRows = () => Promise.all([import('../../capsuleer-schemas/matrix/types.json'),
   import('../../capsuleer-schemas/matrix/contains.json')]).then(([types, contains]) => typeRows(types.default, contains.default))
-const fillWords = (words: string, gaps: Record<string, string>) =>
+export const fillWords = (words: string, gaps: Record<string, string>) =>
   Object.entries(gaps).reduce((text, [gap, value]) => text.replaceAll(`{${gap}}`, () => value), words)
 
 export function MapTypes({ view, load = loadTypeRows }: { view: RendererView; load?: () => Promise<TypeRow[]> }) {
