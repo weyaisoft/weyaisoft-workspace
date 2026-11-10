@@ -122,7 +122,7 @@ test('a navigate or notice given no usable value, such as a secret, says so and 
 // baselines and retokenise works its token out again; one given no usable capsule says so, and an action the handler
 // doesn't take can't run.
 test('reset_signals and retokenise act on the capsule they name', () => {
-  const signals = { reset: vi.fn(), retokenise: vi.fn() }
+  const signals = { reset: vi.fn(), retokenise: vi.fn(), refresh: vi.fn() }
   const { hand } = setUp(signals)
   hand(effect('signals', 'reset_signals', { capsule: known('app.thing') }))
   expect(signals.reset).toHaveBeenCalledWith('app.thing')

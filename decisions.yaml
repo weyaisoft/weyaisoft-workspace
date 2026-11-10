@@ -1081,6 +1081,36 @@ decisions:
     consequences:
       - "No whole-suite run starts on its own after a merge; merges gate on scripts/ci.py --event pr and the traceability validator."
       - "A failed or slow whole-suite run is not a red main and is not chased ahead of goal work."
+  - id: capsule_states
+    date: "2026-11-10"
+    title: How a capsule shows loading, empty and stale (goal 21)
+    status: accepted
+    context: >-
+      Goal 21 (REQ-0036, TST-0020) asks that loading, empty and stale each show as stated, driven by
+      state.loading_after_ms and state.show_empty, which nothing read. Neither the requirement nor the manual says what
+      the three states look like or when each applies, and the acceptance line's "empty the note" names a note whose
+      text CAS doesn't hold: the Notes tab (cas.dock.notes) and the floating note are text capsules that draw only their
+      title. Decision capsule_signals already declares status as ready, loading, empty, stale or error.
+    decision: >-
+      Decided by the builder (wwud; owner can overturn). A drawn capsule is in one state at a time, worked out in this
+      order: error (as today), stale, loading, empty, ready. Stale - the app draws from a store and the store's live
+      updates are disconnected, or its last read failed and the last good view stays; every capsule drawn from that
+      store is stale. Loading - a read of the store is under way and has lasted longer than the capsule's
+      state.loading_after_ms, so a read quicker than that never flickers a mark. Empty - a capsule of a renderer that
+      draws data (table, chart, menu, logic_graph) that has nothing to show: no status or count output of its own, no
+      menu items, and no child placed in any of its hosts. A text capsule is never empty: its words are its content
+      (the renderer draws text from the text table), the text schema holds no blank text, and counting a text capsule
+      with no children as empty would mark every page's prose and the Notes tab alike. CAS holds no note text to
+      empty, so the live check empties a table instead. Each state other than
+      ready and error puts data-capsule-state on the capsule's frame and, in a form that draws a heading (full, compact,
+      line), a short word after its title from the frame's text table - Loading, Stale - with aria-busy on a loading
+      capsule; an empty capsule with state.show_empty on draws "Nothing here yet" in its body, and with it off draws no
+      words but is still empty. The words are text, never colour alone, and none is a live region: the app's own notes
+      already announce a lost connection. The status signal tells all five states.
+    consequences:
+      - "app/src/capsule-state.ts works the state out; App.tsx draws it; live-store.ts says when a read started; signals.ts and App.tsx raise the new statuses."
+      - "The frame's text table gains cas.state.loading, cas.state.stale and cas.state.empty; an image built before them keeps the English."
+      - "The screen check's frame floor fails a run below it everywhere; the report mode for test suites on GitHub goes, since no GitHub run starts on its own (decision no_github_push_run)."
   - id: secret_wire_and_token
     date: "2026-11-10"
     title: A secret wired to a readable value is refused as a secret leak, and a token counts a confidential setting as hidden

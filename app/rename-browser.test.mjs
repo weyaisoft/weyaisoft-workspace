@@ -92,7 +92,10 @@ for (const width of [1440, 375]) test(`D5 at ${width}px: keyboard Rename updates
     await tabTo(panel.getByRole('button', { name: 'Save', exact: true })); await page.keyboard.press('Enter')
     await expect.poll(() => fake.changeSets().length).toBe(1)
     await expect.poll(() => tab.getAttribute('aria-label')).toBe('My header page')
-    expect(await tab.locator(':scope > .capsule-heading').textContent()).toBe('My header page')
+    // The heading's title, less goal 21's state word: this page has no live connection, so its capsules read Stale.
+    expect(await tab.locator(':scope > .capsule-heading').evaluate(heading => {
+      const title = heading.cloneNode(true); title.querySelectorAll('[data-state-word]').forEach(word => word.remove()); return title.textContent
+    })).toBe('My header page')
     const change = fake.changeSets()[0]
     expect(change.set).toEqual([{ replaces_revision: null, value: { schema: 'capsuleer/setting-value@1', capsule: TAB,
       setting: NAME, scope: 'personal', person: PROFILE, value: 'My header page', revision: 1,
