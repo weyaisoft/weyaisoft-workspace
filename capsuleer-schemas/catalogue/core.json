@@ -1,7 +1,7 @@
 {
  "schema": "capsuleer/core@1",
  "log_levels": ["debug", "info", "warning", "error"],
- "version": 11,
+ "version": 12,
  "frame_pairs": [
   {
    "foreground": "text",
