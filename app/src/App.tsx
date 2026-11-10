@@ -10,7 +10,7 @@
 // trace: TST-0014
 // trace: REQ-0032 IMP-0018
 // trace: REQ-0035 ARC-0016 IMP-0021
-import { Component, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
+import { Component, createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 import { floatingPriorities, keepStacking, movable, MoveContext, MoveGrip, ResizeGrip, StackSurface, stackingPriority, useFloatingGeometry,
   useFloatMoves, useMoved } from './stacking'
 import { givenImage, hostsFor, numberSetting, object, opName, placement, readImage, refusedEntriesOf, rendererContracts, resolveProps, setting, text, type AppImage, type Capsule, type Contract, type Placement } from './image'
@@ -658,8 +658,8 @@ interface Drawn {
 const DrawnContext = createContext<Drawn | undefined>(undefined)
 
 function drawing(registry: Record<string, Renderer>, contracts: Record<string, Contract>, elements: Map<string, HTMLElement>) {
-  function Content({ id, ancestors, form, problem, state }: { id: string; ancestors: string[]; form: Form; problem?: string
-    state?: Exclude<CapsuleState, 'ready' | 'error'> }) {
+  function Content({ id, ancestors, form, problem, state, stateId }: { id: string; ancestors: string[]; form: Form; problem?: string
+    state?: Exclude<CapsuleState, 'ready' | 'error'>; stateId?: string }) {
     const { image, layout, locale, map, boxes } = useContext(DrawnContext)!
     const frame = useFrame(), folds = useContext(FoldContext), stored = useContext(StoredContext)
     const capsule = image.capsules[id]
@@ -802,7 +802,7 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
       <RendererComponent title={title} inputs={inputs} hosts={hosts} form={form}
         readSetting={name => setting(capsule, name)} word={key => text(image, locale, key)}
         op={opName(capsule)} ports={capsule.ports} binding={capsule.family?.binding} setting={bound}
-        status={status} count={count} state={state} map={renderer === 'app_map' ? map() : undefined}
+        status={status} count={count} state={state} stateId={stateId} map={renderer === 'app_map' ? map() : undefined}
         boxes={renderer === 'app_map' ? boxes : undefined}
         world={renderer === 'history' ? { image, locale } : undefined}
         part={name => ({ 'data-part': name, 'data-part-of': id })}
@@ -856,6 +856,8 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
       empty: isEmpty(image, capsule, [...layout.children.get(id)?.values() ?? []].flat().length) })
     useLayoutEffect(() => { storeState.changed?.() }, [state, storeState.changed])
     const shownState = state === 'ready' || state === 'error' ? undefined : state
+    // The Loading or Stale word describes the capsule, so moving to it by Tab says so too, not only reading it in order.
+    const stateId = useId()
     let extra: HTMLAttributes<HTMLElement> = {}
     try { extra = frameProps(image, id, frameForm, parent, frame) } catch { /* Content reports the bad setting in place. */ }
     if (alerted && extra.style?.height !== undefined) extra = { ...extra, style: { ...extra.style, height: undefined } }
@@ -872,6 +874,7 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
     useLayoutEffect(() => { elements.get(id)?.dispatchEvent(new Event('capsule-stack-change', { bubbles: true })) }, [id, floats, priority])
     const surface = <section data-capsule-id={id} data-renderer={capsule.renderer} data-form={shape}
       data-floating={floats ? 'true' : undefined} data-capsule-state={shownState} aria-busy={state === 'loading' ? true : undefined}
+      aria-describedby={shownState === 'loading' || shownState === 'stale' ? stateId : undefined}
       data-frameless={setting(capsule, 'appearance.frameless') === true ? 'true' : undefined}
       data-part={outerPart(capsule.renderer ?? '', shape)} data-part-of={id} tabIndex={0}
       aria-label={floating ? `${title ?? ''} (${floatingLabel})` : title} data-pop-out={frame.machines?.popOut(id)} {...extra}
@@ -893,7 +896,7 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
       {id === frame.root && notices}
       <CapsuleBoundary key={locale} reset={capsule} failed={setFailed}
         after={<Children id={id} ancestors={ancestors} form={shape} />}>
-        <Content id={id} ancestors={ancestors} form={shape} problem={problem} state={shownState} />
+        <Content id={id} ancestors={ancestors} form={shape} problem={problem} state={shownState} stateId={stateId} />
         {runtimeError && <p role="alert" className="capsule-error">{runtimeError}</p>}
         {runtimeTrace && <MachineTrace trace={runtimeTrace} show={image.text[locale]?.['cas.trace.show']?.text}
           hide={image.text[locale]?.['cas.trace.hide']?.text} />}

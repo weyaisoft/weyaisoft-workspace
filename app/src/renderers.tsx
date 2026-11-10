@@ -49,6 +49,8 @@ export interface RendererView {
   // Its state other than ready and error (goal 21, src/capsule-state.ts): Surface draws Loading or Stale after the title
   // in a form with a heading, and an empty capsule's words in its body while state.show_empty is on.
   state?: 'loading' | 'empty' | 'stale'
+  // The id the Loading or Stale word takes, which the capsule's frame names as its description.
+  stateId?: string
   // An app_map's rows: every capsule in the image, in tree order by its home, resolved by the engine (src/app-map.tsx).
   map?: readonly MapRow[]
   // An app_map's box map: a drawn capsule's box by the measure window.capsuleBoxes gives agents and layout.box reports
@@ -98,7 +100,7 @@ function Surface({ view, head, title, brand, children }: { view: RendererView; h
   // packages/cas/frame/header.json); the other bars keep their ordinary title text.
   const word = (key: 'loading' | 'stale' | 'empty') => { try { return view.word(`cas.state.${key}`) } catch { return STATE_WORDS[key] } }
   const mark = (view.state === 'loading' || view.state === 'stale') && (view.form === 'full' || view.form === 'compact' || view.form === 'line')
-    ? <span className="capsule-state" data-state-word="">{word(view.state)}</span> : undefined
+    ? <span className="capsule-state" id={view.stateId} data-state-word="">{word(view.state)}</span> : undefined
   const empty = view.state === 'empty' && view.readSetting('state.show_empty') !== false && drawsBody(view.form) && !folded
     ? <p className="capsule-empty" data-empty="">{word('empty')}</p> : undefined
   const label = brand ? <button type="button" data-focus-stop="" data-about-brand=""

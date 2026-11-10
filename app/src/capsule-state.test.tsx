@@ -96,9 +96,12 @@ test('every capsule drawn from a stale store is marked stale in words, and the m
   expect(surface('cas.app').dataset.capsuleState).toBe('stale')
   expect(word(TEXT)).toBe('Stale')
   expect(surface(TEXT).getAttribute('aria-busy')).toBeNull()
+  // The word describes the capsule, for someone moving to it by Tab.
+  expect(document.getElementById(surface(TEXT).getAttribute('aria-describedby')!)?.textContent).toBe('Stale')
   show({ stale: false })
   expect(surface(TEXT).dataset.capsuleState).toBeUndefined()
   expect(word(TEXT)).toBeUndefined()
+  expect(surface(TEXT).getAttribute('aria-describedby')).toBeNull()
   // A static image (no store) is never stale.
   show(undefined)
   expect(surface(TEXT).dataset.capsuleState).toBeUndefined()
