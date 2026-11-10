@@ -348,6 +348,7 @@ body { margin: 0; }
 .compare-field { display: flex; flex-direction: column; gap: 2px; min-width: 0; max-width: 100%; font-size: 0.85em; color: var(--theme-text_2); }
 .compare-field input { min-height: 24px; max-width: 100%; font: inherit; font-size: 1.15em; color: var(--theme-text); background: var(--theme-surface); border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); }
 .compare-field input:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 1px; }
+.compare-field input[aria-invalid="true"] { border-color: var(--theme-loss); box-shadow: inset 0 0 0 1px var(--theme-loss); }
 .compare-heading { margin: 0 0 6px; font-weight: 600; }
 .compare-row { min-width: 0; }
 .compare-lines { margin: 2px 0 0; padding-inline-start: 18px; color: var(--theme-text_2); font-size: 0.85em; }
