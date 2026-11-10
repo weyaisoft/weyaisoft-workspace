@@ -47,7 +47,7 @@ const reasonOf = (element: HTMLElement) => (element.getAttribute('aria-described
 const offered = (change?: (image: AppImage) => void) => {
   const image = structuredClone(cas) as unknown as AppImage
   const entry = image.capsules[USE] as unknown as { declaration: Record<string, unknown>; offer: unknown }
-  entry.declaration.logic = { op: { op: 'use', component: COMPONENT, revision: 1 } }
+  entry.declaration.logic = { op: { name: 'use', component: COMPONENT, revision: 1 } }
   entry.offer = { component: COMPONENT, revision: 3 }
   change?.(image)
   return image
@@ -98,7 +98,7 @@ test('the use\'s row says which revision is available; Move up saves the use at 
   expect(change.id).toMatch(/^uses\./)
   expect(change.delete).toEqual([])
   expect(change.put).toEqual([{ replaces_revision: declaration.revision, capsule: { ...declaration, revision: declaration.revision + 1,
-    logic: { op: { op: 'use', component: COMPONENT, revision: 3 } } } }])
+    logic: { op: { name: 'use', component: COMPONENT, revision: 3 } } } }])
   // The store's next image runs the component today: the offer goes, and focus stays on the use's row.
   await waitFor(() => expect(moveUpOf(USE)).toBeNull())
   expect(within(row(USE)).queryByText('Revision 3 available')).toBeNull()
