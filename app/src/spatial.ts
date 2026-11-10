@@ -1,4 +1,4 @@
-// trace: BRN-0033 REQ-0043 ARC-0020 IMP-0024 TST-0028
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0038 BRN-0039 REQ-0043 ARC-0020 IMP-0024 TST-0028
 // Goal 14 (REQ-0043): a capsule whose behaviour.spatial setting is on is told where it is. After a layout pass or a
 // resize the renderer measures the box map and builds the core layout.box event's payload for each such capsule: its
 // box, centre and corners in px from the top left of the document, its box as fractions of the viewport, the viewport's

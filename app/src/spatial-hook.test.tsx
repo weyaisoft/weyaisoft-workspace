@@ -1,4 +1,4 @@
-// trace: BRN-0033 REQ-0043 ARC-0020 IMP-0024 TST-0028
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0038 BRN-0039 REQ-0043 ARC-0020 IMP-0024 TST-0028
 // Goal 14 (REQ-0043, ARC-0020): when the renderer raises layout.box (src/spatial.ts useLayoutBoxes). Once after a layout
 // pass and again after a resize that changes a payload, never for an unchanged one (a redraw of the bar runtime
 // included), nothing while no capsule is spatial, and afresh for a new session; a window resize's pass starts fresh
