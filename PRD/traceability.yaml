@@ -103093,7 +103093,7 @@ files:
   - id: REQ-0051
     reviewed_revision: 1
     review_note: Ticket 2507 - a requirement IMP-0022 implements, cited with it.
-  reviewed_sha256: 1aa6f1d2d6513ba2098dbd4c41f657a7518b4ef49a81eb47a90225355278d80d
+  reviewed_sha256: cfdf34d1bd8fe6e627f523a447637165f4a24c4052f6ce1d03a0365fd826f300
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
