@@ -10790,7 +10790,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: a87131ec1ddaf04d5094858cb1312af107f4c09d876ba6f58c1ad6654e973b88
+  reviewed_sha256: 24a8114eacf4ab0f8649a80f74cb0b00755390b9cbd4707721c637638187a6df
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -13409,7 +13409,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: f2eed0fe4ad3cce1b48ec553f6fc841e31c4bc50cb885462798775e45f403663
+  reviewed_sha256: e6338bc7329ae9801783e0273b37289a11ede41050b00eaa49c3aea3f0cc2ab4
 - path: app/map-zoom-browser.test.mjs
   role: test
   mode: inline
@@ -18366,7 +18366,7 @@ files:
   - id: IMP-0024
     reviewed_revision: 3
     review_note: Cited when goal 14 gave the map its coordinates; reviewed against revision 3.
-  reviewed_sha256: f1311584ddb99e6dc1ede95b20875c2231dc81c28e56f59c5e961e9261698f8e
+  reviewed_sha256: e393267ad9ffcd23a148fc6516a8d1a81783e2edb115877d8bd9f105a138c28b
 - path: app/src/as-of.test.ts
   role: test
   mode: inline
@@ -25188,7 +25188,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: null
+  reviewed_sha256: 3104ae960036579ddc0eb8387a91a6568f13027cdc405bd1da280c4e683e6cd3
 - path: app/src/map-layers.test.tsx
   role: test
   mode: inline
@@ -31906,7 +31906,7 @@ files:
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
-  reviewed_sha256: 18b02046c402c371f6374320989e8c9ec5e920a28b91c3561fa99e1a374aee88
+  reviewed_sha256: 4cba6e480209bbc8b5cd521fd14c571eff820e70b51a9aa0a92cb5a59c40c99d
 - path: app/src/reset-all.test.tsx
   role: test
   mode: inline
@@ -33425,7 +33425,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: 3a80c8d8958e137f1b85538bcb1d97f1bae1fc67b3a69ec5810de520168e788d
+  reviewed_sha256: f7126046dfbcb7cb1530fb11189a27f75079d0e24d7c3a33592bc589126758c8
 - path: app/src/shown.ts
   role: implementation
   mode: inline
@@ -34702,7 +34702,7 @@ files:
   - id: REQ-0046
     reviewed_revision: 2
     review_note: Ticket 2759 - cited because IMP-0025 implements it; the kept change set text is what the rollback slice will read.
-  reviewed_sha256: null
+  reviewed_sha256: 7875f0bea13a8b79e45f90b62bc3a07c4940a82e1a876dc250326c5537429cfb
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
@@ -114061,7 +114061,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 1220c89d9cfabb88dec553581b2469c51101ee9c7f962676e6564b884c41a4ad
+  reviewed_sha256: 080be51390bcb61df30f96838887915261d80d8a78bdfd6427e3bef6951ee217
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -114446,7 +114446,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: bdd73514d42a25afd46a3b65ce9c422dc85acc03776661b03b851bca8ae1a5ce
+  reviewed_sha256: 1b5f80b4aa3a803f3a0835b9268ab3cec67eae7f6e488fca430f7a2490f37111
 - path: decisions.yaml
   role: support
   mode: inline
@@ -114464,7 +114464,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 616daca9d052a3cc6ba4c010ffd803a109975d0ba03891c7b12eb3dd78f8134b
+  reviewed_sha256: 564e9e46263e5002885854714453b75ebda28c193f69b4ffab901f7ce07d3209
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -119602,7 +119602,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 10f5ec8e192aa876fff98cfb14fb7cb28ed8f2057e308747521995ab95175fe0
+  reviewed_sha256: 7237b49ae67a60cc31e81fe4b10c9ea58ab18d901e689c3395b874f4bb27f296
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -124076,7 +124076,7 @@ files:
   - id: IMP-0028
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: null
+  reviewed_sha256: 0f4dfe288a750a149d615d1a25f246a388810a87e6cdf6c39d64c1695e13a099
 - path: packages/cas/frame/pages.map.types.json
   role: implementation
   mode: manifest
@@ -132360,7 +132360,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: b0f8663cedd0d5e3353c4f39e41972eec54eeae6e384e7ad352ee8cf9681d1f1
+  reviewed_sha256: ffe64b0676f49b6d3f004c525c596a0071d9308e780815827af51011cf608315
 - path: packages/cas/frame/pages.revisions.json
   role: implementation
   mode: manifest
@@ -133883,7 +133883,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: e1e5d5799207825fa661b8eac54d31898d619d9ab77024275b4d1e49cc8c2e7c
+  reviewed_sha256: 7b04e6d1eea74cb043adde8a69d12bfaaac5a42a05e0ccd15b6b14d4f649381f
 - path: packages/cas/manual.md
   role: support
   mode: generated
@@ -134035,7 +134035,7 @@ files:
   - packages/cas/frame/pages.support.text.json
   - packages/cas/frame/text.en-GB.json
   - packages/cas/frame/pages.settings.layout-lock.json
-  reviewed_sha256: 5e38de6246fe8bc8375e5b032be9a5eef83d263b1f6f6f04eae661f3894e0010
+  reviewed_sha256: 16013d41f06ee29098946f41aa3f028d2b64a035dee488aaed43e0cc67a61ca7
 - path: patterns.yaml
   role: support
   mode: inline
@@ -138185,7 +138185,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 5
     review_note: Reviewed IMP-0022 revision 5 - only its status (implemented) and its checker's name (capc) changed; this file's role is unchanged.
-  reviewed_sha256: 5b7150307f20e35c82cca3284dc26f3ca764ab91297fda5aef003c2ef04e2ef1
+  reviewed_sha256: 5ee0ff2c436f8b739305c1aac7a2295427744ae2a29d0226d26092cc17e92f36
 - path: capsuleer-schemas/schemas/renderer-props.schema.json
   role: implementation
   mode: manifest
