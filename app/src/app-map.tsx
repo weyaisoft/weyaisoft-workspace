@@ -258,7 +258,7 @@ export function mapZoom(image: AppImage, id: string): MapZoom {
     lines.push({ from, to, kind })
   }
   for (const wire of wires) line(holder(wire.from.capsule), holder(wire.to.capsule), 'value')
-  for (const [, entry] of Object.entries(image.scripts ?? {}).sort(([a], [b]) => compare(a, b))) for (const edge of edgesOf(entry)) {
+  for (const [, entry] of Object.entries(image.scripts ?? {}).sort(([a], [b]) => compare(a, b))) for (const edge of object(entry) ? edgesOf(entry) : []) {
     if (inGone(edge.from) || inGone(edge.to)) continue
     const from = holder(edge.from), to = holder(edge.to)
     if (from === undefined || to === undefined || from === to) continue
@@ -339,6 +339,8 @@ export function AppMap({ view }: { view: RendererView }) {
     if (id === zoom && arrive === arrived) return
     focusAfter.current = true
     if (id === undefined && zoom !== undefined) setActive(zoom)
+    // A refused Locate's reason belongs to the view it was pressed in.
+    setUnlocated(undefined)
     setArrived(arrive)
     setZoom(id)
   }
@@ -451,7 +453,8 @@ export function AppMap({ view }: { view: RendererView }) {
     zoomOut()
   }
   return <div ref={body} className="app-map" onKeyDown={escape}>{zoomed
-    ? <Zoom view={view} zoom={zoomed} title={id => titles.get(id) ?? id} go={zoomTo} reach={reach} arrived={arrived} />
+    ? <Zoom view={view} zoom={zoomed} title={id => titles.get(id) ?? id} go={zoomTo} reach={reach} arrived={arrived}
+      locate={view.locate && locate} unlocated={unlocated} />
     : <>
     {image && <label className="app-map-layer">{say('cas.map.layer')}{' '}
       <select value={layer} data-focus-stop="" data-map-layer="" onChange={event => setLayer(event.currentTarget.value as MapLayer)}>
@@ -491,10 +494,12 @@ export function AppMap({ view }: { view: RendererView }) {
 }
 
 // A zoom level: the breadcrumbs from the whole tree down to the zoomed capsule, then its children, each a box with its
-// title, id, ports and stubs, then the wires between them. Each line of words is one text-table word, so ids and port
-// names fill its gaps.
-function Zoom({ view, zoom, title, go, reach, arrived }: { view: RendererView; zoom: MapZoom; title: (id: string) => string
-  go: (id: string | undefined) => void; reach: (capsule: string) => (() => void) | undefined; arrived?: string }) {
+// title, id, ports and stubs (the node a stub arrived at with its Locate), then the wires between them. Each line of words
+// is one text-table word, so ids and port names fill its gaps.
+function Zoom({ view, zoom, title, go, reach, arrived, locate, unlocated }: { view: RendererView; zoom: MapZoom; title: (id: string) => string
+  go: (id: string | undefined) => void; reach: (capsule: string) => (() => void) | undefined; arrived?: string
+  locate?: (id: string) => void; unlocated?: { id: string; reason: string } }) {
+  const prefix = useId()
   const name = (at: MapEnd) => `${at.capsule}.${at.port}`
   const fill = (key: string, gaps: Record<string, string>) =>
     Object.entries(gaps).reduce((words, [gap, value]) => words.replaceAll(`{${gap}}`, value), view.word(key))
@@ -511,10 +516,14 @@ function Zoom({ view, zoom, title, go, reach, arrived }: { view: RendererView; z
     </ol></nav>
     {zoom.self.map(passes)}
     {zoom.nodes.length === 0 ? <p className="app-map-none">{view.word('cas.map.no_children')}</p>
-      : <>{zoom.lines.length > 0 && <Diagram zoom={zoom} title={title} />}
+      : <>{zoom.lines.length > 0 && <Diagram key={zoom.id} zoom={zoom} title={title} label={mapSay(view.word)('cas.map.diagram')} />}
       <ul className="app-map-nodes" aria-label={title(zoom.id)}>{zoom.nodes.map(node => <li key={node.id} className="app-map-node" data-map-node={node.id}
         {...(node.id === arrived && { tabIndex: -1, 'data-focus-stop': '', 'data-map-arrived': '', 'aria-label': title(node.id) })}>
         <span className="app-map-title">{title(node.id)}</span> <code className="app-map-id">{node.id}</code>
+        {node.id === arrived && locate && <> <button type="button" className="app-map-locate" data-focus-stop="" data-map-locate=""
+          aria-describedby={unlocated?.id === node.id ? `${prefix}-unlocated` : undefined}
+          onClick={() => locate(node.id)}>{view.word('cas.map.locate')}</button></>}
+        {node.id === arrived && unlocated?.id === node.id && <p role="alert" id={`${prefix}-unlocated`} className="capsule-error">{unlocated.reason}</p>}
         {node.ports.in.length > 0 && <p className="app-map-ports">{fill('cas.map.in', { ports: node.ports.in.join(', ') })}</p>}
         {node.ports.out.length > 0 && <p className="app-map-ports">{fill('cas.map.out', { ports: node.ports.out.join(', ') })}</p>}
         {node.self.map(passes)}
@@ -582,46 +591,150 @@ function Minimap({ rows, current, tree, pick }: { rows: readonly MapRow[]; curre
   </svg>
 }
 
-// The zoom's children as boxes in columns, each a column further along its wires and order than the ones it follows (a
-// line back keeps its column), joined by thin value lines and thick order lines, each ending in an arrow at its target.
-// It is a picture for the eye only: the node list, wires and order around it say the same in words.
-const BOX = { height: 36, gapX: 56, gapY: 16, pad: 8, char: 7 }
-function Diagram({ zoom, title }: { zoom: MapZoom; title: (id: string) => string }) {
+// The zoom's children as boxes in columns, each a column further along its wires and order than the ones it follows, joined
+// by thin value lines and thick order lines, each ending in an arrow at its target. A line that skips columns takes a slot
+// of its own in each column it crosses, so it runs between boxes, never under one; a line back (a loop, found by a walk in
+// node order) runs over the top of the boxes in a lane of its own, turning down through the gaps on tracks of its own. Each
+// line leaves and enters at its own point on its box's edge, at least an arrow apart (a box grows to fit its lines), and
+// arrows keep one size whatever the line's weight. The picture shrinks to fit down to MIN_SCALE of its size, then scrolls
+// in its own box (a focus stop while it scrolls), never the page. It is for the eye only: the node list, wires and order
+// around it say the same in words. Box widths come from the drawn titles' measured length, or before that (and where
+// nothing is laid out) from BOX.char, a little over the 12px font's mean glyph.
+const BOX = { height: 36, pass: 8, gapX: 56, gapY: 16, pad: 8, char: 7, lane: 10, step: 12, turn: 12, track: 6 }
+const ARROW = { value: 7, order: 10 }
+const MIN_SCALE = 0.8
+type Slot = { key: string; id?: string; prev: string[] }
+function Diagram({ zoom, title, label }: { zoom: MapZoom; title: (id: string) => string; label: string }) {
   const marker = useId().replace(/[^a-zA-Z0-9_-]/g, '')
-  const ids = zoom.nodes.map(node => node.id), rank = new Map(ids.map(id => [id, 0]))
-  for (let pass = 0; pass < ids.length; pass++) {
-    let changed = false
-    for (const line of zoom.lines) {
-      const next = rank.get(line.from)! + 1
-      if (next > rank.get(line.to)! && next < ids.length) { rank.set(line.to, next); changed = true }
+  const holder = useRef<HTMLDivElement>(null)
+  const [scrolls, setScrolls] = useState(false)
+  const [fit, setFit] = useState(0)
+  const ids = zoom.nodes.map(node => node.id), key = (line: MapLine) => `${line.kind}:${line.from}>${line.to}`
+  const out = new Map(ids.map(id => [id, [] as MapLine[]])), state = new Map<string, 'open' | 'done'>(), back = new Set<MapLine>()
+  for (const line of zoom.lines) out.get(line.from)?.push(line)
+  const walk = (id: string) => {
+    state.set(id, 'open')
+    for (const line of out.get(id)!) {
+      if (state.get(line.to) === 'open') back.add(line)
+      else if (!state.has(line.to)) walk(line.to)
     }
-    if (!changed) break
+    state.set(id, 'done')
   }
-  const width = Math.max(96, ...ids.map(id => title(id).length * BOX.char + 16))
-  const rows = new Map<number, number>(), at = new Map<string, { x: number; y: number }>()
+  for (const id of ids) if (!state.has(id)) walk(id)
+  const forward = zoom.lines.filter(line => !back.has(line)), rank = new Map(ids.map(id => [id, 0]))
+  for (let changed = true; changed;) {
+    changed = false
+    for (const line of forward) if (rank.get(line.from)! + 1 > rank.get(line.to)!) { rank.set(line.to, rank.get(line.from)! + 1); changed = true }
+  }
+  const columns: Slot[][] = Array.from({ length: Math.max(...rank.values()) + 1 }, () => []), slots = new Map<string, Slot>()
+  const add = (slot: Slot, column: number) => { slots.set(slot.key, slot); columns[column].push(slot) }
+  for (const id of ids) add({ key: `box:${id}`, id, prev: [] }, rank.get(id)!)
+  const chains = new Map<MapLine, string[]>()
+  for (const line of forward) {
+    const chain = [`box:${line.from}`]
+    for (let column = rank.get(line.from)! + 1; column < rank.get(line.to)!; column++) {
+      add({ key: `pass:${key(line)}:${column}`, prev: [chain.at(-1)!] }, column)
+      chain.push(`pass:${key(line)}:${column}`)
+    }
+    slots.get(`box:${line.to}`)!.prev.push(chain.at(-1)!)
+    chains.set(line, [...chain, `box:${line.to}`])
+  }
+  // Each column after the first is ordered by where its slots' lines come from in the column before, so lines cross less.
+  const place = new Map<string, number>()
+  columns.forEach((column, index) => {
+    const mean = (slot: Slot) => {
+      const from = slot.prev.map(each => place.get(each)!)
+      return from.length ? from.reduce((sum, each) => sum + each, 0) / from.length : Infinity
+    }
+    if (index > 0) column.sort((a, b) => mean(a) === mean(b) ? 0 : mean(a) < mean(b) ? -1 : 1)
+    column.forEach((slot, row) => place.set(slot.key, row))
+  })
+  // A loop turns down through the gap after its start's column and the gap before its end's: starts on tracks from the
+  // gap's left, ends on tracks from its right, so each vertical run has an x of its own and the gaps widen to fit them.
+  const lanes = [...back], starts = columns.map(() => 0).concat(0), ends = columns.map(() => 0).concat(0)
+  const track = new Map<MapLine, { out: number; into: number }>()
+  for (const line of lanes) track.set(line, { out: starts[rank.get(line.from)! + 1]++, into: ends[rank.get(line.to)!]++ })
+  const gap = Math.max(BOX.gapX, ...starts.slice(1, -1).map((count, index) => 2 * BOX.turn + BOX.track * (count + ends[index + 1])))
+  const left = BOX.pad + (ends[0] ? BOX.turn + BOX.track * ends[0] : 0), right = BOX.pad + (starts.at(-1)! ? BOX.turn + BOX.track * starts.at(-1)! : 0)
+  const width = Math.max(96, fit, ...ids.map(id => title(id).length * BOX.char + 16)), top = BOX.pad + back.size * BOX.lane
+  const endsOf = (id: string) => Math.max(zoom.lines.filter(line => line.from === id).length, zoom.lines.filter(line => line.to === id).length)
+  const at = new Map<string, { x: number; y: number; height: number }>()
+  let deepest = 0
+  columns.forEach((column, index) => {
+    let y = top
+    for (const slot of column) {
+      const height = slot.id === undefined ? BOX.pass : Math.max(BOX.height, (endsOf(slot.id) + 1) * BOX.step)
+      at.set(slot.key, { x: left + index * (width + gap), y, height })
+      y += height + BOX.gapY
+    }
+    deepest = Math.max(deepest, y - BOX.gapY)
+  })
+  const total = { x: left + columns.length * width + (columns.length - 1) * gap + right, y: deepest + BOX.pad }
+  const middle = (slot: string) => at.get(slot)!.y + at.get(slot)!.height / 2
+  // Each line's own point on the edge it leaves and the edge it enters, in the order of where the line goes or comes from.
+  const leave = new Map<MapLine, number>(), enter = new Map<MapLine, number>()
+  const spread = (lines: MapLine[], end: Map<MapLine, number>, box: string, toward: (line: MapLine) => number) => {
+    const { y, height } = at.get(box)!
+    lines.sort((a, b) => toward(a) - toward(b)).forEach((line, index) => end.set(line, y + height * (index + 1) / (lines.length + 1)))
+  }
   for (const id of ids) {
-    const column = rank.get(id)!, row = rows.get(column) ?? 0
-    rows.set(column, row + 1)
-    at.set(id, { x: BOX.pad + column * (width + BOX.gapX), y: BOX.pad + row * (BOX.height + BOX.gapY) })
+    spread(zoom.lines.filter(line => line.from === id), leave, `box:${id}`, line => back.has(line) ? -Infinity : middle(chains.get(line)![1]))
+    spread(zoom.lines.filter(line => line.to === id), enter, `box:${id}`, line => back.has(line) ? -Infinity : middle(chains.get(line)!.at(-2)!))
   }
-  const columns = Math.max(...rank.values()) + 1, most = Math.max(...rows.values())
-  const total = { x: BOX.pad * 2 + columns * width + (columns - 1) * BOX.gapX, y: BOX.pad * 2 + most * BOX.height + (most - 1) * BOX.gapY }
+  const curve = (x1: number, y1: number, x2: number, y2: number) => {
+    const bend = Math.max(24, (x2 - x1) / 2)
+    return ` C ${x1 + bend} ${y1}, ${x2 - bend} ${y2}, ${x2} ${y2}`
+  }
   const path = (line: MapLine) => {
-    const a = at.get(line.from)!, b = at.get(line.to)!, x1 = a.x + width, y1 = a.y + BOX.height / 2, x2 = b.x, y2 = b.y + BOX.height / 2
-    const bend = Math.max(24, Math.abs(x2 - x1) / 2)
-    return `M ${x1} ${y1} C ${x1 + bend} ${y1}, ${x2 - bend} ${y2}, ${x2} ${y2}`
+    const from = at.get(`box:${line.from}`)!, to = at.get(`box:${line.to}`)!, y1 = leave.get(line)!, y2 = enter.get(line)!
+    if (back.has(line)) {
+      const { out: first, into: last } = track.get(line)!, y = BOX.pad + lanes.indexOf(line) * BOX.lane
+      return `M ${from.x + width} ${y1} H ${from.x + width + BOX.turn + first * BOX.track} V ${y} H ${to.x - BOX.turn - last * BOX.track} V ${y2} H ${to.x}`
+    }
+    let d = `M ${from.x + width} ${y1}`, x = from.x + width, y = y1
+    for (const pass of chains.get(line)!.slice(1, -1)) {
+      const { x: start } = at.get(pass)!, mid = middle(pass)
+      d += curve(x, y, start, mid) + ` H ${start + width}`
+      x = start + width
+      y = mid
+    }
+    return d + curve(x, y, to.x, y2)
   }
-  return <svg className="app-map-diagram" viewBox={`0 0 ${total.x} ${total.y}`} width={total.x} aria-hidden="true" focusable="false" data-map-diagram="">
-    <defs>{(['value', 'order'] as const).map(kind => <marker key={kind} id={`${marker}-${kind}`} viewBox="0 0 10 10" refX="10" refY="5"
-      markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" className={`app-map-arrow-${kind}`} /></marker>)}</defs>
-    {zoom.lines.map(line => <path key={`${line.kind}:${line.from}>${line.to}`} d={path(line)} className={`app-map-line-${line.kind}`}
-      data-map-line={line.kind} markerEnd={`url(#${marker}-${line.kind})`} />)}
-    {ids.map(id => <g key={id}>
-      <rect x={at.get(id)!.x} y={at.get(id)!.y} width={width} height={BOX.height} rx="4" />
-      <text x={at.get(id)!.x + 8} y={at.get(id)!.y + BOX.height / 2} dominantBaseline="central">{title(id)}</text>
-    </g>)}
-  </svg>
+  // The titles as drawn may run longer than the estimate; the boxes then widen to the longest.
+  useLayoutEffect(() => {
+    const longest = Math.max(0, ...[...holder.current?.querySelectorAll<SVGTextElement>('text') ?? []]
+      .map(text => text.getComputedTextLength?.() ?? 0))
+    if (Math.ceil(longest) + 16 > width) setFit(Math.ceil(longest) + 16)
+  })
+  // Whether the box scrolls, after each draw and whenever the box changes size.
+  const measure = () => { const box = holder.current; if (box) setScrolls(box.scrollWidth > box.clientWidth) }
+  useLayoutEffect(measure)
+  useEffect(() => {
+    const box = holder.current
+    if (!box) return
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', measure)
+      return () => window.removeEventListener('resize', measure)
+    }
+    const watch = new ResizeObserver(measure)
+    watch.observe(box)
+    return () => watch.disconnect()
+  }, [])
+  return <div ref={holder} className="app-map-diagram-box" data-map-diagram-box=""
+    {...(scrolls && { tabIndex: 0, role: 'img', 'aria-label': label, 'data-focus-stop': '' })}>
+    <svg className="app-map-diagram" viewBox={`0 0 ${total.x} ${total.y}`} width={total.x} style={{ minWidth: total.x * MIN_SCALE }}
+      aria-hidden="true" focusable="false" data-map-diagram="">
+      <defs>{(['value', 'order'] as const).map(kind => <marker key={kind} id={`${marker}-${kind}`} viewBox="0 0 10 10" refX="10" refY="5"
+        markerUnits="userSpaceOnUse" markerWidth={ARROW[kind]} markerHeight={ARROW[kind]} orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" className={`app-map-arrow-${kind}`} /></marker>)}</defs>
+      {ids.map(id => <g key={id}>
+        <rect x={at.get(`box:${id}`)!.x} y={at.get(`box:${id}`)!.y} width={width} height={at.get(`box:${id}`)!.height} rx="4" data-map-box={id} />
+        <text x={at.get(`box:${id}`)!.x + 8} y={middle(`box:${id}`)} dominantBaseline="central">{title(id)}</text>
+      </g>)}
+      {zoom.lines.map(line => <path key={key(line)} d={path(line)} className={`app-map-line-${line.kind}`}
+        data-map-line={line.kind} data-map-from={line.from} data-map-to={line.to} markerEnd={`url(#${marker}-${line.kind})`} />)}
+    </svg>
+  </div>
 }
 
 // Goal 16 (REQ-0050, decision matrix_in_app_map): an app_map whose view input is types draws the capability matrix

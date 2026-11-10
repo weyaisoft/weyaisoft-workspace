@@ -8883,6 +8883,7 @@
    "cas.map.binding": {"source":{"path":"/entries/cas.map.binding","text":"en-GB"},"text":"{port} from {kind} {ref}"},
    "cas.map.box": {"source":{"path":"/entries/cas.map.box","text":"en-GB"},"text":"At {x}, {y} px, {width} × {height} px"},
    "cas.map.confidential": {"source":{"path":"/entries/cas.map.confidential","text":"en-GB"},"text":"confidential"},
+   "cas.map.diagram": {"source":{"path":"/entries/cas.map.diagram","text":"en-GB"},"text":"Diagram of these steps and the lines between them; the lists below say the same in words"},
    "cas.map.final": {"source":{"path":"/entries/cas.map.final","text":"en-GB"},"text":"Can't be brought back"},
    "cas.map.from_catalogue_default": {"source":{"path":"/entries/cas.map.from_catalogue_default","text":"en-GB"},"text":"default"},
    "cas.map.from_global_override": {"source":{"path":"/entries/cas.map.from_global_override","text":"en-GB"},"text":"override"},

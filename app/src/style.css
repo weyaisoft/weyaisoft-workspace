@@ -282,7 +282,9 @@ body { margin: 0; }
 .app-map-minimap-rows { fill: var(--theme-text_2); }
 .app-map-minimap-seen { fill: var(--theme-line_2); }
 .app-map-minimap-current { fill: var(--theme-accent); }
-.app-map-diagram { display: block; max-width: 100%; height: auto; margin: 8px 0; }
+.app-map-diagram-box { overflow-x: auto; margin: 8px 0; }
+.app-map-diagram-box:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 2px; }
+.app-map-diagram { display: block; max-width: 100%; height: auto; }
 .app-map-diagram rect { fill: var(--theme-surface); stroke: var(--theme-line_2); }
 .app-map-diagram text { fill: var(--theme-text); font-size: 12px; }
 .app-map-line-value, .app-map-line-order { fill: none; }

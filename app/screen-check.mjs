@@ -481,6 +481,7 @@ try {
           e.hasAttribute('data-map-locate') ? `map-locate:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` :
           e.hasAttribute('data-map-stub-go') ? `map-stub:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` :
           e.hasAttribute('data-map-arrived') ? `map-arrived:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` :
+          e.hasAttribute('data-map-diagram-box') ? `map-diagram:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` :
           e.matches('[data-renderer="command"] input') ? `command:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` : null)
         const id = identify(element)
         const visible = e => {

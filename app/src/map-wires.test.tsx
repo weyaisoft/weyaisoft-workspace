@@ -96,3 +96,137 @@ test('a stub zooms to its other end\'s parent and focuses that end\'s node, a fo
   expect(current()).toHaveTextContent(title('alerts.log'))
   expect(document.activeElement).toBe(current())
 })
+
+// The diagram's boxes and lines, read from its drawing: each box's rectangle, and each line's straight runs, ends and
+// lowest point, from the path's commands.
+const drawing = () => {
+  const svg = tree().querySelector<SVGElement>('[data-map-diagram]')!
+  const boxes = [...svg.querySelectorAll('rect')].map(rect => ({ id: rect.getAttribute('data-map-box')!,
+    ...Object.fromEntries(['x', 'y', 'width', 'height'].map(name => [name, Number(rect.getAttribute(name))])) as { x: number; y: number; width: number; height: number } }))
+  const lines = [...svg.querySelectorAll('path[data-map-line]')].map(path => {
+    const numbers = path.getAttribute('d')!.match(/[A-Z]|-?[\d.]+/g)!
+    const runs: { from: number; to: number; y: number }[] = [], drops: { from: number; to: number; x: number }[] = [], points: number[][] = []
+    let x = 0, y = 0
+    for (let at = 0; at < numbers.length;) {
+      const command = numbers[at++], take = (count: number) => numbers.slice(at, at += count).map(Number)
+      if (command === 'M') [x, y] = take(2)
+      else if (command === 'C') { const c = take(6); points.push([c[0], c[1]], [c[2], c[3]]); [x, y] = c.slice(4) }
+      else if (command === 'H') { const [to] = take(1); runs.push({ from: Math.min(x, to), to: Math.max(x, to), y }); x = to }
+      else if (command === 'V') { const [to] = take(1); drops.push({ from: Math.min(y, to), to: Math.max(y, to), x }); y = to }
+      points.push([x, y])
+    }
+    return { from: path.getAttribute('data-map-from')!, to: path.getAttribute('data-map-to')!, kind: path.getAttribute('data-map-line')!,
+      runs, drops, points, start: points[0][1], end: `${x},${y}`, endY: y, top: Math.min(...points.map(point => point[1])) }
+  })
+  const [, , wide, high] = svg.getAttribute('viewBox')!.split(' ').map(Number)
+  return { boxes, lines, wide, high }
+}
+// No straight run of any line crosses a box it doesn't start or end at, every line stays inside the drawing, and the
+// lines leaving or entering one box are at least an arrow (10px, the thick one) apart on its edge.
+const clear = () => {
+  const { boxes, lines, wide, high } = drawing()
+  for (const line of lines) for (const box of boxes) {
+    if (box.id === line.from || box.id === line.to) continue
+    for (const run of line.runs)
+      expect(run.from < box.x + box.width && run.to > box.x && run.y > box.y && run.y < box.y + box.height, `${line.from}>${line.to} runs under ${box.id}`).toBe(false)
+    for (const drop of line.drops)
+      expect(drop.from < box.y + box.height && drop.to > box.y && drop.x > box.x && drop.x < box.x + box.width, `${line.from}>${line.to} drops through ${box.id}`).toBe(false)
+  }
+  for (const line of lines) for (const [x, y] of line.points) expect(x >= 0 && x <= wide && y >= 0 && y <= high, `${line.from}>${line.to} at ${x},${y}`).toBe(true)
+  for (const id of boxes.map(box => box.id)) for (const ys of [lines.filter(line => line.from === id).map(line => line.start), lines.filter(line => line.to === id).map(line => line.endY)]) {
+    const sorted = ys.sort((a, b) => a - b)
+    for (let index = 1; index < sorted.length; index++) expect(sorted[index] - sorted[index - 1], `ends on ${id}`).toBeGreaterThanOrEqual(10)
+  }
+}
+
+test('a line that skips a column runs between that column\'s boxes, never under one, and each line ends at its own point', () => {
+  zoomInto('climate.guard')
+  const { boxes, lines } = drawing()
+  const skips = lines.filter(line => {
+    const from = boxes.find(box => box.id === line.from)!, to = boxes.find(box => box.id === line.to)!
+    return boxes.some(box => box.x > from.x && box.x < to.x)
+  })
+  expect(skips.length).toBeGreaterThan(0)
+  for (const line of skips) expect(line.runs.length).toBeGreaterThan(0)
+  clear()
+})
+
+test('lines into a busy box land at least an arrow apart, the box growing to fit them', () => {
+  for (const id of ['errorcases.s', 'cas.pages.showcase.signals.flips']) {
+    zoomInto(id)
+    const { boxes, lines } = drawing()
+    const busiest = Math.max(...boxes.map(box => lines.filter(line => line.to === box.id).length))
+    expect(busiest, id).toBeGreaterThanOrEqual(4)
+    clear()
+    cleanup()
+  }
+})
+
+test('many loops each take a lane and tracks of their own, inside the drawing and clear of every box', () => {
+  zoomInto('errorcases.s')
+  const steps = drawing().boxes.map(box => box.id).slice(0, 6)
+  cleanup()
+  const planted = structuredClone(cas) as unknown as AppImage
+  const wires = (planted.capsules['errorcases.s'].declaration as { wires?: unknown[] }).wires ??= []
+  for (const a of steps) for (const b of steps) if (a !== b) wires.push({ from: { capsule: a, port: 'x' }, to: { capsule: b, port: 'y' } })
+  zoomInto('errorcases.s', planted)
+  const { boxes, lines } = drawing()
+  const loops = lines.filter(line => line.drops.length > 0)
+  expect(loops.length).toBeGreaterThanOrEqual(10)
+  expect(new Set(loops.map(line => line.top)).size).toBe(loops.length)
+  const tracks = loops.flatMap(line => line.drops.map(drop => drop.x))
+  expect(new Set(tracks).size).toBe(tracks.length)
+  expect(loops.every(line => line.top < Math.min(...boxes.map(box => box.y)))).toBe(true)
+  clear()
+})
+
+test('a loop runs back over the top of the boxes and leaves no empty column; a step with no lines still has its box', () => {
+  const planted = structuredClone(cas) as unknown as AppImage
+  ;((planted.capsules['alerts.log'].declaration as { wires?: unknown[] }).wires ??= [])
+    .push({ from: { capsule: 'alerts.log.end', port: 'done' }, to: { capsule: 'alerts.log.start', port: 'again' } })
+  // A script entry that isn't an object draws nothing and stops nothing else drawing.
+  ;(planted as { scripts: Record<string, unknown> }).scripts['zz.not_a_script'] = null
+  zoomInto('alerts.log', planted)
+  const { boxes, lines } = drawing()
+  expect(boxes.map(box => box.id).sort()).toEqual(['alerts.log.end', 'alerts.log.start', 'alerts.log.yes'])
+  // One line of the loop between start and end runs back, over the top.
+  const loop = lines.filter(line => [line.from, line.to].sort().join() === 'alerts.log.end,alerts.log.start')
+  expect(loop.filter(line => line.top < Math.min(...boxes.map(box => box.y)))).toHaveLength(1)
+  const columns = [...new Set(boxes.map(box => box.x))].sort((a, b) => a - b)
+  // Every column holds a box: the columns are evenly spaced, with no double gap.
+  expect(new Set(columns.slice(1).map((x, index) => x - columns[index])).size).toBeLessThanOrEqual(1)
+  clear()
+})
+
+test('from the node a stub arrived at, Escape zooms out and Locate says on that node why the shell does not show it', () => {
+  zoomInto('climate.guard.checks')
+  fireEvent.click(within(tree().querySelector<HTMLElement>('[data-map-node="climate.guard.check"]')!).getByRole('button', {
+    name: word('cas.map.stub_in').replace('{port}', 'climate.guard.check.b').replace('{end}', 'climate.guard.pick.out') }))
+  const pick = tree().querySelector<HTMLElement>('[data-map-node="climate.guard.pick"]')!
+  const locate = within(pick).getByRole('button', { name: word('cas.map.locate') })
+  expect(locate).toHaveAttribute('data-focus-stop')
+  expect(tree().querySelectorAll('[data-map-node] [data-map-locate]')).toHaveLength(1)
+  fireEvent.click(locate)
+  // No page or bar holds climate.guard.pick, so Locate says so on its node, and the button points to what it said.
+  const said = within(pick).getByRole('alert')
+  expect(said).toHaveTextContent(word('cas.map.locate_undrawn'))
+  expect(locate).toHaveAccessibleDescription(said.textContent!)
+  fireEvent.keyDown(pick, { key: 'Escape' })
+  expect(current()).toHaveTextContent(title('climate.app'))
+  expect(tree().querySelectorAll('[data-map-arrived]')).toHaveLength(0)
+})
+
+test('a stub to the zoomed capsule\'s own port, inside a parent, zooms to the parent and focuses the zoomed capsule; a stub to a capsule the image lacks is words', () => {
+  const planted = structuredClone(cas) as unknown as AppImage
+  const wires = (planted.capsules['climate.guard.checks'].declaration as { wires?: unknown[] }).wires ??= []
+  wires.push({ from: { capsule: 'climate.guard.checks', port: 'limit' }, to: { capsule: 'climate.guard.check', port: 'a' } },
+    { from: { capsule: 'nowhere.at_all', port: 'out' }, to: { capsule: 'climate.guard.check', port: 'b' } })
+  zoomInto('climate.guard.checks', planted)
+  const check = tree().querySelector<HTMLElement>('[data-map-node="climate.guard.check"]')!
+  const lost = [...check.querySelectorAll<HTMLElement>('[data-map-stub]')].find(stub => stub.textContent!.includes('nowhere.at_all.out'))!
+  expect(within(lost).queryByRole('button')).toBeNull()
+  fireEvent.click(within(check).getByRole('button', {
+    name: word('cas.map.stub_in').replace('{port}', 'climate.guard.check.a').replace('{end}', 'climate.guard.checks.limit') }))
+  expect(current()).toHaveTextContent(title('climate.guard'))
+  expect(document.activeElement).toBe(tree().querySelector('[data-map-node="climate.guard.checks"]'))
+})
