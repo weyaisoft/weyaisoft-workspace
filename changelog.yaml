@@ -3054,3 +3054,22 @@ entries:
       - app/src/app-map.test.ts
       - crates/capsule-runtime/tests/host_chains.rs
       - packages/cas/frame/pages.showcase.where.json
+  - date: "2026-11-10"
+    task_id: goal16_capability_matrix
+    summary: Goal 16 finished - the capability matrix lists each type's actions from the rule the image's capabilities use, the Map page's Types capsule shows every type's forms, contents, events and actions, and the command bar offers exactly a type's matrix actions.
+    status: verified
+    changes:
+      - "16a - each type's actions_accepted in capsuleer-schemas/matrix comes from emit's accepts, the rule an image capsule's capabilities use (crates/capsule-compiler/src/matrix.rs, emit.rs; e30992fc, 9db6c819)."
+      - "16b - app_map takes a view input (capsules or types); packages/cas/frame/pages.map.types.json is the Map page's Types capsule, folded by default above the tree; app/src/app-map.tsx MapTypes reads the matrix files, with keyed loading, failure and none words (fe24e924, 25a25530)."
+      - "16c - crates/capsule-runtime/tests/command.rs proves every image capsule's command refusal offers exactly its type's matrix actions (fe24e924)."
+      - "Decision matrix_in_app_map. PRD/triage.md - the store port held after cas.py --stop; the fold toggle's ring under the move grip; queued fold saves lost on a quick reload."
+    verification:
+      - "Rust - capsule-compiler matrix_views and matrix tests, capsule-runtime command tests (15) passed; capc matrix regenerates with no change."
+      - "From app/ - map-types unit 4, shown and command-line timers 52, map-types-browser 3 at 1440, 375 and 320 px, and a related browser run 45 of 45."
+      - "Reviews (internal review-high): 16a pass; 16b-c fail (shown.test.tsx counted four protected capsules; it runs in the timers project), fixed, re-review pass with two test points taken (4c33576b)."
+      - "UI check (internal qa-high, headless, on a copy of owner's store at temp/cas-16, store port 3402): pass at 1440, 375 and 320 px and by keyboard; all 33 type rows matched types.json and contains.json; tree search, Zoom in and Escape still work; no console errors."
+    evidence:
+      - app/src/map-types.test.tsx
+      - app/map-types-browser.test.mjs
+      - crates/capsule-runtime/tests/command.rs
+      - packages/cas/frame/pages.map.types.json
