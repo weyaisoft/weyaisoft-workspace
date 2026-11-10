@@ -114265,7 +114265,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 2b6079e11b5b3dc74b181a45f8d1196a3ca09f6af01d5d716db75f08dfaedab9
+  reviewed_sha256: 832c2a1bdc5edac9fb2806b67d4380fe5ff437caba0b180c1a370dafd07a7088
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -114650,7 +114650,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 06aa4d899fbea5e14b66bae7a71f3fa5766f96be446864d46efa7bd6931c2833
+  reviewed_sha256: ef7462acf24f4c0a75862d4cafcf2f867b2e76efc5ca79362befc3c025cdaa08
 - path: decisions.yaml
   role: support
   mode: inline
@@ -139484,7 +139484,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 5
     review_note: Reviewed IMP-0022 revision 5 - only its status (implemented) and its checker's name (capc) changed; this file's role is unchanged.
-  reviewed_sha256: 5ee0ff2c436f8b739305c1aac7a2295427744ae2a29d0226d26092cc17e92f36
+  reviewed_sha256: 26251d78f985b14cda61a5bbf3ae49cf6efdc9da2aa93188587076e0264b5015
 - path: capsuleer-schemas/schemas/renderer-props.schema.json
   role: implementation
   mode: manifest
