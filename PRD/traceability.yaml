@@ -10790,7 +10790,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: a93708d5b0fcf6f521545de4385512ab112308e8e434d734ca81c2c590dff032
+  reviewed_sha256: 77c6b43231030db6d79dacedb46d830278f6e952457ddc7e6a316f6013e06525
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -12981,7 +12981,7 @@ files:
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Mapped when the file was added; reviewed against revision 6.
-  reviewed_sha256: 62a42f03f23c0cece486424e005a45918e12e96e2ce0edfefd34aa6c38510cac
+  reviewed_sha256: b990e307ffc1ca1a70c29bd5759493529d8e16ce08f8ba2228047cf77547933b
 - path: app/grip-overlap-browser.test.mjs
   role: test
   mode: inline
@@ -17483,7 +17483,7 @@ files:
   - id: TST-0028
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: a6970e0013a5207141a5ace123aa267a8a5aa11213af652ec11aecfd52d60ea7
+  reviewed_sha256: 859f84889f452cdf12982546c0458448765b31930419ec8f838c728f494e141b
 - path: app/src/App.test.tsx
   role: test
   mode: inline
@@ -23373,7 +23373,7 @@ files:
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Mapped when the file was added; reviewed against revision 6.
-  reviewed_sha256: daf57d06ac892d8b91c0683580053db3eae172f6f49e34fdeb60a85458d43900
+  reviewed_sha256: 82e2dd416bd511e6aecce1f3269e2d77d276d12e9e17bec9f0c9014086e5eb78
 - path: app/src/help.css
   role: implementation
   mode: inline
@@ -105619,7 +105619,7 @@ files:
   - id: TST-0028
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: fcb6481872b22ee51b82ec49a9ff5e75967b21914364bb1f1a469ba9418fd8e8
+  reviewed_sha256: db962c8a73b929e5979971d481aad34387b88dc4ab0f9f6cf48c5919671e13a1
 - path: crates/capsule-runtime/tests/left_out.rs
   role: test
   mode: inline
@@ -124663,7 +124663,7 @@ files:
   - id: IMP-0024
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: null
+  reviewed_sha256: d9f3e618590fdb8046805116a2af666b0f0814b3516e1daf9a1239914622d390
 - path: packages/cas/frame/pages.showcase.where.json
   role: implementation
   mode: manifest
@@ -124744,7 +124744,7 @@ files:
   - id: IMP-0024
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: null
+  reviewed_sha256: 7fec22da3e2d0f989baee275c5156490d24e1c799c85ff6c457bc584172ad443
 - path: packages/cas/frame/pages.showcase.where.moved.end.json
   role: implementation
   mode: manifest
@@ -124825,7 +124825,7 @@ files:
   - id: IMP-0024
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: null
+  reviewed_sha256: 0d7b84813a30a3be02b6eb63bb742cb58b6860bfa9d1b09f616d62757ed958c8
 - path: packages/cas/frame/pages.showcase.where.moved.json
   role: implementation
   mode: manifest
@@ -124906,7 +124906,7 @@ files:
   - id: IMP-0024
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: null
+  reviewed_sha256: de03502bcd9679ca675a77c9705603184ca58cfb8092ddd088889ff5fa1d2b79
 - path: packages/cas/frame/pages.showcase.where.moved.keep.json
   role: implementation
   mode: manifest
@@ -124987,7 +124987,7 @@ files:
   - id: IMP-0024
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: null
+  reviewed_sha256: ddc18b6ee959ce9fbdfc241869db54cdca971ffc636e11ffcca262855c63d5cc
 - path: packages/cas/frame/pages.showcase.where.moved.me.json
   role: implementation
   mode: manifest
@@ -125068,7 +125068,7 @@ files:
   - id: IMP-0024
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: null
+  reviewed_sha256: b0b4be59ffcf53561a05156e50714c1f9617b001d3308bec930d70d7db78e5e4
 - path: packages/cas/frame/pages.showcase.where.moved.mine.json
   role: implementation
   mode: manifest
@@ -125149,7 +125149,7 @@ files:
   - id: IMP-0024
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: null
+  reviewed_sha256: f8a1a924528459ba1180d6bafc07dfc2d6993e3cf549ebfb90ac99ad551f85c6
 - path: packages/cas/frame/pages.showcase.where.moved.same.json
   role: implementation
   mode: manifest
@@ -125230,7 +125230,7 @@ files:
   - id: IMP-0024
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: null
+  reviewed_sha256: 3130397f68bd65aae6ea6b36717bccda42dee9b27eff5968a3a6b5a8e5ae424c
 - path: packages/cas/frame/pages.showcase.where.moved.start.json
   role: implementation
   mode: manifest
@@ -125311,7 +125311,7 @@ files:
   - id: IMP-0024
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: null
+  reviewed_sha256: a720611c68bfd72dbed54f67f36796f72dfe75809f9c25575e4c4703a8c8c188
 - path: packages/cas/frame/pages.showcase.where.status.json
   role: implementation
   mode: manifest
@@ -125392,7 +125392,7 @@ files:
   - id: IMP-0024
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: null
+  reviewed_sha256: 22f5b614548bc476e9f2ba8debc92dfbbcf91074a572707d74b9b91dbad2f7fc
 - path: packages/cas/frame/pages.support.json
   role: implementation
   mode: manifest
@@ -126794,7 +126794,7 @@ files:
   - id: TST-0028
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: null
+  reviewed_sha256: e8edbd8d6573c740b99d4c88366d307e9eb3209e318ca86b50684f5500c52779
 - path: packages/cas/frame/tests.showcase.where.moved.json
   role: test
   mode: manifest
@@ -126900,7 +126900,7 @@ files:
   - id: TST-0028
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: null
+  reviewed_sha256: 31c35f94eae46b8d1c88ae9c8e4e660f14ee82ee5950c12c4de3b9eb84d623fb
 - path: packages/cas/frame/tests.showcase.where.other.json
   role: test
   mode: manifest
@@ -127006,7 +127006,7 @@ files:
   - id: TST-0028
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: null
+  reviewed_sha256: 1e57611d86231dd200c09fd86aac811e6ae008edada029d21de13e210892acbf
 - path: packages/cas/frame/text.en-GB.json
   role: implementation
   mode: manifest
@@ -127151,7 +127151,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: 52ad438a2b8a0a90ee432c44ce93d76b5e2dfc7111134a8bfd3170d642adba9e
+  reviewed_sha256: f9fced9bb7209aa8e417e1cfdca9bafb4c9845d51e04fc27ba5c9089904a6a19
 - path: packages/cas/manual.md
   role: support
   mode: generated
@@ -127303,7 +127303,7 @@ files:
   - packages/cas/frame/pages.support.text.json
   - packages/cas/frame/text.en-GB.json
   - packages/cas/frame/pages.settings.layout-lock.json
-  reviewed_sha256: 30016806b40226df095c9c86123c0bdc1c6122b4b2d9852bd3555862962d090f
+  reviewed_sha256: 43b4c24e118c98dd23e6a8750e96f967317be19478bf3f67f96a5d82b461a773
 - path: patterns.yaml
   role: support
   mode: inline
