@@ -27,7 +27,7 @@ export const COMPARE_WORDS = {
   bad: ['cas.history.compare.bad', '{field}: {reason}'],
   no_time: ['cas.history.compare.no_time', 'Give a date and a time.'],
   no_date: ['cas.history.compare.no_date', 'There is no such date.'],
-  early: ['cas.history.compare.early', 'Give a time from 1 January 1970 on.'],
+  early: ['cas.history.compare.early', 'Give a time from 1 January 1970, 01:00 on.'],
   skipped: ['cas.history.compare.skipped', 'The UK clocks went forward over that time, so it never happened.'],
   failed: ['cas.history.compare.failed', 'Not compared. {reason}'],
   before: ['cas.history.compare.before', '{field}: {time} is before your history, which covers {start} to {end}.'],
@@ -72,7 +72,8 @@ export function ukTime(text: string): number | keyof typeof COMPARE_WORDS {
     return 'no_date'
   const wall = `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6] ?? '00'}`
   const found = [utc - 3_600_000, utc].find(time => ukWall(time) === wall)
-  return found === undefined ? 'skipped' : found + ms
+  // The UK kept BST all through 1970, so its first hour, 00:00 to 00:59 on 1 January, is before 0 ms.
+  return found === undefined ? 'skipped' : found + ms < 0 ? 'early' : found + ms
 }
 
 // One field that differs between two stored values: its path inside the value ([] for the value itself), and each side

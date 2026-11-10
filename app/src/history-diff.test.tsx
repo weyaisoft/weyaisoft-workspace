@@ -90,6 +90,7 @@ test('UK wall-clock times: GMT and BST, a skipped hour refused, a repeated hour 
   for (const text of ['2026-02-30T09:00', '2026-13-01T09:00', '2026-11-10T24:00', '2026-11-10T09:60']) expect(ukTime(text)).toBe('no_date')
   for (const text of ['0050-01-01T00:00', '1969-12-31T23:59:59']) expect(ukTime(text)).toBe('early')
   expect(ukTime('1970-01-01T01:00')).toBe(0)
+  expect(ukTime('1970-01-01T00:59:59.999')).toBe('early')
   expect(ukWall(Date.UTC(2026, 6, 1, 13, 5, 7))).toBe('2026-07-01T14:05:07')
   expect(ukTime(ukWall(T0 + 1234_000))).toBe(T0 + 1234_000)
 })

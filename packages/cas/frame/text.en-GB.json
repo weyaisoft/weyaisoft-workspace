@@ -206,7 +206,7 @@
     "cas.history.compare.bad": "{field}: {reason}",
     "cas.history.compare.no_time": "Give a date and a time.",
     "cas.history.compare.no_date": "There is no such date.",
-    "cas.history.compare.early": "Give a time from 1 January 1970 on.",
+    "cas.history.compare.early": "Give a time from 1 January 1970, 01:00 on.",
     "cas.history.compare.skipped": "The UK clocks went forward over that time, so it never happened.",
     "cas.history.compare.failed": "Not compared. {reason}",
     "cas.history.compare.before": "{field}: {time} is before your history, which covers {start} to {end}.",

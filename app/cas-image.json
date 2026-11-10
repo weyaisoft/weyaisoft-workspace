@@ -8832,7 +8832,7 @@
    "cas.history.compare.bad": {"source":{"path":"/entries/cas.history.compare.bad","text":"en-GB"},"text":"{field}: {reason}"},
    "cas.history.compare.before": {"source":{"path":"/entries/cas.history.compare.before","text":"en-GB"},"text":"{field}: {time} is before your history, which covers {start} to {end}."},
    "cas.history.compare.change": {"source":{"path":"/entries/cas.history.compare.change","text":"en-GB"},"text":"{field}: {from} → {to}"},
-   "cas.history.compare.early": {"source":{"path":"/entries/cas.history.compare.early","text":"en-GB"},"text":"Give a time from 1 January 1970 on."},
+   "cas.history.compare.early": {"source":{"path":"/entries/cas.history.compare.early","text":"en-GB"},"text":"Give a time from 1 January 1970, 01:00 on."},
    "cas.history.compare.empty": {"source":{"path":"/entries/cas.history.compare.empty","text":"en-GB"},"text":"Your history holds no saved changes you can see yet, so there is nothing to compare."},
    "cas.history.compare.failed": {"source":{"path":"/entries/cas.history.compare.failed","text":"en-GB"},"text":"Not compared. {reason}"},
    "cas.history.compare.from": {"source":{"path":"/entries/cas.history.compare.from","text":"en-GB"},"text":"From (UK time)"},
