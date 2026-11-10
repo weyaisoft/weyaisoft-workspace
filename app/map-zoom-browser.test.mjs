@@ -261,6 +261,8 @@ for (const width of [1440, 375]) {
       })
       expect(shown.scale).toBeGreaterThanOrEqual(0.8 - 0.001)
       expect(shown.stop).toBe(shown.scrolls)
+      // At 375 px lifetimes.run is too wide to fit at 0.8, so it scrolls.
+      if (width === 375) expect(shown.scrolls).toBe(true)
       expect(await fits(page)).toBe(true)
       if (shown.scrolls) {
         await page.keyboard.press('Tab')

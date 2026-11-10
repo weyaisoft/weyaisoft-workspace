@@ -105,29 +105,38 @@ const drawing = () => {
     ...Object.fromEntries(['x', 'y', 'width', 'height'].map(name => [name, Number(rect.getAttribute(name))])) as { x: number; y: number; width: number; height: number } }))
   const lines = [...svg.querySelectorAll('path[data-map-line]')].map(path => {
     const numbers = path.getAttribute('d')!.match(/[A-Z]|-?[\d.]+/g)!
-    const runs: { from: number; to: number; y: number }[] = [], ys: number[] = []
+    const runs: { from: number; to: number; y: number }[] = [], drops: { from: number; to: number; x: number }[] = [], points: number[][] = []
     let x = 0, y = 0
     for (let at = 0; at < numbers.length;) {
       const command = numbers[at++], take = (count: number) => numbers.slice(at, at += count).map(Number)
       if (command === 'M') [x, y] = take(2)
-      else if (command === 'C') [, , , , x, y] = take(6)
+      else if (command === 'C') { const c = take(6); points.push([c[0], c[1]], [c[2], c[3]]); [x, y] = c.slice(4) }
       else if (command === 'H') { const [to] = take(1); runs.push({ from: Math.min(x, to), to: Math.max(x, to), y }); x = to }
-      else if (command === 'V') [y] = take(1)
-      ys.push(y)
+      else if (command === 'V') { const [to] = take(1); drops.push({ from: Math.min(y, to), to: Math.max(y, to), x }); y = to }
+      points.push([x, y])
     }
-    return { from: path.getAttribute('data-map-from')!, to: path.getAttribute('data-map-to')!, kind: path.getAttribute('data-map-line')!, runs, end: `${x},${y}`, top: Math.min(...ys) }
+    return { from: path.getAttribute('data-map-from')!, to: path.getAttribute('data-map-to')!, kind: path.getAttribute('data-map-line')!,
+      runs, drops, points, start: points[0][1], end: `${x},${y}`, endY: y, top: Math.min(...points.map(point => point[1])) }
   })
-  return { boxes, lines }
+  const [, , wide, high] = svg.getAttribute('viewBox')!.split(' ').map(Number)
+  return { boxes, lines, wide, high }
 }
-// No straight run of any line crosses a box it doesn't start or end at, and no two lines end at the same point.
+// No straight run of any line crosses a box it doesn't start or end at, every line stays inside the drawing, and the
+// lines leaving or entering one box are at least an arrow (10px, the thick one) apart on its edge.
 const clear = () => {
-  const { boxes, lines } = drawing()
-  for (const line of lines) for (const run of line.runs) for (const box of boxes) {
+  const { boxes, lines, wide, high } = drawing()
+  for (const line of lines) for (const box of boxes) {
     if (box.id === line.from || box.id === line.to) continue
-    const across = run.from < box.x + box.width && run.to > box.x, inside = run.y > box.y && run.y < box.y + box.height
-    expect(across && inside, `${line.kind} ${line.from}>${line.to} runs under ${box.id}`).toBe(false)
+    for (const run of line.runs)
+      expect(run.from < box.x + box.width && run.to > box.x && run.y > box.y && run.y < box.y + box.height, `${line.from}>${line.to} runs under ${box.id}`).toBe(false)
+    for (const drop of line.drops)
+      expect(drop.from < box.y + box.height && drop.to > box.y && drop.x > box.x && drop.x < box.x + box.width, `${line.from}>${line.to} drops through ${box.id}`).toBe(false)
   }
-  expect(new Set(lines.map(line => line.end)).size).toBe(lines.length)
+  for (const line of lines) for (const [x, y] of line.points) expect(x >= 0 && x <= wide && y >= 0 && y <= high, `${line.from}>${line.to} at ${x},${y}`).toBe(true)
+  for (const id of boxes.map(box => box.id)) for (const ys of [lines.filter(line => line.from === id).map(line => line.start), lines.filter(line => line.to === id).map(line => line.endY)]) {
+    const sorted = ys.sort((a, b) => a - b)
+    for (let index = 1; index < sorted.length; index++) expect(sorted[index] - sorted[index - 1], `ends on ${id}`).toBeGreaterThanOrEqual(10)
+  }
 }
 
 test('a line that skips a column runs between that column\'s boxes, never under one, and each line ends at its own point', () => {
@@ -139,6 +148,35 @@ test('a line that skips a column runs between that column\'s boxes, never under 
   })
   expect(skips.length).toBeGreaterThan(0)
   for (const line of skips) expect(line.runs.length).toBeGreaterThan(0)
+  clear()
+})
+
+test('lines into a busy box land at least an arrow apart, the box growing to fit them', () => {
+  for (const id of ['errorcases.s', 'cas.pages.showcase.signals.flips']) {
+    zoomInto(id)
+    const { boxes, lines } = drawing()
+    const busiest = Math.max(...boxes.map(box => lines.filter(line => line.to === box.id).length))
+    expect(busiest, id).toBeGreaterThanOrEqual(4)
+    clear()
+    cleanup()
+  }
+})
+
+test('many loops each take a lane and tracks of their own, inside the drawing and clear of every box', () => {
+  zoomInto('errorcases.s')
+  const steps = drawing().boxes.map(box => box.id).slice(0, 6)
+  cleanup()
+  const planted = structuredClone(cas) as unknown as AppImage
+  const wires = (planted.capsules['errorcases.s'].declaration as { wires?: unknown[] }).wires ??= []
+  for (const a of steps) for (const b of steps) if (a !== b) wires.push({ from: { capsule: a, port: 'x' }, to: { capsule: b, port: 'y' } })
+  zoomInto('errorcases.s', planted)
+  const { boxes, lines } = drawing()
+  const loops = lines.filter(line => line.drops.length > 0)
+  expect(loops.length).toBeGreaterThanOrEqual(10)
+  expect(new Set(loops.map(line => line.top)).size).toBe(loops.length)
+  const tracks = loops.flatMap(line => line.drops.map(drop => drop.x))
+  expect(new Set(tracks).size).toBe(tracks.length)
+  expect(loops.every(line => line.top < Math.min(...boxes.map(box => box.y)))).toBe(true)
   clear()
 })
 

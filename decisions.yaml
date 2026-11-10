@@ -1046,8 +1046,10 @@ decisions:
       children it follows, joined once per pair and kind by a thin value line or a thick order line, each with an arrow
       at its target. A line that skips columns takes a slot of its own in each column it crosses, so it runs between
       boxes and never under one; a line back (a loop, found by a walk in node order) runs over the top of the boxes in a
-      lane of its own, so a loop leaves no empty column; each line leaves and enters at its own point on its box's edge,
-      so no two arrows land together. The diagram is aria-hidden and shrinks to the width down to 0.8 of its size (12px
+      lane of its own, turning down through the gaps on tracks of its own (the gaps widen to fit them), so a loop leaves
+      no empty column; each line leaves and enters at its own point on its box's edge, at least an arrow apart, a busy
+      box growing taller to fit its lines, and arrows keep one size (7px thin, 10px thick) whatever the line's weight.
+      Box widths fit the drawn titles' measured length. The diagram is aria-hidden and shrinks to the width down to 0.8 of its size (12px
       words stay 9.6px or more), then scrolls in its own box, which is a focus stop named as a diagram only while it
       scrolls, so the page never scrolls sideways; the node list,
       the wires and a new Order list (each edge as from, to and exit) say the same in words, so nothing relies on line
