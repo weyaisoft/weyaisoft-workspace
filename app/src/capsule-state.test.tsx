@@ -137,6 +137,7 @@ test('a read shows loading only once it has lasted longer than the capsule\'s st
   expect(surface(TEXT).dataset.capsuleState).toBeUndefined()
   await waitFor(() => expect(surface(TEXT).dataset.capsuleState).toBe('loading'), { timeout: 3000 })
   expect(word(TEXT)).toBe('Loading')
+  expect(document.getElementById(surface(TEXT).getAttribute('aria-describedby')!)?.textContent).toBe('Loading')
   expect(surface(TEXT).getAttribute('aria-busy')).toBe('true')
   // The page waits ten seconds before it shows loading.
   expect(surface('cas.pages.home').dataset.capsuleState).toBeUndefined()
