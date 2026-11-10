@@ -19310,11 +19310,11 @@ files:
   - id: TST-0020
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 0000000000000000000000000000000000000000000000000000000000000000
+  reviewed_sha256: d73fa877a82abb37d5cc0a8700b4158b229eabefbdd3b032ace777b6f40d3fe8
 - path: app/src/capsule-state.ts
   role: implementation
   mode: inline
-  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0036 IMP-0012).
+  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 IMP-0012).
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -19379,13 +19379,16 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
   - id: REQ-0036
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 0000000000000000000000000000000000000000000000000000000000000000
+  reviewed_sha256: 4fa50a759b54b8de6dfacc1866f8fc78618d334a5f5dd8e9cbf468386442ffa5
 - path: app/src/collapse-order.test.tsx
   role: test
   mode: inline
