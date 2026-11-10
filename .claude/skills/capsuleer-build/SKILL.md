@@ -115,7 +115,11 @@ says. While a review runs, start on the next slice.
    Don't add whole-suite runs on top of the gate: owner has had to switch them off more than once.
 4. Push, open the pull request (`gh pr create`: problem, resulting behaviour, validation, limits; end with the
    attribution line), and merge it once the local gates pass. Don't ask first, never force-push.
-5. Clean up the worktree, branch and store copy (skill `housekeeping`).
+5. Clean up the worktree, branch and store copy (skill `housekeeping`). The hook `scripts/merged_leftovers.py` does
+   the Git part by itself after `gh pr merge` and at every Stop: it removes each clean worktree of this repository
+   whose commit is in main (unlinking its node_modules junction first), deletes merged branches and stray
+   `Capsuleer-*` folders, and blocks the turn on anything it can't clear. Stop the store copy before the merge, keep
+   logs in the worktree's `temp/` rather than in `D:/Projects`, and run nothing from a merged worktree.
 
 ## 8. Report
 
