@@ -3118,6 +3118,7 @@ entries:
       - app/src/capsule-state.test.tsx
       - app/src/live-store.test.tsx
       - app/src/capsule-state.ts
+  - date: "2026-11-10"
     task_id: goal17_secret_capsules
     summary: Goal 17 finished - a secret is a capsule logic can pass on but never read. Every leak path is refused by name, including a secret wired or bound into text; a secret wired to an effect that declares it is valid; traces, tokens, histories and the matrix show only its handle.
     status: verified
