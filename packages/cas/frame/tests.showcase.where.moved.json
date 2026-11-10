@@ -1,0 +1,102 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.tests.showcase.where.moved",
+  "type": {
+    "id": "test",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.tests.showcase.where.moved.title",
+    "help_key": "cas.tests.showcase.where.moved.help",
+    "intent": "Check the script stores the box when the event is about its capsule.",
+    "description": "A layout.box event about the where-it-is capsule runs through the keep step."
+  },
+  "test": {
+    "target": {
+      "capsule": "cas.pages.showcase.where.moved",
+      "revision": 1
+    },
+    "mode": "isolated",
+    "inputs": {},
+    "bindings": [],
+    "triggers": [
+      {
+        "capsule": "cas.pages.showcase.where.moved.start",
+        "payload": {
+          "capsule": "cas.pages.showcase.where",
+          "box": {
+            "x": "12.5",
+            "y": "40",
+            "width": "300",
+            "height": "48"
+          },
+          "centre": {
+            "x": "0",
+            "y": "0"
+          },
+          "corners": {
+            "top_left": {
+              "x": "0",
+              "y": "0"
+            },
+            "top_right": {
+              "x": "0",
+              "y": "0"
+            },
+            "bottom_left": {
+              "x": "0",
+              "y": "0"
+            },
+            "bottom_right": {
+              "x": "0",
+              "y": "0"
+            }
+          },
+          "fraction": {
+            "x": "0",
+            "y": "0",
+            "width": "0.2",
+            "height": "0.05"
+          },
+          "screen": {
+            "width": "1440",
+            "height": "900"
+          },
+          "relations": []
+        }
+      }
+    ],
+    "expect": {
+      "exits": [
+        {
+          "capsule": "cas.pages.showcase.where.moved.mine",
+          "exit": "then"
+        },
+        {
+          "capsule": "cas.pages.showcase.where.moved.keep",
+          "exit": "next"
+        },
+        {
+          "capsule": "cas.pages.showcase.where.moved.end",
+          "exit": null
+        }
+      ]
+    },
+    "effects": {
+      "mode": "stub",
+      "responses": []
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794787200000
+  }
+}

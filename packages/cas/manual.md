@@ -825,6 +825,76 @@
 - Intent: Give the unremovable panel a line of content.
 - Description: The body of the unremovable panel.
 
+### cas.pages.showcase.where
+
+- Type: program
+- Title: Where it is
+- Intent: Show the box layout.box reports for this capsule.
+- Description: A program drawn compact with spatial awareness on; its script stores the box each layout.box event reports for it, and its status line gives that box.
+
+### cas.pages.showcase.where.box
+
+- Type: variable
+- Title: Box
+- Intent: Hold the box last reported for the capsule.
+- Description: The box the last layout.box event reported for the capsule, in px; zero until the first one.
+
+### cas.pages.showcase.where.moved
+
+- Type: script
+- Title: When it moves
+- Intent: Store the box layout.box reports for this capsule.
+- Description: Starts on layout.box; when the event is about this capsule, sets the box variable to the reported box.
+
+### cas.pages.showcase.where.moved.end
+
+- Type: step
+- Title: Done
+- Intent: End the run.
+- Description: Ends the run once the box is stored, or at once for an event about another capsule.
+
+### cas.pages.showcase.where.moved.keep
+
+- Type: step
+- Title: Keep the box
+- Intent: Store the reported box.
+- Description: Sets the box variable to the event's box.
+
+### cas.pages.showcase.where.moved.me
+
+- Type: rule
+- Title: This capsule
+- Intent: Name this capsule.
+- Description: The capsule's own id, to compare with the event's.
+
+### cas.pages.showcase.where.moved.mine
+
+- Type: step
+- Title: If about it
+- Intent: Go on only for this capsule.
+- Description: Branches on whether the event is about this capsule.
+
+### cas.pages.showcase.where.moved.same
+
+- Type: rule
+- Title: About it
+- Intent: Check the event is about this capsule.
+- Description: True when the event's capsule is this one.
+
+### cas.pages.showcase.where.moved.start
+
+- Type: step
+- Title: Moved
+- Intent: Start on layout.box.
+- Description: The layout.box trigger, with the event's payload on its ports.
+
+### cas.pages.showcase.where.status
+
+- Type: rule
+- Title: Status
+- Intent: Put the box into the status line.
+- Description: Formats the box into the program's status line.
+
 ### cas.pages.support
 
 - Type: page
@@ -859,3 +929,24 @@
 - Title: Running count test
 - Intent: Check the running program draws its count from the cycle, starting at 0.
 - Description: One test run is one evaluation, so the cycle shows its first level: the count badge turns the cycle's 0 into the program's whole-number count. The cycle's stepping over time is the runtime's own test (cycles_step_their_levels_on_the_recorded_clock).
+
+### cas.tests.showcase.where
+
+- Type: test
+- Title: Where it is test
+- Intent: Check the where-it-is program puts the box in its status line.
+- Description: A fixed box (12.5, 40, 300 by 48 px) gives a status line naming each value in its place.
+
+### cas.tests.showcase.where.moved
+
+- Type: test
+- Title: Where it moved test
+- Intent: Check the script stores the box when the event is about its capsule.
+- Description: A layout.box event about the where-it-is capsule runs through the keep step.
+
+### cas.tests.showcase.where.other
+
+- Type: test
+- Title: Another capsule moved test
+- Intent: Check the script ignores an event about another capsule.
+- Description: A layout.box event about another capsule goes straight to the end.

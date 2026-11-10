@@ -1,4 +1,4 @@
-// trace: BRN-0033 REQ-0043 ARC-0020 IMP-0024 TST-0028 REQ-0037
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0038 BRN-0039 REQ-0037 REQ-0043 ARC-0020 IMP-0024 TST-0028
 //! Goal 14 (REQ-0043, decision host_raised_chains): a run the host starts because an earlier run moved something
 //! continues that run's causal chain. Session::run_in_chain counts one more run against logic.chain_length and shares
 //! logic.chain_steps; a chain at its run limit ends the next run with chain_budget before its first step; a run that

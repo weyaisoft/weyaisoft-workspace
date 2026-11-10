@@ -62,14 +62,43 @@ test('an event no script starts on runs nothing and says nothing', () => withSes
   expect(handed).toEqual([])
 }))
 
+// The CAS showcase's where-it-is capsule (packages/cas/frame/pages.showcase.where*): spatial awareness on, a script on
+// layout.box that keeps the box reported for it, and a status line that gives that box. Built by the renderer's own
+// payload builder, run by the built runtime.
+const WHERE = 'cas.pages.showcase.where'
+function whereBox(image, box, id = WHERE) {
+  const point = { x: 0, y: 0 }
+  return layoutBoxes(image, [{ id, box, centre: point, corners: { topLeft: point, topRight: point, bottomRight: point, bottomLeft: point } }],
+    { width: 1440, height: 900 })[0]
+}
+test('the showcase capsule that knows where it is shows the box layout.box reports for it, and follows it', () => {
+  const machines = startCapsuleMachines(runtime, cas)
+  try {
+    expect(cas.capsules[WHERE].declaration.values['behaviour.spatial']).toBe(true)
+    machines.raise('layout.box', whereBox(cas, { x: 10, y: 20.5, width: 300, height: 48 }))
+    expect(machines.scriptFailures).toEqual({})
+    expect(machines.status(WHERE)).toBe('At 10, 20.5 px, 300 × 48 px')
+    // A resize moves it: the next payload is what the line shows.
+    machines.raise('layout.box', whereBox(cas, { x: 10, y: 20.5, width: 280, height: 64 }), true)
+    expect(machines.status(WHERE)).toBe('At 10, 20.5 px, 280 × 64 px')
+    // Another capsule's box leaves it alone.
+    const other = structuredClone(cas)
+    setFixed(other.capsules['cas.pages.showcase.kept'], 'behaviour.spatial', true)
+    machines.raise('layout.box', whereBox(other, { x: 1, y: 2, width: 3, height: 4 }, 'cas.pages.showcase.kept'))
+    expect(machines.status(WHERE)).toBe('At 10, 20.5 px, 280 × 64 px')
+    expect(machines.scriptFailures).toEqual({})
+  } finally { machines.close() }
+})
+
 // Causal chains across raised runs (decision host_raised_chains), on the CAS image, whose spatialbox.s starts on
-// layout.box and whose dock has drag machines. The host below runs each script in the built runtime and records the
-// chain raise handed it; its reply gives back the chain `back` says, as a run that moved something would.
+// layout.box and whose dock has drag machines. The host below runs each script in the built runtime and, for spatialbox.s,
+// records the chain raise handed it; its reply gives back the chain `back` says, as a run that moved something would.
 function chaining(back) {
   const handed = []
   return { handed, open(...args) {
     const session = runtime.open(...args), run = session.run
     session.run = (script, trigger, inputs, chain) => {
+      if (script !== SCRIPT) return run(script, trigger, inputs, chain)
       handed.push(chain)
       const reply = run(script, trigger, inputs, chain)
       return { ...reply, chain: reply.failure ? reply.chain : back(handed.length) }
