@@ -3271,3 +3271,21 @@ entries:
       - app/src/map-wires.test.tsx
       - app/map-zoom-browser.test.mjs
       - app/screen-check.mjs
+  - date: "2026-11-10"
+    task_id: goal24a_history_scope_time
+    summary: Goal 24 slice a - the store's history shows each profile only the change sets it may see, and the store answers as of a time as well as a revision, refusing a time outside the reader's history with the range it covers.
+    status: verified
+    changes:
+      - "Decision history_scope_and_time (builder, wwud). fork/capsule-store - history(limit, person) leaves out a change set holding only another profile's or person's entries and counts only what the reader may see; revision_at and setting_values_as_of_time answer by time from the change sets history shows the reader, the last saved at or before it in revision order; a time before the oldest of those or after the store's clock is refused, naming the saved times the reader's history covers; the procedures and bindings follow."
+      - "app/src/store.ts - loadHistory sends the profile; settingValuesAsOfTime refuses a time that isn't a whole number of milliseconds from 0 to 8640000000000000 and a reply revision below 1; app/src/fixtures/store.ts answers both the store's way."
+      - "PRD/triage.md - intent shown on mixed change sets, a backwards range after the clock steps back, the fake hiding only set and reset entries, revision_at not checking the maker, an entry without a scope counted as shared."
+    verification:
+      - "Store (cargo test in fork/capsule-store) - history 11, as_of 10, undo 11, core_adoption 11 passed. App - as-of.test.ts and history.test.tsx 25 passed; related to store.ts and fixtures/store.ts 3020 passed, 3 skipped (at cf22ef85); tsc clean."
+      - "Code review (internal review-high): round 1 fail - another profile's personal reset untested (test added, a mutation caught it) and as of a time moving at hidden save times (fixed, e3d3552a); round 2 fail - a refusal's range used a hidden oldest save (fixed, 8ddda571); round 3 pass, 8 mutations caught, two robustness points to triage and a stale procedure comment fixed."
+      - "Live check on a copy of owner's store (temp/cas-24a, store port 3427) - another person's save shows in her history only and stays out of owner's values as of a later time; as of the middle save's time gives revision 6, the same as as of revision 6; times before the log and an hour ahead refused with the covered range; the History page at 1440 and 320 px, no sideways overflow, no console errors."
+    evidence:
+      - fork/capsule-store/src/lib.rs
+      - fork/capsule-store/tests/as_of.rs
+      - fork/capsule-store/tests/history.rs
+      - app/src/store.ts
+      - app/src/as-of.test.ts
