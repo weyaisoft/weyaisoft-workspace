@@ -353,6 +353,8 @@ def shown(step):
 def run(steps):
     total = 0.0
     for step in steps:
+        # Each step says when it starts, so a log read while a long step runs shows which one it is.
+        print(f"run          {step['name']}", flush=True)
         started = time.monotonic()
         with tempfile.TemporaryDirectory(prefix="capsuleer-impacted-") as folder:
             reads = Path(folder) / "reads.json"
@@ -370,7 +372,7 @@ def run(steps):
                 print(f"  {line}", file=sys.stderr)
             return 1
         print(f"ok {seconds:7.1f}s  {step['name']}", flush=True)
-    print(f"impacted tests: {len(steps)} steps passed in {total:.1f}s")
+    print(f"impacted tests: {len(steps)} steps passed in {total:.1f}s", flush=True)
     return 0
 
 

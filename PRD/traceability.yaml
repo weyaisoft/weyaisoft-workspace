@@ -1933,7 +1933,7 @@ files:
   - id: IMP-0004
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 9f71f5f56ae2ce5837408226750280af1e7f0a3ce5e6adbc868b7f750b2f92bd
+  reviewed_sha256: 22743b68f2e22d04872fc23ff61b5c59f5415820ec5dcb18658c39410b5d0515
 - path: .claude/skills/capsuleer-build/SKILL.md
   role: implementation
   mode: inline
@@ -1951,7 +1951,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 3
     review_note: Reviewed IMP-0002 revision 3 (the role skills replaced by capsuleer-build and capsuleer-review); this file's mapping still holds.
-  reviewed_sha256: 1b76ad9963e49244f3db09a8f370e9eada3816f134fb05a2ea4fb42353cc4c84
+  reviewed_sha256: 6749658aae81082900a82f69535c6842605037e4179ac90e0de4ff530975c8bd
 - path: .claude/skills/capsuleer-records/SKILL.md
   role: implementation
   mode: inline
@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 9c080c17ed4465cf1a6a5aa662865f4265d261c282e9120d60c0e1d092256e0b
+  reviewed_sha256: 8d2ed962a5fd522e00eff6d499c1d34c29a359478540dd32f361a3deac87c05a
 - path: README.md
   role: support
   mode: inline
@@ -100853,7 +100853,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 30632a5152e4f67cdedddfd05cc6d938c52bcaf730253d45f472acdfaa9557a2
+  reviewed_sha256: a9b2453bd64db949034f1b2a751f6a8e2ae64bb29332ccb1655b1cd7fc491434
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -119806,7 +119806,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 1125c2da38a3a6e48ac1ed1241bb2c6629648e9ce18acbd0e2d36ca8d08e1159
+  reviewed_sha256: ffb863f1aace888749e5d298fc626de64248805565aab582b35a45dc5b01475b
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -135313,7 +135313,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 81e9d469727576d4ecbaeccce2131d6ccc10403ab4d8df7e937fff74c06bd14b
+  reviewed_sha256: 014d685a66b5d39fd755ba4079c8422bb027d4120acc3797ed4ba1238ca0f10d
 - path: scripts/README.md
   role: support
   mode: inline
@@ -135585,7 +135585,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Ticket 1957 - standard-library runner over ci_paths.selection and the workflow's steps.
-  reviewed_sha256: 20ebe96bc92eb084d92a513b781fba942f13cbdaa3ed7f7f790b12e6cf5b571e
+  reviewed_sha256: 247c9fedbcdffd7de8850927dd6645ee952f05efb11c0af0f0468b1f4740b774
 - path: scripts/ci_paths.py
   role: implementation
   mode: inline
@@ -136230,7 +136230,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: adf026f19e46c2b2d10b3fa2c630d913fb30b503601a44c168d84ff9585034ef
+  reviewed_sha256: c77afb46f082abbb24c7a23fb506a55f934cfaccc27b292815c4728fdbca17ea
 - path: scripts/keep_moving.py
   role: implementation
   mode: inline
@@ -136303,6 +136303,24 @@ files:
     reviewed_revision: 2
     review_note: Ticket 1866 - reuses entry_hash and in-place hash editing for clean merges; conflicts still need review.
   reviewed_sha256: a453f98be984a7c3bedb26f4d765a2c8497cdf2c1fcc6f4c7cf3c08a78e5c5be
+- path: scripts/merged_leftovers.py
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0004 REQ-0004 ARC-0004 IMP-0004).
+  references:
+  - id: BRN-0004
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0004
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0004
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: IMP-0004
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: eea42734b05b6ba15d853291b179022ee20220bec01b15e21d7fa35ddd080c56
 - path: scripts/probe_brief.py
   role: implementation
   mode: inline
@@ -136889,7 +136907,7 @@ files:
   - id: TST-0001
     reviewed_revision: 1
     review_note: Ticket 1957 - acceptance tests for the local runner.
-  reviewed_sha256: 9b99204a9bff0f028af2f7aa89fa80984533dda5d64b97cea4f08735a12ff88c
+  reviewed_sha256: ea5a13a908dfb9662fc000e7afd8460d21154316dbca417cdfdb5d0e861fec7f
 - path: scripts/tests/test_ci_edges.py
   role: test
   mode: inline
@@ -137747,7 +137765,7 @@ files:
   - id: TST-0001
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 5056378dbdbc320f5fbb84fbf60bb6ed58c6b335059fa5847c68a6b1d63e9d6f
+  reviewed_sha256: b45152162bbbd78d1bb5b9beb87db1c1839bc8e5d2d667ea3742fd4ec8de8682
 - path: scripts/tests/test_keep_moving.py
   role: test
   mode: inline
@@ -137931,6 +137949,27 @@ files:
     review_note: Ticket 1866 - retains the spec's acceptance checks; the historical clean lib.rs merge now expects
       the validator's digest instead of the former null hash.
   reviewed_sha256: 69045326dc79508ffb39c718c4d40e4f876024872258db4e100e78ab0c696904
+- path: scripts/tests/test_merged_leftovers.py
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0004 REQ-0004 ARC-0004 IMP-0004 TST-0004).
+  references:
+  - id: BRN-0004
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0004
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: ARC-0004
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: IMP-0004
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: TST-0004
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  reviewed_sha256: 20d10050069b51122e00279078cdf056c1d5463221af9ef42aea8017e649a478
 - path: scripts/tests/test_probe_brief.py
   role: test
   mode: inline

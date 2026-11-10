@@ -205,6 +205,7 @@ class CiAcceptanceTests(unittest.TestCase):
         self.assertEqual(runner.calls, [])
         self.assertNotIn("Traceback", out + err)
         self.assertIn("invalid-base", out + err)
+        self.assertEqual(out.splitlines()[-1], "ci: gate failed", "a refused gate still says it is over")
 
     # Done 2: failure output is bounded and subsequent steps never run.
     def test_failure_stops_at_the_first_failed_step_and_reports_command_exit_and_last_40_lines(self):
@@ -239,13 +240,18 @@ class CiAcceptanceTests(unittest.TestCase):
         self.assertIn("missing bash", out + err)
         self.assertNotIn("Traceback", out + err)
 
-    def test_success_reports_each_step_time_and_a_total(self):
+    def test_success_reports_each_step_as_it_starts_its_time_a_total_and_one_end_line(self):
         steps, out = self.assert_run_matches_yaml("push", ())
+        said = out.splitlines()
         for step in steps:
-            lines = [line for line in out.splitlines() if step["name"] in line]
-            self.assertEqual(len(lines), 1, step["name"])
-            self.assertRegex(lines[0], r"\d+(?:\.\d+)?\s*(?:s\b|seconds?\b)")
-        self.assertRegex(out, r"(?i)total[^\n]*\d+(?:\.\d+)?\s*(?:s\b|seconds?\b)")
+            lines = [line for line in said if step["name"] in line]
+            # A step says when it starts, so a log read mid-step names it, then says its time when it ends.
+            self.assertEqual([line.split()[0] for line in lines], ["run", "ok"], step["name"])
+            self.assertRegex(lines[1], r"\d+(?:\.\d+)?\s*(?:s\b|seconds?\b)")
+        self.assertRegex(out, rf"workflow steps: {len(steps)} passed in \d+(?:\.\d+)?s")
+        # Only the last line says the gate is over; the workflow total doesn't read as the end.
+        self.assertEqual(said[-1], "ci: gate passed")
+        self.assertEqual([line for line in said if line.startswith("ci: gate")], ["ci: gate passed"])
 
     # Done 3: Windows launches and actionable missing-build messages.
     def test_every_child_receives_create_no_window_on_windows(self):
@@ -324,6 +330,8 @@ class CiAcceptanceTests(unittest.TestCase):
                                                      paths=["memory.yaml"], impacted=result)
                 self.assertEqual(code, result, out + err)
                 self.impacted.assert_called_once_with(["--base", "topic-base"])
+                # The end line comes after the impacted tests and carries their result.
+                self.assertEqual(out.splitlines()[-1], "ci: gate passed" if result == 0 else "ci: gate failed")
 
     def test_push_and_failed_quick_gates_skip_the_impacted_tests(self):
         code, out, err, runner = self.invoke("--event", "push", "--base", "topic-base")
