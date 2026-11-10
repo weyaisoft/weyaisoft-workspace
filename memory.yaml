@@ -172,6 +172,13 @@ active_tasks:
       - "Branch fix/redraw-in-place - drawing() keeps its components across images; they read image, scene and locale from DrawnContext. keyboard-reach 14 and rollback 4 passed; the new check failed on main's old App.tsx."
       - "The whole app suite then found the error boundaries cleared an error in the commit that caught it (bar-icon-browser's error fallback); fixed with getDerivedStateFromProps. Whole app suite: 128 files, 3090 passed, 3 skipped. Internal review: four rounds, the last a pass; all must-fix and should-fix items fixed, notes on PRD/triage.md."
     blockers: []
+  - id: goal24b_history_diff
+    outcome: "Goal 24 slice b (REQ-0045) - the History page compares two times: every stored value field the reader may see that changed between them, by capsule."
+    status: in_progress
+    acceptance_check: "On the History page, Compare two times takes two UK times and lists each capsule whose stored values the reader may see differ between them, a line per changed field (objects field by field), with both times, their zones and revisions; a skipped UK time and a time outside the log are refused with why; another profile's values never show; a secret is named without its values; app tests pass; review and UI check pass; a live check on a copy of owner's store; the local gate and the validator pass."
+    evidence:
+      - "Decision (builder, wwud) - history_compare_two_times."
+    blockers: []
   - id: goal24a_history_scope_time
     outcome: "Goal 24 slice a (REQ-0045) - the store's history shows each profile only change sets it may see, and the store answers as of a time as well as a revision, refusing a time outside its log with the range it covers."
     status: in_progress

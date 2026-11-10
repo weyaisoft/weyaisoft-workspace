@@ -1254,6 +1254,29 @@ decisions:
       refused (R_COMPONENT_UNHELD). The image files each held copy under {capsule}@{component}@{revision} with held,
       points the use's execution at the held root and gives the use an offer of the revision now; its declaration stays
       as written. Moving up is an ordinary change set putting the use at its next revision with the new pin.
+  - id: history_compare_two_times
+    date: "2026-11-10"
+    title: History compares the stored values the reader may see at two UK times, field by field
+    status: accepted
+    context: >-
+      Goal 24 (REQ-0045) asks for what changed between two times as a field-by-field diff. Slice a gave the store an as-of
+      read by time that sees only what the reader may read. Live-state history (resolved state, box and signals) is slice
+      e and needs its own decision; stored setting values are what the log holds today. owner works in UK time, and a
+      datetime-local field holds a wall-clock time with no zone, which the clocks make ambiguous once a year and skip once.
+    decision: >-
+      Decided by the builder (wwud; owner can overturn). The History page gets a Compare two times form above its list:
+      two datetime-local fields to the second, read as Europe/London wall-clock times whatever the browser's zone. A time
+      the clocks went forward over is refused; one they went back over is the first (BST), and the result names each time
+      with its zone, so nothing is guessed silently. The fields start at the oldest and newest saves listed, rounded up to
+      the second. Compare reads the values as of each time through settingValuesAsOfTime, so the store's refusals (before
+      the log, after now) show as they are. Each capsule whose stored values differ is listed, a line per changed field:
+      an object value is compared field by field (a side without a value counts as an empty object), anything else whole,
+      a missing side shown as not set. Values are compared in the current catalogue's form, as the rollback panel compares
+      them, and a value the log can't give is named with the store's reason. A scope other than shared is named beside the
+      setting (yours, system, a locale, override). A secret is named as changed without its values.
+    consequences:
+      - "app/src/history-diff.tsx (Compare two times), app/src/history.tsx (draws it above the list), app/src/rollback.tsx (currentForm shared with the rollback panel), its words in packages/cas/frame/text.en-GB.json and its styles."
+      - "When live-state history lands (slice e), its states can be compared with the same field-by-field rule."
   - id: history_scope_and_time
     date: "2026-11-10"
     title: History shows each reader only change sets they may see, and as-of takes a time as well as a revision
