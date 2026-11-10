@@ -969,6 +969,38 @@ decisions:
       - "A capsule whose layout.box script moves it runs at most logic.chain_length times in a row, then says chain_budget on its alert; the next resize or person's event lets it run again."
       - "A layout.box script that only reads never builds a chain, so layout changes from elsewhere never exhaust one."
       - "Other host-started runs are unchanged: they give no chain and start fresh chains, as before."
+  - id: capsule_signals
+    date: "2026-11-10"
+    title: How a capsule's signals and token work (goal 15)
+    status: accepted
+    context: >-
+      Goal 15 (REQ-0044, ARC-0021, IMP-0025, TST-0029) asks that a capsule can switch on signals that say whether it
+      has changed, moved, is visible, has focus, and its status, with a token fingerprinting its resolved state. The
+      requirement leaves open how the switches, events, reset and retokenise are written, where the token is worked
+      out, and where status comes from, since the loading, empty and stale states are goal 21's (nothing reads
+      state.loading_after_ms or state.show_empty yet).
+    decision: >-
+      Decided by the builder (wwud; owner can overturn). Five settings in the settings catalogue's next version,
+      behaviour.signal_changed, behaviour.signal_moved, behaviour.signal_visible, behaviour.signal_focused and
+      behaviour.signal_status (the setting groups are a closed list), each a bool off by default with shared and
+      personal scopes as behaviour.spatial has, switch the signals on one by one. Five core events (signal.changed,
+      signal.moved, signal.visible, signal.focused, signal.status), one per
+      signal, carry the capsule, the new value and every signal it has switched on, so all are readable at once; a
+      script starts on the one it cares about. The renderer raises moved (its box against the baseline box), visible
+      (drawn, not hidden or folded, and at least partly in the viewport; being covered doesn't count) and focused
+      (focus is in it) from its box map; the engine raises changed and status. Changed holds true while the token
+      differs from the baseline, and each signal raises its event when its value flips. The first observation after a
+      signal is switched on, or after a reset, sets the baseline and raises nothing. The token is the runtime's hash
+      of the capsule's canonical resolved state: its compiled content and every setting after all layers, so a write
+      shadowed by a higher layer leaves it alone; it is held in the running app, never stored. Two effect actions a
+      script takes, retokenise and reset_signals, have a fixed signals handler. Status is ready or error from what
+      the app knows today (a capsule error or a failed script); goal 21 adds loading, empty and stale to the same
+      status. Raised signal runs carry the chain of the run that caused them, as decision host_raised_chains does
+      for layout.box, so a capsule reacting to its own signals stops at its chain budget.
+    consequences:
+      - "Core catalogue 11 (five events, two effects) and settings catalogue 7 (five settings); images, matrix and examples rebuilt."
+      - "Nothing is measured, hashed or raised for a capsule with every signal off."
+      - "Goal 21's done line includes the status signal flipping for loading, empty and stale."
   - id: package_effects_in_image
     date: "2026-11-09"
     title: A package's effect actions travel in the app image's effects table, as its units do
