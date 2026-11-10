@@ -104,6 +104,20 @@ test('every capsule drawn from a stale store is marked stale in words, and the m
   expect(surface(TEXT).dataset.capsuleState).toBeUndefined()
 })
 
+test('the state words come from the frame\'s text table, and an image without the keys keeps the English', async () => {
+  const image = structuredClone(compiled)
+  image.text['en-GB']['cas.state.stale'] = { text: 'Out of date' }
+  const { bar, word } = app(image, { stale: true }, { pageId: 'cas.pages.home' })
+  await waitFor(() => expect(bar().ready).toBe(true))
+  expect(word(TEXT)).toBe('Out of date')
+  cleanup()
+  const older = structuredClone(compiled)
+  delete older.text['en-GB']['cas.state.stale']
+  const second = app(older, { stale: true }, { pageId: 'cas.pages.home' })
+  await waitFor(() => expect(second.bar().ready).toBe(true))
+  expect(second.word(TEXT)).toBe('Stale')
+})
+
 test('a read shows loading only once it has lasted longer than the capsule\'s state.loading_after_ms', async () => {
   const image = structuredClone(compiled)
   setFixed(image.capsules['cas.pages.home'], 'state.loading_after_ms', 10000)
