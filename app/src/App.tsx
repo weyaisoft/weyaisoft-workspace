@@ -32,6 +32,7 @@ import { LayoutContext, useLayouts } from './layouts'
 import { useBarRuntime, type BarRuntime } from './bar-runtime'
 import { floatingLabel } from './capsule-machines'
 import { useBarSizes } from './bar-size'
+import { useLayoutBoxes } from './spatial'
 import { countBadge, drawsOutputs, statusLine } from './status-line'
 import { fittedImage, type StoredValueError } from './store'
 import { useKeepFocus, useLiveStore } from './live-store'
@@ -361,6 +362,8 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
     const detach = attachKeys(placed, elements.current, root)
     return () => { detach(); if (window.capsuleBoxes === measure) delete window.capsuleBoxes }
   }, [placed, root, locale, pageId, registry, contracts])
+  // Goal 14: each capsule whose behaviour.spatial is on is told its box after a layout pass or a resize (src/spatial.ts).
+  useLayoutBoxes(image, () => measureCapsules(elements.current), barRuntime?.raise)
   // The picked theme's tokens are custom properties on the app root, which every capsule's style reads (ticket 2679).
   const theme = useMemo(() => { try { return { style: themeStyle(activeTheme(image, root)) } } catch (error) { return { error: (error as Error).message } } },
     [image, root])

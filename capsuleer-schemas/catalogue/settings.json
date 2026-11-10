@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/setting-catalogue@1",
- "version": 5,
+ "version": 6,
  "settings": [
   {
    "id": "logic.wait_timeout_ms",
@@ -1308,6 +1308,16 @@
    "label_key": "setting.behaviour.transition_direction.label",
    "since": 1,
    "help_key": "setting.behaviour.transition_direction.help"
+  },
+  {
+   "id": "behaviour.spatial",
+   "group": "behaviour",
+   "value_type": { "kind": "bool" },
+   "default": false,
+   "scopes": ["shared", "personal"],
+   "label_key": "setting.behaviour.spatial.label",
+   "since": 6,
+   "help_key": "setting.behaviour.spatial.help"
   },
   {
    "id": "lifecycle.protected",

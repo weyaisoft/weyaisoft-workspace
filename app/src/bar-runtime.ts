@@ -35,8 +35,12 @@ export interface BarRuntime {
   // capsule, or on the root while that capsule isn't drawn (src/App.tsx).
   leftOut?: Record<string, string>
   // With a kind, why that machine can't run; without, what the capsule's alert says: why any of its machines can't run,
-  // and where and why its last failed run failed (goal 13).
+  // where and why its last failed run failed (goal 13), and why a script it raised an event for failed (goal 14).
   errorFor(id: string, kind?: MachineKind): string | undefined
+  // Goal 14: raises a catalogued event (layout.box) into the scripts that start on it, with the payload naming its capsule.
+  // False when no session is open to take it. One raise per session: a caller that sees a new raise knows the session is
+  // new and hasn't been told anything yet.
+  raise?(event: string, payload: { capsule: string } & Record<string, unknown>): boolean
   // The trace of a capsule's failed machine run, which its alert offers to show (goal 13).
   traceFor?(id: string): Trace | undefined
   popOut(id: string): string | undefined
@@ -122,6 +126,15 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
   // What the machines on screen bind, so the frame and the menu offer only what they can run; until a new image's own
   // machines have started, its bindings aren't theirs (triage 2026-11-08, pop-out binding gap). With none, the image's.
   const bound = machines?.bindings ?? bindings
+  // A raised event goes to the machines on screen, whose identity raise keeps: one raise, one session, so a caller that
+  // sees a new raise knows the session is new and tells it everything (src/spatial.ts). Machines on their way out may take
+  // one more, which their replacement doesn't inherit. Any script that ran may have set what capsules show, or what the
+  // capsule's alert says, so the frame draws again; an event no script starts on draws nothing.
+  const raise = useCallback((event: string, payload: { capsule: string } & Record<string, unknown>) => {
+    if (!machines) return false
+    if (machines.raise(event, payload) > 0) redraw(previous => previous + 1)
+    return true
+  }, [machines])
   // Events go to the newest machines. A replacement takes its states from the machines on screen as it starts, so an
   // event that reached those after that, before the screen draws the replacement, would be lost (a store refresh while
   // a bar is open opens a new session, and Escape then left the bar open).
@@ -147,9 +160,11 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
     leftOut: machines?.leftOut,
     errorFor(id, kind) {
       if (kind) return machines?.errors[id]?.[kind]
-      const said = kinds.map(k => machines?.errors[id]?.[k] ?? machines?.failures[id]?.[k]?.message)
+      const said = [...kinds.map(k => machines?.errors[id]?.[k] ?? machines?.failures[id]?.[k]?.message),
+        ...Object.values(machines?.scriptFailures[id] ?? {})]
       return [...new Set(said.filter(Boolean))].join(' ') || undefined
     },
+    raise,
     traceFor: id => kinds.map(kind => machines?.failures[id]?.[kind]?.trace).find(Boolean),
     popOut: id => machines?.state(id, 'pop_out'),
     floating: id => isFloating(machines?.state(id, 'pop_out')),
@@ -163,7 +178,7 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
     },
     lastingErrors,
     onEffect,
-  }), [bindings, bound, machines, error, draw, watch, version, lastingErrors, onEffect])
+  }), [bindings, bound, machines, error, draw, watch, raise, version, lastingErrors, onEffect])
 }
 
 declare global { interface Window { capsuleMachines?: () => CapsuleStates } }

@@ -212,6 +212,8 @@
   "setting.behaviour.drag_machine.help": "The state machine that decides whether a capsule is being dragged; its states must be exactly resting and dragging.",
   "setting.behaviour.layout_machine.label": "Layout switch machine",
   "setting.behaviour.layout_machine.help": "The state machine that decides whether a layout is being chosen; its states must be exactly settled and choosing.",
+  "setting.behaviour.spatial.label": "Knows where it is",
+  "setting.behaviour.spatial.help": "When on, the capsule is told its box after each layout and resize, in pixels and as fractions of the screen, and where the capsules it is connected to or names are. Off costs nothing.",
   "setting.behaviour.pop_out_machine.label": "Pop-out machine",
   "setting.behaviour.pop_out_machine.help": "The state machine that decides pop-out state; its states must be exactly docked and floating.",
   "setting.behaviour.show_machine.label": "Show machine",

@@ -42,7 +42,7 @@
  "catalogue-version-no-migration.json": {
   "code": "E_CATALOGUE_MIGRATION",
   "path": ".version",
-  "message": "setting catalogue is at version 6 but has no migration from 5 to 6"
+  "message": "setting catalogue is at version 7 but has no migration from 6 to 7"
  },
  "change-set-bad-capsule.json": {
   "code": "R_UNKNOWN_NAME",
@@ -57,7 +57,7 @@
  "change-set-catalogue-add-since.json": {
   "code": "R_CATALOGUE_ADD_SINCE",
   "path": ".catalogues[0].add[0]",
-  "message": "setting appearance.badge is since 1, not the new version 6"
+  "message": "setting appearance.badge is since 1, not the new version 7"
  },
  "change-set-catalogue-core.json": {
   "code": "R_CATALOGUE_CORE",
@@ -67,12 +67,12 @@
  "change-set-catalogue-migration-held.json": {
   "code": "R_CATALOGUE_MIGRATION_HELD",
   "path": ".catalogues[0].migration",
-  "message": "the world already holds the setting catalogue's migration from 4 to 5"
+  "message": "the world already holds the setting catalogue's migration from 5 to 6"
  },
  "change-set-catalogue-migration-step.json": {
   "code": "R_CATALOGUE_MIGRATION_STEP",
   "path": ".catalogues[0].migration",
-  "message": "the migration must move the setting catalogue from 5 to 6"
+  "message": "the migration must move the setting catalogue from 6 to 7"
  },
  "change-set-catalogue-migration-target.json": {
   "code": "R_UNKNOWN_NAME",
@@ -82,7 +82,7 @@
  "change-set-catalogue-new.json": {
   "code": "R_CATALOGUE_NEW",
   "path": ".catalogues[0]",
-  "message": "there is no new setting catalogue; replaces_version must name the held version 5"
+  "message": "there is no new setting catalogue; replaces_version must name the held version 6"
  },
  "change-set-catalogue-revise-group.json": {
   "code": "R_CATALOGUE_REVISE_GROUP",
@@ -107,7 +107,7 @@
  "change-set-catalogue-stale.json": {
   "code": "R_CATALOGUE_REPLACES_VERSION",
   "path": ".catalogues[0].replaces_version",
-  "message": "setting catalogue replaces version 6, held version 5"
+  "message": "setting catalogue replaces version 7, held version 6"
  },
  "change-set-catalogue-twice.json": {
   "code": "R_CATALOGUE_TWICE",
@@ -122,7 +122,7 @@
  "change-set-catalogue-version-skip.json": {
   "code": "R_CATALOGUE_NEXT_VERSION",
   "path": ".catalogues[0].version",
-  "message": "setting catalogue has version 7, expected 6"
+  "message": "setting catalogue has version 8, expected 7"
  },
  "change-set-delete-used.json": {
   "code": "R_DELETE_USED",
@@ -287,7 +287,7 @@
  "codes-catalogue-no-migration.json": {
   "code": "R_CATALOGUE_MIGRATION_MISSING",
   "path": ".catalogues[0]",
-  "message": "the setting catalogue's step from 5 to 6 needs a migration, and the world holds none"
+  "message": "the setting catalogue's step from 6 to 7 needs a migration, and the world holds none"
  },
  "codes-delete-wrong-revision.json": {
   "code": "R_DELETE_REVISION",
@@ -1177,7 +1177,7 @@
  "migration-gap.json": {
   "code": "E_MIGRATION_GAP",
   "path": ".from_version",
-  "message": "migrations setting-catalogue: the chain has a gap: no migration from version 5"
+  "message": "migrations setting-catalogue: the chain has a gap: no migration from version 6"
  },
  "name-too-long.json": {
   "code": "T_VALUE",

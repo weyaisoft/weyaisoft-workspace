@@ -1,6 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0029 REQ-0036 REQ-0040 ARC-0012 ARC-0013 IMP-0012 IMP-0015
 import { givenImage, object, setting, type AppImage, type Fields } from './image'
-import { type Effect, type Kept, type Lasting, type MachineRun, type Runtime, type RuntimeInputs, type RuntimeSnapshot, type Trace } from './runtime'
+import { type Effect, type Kept, type Lasting, type MachineRun, type Runtime, type ScriptRun, type RuntimeInputs, type RuntimeSnapshot, type Trace } from './runtime'
 
 // Each engine mechanic a machine decides (decisions capsules_name_their_machines, drag_and_layout_machines): the setting
 // that names its machine and the exact states the app reads. capc checks the same table (resolve.rs MACHINE_SETTINGS).
@@ -145,6 +145,12 @@ export interface CapsuleMachines {
   // The page's kept values changed outside this session's runs (a store read, a reset, a refused save, another page on
   // this device): the session takes exactly them, so a value the page no longer holds goes back to its declared value.
   retake(): void
+  // Goal 14 (ARC-0020): runs each script that starts on the catalogued event, from its trigger step, with the payload,
+  // in the step after the host raised it. Its effects reach the app as a machine run's do, under the capsule the payload
+  // names; a run that fails or is refused keeps why there, by script, until that script's next run for it finishes.
+  // Returns how many scripts it ran, so the host draws again only when something may have changed.
+  raise(event: string, payload: { capsule: string } & Record<string, unknown>): number
+  scriptFailures: Record<string, Record<string, string>>
   close(): void
 }
 
@@ -306,6 +312,46 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     const value = output(program, 'count')
     return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : undefined
   }
+  // Each script that starts on an event, with its trigger step, found once for the session.
+  const listeners = new Map<string, [string, string][]>()
+  const scripts = (image as unknown as { scripts?: Record<string, { steps?: { capsule?: unknown }[] }> }).scripts ?? {}
+  for (const [script, body] of Object.entries(scripts)) for (const step of body?.steps ?? []) {
+    const trigger = typeof step?.capsule === 'string' ? step.capsule : undefined
+    const op = trigger === undefined ? undefined : image.capsules[trigger]?.declaration.logic?.op
+    if (op?.name === 'trigger' && op.on === 'event' && typeof op.ref === 'string') {
+      const on = listeners.get(op.ref) ?? []
+      listeners.set(op.ref, [...on, [script, trigger!]])
+    }
+  }
+  const scriptFailures: Record<string, Record<string, string>> = {}
+  function raise(event: string, payload: { capsule: string } & Record<string, unknown>) {
+    const id = payload.capsule, scripts = listeners.get(event) ?? []
+    for (const [script, trigger] of scripts) {
+      let said: string | undefined, run: ScriptRun | undefined
+      try { run = session.run(script, trigger, { [trigger]: payload }) }
+      catch (cause) { said = `The script ${script} could not run on ${event}: ${(cause as Error).message}` }
+      if (run?.failure != null) {
+        const failure = (object(run.failure) ? run.failure : {}) as { code?: unknown; reason?: unknown }
+        said = `The script ${script} failed on ${event}: ${typeof failure.reason === 'string' ? failure.reason : JSON.stringify(run.failure)}` +
+          (typeof failure.code === 'string' ? ` (${failure.code})` : '')
+      } else if (run) {
+        // As a machine run's: the lasting values it leaves are kept, and programs read again what it set.
+        if (run.lasting) commit(run.lasting)
+        reread()
+      }
+      // A failed run's effects still reach the app, as its compensations do; an app handler that throws is said apart
+      // from the script, which did run.
+      if (run?.effects?.length) {
+        try { handle?.(run.effects, id) }
+        catch (cause) { said = `${said ? `${said} ` : ''}The app could not take the effects the script ${script} asked for on ${event}: ${(cause as Error).message}` }
+      }
+      if (said === undefined) {
+        delete scriptFailures[id]?.[script]
+        if (scriptFailures[id] && !Object.keys(scriptFailures[id]).length) delete scriptFailures[id]
+      } else (scriptFailures[id] ??= {})[script] = said
+    }
+    return scripts.length
+  }
   replaying = Object.keys(from).length > 0
   for (const [id, had] of Object.entries(from)) {
     draw(id)
@@ -332,7 +378,7 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     replaying = false
     retake()
   }
-  return { bindings, errors, failures, leftOut: session.leftOut ?? {}, draw, status, count, state, retake,
+  return { bindings, errors, failures, leftOut: session.leftOut ?? {}, draw, status, count, state, retake, raise, scriptFailures,
     states: () => Object.fromEntries([...active].map(([id, kinds]) => [id,
       Object.fromEntries(Object.keys(kinds).map(kind => [kind, state(id, kind as MachineKind)]))])),
     press: (id, kind) => event(id, kind, 'gesture.press'),

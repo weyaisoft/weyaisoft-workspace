@@ -2,7 +2,7 @@
  "built_against": {
   "core": 10,
   "schema_index": "e9a7908235110337c25b338948bc91cf5277bd25f3102803eeae14d03de1b267",
-  "setting_catalogue": 5
+  "setting_catalogue": 6
  },
  "capsules": {
   "acme.heatmap.main": {
@@ -6981,6 +6981,8 @@
    "setting.behaviour.show.label": {"source":{"path":"/entries/setting.behaviour.show.label","text":"en-GB"},"text":"Show"},
    "setting.behaviour.show_machine.help": {"source":{"path":"/entries/setting.behaviour.show_machine.help","text":"en-GB"},"text":"The state machine that decides whether a bar is open; its states must be exactly hidden and visible."},
    "setting.behaviour.show_machine.label": {"source":{"path":"/entries/setting.behaviour.show_machine.label","text":"en-GB"},"text":"Show machine"},
+   "setting.behaviour.spatial.help": {"source":{"path":"/entries/setting.behaviour.spatial.help","text":"en-GB"},"text":"When on, the capsule is told its box after each layout and resize, in pixels and as fractions of the screen, and where the capsules it is connected to or names are. Off costs nothing."},
+   "setting.behaviour.spatial.label": {"source":{"path":"/entries/setting.behaviour.spatial.label","text":"en-GB"},"text":"Knows where it is"},
    "setting.behaviour.splittable.help": {"source":{"path":"/entries/setting.behaviour.splittable.help","text":"en-GB"},"text":"Splittable (behaviour): on or off. It can be set for everyone or just for you."},
    "setting.behaviour.splittable.label": {"source":{"path":"/entries/setting.behaviour.splittable.label","text":"en-GB"},"text":"Splittable"},
    "setting.behaviour.tabs.help": {"source":{"path":"/entries/setting.behaviour.tabs.help","text":"en-GB"},"text":"Tabs (behaviour): on or off. It can be set for everyone or just for you."},
