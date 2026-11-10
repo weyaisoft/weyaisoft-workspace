@@ -37801,7 +37801,7 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
       and the differential to capc's corpus and nearest-name tests; no change needed here.
-  reviewed_sha256: 8adaa8f1c82596762d3d5a6ad4f72bdd14056fa49d4ebc4b8f02c55256d9a596
+  reviewed_sha256: 544cd2ae7cb4f6a48aa449a732c7c205ff2b30639e43ba7ea1f947ce07f28a0e
 - path: capsuleer-schemas/examples/invalid/app-with-home.json
   role: support
   mode: manifest
@@ -78605,7 +78605,7 @@ files:
   - id: TST-0036
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: null
+  reviewed_sha256: 7cee906330ecd05e88b7a9eb7cc03cfbdc7d28855ba571b735cf8d63cec00ac9
 - path: capsuleer-schemas/examples/invalid/select-missing-input.json
   role: test
   mode: manifest
@@ -100133,7 +100133,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 477 - an origin of the capability matrix the section documents.
-  reviewed_sha256: 7fafef024643981e566b79acdf1e39fa2fcc377224ab3077dc4b2e2ab25e5500
+  reviewed_sha256: dae16d1991125fdb02badfa34c03e5f4410620482c10b2ab1fdd41a055882101
 - path: crates/capsule-compiler/src/acceptance.rs
   role: implementation
   mode: inline
@@ -101680,7 +101680,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: ec5b9ec3a314ff9e7f603caa6fc1eb485b27ba0ebd23084cd82a26167fe37d60
+  reviewed_sha256: 3ffde40f5bb507d108ffcb1cf00117cd2cba92fe5c382d2419c6fc64afb3d167
 - path: crates/capsule-compiler/src/manual.rs
   role: implementation
   mode: inline
@@ -109175,7 +109175,7 @@ files:
   - id: TST-0029
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 839e5152cbe8514e30b6d832ea15aa7ab776f84b886afc17908ab1b4d60ef5bd
+  reviewed_sha256: 4cb9051cae26f297ee22cf79dc6e2559bbc0d583c0664d0acbb5288110d0b93f
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
@@ -109721,7 +109721,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 477 - an origin of the capability matrix this test checks.
-  reviewed_sha256: 074308afb012cc49769ef028a3059ceab2965bea582df2285270ad6237c66ab2
+  reviewed_sha256: 36e4fcafc8e86d3d5e98ec9567cadde513daa879cbab16c8c9ad5b826caf02f8
 - path: crates/capsule-compiler/tests/profile.rs
   role: test
   mode: inline
@@ -110490,7 +110490,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
       preserved terminal failures and separately ordered undo errors.
-  reviewed_sha256: fa6ca67724876445f9edac614f6e5df807a1118d0afc9418f9e568f6a072bccf
+  reviewed_sha256: 3d848c7743c44969875c9ef3096214822806cb006534081ddba155be3768988a
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -112905,7 +112905,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: fef7493c4f5e5f4c8c6faf9cdf7166da574365e458b9ebe90e93f95514251a26
+  reviewed_sha256: 6656c0f7022330a9e714cb856d96d443f1780f60dea18fc6f97fc8753cc37cae
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -117956,7 +117956,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: f5d69e724e65d38825b7269a48a9f9684e57d97a03c8bbb8c6a818b3216d786d
+  reviewed_sha256: 0bab4e2323ffed382b3cd560290581fc75487956bb4d02716fd3ea0d3a8a8d0f
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -132292,7 +132292,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: abd808c03c46aeaa8983a4379915b5b623f883ba85777ad97f8fe54da88025b3
+  reviewed_sha256: 81e9d469727576d4ecbaeccce2131d6ccc10403ab4d8df7e937fff74c06bd14b
 - path: scripts/README.md
   role: support
   mode: inline
