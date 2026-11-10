@@ -3140,3 +3140,29 @@ entries:
       - app/src/theme.test.tsx
       - app/src/theme.ts
       - fork/capsule-store/tests/catalogue_revisions.rs
+  - date: "2026-11-10"
+    task_id: goal22b_theme_tokens
+    summary: Goal 22 slice b - a theme may carry a wallpaper (none, dots, grid, wash), a density (compact, comfortable, spacious) and a shape (rounded, square, squircle, bevel, notch, scoop), each under its own name; a capsule's own appearance.shape wins over the theme's. Goal 22 is finished with it.
+    status: verified
+    changes:
+      - "theme.schema.json gains the three token kinds, each a fixed list of values; capc refuses one under another name (T_TOKEN), and the three stay outside the rule that every theme declares the default theme's tokens (resolve.rs, emit.rs OPTIONAL_TOKEN_KINDS), so the shipped themes and any theme a store holds keep working (06170597)."
+      - "app/src/theme.ts - the wallpaper draws from the theme's own colours behind the app and its pages, the density scales the pad token, and capsuleShape gives each capsule its own shape or the theme's; app/src/App.tsx sets data-shape and app/src/style.css draws each shape, a clipped one with its focus ring inside the edge."
+      - "Review fix (f6a6c55f, decision theme_follow_rules_and_shapes) - a clipped shape (bevel, notch, scoop) frames only a capsule that hosts no others, drawn in full and not floating; the app and its pages are never shaped."
+      - "Examples - valid theme-blueprint.json (grid, compact, bevel) and capsule-own-shape.json; refused, pinned capsule-shape-unknown.json, theme-token-misnamed.json and theme-wallpaper-url.json. The Blueprint example is in the CAS and demo images, so the theme tests expect it, and the old-store test worlds leave it out (137b09f7, 843c2a72)."
+      - "PRD/triage.md - seven non-blocking findings from the reviews and the UI check (edges and focus rings on cut corners, padding under a cut, flat forms under square or squircle, a silent fallback for an own clipped shape, a rendered check of the drawn form, short capsules, overlays)."
+    verification:
+      - "Rust - capsule-compiler suite passed; capsule-store suite passed after the Blueprint exclusion (18 binaries, 131 tests); capc corpus passed (88 valid documents, 523 refused examples each with its pinned refusal, as the re-review ran it)."
+      - "App - src/theme.test.tsx 36 passed after the review fix, with tests that a clipped shape spares the app, pages, hosts, icons and floating capsules and that switching to a shipped theme clears shape, wallpaper and density; tsc clean."
+      - "Live check on a fresh copy of owner's store (temp/cas-22b, ports 3424/5294): Theme offered Dark and Light; Try a theme... with theme-blueprint.json added Blueprint; picking it set the grid wallpaper and a 9px pad and bevelled 20 capsules (25 before the review fix) with no page reload; no overflow at 1440 or 320; the focus ring 3px solid at -3px; back to Dark cleared every shape; 0 console errors."
+      - "Reviews (internal review-high): round 1 fail - clipped shapes cut floating children and trapped their stacking, cut the app's corners, and hid an icon's badge and marker; fixed in f6a6c55f. Round 2 pass; its non-blocking points on triage."
+      - "UI check (internal qa-high): pass - six pages at 1440, 375 and 320, keyboard only, Blueprint and four more shapes added through Try a theme...; Dark and Light unchanged; menus and the About modal close with Escape and return focus. Non-blocking points on triage."
+    evidence:
+      - app/src/theme.ts
+      - app/src/theme.test.tsx
+      - app/src/style.css
+      - capsuleer-schemas/schemas/theme.schema.json
+      - capsuleer-schemas/examples/valid/theme-blueprint.json
+      - capsuleer-schemas/examples/valid/capsule-own-shape.json
+      - capsuleer-schemas/examples/invalid/capsule-shape-unknown.json
+      - capsuleer-schemas/examples/invalid/theme-token-misnamed.json
+      - capsuleer-schemas/examples/invalid/theme-wallpaper-url.json
