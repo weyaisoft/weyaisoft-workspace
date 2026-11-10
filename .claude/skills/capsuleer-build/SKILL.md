@@ -107,7 +107,10 @@ says. While a review runs, start on the next slice.
    reads committed records only, accepts a merge whose diff carries `changelog.yaml`, and refuses to end a turn
    while a merge, a finished task or a work branch is unrecorded.
 3. Run the local gates: `python -B scripts/ci.py --event pr --base origin/main` (quick gates, then the impacted
-   tests) and the validator. These are the whole gate. GitHub runs only the pull-request gates, and nothing runs a
+   tests) and the validator. These are the whole gate, and it has passed only when its last line reads
+   `ci: gate passed`: "workflow steps: N passed" comes halfway, before the impacted tests. Run it in the
+   background with its output in a file and read that file for progress (each step prints `run <name>` as it
+   starts) rather than waiting for the shell to end; never stop a gate that is still printing. GitHub runs only the pull-request gates, and nothing runs a
    whole suite after a merge (decision `no_github_push_run`), so there is no post-merge run to watch or chase.
    Don't add whole-suite runs on top of the gate: owner has had to switch them off more than once.
 4. Push, open the pull request (`gh pr create`: problem, resulting behaviour, validation, limits; end with the
