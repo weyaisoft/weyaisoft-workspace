@@ -278,6 +278,7 @@ active_tasks:
       - "Branch fix/gate-progress - scripts/merged_leftovers.py with scripts/tests/test_merged_leftovers.py 10 passed (a real bare origin, clone and sibling worktrees with junctions; the shared install survives); test_ci.py 23, test_impacted_tests.py 30, test_ci_edges.py 7 passed. Run live on this repository: it left Capsuleer-g23b, which a test run was using."
       - "Review round 1 fail (fresh branches deleted once main moved on; failed status read as clean) - fixed with tests (4c6a3f8b): 14 hook tests, test_git_hooks.py 20 passed."
       - "Review round 2 fail (ignored files in a merged worktree deleted) - fixed with a test; 15 hook tests pass; Capsuleer-merge locked (reason: owner's live store in temp/cas)."
+      - "Review round 3 fail (four reporting paths untested) - four tests added; 19 hook tests pass."
     blockers: []
   - id: stale_task_hook
     outcome: "owner asked (2026-11-08) for a Stop hook that makes the lead close roadshow background-task rows still showing after their task ended."

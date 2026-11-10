@@ -239,6 +239,66 @@ class Sweep(unittest.TestCase):
         self.assertEqual(len(left), 1)
         self.assertIn(str(kept), left[0])
 
+    def hold(self, folder):
+        """A hidden process working inside folder, which Windows won't let anything remove or rename."""
+        process = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"], cwd=folder,
+                                   creationflags=merged_leftovers.HIDDEN)
+        self.addCleanup(process.wait)
+        self.addCleanup(process.kill)
+
+    def test_a_merged_branch_git_will_not_delete_is_named(self):
+        git(self.repo.root, "branch", "side", "origin/main")
+        git(self.repo.root, "checkout", "-q", "side")
+        (self.repo.root / "s.txt").write_text("s\n")
+        git(self.repo.root, "add", "s.txt")
+        git(self.repo.root, "commit", "-qm", "side")
+        git(self.repo.root, "checkout", "-q", "--detach", "origin/main")
+        self.repo.merge("side")
+        (self.repo.root / ".git" / "refs" / "heads" / "side.lock").write_text("")  # another git holds the ref
+        removed, left, waiting = merged_leftovers.sweep(self.repo.root)
+        self.assertIn("side", self.branches())
+        self.assertEqual(left, ["branch side is merged but git would not delete it"])
+
+    def test_a_stray_folder_a_process_holds_is_named_and_cleared_once_it_is_free(self):
+        stray = self.top / "proj-held"
+        (stray / "app" / "cwd").mkdir(parents=True)
+        self.hold(stray / "app" / "cwd")
+        removed, left, waiting = merged_leftovers.sweep(self.repo.root)
+        self.assertTrue(stray.exists())
+        self.assertEqual(len(left), 1, (removed, left))
+        self.assertIn(f"stray folder {stray} could not be removed", left[0])
+        self.doCleanups()
+        removed, left, waiting = merged_leftovers.sweep(self.repo.root)
+        self.assertFalse(stray.exists(), (removed, left))
+
+    def test_a_half_done_leftover_a_process_holds_is_named_and_keeps_its_worktree_waiting(self):
+        aside = self.top / ".proj-removing-proj-again"
+        (aside / "cwd").mkdir(parents=True)
+        self.hold(aside / "cwd")
+        again = self.repo.worktree("again", "feat/again")
+        self.repo.merge("feat/again")
+        removed, left, waiting = merged_leftovers.sweep(self.repo.root)
+        self.assertTrue(aside.exists())
+        self.assertTrue(again.exists(), "a worktree whose aside name is taken stays whole")
+        self.assertEqual(len(left), 1, (removed, left))
+        self.assertIn(f"what is left of a merged worktree in {aside} could not be removed", left[0])
+        self.doCleanups()
+        removed, left, waiting = merged_leftovers.sweep(self.repo.root)
+        self.assertFalse(aside.exists(), (removed, left))
+        self.assertFalse(again.exists(), (removed, left))
+
+    def test_a_merged_worktree_inside_the_repository_leaves_nothing_inside_it(self):
+        inner = self.repo.root / "wt" / "inner"
+        git(self.repo.root, "worktree", "add", "-q", "-b", "feat/inner", str(inner), "origin/main")
+        (inner / "inner.txt").write_text("inner\n")
+        git(inner, "add", "-A")
+        git(inner, "commit", "-qm", "inner")
+        self.repo.merge("feat/inner")
+        removed, left, waiting = merged_leftovers.sweep(self.repo.root)
+        self.assertFalse(inner.exists(), (removed, left))
+        self.assertEqual([p for p in (self.repo.root / "wt").iterdir()], [], "the aside goes beside the repository")
+        self.assertEqual(left, [])
+
 
 class Main(unittest.TestCase):
     def run_hook(self, hook, swept=([], [], [])):

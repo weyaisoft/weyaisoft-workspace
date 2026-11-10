@@ -161,6 +161,13 @@ def sweep(root):
     tip = git(root, "rev-parse", ref).stdout.strip()
     own = mainline(root, tip)
     removed, left, waiting = [], [], []
+    for aside in sorted(root.parent.glob(f".{root.name}-removing-*")):  # a merged worktree a removal left half done
+        try:
+            unlink_links(aside, depth=99)
+            remove_tree(aside)
+            removed.append(f"what was left of {aside}")
+        except OSError as error:
+            left.append(f"what is left of a merged worktree in {aside} could not be removed: {error}")
     candidates = [t for t in worktrees(root)[1:] if t["branch"] != branch and t["head"] and ours(root, t["path"])
                   and merged(root, t["head"], tip, own)]
     for tree in candidates:
@@ -175,6 +182,8 @@ def sweep(root):
                             f"or discard it, then remove the worktree")
                 continue
             aside = root.parent / f".{root.name}-removing-{path.name}"
+            if aside.exists():  # an earlier removal's leftover, named above, is in the way
+                continue
             try:
                 path.rename(aside)
             except OSError:
@@ -200,13 +209,6 @@ def sweep(root):
             removed.append(f"branch {name}")
         else:
             left.append(f"branch {name} is merged but git would not delete it")
-    for aside in sorted(root.parent.glob(f".{root.name}-removing-*")):  # a merged worktree a removal left half done
-        try:
-            unlink_links(aside, depth=99)
-            remove_tree(aside)
-            removed.append(f"what was left of {aside}")
-        except OSError as error:
-            left.append(f"what is left of a merged worktree in {aside} could not be removed: {error}")
     registered = {os.path.normcase(os.path.abspath(t["path"])) for t in worktrees(root)}
     for folder in sorted(root.parent.glob(root.name + "-*")):
         if not folder.is_dir() or is_link(folder) or os.path.normcase(os.path.abspath(folder)) in registered:
