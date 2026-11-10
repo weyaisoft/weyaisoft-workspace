@@ -241,10 +241,11 @@ pub fn undo_change_set(ctx: &ReducerContext, revision: u64, profile: String) -> 
 }
 /// Records one capsule's live state for a profile (goal 24e, REQ-0045): `record` is {state, box, signals}, `retention`
 /// how long the store keeps that capsule's history ({keep: person}, {keep: count, count} or {keep: span, span_ms}). A
-/// secret value, a secret capsule or anything malformed is refused; retention is kept in the same transaction.
+/// secret value, a secret capsule or anything malformed is refused; retention is kept in the same transaction. `fresh` is
+/// the first record the app sends for the capsule since it opened, which never stretches an earlier record's coverage.
 #[reducer]
-pub fn record_live_state(ctx: &ReducerContext, profile: String, capsule: String, record: String, retention: String) -> Result<(),String> {
-    super::record_live_state(&mut Tables(ctx), &profile, &capsule, &record, &retention).map(|_| ())
+pub fn record_live_state(ctx: &ReducerContext, profile: String, capsule: String, record: String, retention: String, fresh: bool) -> Result<(),String> {
+    super::record_live_state(&mut Tables(ctx), &profile, &capsule, &record, &retention, fresh).map(|_| ())
 }
 /// Clients read a capsule's live state at a time through this procedure (goal 24e): only the given profile's records, the
 /// last kept by then, or a refusal naming the times its history covers.

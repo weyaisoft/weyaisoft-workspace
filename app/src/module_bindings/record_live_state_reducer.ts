@@ -15,4 +15,5 @@ export default {
   capsule: __t.string(),
   record: __t.string(),
   retention: __t.string(),
+  fresh: __t.bool(),
 };

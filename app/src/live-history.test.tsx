@@ -72,7 +72,7 @@ test('a capsule keeps a live history only when it switches on state.history, and
 test('the store keeps a capsule\'s records as the retention says and answers a time with the record then, or the range', async () => {
   vi.useFakeTimers({ toFake: ['Date'] })
   const fake = fakeStore({ image: await image() })
-  const at = async (time: number, x: number) => { vi.setSystemTime(time); await recordLiveState(address, LIST, record(x), { keep: 'count', count: 2 }, fake.fetch) }
+  const at = async (time: number, x: number) => { vi.setSystemTime(time); await recordLiveState(address, LIST, record(x), { keep: 'count', count: 2 }, false, fake.fetch) }
   await at(NOON, 1)
   await at(NOON + 1000, 1) // the same as the last record: none added, but it is known to hold up to then
   expect(fake.live.map(r => [r.time_ms, r.held_ms])).toEqual([[NOON, NOON + 1000]])
@@ -80,9 +80,9 @@ test('the store keeps a capsule\'s records as the retention says and answers a t
   await at(NOON + 3000, 3) // the third goes past the count of 2, so the oldest goes
   expect(fake.live.map(r => [r.capsule, r.time_ms])).toEqual([[LIST, NOON + 2000], [LIST, NOON + 3000]])
   expect(fake.calls.filter(c => c.url.endsWith('/call/record_live_state')).at(-1)!.body)
-    .toEqual([PROFILE, LIST, JSON.stringify(record(3)), JSON.stringify({ keep: 'count', count: 2 })])
+    .toEqual([PROFILE, LIST, JSON.stringify(record(3)), JSON.stringify({ keep: 'count', count: 2 }), false])
   const held = (time: number, x: number, until = time) => ({ record: { time_ms: time, ...record(x), held_ms: until } })
-  expect(await liveHistoryAsOf(address, LIST, NOON + 2500, fake.fetch)).toEqual(held(NOON + 2000, 2))
+  expect(await liveHistoryAsOf(address, LIST, NOON + 2500, fake.fetch)).toEqual(held(NOON + 2000, 2, NOON + 3000))
   expect(await liveHistoryAsOf(address, LIST, NOON + 3000, fake.fetch)).toEqual(held(NOON + 3000, 3))
   expect(await liveHistoryAsOf(address, LIST, NOON + 1999, fake.fetch)).toEqual({ outside: 'before', start: NOON + 2000, end: NOON + 3000 })
   expect(await liveHistoryAsOf(address, LIST, NOON + 3001, fake.fetch)).toEqual({ outside: 'after', start: NOON + 2000, end: NOON + 3000 })
@@ -97,23 +97,34 @@ test('the store keeps a capsule\'s records as the retention says and answers a t
   expect(await liveStateInSecond(address, LIST, { keep: 'count', count: 2 }, NOON + 11000)).toEqual({ outside: 'after', start: NOON + 3000, end: NOON + 10400 })
   // A span lets go the times before now less the span when read, with no new record.
   const spanned = fakeStore({ image: await image() }), span = { keep: 'span', span_ms: 1500 } as const
-  for (const [time, x] of [[NOON, 1], [NOON + 1000, 2], [NOON + 2000, 3]]) { vi.setSystemTime(time); await recordLiveState(address, LIST, record(x), span, spanned.fetch) }
+  for (const [time, x] of [[NOON, 1], [NOON + 1000, 2], [NOON + 2000, 3]]) { vi.setSystemTime(time); await recordLiveState(address, LIST, record(x), span, false, spanned.fetch) }
   vi.setSystemTime(NOON + 2600)
   expect(await liveHistoryAsOf(address, LIST, NOON + 1099, spanned.fetch)).toEqual({ outside: 'before', start: NOON + 1100, end: NOON + 2000 })
-  expect(await liveHistoryAsOf(address, LIST, NOON + 1100, spanned.fetch)).toEqual(held(NOON + 1000, 2, NOON + 1000))
+  expect(await liveHistoryAsOf(address, LIST, NOON + 1100, spanned.fetch)).toEqual(held(NOON + 1000, 2, NOON + 2000))
   vi.setSystemTime(NOON + 5000)
   expect(await liveHistoryAsOf(address, LIST, NOON + 2000, spanned.fetch)).toEqual({ empty: true })
+  // A fresh record (the first a reopened page sends) never moves the last record's coverage on, so the time the page was
+  // closed is a gap, named with its ends; a change while the page stays open holds the record before it up to the change.
+  const reopened = fakeStore({ image: await image() }), person = { keep: 'person' } as const
+  for (const [time, x, fresh] of [[NOON, 1, true], [NOON + 1000, 1, false], [NOON + 4000, 1, true]] as const) {
+    vi.setSystemTime(time); await recordLiveState(address, LIST, record(x), person, fresh, reopened.fetch)
+  }
+  expect(reopened.live.map(r => [r.time_ms, r.held_ms])).toEqual([[NOON, NOON + 1000], [NOON + 4000, NOON + 4000]])
+  expect(await liveHistoryAsOf(address, LIST, NOON + 2000, reopened.fetch))
+    .toEqual({ outside: 'gap', start: NOON, end: NOON + 4000, from: NOON + 1000, to: NOON + 4000 })
+  vi.setSystemTime(NOON + 6000); await recordLiveState(address, LIST, record(2), person, false, reopened.fetch)
+  expect(reopened.live.map(r => r.held_ms)).toEqual([NOON + 1000, NOON + 6000, NOON + 6000])
   // A record made as the page goes away is sent with keepalive.
   const inits: RequestInit[] = []
-  await recordLiveState(address, LIST, record(1), { keep: 'person' }, (url, init) => { inits.push(init); return fake.fetch(url, init) }, true)
+  await recordLiveState(address, LIST, record(1), { keep: 'person' }, true, (url, init) => { inits.push(init); return fake.fetch(url, init) }, true)
   expect(inits.map(init => init.keepalive)).toEqual([true])
   expect(await liveHistoryAsOf(address, 'cas.app', NOON, fake.fetch)).toEqual({ empty: true })
   expect(await liveHistoryAsOf({ ...address, profile: 'someone' }, LIST, NOON + 2500, fake.fetch)).toEqual({ empty: true })
   // The store's refusal is named; a session or device history never goes to the store; a time that isn't one is refused.
   const refusing = fakeStore({ image: await image(), liveRefusal: capsule => `${capsule} is a secret capsule, so its live state is never recorded` })
-  await expect(recordLiveState(address, LIST, record(1), { keep: 'person' }, refusing.fetch))
+  await expect(recordLiveState(address, LIST, record(1), { keep: 'person' }, false, refusing.fetch))
     .rejects.toThrow(`The store refused it: ${LIST} is a secret capsule, so its live state is never recorded`)
-  await expect(recordLiveState(address, LIST, record(1), { keep: 'device' }, fake.fetch)).rejects.toThrow('kept in the app, never in the store')
+  await expect(recordLiveState(address, LIST, record(1), { keep: 'device' }, false, fake.fetch)).rejects.toThrow('kept in the app, never in the store')
   await expect(liveHistoryAsOf(address, LIST, -1, fake.fetch)).rejects.toThrow('A time is a whole number of milliseconds')
 })
 
@@ -180,6 +191,47 @@ test('a device history is kept in this device\'s storage, and one that is unread
   hook.unmount()
   window.localStorage.setItem(key, '{"not": "a history"}')
   await expect(last('device')).rejects.toThrow('The live history kept on this device is unreadable.')
+})
+
+test('a reopened page records afresh, so the time it was closed is a gap, and a change while open leaves none', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(NOON)
+  const kept = await image({ 'state.history_keep': 'device' }), device = { keep: 'device' } as const
+  let box: LiveBox = { x: 1, y: 2, width: 3, height: 4 }
+  const open = () => renderHook(() => useLiveHistory(kept, address, () => box, () => ({}), false))
+  let hook = open()
+  await waitFor(async () => expect(await last('device')).toHaveProperty('record.time_ms', NOON))
+  vi.setSystemTime(NOON + 1300)
+  await confirmLive()
+  hook.unmount()
+  vi.setSystemTime(NOON + 5000)
+  hook = open()
+  await waitFor(async () => expect(await last('device')).toHaveProperty('record.time_ms', NOON + 5000))
+  expect(await liveStateAt(address, LIST, device, NOON + 1300)).toHaveProperty('record.time_ms', NOON)
+  expect(await liveStateAt(address, LIST, device, NOON + 3000)).toEqual({ outside: 'gap', start: NOON, end: NOON + 5000, from: NOON + 1300, to: NOON + 5000 })
+  // The whole second 12:00:01 held the first record until the page closed at 12:00:01.300; 12:00:03 is in the gap.
+  expect(await liveStateInSecond(address, LIST, device, NOON + 1000)).toHaveProperty('record.time_ms', NOON)
+  expect(await liveStateInSecond(address, LIST, device, NOON + 3000)).toHaveProperty('outside', 'gap')
+  vi.setSystemTime(NOON + 7000)
+  box = { x: 9, y: 2, width: 3, height: 4 }
+  window.dispatchEvent(new Event('resize'))
+  await waitFor(async () => expect(await last('device')).toHaveProperty('record.box.x', 9))
+  expect(await liveStateAt(address, LIST, device, NOON + 6999)).toHaveProperty('record.time_ms', NOON + 5000)
+  hook.unmount()
+})
+
+test('a store history records again with keepalive as the page goes away, and only its first record in a page is fresh', async () => {
+  const kept = await image({ 'state.history_keep': 'person' }), fake = fakeStore({ image: kept }), sent: [unknown[], boolean][] = []
+  vi.stubGlobal('fetch', (url: string, init: RequestInit) => {
+    if (String(url).endsWith('/call/record_live_state')) sent.push([JSON.parse(init.body as string), !!init.keepalive])
+    return fake.fetch(url, init)
+  })
+  const hook = renderHook(() => useLiveHistory(kept, address, () => undefined, () => ({}), false))
+  await waitFor(() => expect(sent).toHaveLength(1))
+  window.dispatchEvent(new Event('pagehide'))
+  await waitFor(() => expect(sent).toHaveLength(2))
+  expect(sent.map(([body, keepalive]) => [body[4], keepalive])).toEqual([[true, false], [false, true]])
+  hook.unmount()
 })
 
 async function history(keep: Record<string, unknown>, overrides = {}) {

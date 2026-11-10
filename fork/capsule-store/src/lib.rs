@@ -1201,12 +1201,16 @@ fn confidential_settings(store: &impl Backend) -> std::collections::BTreeSet<Str
     hidden
 }
 /// Records one capsule's live state for a profile (goal 24e, REQ-0045): `record` is {state, box, signals} as the app
-/// resolved and measured them, `retention` how long this capsule's history is kept (keep_of). A secret capsule, a value
-/// of a confidential setting, an unknown capsule and anything malformed are refused, naming why. A record equal to the
-/// capsule's last one for the profile adds none: it moves the last one's held_ms on to now, so the history covers up to
-/// then. The records retention lets go - beyond the newest count, or whose coverage ended before now less the span - are
-/// dropped in the same transaction. Returns the new record's seq, or None when no record was added.
-pub fn record_live_state(store: &mut impl Backend, profile: &str, capsule: &str, record: &str, retention: &str) -> Result<Option<u64>, String> {
+/// resolved and measured them, `retention` how long this capsule's history is kept (keep_of), and `fresh` whether it is the
+/// first the app sends for this capsule since it opened (or since a redraw paused its recording). A secret capsule, a value
+/// of a confidential setting, an unknown capsule and anything malformed are refused, naming why. Each record covers from
+/// its time to its held_ms, the last time the app saw that state. A record equal to the last that isn't fresh adds none:
+/// it moves the last one's held_ms on to now. Any other adds a record; one that isn't fresh also moves the last one's
+/// held_ms on to now, the moment its state changed, while a fresh one leaves it, so the time the app wasn't showing the
+/// capsule (closed, crashed or showing a past revision) stays a gap no record covers. The records retention lets go -
+/// beyond the newest count, or whose coverage ended before now less the span - are dropped in the same transaction.
+/// Returns the new record's seq, or None when no record was added.
+pub fn record_live_state(store: &mut impl Backend, profile: &str, capsule: &str, record: &str, retention: &str, fresh: bool) -> Result<Option<u64>, String> {
     if profile.is_empty() { return Err("A live-state record names its profile".into()); }
     let row = store.capsule(capsule).ok_or_else(|| format!("{capsule} is not a capsule in this world"))?;
     if serde_json::from_str::<Value>(&row.body).is_ok_and(|b| b["secret"] == true) {
@@ -1223,11 +1227,11 @@ pub fn record_live_state(store: &mut impl Backend, profile: &str, capsule: &str,
     let parse = |text: &str| serde_json::from_str::<Value>(text).unwrap_or(Value::Null);
     let now = store.now_ms();
     let span_ms = match keep { Keep::Span(span) => span, _ => 0 };
-    let same = rows.last().is_some_and(|last| parse(&last.state) == state && parse(&last.bounds) == bounds && parse(&last.signals) == signals);
+    let same = !fresh && rows.last().is_some_and(|last| parse(&last.state) == state && parse(&last.bounds) == bounds && parse(&last.signals) == signals);
+    // The last record, held on to now: the record itself when it is the same, else the one before a change.
+    let held = if fresh { None } else { rows.last_mut().map(|last| { last.held_ms = now.max(last.held_ms); last.seq }) };
     if same {
-        let last = rows.last_mut().expect("an equal record has a last one");
-        last.held_ms = now.max(last.held_ms);
-        last.span_ms = span_ms;
+        rows.last_mut().expect("an equal record has a last one").span_ms = span_ms;
     } else {
         rows.push(LiveRecord { seq: 0, profile: profile.into(), capsule: capsule.into(), time_ms: now,
             state: state.to_string(), bounds: bounds.to_string(), signals: signals.to_string(), held_ms: now, span_ms });
@@ -1239,23 +1243,28 @@ pub fn record_live_state(store: &mut impl Backend, profile: &str, capsule: &str,
     };
     let drop: Vec<u64> = rows[..gone].iter().map(|r| r.seq).collect();
     let last = rows.pop().expect("a record is kept or added");
-    if same { store.update_live(last, &drop).map(|_| None) } else { store.record_live(last, &drop).map(Some) }
+    if same { return store.update_live(last, &drop).map(|_| None); }
+    if let Some(before) = held.and_then(|seq| rows.iter().find(|r| r.seq == seq && !drop.contains(&seq))) {
+        store.update_live(before.clone(), &[])?;
+    }
+    store.record_live(last, &drop).map(Some)
 }
 /// Where a profile's capsule history (its records in seq order) still covers at `now`: how many of its oldest records
-/// a span retention has let go, and the first time it covers. Each record covers from its time to the next one's, the
-/// last to its held_ms. Under a span (the last record's span_ms; 0 keeps every record) the times before now less the span
-/// are let go, so a record whose coverage ended before then goes, and coverage starts at now less the span at the earliest.
+/// a span retention has let go, and the first time it covers. Each record covers from its time to its held_ms. Under a
+/// span (the last record's span_ms; 0 keeps every record) the times before now less the span are let go, so a record whose
+/// coverage ended before then goes, and coverage starts at now less the span at the earliest.
 fn live_cover(rows: &[LiveRecord], now: u64) -> (usize, u64) {
     let (Some(first), Some(last)) = (rows.first(), rows.last()) else { return (0, 0) };
     if last.span_ms == 0 { return (0, first.time_ms); }
     let from = now.saturating_sub(last.span_ms);
-    let gone = (0..rows.len()).find(|&i| rows.get(i + 1).map_or(rows[i].held_ms, |next| next.time_ms) >= from).unwrap_or(rows.len());
+    let gone = rows.iter().position(|r| r.held_ms >= from).unwrap_or(rows.len());
     (gone, rows.get(gone).map_or(from, |r| r.time_ms.max(from)))
 }
-/// The live state that held for a profile's capsule at `time_ms` (goal 24e, REQ-0045): the last record kept by then. Its
-/// history covers the times from its first kept record (or now less a span retention, if later) to the last time the app
-/// recorded its last state (held_ms); a time outside them, or a capsule with none, returns no record and names the range.
-/// Only that profile's records are read, so another profile's history is never returned.
+/// The live state that held for a profile's capsule at `time_ms` (goal 24e, REQ-0045): the last record kept by then,
+/// while its coverage (to its held_ms) lasts. Its history covers the times from its first kept record (or now less a span
+/// retention, if later) to its last record's held_ms; a time outside them, a time in a gap between one record's coverage
+/// and the next record (the app wasn't showing the capsule), or a capsule with none, returns no record and names the range
+/// and the gap. Only that profile's records are read, so another profile's history is never returned.
 pub fn live_history_as_of(store: &impl Backend, capsule: &str, time_ms: u64, profile: &str) -> Result<LiveRecord, String> {
     let rows: Vec<LiveRecord> = store.live_rows(profile).into_iter().filter(|r| r.capsule == capsule).collect();
     let (gone, start) = live_cover(&rows, store.now_ms());
@@ -1266,7 +1275,13 @@ pub fn live_history_as_of(store: &impl Backend, capsule: &str, time_ms: u64, pro
     let range = format!("its live history covers {start} to {} (milliseconds since 1970)", last.held_ms);
     if time_ms < start { return Err(format!("Time {time_ms} is before {capsule}'s live history began; {range}")); }
     if time_ms > last.held_ms { return Err(format!("Time {time_ms} is after {capsule}'s last live-state record; {range}")); }
-    Ok(rows.iter().rev().find(|r| r.time_ms <= time_ms).expect("a record holds from the first time").clone())
+    let at = rows.iter().rposition(|r| r.time_ms <= time_ms).expect("a record holds from the first time");
+    let held = &rows[at];
+    if time_ms > held.held_ms {
+        return Err(format!("Time {time_ms} is in a gap in {capsule}'s live history, from {} to {}, when the app wasn't showing it; {range}",
+            held.held_ms, rows[at + 1].time_ms));
+    }
+    Ok(held.clone())
 }
 pub fn app_image(store: &impl Backend) -> Option<AppImage> { store.image() }
 

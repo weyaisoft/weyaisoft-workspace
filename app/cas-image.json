@@ -8927,6 +8927,7 @@
    "cas.history.where.capsule": {"source":{"path":"/entries/cas.history.where.capsule","text":"en-GB"},"text":"Capsule"},
    "cas.history.where.empty": {"source":{"path":"/entries/cas.history.where.empty","text":"en-GB"},"text":"{capsule} has no live history kept {where} yet."},
    "cas.history.where.failed": {"source":{"path":"/entries/cas.history.where.failed","text":"en-GB"},"text":"Not found. {reason}"},
+   "cas.history.where.gap": {"source":{"path":"/entries/cas.history.where.gap","text":"en-GB"},"text":"{time} is in a gap in {capsule}'s live history, from {from} to {to}, when the app wasn't showing it; its live history covers {start} to {end}."},
    "cas.history.where.go": {"source":{"path":"/entries/cas.history.where.go","text":"en-GB"},"text":"Look"},
    "cas.history.where.heading": {"source":{"path":"/entries/cas.history.where.heading","text":"en-GB"},"text":"{capsule} at {time}, as recorded at {recorded}"},
    "cas.history.where.hidden": {"source":{"path":"/entries/cas.history.where.hidden","text":"en-GB"},"text":"Not drawn"},

@@ -22,7 +22,12 @@ fn person() -> String { json!({"keep":"person"}).to_string() }
 /// Records the note at x for `profile` at `at` ms after the start.
 fn at(store: &mut MemoryStore, profile: &str, x: f64, at: u64, retention: &str) -> Result<Option<u64>, String> {
     store.clock_ms = START_MS + at;
-    record_live_state(store, profile, NOTE, &record(x), retention)
+    record_live_state(store, profile, NOTE, &record(x), retention, false)
+}
+/// Records the note at x as the first record a newly opened app sends.
+fn fresh_at(store: &mut MemoryStore, x: f64, at: u64) -> Result<Option<u64>, String> {
+    store.clock_ms = START_MS + at;
+    record_live_state(store, "owner", NOTE, &record(x), &person(), true)
 }
 fn x_of(row: &LiveRecord) -> f64 { serde_json::from_str::<Value>(&row.bounds).unwrap()["x"].as_f64().unwrap() }
 
@@ -53,6 +58,29 @@ fn an_as_of_query_returns_the_state_that_held_and_a_time_outside_names_the_range
     assert_eq!(live_history_as_of(&store, NOTE, START_MS + 2501, "owner"),
         Err(format!("Time {} is after {NOTE}'s last live-state record; its live history covers {} to {} (milliseconds since 1970)",
             START_MS + 2501, START_MS, START_MS + 2500)));
+}
+
+#[test]
+fn a_reopened_app_never_stretches_the_record_from_before_it_closed() {
+    let mut store = loaded();
+    assert_eq!(fresh_at(&mut store, 10.0, 0), Ok(Some(1)));
+    assert_eq!(at(&mut store, "owner", 10.0, 500, &person()), Ok(None));
+    // The app closed at 500 and opened again at 3000 showing the same state: a fresh record is added, the first left alone.
+    assert_eq!(fresh_at(&mut store, 10.0, 3000), Ok(Some(2)));
+    assert_eq!(store.live.len(), 2);
+    assert_eq!(x_of(&live_history_as_of(&store, NOTE, START_MS + 500, "owner").unwrap()), 10.0);
+    let range = format!("its live history covers {} to {} (milliseconds since 1970)", START_MS, START_MS + 3000);
+    assert_eq!(live_history_as_of(&store, NOTE, START_MS + 1000, "owner"),
+        Err(format!("Time {} is in a gap in {NOTE}'s live history, from {} to {}, when the app wasn't showing it; {range}",
+            START_MS + 1000, START_MS + 500, START_MS + 3000)));
+    assert_eq!(live_history_as_of(&store, NOTE, START_MS + 3000, "owner").unwrap().seq, 2);
+    // A change while the app stays open holds the last record up to the change, so no gap opens before it.
+    assert_eq!(at(&mut store, "owner", 60.0, 4000, &person()), Ok(Some(3)));
+    assert_eq!(live_history_as_of(&store, NOTE, START_MS + 3999, "owner").unwrap().seq, 2);
+    assert_eq!(x_of(&live_history_as_of(&store, NOTE, START_MS + 4000, "owner").unwrap()), 60.0);
+    // A fresh record that differs leaves the last record's coverage as it was too.
+    assert_eq!(fresh_at(&mut store, 90.0, 9000), Ok(Some(4)));
+    assert!(live_history_as_of(&store, NOTE, START_MS + 4001, "owner").unwrap_err().contains(&format!("from {} to {}", START_MS + 4000, START_MS + 9000)));
 }
 
 #[test]
@@ -118,7 +146,7 @@ fn a_secret_value_is_never_recorded_and_anything_malformed_is_refused() {
     let mut store = loaded();
     fn refused_by(store: &mut MemoryStore, capsule: &str, record: &str, retention: &str) -> String {
         let before = store.live.len();
-        let reason = record_live_state(store, "owner", capsule, record, retention).unwrap_err();
+        let reason = record_live_state(store, "owner", capsule, record, retention, false).unwrap_err();
         assert_eq!(store.live.len(), before, "{reason}");
         reason
     }
