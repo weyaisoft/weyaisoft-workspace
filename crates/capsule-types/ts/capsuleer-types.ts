@@ -3126,7 +3126,7 @@ export namespace renderer_contracts {
         version: 1;
         props: {
           view: {
-            purpose: "What it draws. capsules - the image's capsules as a tree by home, each labelled by its title (or its id) and its id, with a search field. types - each capsule type from the capability matrix with its renderer, forms, parts, what each host holds, its events and the actions it accepts. drives - what drives what, from the matrix: each event with what raises it and what it starts, each op with what it takes and gives, each effect with its ports, approval and money, and each value type with the op ports that give and take it.";
+            purpose: "What it draws. capsules - the image's capsules as a tree by home, with titles, ids and a search field. types - each capsule type in the capability matrix with its renderer, forms, parts, hosts, events and actions. drives - what drives what in the matrix, by event, op, effect and value type.";
             value_type: {
               kind: "choice";
               values: [
