@@ -42,7 +42,7 @@ test('the view says it is loading, then draws each type closed, which opens to i
   ]
   const load = () => new Promise<TypeRow[]>(resolve => { give = resolve })
   render(<MapTypes view={view} load={load} />)
-  expect(screen.getByText(words['cas.map.types_loading'].text)).toBeInTheDocument()
+  expect(screen.getByRole('status')).toHaveTextContent(words['cas.map.types_loading'].text)
   give(rows)
   const list = await screen.findByRole('list', { name: 'Types' })
   const items = within(list).getAllByRole('listitem')
@@ -60,5 +60,5 @@ test('the view says it is loading, then draws each type closed, which opens to i
 
 test('a matrix that fails to load shows why', async () => {
   render(<MapTypes view={view} load={() => Promise.reject(Error('offline'))} />)
-  expect(await screen.findByRole('alert')).toHaveTextContent('The capability matrix did not load. offline')
+  expect(await screen.findByRole('alert')).toHaveTextContent(`${words['cas.map.types_failed'].text} offline`)
 })

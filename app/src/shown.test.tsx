@@ -401,7 +401,7 @@ test('Protected comes after the store\'s and the layout lock\'s reasons and befo
   expect(shownReason(() => { throw Error('missing') }, store, false, undefined, true)).toBe('Protected')
 })
 
-test('the Map\'s tree, both Map tabs and the Gallery\'s Protected capsule resolve lifecycle.protected true from their own values', () => {
+test('the Map\'s tree and Types, both Map tabs and the Gallery\'s Protected capsule resolve lifecycle.protected true from their own values', () => {
   const image = casImage()
   const protectedIds = Object.keys(image.capsules).filter(id => resolvedSetting(image, image.capsules[id], PROTECTED)?.value === true)
   expect(protectedIds.sort()).toEqual(['cas.header.map', 'cas.navigation.map', 'cas.pages.map.tree', 'cas.pages.map.types', 'cas.pages.showcase.protected'])
