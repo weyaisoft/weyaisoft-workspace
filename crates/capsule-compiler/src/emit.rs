@@ -478,7 +478,10 @@ fn default_layers(definition: &Value, source: &Value) -> Value {
 /// Whether a capsule with `on` settings at policy on accepts an action: each argument has allowed values for it.
 /// settings_on names one of those settings and setting_value is a value of the one named, so both need one; an
 /// unknown source has none.
-fn accepts(action: &Value, on: usize) -> bool {
+/// Whether a capsule accepts a catalogue action: every argument takes one of its settings or a setting's value, and it
+/// has at least one setting it may set (`on`, the settings its type's policy leaves on). The capability matrix lists a
+/// type's actions by the same rule (goal 16, REQ-0050).
+pub(super) fn accepts(action: &Value, on: usize) -> bool {
     list(&action["arguments"]).iter().all(|arg| matches!(s(&arg["values"]), "settings_on" | "setting_value") && on > 0)
 }
 pub(super) fn build(

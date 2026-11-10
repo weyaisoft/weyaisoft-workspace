@@ -81,9 +81,16 @@ fn generation_is_deterministic_and_complete() {
     assert_eq!(ids(&drives["ops"], "name"), declared(&docs, "ops", "name"));
     assert_eq!(ids(&drives["effects"], "id"), declared(&docs, "effects", "id"));
     assert_eq!(file(m, "report.json")["unwitnessed_ops"], json!([]));
-    for row in list(&file(m, "types.json")["types"]) {
-        assert_eq!(row["actions_accepted"], json!([]));
+    // Goal 16 (REQ-0050): each type's actions are the ones every capsule of that type lists as its capabilities.
+    let types = file(m, "types.json");
+    let actions = |ty: &str| list(&types["types"]).iter().find(|row| row["id"] == ty).map(|row| row["actions_accepted"].clone());
+    let mut checked = std::collections::BTreeSet::new();
+    for (id, capsule) in image()["capsules"].as_object().unwrap() {
+        let ty = capsule["declaration"]["type"]["id"].as_str().unwrap();
+        assert_eq!(actions(ty), Some(capsule["capabilities"].clone()), "{id}, a {ty}");
+        checked.insert(capsule["capabilities"].to_string());
     }
+    assert!(checked.contains(&json!(["reset", "set"]).to_string()), "{checked:?}");
     // --check passes on the saved matrix and rejects stale bytes.
     let dir = scratch("stale");
     save(m, &dir);
@@ -156,6 +163,19 @@ fn with_extra_menu(docs: &mut Vec<(String, Value)>) {
     menu["schema"] = json!("capsuleer/capsule@1");
     docs.push(("extra-menu".into(), menu));
     type_mut(docs, "panel")["defaults"]["interaction.menu"] = json!("matrix_probe.extra_menu");
+}
+#[test]
+fn a_type_with_every_setting_off_accepts_no_action() {
+    // Every catalogued type leaves some setting on, so a planted type with all of them off shows the other side.
+    let mut docs = corpus();
+    let mut closed = type_mut(&mut docs, "text").clone();
+    closed["id"] = json!("matrix_closed");
+    closed["policy"] = json!({"*": "off"});
+    core_mut(&mut docs)["types"].as_array_mut().unwrap().push(closed);
+    let types = file(&matrix_of(&docs).unwrap(), "types.json");
+    let actions = |ty: &str| list(&types["types"]).iter().find(|row| row["id"] == ty).unwrap()["actions_accepted"].clone();
+    assert_eq!(actions("matrix_closed"), json!([]));
+    assert_eq!(actions("text"), json!(["reset", "set"]));
 }
 /// A version-2 script type beside the catalogue's.
 fn with_later_script(docs: &mut [(String, Value)]) {
