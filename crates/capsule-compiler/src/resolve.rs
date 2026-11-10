@@ -2762,16 +2762,18 @@ fn holds_kept(w: &World, trial: &mut World, errors: &mut Vec<Diagnostic>) {
 /// Goal 20 (REQ-0010): a component's revision names its whole homed subtree, so a change set that puts, deletes or
 /// re-homes a capsule under a program or script that an exact use pins at its stored revision must also put that
 /// component at its next revision; otherwise the pinned revision would change under the use. Uses nested inside the
-/// component pin their own components, so only homed capsules count.
+/// component pin their own components, so only homed capsules count. A capsule that pins the component it is itself
+/// homed in is no use that could be left behind (the component's interface check refuses that cycle), so it pins
+/// nothing here.
 fn components_raised(d: &Value, path: &str, touched: &BTreeSet<&str>, w: &World, trial: &World, errors: &mut Vec<Diagnostic>) {
-    let mut pinned = BTreeMap::new();
-    for (_, c) in trial.table("capsule") {
+    let mut pinned: BTreeMap<String, (f64, Vec<String>)> = BTreeMap::new();
+    for (id, c) in trial.table("capsule") {
         let o = trial.op(&c.value);
         if !matches!(s(&o["name"]), "use" | "map" | "filter" | "reduce" | "group") { continue; }
         let (Some(component), Some(r)) = (o["component"].as_str(), integer(&o["revision"])) else { continue };
         if held_of(component).is_some() { continue; }
         if w.get("capsule", component).and_then(|x| integer(&x["revision"])) == Some(r) && !touched.contains(component) {
-            pinned.insert(component.to_string(), r);
+            pinned.entry(component.to_string()).or_insert((r, vec![])).1.push(id.clone());
         }
     }
     if pinned.is_empty() { return; }
@@ -2785,9 +2787,10 @@ fn components_raised(d: &Value, path: &str, touched: &BTreeSet<&str>, w: &World,
         }
         seen
     };
-    for (component, r) in pinned {
+    for (component, (r, pinners)) in pinned {
         let mut members = homed(w, &component);
         members.extend(homed(trial, &component));
+        if pinners.iter().all(|p| members.contains(p)) { continue; }
         if let Some(member) = members.iter().find(|m| touched.contains(m.as_str())) {
             let at = |key: &str, field: &str| list(&d[key]).iter().position(|e| s(&e[field]) == member.as_str() || s(&e["capsule"]["id"]) == member.as_str())
                 .map(|i| format!("{path}.{key}[{i}]"));
