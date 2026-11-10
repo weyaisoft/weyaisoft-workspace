@@ -1933,7 +1933,7 @@ files:
   - id: IMP-0004
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 6b581ac22ce7ee2fd98513ddc5e740e4b467611301e8f82ad35d1159b3b371db
+  reviewed_sha256: 22743b68f2e22d04872fc23ff61b5c59f5415820ec5dcb18658c39410b5d0515
 - path: .claude/skills/capsuleer-build/SKILL.md
   role: implementation
   mode: inline
@@ -100619,7 +100619,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 21828107dc37a2709e2eebf6b3167bf4f42904281a7368a61af128c67378b9f6
+  reviewed_sha256: 3a9bd4223dcbe62a4d409130e1b98e20d956d054a465686a0b1cd429e4f21fd0
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -119572,7 +119572,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 4b93345d9068ed81c4099fd8bb658c8f41155992b8cc4b55732ee74d848dc637
+  reviewed_sha256: 296b95f8328d8f7738027b1870584dc7243e7fe968bfbb6fe2e291fbff813d6f
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -135236,7 +135236,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Ticket 1957 - standard-library runner over ci_paths.selection and the workflow's steps.
-  reviewed_sha256: faa57bc458b3d3ed3091b33c02cf0c6015ae9457ee8a433b0d175f43674615c5
+  reviewed_sha256: 247c9fedbcdffd7de8850927dd6645ee952f05efb11c0af0f0468b1f4740b774
 - path: scripts/ci_paths.py
   role: implementation
   mode: inline
@@ -135971,7 +135971,7 @@ files:
   - id: IMP-0004
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: a38b4aac3839c2555e502fdc2fbb35f4bbb95fb19913da6130f2652ae1107e7c
+  reviewed_sha256: 15a904e0344c5faad88ad7f0372b1db622fb10878381bc16e0f5eac331d62209
 - path: scripts/probe_brief.py
   role: implementation
   mode: inline
@@ -136558,7 +136558,7 @@ files:
   - id: TST-0001
     reviewed_revision: 1
     review_note: Ticket 1957 - acceptance tests for the local runner.
-  reviewed_sha256: 36963b9a05de8a5bbdf9d52d35e1e1d9c0fd5669291a3c5f78afe56e422b5ff9
+  reviewed_sha256: ea5a13a908dfb9662fc000e7afd8460d21154316dbca417cdfdb5d0e861fec7f
 - path: scripts/tests/test_ci_edges.py
   role: test
   mode: inline
@@ -137620,7 +137620,7 @@ files:
   - id: TST-0004
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 489a1b54d14013c3c722d029bb35c377f616f4e20a735715af9f37de269f4e26
+  reviewed_sha256: a3afeb0bf5d4e01a79529d19638580b9fbce4a6e94e8afb97027fc136d4cf7ca
 - path: scripts/tests/test_probe_brief.py
   role: test
   mode: inline
