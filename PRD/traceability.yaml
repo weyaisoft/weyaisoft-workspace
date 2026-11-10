@@ -10790,7 +10790,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 6db762df6950beff56b582b1669367f9b8e9eb46fce5c57456cc8bae50a04f0a
+  reviewed_sha256: 0add0cb103d1adbeba1868a3f406f23751a5d0e6bc724603a50231e3c4da4475
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -11171,7 +11171,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: 0272607a33460b48cf413cd52475c67d3112d173c39b83aa65edd0f6cebdd3bf
+  reviewed_sha256: 323a2a4c88c61584831e7d600a9f868ceeceb9e6c9eaeab73dfcf74a973534e3
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -133368,7 +133368,7 @@ files:
   - packages/cas/frame/pages.support.text.json
   - packages/cas/frame/text.en-GB.json
   - packages/cas/frame/pages.settings.layout-lock.json
-  reviewed_sha256: 312c33724ff29c69df0ddbf445d152414675342751cb56dea9c67e343dd19786
+  reviewed_sha256: 94b0283bd98783063ded2376bc54b86c489e64abc4f23fc00e1fa1951e4d37ee
 - path: patterns.yaml
   role: support
   mode: inline
