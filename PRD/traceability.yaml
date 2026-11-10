@@ -96569,7 +96569,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: 503aea01a3e2fe6bc4743c10a1cc895b2b5faa335c34669c9cf12f9806ce5b8b
+  reviewed_sha256: cb9eb685cd73a51de7ea455d2f11ecc6375bd6483993aaf3267af1222e80dc64
 - path: capsuleer-schemas/matrix/types.json
   role: support
   mode: generated
@@ -96804,7 +96804,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: 8d06d877bc14a99ebf01d31227543eef1d65d5da4eb0a9daa14171e6bdbffeb9
+  reviewed_sha256: 3c9c2be1e9900f423dcb7f7ce127a06818b9a8cdb2ead20e9acd178cc998e910
 - path: capsuleer-schemas/schemas/capsule-type.schema.json
   role: support
   mode: manifest
@@ -100863,7 +100863,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 7023b7a6850a0d62e884b46da3fdb3fe271af681b86529e50e2e9b2552677405
+  reviewed_sha256: 683e1a3250598ac019f389a0c7cb2bfa49bf28c2a893bfb8924182c437dad60d
 - path: crates/capsule-compiler/src/evolution.rs
   role: implementation
   mode: inline
@@ -101284,7 +101284,7 @@ files:
   - id: TST-0007
     reviewed_revision: 4
     review_note: Ticket 292 - stored number range, finite boundary rounding, underflow and numeric strings.
-  reviewed_sha256: 8eebbbec4239602e59619c9498d172c3674499509b628c35b124684e2a03c790
+  reviewed_sha256: 3687dcf5832b5f91d187fc112239669bebeb2cb79f31d3661fc8f317d45f6d29
 - path: crates/capsule-compiler/src/logic.rs
   role: implementation
   mode: inline
@@ -101619,7 +101619,7 @@ files:
   - id: BRN-0038
     reviewed_revision: 1
     review_note: Ticket 477 - an origin of the capability matrix this module generates.
-  reviewed_sha256: f593906d1f24ab07cccf5b9569ff95b53be8af58b3517f635f35d1a0cbefe340
+  reviewed_sha256: d0808d4b1c756c221e9f19c99347d2ab93fa07309d8fd6dd9cd3b9fcfe3489f8
 - path: crates/capsule-compiler/src/pattern.rs
   role: implementation
   mode: inline
@@ -103889,7 +103889,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: fb732ccce983912620ecc6689b087c41230ec707ce76e452b2f62f66b8b71101
+  reviewed_sha256: a4317e7498199337063443cb0251d70497e1948801d2c38ec9b7e8882d1a5728
 - path: crates/capsule-compiler/tests/menu_layouts.rs
   role: test
   mode: inline
