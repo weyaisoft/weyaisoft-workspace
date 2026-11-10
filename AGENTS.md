@@ -9,7 +9,8 @@ CAS is owner's app shell, built from capsules: schemas and capsule documents mak
 
 - Features first: every change advances a requirement in `PRD/goals.md` order, or is critical (blocks a goal,
   breaks main, loses data). Everything else goes on `PRD/triage.md`. How: skill `capsuleer-build`.
-- One builder (this session) does all the work; internal sub-agents review it. No other agents and no InterChat.
+- One builder (this session) does all the work; one internal sub-agent reviews it. Never more than one sub-agent,
+  and never one for building, scouting or lookups. No other agents and no InterChat.
   How: skills `capsuleer-build` and `capsuleer-review`.
 - Change the UI through schemas and capsule documents, not product code; capc is the one rule checker.
 - UI follows the existing look and stays accessible: modals fit, scroll and close with Escape, focus returns where
@@ -19,7 +20,7 @@ CAS is owner's app shell, built from capsules: schemas and capsule documents mak
 - History lives in Git and the tracking records. Delete files, documents and images that are no longer needed
   rather than keeping copies or archive folders; the record names the commit to restore from. Skill `housekeeping`.
 - No cap, limit or timeout without evidence that it's needed, and check every default for whether it holds back,
-  chokes or harms the part it's for. Say what the evidence is. Agent counts follow `agents.json`.
+  chokes or harms the part it's for. Say what the evidence is.
 - Decide what you can; only taste, direction, accounts and hardware are owner's: skill `wwud`.
 - A change merges once its local gates pass (`scripts/ci.py --event pr` and the traceability validator). No
   force-push, no `--no-verify`, hooks on. Clean up after: skill `housekeeping`.

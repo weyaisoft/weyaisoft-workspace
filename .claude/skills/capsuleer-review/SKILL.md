@@ -1,25 +1,25 @@
 ---
 name: capsuleer-review
-description: How Capsuleer's builder gets each change independently reviewed by internal sub-agents before it lands - which agent types to use, what goes in the brief (and what stays out of it), the findings format, and how to act on the verdict. Use it whenever a change in this repository is ready to land, a review comes back, a UI change needs checking at phone width or by keyboard, or owner asks whether something was reviewed, even if the request just says "check this" or "is it ready?".
+description: How Capsuleer's builder gets each change independently reviewed by one internal reviewer sub-agent before it lands - which agent to use, what goes in the brief (and what stays out of it), the findings format, and how to act on the verdict. Use it whenever a change in this repository is ready to land, a review comes back, a UI change needs checking at phone width or by keyboard, or owner asks whether something was reviewed, even if the request just says "check this" or "is it ready?".
 ---
 <!-- trace: BRN-0002 REQ-0002 ARC-0002 IMP-0002 -->
 
-# Reviewing a change with internal sub-agents
+# Reviewing a change with one internal reviewer
 
 The builder can't review their own work with fresh eyes, so every change gets a sub-agent's read before it
 lands. Reviews run only through this session's own Agent tool, on Claude models. Never Codex or GPT, `claude -p`,
 InterChat seats, or any agent outside this session, even where `agents.json` maps a role elsewhere (owner,
 2026-11-07).
 
-## Which agent
+## One builder, one reviewer
 
-| Check | When | Agent type |
-|---|---|---|
-| Code review | every change | `roadshow-progress:review-high` (Opus, no edit tools) |
-| UI check | anything owner will see | `roadshow-progress:qa-high` (Opus, no edit tools) |
+owner: the builder does all the work and one sub-agent reviews it. Never more than one sub-agent, and never a
+sub-agent for building, scouting, lookups or bulk reading; those are the builder's.
 
-If a type isn't available, use `general-purpose` with `model: "opus"` and say in the brief that it must not edit.
-One builder, one reviewer (owner, 2026-11-10): only one review sub-agent runs at a time - the code review first, then the UI check after it ends. It runs in the background; keep building meanwhile. Never use a sub-agent to build, scout or look things up.
+The reviewer is `roadshow-progress:review-high` (Opus, no edit tools); if it isn't available, `general-purpose` with
+`model: "opus"`, told in the brief that it must not edit. One run covers the code review and, for anything owner will
+see, the UI check too. It runs in the background while the builder carries on; a fix gets a fresh reviewer only after
+the last one has ended.
 
 ## The brief
 
@@ -38,7 +38,7 @@ Include:
 - the rules: read and run only; never edit files, commit, push, start agents or run whole suites. Run commands in
   the foreground; start no background shells or watcher loops, and stop (TaskStop) any you did start before replying.
 
-For a UI check, also give the running app's address on a copy of owner's store (never his store), the flows to
+When the change is visible, also give the running app's address on a copy of owner's store (never his store), the flows to
 try, the widths (1440, 375, 320) and the keyboard-only path, and where to save screenshots.
 
 Ask for this reply:
