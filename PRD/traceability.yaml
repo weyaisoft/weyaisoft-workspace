@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 5e92edb962b4cfc3ceffc85aec417cd046dae0216d2cc3b82cc4ed6c44fb42de
+  reviewed_sha256: b2b6fac40454d61a7b83b6f3aa68fbb9b7f0d92c4500a2a67dd69fa573490671
 - path: README.md
   role: support
   mode: inline
@@ -10790,7 +10790,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: null
+  reviewed_sha256: 2fdcde2ba35fc5e0e5b3bc61012371d311d0a22a985b652cd4b78e215483615e
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -13280,7 +13280,7 @@ files:
   - id: TST-0028
     reviewed_revision: 3
     review_note: Cited when goal 14 gave the map its coordinates; reviewed against revision 3.
-  reviewed_sha256: 6642e509f3d9674a4b203d02880158367c660641c60d9b686fd6e525363e94c0
+  reviewed_sha256: 431d52c1c657ff08841cbcca61092af013d6685cefc84e2abe29a4e91092b542
 - path: app/map-types-browser.test.mjs
   role: test
   mode: inline
@@ -13409,7 +13409,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: e6338bc7329ae9801783e0273b37289a11ede41050b00eaa49c3aea3f0cc2ab4
+  reviewed_sha256: 309514912884d5bb8c455a95b7920bed60f8a80aa4f69ca31078258e8468bb7a
 - path: app/map-zoom-browser.test.mjs
   role: test
   mode: inline
@@ -13514,7 +13514,7 @@ files:
   - id: TST-0019
     reviewed_revision: 5
     review_note: Ticket 2763 - the app map zooms into a capsule and back.
-  reviewed_sha256: 91cac368edc97ffeaabc36f728c88989151c224bc6fcbbba4d202c220592e190
+  reviewed_sha256: 068c06a499a0e68aaca415a075773f5b4af76679c97dbb17f6b9a43c19b2ff70
 - path: app/help-browser.test.mjs
   role: test
   mode: inline
@@ -18366,7 +18366,7 @@ files:
   - id: IMP-0024
     reviewed_revision: 3
     review_note: Cited when goal 14 gave the map its coordinates; reviewed against revision 3.
-  reviewed_sha256: 704c09c41029261eb4cbb6e0f1852af44eb4d0837e132d6e1c9725c07413ffbf
+  reviewed_sha256: 65d5e9b48c41056b40a685b06f069d1bafa10f75fb7738e6945948bb4cfd7eec
 - path: app/src/as-of.test.ts
   role: test
   mode: inline
@@ -25188,7 +25188,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 3104ae960036579ddc0eb8387a91a6568f13027cdc405bd1da280c4e683e6cd3
+  reviewed_sha256: 0ccd39413f1b2dc0af12f9ba79f7fa7972193821aefea24f11c7c58a2ae0bafd
 - path: app/src/map-layers.test.tsx
   role: test
   mode: inline
@@ -114668,7 +114668,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 14f4af687cfd1d3ce4bdf5b08ef7477e6dc88eb36a77d29fd4c61fccf0d83dbf
+  reviewed_sha256: 883693f1d1676bf6b22d1e3b40bf148ea39529eeb11d2893c5c84515cd4d3558
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -119806,7 +119806,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 22d6ca0fed87ab2083558e677a506b74f99d97814cbd3bcd6b86c09f81362014
+  reviewed_sha256: f139453c7c8bc42feb77b01fd7c6cdac5a41b5eafea1ff1e496484263d7691e8
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -135143,7 +135143,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: da3953cbeb457beeedf7337e4ac62c75d9677267367d1d5e36408f7234195df4
+  reviewed_sha256: bafbd6f8038ddbfa69a216db8d55207e4fe1e71f7bd7de216da7601d7541fa78
 - path: packages/cas/manual.md
   role: support
   mode: generated
