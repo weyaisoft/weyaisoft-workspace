@@ -10,7 +10,7 @@
 // refused save shows on its row. The focused row's Restore is the Tab stop after it; the others are reached by the arrows.
 // lifecycle.transient (goal 2): a hidden transient capsule (src/shown.ts) is gone for the person, so it and everything in
 // it have no rows, are no zoom's nodes, and no wire to or from any of them is drawn or stubbed.
-// Ticket 2763: Enter on a row, or its Zoom in (the focused row's last Tab stop), zooms to that capsule: its direct
+// Ticket 2763: Enter on a row, or its Zoom in (the Tab stop after the row and its Restore or Move up), zooms to that capsule: its direct
 // children, each with its ports, the wires its declaration draws between them, and on each child a stub for every wire
 // in the image that crosses the zoomed capsule's edge there (mapZoom). Breadcrumbs above it zoom to any capsule it lives
 // in, or back to the whole tree, and Escape zooms out one level. Nothing is saved.
@@ -23,9 +23,12 @@
 // Goal 14: the focused row of a capsule drawn on screen gives its box (cas.map.box), from the measure agents read
 // (window.capsuleBoxes) and layout.box reports, in the same decimals. It reads that one box each frame while it shows,
 // so it equals what an agent reads at that moment, whatever moved the capsule.
+// Goal 23 (decision map_layers): a Layer choice above the search keeps the rows of one layer (mapLayer) with their lines,
+// and the focused row's Locate shows its capsule in the shell (the engine's locate, src/locate.tsx) or says on the row why
+// it can't.
 import { Fragment, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { flushSync } from 'react-dom'
-import { object, setting, type AppImage, type Fields } from './image'
+import { LAYERS, object, resolve, resolvedSetting, setting, type AppImage, type Capsule, type Fields } from './image'
 import { LayoutContext } from './layouts'
 import { moveReason } from './place-in'
 import type { RendererView } from './renderers'
@@ -89,15 +92,81 @@ export function mapRows(image: AppImage, locale: string): MapRow[] {
 }
 
 // The ids of the rows a search keeps: those whose title or id contains the text, ignoring case, and their ancestors.
-export function mapMatches(rows: readonly MapRow[], query: string): Set<string> {
-  if (query === '') return new Set(rows.map(row => row.id))
+// Given a layer's items (only), a row must also be one of them; its ancestors are kept to show where it lives.
+export function mapMatches(rows: readonly MapRow[], query: string, only?: ReadonlySet<string>): Set<string> {
+  if (query === '' && !only) return new Set(rows.map(row => row.id))
   const needle = query.toLowerCase(), byId = new Map(rows.map(row => [row.id, row])), kept = new Set<string>()
   for (const row of rows) {
+    if (only && !only.has(row.id)) continue
     if (!row.title.toLowerCase().includes(needle) && !row.id.toLowerCase().includes(needle)) continue
     for (let at: MapRow | undefined = row; at && !kept.has(at.id); at = at.parent === undefined ? undefined : byId.get(at.parent))
       kept.add(at.id)
   }
   return kept
+}
+
+// Goal 23 (REQ-0035, decision map_layers): the tree shows one layer at a time. Structure is every capsule. Logic is
+// each program, script, machine or test (a logic_graph) with its type, parts and wires, a machine's states, and each step
+// (a logic_node) with its op. Bindings is each capsule with an input bound to a table field, setting, context value or
+// variable, or a family member standing for a page, setting, row or record. Settings is each capsule with a setting
+// above the catalogue default, its value and the layer it comes from, and the image's own (package) settings. A
+// confidential setting's value is never shown. A layer's items are its rows' lines, by capsule id; the rest of the tree
+// is kept only as their ancestors. The image's own settings are listed by setting, which search narrows as it does rows.
+export const MAP_LAYERS = ['structure', 'logic', 'bindings', 'settings'] as const
+export type MapLayer = typeof MAP_LAYERS[number]
+export interface MapLayerView { lines: Map<string, string[]>; settings: { setting: string; line: string }[] }
+type Say = (key: string, gaps?: Record<string, string>) => string
+
+const valueWords = (value: unknown) => typeof value === 'string' ? value : JSON.stringify(value) ?? String(value)
+
+export function mapLayer(image: AppImage, layer: MapLayer, say: Say): MapLayerView | undefined {
+  if (layer === 'structure') return undefined
+  const lines = new Map<string, string[]>(), settings: MapLayerView['settings'] = []
+  const add = (id: string, line: string) => lines.set(id, [...lines.get(id) ?? [], line])
+  const ids = Object.keys(image.capsules).sort(compare)
+  const confidential = new Set(image.confidential_settings ?? [])
+  const shown = (setting: string, value: unknown) => confidential.has(setting) ? say('cas.map.confidential') : valueWords(value)
+  const layerWord = (name: string) => (LAYERS as readonly string[]).includes(name) ? say(`cas.map.from_${name}`) : name
+  if (layer === 'logic') {
+    const parts = new Map<string, number>()
+    for (const id of ids) { const home = image.capsules[id].home?.capsule; if (home !== undefined) parts.set(home, (parts.get(home) ?? 0) + 1) }
+    for (const id of ids) {
+      const capsule = image.capsules[id]
+      if (capsule.renderer === 'logic_graph') {
+        add(id, say('cas.map.logic_graph', { type: capsule.declaration.type.id, parts: String(parts.get(id) ?? 0), wires: String(wiresOf(image, id).length) }))
+        const states = image.machines?.[id]?.states
+        if (object(states)) add(id, say('cas.map.logic_states', { list: Object.keys(states).join(', ') }))
+      } else if (capsule.renderer === 'logic_node') {
+        const op = capsule.declaration.logic?.op?.name
+        add(id, say('cas.map.logic_step', { op: typeof op === 'string' ? op : capsule.declaration.type.id }))
+      }
+    }
+  } else if (layer === 'bindings') {
+    for (const id of ids) {
+      const capsule = image.capsules[id], bindings = (capsule.declaration as Fields).bindings
+      for (const binding of Array.isArray(bindings) ? bindings : [])
+        if (object(binding) && typeof binding.port === 'string' && object(binding.source) &&
+          typeof binding.source.kind === 'string' && typeof binding.source.ref === 'string')
+          add(id, say('cas.map.binding', { port: binding.port, kind: binding.source.kind, ref: binding.source.ref }))
+      const family = capsule.family?.binding
+      if (family) add(id, say('cas.map.stands_for', { kind: family.kind, key: family.key }))
+    }
+  } else {
+    for (const id of ids) {
+      const capsule = image.capsules[id]
+      for (const setting of Object.keys(capsule.settings ?? {}).sort(compare)) {
+        const resolved = resolvedSetting(image, capsule, setting)
+        if (resolved && resolved.layer !== 'catalogue_default')
+          add(id, say('cas.map.setting', { setting, value: shown(setting, resolved.value), layer: layerWord(resolved.layer) }))
+      }
+    }
+    for (const [id, entry] of Object.entries(image.settings ?? {}).sort(([a], [b]) => compare(a, b))) {
+      // In the order layers resolve (image.ts resolve), whatever order the image keeps them in.
+      const { value, layer: from } = resolve(entry as unknown as Capsule['settings'][string], entry.definition.default)
+      settings.push({ setting: id, line: say('cas.map.setting', { setting: id, value: shown(id, value), layer: layerWord(from) }) })
+    }
+  }
+  return { lines, settings }
 }
 
 export interface MapEnd { capsule: string; port: string }
@@ -193,12 +262,22 @@ export function AppMap({ view }: { view: RendererView }) {
       target.focus()
     }
   }, [rows])
-  const kept = useMemo(() => mapMatches(rows, query), [rows, query])
-  const shown = rows.filter(row => kept.has(row.id))
-  // The row Tab reaches: the last one focused while it's shown, or the first shown row.
-  const current = shown.some(row => row.id === active) ? active : shown[0]?.id
   // The zoomed capsule, drawn from the image the engine draws (the layout context's), while the image holds it.
   const image = useContext(LayoutContext)?.image
+  const [layer, setLayer] = useState<MapLayer>('structure')
+  const say = useMemo(() => mapSay(view.word), [view.word])
+  const layered = useMemo(() => image && mapLayer(image, layer, say), [image, layer, say])
+  const kept = useMemo(() => mapMatches(rows, query, layered && new Set(layered.lines.keys())), [rows, query, layered])
+  const shown = rows.filter(row => kept.has(row.id))
+  const appSettings = layered?.settings.filter(each => each.setting.toLowerCase().includes(query.toLowerCase())) ?? []
+  // The row Tab reaches: the last one focused while it's shown, or the first shown row.
+  const current = shown.some(row => row.id === active) ? active : shown[0]?.id
+  // A refused Locate shows on its row until that row's next Locate.
+  const [unlocated, setUnlocated] = useState<{ id: string; reason: string }>()
+  const locate = (id: string) => {
+    const reason = view.locate?.(id)
+    setUnlocated(reason === undefined ? undefined : { id, reason })
+  }
   const [zoom, setZoom] = useState<string>()
   const zoomed = useMemo(() => image && zoom !== undefined && Object.hasOwn(image.capsules, zoom) ? mapZoom(image, zoom) : undefined,
     [image, zoom])
@@ -324,10 +403,18 @@ export function AppMap({ view }: { view: RendererView }) {
   return <div ref={body} className="app-map" onKeyDown={escape}>{zoomed
     ? <Zoom view={view} zoom={zoomed} title={id => titles.get(id) ?? id} go={zoomTo} />
     : <>
+    {image && <label className="app-map-layer">{say('cas.map.layer')}{' '}
+      <select value={layer} data-focus-stop="" data-map-layer="" onChange={event => setLayer(event.currentTarget.value as MapLayer)}>
+        {MAP_LAYERS.map(each => <option key={each} value={each}>{say(`cas.map.layers.${each}`)}</option>)}
+      </select></label>}
     <label className="app-map-search">{view.word('cas.map.search')}
       <input type="search" value={query} data-focus-stop="" data-map-search="" autoComplete="off" spellCheck={false}
         onChange={event => setQuery(event.currentTarget.value)} /></label>
-    {shown.length === 0 && <p className="app-map-none">{view.word('cas.map.none')}</p>}
+    {appSettings.length > 0 && <section className="app-map-wires" aria-label={say('cas.map.app_settings')}>
+      <p className="app-map-wires-title">{say('cas.map.app_settings')}</p>
+      <ul>{appSettings.map(each => <li key={each.setting} data-map-setting="">{each.line}</li>)}</ul>
+    </section>}
+    {shown.length === 0 && appSettings.length === 0 && <p className="app-map-none">{say(query === '' && layered ? 'cas.map.layer_none' : 'cas.map.none')}</p>}
     <ul ref={tree} className="app-map-tree" role="tree" aria-label={view.title} onKeyDown={move}>
       {shown.map(row => <li key={row.id} role="treeitem" aria-level={row.depth + 1} aria-selected={row.id === current}
         data-map-row={row.id} tabIndex={row.id === current ? 0 : -1} {...(row.id === current && { 'data-focus-stop': '' })}
@@ -339,7 +426,12 @@ export function AppMap({ view }: { view: RendererView }) {
           revision={row.offer} reason={shownReason(view.word, store, locked, undefined)} move={() => { void moveUse(row.id, row.offer!) }} />}
         {row.id === current && image && <> <button type="button" className="app-map-zoom" data-focus-stop=""
           onClick={() => zoomTo(row.id)}>{view.word('cas.map.zoom_in')}</button></>}
+        {row.id === current && view.locate && <> <button type="button" className="app-map-locate" data-focus-stop="" data-map-locate=""
+          aria-describedby={unlocated?.id === row.id ? `${prefix}-${row.id}-unlocated` : undefined}
+          onClick={() => locate(row.id)}>{say('cas.map.locate')}</button></>}
         {row.id === current && box && <> <span className="app-map-box" data-map-box="">{box}</span></>}
+        {layered?.lines.get(row.id)?.map((line, index) => <p key={index} className="app-map-ports" data-map-line="">{line}</p>)}
+        {unlocated?.id === row.id && <p role="alert" id={`${prefix}-${row.id}-unlocated`} className="capsule-error">{unlocated.reason}</p>}
         {failures.has(row.id) && <p role="alert" className="capsule-error">{failures.get(row.id)}</p>}
         {refusals.has(row.id) && <p role="alert" className="capsule-error">{refusals.get(row.id)}</p>}
       </li>)}
@@ -405,7 +497,7 @@ export function typeRows(types: MatrixTypes, contains: MatrixContains): TypeRow[
 }
 export const loadTypeRows = () => Promise.all([import('../../capsuleer-schemas/matrix/types.json'),
   import('../../capsuleer-schemas/matrix/contains.json')]).then(([types, contains]) => typeRows(types.default, contains.default))
-const fillWords = (words: string, gaps: Record<string, string>) =>
+export const fillWords = (words: string, gaps: Record<string, string>) =>
   Object.entries(gaps).reduce((text, [gap, value]) => text.replaceAll(`{${gap}}`, () => value), words)
 
 export function MapTypes({ view, load = loadTypeRows }: { view: RendererView; load?: () => Promise<TypeRow[]> }) {
@@ -430,6 +522,16 @@ export function MapTypes({ view, load = loadTypeRows }: { view: RendererView; lo
       {line('cas.map.type_events', row.events)}
       {line('cas.map.type_actions', row.actions)}
     </details></li>)}</ul>
+}
+
+// The map's words for a key with its gaps filled. An image built before goal 23's words existed shows the key itself
+// rather than failing the whole map.
+export function mapSay(word: RendererView['word']): Say {
+  return (key, gaps = {}) => {
+    let words = key
+    try { words = word(key) } catch { /* The image predates the key. */ }
+    return fillWords(words, gaps)
+  }
 }
 
 // The map's words for a box, from its text table; an image built before the word existed keeps the English.

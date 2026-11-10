@@ -31,6 +31,8 @@ export interface AppImage {
   themes?: Record<string, Theme>
   settings?: Record<string, { definition: { value_type: Fields; default: unknown }; layers: Record<string, Fields> }>
   capsules: Record<string, Capsule>
+  // Each machine by its capsule id, as capc compiles it; the app map's logic layer names its states.
+  machines?: Record<string, { states?: unknown }>
   text: Record<string, Record<string, { text: string }>>
   // The settings the labels make confidential (capc emit): a history says they changed, never their values.
   confidential_settings?: string[]
@@ -127,7 +129,7 @@ export const LAYERS = ['catalogue_default', 'type_default', 'own', 'shared', 'pe
 export type Layer = typeof LAYERS[number]
 type Entry = Capsule['settings'][string]
 // The last layer holding a value, and that value; the fallback when none does.
-function resolve(entry: Entry | undefined, fallback: unknown): { value: unknown; layer: Layer } {
+export function resolve(entry: Entry | undefined, fallback: unknown): { value: unknown; layer: Layer } {
   let value = fallback, from: Layer = 'catalogue_default'
   for (const layer of LAYERS) {
     const fixed = entry?.layers?.[layer]

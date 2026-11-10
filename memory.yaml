@@ -172,6 +172,14 @@ active_tasks:
       - "Branch fix/redraw-in-place - drawing() keeps its components across images; they read image, scene and locale from DrawnContext. keyboard-reach 14 and rollback 4 passed; the new check failed on main's old App.tsx."
       - "The whole app suite then found the error boundaries cleared an error in the commit that caught it (bar-icon-browser's error fallback); fixed with getDerivedStateFromProps. Whole app suite: 128 files, 3090 passed, 3 skipped. Internal review: four rounds, the last a pass; all must-fix and should-fix items fixed, notes on PRD/triage.md."
     blockers: []
+  - id: goal23a_map_layers
+    outcome: "Goal 23 slice a (REQ-0035) - the app map shows one layer at a time (structure, logic and wires, data bindings, settings), with each layer item's lines and the image's own settings, and the focused row's Locate shows its capsule in the shell."
+    status: done
+    acceptance_check: "On the Map page the Layer choice keeps the logic, bindings or settings rows with their lines and their ancestors, search works inside a layer, a confidential setting's value never shows, and Locate opens the page holding a capsule and focuses it (or the nearest drawn capsule holding it, with a notice), refusing on its row a hidden capsule or one no page or bar holds; review and UI check pass; a live check on a copy of owner's store; the local gate and the validator pass."
+    evidence:
+      - "Decision (builder, wwud) - map_layers."
+      - "Branch feat/map-layers from origin/main c5e6bc97 - src/app-map.tsx mapLayer, the Layer choice and Locate; src/locate.tsx useLocate; 26 CAS words. src/app-map.test.ts 12 passed, src/map-layers.test.tsx 4 passed, tsc clean (at 2b195b7b)."
+    blockers: []
   - id: goal21_capsule_states
     outcome: "Goal 21 (REQ-0036) - a capsule shows loading, empty and stale as stated: stale while the live store is disconnected or its last read failed, loading once a read lasts longer than its state.loading_after_ms, empty when a table, chart, menu or logic graph has nothing to show (its words in its body while state.show_empty is on), and signal.status follows each state."
     status: done
