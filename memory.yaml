@@ -174,7 +174,7 @@ active_tasks:
     blockers: []
   - id: goal24c_rollback_dependants
     outcome: "Goal 24 slice c (REQ-0046) - a rollback puts capsules' definitions back as well as their values, adds the capsules a reference needs, and is refused whole when it can't be done."
-    status: in_progress
+    status: done
     acceptance_check: "From a History entry's Roll back to here…, the panel lists the capsules put or deleted since with how their definitions differ (one the log can't give disabled with the store's reason); choosing one lists the capsules the store adds so no reference breaks, with the reference, or shows why its check refuses and saves nothing; Roll back saves the definitions and values as one change set by the person, a new History entry; on a store copy, rolling back a capsule added since removes it and the capsules still naming it go back too."
     evidence:
       - "Decision (builder, wwud) - rollback_with_dependants."

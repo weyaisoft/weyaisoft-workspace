@@ -3368,3 +3368,26 @@ entries:
     evidence:
       - app/src/history-diff.tsx
       - app/src/history-diff.test.tsx
+  - date: "2026-11-10"
+    task_id: goal24c_rollback_dependants
+    summary: Goal 24 slice c - a rollback puts capsules' definitions back as well as their values, adds the capsules a reference needs, and is refused whole when it can't be done.
+    status: verified
+    changes:
+      - "Decision rollback_with_dependants (builder, wwud). fork/capsule-store - rollback and definition_at in src/lib.rs, the rollback_plan procedure and rollback_capsules reducer in src/module.rs; crates/capsule-compiler/src/resolve.rs capsule_references made public for it."
+      - "app/src/rollback.tsx - the rollback panel lists the capsules put or deleted since with how their definitions differ, and the capsules the store adds so no reference breaks; app/src/store.ts rollbackPlan and saveRollback's definitions; the fake store's rollback_plan and rollback_capsules; 10 words; store bindings regenerated."
+      - "Critical fix (found by the round-2 live check) - after a full check that deleted capsules, the saved label summary kept them and a restarted store crashed on the next change set that put a capsule (crates/capsule-compiler/src/resolve.rs counted only the capsules left as changed). A full check now counts the base world's capsules too, and restoring refuses a summary holding a capsule the world lacks, so the store rebuilds from its rows."
+      - "PRD/triage.md - references only through capsule fields; the load path reports a refused summary as a load error with no rebuild."
+    verification:
+      - "Store - tests/rollback.rs 9 passed (each of four mutations fails a test; with the summary cause put back the restart test fails); confidentiality.rs a_restored_summary_holding_a_capsule_the_world_lacks_is_refused passes and panics in index_order with the guard removed. App - rollback.test.tsx 26 passed (each of four panel mutations fails a test); history.test.tsx and history-diff.test.tsx 27 passed; tsc clean."
+      - "Code and UI review (one internal reviewer, review-high, each round): round 1 pass with 9 non-blocking findings, 8 fixed (e68fb3f4), one to triage; round 2 pass with 2 non-blocking findings - a test added for the restore refusal, the load path to triage."
+      - "Live check on a copy of owner's store (temp/cas-24c, store port 3429, temp/live-24c) - round 2 on the fixed build: revision 12 with the text alone adds the panel (needed), saved revision 25, Capsules put: 2; revision 10 with the panel alone adds the text (refers), saved revision 26, Capsules deleted: 2; revision 9 lists 121 rows, 3 disabled with the store's reason; 375 and 320 px no sideways overflow; Tab and Escape work; 0 console errors; restarted, the copy took check-only puts."
+      - "Local gate on 0a92ae11 (after merging main with goal 24b) - scripts/ci.py --event pr --base origin/main: impacted tests 14 steps passed in 3123.5 s, ci: gate passed (vitest related to 27 changed files 1747.7 s, cargo test capsule-store 602.5 s); scripts/validate_traceability.py --base origin/main exit 0."
+    evidence:
+      - fork/capsule-store/src/lib.rs
+      - fork/capsule-store/src/module.rs
+      - fork/capsule-store/tests/rollback.rs
+      - crates/capsule-compiler/src/resolve.rs
+      - crates/capsule-compiler/src/confidentiality.rs
+      - app/src/rollback.tsx
+      - app/src/rollback.test.tsx
+      - app/src/store.ts
