@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: ab69c0ad9500f6b71dbc4dfa8198f38a9ad50b7c0263d509cff0094ab5495dc2
+  reviewed_sha256: cc82af52d9d40c4232e52d922880fd2069ba0c018a887a75a46d8e730baf6e54
 - path: README.md
   role: support
   mode: inline
@@ -10790,7 +10790,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: c067438c7b04608a2f47e89a9e7cf942a3a7a71914ca7ffcf012f38ffdd3950d
+  reviewed_sha256: 18116bdc501a8e2ee60477189c6ed467605baae37b7b6fc94159fdf2b8eaff69
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -17475,7 +17475,7 @@ files:
 - path: app/spatial-runtime.test.mjs
   role: test
   mode: inline
-  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0038 BRN-0039 REQ-0043 ARC-0020 IMP-0024 TST-0028).
+  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0034 BRN-0038 BRN-0039 REQ-0043 REQ-0044 REQ-0045 REQ-0046 ARC-0020 ARC-0021 IMP-0024 IMP-0025 TST-0028).
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -17537,6 +17537,9 @@ files:
   - id: BRN-0033
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
   - id: BRN-0038
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
@@ -17546,16 +17549,31 @@ files:
   - id: REQ-0043
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0044
+    reviewed_revision: 2
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 2.
+  - id: REQ-0045
+    reviewed_revision: 2
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 2.
+  - id: REQ-0046
+    reviewed_revision: 2
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 2.
   - id: ARC-0020
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: ARC-0021
+    reviewed_revision: 3
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 3.
   - id: IMP-0024
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0025
+    reviewed_revision: 3
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 3.
   - id: TST-0028
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: deb9346d67af4b0d58019672e6ce7b07a8a24d8d630cd9752217056aa090758b
+  reviewed_sha256: 097a292db1c7d3582ef569325b00aa7bbf3e1abd7324d6bd927106d48fd266cb
 - path: app/src/App.test.tsx
   role: test
   mode: inline
@@ -19085,7 +19103,7 @@ files:
   - id: IMP-0025
     reviewed_revision: 3
     review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 3.
-  reviewed_sha256: f2e22b74eacf50863b07004d8d8e4082b9f64d062f599177606d6d128782078c
+  reviewed_sha256: ebd8193333a7723e4b30862b06cd3ad94754ea3570a8bad37edb15dd22460e98
 - path: app/src/collapse-order.test.tsx
   role: test
   mode: inline
@@ -19813,7 +19831,7 @@ files:
   - id: IMP-0025
     reviewed_revision: 3
     review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 3.
-  reviewed_sha256: d77e0a4f45e66c6df1242331016a2afdefa6c2b1f53e308b13c04adb6696ea2e
+  reviewed_sha256: 23fd3798d777a2e0d30f506e35a1debff67466a8f5a36d90c4c8813f03b5937b
 - path: app/src/fixtures/compiled.ts
   role: test
   mode: inline
@@ -25209,7 +25227,7 @@ files:
   - id: IMP-0025
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: d2323995f08635a5921beb9c32c54301df8115ed60279f8d20635288ff3e1141
+  reviewed_sha256: 5112f35138b6342c46bdaabfd039e0e4e4ad2e2c165804fde6a7785b84afe191
 - path: app/src/spatial-hook.test.tsx
   role: test
   mode: inline
@@ -31443,7 +31461,7 @@ files:
   - id: IMP-0026
     reviewed_revision: 5
     review_note: Ticket 2785 - the command call the command line reads its text through.
-  reviewed_sha256: ddf1bf1bdbc49a0672f797ce234617f05344d00f34af14329077602b9ba700ac
+  reviewed_sha256: a24de4eccfad7233f87ed856f78489b4ba01e10d9f7b9ed3bde2fa6c3aa10d6f
 - path: app/src/schema-digest.test.ts
   role: test
   mode: inline
@@ -106700,7 +106718,7 @@ files:
 - path: crates/capsule-runtime/tests/host_chains.rs
   role: test
   mode: inline
-  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0038 BRN-0039 REQ-0037 REQ-0043 ARC-0020 IMP-0024 TST-0028).
+  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0034 BRN-0038 BRN-0039 REQ-0037 REQ-0043 REQ-0044 REQ-0045 REQ-0046 ARC-0020 ARC-0021 IMP-0024 IMP-0025 TST-0028).
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -106762,6 +106780,9 @@ files:
   - id: BRN-0033
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
   - id: BRN-0038
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
@@ -106774,16 +106795,31 @@ files:
   - id: REQ-0043
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0044
+    reviewed_revision: 2
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 2.
+  - id: REQ-0045
+    reviewed_revision: 2
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 2.
+  - id: REQ-0046
+    reviewed_revision: 2
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 2.
   - id: ARC-0020
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: ARC-0021
+    reviewed_revision: 3
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 3.
   - id: IMP-0024
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0025
+    reviewed_revision: 3
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 3.
   - id: TST-0028
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: db962c8a73b929e5979971d481aad34387b88dc4ab0f9f6cf48c5919671e13a1
+  reviewed_sha256: ec74b778cff9cb9e4a4f0c65c70674502f360ae972ba65b28effe1f174e79210
 - path: crates/capsule-runtime/tests/left_out.rs
   role: test
   mode: inline
@@ -107708,6 +107744,12 @@ files:
     reviewed_revision: 1
     review_note: Ticket 1148 implements the run-queue slice of IMP-0011 and TST-0022; other runtime contracts
       stay unchanged.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 1.
   - id: BRN-0038
     reviewed_revision: 1
     review_note: Ticket 1148 implements the run-queue slice of IMP-0011 and TST-0022; other runtime contracts
@@ -107756,6 +107798,18 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1148 implements the run-queue slice of IMP-0011 and TST-0022; other runtime contracts
       stay unchanged.
+  - id: REQ-0044
+    reviewed_revision: 2
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 2.
+  - id: REQ-0045
+    reviewed_revision: 2
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 2.
+  - id: REQ-0046
+    reviewed_revision: 2
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 2.
+  - id: ARC-0021
+    reviewed_revision: 3
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 3.
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 1152 shares resolved budgets across causal requests, preserves input snapshots,
@@ -107763,6 +107817,9 @@ files:
       at the script run's effective clock. Ticket 1222 keeps that clock synchronization and filters inherited
       events and effect completions before the causal request's start. Original recordings and public
       host-input validation are preserved.
+  - id: IMP-0025
+    reviewed_revision: 3
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 3.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 1152 shares resolved budgets across causal requests, preserves input snapshots,
@@ -107770,7 +107827,7 @@ files:
       at the script run's effective clock. Ticket 1222 covers write notifications after waits and effect
       completions, including pre-start inherited records and the same request-admission boundary for emitted
       notifications.
-  reviewed_sha256: dfa0d3776a674c1bbf006fad328cb81de228b6ff453cbf6aebfb6f7e886950c2
+  reviewed_sha256: 57db0c7b6020faab470ae3e1c4824202354f10ed9937d9e4f2efc062a2f40e1b
 - path: crates/capsule-runtime/src/script.rs
   role: implementation
   mode: inline
@@ -112577,7 +112634,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 06375f572a86a42c55eb120900043348db725cf26decf336cdebb1ff2f37f993
+  reviewed_sha256: 6fe99c04707cfa14061b06e27d20cb4386ae607995cf2e333482642492f621ba
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -128423,7 +128480,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: 4d25e6db2f5fd08f4d70aa4107bcc146634cdab03f1561712f09ec1680c4be02
+  reviewed_sha256: 101f5e7cb53e3cb5bdb05a4fe44e33d1b88f0562cb6fb833a0e19a0e74462bc1
 - path: packages/cas/manual.md
   role: support
   mode: generated
@@ -139352,17 +139409,13 @@ files:
   - id: IMP-0026
     reviewed_revision: 5
     review_note: Ticket 2785 - one ABI call taking the command text and returning the steps or the refusal.
-  reviewed_sha256: 883ee659e747271870ab53be1cd6f65490ce95b36f8224772400519433095a71
+  reviewed_sha256: 837fe8fd0a79d9116708887e8b0774536548e0f6bebae3284c2d3712634f4522
 - path: crates/capsule-runtime-wasm/tests/abi.rs
   role: test
   mode: inline
   reason: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
     recorded inputs, rollback, inspection and buffer ownership.'
   references:
-  - id: ARC-0013
-    reviewed_revision: 4
-    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
-      recorded inputs, rollback, inspection and buffer ownership.'
   - id: BRN-0007
     reviewed_revision: 1
     review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
@@ -139475,10 +139528,6 @@ files:
     reviewed_revision: 1
     review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
       recorded inputs, rollback, inspection and buffer ownership.'
-  - id: IMP-0011
-    reviewed_revision: 4
-    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
-      recorded inputs, rollback, inspection and buffer ownership.'
   - id: REQ-0008
     reviewed_revision: 1
     review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
@@ -139519,11 +139568,34 @@ files:
     reviewed_revision: 3
     review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
       recorded inputs, rollback, inspection and buffer ownership.'
+  - id: REQ-0044
+    reviewed_revision: 2
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 2.
+  - id: REQ-0045
+    reviewed_revision: 2
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 2.
+  - id: REQ-0046
+    reviewed_revision: 2
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 2.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: ARC-0021
+    reviewed_revision: 3
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 3.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: IMP-0025
+    reviewed_revision: 3
+    review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 3.
   - id: TST-0025
     reviewed_revision: 5
     review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
       recorded inputs, rollback, inspection and buffer ownership.'
-  reviewed_sha256: 54a68ded2372f49eec5aa26f7da01e3b1585fe18044ea25334efebdf16ca7856
+  reviewed_sha256: 6b31f264c226517cdafae957eba8f42f7c1ab854af5b188a8a6f06fa21d32b16
 - path: crates/capsule-runtime-wasm/tests/acceptance.mjs
   role: test
   mode: inline
