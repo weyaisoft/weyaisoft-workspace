@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 8e06e609ef36a9c606f53451b1b0e7baf4676c98bf82160a17eba5aa718626c0
+  reviewed_sha256: 0667a6589e8c49761731604036d6c84af8c0aac69cf00ee0f49bbfda5442834a
 - path: README.md
   role: support
   mode: inline
@@ -18366,7 +18366,7 @@ files:
   - id: IMP-0024
     reviewed_revision: 3
     review_note: Cited when goal 14 gave the map its coordinates; reviewed against revision 3.
-  reviewed_sha256: 68422253191a7677ad12c0c66372a608f517b710c110f5201da45ab6b2a39c3b
+  reviewed_sha256: f08db5f5bb9dcc82e4be2fcbe9d89c4cb73e1d0f47bc632735ee23b5558e27fa
 - path: app/src/as-of.test.ts
   role: test
   mode: inline
@@ -24795,7 +24795,7 @@ files:
   - id: IMP-0021
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: null
+  reviewed_sha256: b5a8b96f2ea6e019965f5b15146f074c3d0c6554c8c73178e18e4941d935fc77
 - path: app/src/machine-trace.tsx
   role: implementation
   mode: inline
@@ -25008,7 +25008,7 @@ files:
   - id: TST-0019
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: null
+  reviewed_sha256: b24463294af5ba2596badf8eeb476b21a2362a47671949fb708fd6d6c3554099
 - path: app/src/map-types.test.tsx
   role: test
   mode: inline
@@ -26847,7 +26847,7 @@ files:
   - id: IMP-0016
     reviewed_revision: 5
     review_note: Ticket 1877 - provenance follows the same six-layer order setting() resolves in.
-  reviewed_sha256: da21dbff8c102d53599967055a4e354d2fa52be43f4a02a25f1162fb071bed2d
+  reviewed_sha256: 4f2e21eba4b329e2aa545b948e953fb883e5fbb11a293ee485fc8ffc32c321ed
 - path: app/src/keep-focus-edges.test.tsx
   role: test
   mode: inline
@@ -113969,7 +113969,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 7e6bfa3004dda4194bf4b1e4191aab6ad6871124321fac276c7dbaf05702e929
+  reviewed_sha256: 09f4a382d0a5bc2b27a6a730fd6bc54f48db102fdc9e6b371127fd6044e075bc
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -119107,7 +119107,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 1197f4f48b864b692580d282bee7e2cd210c9be3e2fed7d6d64d747035088465
+  reviewed_sha256: 30136c81bd822c009ab1ddd84c9398ecefa95f7e012e1182db72f1c33a91c1f3
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
