@@ -3391,3 +3391,26 @@ entries:
       - app/src/rollback.tsx
       - app/src/rollback.test.tsx
       - app/src/store.ts
+  - date: "2026-11-10"
+    task_id: goal24d_history_redraw
+    summary: Goal 24 slice d - a History entry redraws how the app looked right after its revision, in place and read-only, matching the box map captured then.
+    status: verified
+    changes:
+      - "Decision redraw_from_content_history (builder, wwud). fork/capsule-store - image_as_of in src/lib.rs and the image_as_of procedure in src/module.rs: the store's image as of a revision from the content log, refusing what the log can't give and naming it."
+      - "app/src/redraw.tsx - the redraw draws that image with the values then, inert, under a banner naming the revision; Back to now or Escape returns focus to How it looked…; app/src/store.ts imageAsOf and historyAsOf (the History list as the page showed it right after the revision); app/src/history.tsx How it looked… on each entry; app/src/App.tsx draws the redraw in place; the fake store's image_as_of; six words; store bindings regenerated."
+      - "app/history-browser.test.mjs and app/rollback-browser.test.mjs walk the keyboard order past each row's How it looked…; the redraw's way back is cas.history.redraw.now."
+      - "PRD/triage.md - review round 1's non-blocking findings."
+    verification:
+      - "Store - tests/redraw.rs 4 passed (each capsule drawn as it was right after the revision; text as it was, a key new since left out; what the log can't give refused, naming it). App - redraw.test.tsx 4 passed; tsc clean."
+      - "Code and UI review (one internal reviewer, review-high, each round): round 1 fail, one blocking - the History list stayed live during a redraw, so its growth moved everything below it; fixed (0027c9a9) by drawing the list as of the revision. Round 2 pass."
+      - "Live check on a fresh copy of owner's store (temp/cas-24d, store port 3439, app port 5309; temp/live-24d/live.mjs): redraws 12, 11 and 10 - all 19 boxes match the capture at each; cas.header.map drawn where it was then; inert while shown; revision 9 refused once, plainly; 375 and 320 px - overflow 0, Escape returns focus; 0 console errors."
+      - "Local gate on 767415ee (after merging main with goal 24c) - scripts/ci.py --event pr --base origin/main: workflow steps 14 passed in 110.8 s; impacted tests 13 steps passed in 3186.3 s (vitest related to 29 changed files 1706.6 s, cargo test capsule-store 710.0 s); ci: gate passed."
+    evidence:
+      - fork/capsule-store/src/lib.rs
+      - fork/capsule-store/src/module.rs
+      - fork/capsule-store/tests/redraw.rs
+      - app/src/redraw.tsx
+      - app/src/redraw.test.tsx
+      - app/src/store.ts
+      - app/src/history.tsx
+      - app/src/App.tsx
