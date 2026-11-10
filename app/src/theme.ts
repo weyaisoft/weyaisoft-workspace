@@ -1,9 +1,9 @@
 // trace: REQ-0030 IMP-0017
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0033 REQ-0036 ARC-0012 IMP-0012 IMP-0019
 import { useEffect, useLayoutEffect, useMemo, useState, type CSSProperties } from 'react'
-import { numberSetting, object, setting, type AppImage, type Capsule } from './image'
+import { hostsFor, numberSetting, object, resolvedSetting, setting, type AppImage, type Capsule, type Layer } from './image'
 
-export type TokenKind = 'colour' | 'px' | 'font' | 'font_size' | 'shadow' | 'animation'
+export type TokenKind = 'colour' | 'px' | 'font' | 'font_size' | 'shadow' | 'animation' | 'wallpaper' | 'density' | 'shape'
 export interface Theme {
   schema: 'capsuleer/theme@1'; id: string; version: number; label_key: string; colour_scheme: 'dark' | 'light'
   tokens: Record<string, { kind: TokenKind; value: string | number }>
@@ -18,6 +18,14 @@ const shadows: Record<string, string> = { none: 'none', standard: '0 1px 3px rgb
 const animations: Record<string, string> = { none: 'none', pulse: 'capsule-pulse 1.6s ease-in-out infinite',
   glow: 'capsule-glow 1.6s ease-in-out infinite', shimmer: 'capsule-shimmer 1.6s ease-in-out infinite',
   fade_in: 'capsule-fade-in 200ms ease-out both', slide_in: 'capsule-slide-in 200ms ease-out both' }
+// Goal 22: a wallpaper is drawn from the theme's own colours behind the app and its pages, fixed so the pattern lines
+// up across them; it never loads anything. A density scales the pad token. A shape is the frame's (style.css).
+const wallpapers: Record<string, string> = { none: 'none',
+  dots: 'radial-gradient(circle, var(--theme-line_2) 1px, transparent 1.5px) 0 0 / 16px 16px fixed',
+  grid: 'linear-gradient(var(--theme-line_2) 1px, transparent 1px) 0 0 / 24px 24px fixed, linear-gradient(90deg, var(--theme-line_2) 1px, transparent 1px) 0 0 / 24px 24px fixed',
+  wash: 'linear-gradient(160deg, var(--theme-surface_2), var(--theme-surface)) fixed' }
+const densities: Record<string, string> = { compact: '0.75', comfortable: '1', spacious: '1.5' }
+export const SHAPES = ['rounded', 'square', 'squircle', 'bevel', 'notch', 'scoop'] as const
 const named = (list: Record<string, string>, value: unknown) =>
   typeof value === 'string' && Object.hasOwn(list, value) ? list[value] : undefined
 const whole = (value: unknown, min: number, max: number): value is number =>
@@ -31,7 +39,13 @@ const kinds: Record<TokenKind, (value: unknown) => string | undefined> = {
   font_size: value => whole(value, 8, 72) ? `${value}px` : undefined,
   shadow: value => named(shadows, value),
   animation: value => named(animations, value),
+  wallpaper: value => named(wallpapers, value),
+  density: value => named(densities, value),
+  shape: value => typeof value === 'string' && (SHAPES as readonly string[]).includes(value) ? value : undefined,
 }
+// The kinds a theme may carry or leave out, each read under its own name (capc refuses one named otherwise). A theme
+// without one draws no wallpaper, at comfortable density, in the rounded shape.
+const optionalKinds: Readonly<Record<string, TokenKind>> = { wallpaper: 'wallpaper', density: 'density', shape: 'shape' }
 
 export function readTheme(value: unknown): Theme {
   if (!object(value) || value.schema !== 'capsuleer/theme@1' || typeof value.id !== 'string' ||
@@ -44,6 +58,8 @@ export function readTheme(value: unknown): Theme {
     if (typeof token.kind !== 'string' || !Object.hasOwn(kinds, token.kind))
       throw Error(`The image theme's token ${name} has an unknown kind.`)
     if (kinds[token.kind as TokenKind](token.value) === undefined) throw Error(`The image theme's token ${name} has an invalid value.`)
+    if (Object.values(optionalKinds).includes(token.kind as TokenKind) && name !== token.kind)
+      throw Error(`The image theme's ${token.kind} token must be named ${token.kind}, not ${name}.`)
   }
   return value as unknown as Theme
 }
@@ -61,7 +77,34 @@ export function themeStyle(theme: Theme): CSSProperties {
     if (!Object.hasOwn(theme.tokens, name) || theme.tokens[name].kind !== kind) throw Error(`The theme ${theme.id} has no ${kind} token ${name}.`)
   const style: Record<string, string> = { colorScheme: theme.colour_scheme }
   for (const [name, token] of Object.entries(theme.tokens)) style[tokenProperty(name)] = kinds[token.kind](token.value)!
+  // Set even when the theme leaves it out, so a switch from a theme with a wallpaper clears it.
+  style[tokenProperty('wallpaper')] = wallpapers[optionalToken(theme, 'wallpaper') ?? 'none']
+  const density = optionalToken(theme, 'density')
+  if (density) style[tokenProperty('pad')] = `${Math.round(Number(theme.tokens.pad.value) * Number(densities[density]))}px`
   return style as CSSProperties
+}
+function optionalToken(theme: Theme, name: string): string | undefined {
+  if (!Object.hasOwn(theme.tokens, name)) return undefined
+  if (theme.tokens[name].kind !== optionalKinds[name]) throw Error(`The theme ${theme.id}'s token ${name} must be a ${optionalKinds[name]}.`)
+  return theme.tokens[name].value as string
+}
+// The frame's shape for every capsule that sets none of its own (goal 22): the theme's shape token, else rounded.
+export const themeShape = (theme: Theme): string => optionalToken(theme, 'shape') ?? 'rounded'
+// The shapes style.css draws by clipping the capsule, which cuts everything inside it and starts a stacking context.
+const CLIPPED: readonly string[] = ['bevel', 'notch', 'scoop']
+// A capsule's shape: its own appearance.shape when set above the catalogue default (a type default, its own value, a
+// shared or personal one), else the theme's. Undefined for rounded, the stylesheet's own. The app and its pages fill
+// the window, so they keep their plain corners. A clipped shape frames only a capsule that hosts no others, drawn in
+// full and not floating; any other draws rounded, so no hosted or floating capsule, icon badge, marker or grip is cut
+// away or trapped beneath its parent.
+export function capsuleShape(image: AppImage, id: string, theme: string, drawn: { form: string; floats: boolean }): string | undefined {
+  const capsule = image.capsules[id]
+  const own = resolvedSetting(image, capsule, 'appearance.shape')
+  const shape = own && own.layer !== 'catalogue_default' ? own.value : theme
+  if (typeof shape !== 'string' || !(SHAPES as readonly string[]).includes(shape)) throw Error(`${id}'s shape ${String(shape)} is not one the frame draws. Recompile the image.`)
+  if (shape === 'rounded' || capsule.renderer === 'app' || capsule.renderer === 'page') return undefined
+  if (CLIPPED.includes(shape) && (hostsFor(capsule).length > 0 || drawn.form !== 'full' || drawn.floats)) return undefined
+  return shape
 }
 
 // Each Design property: its CSS property, and either the token kind it takes or its literal reader. A rule's
@@ -120,18 +163,122 @@ export function reducedMotion(image: AppImage, root: string, device: boolean): b
   const value = capsule ? setting(capsule, 'state.reduced_motion') : undefined
   return value === 'on' ? true : value === 'off' ? false : device
 }
-// The theme the drawn app capsule's appearance.theme picks from the image's themes (ticket 2679), so a stored value
-// (a pick in Settings, or a live update) restyles every capsule through the root's custom properties with no reload.
-// The image's theme is its default and stands for its own id, so a reader of theme alone draws what this draws; an image
-// without a theme list carries only that one. A pick the image lacks is an error, never a fallback; a root the image
-// doesn't draw, or whose type turns the setting off, draws the default theme.
-export function activeTheme(image: AppImage, root: string): Theme {
+// What the theme can follow besides the settings (goal 22): the device's light or dark setting, the page shown, and the
+// local time of day in ms after midnight.
+export interface ThemeContext { device?: 'dark' | 'light'; page?: string; now?: number }
+export interface ThemeRule { theme: string; page?: string; from?: number; to?: number }
+const DAY = 86_400_000
+const timeOfDay = (value: unknown): value is number => whole(value, 0, DAY - 1)
+// The drawn app capsule's appearance.theme_rules, or a refusal: the compiler checks the value, so a malformed rule here
+// means the image is wrong, never something to guess around.
+export function themeRules(capsule: Capsule): ThemeRule[] {
+  const value = setting(capsule, 'appearance.theme_rules')
+  if (value === undefined) return []
+  if (!Array.isArray(value)) throw Error('The app\'s theme rules are not a list. Recompile the image.')
+  return value.map((rule, i) => {
+    if (!object(rule) || typeof rule.theme !== 'string' || (rule.page !== undefined && typeof rule.page !== 'string') ||
+        (rule.from !== undefined && !timeOfDay(rule.from)) || (rule.to !== undefined && !timeOfDay(rule.to)) ||
+        Object.keys(rule).some(key => !['theme', 'page', 'from', 'to'].includes(key)))
+      throw Error(`The app's theme rule ${i + 1} is invalid. Recompile the image.`)
+    return rule as unknown as ThemeRule
+  })
+}
+// Whether now falls in a rule's window: from inclusive, to exclusive; a window whose from is after its to wraps midnight;
+// a rule without from or to is open at that end.
+export function inWindow(rule: ThemeRule, now: number): boolean {
+  const { from, to } = rule
+  if (from === undefined) return to === undefined || now < to
+  if (to === undefined) return now >= from
+  return from <= to ? now >= from && now < to : now >= from || now < to
+}
+const own = (layer: Layer | undefined) => layer === 'personal' || layer === 'global_override'
+// The app's theme (ticket 2679, goal 22, decision theme_follow_rules_and_shapes), so a stored value, a live update, a
+// device flip or a rule's window restyles every capsule through the root's custom properties with no reload:
+// - a value the person set (the personal layer, or an override above it) wins: Follow device on, else their theme;
+// - otherwise the first of appearance.theme_rules whose page is the one shown (or that names none) and whose window
+//   holds the time now (or that has none);
+// - otherwise Follow device and appearance.theme as set for everyone, else the image's default.
+// Following the device takes, among the themes whose colour scheme matches it, the one appearance.theme names, else the
+// image's default, else the first by id; with none matching, or no device answer, it keeps appearance.theme's.
+// The image's theme is its default and stands for its own id. A theme the image lacks is an error, never a fallback; a
+// root the image doesn't draw, or whose type turns the setting off, draws the default theme.
+export function activeTheme(image: AppImage, root: string, context: ThemeContext = {}): Theme {
   const capsule = Object.hasOwn(image.capsules, root) ? image.capsules[root] : undefined
-  const picked = capsule ? setting(capsule, 'appearance.theme') : undefined
-  if (picked === undefined) return image.theme
+  if (!capsule) return image.theme
   const themes = { ...image.themes, [image.theme.id]: image.theme }
-  if (typeof picked !== 'string' || !Object.hasOwn(themes, picked)) throw Error(`The image has no theme ${String(picked)}. Recompile the image.`)
-  return themes[picked]
+  const named = (id: unknown) => {
+    if (id === undefined) return image.theme
+    if (typeof id !== 'string' || !Object.hasOwn(themes, id)) throw Error(`The image has no theme ${String(id)}. Recompile the image.`)
+    return themes[id]
+  }
+  const picked = resolvedSetting(image, capsule, 'appearance.theme'), follow = resolvedSetting(image, capsule, 'appearance.theme_follow_device')
+  if (follow !== undefined && typeof follow.value !== 'boolean') throw Error(`Follow device on ${root} is ${JSON.stringify(follow.value)}, not on or off. Recompile the image.`)
+  const device = () => {
+    const base = named(picked?.value)
+    if (!context.device || base.colour_scheme === context.device) return base
+    if (image.theme.colour_scheme === context.device) return image.theme
+    const match = Object.keys(themes).sort().find(id => themes[id].colour_scheme === context.device)
+    return match ? themes[match] : base
+  }
+  if (own(follow?.layer) && follow?.value === true) return device()
+  if (own(picked?.layer)) return named(picked?.value)
+  const now = context.now
+  const rule = themeRules(capsule).find(rule => (rule.page === undefined || rule.page === context.page) &&
+    (rule.from === undefined && rule.to === undefined || (now !== undefined && inWindow(rule, now))))
+  if (rule) return named(rule.theme)
+  return follow?.value === true ? device() : named(picked?.value)
+}
+
+// The device's light or dark setting, live; undefined on a host without matchMedia (jsdom), which follows nothing.
+const darkQuery = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+  ? window.matchMedia('(prefers-color-scheme: dark)') : undefined
+export function useColourScheme(): 'dark' | 'light' | undefined {
+  const [scheme, setScheme] = useState(() => { const query = darkQuery(); return query ? query.matches ? 'dark' as const : 'light' as const : undefined })
+  useEffect(() => {
+    const query = darkQuery()
+    if (!query) return
+    setScheme(query.matches ? 'dark' : 'light')
+    const changed = (event: MediaQueryListEvent) => setScheme(event.matches ? 'dark' : 'light')
+    query.addEventListener('change', changed)
+    return () => query.removeEventListener('change', changed)
+  }, [])
+  return scheme
+}
+const localTime = (at = new Date()) => ((at.getHours() * 60 + at.getMinutes()) * 60 + at.getSeconds()) * 1000 + at.getMilliseconds()
+// The time of day the app's theme rules see, while any rule has a window: the latest window edge (midnight counts as one)
+// at or before the local time now. Rules only change at their edges, so this holds still between them and the theme isn't
+// worked out again on every render; a timer at the next edge moves it on, and one firing a little early sets itself
+// again. The timer aims at the edge's wall-clock time (so a clock change moves it with the clock), and the clock is read
+// again when the page shows or takes focus, since a sleeping device fires timers late. Undefined while no rule has a
+// window, which sets no timer.
+export function useThemeClock(edges: number[]): number | undefined {
+  const [ticks, tick] = useState(0)
+  const key = edges.length ? [...new Set([0, ...edges])].sort((a, b) => a - b).join(',') : ''
+  const at = key ? key.split(',').map(Number) : []
+  const current = localTime()
+  const now = key ? at.filter(edge => edge <= current).at(-1) : undefined
+  useEffect(() => {
+    if (!key) return
+    const now = new Date()
+    const next = (edge: number) => {
+      const at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, edge)
+      if (at <= now) at.setDate(at.getDate() + 1)
+      return at.getTime()
+    }
+    const wait = Math.min(...key.split(',').map(Number).map(next)) - Date.now()
+    const again = () => { if (document.visibilityState !== 'hidden') tick(n => n + 1) }
+    const timer = setTimeout(again, Math.max(wait, 0))
+    document.addEventListener('visibilitychange', again)
+    window.addEventListener('focus', again)
+    return () => { clearTimeout(timer); document.removeEventListener('visibilitychange', again); window.removeEventListener('focus', again) }
+  }, [key, ticks])
+  return now
+}
+// The edges of the drawn app capsule's rule windows, for useThemeClock; none when its rules can't be read (the theme's
+// own error says so).
+export function ruleEdges(image: AppImage, root: string): number[] {
+  const capsule = Object.hasOwn(image.capsules, root) ? image.capsules[root] : undefined
+  try { return capsule ? themeRules(capsule).flatMap(rule => [rule.from, rule.to].filter(timeOfDay)) : [] } catch { return [] }
 }
 const reduceQuery = '(prefers-reduced-motion: reduce)'
 // jsdom has no matchMedia; a host without it answers no preference, as the stylesheet's media rule does.

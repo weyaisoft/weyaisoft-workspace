@@ -494,7 +494,11 @@ test('a left-out app entry says why there is no app', async () => {
   expect(screen.getAllByRole('alert').map(alert => alert.textContent))
     .toEqual(['The image has no matching app capsule. Invalid compiled capsule entry: cas.app.'])
   cleanup()
-  const one = structuredClone(demo) as unknown as { capsules: Record<string, { declaration: unknown }> }
+  const one = structuredClone(demo) as unknown as { capsules: Record<string, { declaration: unknown; renderer?: string; home?: unknown }> }
+  // The examples' own app capsules with no home (theme.follow.rules) are roots too, so one would be drawn instead: take
+  // them out, leaving climate.app the only app that could be drawn.
+  for (const [id, capsule] of Object.entries(one.capsules))
+    if (id !== 'climate.app' && capsule.renderer === 'app' && capsule.home === undefined) delete one.capsules[id]
   one.capsules['climate.app'].declaration = null
   render(<ImageView image={await readImage(one)} />)
   expect(screen.getAllByRole('alert').map(alert => alert.textContent))

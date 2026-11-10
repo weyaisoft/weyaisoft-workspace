@@ -331,9 +331,19 @@ for (const width of [1440, 375]) {
         await expect.poll(() => page.evaluate(() => document.querySelector('[data-map-diagram-box]').scrollLeft)).toBeGreaterThan(0)
         expect(await page.locator('[data-map-diagram-box]').getAttribute('aria-label')).toBe(word('cas.map.diagram'))
       }
-      // The box's own size, not a new zoom, decides whether it scrolls: narrowed in place, it becomes a focus stop.
-      await page.setViewportSize({ width: 320, height: 700 })
-      await expect.poll(() => page.evaluate(() => document.querySelector('[data-map-diagram-box]').tabIndex)).toBe(0)
+      // The box's own size, not a new zoom, decides whether it scrolls: climate.guard fits at 1440, and narrowed in place
+      // its box becomes a focus stop.
+      if (width === 1440) {
+        await page.keyboard.press('Escape')
+        await page.getByLabel(word('cas.map.search')).fill('climate.guard')
+        await page.locator('[data-map-row="climate.guard"]').focus()
+        await page.locator('[data-map-row="climate.guard"] .app-map-zoom').click()
+        await expect.poll(focused.bind(null, page)).toBe('crumb:climate.guard')
+        expect(await page.evaluate(() => { const box = document.querySelector('[data-map-diagram-box]'); return box.scrollWidth > box.clientWidth })).toBe(false)
+        expect(await page.evaluate(() => document.querySelector('[data-map-diagram-box]').tabIndex)).toBe(-1)
+        await page.setViewportSize({ width: 320, height: 700 })
+        await expect.poll(() => page.evaluate(() => document.querySelector('[data-map-diagram-box]').tabIndex)).toBe(0)
+      }
       expect(errors).toEqual([])
     } finally { await page.close() }
   })

@@ -1159,8 +1159,8 @@ fn catalogue_revisions_fall_back_to_the_full_check() {
 /// since version 2 and the ledger without their ids or any version record, and without the examples that use them.
 fn old_world(documents: Vec<(String, String)>) -> Vec<(String, String)> {
     // The examples that use them, and the corpus change set that steps from version 2.
-    const USERS: [&str; 4] = ["examples/valid/layout-lock.json", "examples/valid/collapse-order.json", "examples/valid/layout-weight.json",
-        "examples/valid/change-set-catalogue-revision.json"];
+    const USERS: [&str; 5] = ["examples/valid/layout-lock.json", "examples/valid/collapse-order.json", "examples/valid/layout-weight.json",
+        "examples/valid/change-set-catalogue-revision.json", "examples/valid/theme-follow-and-rules.json"];
     let catalogue: Value = documents.iter().map(|(_, t)| serde_json::from_str::<Value>(t).unwrap())
         .find(|d| d["schema"] == "capsuleer/setting-catalogue@1").unwrap();
     let added: Vec<Value> = catalogue["settings"].as_array().unwrap().iter().filter(|s| s["since"] != 1).map(|s| s["id"].clone()).collect();
@@ -1244,8 +1244,8 @@ fn catalogue_revisions_save_as_a_full_check_of_the_saved_world() {
     full_check(&session, 1, "example");
     assert!(session.state_binding(1) != Session::with_world(&options).state_binding(1), "the catalogue is part of the binding");
 
-    // A world without the held step: the shipped corpus at version 7, which holds no migration from 7 (ticket 2697, goals
-    // 1, 12, 14 and 15). A set first saves stored values the documents don't hold, then the revision to 8 caps opacity at 50 and carries a
+    // A world without the held step: the shipped corpus at version 8, which holds no migration from 8 (ticket 2697, goals
+    // 1, 12, 14, 15 and 22). A set first saves stored values the documents don't hold, then the revision to 9 caps opacity at 50 and carries a
     // migration that maps the saved override of 90 to 50 and weight.panel's own weight of 3 to 2, and retires every
     // layout.width value.
     let held = ["change-set-catalogue-revision.json"];
@@ -1260,7 +1260,7 @@ fn catalogue_revisions_save_as_a_full_check_of_the_saved_world() {
     assert_eq!(session.advance(token.unwrap()), Ok(1));
     let opacity = json!({"id":"appearance.opacity","group":"appearance","value_type":{"kind":"int","min":0,"max":50,"unit":"percent"},
         "default":50,"scopes":["shared","personal"],"label_key":"setting.appearance.opacity.label","since":1,"help_key":"setting.appearance.opacity.help"});
-    let migration = json!({"schema":"capsuleer/migration@1","layer":"setting-catalogue","from_version":7,"to_version":8,"steps":[
+    let migration = json!({"schema":"capsuleer/migration@1","layer":"setting-catalogue","from_version":8,"to_version":9,"steps":[
         {"op":"map_value","setting":"appearance.opacity","map":[{"from":90,"to":50}]},
         {"op":"map_value","setting":"layout.weight","map":[{"from":3,"to":2}]},
         {"op":"retire_values","setting":"layout.width","reason":"Widths are set by the layout now."}]});

@@ -573,6 +573,13 @@
 - Intent: Configure the capsule workspace.
 - Description: Settings is the page for workspace preferences.
 
+### cas.pages.settings.theme-follow-device
+
+- Type: setting_field
+- Title: Follow device
+- Intent: Configure the capsule workspace.
+- Description: Settings is the page for workspace preferences.
+
 ### cas.pages.showcase
 
 - Type: page

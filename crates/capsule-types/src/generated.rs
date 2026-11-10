@@ -5353,7 +5353,7 @@ pub mod text {
 /// Types from theme.schema.json (urn:capsuleer:theme:1).
 pub mod theme {
 
-    /// A theme is a set of named tokens. Design part styles and appearance settings refer to tokens by name; a theme switch changes every part that refers to a token. Each token has a kind so a colour token can't be used as a size.
+    /// A theme is a set of named tokens. Design part styles and appearance settings refer to tokens by name; a theme switch changes every part that refers to a token. Each token has a kind so a colour token can't be used as a size. A wallpaper, density or shape token is named for its kind: wallpaper draws behind the app and its pages from the theme's own colours (never a URL), density scales the pad token (compact 0.75, comfortable 1, spacious 1.5), and shape is the frame's shape for every capsule that sets no appearance.shape of its own.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct Theme {
@@ -5392,6 +5392,9 @@ pub mod theme {
         Shadow(ThemeTokensValueShadow),
         FontSize(ThemeTokensValueFontSize),
         Animation(ThemeTokensValueAnimation),
+        Wallpaper(ThemeTokensValueWallpaper),
+        Density(ThemeTokensValueDensity),
+        Shape(ThemeTokensValueShape),
     }
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
@@ -5510,6 +5513,83 @@ pub mod theme {
         FadeIn,
         #[serde(rename = "slide_in")]
         SlideIn,
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct ThemeTokensValueWallpaper {
+        #[serde(rename = "kind")]
+        pub kind: ThemeTokensValueWallpaperKind,
+        #[serde(rename = "value")]
+        pub value: ThemeTokensValueWallpaperValue,
+    }
+
+    json_const!(
+        ThemeTokensValueWallpaperKind = r#""wallpaper""#
+    );
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+    pub enum ThemeTokensValueWallpaperValue {
+        #[serde(rename = "none")]
+        None,
+        #[serde(rename = "dots")]
+        Dots,
+        #[serde(rename = "grid")]
+        Grid,
+        #[serde(rename = "wash")]
+        Wash,
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct ThemeTokensValueDensity {
+        #[serde(rename = "kind")]
+        pub kind: ThemeTokensValueDensityKind,
+        #[serde(rename = "value")]
+        pub value: ThemeTokensValueDensityValue,
+    }
+
+    json_const!(
+        ThemeTokensValueDensityKind = r#""density""#
+    );
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+    pub enum ThemeTokensValueDensityValue {
+        #[serde(rename = "compact")]
+        Compact,
+        #[serde(rename = "comfortable")]
+        Comfortable,
+        #[serde(rename = "spacious")]
+        Spacious,
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct ThemeTokensValueShape {
+        #[serde(rename = "kind")]
+        pub kind: ThemeTokensValueShapeKind,
+        #[serde(rename = "value")]
+        pub value: ThemeTokensValueShapeValue,
+    }
+
+    json_const!(
+        ThemeTokensValueShapeKind = r#""shape""#
+    );
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+    pub enum ThemeTokensValueShapeValue {
+        #[serde(rename = "rounded")]
+        Rounded,
+        #[serde(rename = "square")]
+        Square,
+        #[serde(rename = "squircle")]
+        Squircle,
+        #[serde(rename = "bevel")]
+        Bevel,
+        #[serde(rename = "notch")]
+        Notch,
+        #[serde(rename = "scoop")]
+        Scoop,
     }
 }
 
