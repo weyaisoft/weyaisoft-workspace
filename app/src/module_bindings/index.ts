@@ -37,6 +37,7 @@ import {
 import AdoptShippedCoreReducer from "./adopt_shipped_core_reducer";
 import ApplyChangeSetReducer from "./apply_change_set_reducer";
 import LoadWorldBatchReducer from "./load_world_batch_reducer";
+import RecordLiveStateReducer from "./record_live_state_reducer";
 import RollbackCapsulesReducer from "./rollback_capsules_reducer";
 import UndoChangeSetReducer from "./undo_change_set_reducer";
 
@@ -45,6 +46,7 @@ import * as AppImageProcedure from "./app_image_procedure";
 import * as HistoryProcedure from "./history_procedure";
 import * as ImageAsOfProcedure from "./image_as_of_procedure";
 import * as LastingProcedure from "./lasting_procedure";
+import * as LiveHistoryAsOfProcedure from "./live_history_as_of_procedure";
 import * as PersonStateProcedure from "./person_state_procedure";
 import * as ReadWorldRevisionProcedure from "./read_world_revision_procedure";
 import * as RollbackPlanProcedure from "./rollback_plan_procedure";
@@ -77,6 +79,7 @@ const reducersSchema = __reducers(
   __reducerSchema("adopt_shipped_core", AdoptShippedCoreReducer),
   __reducerSchema("apply_change_set", ApplyChangeSetReducer),
   __reducerSchema("load_world_batch", LoadWorldBatchReducer),
+  __reducerSchema("record_live_state", RecordLiveStateReducer),
   __reducerSchema("rollback_capsules", RollbackCapsulesReducer),
   __reducerSchema("undo_change_set", UndoChangeSetReducer),
 );
@@ -87,6 +90,7 @@ const proceduresSchema = __procedures(
   __procedureSchema("history", HistoryProcedure.params, HistoryProcedure.returnType),
   __procedureSchema("image_as_of", ImageAsOfProcedure.params, ImageAsOfProcedure.returnType),
   __procedureSchema("lasting", LastingProcedure.params, LastingProcedure.returnType),
+  __procedureSchema("live_history_as_of", LiveHistoryAsOfProcedure.params, LiveHistoryAsOfProcedure.returnType),
   __procedureSchema("person_state", PersonStateProcedure.params, PersonStateProcedure.returnType),
   __procedureSchema("read_world_revision", ReadWorldRevisionProcedure.params, ReadWorldRevisionProcedure.returnType),
   __procedureSchema("rollback_plan", RollbackPlanProcedure.params, RollbackPlanProcedure.returnType),

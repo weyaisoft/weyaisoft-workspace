@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/setting-catalogue@1",
- "version": 8,
+ "version": 9,
  "settings": [
   {
    "id": "logic.wait_timeout_ms",
@@ -2517,6 +2517,46 @@
    "label_key": "setting.state.reduced_motion.label",
    "since": 1,
    "help_key": "setting.state.reduced_motion.help"
+  },
+  {
+   "id": "state.history",
+   "group": "state",
+   "value_type": { "kind": "bool" },
+   "default": false,
+   "scopes": ["shared", "personal"],
+   "label_key": "setting.state.history.label",
+   "since": 9,
+   "help_key": "setting.state.history.help"
+  },
+  {
+   "id": "state.history_keep",
+   "group": "state",
+   "value_type": { "kind": "choice", "values": ["person", "device", "session", "count", "span"] },
+   "default": "person",
+   "scopes": ["shared", "personal"],
+   "label_key": "setting.state.history_keep.label",
+   "since": 9,
+   "help_key": "setting.state.history_keep.help"
+  },
+  {
+   "id": "state.history_count",
+   "group": "state",
+   "value_type": { "kind": "int", "min": 1, "max": 9007199254740991 },
+   "default": 100,
+   "scopes": ["shared", "personal"],
+   "label_key": "setting.state.history_count.label",
+   "since": 9,
+   "help_key": "setting.state.history_count.help"
+  },
+  {
+   "id": "state.history_span_ms",
+   "group": "state",
+   "value_type": { "kind": "duration", "min_ms": 1, "max_ms": 9007199254740991 },
+   "default": 86400000,
+   "scopes": ["shared", "personal"],
+   "label_key": "setting.state.history_span_ms.label",
+   "since": 9,
+   "help_key": "setting.state.history_span_ms.help"
   }
  ]
 }

@@ -64,8 +64,10 @@ async function post(address: StoreAddress, name: string, args: unknown[], fetche
   if (response.redirected || response.type === 'opaqueredirect' || (response.url !== '' && response.url !== new URL(url).href))
     throw Error(`The store's ${name} redirected away from ${address.store}; the app follows no redirect.`)
   if (response.status === 530) {
-    const messages = refusalMessages(await response.text())
+    const text = await response.text(), messages = refusalMessages(text)
     if (messages.length) throw Error(`The store refused the change: ${messages.join('; ')}.`)
+    // A reducer that returns its own reason (goal 24e's record_live_state) sends it as plain text.
+    if (text.trim() !== '' && !/^[[{]/.test(text.trim())) throw Error(`The store refused it: ${text.trim()}`)
   }
   if (!response.ok) throw Error(`The store's ${name} failed: HTTP ${response.status}.`)
   return response.text()
@@ -324,6 +326,59 @@ export async function settingValuesAsOfTime(address: StoreAddress, timeMs: numbe
 // covers (start, end), or a history with nothing to show. The message is the store's, for anyone not wording it.
 export class OutsideHistory extends Error {
   constructor(message: string, readonly side: 'before' | 'after' | 'empty', readonly start?: number, readonly end?: number) { super(message) }
+}
+
+// Goal 24e (REQ-0045, decision live_state_history): a capsule's live state as the app records it - its resolved settings,
+// its box in page pixels (null while it isn't drawn) and its switched-on signals - at a time in milliseconds since 1970.
+export interface LiveBox { x: number; y: number; width: number; height: number }
+export interface LiveRecord { time_ms: number; state: Record<string, unknown>; box: LiveBox | null; signals: Record<string, boolean | string> }
+// How long a capsule's live history is kept (state.history_keep): session and device in the app, the rest in the store.
+export type Retention = { keep: 'person' | 'device' | 'session' } | { keep: 'count'; count: number } | { keep: 'span'; span_ms: number }
+// What held at a time: the record then (a record holds until the next), or the range the history covers, or none kept.
+export type LiveAnswer = { record: LiveRecord } | { outside: 'before' | 'after'; start: number; end: number } | { empty: true }
+const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
+// A record as the app keeps or the store returns it; anything else is refused.
+export function liveRecord(value: unknown): LiveRecord {
+  const message = 'A live-state record is malformed.'
+  if (!object(value) || !unsigned(value.time_ms) || !object(value.state) || !object(value.signals)) throw Error(message)
+  const box = value.box
+  if (box !== null && !(object(box) && ['x', 'y', 'width', 'height'].every(k => finite(box[k])) && (box.width as number) >= 0 &&
+      (box.height as number) >= 0)) throw Error(message)
+  if (!Object.values(value.signals).every(v => typeof v === 'boolean' || typeof v === 'string')) throw Error(message)
+  return { time_ms: value.time_ms, state: value.state, box: box as LiveBox | null, signals: value.signals as LiveRecord['signals'] }
+}
+// Records the profile's live state of a capsule in the store, kept as retention says (person, count or span); the store
+// stamps the time, adds nothing when it equals the last record, and refuses a secret capsule or value, naming why.
+export async function recordLiveState(address: StoreAddress, capsule: string, record: Omit<LiveRecord, 'time_ms'>, retention: Retention,
+  fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<void> {
+  if (retention.keep === 'session' || retention.keep === 'device') throw Error('A session or device history is kept in the app, never in the store.')
+  await post(address, 'record_live_state', [address.profile, capsule, JSON.stringify(record), JSON.stringify(retention)], fetcher)
+}
+// The profile's live state of a capsule at a time, through the store's live_history_as_of procedure. Its reply is a Result:
+// [0, row] (seq, profile, capsule, time_ms, state, bounds, signals; LiveRecord in fork/capsule-store/src/lib.rs), or
+// [1, reason], which names the range the history covers or that it has none. A row for another profile or capsule, or
+// anything malformed, is refused.
+export async function liveHistoryAsOf(address: StoreAddress, capsule: string, timeMs: number,
+  fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<LiveAnswer> {
+  if (!unsigned(timeMs) || timeMs > 8.64e15) throw Error('A time is a whole number of milliseconds from 0 to 8640000000000000.')
+  const reply = await call(address, 'live_history_as_of', [capsule, timeMs, address.profile], fetcher)
+  if (Array.isArray(reply) && reply.length === 2 && reply[0] === 1 && typeof reply[1] === 'string') {
+    const reason = reply[1], escaped = capsule.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const range = new RegExp(`^Time ${timeMs} is (before|after) ${escaped}'s (?:live history began|last live-state record); its live history covers (\\d+) to (\\d+) \\(milliseconds since 1970\\)$`).exec(reason)
+    if (range) return { outside: range[1] as 'before' | 'after', start: Number(range[2]), end: Number(range[3]) }
+    if (reason === `${capsule} has no live history for ${address.profile}, so nothing is known of time ${timeMs}`) return { empty: true }
+    throw Error(`The store can't give ${capsule}'s live state: ${reason}`)
+  }
+  const message = 'The store\'s live_history_as_of reply is not a live-state record.'
+  if (!Array.isArray(reply) || reply.length !== 2 || reply[0] !== 0 || !Array.isArray(reply[1]) || reply[1].length !== 7) throw Error(message)
+  const [, profile, row, time, state, bounds, signals] = reply[1] as unknown[]
+  if (profile !== address.profile || row !== capsule || typeof state !== 'string' || typeof bounds !== 'string' || typeof signals !== 'string')
+    throw Error(message)
+  let parts: [unknown, unknown, unknown]
+  try { parts = [JSON.parse(state), JSON.parse(bounds), JSON.parse(signals)] } catch { throw Error(message) }
+  const record = liveRecord({ time_ms: time, state: parts[0], box: parts[1], signals: parts[2] })
+  if (record.time_ms > timeMs) throw Error(message)
+  return { record }
 }
 // An as-of reply: [0, [revision, values, unknown, forward]], or [1, reason]. Anything malformed, for a revision that isn't
 // the one asked for, or for another person, is refused.

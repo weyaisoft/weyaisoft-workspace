@@ -90,6 +90,7 @@ export function row(doc: ValueDocument, index = 0) {
 export interface StateRow { capsule: string; field: string; profile: string; value: unknown; revision: number }
 type Procedure = 'app_image' | 'setting_values' | 'person_state' | 'apply_change_set' | 'read_world_revision' | 'history' | 'undo_change_set'
   | 'setting_values_as_of' | 'setting_values_as_of_time' | 'lasting' | 'rollback_plan' | 'rollback_capsules' | 'image_as_of'
+  | 'record_live_state' | 'live_history_as_of'
 // A capsule in a rollback plan, as the store's rollback_plan writes it (fork/capsule-store/src/lib.rs RollbackCapsule).
 export interface PlannedJson { id: string; now: boolean; then: 'present' | 'absent' | 'unknown'; reason?: string
   added_by?: { capsule: string; field: string; side: 'refers' | 'needed' } }
@@ -122,7 +123,11 @@ export interface FakeStore {
   rollback?: (revision: number, capsules: string[]) => { listed?: PlannedJson[]; chosen?: PlannedJson[]; refusals?: string[] }
   // Goal 24d: the image the store draws as of a revision for a person, or the reason it refuses.
   asOfImage?: (revision: number, person: string | undefined) => unknown
+  // Goal 24e: the reason the store refuses a capsule's live-state record (a secret capsule or value), if it does.
+  liveRefusal?: (capsule: string, record: Record<string, unknown>) => string | undefined
 }
+// Goal 24e: a live-state row as the store keeps it (LiveRecord in fork/capsule-store/src/lib.rs), its parts as JSON text.
+export interface LiveRow { seq: number; profile: string; capsule: string; time_ms: number; state: string; bounds: string; signals: string }
 const TOKEN = /^[a-z][a-z0-9_-]{0,63}$/
 // A refusal as the store's reducer returns it: HTTP 530 with the compiler's report (fork/capsule-store/run-fork.py).
 const refused = (code: string, path: string, message: string) => new Response(JSON.stringify({ refusals: [{ phase: 'resolve', code,
@@ -135,6 +140,8 @@ export function fakeStore(store: FakeStore) {
     lasting: (store.lasting ?? []).map(r => ({ ...r })) }
   // The text of each change set it accepted, by the revision it made; entries given in history have none.
   const kept = new Map<number, Record<string, unknown>>()
+  // Goal 24e: the live-state rows the store keeps, in seq order.
+  const live: LiveRow[] = []
   // A stored value's address, keyed as the store's setting_id keys it, and a kept change set's set and reset entries.
   const address = (doc: Partial<ValueDocument>) => JSON.stringify([doc.capsule, doc.setting, doc.scope, doc.scope === 'personal' ? doc.person : null,
     doc.scope === 'locale' ? doc.locale : null])
@@ -164,7 +171,8 @@ export function fakeStore(store: FakeStore) {
     const name = /\/v1\/database\/[^/]+\/call\/([a-z_]+)$/.exec(url)?.[1] as Procedure | undefined
     if (!url.startsWith(at + '/v1/database/') || init.method !== 'POST' || !name ||
         !['app_image', 'setting_values', 'person_state', 'apply_change_set', 'read_world_revision', 'history', 'undo_change_set',
-          'setting_values_as_of', 'setting_values_as_of_time', 'lasting', 'rollback_plan', 'rollback_capsules', 'image_as_of'].includes(name))
+          'setting_values_as_of', 'setting_values_as_of_time', 'lasting', 'rollback_plan', 'rollback_capsules', 'image_as_of',
+          'record_live_state', 'live_history_as_of'].includes(name))
       return new Response('not found', { status: 404 })
     if ((name === 'apply_change_set' || name === 'undo_change_set' || name === 'rollback_capsules') && store.unreachableWrites) throw new TypeError('Failed to fetch')
     const raw = store.reply?.[name]
@@ -242,6 +250,42 @@ export function fakeStore(store: FakeStore) {
         const by = shown.findIndex(e => e.saved_ms > time), revision = shown[(by < 0 ? shown.length : by) - 1].revision
         return fetch(url.replace(/_time$/, ''), { method: 'POST', headers: init.headers, body: JSON.stringify([revision, body[1], body[2]]) })
       }
+    } else if (name === 'record_live_state') {
+      // record_live_state(profile, capsule, record, retention), as the store's: stamps the time, adds nothing when the record
+      // equals the capsule's last for the profile, and drops what the retention lets go; a refusal is HTTP 530 with its text.
+      if (!Array.isArray(body) || body.length !== 4 || !body.every(a => typeof a === 'string'))
+        return new Response('record_live_state takes four strings', { status: 400 })
+      const [profile, capsule, text, keepText] = body as string[]
+      const no = (reason: string) => new Response(reason, { status: 530 })
+      const record = JSON.parse(text) as Record<string, unknown>, keep = JSON.parse(keepText) as Record<string, unknown>
+      if (!profile) return no('A live-state record names its profile')
+      if (Object.keys(record).sort().join() !== 'box,signals,state') return no('A live-state record is {state, box, signals}')
+      if (keep.keep === 'session' || keep.keep === 'device') return no('A session or device history is kept in the app, never in the store')
+      const refusal = store.liveRefusal?.(capsule, record)
+      if (refusal) return no(refusal)
+      const rows = live.filter(r => r.profile === profile && r.capsule === capsule), last = rows.at(-1)
+      const parts = [JSON.stringify(record.state), JSON.stringify(record.box), JSON.stringify(record.signals)]
+      if (!last || JSON.stringify([JSON.parse(last.state), JSON.parse(last.bounds), JSON.parse(last.signals)]) !== JSON.stringify(parts.map(p => JSON.parse(p)))) {
+        const now = Date.now()
+        const drop = keep.keep === 'count' ? rows.slice(0, Math.max(0, rows.length + 1 - (keep.count as number)))
+          : keep.keep === 'span' ? rows.filter(r => r.time_ms < now - (keep.span_ms as number)) : []
+        for (const row of drop) live.splice(live.indexOf(row), 1)
+        live.push({ seq: (live.at(-1)?.seq ?? 0) + 1, profile, capsule, time_ms: now, state: parts[0], bounds: parts[1], signals: parts[2] })
+      }
+      return new Response('', { status: 200 })
+    } else if (name === 'live_history_as_of') {
+      // live_history_as_of(capsule, time_ms, profile), as the store's: [0, row], the profile's last record by then, or
+      // [1, reason] naming the times its history covers, or that it has none.
+      if (!Array.isArray(body) || body.length !== 3 || typeof body[0] !== 'string' || !Number.isSafeInteger(body[1]) || body[1] < 0 ||
+          typeof body[2] !== 'string') return new Response('live_history_as_of takes a string, a u64 and a string', { status: 400 })
+      const [capsule, time, profile] = body as [string, number, string]
+      const rows = live.filter(r => r.profile === profile && r.capsule === capsule)
+      const range = rows.length ? `its live history covers ${rows[0].time_ms} to ${rows.at(-1)!.time_ms} (milliseconds since 1970)` : ''
+      const row = [...rows].reverse().find(r => r.time_ms <= time)
+      reply = !rows.length ? [1, `${capsule} has no live history for ${profile}, so nothing is known of time ${time}`]
+        : time < rows[0].time_ms ? [1, `Time ${time} is before ${capsule}'s live history began; ${range}`]
+        : time > rows.at(-1)!.time_ms ? [1, `Time ${time} is after ${capsule}'s last live-state record; ${range}`]
+        : [0, [row!.seq, row!.profile, row!.capsule, row!.time_ms, row!.state, row!.bounds, row!.signals]]
     } else if (name === 'image_as_of') {
       // image_as_of(revision, person), as the store's: [0, [0, revision, image]], or [1, reason] when it can't redraw it.
       const person = Array.isArray(body) && body.length === 2 ? argument(body[1]) : false
@@ -490,5 +534,5 @@ export function fakeStore(store: FakeStore) {
     if (index < 0) values.push(doc); else values[index] = doc
     world.revision += 1
   }
-  return { fetch, calls, procedures, valueReads, changeSets, stateReads, write, writeValue, world }
+  return { fetch, calls, procedures, valueReads, changeSets, stateReads, write, writeValue, world, live }
 }
