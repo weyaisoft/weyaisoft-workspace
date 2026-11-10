@@ -59,7 +59,12 @@ test('every event, op, effect and port group in the matrix is one row, in the ma
   expect(op('clamp')['cas.map.drive_takes'][0]).toMatch(/\(T, one of int, decimal, duration, timestamp\)$/)
   expect(op('debounce')['cas.map.drive_ports_from']).toEqual(['the event, as outputs'])
   expect(op('program')['cas.map.drive_ports_from']).toEqual(['interface'])
-  expect(op('branch')['cas.map.drive_exits']).toEqual(['then', 'else', 'catch', 'finally', 'default'])
+  // Branch lists its fixed exits and says its cases or ranges add more (exits_from: branch_arms).
+  expect(op('branch')['cas.map.drive_exits']).toEqual(['then', 'else', 'catch', 'finally', 'default', 'one more for each case or range its settings give'])
+  // A source of exits this view has no word for is refused, never shown raw.
+  const odd = { ...matrix, ops: matrix.ops.map(each => each.name === 'branch' ? { ...each, exits_from: 'shape' } : each) }
+  expect(Object.fromEntries(driveSections(odd, say)[1].rows.find(row => row.id === 'branch')!.lines)['cas.map.drive_exits'].at(-1))
+    .toBe(words['cas.map.drive_exits_unknown'].text)
   expect(op('branch')['cas.map.drive_step']).toEqual(['yes'])
   // A {from} type says the rule that works it out, not a setting it doesn't have; a condition on a type variable's kinds
   // says when it holds; a unit on one is named; a port that exists only for some settings says which.

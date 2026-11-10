@@ -1110,7 +1110,7 @@ decisions:
       read alike; that rests on the data, and src/map-drives.test.tsx asserts it on the real file. Every entry is a closed disclosure row, as in Types, and each row is one
       Tab stop while the capsule is unfolded; drives.json loads in its own chunk. The tree moves to placement.order 3.
     consequences:
-      - "capsuleer-schemas/schemas/renderer-contracts.json lists drives among app_map's views; packages/cas/frame/pages.map.drives.json sets it; app/src/app-map.tsx MapDrives draws it with 74 CAS words."
+      - "capsuleer-schemas/schemas/renderer-contracts.json lists drives among app_map's views; packages/cas/frame/pages.map.drives.json sets it; app/src/app-map.tsx MapDrives draws it with 75 CAS words."
       - "app/src/map-drives.test.tsx proves every entry of drives.json is drawn with its lines; app/map-types-browser.test.mjs proves the capsule's place, folding and keyboard path at 1440, 375 and 320 px."
       - "The witnesses drives.json lists for each port group (the test capsules that prove a pairing) are not drawn; they are evidence for the checker, not something a person looks up."
   - id: matrix_in_app_map

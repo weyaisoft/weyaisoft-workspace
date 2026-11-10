@@ -833,6 +833,8 @@ export interface DriveSection { key: 'events' | 'ops' | 'effects' | 'values'; ro
 // belongs to. A type variable says the kinds it may be (and when, if only for some settings) and its unit; a {from} type
 // says the rule that works it out (core.schema.json's port type). A shape or rule it doesn't know says so rather than guess.
 const NUMBER = /^-?\d+(\.\d+)?$/
+// Where an op's further exits come from (exits_from), as core.schema.json's rules say; each has a word.
+const EXITS_FROM = ['branch_arms']
 const FROM = ['value_type', 'variable', 'inner', 'field', 'case_value', 'optional_case', 'optional_inner', 'list_result',
   'filtered_list', 'groups', 'result_type', 'state_field']
 export function kindWords(say: Say, type: unknown, vars: Record<string, TypeVar> = {}): string {
@@ -902,7 +904,9 @@ export function driveSections(drives: MatrixDrives, say: Say): DriveSection[] {
       ['cas.map.drive_takes', op.ports.filter(each => each.direction === 'in').map(each => port(each.name, each.type, each.many, op.type_vars, each.only_when))],
       ['cas.map.drive_gives', op.ports.filter(each => each.direction === 'out').map(each => port(each.name, each.type, each.many, op.type_vars, each.only_when))],
       ...(op.ports_from ? [['cas.map.drive_ports_from', source(op.ports_from)] as [string, string[]]] : []),
-      ...(op.exits || op.exits_from ? [['cas.map.drive_exits', op.exits ?? [say('cas.map.drive_exits_from', { from: op.exits_from! })]] as [string, string[]]] : []),
+      // Listed exits, then the ones a setting adds (branch's cases or ranges); an unknown source is refused, not guessed.
+      ...(op.exits || op.exits_from ? [['cas.map.drive_exits', [...(op.exits ?? []), ...(op.exits_from === undefined ? []
+        : [say(EXITS_FROM.includes(op.exits_from) ? `cas.map.drive_exits_from_${op.exits_from}` : 'cas.map.drive_exits_unknown')])]] as [string, string[]]] : []),
       ['cas.map.drive_params', Object.keys(op.params)], ['cas.map.drive_step', yes(op.step)], ['cas.map.drive_stateful', yes(op.stateful)]] })) },
     { key: 'effects', rows: drives.effects.map(effect => ({ id: effect.id, purpose: effect.purpose, lines: [
       ['cas.map.drive_handler', [effect.handler]], ['cas.map.drive_ports', effect.ports.map(each => port(each.name, each.value_type))],
