@@ -3178,6 +3178,7 @@ entries:
       - "Live check on a fresh copy of owner's store (temp/cas-22b, ports 3424/5294): Theme offered Dark and Light; Try a theme... with theme-blueprint.json added Blueprint; picking it set the grid wallpaper and a 9px pad and bevelled 20 capsules (25 before the review fix) with no page reload; no overflow at 1440 or 320; the focus ring 3px solid at -3px; back to Dark cleared every shape; 0 console errors."
       - "Reviews (internal review-high): round 1 fail - clipped shapes cut floating children and trapped their stacking, cut the app's corners, and hid an icon's badge and marker; fixed in f6a6c55f. Round 2 pass; its non-blocking points on triage."
       - "UI check (internal qa-high): pass - six pages at 1440, 375 and 320, keyboard only, Blueprint and four more shapes added through Try a theme...; Dark and Light unchanged; menus and the About modal close with Escape and return focus. Non-blocking points on triage."
+      - "Local gates at b766e1bc - scripts/ci.py --event pr --base origin/main passed (16 steps in 3022.1s, after merging origin/main and fixing test_dev_store_refresh for the Blueprint theme); scripts/validate_traceability.py --base origin/main passed."
     evidence:
       - app/src/theme.ts
       - app/src/theme.test.tsx
