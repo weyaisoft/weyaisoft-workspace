@@ -2,13 +2,13 @@
 // Goal 21 (REQ-0036, decision capsule_states): a capsule shows stale, loading and empty as stated, driven by the store's
 // state, state.loading_after_ms and state.show_empty, and a capsule with behaviour.signal_status on raises signal.status
 // as each state comes and goes. The app is drawn from the CAS image with the bar runtime and the built runtime module.
-import { act, cleanup, render, waitFor } from '@testing-library/react'
+import { act, cleanup, render, renderHook, waitFor } from '@testing-library/react'
 import { useMemo } from 'react'
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest'
 import cas from '../cas-image.json'
 import { ImageView } from './App'
 import { useBarRuntime, type BarRuntime } from './bar-runtime'
-import { capsuleState, isEmpty, type StoreState } from './capsule-state'
+import { capsuleState, isEmpty, useOverdue, type StoreState } from './capsule-state'
 import { givenImage, readImage, type AppImage } from './image'
 import { setFixed } from './fixtures/compiled'
 
@@ -55,6 +55,23 @@ test('a capsule is in one state at a time: error, then stale, loading, empty and
   expect(capsuleState({ error: false, stale: false, loading: false, empty: false })).toBe('ready')
 })
 
+test('a read is still seen overdue when its timer fires before the deadline', () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  try {
+    let now = 1000
+    vi.spyOn(performance, 'now').mockImplementation(() => now)
+    const { result } = renderHook(() => useOverdue(1000, 300))
+    expect(result.current).toBe(false)
+    // The timer fires on time by its own clock, while performance.now still reads a millisecond short.
+    now = 1299
+    act(() => { vi.advanceTimersByTime(300) })
+    expect(result.current).toBe(false)
+    now = 1300
+    act(() => { vi.advanceTimersByTime(1) })
+    expect(result.current).toBe(true)
+  } finally { vi.useRealTimers(); vi.restoreAllMocks() }
+})
+
 test('a table, chart, menu or logic graph with nothing to show is empty; a text capsule never is', () => {
   const { capsules } = compiled
   expect(isEmpty(compiled, capsules[ROOMS], 0)).toBe(true)
@@ -75,36 +92,36 @@ test('a table, chart, menu or logic graph with nothing to show is empty; a text 
 test('every capsule drawn from a stale store is marked stale in words, and the mark goes when the store is back', async () => {
   const { bar, surface, word, show } = app(compiled, { stale: true }, { pageId: 'cas.pages.home' })
   await waitFor(() => expect(bar().ready).toBe(true))
-  expect(surface(TEXT).dataset.state).toBe('stale')
-  expect(surface('cas.app').dataset.state).toBe('stale')
+  expect(surface(TEXT).dataset.capsuleState).toBe('stale')
+  expect(surface('cas.app').dataset.capsuleState).toBe('stale')
   expect(word(TEXT)).toBe('Stale')
   expect(surface(TEXT).getAttribute('aria-busy')).toBeNull()
   show({ stale: false })
-  expect(surface(TEXT).dataset.state).toBeUndefined()
+  expect(surface(TEXT).dataset.capsuleState).toBeUndefined()
   expect(word(TEXT)).toBeUndefined()
   // A static image (no store) is never stale.
   show(undefined)
-  expect(surface(TEXT).dataset.state).toBeUndefined()
+  expect(surface(TEXT).dataset.capsuleState).toBeUndefined()
 })
 
 test('a read shows loading only once it has lasted longer than the capsule\'s state.loading_after_ms', async () => {
   const image = structuredClone(compiled)
-  setFixed(image.capsules['cas.pages.home'], 'state.loading_after_ms', 60000)
+  setFixed(image.capsules['cas.pages.home'], 'state.loading_after_ms', 10000)
   const { bar, surface, word, show } = app(image, { stale: false }, { pageId: 'cas.pages.home' })
   await waitFor(() => expect(bar().ready).toBe(true))
   show({ stale: false, reading: performance.now() })
   // Quicker than the default 300 ms nothing is marked.
-  expect(surface(TEXT).dataset.state).toBeUndefined()
-  await waitFor(() => expect(surface(TEXT).dataset.state).toBe('loading'), { timeout: 3000 })
+  expect(surface(TEXT).dataset.capsuleState).toBeUndefined()
+  await waitFor(() => expect(surface(TEXT).dataset.capsuleState).toBe('loading'), { timeout: 3000 })
   expect(word(TEXT)).toBe('Loading')
   expect(surface(TEXT).getAttribute('aria-busy')).toBe('true')
-  // The page waits a minute before it shows loading.
-  expect(surface('cas.pages.home').dataset.state).toBeUndefined()
+  // The page waits ten seconds before it shows loading.
+  expect(surface('cas.pages.home').dataset.capsuleState).toBeUndefined()
   // Stale comes before loading.
   show({ stale: true, reading: performance.now() - 1000 })
-  expect(surface(TEXT).dataset.state).toBe('stale')
+  expect(surface(TEXT).dataset.capsuleState).toBe('stale')
   show({ stale: false })
-  expect(surface(TEXT).dataset.state).toBeUndefined()
+  expect(surface(TEXT).dataset.capsuleState).toBeUndefined()
   expect(surface(TEXT).getAttribute('aria-busy')).toBeNull()
 })
 
@@ -120,14 +137,14 @@ async function withTable(change?: (image: AppImage) => void) {
 test('an empty table says so in its body while state.show_empty is on, and stays empty without the words when it is off', async () => {
   const { bar, surface } = app(await withTable(), undefined, { pageId: 'cas.pages.home' })
   await waitFor(() => expect(bar().ready).toBe(true))
-  expect(surface(ROOMS).dataset.state).toBe('empty')
+  expect(surface(ROOMS).dataset.capsuleState).toBe('empty')
   expect(surface(ROOMS).querySelector('.capsule-empty')?.textContent).toBe('Nothing here yet')
-  expect(surface(TEXT).dataset.state).toBeUndefined()
+  expect(surface(TEXT).dataset.capsuleState).toBeUndefined()
   cleanup()
   const quiet = await withTable(image => setFixed(image.capsules[ROOMS], 'state.show_empty', false))
   const second = app(quiet, undefined, { pageId: 'cas.pages.home' })
   await waitFor(() => expect(second.bar().ready).toBe(true))
-  expect(second.surface(ROOMS).dataset.state).toBe('empty')
+  expect(second.surface(ROOMS).dataset.capsuleState).toBe('empty')
   expect(second.surface(ROOMS).querySelector('.capsule-empty')).toBeNull()
 })
 
@@ -150,4 +167,36 @@ test('a capsule with behaviour.signal_status on raises signal.status as stale an
   expect(raised).toHaveLength(2)
   await waitFor(() => { flush(); expect(raised).toEqual([`signal.status ${TEXT} stale`, `signal.status ${TEXT} ready`, `signal.status ${TEXT} loading`]) },
     { timeout: 3000 })
+  // The read ends: ready again.
+  show({ stale: false })
+  flush()
+  expect(raised.at(-1)).toBe(`signal.status ${TEXT} ready`)
+  expect(raised).toHaveLength(4)
+})
+
+test('a bar, whose frame says whether it is open, raises its capsule state as its status, never open or closed', async () => {
+  const image = structuredClone(compiled)
+  setFixed(image.capsules['cas.header'], 'behaviour.signal_status', true)
+  const { bar, raised, show, surface } = app(image, { stale: false }, { pageId: 'cas.pages.home' })
+  await waitFor(() => expect(bar().ready).toBe(true))
+  flush()
+  show({ stale: true })
+  flush()
+  expect(surface('cas.header').dataset.capsuleState).toBe('stale')
+  show({ stale: false })
+  flush()
+  expect(raised).toEqual(['signal.status cas.header stale', 'signal.status cas.header ready'])
+})
+
+test('an empty table raises signal.status empty when it comes back from stale', async () => {
+  const image = await withTable(image => setFixed(image.capsules[ROOMS], 'behaviour.signal_status', true))
+  const { bar, raised, show } = app(image, { stale: false }, { pageId: 'cas.pages.home' })
+  await waitFor(() => expect(bar().ready).toBe(true))
+  flush()
+  show({ stale: true })
+  flush()
+  expect(raised).toEqual([`signal.status ${ROOMS} stale`])
+  show({ stale: false })
+  flush()
+  expect(raised).toEqual([`signal.status ${ROOMS} stale`, `signal.status ${ROOMS} empty`])
 })

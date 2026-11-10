@@ -1100,7 +1100,7 @@ decisions:
       (the renderer draws text from the text table), the text schema holds no blank text, and counting a text capsule
       with no children as empty would mark every page's prose and the Notes tab alike. CAS holds no note text to
       empty, so the live check empties a table instead. Each state other than
-      ready and error puts data-state on the capsule's frame and, in a form that draws a heading (full, compact,
+      ready and error puts data-capsule-state on the capsule's frame and, in a form that draws a heading (full, compact,
       line), a short word after its title from the frame's text table - Loading, Stale - with aria-busy on a loading
       capsule; an empty capsule with state.show_empty on draws "Nothing here yet" in its body, and with it off draws no
       words but is still empty. The words are text, never colour alone, and none is a live region: the app's own notes

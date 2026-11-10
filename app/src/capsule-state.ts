@@ -33,15 +33,16 @@ export function isEmpty(image: AppImage, capsule: Capsule, children: number): bo
 }
 
 // Whether a read that started at since has lasted longer than ms; it turns true when it has. An off or non-finite ms
-// never does.
+// never does. A timer can fire a little before its deadline (setTimeout's clock isn't performance.now's), so each tick
+// that finds the read not yet overdue sets the timer again.
 export function useOverdue(since: number | undefined, ms: number): boolean {
-  const [, tick] = useState(0)
+  const [ticks, tick] = useState(0)
   const left = since === undefined || !Number.isFinite(ms) ? undefined : since + ms - performance.now()
   const due = left !== undefined && left <= 0
   useEffect(() => {
     if (left === undefined || due) return
     const timer = setTimeout(() => tick(n => n + 1), left)
     return () => clearTimeout(timer)
-  }, [since, ms, due]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [since, ms, due, ticks]) // eslint-disable-line react-hooks/exhaustive-deps
   return due
 }

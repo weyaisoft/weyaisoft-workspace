@@ -366,7 +366,7 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
     inside: id => elements.current.get(id)?.contains(document.activeElement) ?? false,
     token: barRuntime?.token,
     status: id => barRuntime?.leftOut?.[id] !== undefined || barRuntime?.errorFor(id) !== undefined ? 'error'
-      : (elements.current.get(id)?.dataset.state as Status | undefined) ?? 'ready',
+      : (elements.current.get(id)?.dataset.capsuleState as Status | undefined) ?? 'ready',
   }, barRuntime?.raise)
   const states = useMemo(() => ({ ...storeState, changed: signals.refresh }), [storeState, signals])
   // What a live machine run asks the app to do (goal 13): its notices show with the store's own.
@@ -871,7 +871,7 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
     const priority = floats ? floatRanks.get(id)! : stackingPriority(capsule), zIndex = priority > 1 ? priority : undefined
     useLayoutEffect(() => { elements.get(id)?.dispatchEvent(new Event('capsule-stack-change', { bubbles: true })) }, [id, floats, priority])
     const surface = <section data-capsule-id={id} data-renderer={capsule.renderer} data-form={shape}
-      data-floating={floats ? 'true' : undefined} data-state={shownState} aria-busy={state === 'loading' ? true : undefined}
+      data-floating={floats ? 'true' : undefined} data-capsule-state={shownState} aria-busy={state === 'loading' ? true : undefined}
       data-frameless={setting(capsule, 'appearance.frameless') === true ? 'true' : undefined}
       data-part={outerPart(capsule.renderer ?? '', shape)} data-part-of={id} tabIndex={0}
       aria-label={floating ? `${title ?? ''} (${floatingLabel})` : title} data-pop-out={frame.machines?.popOut(id)} {...extra}
