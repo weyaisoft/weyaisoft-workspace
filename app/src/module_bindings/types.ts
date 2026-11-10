@@ -114,6 +114,8 @@ export const LiveRecord = __t.object("LiveRecord", {
   state: __t.string(),
   bounds: __t.string(),
   signals: __t.string(),
+  heldMs: __t.u64(),
+  spanMs: __t.u64(),
 });
 export type LiveRecord = __Infer<typeof LiveRecord>;
 

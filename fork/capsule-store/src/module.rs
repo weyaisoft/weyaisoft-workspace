@@ -52,6 +52,12 @@ impl Backend for Tables<'_> {
         for seq in drop { self.0.db.live_history().seq().delete(seq); }
         self.0.db.live_history().try_insert(row).map(|r| r.seq).map_err(|e| e.to_string())
     }
+    fn update_live(&mut self, row: LiveRecord, drop: &[u64]) -> Result<(), String> {
+        for seq in drop { self.0.db.live_history().seq().delete(seq); }
+        if self.0.db.live_history().seq().find(row.seq).is_none() { return Err(format!("Live-state record {} is not kept", row.seq)); }
+        self.0.db.live_history().seq().update(row);
+        Ok(())
+    }
     fn now_ms(&self) -> u64 { u64::try_from(self.0.timestamp.to_micros_since_unix_epoch() / 1000).unwrap_or(0) }
     fn take_cache(&mut self) -> SessionCache { CACHE.with(|cache| std::mem::take(&mut *cache.borrow_mut())) }
     fn put_cache(&mut self, value: SessionCache) { CACHE.with(|cache| *cache.borrow_mut() = value); }

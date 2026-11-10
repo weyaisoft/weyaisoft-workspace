@@ -45,6 +45,14 @@ fn an_as_of_query_returns_the_state_that_held_and_a_time_outside_names_the_range
     assert_eq!(live_history_as_of(&store, NOTE, START_MS + 2001, "owner"),
         Err(format!("Time {} is after {NOTE}'s last live-state record; {range}", START_MS + 2001)));
     assert!(live_history_as_of(&store, "cas.app", START_MS, "owner").unwrap_err().contains("cas.app has no live history for owner"));
+    // The same record again adds none but moves the coverage on: the last state is known to hold up to then.
+    assert_eq!(at(&mut store, "owner", 90.0, 2500, &person()), Ok(None));
+    assert_eq!(store.live.len(), 3);
+    assert_eq!(x_of(&live_history_as_of(&store, NOTE, START_MS + 2400, "owner").unwrap()), 90.0);
+    assert_eq!(x_of(&live_history_as_of(&store, NOTE, START_MS + 2500, "owner").unwrap()), 90.0);
+    assert_eq!(live_history_as_of(&store, NOTE, START_MS + 2501, "owner"),
+        Err(format!("Time {} is after {NOTE}'s last live-state record; its live history covers {} to {} (milliseconds since 1970)",
+            START_MS + 2501, START_MS, START_MS + 2500)));
 }
 
 #[test]
@@ -71,12 +79,34 @@ fn retention_limits_are_kept() {
     assert_eq!(kept, [40.0, 50.0]);
     assert_eq!(store.live.values().filter(|r| r.profile == "mia").count(), 1);
     assert!(live_history_as_of(&store, NOTE, START_MS + 1000, "owner").unwrap_err().contains(&format!("covers {} to {}", START_MS + 2000, START_MS + 3000)));
-    // A span drops what is older than it when the next record comes.
+    // A span lets go the times before now less the span: a record whose coverage (to the next record's time) ended
+    // before then is dropped when the next record comes, and the history starts at now less the span.
     let mut store = loaded();
     let span = json!({"keep":"span","span_ms":1500}).to_string();
     for (x, time) in [(20.0, 0), (30.0, 1000), (40.0, 2000), (50.0, 3000)] { at(&mut store, "owner", x, time, &span).unwrap(); }
     let kept: Vec<(u64, f64)> = store.live.values().map(|r| (r.time_ms - START_MS, x_of(r))).collect();
-    assert_eq!(kept, [(2000, 40.0), (3000, 50.0)]);
+    assert_eq!(kept, [(1000, 30.0), (2000, 40.0), (3000, 50.0)]);
+    let covers = |from: u64, to: u64| format!("its live history covers {} to {} (milliseconds since 1970)", START_MS + from, START_MS + to);
+    assert_eq!(x_of(&live_history_as_of(&store, NOTE, START_MS + 1500, "owner").unwrap()), 30.0);
+    assert!(live_history_as_of(&store, NOTE, START_MS + 1499, "owner").unwrap_err().ends_with(&covers(1500, 3000)));
+    // With no new record, a read later still lets those times go.
+    store.clock_ms = START_MS + 4000;
+    assert_eq!(live_history_as_of(&store, NOTE, START_MS + 2400, "owner"),
+        Err(format!("Time {} is before {NOTE}'s live history began; {}", START_MS + 2400, covers(2500, 3000))));
+    assert_eq!(x_of(&live_history_as_of(&store, NOTE, START_MS + 2500, "owner").unwrap()), 40.0);
+    store.clock_ms = START_MS + 10000;
+    assert!(live_history_as_of(&store, NOTE, START_MS + 3000, "owner").unwrap_err().contains("has no live history for owner"));
+    // The same record again keeps the last one held up to now, and drops those the span let go.
+    assert_eq!(at(&mut store, "owner", 50.0, 10000, &span), Ok(None));
+    let kept: Vec<(u64, u64)> = store.live.values().map(|r| (r.time_ms - START_MS, r.held_ms - START_MS)).collect();
+    assert_eq!(kept, [(3000, 10000)]);
+    assert_eq!(x_of(&live_history_as_of(&store, NOTE, START_MS + 9000, "owner").unwrap()), 50.0);
+    assert!(live_history_as_of(&store, NOTE, START_MS + 8499, "owner").unwrap_err().ends_with(&covers(8500, 10000)));
+    // A count lowered since is kept on the next record, equal or not.
+    let mut store = loaded();
+    for (x, time) in [(20.0, 0), (30.0, 1000), (40.0, 2000)] { at(&mut store, "owner", x, time, &person()).unwrap(); }
+    assert_eq!(at(&mut store, "owner", 40.0, 2500, &json!({"keep":"count","count":1}).to_string()), Ok(None));
+    assert_eq!(store.live.values().map(x_of).collect::<Vec<_>>(), [40.0]);
     // Person keeps them all.
     let mut store = loaded();
     for (x, time) in [(20.0, 0), (30.0, 1000), (40.0, 2000)] { at(&mut store, "owner", x, time, &person()).unwrap(); }

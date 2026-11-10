@@ -127,7 +127,19 @@ export interface FakeStore {
   liveRefusal?: (capsule: string, record: Record<string, unknown>) => string | undefined
 }
 // Goal 24e: a live-state row as the store keeps it (LiveRecord in fork/capsule-store/src/lib.rs), its parts as JSON text.
-export interface LiveRow { seq: number; profile: string; capsule: string; time_ms: number; state: string; bounds: string; signals: string }
+export interface LiveRow { seq: number; profile: string; capsule: string; time_ms: number; state: string; bounds: string; signals: string
+  held_ms: number; span_ms: number }
+// Where a capsule's rows (seq order) still cover at `now`, as the store's live_cover: how many of the oldest a span lets
+// go, and the first time covered. A row covers to the next one's time, the last to its held_ms.
+function liveCover(rows: LiveRow[], now: number): [number, number] {
+  const last = rows.at(-1)
+  if (!last) return [0, 0]
+  if (!last.span_ms) return [0, rows[0].time_ms]
+  const from = Math.max(0, now - last.span_ms)
+  let gone = rows.findIndex((row, i) => (rows[i + 1]?.time_ms ?? row.held_ms) >= from)
+  if (gone < 0) gone = rows.length
+  return [gone, rows[gone] ? Math.max(rows[gone].time_ms, from) : from]
+}
 const TOKEN = /^[a-z][a-z0-9_-]{0,63}$/
 // A refusal as the store's reducer returns it: HTTP 530 with the compiler's report (fork/capsule-store/run-fork.py).
 const refused = (code: string, path: string, message: string) => new Response(JSON.stringify({ refusals: [{ phase: 'resolve', code,
@@ -251,8 +263,9 @@ export function fakeStore(store: FakeStore) {
         return fetch(url.replace(/_time$/, ''), { method: 'POST', headers: init.headers, body: JSON.stringify([revision, body[1], body[2]]) })
       }
     } else if (name === 'record_live_state') {
-      // record_live_state(profile, capsule, record, retention), as the store's: stamps the time, adds nothing when the record
-      // equals the capsule's last for the profile, and drops what the retention lets go; a refusal is HTTP 530 with its text.
+      // record_live_state(profile, capsule, record, retention), as the store's: stamps the time, adds none when the record
+      // equals the capsule's last for the profile (its held_ms moves to now), and drops what the retention lets go; a
+      // refusal is HTTP 530 with its text.
       if (!Array.isArray(body) || body.length !== 4 || !body.every(a => typeof a === 'string'))
         return new Response('record_live_state takes four strings', { status: 400 })
       const [profile, capsule, text, keepText] = body as string[]
@@ -265,13 +278,15 @@ export function fakeStore(store: FakeStore) {
       if (refusal) return no(refusal)
       const rows = live.filter(r => r.profile === profile && r.capsule === capsule), last = rows.at(-1)
       const parts = [JSON.stringify(record.state), JSON.stringify(record.box), JSON.stringify(record.signals)]
-      if (!last || JSON.stringify([JSON.parse(last.state), JSON.parse(last.bounds), JSON.parse(last.signals)]) !== JSON.stringify(parts.map(p => JSON.parse(p)))) {
-        const now = Date.now()
-        const drop = keep.keep === 'count' ? rows.slice(0, Math.max(0, rows.length + 1 - (keep.count as number)))
-          : keep.keep === 'span' ? rows.filter(r => r.time_ms < now - (keep.span_ms as number)) : []
-        for (const row of drop) live.splice(live.indexOf(row), 1)
-        live.push({ seq: (live.at(-1)?.seq ?? 0) + 1, profile, capsule, time_ms: now, state: parts[0], bounds: parts[1], signals: parts[2] })
+      const now = Date.now(), span_ms = keep.keep === 'span' ? keep.span_ms as number : 0
+      if (last && JSON.stringify([JSON.parse(last.state), JSON.parse(last.bounds), JSON.parse(last.signals)]) === JSON.stringify(parts.map(p => JSON.parse(p)))) {
+        last.held_ms = Math.max(last.held_ms, now); last.span_ms = span_ms
+      } else {
+        const row = { seq: (live.at(-1)?.seq ?? 0) + 1, profile, capsule, time_ms: now, state: parts[0], bounds: parts[1], signals: parts[2], held_ms: now, span_ms }
+        live.push(row); rows.push(row)
       }
+      const gone = keep.keep === 'count' ? Math.max(0, rows.length - (keep.count as number)) : keep.keep === 'span' ? liveCover(rows, now)[0] : 0
+      for (const row of rows.slice(0, gone)) live.splice(live.indexOf(row), 1)
       return new Response('', { status: 200 })
     } else if (name === 'live_history_as_of') {
       // live_history_as_of(capsule, time_ms, profile), as the store's: [0, row], the profile's last record by then, or
@@ -279,13 +294,14 @@ export function fakeStore(store: FakeStore) {
       if (!Array.isArray(body) || body.length !== 3 || typeof body[0] !== 'string' || !Number.isSafeInteger(body[1]) || body[1] < 0 ||
           typeof body[2] !== 'string') return new Response('live_history_as_of takes a string, a u64 and a string', { status: 400 })
       const [capsule, time, profile] = body as [string, number, string]
-      const rows = live.filter(r => r.profile === profile && r.capsule === capsule)
-      const range = rows.length ? `its live history covers ${rows[0].time_ms} to ${rows.at(-1)!.time_ms} (milliseconds since 1970)` : ''
+      const all = live.filter(r => r.profile === profile && r.capsule === capsule)
+      const [gone, start] = liveCover(all, Date.now()), rows = all.slice(gone), end = rows.at(-1)?.held_ms
+      const range = `its live history covers ${start} to ${end} (milliseconds since 1970)`
       const row = [...rows].reverse().find(r => r.time_ms <= time)
-      reply = !rows.length ? [1, `${capsule} has no live history for ${profile}, so nothing is known of time ${time}`]
-        : time < rows[0].time_ms ? [1, `Time ${time} is before ${capsule}'s live history began; ${range}`]
-        : time > rows.at(-1)!.time_ms ? [1, `Time ${time} is after ${capsule}'s last live-state record; ${range}`]
-        : [0, [row!.seq, row!.profile, row!.capsule, row!.time_ms, row!.state, row!.bounds, row!.signals]]
+      reply = end === undefined ? [1, `${capsule} has no live history for ${profile}, so nothing is known of time ${time}`]
+        : time < start ? [1, `Time ${time} is before ${capsule}'s live history began; ${range}`]
+        : time > end ? [1, `Time ${time} is after ${capsule}'s last live-state record; ${range}`]
+        : [0, [row!.seq, row!.profile, row!.capsule, row!.time_ms, row!.state, row!.bounds, row!.signals, row!.held_ms, row!.span_ms]]
     } else if (name === 'image_as_of') {
       // image_as_of(revision, person), as the store's: [0, [0, revision, image]], or [1, reason] when it can't redraw it.
       const person = Array.isArray(body) && body.length === 2 ? argument(body[1]) : false

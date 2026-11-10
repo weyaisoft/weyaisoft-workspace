@@ -176,6 +176,12 @@ impl Backend for MemoryStore {
         self.live.insert(row.seq, row);
         Ok(self.live_seq)
     }
+    fn update_live(&mut self, row: LiveRecord, drop: &[u64]) -> Result<(), String> {
+        for seq in drop { self.live.remove(seq); }
+        let kept = self.live.get_mut(&row.seq).ok_or_else(|| format!("Live-state record {} is not kept", row.seq))?;
+        *kept = row;
+        Ok(())
+    }
     fn now_ms(&self) -> u64 { self.clock_ms }
     fn take_cache(&mut self) -> SessionCache { std::mem::take(&mut self.cache) }
     fn put_cache(&mut self, cache: SessionCache) { self.cache = cache; }

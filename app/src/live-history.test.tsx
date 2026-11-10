@@ -8,7 +8,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App } from './App'
 import type { AppImage, Capsule } from './image'
 import { schemaDigests } from './schema-digest'
-import { forgetSession, historyCapsules, liveStateAt, liveStateOf, retentionOf, useLiveHistory } from './live-history'
+import { confirmLive, forgetSession, historyCapsules, liveStateAt, liveStateInSecond, liveStateOf, retentionOf, useLiveHistory } from './live-history'
 import { ukWall } from './history-diff'
 import { liveHistoryAsOf, recordLiveState, type LiveBox, type StoreAddress } from './store'
 import { live } from './fixtures/live-connection'
@@ -74,16 +74,39 @@ test('the store keeps a capsule\'s records as the retention says and answers a t
   const fake = fakeStore({ image: await image() })
   const at = async (time: number, x: number) => { vi.setSystemTime(time); await recordLiveState(address, LIST, record(x), { keep: 'count', count: 2 }, fake.fetch) }
   await at(NOON, 1)
-  await at(NOON + 1000, 1) // the same as the last record: nothing added
+  await at(NOON + 1000, 1) // the same as the last record: none added, but it is known to hold up to then
+  expect(fake.live.map(r => [r.time_ms, r.held_ms])).toEqual([[NOON, NOON + 1000]])
   await at(NOON + 2000, 2)
   await at(NOON + 3000, 3) // the third goes past the count of 2, so the oldest goes
   expect(fake.live.map(r => [r.capsule, r.time_ms])).toEqual([[LIST, NOON + 2000], [LIST, NOON + 3000]])
   expect(fake.calls.filter(c => c.url.endsWith('/call/record_live_state')).at(-1)!.body)
     .toEqual([PROFILE, LIST, JSON.stringify(record(3)), JSON.stringify({ keep: 'count', count: 2 })])
-  expect(await liveHistoryAsOf(address, LIST, NOON + 2500, fake.fetch)).toEqual({ record: { time_ms: NOON + 2000, ...record(2) } })
-  expect(await liveHistoryAsOf(address, LIST, NOON + 3000, fake.fetch)).toEqual({ record: { time_ms: NOON + 3000, ...record(3) } })
+  const held = (time: number, x: number, until = time) => ({ record: { time_ms: time, ...record(x), held_ms: until } })
+  expect(await liveHistoryAsOf(address, LIST, NOON + 2500, fake.fetch)).toEqual(held(NOON + 2000, 2))
+  expect(await liveHistoryAsOf(address, LIST, NOON + 3000, fake.fetch)).toEqual(held(NOON + 3000, 3))
   expect(await liveHistoryAsOf(address, LIST, NOON + 1999, fake.fetch)).toEqual({ outside: 'before', start: NOON + 2000, end: NOON + 3000 })
   expect(await liveHistoryAsOf(address, LIST, NOON + 3001, fake.fetch)).toEqual({ outside: 'after', start: NOON + 2000, end: NOON + 3000 })
+  // The same record again moves the coverage on, so a time up to then is answered.
+  await at(NOON + 9000, 3)
+  expect(await liveHistoryAsOf(address, LIST, NOON + 8000, fake.fetch)).toEqual(held(NOON + 3000, 3, NOON + 9000))
+  expect(await liveHistoryAsOf(address, LIST, NOON + 9001, fake.fetch)).toEqual({ outside: 'after', start: NOON + 2000, end: NOON + 9000 })
+  // A UK time names a whole second: one that holds the history's last record is answered with it.
+  vi.stubGlobal('fetch', fake.fetch)
+  await at(NOON + 10400, 4)
+  expect(await liveStateInSecond(address, LIST, { keep: 'count', count: 2 }, NOON + 10000)).toEqual(held(NOON + 10400, 4))
+  expect(await liveStateInSecond(address, LIST, { keep: 'count', count: 2 }, NOON + 11000)).toEqual({ outside: 'after', start: NOON + 3000, end: NOON + 10400 })
+  // A span lets go the times before now less the span when read, with no new record.
+  const spanned = fakeStore({ image: await image() }), span = { keep: 'span', span_ms: 1500 } as const
+  for (const [time, x] of [[NOON, 1], [NOON + 1000, 2], [NOON + 2000, 3]]) { vi.setSystemTime(time); await recordLiveState(address, LIST, record(x), span, spanned.fetch) }
+  vi.setSystemTime(NOON + 2600)
+  expect(await liveHistoryAsOf(address, LIST, NOON + 1099, spanned.fetch)).toEqual({ outside: 'before', start: NOON + 1100, end: NOON + 2000 })
+  expect(await liveHistoryAsOf(address, LIST, NOON + 1100, spanned.fetch)).toEqual(held(NOON + 1000, 2, NOON + 1000))
+  vi.setSystemTime(NOON + 5000)
+  expect(await liveHistoryAsOf(address, LIST, NOON + 2000, spanned.fetch)).toEqual({ empty: true })
+  // A record made as the page goes away is sent with keepalive.
+  const inits: RequestInit[] = []
+  await recordLiveState(address, LIST, record(1), { keep: 'person' }, (url, init) => { inits.push(init); return fake.fetch(url, init) }, true)
+  expect(inits.map(init => init.keepalive)).toEqual([true])
   expect(await liveHistoryAsOf(address, 'cas.app', NOON, fake.fetch)).toEqual({ empty: true })
   expect(await liveHistoryAsOf({ ...address, profile: 'someone' }, LIST, NOON + 2500, fake.fetch)).toEqual({ empty: true })
   // The store's refusal is named; a session or device history never goes to the store; a time that isn't one is refused.
@@ -95,13 +118,15 @@ test('the store keeps a capsule\'s records as the retention says and answers a t
 })
 
 test('a reply for another profile or capsule, a later time or a malformed record is refused', async () => {
-  const row = (profile: string, capsule: string, time: number, box = JSON.stringify(record(1).box)) =>
-    ({ live_history_as_of: { body: JSON.stringify([0, [1, profile, capsule, time, '{}', box, '{}']]) } })
+  const row = (profile: string, capsule: string, time: number, box = JSON.stringify(record(1).box), held: unknown = time, span: unknown = 0) =>
+    ({ live_history_as_of: { body: JSON.stringify([0, [1, profile, capsule, time, '{}', box, '{}', held, span]]) } })
   const ask = async (reply: ReturnType<typeof row>) => liveHistoryAsOf(address, LIST, NOON, fakeStore({ image: await image(), reply }).fetch)
-  expect(await ask(row(PROFILE, LIST, NOON))).toEqual({ record: { time_ms: NOON, state: {}, box: record(1).box, signals: {} } })
-  for (const reply of [row('someone', LIST, NOON), row(PROFILE, 'cas.app', NOON), row(PROFILE, LIST, NOON + 1)])
+  expect(await ask(row(PROFILE, LIST, NOON))).toEqual({ record: { time_ms: NOON, state: {}, box: record(1).box, signals: {}, held_ms: NOON } })
+  for (const reply of [row('someone', LIST, NOON), row(PROFILE, 'cas.app', NOON), row(PROFILE, LIST, NOON + 1),
+    row(PROFILE, LIST, NOON, undefined, NOON, -1), { live_history_as_of: { body: JSON.stringify([0, [1, PROFILE, LIST, NOON, '{}', 'null', '{}']]) } }])
     await expect(ask(reply)).rejects.toThrow('The store\'s live_history_as_of reply is not a live-state record.')
   await expect(ask(row(PROFILE, LIST, NOON, JSON.stringify({ x: 1, y: 2, width: -1, height: 3 })))).rejects.toThrow('A live-state record is malformed.')
+  await expect(ask(row(PROFILE, LIST, NOON, undefined, NOON - 1))).rejects.toThrow('A live-state record is malformed.')
   await expect(ask({ live_history_as_of: { body: JSON.stringify([1, 'The store is having a bad day']) } }))
     .rejects.toThrow(`The store can't give ${LIST}'s live state: The store is having a bad day`)
 })
@@ -119,6 +144,26 @@ test('a session history is kept in memory, only when the live state differs from
   hook.rerender({ paused: false })
   await new Promise(resolve => requestAnimationFrame(resolve))
   expect(await liveStateAt(address, LIST, { keep: 'session' }, 8.64e15)).toEqual(first)
+  // As the page goes away, or before Where was it? reads, the same state is recorded again: no record is added, and the
+  // history covers up to then; never while paused.
+  const end = (answer: Awaited<ReturnType<typeof liveStateAt>>) => 'outside' in answer ? answer.end : NaN
+  const covered = async () => end(await liveStateAt(address, LIST, { keep: 'session' }, 8.64e15))
+  const recordedAt = async () => (await last('session') as { record: { time_ms: number } }).record.time_ms
+  const was = await covered(), time = await recordedAt()
+  await new Promise(resolve => setTimeout(resolve, 5))
+  window.dispatchEvent(new Event('pagehide'))
+  const gone = await covered()
+  expect(gone).toBeGreaterThan(was)
+  await new Promise(resolve => setTimeout(resolve, 5))
+  await confirmLive()
+  expect(await covered()).toBeGreaterThan(gone)
+  expect(await recordedAt()).toBe(time)
+  hook.rerender({ paused: true })
+  const paused = await covered()
+  await new Promise(resolve => setTimeout(resolve, 5))
+  await confirmLive()
+  expect(await covered()).toBe(paused)
+  hook.rerender({ paused: false })
   // A box that moves is recorded again.
   box = { x: 5, y: 2, width: 3, height: 4 }
   window.dispatchEvent(new Event('resize'))
@@ -148,27 +193,36 @@ async function history(keep: Record<string, unknown>, overrides = {}) {
 
 test('Where was it? names what a capsule\'s live state was at a UK time, and the range when the time is outside it', async () => {
   vi.useFakeTimers({ toFake: ['Date'] })
-  vi.setSystemTime(NOON)
+  vi.setSystemTime(NOON + 400)
   const { fake, form } = await history({})
   await waitFor(() => expect(fake.live.filter(r => r.capsule === LIST).length).toBeGreaterThan(0))
   const recorded = fake.live.filter(r => r.capsule === LIST).at(-1)!
   expect(JSON.parse(recorded.state)['state.history']).toBe(true)
+  expect(recorded.time_ms).toBe(NOON + 400)
   vi.setSystemTime(NOON + 5000)
   const at = within(form).getByLabelText('At (UK time)')
-  // A record answers from its time to the last record's; a time after that is outside the history, never guessed.
+  // The UK time names the whole second 12:00:00, which holds the record made at 12:00:00.400.
   fireEvent.change(at, { target: { value: ukWall(NOON) } })
   fireEvent.click(within(form).getByRole('button', { name: 'Look' }))
   const heading = await within(form).findByText(/, as recorded at 10 Nov 2026, 12:00:00 GMT$/)
   expect(heading).toHaveTextContent(/at 10 Nov 2026, 12:00:00 GMT, as recorded/)
   expect(within(form).getByText(/^(Box: x .* px|Not drawn)$/)).toBeInTheDocument()
+  // A word is shown as itself, not quoted.
+  expect(within(form).queryByText(/: ".*"$/)).toBeNull()
+  // Looking records what is shown again first, so a time up to now (12:00:05) is answered with the state that held.
+  fireEvent.change(at, { target: { value: ukWall(NOON + 3000) } })
+  fireEvent.click(within(form).getByRole('button', { name: 'Look' }))
+  expect(await within(form).findByText(/^.* at 10 Nov 2026, 12:00:03 GMT, as recorded at 10 Nov 2026, 12:00:00 GMT$/)).toBeInTheDocument()
+  expect(fake.live.filter(r => r.capsule === LIST).at(-1)!.held_ms).toBe(NOON + 5000)
   fireEvent.change(at, { target: { value: ukWall(NOON - 60000) } })
   fireEvent.click(within(form).getByRole('button', { name: 'Look' }))
   expect(await within(form).findByRole('alert')).toHaveTextContent(
     /^10 Nov 2026, 11:59:00 GMT is before .*'s live history, which covers 10 Nov 2026, 12:00:00 GMT to /)
   expect(within(form).queryByText(/as recorded at/)).toBeNull()
-  fireEvent.change(at, { target: { value: ukWall(NOON + 3000) } })
+  fireEvent.change(at, { target: { value: ukWall(NOON + 60000) } })
   fireEvent.click(within(form).getByRole('button', { name: 'Look' }))
-  await waitFor(() => expect(within(form).getByRole('alert')).toHaveTextContent(/^10 Nov 2026, 12:00:03 GMT is after .*'s last record; its live history covers /))
+  await waitFor(() => expect(within(form).getByRole('alert')).toHaveTextContent(
+    /^10 Nov 2026, 12:01:00 GMT is after .*'s last record; its live history covers 10 Nov 2026, 12:00:00 GMT to 10 Nov 2026, 12:00:05 GMT\.$/))
 })
 
 test('Where was it? says when no capsule keeps a live history, and when the store refused the last record', async () => {

@@ -46,10 +46,11 @@ export function liveStateOf(image: AppImage, id: string): Record<string, unknown
   return state
 }
 
-// What held at a time in a history kept in order: the last record at or before it, or the range when it is outside.
+// What held at a time in a history kept in order: the last record at or before it, or the range when it is outside. The
+// history covers up to the last time its last state was recorded again (held_ms).
 export function answerAt(records: readonly LiveRecord[], time: number): LiveAnswer {
   if (!records.length) return { empty: true }
-  const start = records[0].time_ms, end = records[records.length - 1].time_ms
+  const last = records[records.length - 1], start = records[0].time_ms, end = last.held_ms ?? last.time_ms
   if (time < start || time > end) return { outside: time < start ? 'before' : 'after', start, end }
   return { record: [...records].reverse().find(r => r.time_ms <= time)! }
 }
@@ -70,13 +71,18 @@ function deviceRecords(key: string): LiveRecord[] {
   if (!Array.isArray(records)) throw Error('The live history kept on this device is unreadable.')
   try { return records.map(liveRecord) } catch { throw Error('The live history kept on this device is unreadable.') }
 }
-const parts = (record: Omit<LiveRecord, 'time_ms'>) => JSON.stringify({ state: record.state, box: record.box, signals: record.signals })
-// Adds a record on this device unless it equals the last one kept. When the browser's storage is full (its own limit),
-// the oldest records go, one at a time, until the new one fits.
+const parts = (record: Omit<LiveRecord, 'time_ms' | 'held_ms'>) => JSON.stringify({ state: record.state, box: record.box, signals: record.signals })
+// Adds a record to a history unless it equals the last one, whose coverage then runs to the new one's time.
+function added(records: LiveRecord[], record: LiveRecord) {
+  const last = records[records.length - 1]
+  if (last && parts(last) === parts(record)) last.held_ms = Math.max(last.held_ms ?? last.time_ms, record.time_ms)
+  else records.push({ ...record, held_ms: record.time_ms })
+}
+// Adds a record on this device (added). When the browser's storage is full (its own limit), the oldest records go, one at
+// a time, until the new one fits.
 function keepOnDevice(key: string, record: LiveRecord) {
   const records = deviceRecords(key)
-  if (records.length && parts(records[records.length - 1]) === parts(record)) return
-  records.push(record)
+  added(records, record)
   for (;;) {
     try { window.localStorage.setItem(deviceKey(key), JSON.stringify(records)); return } catch (error) {
       if (records.length <= 1) throw Error(`This device's storage refused the record: ${(error as Error).message}`)
@@ -96,17 +102,14 @@ function noteFailure(key: string, reason: string | undefined) {
 const watchFailures = (watcher: () => void) => { watchers.add(watcher); return () => { watchers.delete(watcher) } }
 // Records go to the store one after another for each capsule, so they arrive in the order they were seen.
 const queues = new Map<string, Promise<void>>()
-function keep(address: StoreAddress | undefined, capsule: string, record: LiveRecord, retention: Retention): Promise<void> {
+function keep(address: StoreAddress | undefined, capsule: string, record: LiveRecord, retention: Retention, keepalive = false): Promise<void> {
   const key = keyOf(address, capsule)
-  if (retention.keep === 'session') {
-    const records = session.get(key) ?? session.set(key, []).get(key)!
-    if (!records.length || parts(records[records.length - 1]) !== parts(record)) records.push(record)
-    return Promise.resolve()
-  }
+  if (retention.keep === 'session') { added(session.get(key) ?? session.set(key, []).get(key)!, record); return Promise.resolve() }
   if (retention.keep === 'device') { keepOnDevice(key, record); return Promise.resolve() }
   if (!address) return Promise.reject(Error('No store is open, so a history kept in the store can\'t be recorded.'))
-  const { time_ms: _, ...sent } = record
-  const next = (queues.get(key) ?? Promise.resolve()).catch(() => undefined).then(() => recordLiveState(address, capsule, sent, retention))
+  const { time_ms: _, held_ms: __, ...sent } = record
+  const next = (queues.get(key) ?? Promise.resolve()).catch(() => undefined)
+    .then(() => recordLiveState(address, capsule, sent, retention, undefined, keepalive))
   queues.set(key, next)
   return next
 }
@@ -117,36 +120,51 @@ export async function liveStateAt(address: StoreAddress | undefined, capsule: st
   if (!address) throw Error('No store is open, so a history kept in the store can\'t be read.')
   return liveHistoryAsOf(address, capsule, time)
 }
+// What held in the whole second that starts at `second` (a UK time names a whole second; records carry milliseconds): the
+// state at its last millisecond, or, when the history ends within that second, at the history's end.
+export async function liveStateInSecond(address: StoreAddress | undefined, capsule: string, retention: Retention, second: number): Promise<LiveAnswer> {
+  const answer = await liveStateAt(address, capsule, retention, second + 999)
+  if ('outside' in answer && answer.outside === 'after' && answer.end >= second) return liveStateAt(address, capsule, retention, answer.end)
+  return answer
+}
+// Records the state each mounted view shows now again, so its history covers up to now: as the page is hidden or goes
+// away (keepalive), and before Where was it? reads.
+const confirmers = new Set<(keepalive: boolean) => Promise<unknown>>()
+export const confirmLive = (keepalive = false) => Promise.allSettled([...confirmers].map(confirm => confirm(keepalive)))
 // For tests: forget what this page kept in memory.
 export function forgetSession() { session.clear(); failures.clear(); queues.clear() }
 
 // Records each capsule that keeps a live history, at most once a frame: after each commit of the view, and after a window
 // resize or a change in the document's size (a box can move without a commit). Each record is compared with the last one
-// this view saw for that capsule; one that equals it is not kept again.
+// this view saw for that capsule; one that equals it is not sent again until confirmLive asks (the page hidden or going
+// away, or Where was it? about to read), which records it again so the history covers up to then.
 export function useLiveHistory(image: AppImage, address: StoreAddress | undefined, measure: (id: string) => LiveBox | undefined,
   signals: (id: string) => SignalValues | undefined, paused: boolean) {
   const kept = useMemo(() => new Map(historyCapsules(image).map(id => [id, retentionOf(image, id)!])), [image])
   const latest = useRef({ image, address, measure, signals, kept, paused })
   latest.current = { image, address, measure, signals, kept, paused }
   const seen = useRef(new Map<string, string>()), pending = useRef<number | undefined>(undefined)
+  // Records every capsule that keeps a history, unless paused; `again` sends one equal to the last this view sent too.
+  const send = useRef((again: boolean, keepalive = false): Promise<unknown> => {
+    const { image, address, measure, signals, kept, paused } = latest.current
+    if (paused) return Promise.resolve()
+    const sent: Promise<void>[] = []
+    for (const [id, retention] of kept) {
+      const record = { state: liveStateOf(image, id), box: measure(id) ?? null, signals: (signals(id) ?? {}) as LiveRecord['signals'] }
+      const key = keyOf(address, id), text = parts(record) + JSON.stringify(retention)
+      if (!again && seen.current.get(key) === text) continue
+      seen.current.set(key, text)
+      const done = () => { noteFailure(key, undefined) }, refused = (error: unknown) => {
+        noteFailure(key, (error as Error).message)
+        if (seen.current.get(key) === text) seen.current.delete(key)
+      }
+      try { sent.push(keep(address, id, { time_ms: Date.now(), ...record }, retention, keepalive).then(done, refused)) } catch (error) { refused(error) }
+    }
+    return Promise.all(sent)
+  }).current
   const schedule = useRef(() => {
     if (pending.current !== undefined) return
-    pending.current = requestAnimationFrame(() => {
-      pending.current = undefined
-      const { image, address, measure, signals, kept, paused } = latest.current
-      if (paused) return
-      for (const [id, retention] of kept) {
-        const record = { state: liveStateOf(image, id), box: measure(id) ?? null, signals: (signals(id) ?? {}) as LiveRecord['signals'] }
-        const key = keyOf(address, id), text = parts(record) + JSON.stringify(retention)
-        if (seen.current.get(key) === text) continue
-        seen.current.set(key, text)
-        const done = () => { noteFailure(key, undefined) }, refused = (error: unknown) => {
-          noteFailure(key, (error as Error).message)
-          if (seen.current.get(key) === text) seen.current.delete(key)
-        }
-        try { keep(address, id, { time_ms: Date.now(), ...record }, retention).then(done, refused) } catch (error) { refused(error) }
-      }
-    })
+    pending.current = requestAnimationFrame(() => { pending.current = undefined; void send(false) })
   }).current
   useLayoutEffect(() => { if (kept.size && !paused) schedule() })
   const recording = kept.size > 0
@@ -155,8 +173,16 @@ export function useLiveHistory(image: AppImage, address: StoreAddress | undefine
     window.addEventListener('resize', schedule)
     const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(() => schedule())
     observer?.observe(document.documentElement)
-    return () => { window.removeEventListener('resize', schedule); observer?.disconnect() }
-  }, [recording, schedule])
+    const leaving = () => { void send(true, true) }, hidden = () => { if (document.visibilityState === 'hidden') leaving() }
+    const confirm = (keepalive: boolean) => send(true, keepalive)
+    window.addEventListener('pagehide', leaving)
+    document.addEventListener('visibilitychange', hidden)
+    confirmers.add(confirm)
+    return () => {
+      window.removeEventListener('resize', schedule); observer?.disconnect()
+      window.removeEventListener('pagehide', leaving); document.removeEventListener('visibilitychange', hidden); confirmers.delete(confirm)
+    }
+  }, [recording, schedule, send])
   useEffect(() => () => { if (pending.current !== undefined) cancelAnimationFrame(pending.current); pending.current = undefined }, [])
 }
 
@@ -210,7 +236,9 @@ export function WhereWasIt({ id, address, world, word, state, set }: WhereProps)
     const retention = retentionOf(image, chosen)!, name = titled(chosen)
     set(previous => ({ ...tried(previous), busy: true, problem: undefined }))
     let answer: LiveAnswer
-    try { answer = await liveStateAt(address, chosen, retention, time) } catch (error) {
+    // What is shown now is recorded again first, so a time up to now is inside the history.
+    await confirmLive()
+    try { answer = await liveStateInSecond(address, chosen, retention, time) } catch (error) {
       set(previous => ({ ...previous, busy: false, result: undefined, problem: words(WHERE_WORDS.failed, { reason: (error as Error).message }) }))
       return
     }
@@ -249,7 +277,7 @@ export function WhereWasIt({ id, address, world, word, state, set }: WhereProps)
           : words(WHERE_WORDS.hidden)}</li>
         <li>{Object.keys(record.signals).length ? words(WHERE_WORDS.signals,
           { signals: Object.entries(record.signals).map(([name, value]) => `${name} ${String(value)}`).join(', ') }) : words(WHERE_WORDS.no_signals)}</li>
-        {Object.entries(record.state).map(([key, value]) => <li key={key}>{words(WHERE_WORDS.value, { setting: label(image, locale, key), value: JSON.stringify(value) })}</li>)}
+        {Object.entries(record.state).map(([key, value]) => <li key={key}>{words(WHERE_WORDS.value, { setting: label(image, locale, key), value: typeof value === 'string' ? value : JSON.stringify(value) })}</li>)}
       </ul>
     </div>}
   </section>

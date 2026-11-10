@@ -155,7 +155,9 @@ impl Default for World {
 /// Live-state history (goal 24e, REQ-0045): one record of a capsule's resolved state, box and signals as one profile saw
 /// it, for a capsule that profile turned state.history on for, kept for the person (state.history_keep person, count or
 /// span; session and device histories stay in the app, as decision variable_lifetimes keeps those lifetimes). seq is the
-/// store's order and time_ms the transaction's time. state, bounds and signals are JSON text. A record is a dated
+/// store's order and time_ms the transaction's time. state, bounds and signals are JSON text. held_ms is the last time the
+/// app recorded this same state again (a record equal to the last moves it on, so the history covers up to then), and
+/// span_ms the span retention it was kept under, 0 for none, so a span lets times go at read time too. A record is a dated
 /// observation, read only to answer what held then (live_history_as_of) and never to draw now; only its profile reads it.
 #[table(accessor = live_history)]
 #[derive(Clone, Debug, PartialEq)]
@@ -170,6 +172,8 @@ pub struct LiveRecord {
     pub state: String,
     pub bounds: String,
     pub signals: String,
+    pub held_ms: u64,
+    pub span_ms: u64,
 }
 #[table(accessor = checked_state)]
 #[derive(Clone, Debug, PartialEq)]
@@ -266,6 +270,8 @@ pub trait Backend {
     /// Adds one live-state record, its seq the store's next, and drops the records `drop` names, in one transaction.
     /// Returns the new record's seq.
     fn record_live(&mut self, row: LiveRecord, drop: &[u64]) -> Result<u64, String>;
+    /// Replaces the live-state record with `row`'s seq by `row`, and drops the records `drop` names, in one transaction.
+    fn update_live(&mut self, row: LiveRecord, drop: &[u64]) -> Result<(), String>;
 }
 /// Timers are observational. A refusal never records anything in a database table.
 pub trait Meter { fn start(&mut self, phase: &'static str); fn end(&mut self); }
@@ -1197,8 +1203,9 @@ fn confidential_settings(store: &impl Backend) -> std::collections::BTreeSet<Str
 /// Records one capsule's live state for a profile (goal 24e, REQ-0045): `record` is {state, box, signals} as the app
 /// resolved and measured them, `retention` how long this capsule's history is kept (keep_of). A secret capsule, a value
 /// of a confidential setting, an unknown capsule and anything malformed are refused, naming why. A record equal to the
-/// capsule's last one for the profile adds nothing. The records retention lets go - beyond the newest count, or older than
-/// the span - are dropped in the same transaction. Returns the new record's seq, or None when nothing changed.
+/// capsule's last one for the profile adds none: it moves the last one's held_ms on to now, so the history covers up to
+/// then. The records retention lets go - beyond the newest count, or whose coverage ended before now less the span - are
+/// dropped in the same transaction. Returns the new record's seq, or None when no record was added.
 pub fn record_live_state(store: &mut impl Backend, profile: &str, capsule: &str, record: &str, retention: &str) -> Result<Option<u64>, String> {
     if profile.is_empty() { return Err("A live-state record names its profile".into()); }
     let row = store.capsule(capsule).ok_or_else(|| format!("{capsule} is not a capsule in this world"))?;
@@ -1212,32 +1219,53 @@ pub fn record_live_state(store: &mut impl Backend, profile: &str, capsule: &str,
     if !secret.is_empty() {
         return Err(format!("A live-state record never holds a secret value; leave out {}", secret.join(", ")));
     }
-    let rows: Vec<LiveRecord> = store.live_rows(profile).into_iter().filter(|r| r.capsule == capsule).collect();
+    let mut rows: Vec<LiveRecord> = store.live_rows(profile).into_iter().filter(|r| r.capsule == capsule).collect();
     let parse = |text: &str| serde_json::from_str::<Value>(text).unwrap_or(Value::Null);
-    if rows.last().is_some_and(|last| parse(&last.state) == state && parse(&last.bounds) == bounds && parse(&last.signals) == signals) {
-        return Ok(None);
-    }
     let now = store.now_ms();
-    let drop: Vec<u64> = match keep {
-        Keep::Person => vec![],
-        Keep::Count(count) => rows.iter().take((rows.len() + 1).saturating_sub(usize::try_from(count).unwrap_or(usize::MAX))).map(|r| r.seq).collect(),
-        Keep::Span(span) => rows.iter().filter(|r| r.time_ms < now.saturating_sub(span)).map(|r| r.seq).collect(),
+    let span_ms = match keep { Keep::Span(span) => span, _ => 0 };
+    let same = rows.last().is_some_and(|last| parse(&last.state) == state && parse(&last.bounds) == bounds && parse(&last.signals) == signals);
+    if same {
+        let last = rows.last_mut().expect("an equal record has a last one");
+        last.held_ms = now.max(last.held_ms);
+        last.span_ms = span_ms;
+    } else {
+        rows.push(LiveRecord { seq: 0, profile: profile.into(), capsule: capsule.into(), time_ms: now,
+            state: state.to_string(), bounds: bounds.to_string(), signals: signals.to_string(), held_ms: now, span_ms });
+    }
+    let gone = match keep {
+        Keep::Person => 0,
+        Keep::Count(count) => rows.len().saturating_sub(usize::try_from(count).unwrap_or(usize::MAX)),
+        Keep::Span(_) => live_cover(&rows, now).0,
     };
-    let row = LiveRecord { seq: 0, profile: profile.into(), capsule: capsule.into(), time_ms: now,
-        state: state.to_string(), bounds: bounds.to_string(), signals: signals.to_string() };
-    store.record_live(row, &drop).map(Some)
+    let drop: Vec<u64> = rows[..gone].iter().map(|r| r.seq).collect();
+    let last = rows.pop().expect("a record is kept or added");
+    if same { store.update_live(last, &drop).map(|_| None) } else { store.record_live(last, &drop).map(Some) }
+}
+/// Where a profile's capsule history (its records in seq order) still covers at `now`: how many of its oldest records
+/// a span retention has let go, and the first time it covers. Each record covers from its time to the next one's, the
+/// last to its held_ms. Under a span (the last record's span_ms; 0 keeps every record) the times before now less the span
+/// are let go, so a record whose coverage ended before then goes, and coverage starts at now less the span at the earliest.
+fn live_cover(rows: &[LiveRecord], now: u64) -> (usize, u64) {
+    let (Some(first), Some(last)) = (rows.first(), rows.last()) else { return (0, 0) };
+    if last.span_ms == 0 { return (0, first.time_ms); }
+    let from = now.saturating_sub(last.span_ms);
+    let gone = (0..rows.len()).find(|&i| rows.get(i + 1).map_or(rows[i].held_ms, |next| next.time_ms) >= from).unwrap_or(rows.len());
+    (gone, rows.get(gone).map_or(from, |r| r.time_ms.max(from)))
 }
 /// The live state that held for a profile's capsule at `time_ms` (goal 24e, REQ-0045): the last record kept by then. Its
-/// history covers the times from its first kept record to its last; a time outside them, or a capsule with none, returns
-/// no record and names the range. Only that profile's records are read, so another profile's history is never returned.
+/// history covers the times from its first kept record (or now less a span retention, if later) to the last time the app
+/// recorded its last state (held_ms); a time outside them, or a capsule with none, returns no record and names the range.
+/// Only that profile's records are read, so another profile's history is never returned.
 pub fn live_history_as_of(store: &impl Backend, capsule: &str, time_ms: u64, profile: &str) -> Result<LiveRecord, String> {
     let rows: Vec<LiveRecord> = store.live_rows(profile).into_iter().filter(|r| r.capsule == capsule).collect();
-    let (Some(first), Some(last)) = (rows.first(), rows.last()) else {
+    let (gone, start) = live_cover(&rows, store.now_ms());
+    let rows = &rows[gone..];
+    let Some(last) = rows.last() else {
         return Err(format!("{capsule} has no live history for {profile}, so nothing is known of time {time_ms}"));
     };
-    let range = format!("its live history covers {} to {} (milliseconds since 1970)", first.time_ms, last.time_ms);
-    if time_ms < first.time_ms { return Err(format!("Time {time_ms} is before {capsule}'s live history began; {range}")); }
-    if time_ms > last.time_ms { return Err(format!("Time {time_ms} is after {capsule}'s last live-state record; {range}")); }
+    let range = format!("its live history covers {start} to {} (milliseconds since 1970)", last.held_ms);
+    if time_ms < start { return Err(format!("Time {time_ms} is before {capsule}'s live history began; {range}")); }
+    if time_ms > last.held_ms { return Err(format!("Time {time_ms} is after {capsule}'s last live-state record; {range}")); }
     Ok(rows.iter().rev().find(|r| r.time_ms <= time_ms).expect("a record holds from the first time").clone())
 }
 pub fn app_image(store: &impl Backend) -> Option<AppImage> { store.image() }

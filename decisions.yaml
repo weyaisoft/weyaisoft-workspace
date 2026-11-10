@@ -1349,16 +1349,22 @@ decisions:
       image marks confidential, its box in page pixels (null while not drawn) and its signals - after each commit, resize
       or document resize, at most once a frame, when the record differs from the last; never while a redraw shows a past
       revision, and never for a secret capsule. Session histories stay in the page's memory and device ones in
-      localStorage; person, count and span go to the store's record_live_state, which stamps the time, adds nothing
-      for a record equal to the last, refuses a secret capsule or value, and drops what the retention lets go in the same
-      transaction. live_history_as_of reads only the asking profile's records and answers the last one at or before the
-      time, or refuses a time before the first or after the last record, naming the range. A record is a dated
+      localStorage; person, count and span go to the store's record_live_state, which stamps the time, refuses a secret
+      capsule or value, and drops what the retention lets go in the same transaction. A record equal to the last adds
+      none but moves the last one's held_ms on to now, and the app records the state it shows again as the page is hidden
+      or goes away (keepalive) and before Where was it? reads, so a history covers from its first record to the last time
+      its last state was seen. A record covers to the next one's time. A span lets go the times before now less the span
+      at read time too (each record keeps its span_ms), dropping a record whose coverage ended before then.
+      live_history_as_of reads only the asking profile's records and answers the last one at or before the time, or
+      refuses a time outside the covered range, naming it. Where was it? takes a UK time as the whole second it names:
+      it asks at that second's last millisecond, and at the history's end when that falls within the second. A record is a dated
       observation of what was shown, read only as history and never as the current value, so capsule_caches still holds:
       nothing reads it back in place of resolving the capsule. The History page's Where was it? form takes a capsule and a
       UK time and shows the record then, or the range, or that none is kept.
     consequences:
       - "fork/capsule-store/src/lib.rs (record_live_state, live_history_as_of), src/module.rs (the live_history table, reducer and procedure), tests/live_history.rs, app/src/live-history.tsx, app/src/store.ts (recordLiveState, liveHistoryAsOf), app/src/App.tsx, app/src/history.tsx, app/src/signals.ts (values), the regenerated bindings, catalogue v9 with setting-migration-9.json and releases/settings-8.json, 20 words in packages/cas/frame/text.en-GB.json."
-      - "A time after a capsule's last record is outside its history: a record is made only on change, and the store can't know whether the app still showed the capsule then, so it isn't guessed."
+      - "A time after the last time a capsule's state was seen is outside its history, not guessed: the app may have stopped showing the capsule then. A page that closes without its pagehide record (a crash) leaves the history ending at the last record before it."
+      - "Review round 1 found three gaps, fixed here: times after a capsule's last change were refused although the app still showed that state (held_ms and the confirm on hide and before reading); a UK time's whole second was read at its first millisecond (whole-second asking); and a span only dropped records when the next one came (span_ms and read-time coverage)."
   - id: redraw_from_content_history
     date: "2026-11-10"
     title: A redraw draws the whole app as of a revision from content history, in place and read-only, refusing what the log can't give
