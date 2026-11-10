@@ -77861,6 +77861,75 @@ files:
   - id: TST-0036
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Goal 17 - a secret can be passed on but never read or shown; this example is one refused leak path.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
   reviewed_sha256: 4c58637159599031caa2a2662cddda8fec0183ad4d928a775a6219f4b84f3c82
 - path: capsuleer-schemas/examples/invalid/secret-chosen-source.json
   role: test
@@ -78617,6 +78686,75 @@ files:
   - id: TST-0036
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Goal 17 - a secret can be passed on but never read or shown; this example is one refused leak path.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
   reviewed_sha256: f12058a25df76456a264d02429890eb15e8c53b5ad902a2955f5ec2cf8086303
 - path: capsuleer-schemas/examples/invalid/secret-wired-text.json
   role: test
@@ -78630,6 +78768,75 @@ files:
   - id: TST-0036
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Goal 17 - a secret can be passed on but never read or shown; this example is one refused leak path.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
   reviewed_sha256: 351a01868d9bacb546a9349525bcaac4db8c56645197923db97bc9a9b3e99261
 - path: capsuleer-schemas/examples/invalid/select-missing-input.json
   role: test
@@ -87882,6 +88089,75 @@ files:
   - id: TST-0036
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Goal 17 - a secret can be passed on but never read or shown; this example is one refused leak path.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of REQ-0051 or TST-0036; reviewed for goal 17's refused secret wire examples.
   reviewed_sha256: 62074a91bfb6e52c08d8eac9d434a66f21890e77502bca56bc146327bf12c526
 - path: capsuleer-schemas/examples/invalid/token-wrong-kind.json
   role: support
