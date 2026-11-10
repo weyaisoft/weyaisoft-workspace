@@ -4,7 +4,7 @@
 // nothing it lives in is drawn). Otherwise it shows the page that holds it, then, after that redraw, scrolls to and
 // focuses the capsule, or, when the capsule itself isn't drawn there (a folded capsule, a closed tab, a form with no
 // body), the nearest capsule it lives in that is, and says so in a notice; dismissing it focuses that capsule again.
-// Nothing is saved.
+// The Dismiss is a focus stop (keys.ts), so the keyboard reaches it. Nothing is saved.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { fillWords } from './app-map'
 import { setting, text, type AppImage } from './image'
@@ -65,6 +65,6 @@ export function useLocate(image: AppImage, locale: string, pages: readonly strin
   const dismiss = word('cas.effect.dismiss')
   return { locate, notice: notice === undefined ? undefined
     : <p role="status" className="live-status effect-notice" data-locate-notice="">{notice.words}
-      <button type="button" className="effect-notice-dismiss" aria-label={dismiss} title={dismiss}
+      <button type="button" className="effect-notice-dismiss" data-focus-stop="" aria-label={dismiss} title={dismiss}
         onClick={() => { setNotice(undefined); elements.get(notice.at ?? root)?.focus() }}>×</button></p> }
 }

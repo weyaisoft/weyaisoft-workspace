@@ -101,6 +101,8 @@ test('a capsule not drawn on its page focuses the nearest one holding it, with a
   const holder = document.querySelector<HTMLElement>(`[data-capsule-id="${(cas as unknown as AppImage).capsules[THEME].home!.capsule}"]`)!
   expect(document.activeElement).toBe(holder)
   const notice = document.querySelector<HTMLElement>('[data-locate-notice]')!
+  // A focus stop, so the keyboard reaches it (keys.ts hands focus on anything else back to its capsule).
+  expect(within(notice).getByRole('button', { name: word('cas.effect.dismiss') })).toHaveAttribute('data-focus-stop')
   expect(notice).toHaveTextContent(word('cas.map.located_in').replace('{capsule}', title(THEME))
     .replace('{place}', title(holder.dataset.capsuleId!)))
   act(() => (document.body as HTMLElement).focus())

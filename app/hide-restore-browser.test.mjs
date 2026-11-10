@@ -344,10 +344,12 @@ for (const width of [1440, 375]) test(`at ${width} px by keyboard the running ca
   }
   const toGallery = async () => { await tab('cas.header.gallery'); await expect.poll(shown).toEqual(['cas.pages.showcase']) }
   const toMap = async () => { await tab('cas.header.map'); await expect.poll(shown).toEqual([MAP]) }
-  // Types text into the Map's search; with a row to reach, Tab enters the rows it keeps and the arrows move to that row.
+  // Types text into the Map's search, Tabbing past the Layer choice; with a row to reach, Tab enters the rows it keeps and the arrows move to that row.
   const row = () => page.evaluate(() => document.activeElement?.dataset.mapRow)
   const search = async (text, target) => {
     await capsule(TREE).focus()
+    // Past the Layer choice (goal 23) to the search.
+    await page.keyboard.press('Tab')
     await page.keyboard.press('Tab')
     await page.keyboard.type(text)
     if (!target) return
