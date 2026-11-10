@@ -139,8 +139,8 @@ for (const form of ['full', 'rail', 'strip']) test(`capsule opacity composes wit
   expect(getComputedStyle(bar).opacity).toBe('0.125')
 })
 
-test('in every shipped theme, every colour pair the frame draws (core frame_pairs) meets WCAG AA: text 4.5:1, non-text 3:1', () => {
-  expect(Object.keys(cas.themes).sort()).toEqual(['dark', 'light'])
+test('in every theme the image carries, every colour pair the frame draws (core frame_pairs) meets WCAG AA: text 4.5:1, non-text 3:1', () => {
+  expect(Object.keys(cas.themes).sort()).toEqual(['blueprint', 'dark', 'light'])
   expect(core.frame_pairs.length).toBeGreaterThan(0)
   for (const theme of Object.values(cas.themes).map(readTheme)) {
     const colour = (name: string) => theme.tokens[name].value as string
