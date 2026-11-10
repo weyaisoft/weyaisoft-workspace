@@ -16499,7 +16499,7 @@ files:
   - id: TST-0018
     reviewed_revision: 6
     review_note: Ticket 2095 - exercise the header brand alongside the other focus stops in forward and reverse walks.
-  reviewed_sha256: 57bdd4dfbe70b5c791892a9c1f7b978b543f0c9094e3e63170ecd1855b55a43e
+  reviewed_sha256: 1c720bccf0679612a012b178f6c19178217378ffe14d85b0e1005867779269d5
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -18138,7 +18138,7 @@ files:
   - id: TST-0018
     reviewed_revision: 6
     review_note: Ticket 2095 - About opens from the brand and shows loaded app facts with keyed labels and English fallbacks.
-  reviewed_sha256: null
+  reviewed_sha256: 663fdc55f49c2679d716497b9cb823c080b497ce100361465453499314dc0e06
 - path: app/src/app-map.test.ts
   role: test
   mode: inline
@@ -18252,7 +18252,7 @@ files:
   - id: TST-0028
     reviewed_revision: 3
     review_note: Cited when goal 14 gave the map its coordinates; reviewed against revision 3.
-  reviewed_sha256: 6539940b0849a0dbd4082eb7ab999e0bee21151a7ab4bbee3cf56df64cb59e95
+  reviewed_sha256: 774555993e7f3d7a63325ca703194e4fdaa496ecbd597b25b6bd637a1178ad0c
 - path: app/src/app-map.tsx
   role: implementation
   mode: inline
@@ -18366,7 +18366,7 @@ files:
   - id: IMP-0024
     reviewed_revision: 3
     review_note: Cited when goal 14 gave the map its coordinates; reviewed against revision 3.
-  reviewed_sha256: f08db5f5bb9dcc82e4be2fcbe9d89c4cb73e1d0f47bc632735ee23b5558e27fa
+  reviewed_sha256: 4a1550c34ab8e54c840dfd2d9e35fffbd5b949e10ff14e03f40cfc79388d42ad
 - path: app/src/as-of.test.ts
   role: test
   mode: inline
@@ -25164,7 +25164,7 @@ files:
   - id: TST-0019
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: b24463294af5ba2596badf8eeb476b21a2362a47671949fb708fd6d6c3554099
+  reviewed_sha256: bd0bceaf7d7aa803a2b8f293fa4cef25c6ae8b36b9f3fd990953427e3caf560b
 - path: app/src/map-types.test.tsx
   role: test
   mode: inline
@@ -33847,7 +33847,7 @@ files:
   - id: IMP-0025
     reviewed_revision: 3
     review_note: Ticket 2759 - the first slice of content-history lookup from kept change sets.
-  reviewed_sha256: 74763d4b7967efcbce029663551cb0486fad667cf3866c3901d93b01151d9d20
+  reviewed_sha256: 0d26c34bd688601fde91de7ffe15fe4d17752931573c09557da41f95b34b86b8
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline
@@ -119263,7 +119263,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: null
+  reviewed_sha256: 518205b20e877e049449135f1efbfb6faf9358361f287538cbb62053afb50d34
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
