@@ -8345,7 +8345,7 @@
    "cas.pages.showcase.where.help": {"source":{"path":"/entries/cas.pages.showcase.where.help","text":"en-GB"},"text":"This capsule knows where it is. Resize the window and its status line follows its box: where its top left corner is, from the top left of the page, and its width and height, in pixels."},
    "cas.pages.showcase.where.line": {"source":{"path":"/entries/cas.pages.showcase.where.line","text":"en-GB"},"text":"At {x}, {y} px, {width} × {height} px"},
    "cas.pages.showcase.where.moved.end.help": {"source":{"path":"/entries/cas.pages.showcase.where.moved.end.help","text":"en-GB"},"text":"This step ends the run."},
-   "cas.pages.showcase.where.moved.help": {"source":{"path":"/entries/cas.pages.showcase.where.moved.help","text":"en-GB"},"text":"This script runs when the capsule's box changes and stores the new box."},
+   "cas.pages.showcase.where.moved.help": {"source":{"path":"/entries/cas.pages.showcase.where.moved.help","text":"en-GB"},"text":"This script runs on each layout.box event and stores the box when the event is about this capsule."},
    "cas.pages.showcase.where.moved.keep.help": {"source":{"path":"/entries/cas.pages.showcase.where.moved.keep.help","text":"en-GB"},"text":"This step stores the reported box."},
    "cas.pages.showcase.where.moved.me.help": {"source":{"path":"/entries/cas.pages.showcase.where.moved.me.help","text":"en-GB"},"text":"This rule names the capsule the script is about."},
    "cas.pages.showcase.where.moved.mine.help": {"source":{"path":"/entries/cas.pages.showcase.where.moved.mine.help","text":"en-GB"},"text":"This step goes on only when the event is about this capsule."},

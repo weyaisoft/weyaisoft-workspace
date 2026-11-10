@@ -144,7 +144,9 @@ for (const width of [1440, 375]) {
       const reported = () => page.evaluate(id => {
         const line = document.querySelector(`[data-capsule-id="${id}"] [data-part="status_line"]`)?.textContent ?? ''
         const box = window.capsuleBoxes().find(each => each.id === id)?.box
-        return { line, map: box && `At ${box.x}, ${box.y} px, ${box.width} × ${box.height} px` }
+        // Each value as layout.box gives it (src/spatial.ts decimal): at most nine places, no trailing zeros.
+        const decimal = n => { const text = n.toFixed(9).replace(/\.?0+$/, ''); return text === '-0' ? '0' : text }
+        return { line, map: box && `At ${decimal(box.x)}, ${decimal(box.y)} px, ${decimal(box.width)} × ${decimal(box.height)} px` }
       }, where)
       const follows = async () => {
         await expect.poll(async () => { const { line, map } = await reported(); return line === map ? line : `${line} ≠ ${map}` })
