@@ -136598,7 +136598,7 @@ files:
   - id: BRN-0034
     reviewed_revision: 1
     review_note: Ticket 2759 - an origin of IMP-0025, content history; reviewed against revision 1.
-  reviewed_sha256: 22bad61b2ea1fab353d926b0e4f84bc9c9fac964b07dd4a9a33233f75d578bec
+  reviewed_sha256: 095dcec55068d95ce85b46b87cfdbb451acb5c4604cdfb3bdaa9664fa0ac496c
 - path: scripts/tests/test_docs_dashboard.py
   role: test
   mode: inline
