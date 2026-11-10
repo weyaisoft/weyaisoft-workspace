@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 260d50e62e782a8722e1625f9ceb085db790c039aa76d289f3124c20d692a9ba
+  reviewed_sha256: 2c553c9f6a1b8a25826dcce70e1230c07fe87c77303b19188d241d99bf3b33c7
 - path: README.md
   role: support
   mode: inline
@@ -24930,7 +24930,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 049c5a22ade83cdb3c309bee1337a0dcdf43c8f195589bc7f267b88800ed4a2c
+  reviewed_sha256: 06e544bd41b6dd201db5abdcef50066b2cd25a8462479c30fbc0e5752f1514da
 - path: app/src/no-id-keys.test.ts
   role: test
   mode: inline
@@ -32636,7 +32636,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: 4fece8abe58c3ed692ffb57918624ab12b8eef88d9ed7ddd5dc2a1254f3f6da5
+  reviewed_sha256: 3a80c8d8958e137f1b85538bcb1d97f1bae1fc67b3a69ec5810de520168e788d
 - path: app/src/shown.ts
   role: implementation
   mode: inline
