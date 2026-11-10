@@ -99782,7 +99782,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 564ead5b6fe3bbf2a7dd728814ed0ca4cab2d4e02881c0f030a3c124c3e498f5
+  reviewed_sha256: c8ce331721cb969e82b261ad66d55e0d63a8327f90846511ada5b1904592379a
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -103858,7 +103858,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Ticket 2625 - checks setting catalogue revisions in a change set against a world without the held migration.
-  reviewed_sha256: 527c6c4f305caf46e7bb703232f6a4d6db18cea18e63633c4af7e1291a46ef81
+  reviewed_sha256: d76139f6503a6c50886ae3dfb7d4077839bba16735bd890a31d25c469c7071ea
 - path: crates/capsule-compiler/tests/collapse_order.rs
   role: test
   mode: inline
@@ -117078,7 +117078,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 2649 - saves the valid catalogue example and a migrating one, restarts, interrupts the save,
       and checks the shipped version, dry runs and refusals.
-  reviewed_sha256: ab89df1c6258908f1b84af80eef48b465900d8bd2d579fec1f1b1fdf09a52466
+  reviewed_sha256: 88f7ff252094a636dad08be93afe44366b40785cfd98412376a876e50aeb469c
 - path: fork/capsule-store/tests/core_adoption.rs
   role: test
   mode: inline
@@ -118474,7 +118474,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 5c7bd690072df0496288d8fe0ad76e5555b31ed90df9e66f5b39fd099b5d298e
+  reviewed_sha256: a2e31c9cda28565ed7a87be5b9117c38eefc6f08dcc9e772b962397a1757511d
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
