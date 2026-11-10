@@ -19,7 +19,7 @@ InterChat seats, or any agent outside this session, even where `agents.json` map
 | UI check | anything owner will see | `roadshow-progress:qa-high` (Opus, no edit tools) |
 
 If a type isn't available, use `general-purpose` with `model: "opus"` and say in the brief that it must not edit.
-`agents.json` caps sub-agents at 3 running at once. Each runs in the background; start the next slice meanwhile.
+One builder, one reviewer (owner, 2026-11-10): only one review sub-agent runs at a time - the code review first, then the UI check after it ends. It runs in the background; keep building meanwhile. Never use a sub-agent to build, scout or look things up.
 
 ## The brief
 
