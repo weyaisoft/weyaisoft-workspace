@@ -7,6 +7,8 @@
 // shows its focus, and nothing is wider than the page.
 // Goal 23 (decision map_wires): a stub is a button, reached by Tab, that zooms to where its other end is drawn and
 // focuses that end's node; a script's zoom draws its steps as a diagram with thin value lines and thick order lines.
+// Goal 23 (decision map_minimap): the minimap above the tree fits the width, a click on it focuses the row under the
+// pointer and shows it, and its shading follows the rows on screen as the page scrolls.
 // Goal 3: climate.guard's zoom draws the wire it declares from its child pick into climate.guard.check, a child of its
 // child checks, as a wire between pick and checks.
 import { afterAll, beforeAll, expect, test } from 'vitest'
@@ -241,6 +243,31 @@ for (const width of [1440, 375]) {
       expect(box.width).toBeGreaterThan(0)
       expect(box.x + box.width).toBeLessThanOrEqual(width)
       expect(await page.locator('[data-map-order]').innerText()).toBe(fill('cas.map.order_edge', { from: 'alerts.log.start', to: 'alerts.log.end', exit: 'next' }))
+      expect(await fits(page)).toBe(true)
+      expect(errors).toEqual([])
+    } finally { await page.close() }
+  })
+
+  test(`at ${width} px a click on the minimap focuses and shows the row under it, and its shading follows the scroll`, async () => {
+    const { page, errors } = await open(width)
+    try {
+      const minimap = page.locator('[data-map-minimap]')
+      const box = await minimap.boundingBox()
+      expect(box.height).toBe(40)
+      expect(box.x + box.width).toBeLessThanOrEqual(width)
+      const rows = await page.locator('[data-map-row]').evaluateAll(each => each.map(row => row.dataset.mapRow))
+      const seen = () => page.locator('[data-map-minimap-seen]').getAttribute('x').then(Number)
+      const before = await seen()
+      // A row three quarters along: the click makes it current, focused and on screen.
+      const target = Math.floor(rows.length * 0.75)
+      await minimap.click({ position: { x: (target + 0.5) / rows.length * box.width, y: 20 } })
+      await expect.poll(focused.bind(null, page)).toBe(`row:${rows[target]}`)
+      const row = await page.locator(`[data-map-row="${rows[target]}"]`).boundingBox()
+      const viewport = page.viewportSize()
+      expect(row.y).toBeGreaterThanOrEqual(0)
+      expect(row.y + row.height).toBeLessThanOrEqual(viewport.height)
+      expect(await page.locator('[data-map-minimap-current]').getAttribute('data-map-minimap-current')).toBe(rows[target])
+      await expect.poll(seen).toBeGreaterThan(before)
       expect(await fits(page)).toBe(true)
       expect(errors).toEqual([])
     } finally { await page.close() }

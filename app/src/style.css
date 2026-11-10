@@ -278,6 +278,10 @@ body { margin: 0; }
 .app-map-ports { margin: 4px 0 0; font-size: 0.85em; }
 .app-map-stubs { margin: 4px 0 0; padding-inline-start: 16px; font-size: 0.85em; color: var(--theme-text_2); }
 .app-map-wires { margin-top: 8px; overflow-wrap: anywhere; }
+.app-map-minimap { display: block; width: 100%; height: 40px; margin: 8px 0; cursor: pointer; border-bottom: 1px solid var(--theme-line_2); }
+.app-map-minimap-rows { fill: var(--theme-text_2); }
+.app-map-minimap-seen { fill: var(--theme-line_2); }
+.app-map-minimap-current { fill: var(--theme-accent); }
 .app-map-diagram { display: block; max-width: 100%; height: auto; margin: 8px 0; }
 .app-map-diagram rect { fill: var(--theme-surface); stroke: var(--theme-line_2); }
 .app-map-diagram text { fill: var(--theme-text); font-size: 12px; }

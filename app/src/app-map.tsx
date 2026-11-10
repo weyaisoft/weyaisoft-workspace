@@ -29,6 +29,9 @@
 // Goal 23 (decision map_wires): a zoom also draws its children as a diagram (aria-hidden; the words below it say the
 // same), its value wires thin and a script's order thick, and lists the order in words. Each stub is a button that zooms
 // to where its other end is drawn, its parent's zoom, and focuses that end's node there.
+// Goal 23 (decision map_minimap): a minimap above the tree draws every shown row as a bar, taller the nearer the root,
+// marks the current row and shades the rows on screen; a click there makes the nearest row current, shows and focuses
+// it. It is a picture and a pointer shortcut (aria-hidden); the tree's keys reach every row.
 import { Fragment, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { LAYERS, object, resolve, resolvedSetting, setting, type AppImage, type Capsule, type Fields } from './image'
@@ -385,6 +388,13 @@ export function AppMap({ view }: { view: RendererView }) {
     flushSync(() => setActive(row.id))
     tree.current?.querySelector<HTMLElement>(`[data-map-row="${CSS.escape(row.id)}"]`)?.focus()
   }
+  // The minimap's pick: the row becomes the focus stop, then shows and takes focus, as an arrow key moves it.
+  const pick = (id: string) => {
+    flushSync(() => setActive(id))
+    const row = tree.current?.querySelector<HTMLElement>(`[data-map-row="${CSS.escape(id)}"]`)
+    row?.scrollIntoView?.({ block: 'nearest' })
+    row?.focus()
+  }
   const { store } = useContext(SettingEditContext)
   const { locked } = useContext(MoveContext)
   const prefix = useId()
@@ -455,6 +465,7 @@ export function AppMap({ view }: { view: RendererView }) {
       <ul>{appSettings.map(each => <li key={each.setting} data-map-setting="">{each.line}</li>)}</ul>
     </section>}
     {shown.length === 0 && appSettings.length === 0 && <p className="app-map-none">{say(query === '' && layered ? 'cas.map.layer_none' : 'cas.map.none')}</p>}
+    {shown.length > 1 && <Minimap rows={shown} current={current} tree={tree} pick={pick} />}
     <ul ref={tree} className="app-map-tree" role="tree" aria-label={view.title} onKeyDown={move}>
       {shown.map(row => <li key={row.id} role="treeitem" aria-level={row.depth + 1} aria-selected={row.id === current}
         data-map-row={row.id} tabIndex={row.id === current ? 0 : -1} {...(row.id === current && { 'data-focus-stop': '' })}
@@ -525,6 +536,50 @@ function Zoom({ view, zoom, title, go, reach, arrived }: { view: RendererView; z
         {fill('cas.map.order_edge', { from: edge.from, to: edge.to, exit: edge.exit })}</li>)}</ul>
     </section>}
   </>
+}
+
+// The minimap: one bar per shown row, left to right in tree order, its height by depth (a root the full height); the
+// current row's bar is wide and full height with a mark above it, and the rows on screen are shaded behind. It reads the
+// rows' places once per frame after a scroll or resize. A click makes the row under it current.
+function Minimap({ rows, current, tree, pick }: { rows: readonly MapRow[]; current?: string
+  tree: { current: HTMLUListElement | null }; pick: (id: string) => void }) {
+  const [seen, setSeen] = useState<[number, number]>()
+  useLayoutEffect(() => {
+    let frame = 0
+    const read = () => {
+      frame = 0
+      const items = tree.current ? [...tree.current.querySelectorAll<HTMLElement>(':scope > [data-map-row]')] : []
+      let first = -1, last = -1
+      items.forEach((item, index) => {
+        const box = item.getBoundingClientRect()
+        if (box.height > 0 && box.bottom > 0 && box.top < innerHeight) { if (first < 0) first = index; last = index }
+      })
+      setSeen(old => first < 0 ? undefined : old?.[0] === first && old[1] === last ? old : [first, last])
+    }
+    const later = () => { if (!frame) frame = requestAnimationFrame(read) }
+    read()
+    addEventListener('scroll', later, true)
+    addEventListener('resize', later)
+    return () => { removeEventListener('scroll', later, true); removeEventListener('resize', later); cancelAnimationFrame(frame) }
+  }, [rows, tree])
+  const deepest = Math.max(...rows.map(row => row.depth)) + 1, at = rows.findIndex(row => row.id === current)
+  const tall = (depth: number) => 4 + 28 * (deepest - depth) / deepest
+  const bars = rows.map((row, index) => `M ${index + 0.15} 40 v ${-tall(row.depth)} h 0.7 v ${tall(row.depth)} z`).join(' ')
+  const choose = (event: { clientX: number; currentTarget: SVGSVGElement }) => {
+    const box = event.currentTarget.getBoundingClientRect()
+    const index = Math.floor((event.clientX - box.left) / box.width * rows.length)
+    pick(rows[Math.max(0, Math.min(rows.length - 1, index))].id)
+  }
+  const wide = Math.max(1, rows.length / 120)
+  return <svg className="app-map-minimap" viewBox={`0 0 ${rows.length} 40`} preserveAspectRatio="none" aria-hidden="true"
+    focusable="false" data-map-minimap="" onClick={choose}>
+    {seen && <rect className="app-map-minimap-seen" x={seen[0]} y="0" width={seen[1] - seen[0] + 1} height="40" data-map-minimap-seen="" />}
+    <path className="app-map-minimap-rows" d={bars} />
+    {at >= 0 && <g data-map-minimap-current={current}>
+      <rect className="app-map-minimap-current" x={at + 0.5 - wide / 2} y="6" width={wide} height="34" />
+      <path className="app-map-minimap-current" d={`M ${at + 0.5 - wide * 1.5} 0 h ${wide * 3} l ${-wide * 1.5} 5 z`} />
+    </g>}
+  </svg>
 }
 
 // The zoom's children as boxes in columns, each a column further along its wires and order than the ones it follows (a
