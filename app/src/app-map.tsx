@@ -274,10 +274,16 @@ export function AppMap({ view }: { view: RendererView }) {
   const [failures, setFailures] = useState<ReadonlyMap<string, string>>(new Map())
   // A refusal goes once its row is no longer hidden, however it was restored (another page, a command), and one that
   // comes back after the row was restored that way isn't shown.
+  // A refused Move up stays on its row while the row still has an offer, through any other live update, until Move up is
+  // pressed again.
+  const [refusals, setRefusals] = useState<ReadonlyMap<string, string>>(new Map())
   useEffect(() => {
     const hidden = new Set(rows.filter(row => row.hidden).map(row => row.id))
+    const offered = new Set(rows.filter(row => row.offer !== undefined).map(row => row.id))
     setFailures(previous => [...previous.keys()].every(id => hidden.has(id)) ? previous
       : new Map([...previous].filter(([id]) => hidden.has(id))))
+    setRefusals(previous => [...previous.keys()].every(id => offered.has(id)) ? previous
+      : new Map([...previous].filter(([id]) => offered.has(id))))
   }, [rows])
   const restore = async (id: string) => {
     if (restoring.current || !store) return
@@ -299,7 +305,7 @@ export function AppMap({ view }: { view: RendererView }) {
     const declaration = image?.capsules[id]?.declaration
     if (restoring.current || !store || !declaration) return
     restoring.current = true
-    setFailures(previous => { const next = new Map(previous); next.delete(id); return next })
+    setRefusals(previous => { const next = new Map(previous); next.delete(id); return next })
     if (tree.current?.closest('[data-capsule-id]')?.contains(document.activeElement)) refocus.current = id
     setActive(id)
     try {
@@ -307,7 +313,7 @@ export function AppMap({ view }: { view: RendererView }) {
       if (store.refresh && !await store.refresh()) throw Error('The store could not be read after saving.')
     } catch (error) {
       refocus.current = undefined
-      setFailures(previous => new Map(previous).set(id, `The use was not moved up. ${(error as Error).message}`))
+      setRefusals(previous => new Map(previous).set(id, `The use was not moved up. ${(error as Error).message}`))
     } finally { restoring.current = false }
   }
   const escape = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -335,6 +341,7 @@ export function AppMap({ view }: { view: RendererView }) {
           onClick={() => zoomTo(row.id)}>{view.word('cas.map.zoom_in')}</button></>}
         {row.id === current && box && <> <span className="app-map-box" data-map-box="">{box}</span></>}
         {failures.has(row.id) && <p role="alert" className="capsule-error">{failures.get(row.id)}</p>}
+        {refusals.has(row.id) && <p role="alert" className="capsule-error">{refusals.get(row.id)}</p>}
       </li>)}
     </ul></>}
   </div>
@@ -441,11 +448,11 @@ export function boxWords(words: string, box: { x: number; y: number; width: numb
 function MoveUp({ id, current, view, revision, reason, move }: {
   id: string; current: boolean; view: RendererView; revision: number; reason?: string; move: () => void
 }) {
-  return <> <span className="app-map-offer">{fillWords(view.word('cas.map.offer'), { revision: String(revision) })}</span>
+  return <> <span className="app-map-offer">{fillWords(view.word('cas.map.offer'), { revision: String(revision) })}</span>{' '}
     <button type="button" className="app-map-move-up" tabIndex={current ? 0 : -1} {...(current && { 'data-focus-stop': '' })}
       aria-disabled={reason ? true : undefined} aria-describedby={reason ? `${id}-reason` : undefined}
       onClick={() => { if (!reason) move() }}>{view.word('cas.map.move_up')}</button>
-    {reason && <span id={`${id}-reason`} className="app-map-reason">{reason}</span>}</>
+    {reason && <> <span id={`${id}-reason`} className="app-map-reason">{reason}</span></>}</>
 }
 
 // A hidden row's mark and its Restore button. A refused Restore stays focusable and says why, as a menu entry does. A

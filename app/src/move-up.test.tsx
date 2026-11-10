@@ -129,4 +129,11 @@ test('a Move up the store refuses keeps the offer and says why on the row', asyn
   await waitFor(() => expect(fake.changeSets()).toHaveLength(1))
   await waitFor(() => expect(within(row(USE)).getByRole('alert')).toHaveTextContent(/not moved up.*Another window changed things\./))
   expect(within(row(USE)).getByText('Revision 3 available')).toBeInTheDocument()
+  // Another live update (here a new world revision) redraws the rows and the refusal stays while the offer does.
+  const reads = () => fake.procedures().filter(name => name === 'app_image').length, before = reads()
+  fake.world.revision += 1
+  act(() => live.publish(BigInt(fake.world.revision), BigInt(fake.world.revision)))
+  await waitFor(() => expect(reads()).toBeGreaterThan(before))
+  await act(async () => {})
+  expect(within(row(USE)).getByRole('alert')).toHaveTextContent(/not moved up/)
 })
