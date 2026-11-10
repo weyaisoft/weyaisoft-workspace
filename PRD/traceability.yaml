@@ -13514,7 +13514,7 @@ files:
   - id: TST-0019
     reviewed_revision: 5
     review_note: Ticket 2763 - the app map zooms into a capsule and back.
-  reviewed_sha256: 845b5c9f6ba4caa46f2ca600e1bc3e791cbed4412745ca3d9c8d47fc4256144f
+  reviewed_sha256: 183d5d02050db444e1efd8761ad0fe2e2b62abd78449fbc7dde71b6efa5c5150
 - path: app/help-browser.test.mjs
   role: test
   mode: inline
