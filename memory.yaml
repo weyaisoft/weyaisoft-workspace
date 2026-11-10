@@ -137,12 +137,13 @@ active_tasks:
     blockers: []
   - id: goal14c_spatial_checks
     outcome: "Goal 14 slice c (REQ-0043, IMP-0024) - what is left of goal 14: a capsule that moves itself on every layout event stops at its chain budget (the runtime's chain carried across host-raised runs), its box matches the box map at 1440 and 375 px and after a resize in the running app, and the app map and agents read the same coordinates."
-    status: open
+    status: done
     acceptance_check: "A capsule whose layout.box script moves it stops with chain_budget, said on its alert, and an independent input (a resize, a person's event, a new session) starts a fresh chain; a live check on a copy of owner's store at 1440, 375 and 320 px shows the reported box following the box map and a resize; the app map and agents read the coordinates layout.box reports; the local gate and the validator pass."
     evidence:
       - "Read in slice b - the runtime's chain budget lives in a scheduled run's queue (crates/capsule-runtime/src/queue.rs Chain), so each host run op starts a fresh chain; a replay already takes its chain from the caller (script.rs replay, Queue::replaying)."
       - "Branch feat/spatial-chains (in progress) - the chain carried across host-raised runs (dc961261, 633854c8; review round 1 pass, points taken); the showcase capsule Where it is, whose status line gives the box layout.box reports (f6a27889, 98298999; review round 2 fail on six file-map entries missing origins, fixed by merging feat/spatial-events, three small points taken in d1c6597c); the app map's focused row gives its capsule's box from the box map agents read (07e15c58; code review pass; UI check fail - the readout missed a layout change that redrew nothing, at 375 to 320 px - being fixed so it follows the same layout passes as layout.box)."
       - "Live check on a copy of owner's store (temp/cas-14c, store port 3399), before the UI check's fix - at 1440, 375 and 320 px the Where it is status line and the map row's box equal window.capsuleBoxes(), no sideways overflow, no console errors."
+      - "Done 2026-11-10 - reviews, UI checks, tests and the live check are in changelog.yaml (goal14c_spatial_checks). Goal 14 is finished; next is goal 15 (REQ-0044)."
     blockers: []
   - id: goal13d_effect_handlers
     outcome: "Goal 13 slice d (REQ-0041, 'declared effects run through their fixed handlers') - CAS runs the effects a state machine run hands it: a navigate effect (open_capsule) shows the page or focuses the capsule it names, and a notice effect (notify) shows its text in the app's notice area. A request effect, which needs an approval CAS has no screen for yet, shows a notice saying it is waiting instead of being dropped."
