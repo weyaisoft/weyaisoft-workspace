@@ -3,6 +3,8 @@
 
 For the agent building the `EVO_AUTH` repository. Written by the Evo_Bench lead on 2026-11-11 from Clerk's own docs (sources at the end). Read all of it before planning.
 
+**Revision note, 2026-11-11.** The spec's author answered eleven review points in `evo-auth-spec-review-1.md`, next to this file. Where the two differ, the review file wins.
+
 ## 1. What this is
 
 EVO_AUTH is a free, self-hosted, lightweight sign-in system that any of the owner's projects can drop in. It does the useful part of what Clerk does: sign-in, sessions, a user record, prebuilt React components and backend verification. There is no vendor account, no per-user pricing and no marketing email.

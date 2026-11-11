@@ -553,6 +553,25 @@
       "reviewed_sha256": null
     },
     {
+      "path": ".design/evo-auth-spec-review-1.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Mapped from its trace comment (BRN-0002 REQ-0002).",
+      "references": [
+        {
+          "id": "BRN-0002",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "REQ-0002",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        }
+      ],
+      "reviewed_sha256": "7bd265f20adc343b0c9e6311c508a892a3fbc1abfa8cb4c60b7cc388c5c7b517"
+    },
+    {
       "path": ".design/evo-auth-spec.md",
       "role": "planning",
       "mode": "inline",
@@ -569,7 +588,7 @@
           "review_note": "Read in full on 2026-11-11; REQ-0002 states the product scope of its section 1."
         }
       ],
-      "reviewed_sha256": "79ca4f7159e822aa396f6bde69fdace52cf2ff52da4b8210be2ddfa42dcbe102"
+      "reviewed_sha256": "41912926327365b29ab82bae1a0f48929508dbbd85614c477b4ff549a7cf9edb"
     },
     {
       "path": "scripts/record_io.py",
