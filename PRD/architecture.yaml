@@ -521,8 +521,8 @@ items:
     review_note: Reviewed REQ-0040 revision 3 in the plan audit; no further change needed here.
   - id: REQ-0031
     relation: implements
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: ARC-0011
     relation: depends_on
     reviewed_revision: 3
@@ -608,8 +608,8 @@ items:
       needed here.
   - id: REQ-0031
     relation: implements
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: REQ-0036
     relation: implements
     reviewed_revision: 2
@@ -711,8 +711,8 @@ items:
       needed here.
   - id: REQ-0031
     relation: implements
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: REQ-0032
     relation: implements
     reviewed_revision: 3

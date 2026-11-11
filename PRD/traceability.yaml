@@ -6255,8 +6255,8 @@ files:
     review_note: Reviewed REQ-0030 revision 4 - its status moved after the goal 27 status audit; no change
       needed here.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: REQ-0032
     reviewed_revision: 3
     review_note: Reviewed REQ-0032 revision 3 - its status moved after the goal 27 status audit; no change
@@ -6468,7 +6468,7 @@ files:
     reviewed_revision: 3
     review_note: Reviewed the heading-help change and dependent documents; this mapping still serves the
       same dashboard.
-  reviewed_sha256: 46e7ea89e90dba0e352bcddced2dcc313a1b3e773aefa39305ad72953ba8b5c7
+  reviewed_sha256: 889184bce747941bc0e3c8e4812c33c2f230bfb11eb7a8c3ae09c1602c158eea
 - path: PRD/brainstorm.yaml
   role: planning
   mode: inline
@@ -7279,8 +7279,8 @@ files:
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0015
-    reviewed_revision: 7
-    review_note: Reviewed TST-0015 revision 7 - verified once its audit gaps closed; no change needed here.
+    reviewed_revision: 8
+    review_note: Reviewed TST-0015 revision 8 - evidence only; no change needed here.
   - id: TST-0016
     reviewed_revision: 6
     review_note: Reviewed TST-0016 revision 6 - verified after the goal 27 clause-by-clause check
@@ -7364,8 +7364,8 @@ files:
     review_note: Reviewed REQ-0029 revision 4 - its status moved after the goal 27 status audit; no change
       needed here.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: REQ-0030
     reviewed_revision: 4
     review_note: Reviewed REQ-0030 revision 4 - its status moved after the goal 27 status audit; no change
@@ -7669,7 +7669,7 @@ files:
   - id: TST-0037
     reviewed_revision: 6
     review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
-  reviewed_sha256: 1528e50712b32db0805e3f8aa8e696fc1a7f839a490ae405c3e1d05840c7741f
+  reviewed_sha256: 12e8853d0e9723298d5f385194d47a7ef2c52f2ed72d5ccd656003bb06ad42b6
 - path: PRD/prd.yaml
   role: planning
   mode: inline
@@ -7749,8 +7749,8 @@ files:
     review_note: Reviewed REQ-0030 revision 4 - its status moved after the goal 27 status audit; no change
       needed here.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: REQ-0032
     reviewed_revision: 3
     review_note: Reviewed REQ-0032 revision 3 - its status moved after the goal 27 status audit; no change
@@ -8007,7 +8007,7 @@ files:
   - id: REQ-0053
     reviewed_revision: 6
     review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
-  reviewed_sha256: aa04b81f502432cfc1f03afbac4f92a80dc677bea3be24b3e622cd221099988e
+  reviewed_sha256: 68ea457219093f6bcbebbbec71a212bb7547a19ec3a8c02eff6a16e9aa9613ff
 - path: PRD/research/agent-failure-analysis-2026-10-30.csv
   role: support
   mode: manifest
@@ -8344,8 +8344,8 @@ files:
     review_note: Reviewed REQ-0029 revision 4 - its status moved after the goal 27 status audit; no change
       needed here.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: REQ-0032
     reviewed_revision: 3
     review_note: Reviewed REQ-0032 revision 3 - its status moved after the goal 27 status audit; no change
@@ -8581,15 +8581,15 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: IMP-0016
     reviewed_revision: 6
     review_note: Reviewed IMP-0016 revision 6 - reworded to match the decisions and implemented after the goal
       27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   - id: TST-0015
-    reviewed_revision: 7
-    review_note: Reviewed TST-0015 revision 7 - verified once its audit gaps closed; no change needed here.
+    reviewed_revision: 8
+    review_note: Reviewed TST-0015 revision 8 - evidence only; no change needed here.
   reviewed_sha256: de168d0327bf9102bfa069c695db8a9307da941ed23c7c61b9a9f58bc0d7f4f2
 - path: PRD/research/imp-0018-audit.md
   role: support
@@ -9895,7 +9895,7 @@ files:
     reviewed_revision: 3
     review_note: Reviewed REQ-0002 revision 3 - rewritten for one builder with internal reviewers and back to
       accepted until capsuleer-build and capsuleer-review have test cases; no change needed here.
-  reviewed_sha256: aea4b1f1c9dc92dc7f0e6af046be869fdf42ce7a06797a1e793766ea7aa46aa2
+  reviewed_sha256: 6e3cbd16b53c34ed79b355adc4da1847a661f6cacd10c3fb3490f64c7584ba36
 - path: README.md
   role: support
   mode: inline
@@ -10218,8 +10218,8 @@ files:
     review_note: Reviewed REQ-0030 revision 4 - its status moved after the goal 27 status audit; no change
       needed here.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: REQ-0032
     reviewed_revision: 3
     review_note: Reviewed REQ-0032 revision 3 - its status moved after the goal 27 status audit; no change
@@ -10264,8 +10264,8 @@ files:
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0015
-    reviewed_revision: 7
-    review_note: Reviewed TST-0015 revision 7 - verified once its audit gaps closed; no change needed here.
+    reviewed_revision: 8
+    review_note: Reviewed TST-0015 revision 8 - evidence only; no change needed here.
   reviewed_sha256: 7c0ad2bfce93d5cc5f69bd10cc44b5c5baab7efd67b5c2353ae8b511c0fa2be2
 - path: app/bar-size-browser.test.mjs
   role: test
@@ -10981,8 +10981,8 @@ files:
     review_note: Reviewed REQ-0030 revision 4 - its status moved after the goal 27 status audit; no change
       needed here.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: REQ-0032
     reviewed_revision: 3
     review_note: Reviewed REQ-0032 revision 3 - its status moved after the goal 27 status audit; no change
@@ -11021,8 +11021,8 @@ files:
     review_note: Reviewed TST-0013 revision 6 - verified after the goal 27 clause-by-clause check
       (PRD/research/goal27-status-audit.md); no change needed here.
   - id: TST-0015
-    reviewed_revision: 7
-    review_note: Reviewed TST-0015 revision 7 - verified once its audit gaps closed; no change needed here.
+    reviewed_revision: 8
+    review_note: Reviewed TST-0015 revision 8 - evidence only; no change needed here.
   - id: TST-0016
     reviewed_revision: 6
     review_note: Reviewed TST-0016 revision 6 - verified after the goal 27 clause-by-clause check
@@ -14975,15 +14975,15 @@ files:
     review_note: Reviewed TST-0016 revision 6 - verified after the goal 27 clause-by-clause check
       (PRD/research/goal27-status-audit.md); no change needed here.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: IMP-0016
     reviewed_revision: 6
     review_note: Reviewed IMP-0016 revision 6 - reworded to match the decisions and implemented after the goal
       27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   - id: TST-0015
-    reviewed_revision: 7
-    review_note: Reviewed TST-0015 revision 7 - verified once its audit gaps closed; no change needed here.
+    reviewed_revision: 8
+    review_note: Reviewed TST-0015 revision 8 - evidence only; no change needed here.
   reviewed_sha256: 0e19cc9d4405cabfbe0668ca51860c138f254df854a41e19538470325fe35631
 - path: app/motion-browser.test.mjs
   role: test
@@ -15880,8 +15880,8 @@ files:
     reviewed_revision: 1
     review_note: Ticket 2029 - Reset all on a setting field in the browser.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Ticket 2029 - personal values removed through one change set of reset entries.
@@ -15890,8 +15890,8 @@ files:
     review_note: Reviewed IMP-0016 revision 6 - reworded to match the decisions and implemented after the goal
       27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   - id: TST-0015
-    reviewed_revision: 7
-    review_note: Reviewed TST-0015 revision 7 - verified once its audit gaps closed; no change needed here.
+    reviewed_revision: 8
+    review_note: Reviewed TST-0015 revision 8 - evidence only; no change needed here.
   - id: REQ-0030
     reviewed_revision: 4
     review_note: Reviewed REQ-0030 revision 4 - its status moved after the goal 27 status audit; no change
@@ -18561,15 +18561,15 @@ files:
     review_note: Reviewed IMP-0019 revision 6 - reworded to match the decisions and implemented after the goal
       27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: IMP-0016
     reviewed_revision: 6
     review_note: Reviewed IMP-0016 revision 6 - reworded to match the decisions and implemented after the goal
       27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   - id: TST-0015
-    reviewed_revision: 7
-    review_note: Reviewed TST-0015 revision 7 - verified once its audit gaps closed; no change needed here.
+    reviewed_revision: 8
+    review_note: Reviewed TST-0015 revision 8 - evidence only; no change needed here.
   - id: REQ-0030
     reviewed_revision: 4
     review_note: Reviewed REQ-0030 revision 4 - its status moved after the goal 27 status audit; no change
@@ -18748,8 +18748,8 @@ files:
     review_note: Reviewed REQ-0030 revision 4 - its status moved after the goal 27 status audit; no change
       needed here.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: REQ-0032
     reviewed_revision: 3
     review_note: Reviewed REQ-0032 revision 3 - its status moved after the goal 27 status audit; no change
@@ -29087,8 +29087,8 @@ files:
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: IMP-0016
     reviewed_revision: 6
     review_note: Reviewed IMP-0016 revision 6 - reworded to match the decisions and implemented after the goal
@@ -30176,7 +30176,13 @@ files:
   - id: REQ-0015
     reviewed_revision: 1
     review_note: Goal 27d - cited with TST-0034, which this file helps prove (revision 1).
-  reviewed_sha256: 7b4c4808c88e2eb68550e4731f944c56e0bde7bd52aded376f3f5d7182ef7c5e
+  - id: TST-0015
+    reviewed_revision: 8
+    review_note: Goal 27b review - the test proves TST-0015's live capsule revision and restart clauses.
+  - id: REQ-0031
+    reviewed_revision: 7
+    review_note: Goal 27b review - TST-0015, which this test now proves in part, rests on REQ-0031.
+  reviewed_sha256: f7eb4169f9ae8f8dafe234319435f905cd2677a20ae39e6d16fe5236bd0a106e
 - path: app/src/live-store.ts
   role: implementation
   mode: inline
@@ -30599,15 +30605,15 @@ files:
     review_note: Reviewed TST-0016 revision 6 - verified after the goal 27 clause-by-clause check
       (PRD/research/goal27-status-audit.md); no change needed here.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: IMP-0016
     reviewed_revision: 6
     review_note: Reviewed IMP-0016 revision 6 - reworded to match the decisions and implemented after the goal
       27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   - id: TST-0015
-    reviewed_revision: 7
-    review_note: Reviewed TST-0015 revision 7 - verified once its audit gaps closed; no change needed here.
+    reviewed_revision: 8
+    review_note: Reviewed TST-0015 revision 8 - evidence only; no change needed here.
   - id: REQ-0035
     reviewed_revision: 3
     review_note: Reviewed REQ-0035 revision 3 - its status moved after the goal 27 status audit; no change
@@ -34773,8 +34779,8 @@ files:
     review_note: Ticket 1158 - a foldable capsule's heading carries its fold control, and a folded capsule
       draws only its heading.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: IMP-0016
     reviewed_revision: 6
     review_note: Reviewed IMP-0016 revision 6 - reworded to match the decisions and implemented after the goal
@@ -34942,8 +34948,8 @@ files:
     reviewed_revision: 1
     review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Ticket 2029 - one change set of personal reset entries, each at its stored revision.
@@ -34952,8 +34958,8 @@ files:
     review_note: Reviewed IMP-0016 revision 6 - reworded to match the decisions and implemented after the goal
       27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   - id: TST-0015
-    reviewed_revision: 7
-    review_note: Reviewed TST-0015 revision 7 - verified once its audit gaps closed; no change needed here.
+    reviewed_revision: 8
+    review_note: Reviewed TST-0015 revision 8 - evidence only; no change needed here.
   - id: REQ-0032
     reviewed_revision: 3
     review_note: Reviewed REQ-0032 revision 3 - its status moved after the goal 27 status audit; no change
@@ -35056,8 +35062,8 @@ files:
     reviewed_revision: 1
     review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Ticket 2373 spec - one change set with a shared put and a personal reset.
@@ -35066,8 +35072,8 @@ files:
     review_note: Reviewed IMP-0016 revision 6 - reworded to match the decisions and implemented after the goal
       27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   - id: TST-0015
-    reviewed_revision: 7
-    review_note: Reviewed TST-0015 revision 7 - verified once its audit gaps closed; no change needed here.
+    reviewed_revision: 8
+    review_note: Reviewed TST-0015 revision 8 - evidence only; no change needed here.
   reviewed_sha256: 53a0ab9f6ee8bebd1771a1ec21da80a8022d10175b9b948d9d9ffa56dda835d0
 - path: app/src/make-default.test.tsx
   role: test
@@ -35163,8 +35169,8 @@ files:
     reviewed_revision: 1
     review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Ticket 2373 spec - one change set with a shared put and a personal reset.
@@ -35173,8 +35179,8 @@ files:
     review_note: Reviewed IMP-0016 revision 6 - reworded to match the decisions and implemented after the goal
       27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   - id: TST-0015
-    reviewed_revision: 7
-    review_note: Reviewed TST-0015 revision 7 - verified once its audit gaps closed; no change needed here.
+    reviewed_revision: 8
+    review_note: Reviewed TST-0015 revision 8 - evidence only; no change needed here.
   reviewed_sha256: 92e2e29613da15af498383c6f652a010c9e4260e9b6b77aefb573ce566aa7f93
 - path: app/src/reorder.test.tsx
   role: test
@@ -35817,8 +35823,8 @@ files:
     reviewed_revision: 1
     review_note: Origin of the setting-field editing acceptance slice in ticket 1972.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Checks setting fields on CAS Settings write through the capsule store's change sets.
@@ -35827,8 +35833,8 @@ files:
     review_note: Reviewed IMP-0016 revision 6 - reworded to match the decisions and implemented after the goal
       27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   - id: TST-0015
-    reviewed_revision: 7
-    review_note: Reviewed TST-0015 revision 7 - verified once its audit gaps closed; no change needed here.
+    reviewed_revision: 8
+    review_note: Reviewed TST-0015 revision 8 - evidence only; no change needed here.
   - id: REQ-0032
     reviewed_revision: 3
     review_note: Reviewed REQ-0032 revision 3 - its status moved after the goal 27 status audit; no change
@@ -35934,8 +35940,8 @@ files:
     reviewed_revision: 1
     review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
@@ -35944,8 +35950,8 @@ files:
     review_note: Reviewed IMP-0016 revision 6 - reworded to match the decisions and implemented after the goal
       27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   - id: TST-0015
-    reviewed_revision: 7
-    review_note: Reviewed TST-0015 revision 7 - verified once its audit gaps closed; no change needed here.
+    reviewed_revision: 8
+    review_note: Reviewed TST-0015 revision 8 - evidence only; no change needed here.
   reviewed_sha256: 82a73196e0cb932fd879a34c5a78b2170a39198c710b76b19c7e78a096e45f5f
 - path: app/src/setting-field.test.tsx
   role: test
@@ -36040,8 +36046,8 @@ files:
     reviewed_revision: 1
     review_note: Origin of the setting-field acceptance slice in ticket 1877.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Checks setting fields as capsules placed on the CAS Settings page.
@@ -36050,8 +36056,8 @@ files:
     review_note: Reviewed IMP-0016 revision 6 - reworded to match the decisions and implemented after the goal
       27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   - id: TST-0015
-    reviewed_revision: 7
-    review_note: Reviewed TST-0015 revision 7 - verified once its audit gaps closed; no change needed here.
+    reviewed_revision: 8
+    review_note: Reviewed TST-0015 revision 8 - evidence only; no change needed here.
   reviewed_sha256: 8e518c95f1179b3b95036d67743f2eef7c7fa0e11b8ea15ca72b3fb83ed33941
 - path: app/src/setting-field.tsx
   role: implementation
@@ -36155,8 +36161,8 @@ files:
     reviewed_revision: 1
     review_note: Origin of the read-only setting field in ticket 1877.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Ticket 1877 - a setting is a capsule placed on a page and drawn through the registry.
@@ -36255,8 +36261,8 @@ files:
     reviewed_revision: 1
     review_note: Ticket 2224 draws compiled bound setting fields through their existing renderer and editing context, with app membership, live values, drafts and modal focus.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: REQ-0032
     reviewed_revision: 3
     review_note: Reviewed REQ-0032 revision 3 - its status moved after the goal 27 status audit; no change
@@ -36273,8 +36279,8 @@ files:
     review_note: Reviewed IMP-0018 revision 6 - implemented after the goal 27 clause-by-clause check
       (PRD/research/goal27-status-audit.md); no change needed here.
   - id: TST-0015
-    reviewed_revision: 7
-    review_note: Reviewed TST-0015 revision 7 - verified once its audit gaps closed; no change needed here.
+    reviewed_revision: 8
+    review_note: Reviewed TST-0015 revision 8 - evidence only; no change needed here.
   reviewed_sha256: 60e00e547abc7a3ca7f2768d68bd87f0af6a8ae6b2e509f202b7836e5ad7f9d1
 - path: app/src/shown.test.tsx
   role: test
@@ -37115,8 +37121,8 @@ files:
     review_note: Reviewed REQ-0030 revision 4 - its status moved after the goal 27 status audit; no change
       needed here.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: REQ-0036
     reviewed_revision: 2
     review_note: Ticket 1596 - a refused stored value shows its reason on its capsule.
@@ -37658,8 +37664,8 @@ files:
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: IMP-0016
     reviewed_revision: 6
     review_note: Reviewed IMP-0016 revision 6 - reworded to match the decisions and implemented after the goal
@@ -37668,8 +37674,8 @@ files:
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0015
-    reviewed_revision: 7
-    review_note: Reviewed TST-0015 revision 7 - verified once its audit gaps closed; no change needed here.
+    reviewed_revision: 8
+    review_note: Reviewed TST-0015 revision 8 - evidence only; no change needed here.
   - id: REQ-0045
     reviewed_revision: 2
     review_note: Ticket 2759 - every saved change set is kept with its maker and store sequence number.
@@ -38200,8 +38206,8 @@ files:
     reviewed_revision: 1
     review_note: Origin of the setting-field editing browser check in ticket 1972.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Checks the CAS Settings field writes through the store and the bar redraws from it.
@@ -38210,8 +38216,8 @@ files:
     review_note: Reviewed IMP-0016 revision 6 - reworded to match the decisions and implemented after the goal
       27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   - id: TST-0015
-    reviewed_revision: 7
-    review_note: Reviewed TST-0015 revision 7 - verified once its audit gaps closed; no change needed here.
+    reviewed_revision: 8
+    review_note: Reviewed TST-0015 revision 8 - evidence only; no change needed here.
   - id: REQ-0032
     reviewed_revision: 3
     review_note: Reviewed REQ-0032 revision 3 - its status moved after the goal 27 status audit; no change
@@ -38312,8 +38318,8 @@ files:
     reviewed_revision: 1
     review_note: Origin of the setting-field acceptance slice in ticket 1877.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Checks setting fields as capsules placed on the CAS Settings page.
@@ -38322,8 +38328,8 @@ files:
     review_note: Reviewed IMP-0016 revision 6 - reworded to match the decisions and implemented after the goal
       27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   - id: TST-0015
-    reviewed_revision: 7
-    review_note: Reviewed TST-0015 revision 7 - verified once its audit gaps closed; no change needed here.
+    reviewed_revision: 8
+    review_note: Reviewed TST-0015 revision 8 - evidence only; no change needed here.
   reviewed_sha256: f7fdada5b5decde69268056c552f78c949d0d4522ef09d30798ed59a24f849f6
 - path: app/stacking-browser.test.mjs
   role: test
@@ -41251,8 +41257,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 2697 - a store steps its catalogue through a checked change set under this migration.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: REQ-0033
     reviewed_revision: 4
     review_note: Reviewed REQ-0033 revision 4 - its status moved after the goal 27 status audit; no change
@@ -41301,8 +41307,8 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: REQ-0033
     reviewed_revision: 4
     review_note: Reviewed REQ-0033 revision 4 - its status moved after the goal 27 status audit; no change
@@ -41340,8 +41346,8 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: REQ-0033
     reviewed_revision: 4
     review_note: Reviewed REQ-0033 revision 4 - its status moved after the goal 27 status audit; no change
@@ -78699,8 +78705,8 @@ files:
     reviewed_revision: 3
     review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: REQ-0037
     reviewed_revision: 3
     review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
@@ -78736,8 +78742,8 @@ files:
     review_note: Reviewed IMP-0016 revision 6 - reworded to match the decisions and implemented after the goal
       27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   - id: TST-0015
-    reviewed_revision: 7
-    review_note: Reviewed TST-0015 revision 7 - verified once its audit gaps closed; no change needed here.
+    reviewed_revision: 8
+    review_note: Reviewed TST-0015 revision 8 - evidence only; no change needed here.
   - id: TST-0025
     reviewed_revision: 6
     review_note: Reviewed TST-0025 revision 6 - verified after the goal 27 clause-by-clause check
@@ -78848,8 +78854,8 @@ files:
     reviewed_revision: 3
     review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: REQ-0037
     reviewed_revision: 3
     review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
@@ -78885,8 +78891,8 @@ files:
     review_note: Reviewed IMP-0016 revision 6 - reworded to match the decisions and implemented after the goal
       27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   - id: TST-0015
-    reviewed_revision: 7
-    review_note: Reviewed TST-0015 revision 7 - verified once its audit gaps closed; no change needed here.
+    reviewed_revision: 8
+    review_note: Reviewed TST-0015 revision 8 - evidence only; no change needed here.
   - id: TST-0025
     reviewed_revision: 6
     review_note: Reviewed TST-0025 revision 6 - verified after the goal 27 clause-by-clause check
@@ -78997,8 +79003,8 @@ files:
     reviewed_revision: 3
     review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: REQ-0037
     reviewed_revision: 3
     review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
@@ -79034,8 +79040,8 @@ files:
     review_note: Reviewed IMP-0016 revision 6 - reworded to match the decisions and implemented after the goal
       27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   - id: TST-0015
-    reviewed_revision: 7
-    review_note: Reviewed TST-0015 revision 7 - verified once its audit gaps closed; no change needed here.
+    reviewed_revision: 8
+    review_note: Reviewed TST-0015 revision 8 - evidence only; no change needed here.
   - id: TST-0025
     reviewed_revision: 6
     review_note: Reviewed TST-0025 revision 6 - verified after the goal 27 clause-by-clause check
@@ -84595,8 +84601,8 @@ files:
     reviewed_revision: 3
     review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: REQ-0037
     reviewed_revision: 3
     review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
@@ -84632,8 +84638,8 @@ files:
     review_note: Reviewed IMP-0016 revision 6 - reworded to match the decisions and implemented after the goal
       27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   - id: TST-0015
-    reviewed_revision: 7
-    review_note: Reviewed TST-0015 revision 7 - verified once its audit gaps closed; no change needed here.
+    reviewed_revision: 8
+    review_note: Reviewed TST-0015 revision 8 - evidence only; no change needed here.
   - id: TST-0025
     reviewed_revision: 6
     review_note: Reviewed TST-0025 revision 6 - verified after the goal 27 clause-by-clause check
@@ -84744,8 +84750,8 @@ files:
     reviewed_revision: 3
     review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: REQ-0037
     reviewed_revision: 3
     review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
@@ -84781,8 +84787,8 @@ files:
     review_note: Reviewed IMP-0016 revision 6 - reworded to match the decisions and implemented after the goal
       27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   - id: TST-0015
-    reviewed_revision: 7
-    review_note: Reviewed TST-0015 revision 7 - verified once its audit gaps closed; no change needed here.
+    reviewed_revision: 8
+    review_note: Reviewed TST-0015 revision 8 - evidence only; no change needed here.
   - id: TST-0025
     reviewed_revision: 6
     review_note: Reviewed TST-0025 revision 6 - verified after the goal 27 clause-by-clause check
@@ -84893,8 +84899,8 @@ files:
     reviewed_revision: 3
     review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: REQ-0037
     reviewed_revision: 3
     review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
@@ -84930,8 +84936,8 @@ files:
     review_note: Reviewed IMP-0016 revision 6 - reworded to match the decisions and implemented after the goal
       27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   - id: TST-0015
-    reviewed_revision: 7
-    review_note: Reviewed TST-0015 revision 7 - verified once its audit gaps closed; no change needed here.
+    reviewed_revision: 8
+    review_note: Reviewed TST-0015 revision 8 - evidence only; no change needed here.
   - id: TST-0025
     reviewed_revision: 6
     review_note: Reviewed TST-0025 revision 6 - verified after the goal 27 clause-by-clause check
@@ -100654,8 +100660,8 @@ files:
     reviewed_revision: 3
     review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: REQ-0037
     reviewed_revision: 3
     review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
@@ -100691,8 +100697,8 @@ files:
     review_note: Reviewed IMP-0016 revision 6 - reworded to match the decisions and implemented after the goal
       27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   - id: TST-0015
-    reviewed_revision: 7
-    review_note: Reviewed TST-0015 revision 7 - verified once its audit gaps closed; no change needed here.
+    reviewed_revision: 8
+    review_note: Reviewed TST-0015 revision 8 - evidence only; no change needed here.
   - id: TST-0025
     reviewed_revision: 6
     review_note: Reviewed TST-0025 revision 6 - verified after the goal 27 clause-by-clause check
@@ -110539,8 +110545,8 @@ files:
     reviewed_revision: 3
     review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: REQ-0037
     reviewed_revision: 3
     review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
@@ -110576,8 +110582,8 @@ files:
     review_note: Reviewed IMP-0016 revision 6 - reworded to match the decisions and implemented after the goal
       27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   - id: TST-0015
-    reviewed_revision: 7
-    review_note: Reviewed TST-0015 revision 7 - verified once its audit gaps closed; no change needed here.
+    reviewed_revision: 8
+    review_note: Reviewed TST-0015 revision 8 - evidence only; no change needed here.
   - id: TST-0025
     reviewed_revision: 6
     review_note: Reviewed TST-0025 revision 6 - verified after the goal 27 clause-by-clause check
@@ -111291,8 +111297,8 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: REQ-0037
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
@@ -126119,7 +126125,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: b42e58088417992cd2baaf87e3c7ac19faec0b59867731e275de6867c1f44055
+  reviewed_sha256: d50566b0c5e014e57b2f283d85e175195a5f753eaa42f0bb52581150fe7a10d2
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -126624,8 +126630,8 @@ files:
     reviewed_revision: 6
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: IMP-0016
     reviewed_revision: 6
     review_note: Reviewed IMP-0016 revision 6 - reworded to match the decisions and implemented after the goal
@@ -127387,8 +127393,8 @@ files:
     review_note: Reviewed REQ-0030 revision 4 - its status moved after the goal 27 status audit; no change
       needed here.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: IMP-0016
     reviewed_revision: 6
     review_note: Reviewed IMP-0016 revision 6 - reworded to match the decisions and implemented after the goal
@@ -140600,8 +140606,8 @@ files:
     reviewed_revision: 1
     review_note: Origin of the CAS Settings fields in ticket 1877.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Ticket 1877 - the setting is a capsule placed on the CAS Settings page.
@@ -140701,8 +140707,8 @@ files:
     reviewed_revision: 1
     review_note: Origin of the CAS Settings fields in ticket 1877.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Ticket 1877 - the setting is a capsule placed on the CAS Settings page.
@@ -140802,8 +140808,8 @@ files:
     reviewed_revision: 1
     review_note: Origin of the CAS Settings fields in ticket 1877.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Ticket 1877 - the setting is a capsule placed on the CAS Settings page.
@@ -141739,8 +141745,8 @@ files:
     reviewed_revision: 6
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: IMP-0016
     reviewed_revision: 6
     review_note: Reviewed IMP-0016 revision 6 - reworded to match the decisions and implemented after the goal
@@ -141775,8 +141781,8 @@ files:
     review_note: Reviewed TST-0016 revision 6 - verified after the goal 27 clause-by-clause check
       (PRD/research/goal27-status-audit.md); no change needed here.
   - id: TST-0015
-    reviewed_revision: 7
-    review_note: Reviewed TST-0015 revision 7 - verified once its audit gaps closed; no change needed here.
+    reviewed_revision: 8
+    review_note: Reviewed TST-0015 revision 8 - evidence only; no change needed here.
   - id: REQ-0029
     reviewed_revision: 4
     review_note: Reviewed REQ-0029 revision 4 - its status moved after the goal 27 status audit; no change
@@ -141892,8 +141898,8 @@ files:
     reviewed_revision: 1
     review_note: Ticket 725 documents the catalogue and capsule manual.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: IMP-0016
     reviewed_revision: 6
     review_note: Reviewed IMP-0016 revision 6 - reworded to match the decisions and implemented after the goal
@@ -144783,8 +144789,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 2697 - stores can only step a catalogue whose changes are version steps.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: REQ-0033
     reviewed_revision: 4
     review_note: Reviewed REQ-0033 revision 4 - its status moved after the goal 27 status audit; no change
@@ -148433,8 +148439,8 @@ files:
     review_note: Reviewed REQ-0030 revision 4 - its status moved after the goal 27 status audit; no change
       needed here.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: REQ-0036
     reviewed_revision: 2
     review_note: Ticket 375 - CAS-scale corpus workloads and native compiler measurements prepare spike
@@ -148906,8 +148912,8 @@ files:
     review_note: Reviewed REQ-0030 revision 4 - its status moved after the goal 27 status audit; no change
       needed here.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: REQ-0036
     reviewed_revision: 2
     review_note: Ticket 375 - CAS-scale corpus workloads and native compiler measurements prepare spike
@@ -150198,8 +150204,8 @@ files:
     review_note: Reviewed REQ-0030 revision 4 - its status moved after the goal 27 status audit; no change
       needed here.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: REQ-0036
     reviewed_revision: 2
     review_note: Ticket 375 round 2 - preserves the original benchmark table and provenance in tracked
@@ -150298,8 +150304,8 @@ files:
     review_note: Reviewed REQ-0030 revision 4 - its status moved after the goal 27 status audit; no change
       needed here.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: REQ-0036
     reviewed_revision: 2
     review_note: Ticket 375 - CAS-scale corpus workloads and native compiler measurements prepare spike
@@ -152239,8 +152245,8 @@ files:
     review_note: Reviewed REQ-0030 revision 4 - its status moved after the goal 27 status audit; no change
       needed here.
   - id: REQ-0031
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: REQ-0036
     reviewed_revision: 2
     review_note: Ticket 375 - CAS-scale corpus workloads and native compiler measurements prepare spike

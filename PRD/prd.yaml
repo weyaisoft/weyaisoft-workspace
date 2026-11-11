@@ -696,8 +696,8 @@ items:
       needed here.
   - id: REQ-0031
     relation: depends_on
-    reviewed_revision: 6
-    review_note: Reviewed REQ-0031 revision 6 - verified once its acceptance tests were; no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: REQ-0032
     relation: depends_on
     reviewed_revision: 3
@@ -1126,7 +1126,7 @@ items:
       float-resize-browser.test.mjs bar-size-browser.test.mjs layouts-browser.test.mjs (8 files, 52 passed)
     result: pass
 - id: REQ-0031
-  revision: 6
+  revision: 7
   kind: product_requirement
   title: Every setting is a capsule, layered, and a refused value is shown, never guessed
   description: Each setting field is a capsule reached from its capsule's cog and can be placed like any capsule. A
@@ -1169,6 +1169,8 @@ items:
     summary: Verified - every implementing item (IMP-0016) is implemented and every acceptance test (TST-0015)
       verified, the last of them by goal 27d or goal 27b (PRD/research/goal27-status-audit.md); evidence from the
       tests.
+  - revision: 7
+    summary: Evidence adds TST-0015's live store test (goal 27b review).
   evidence:
   - path: crates/capsule-compiler/tests/machine_settings.rs
     check: cargo test --offline -p capsule-compiler --test machine_settings --test use_revisions (19 tests passed)
@@ -1181,6 +1183,9 @@ items:
     check: cd app && npx vitest run --configLoader runner setting-field-browser.test.mjs
       setting-field-edit-browser.test.mjs reset-all-browser.test.mjs make-default-browser.test.mjs (4 files, 37 tests
       passed)
+    result: pass
+  - path: app/src/live-store.test.tsx
+    check: cd app && npx vitest run --configLoader runner src/live-store.test.tsx (1 files, 43 tests passed)
     result: pass
 - id: REQ-0032
   revision: 3
