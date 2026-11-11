@@ -648,3 +648,9 @@ patterns:
     approach: "Read the log, not the shell's exit, and count the gate as passed only at its last line, `ci: gate passed`. The workflow steps' total comes halfway, before the impacted tests (cargo test, vitest related), which take most of the time. A step that prints nothing for a long time is still running; each step prints `run <name>` as it starts, so the log names it. Never stop a gate that hasn't printed its end line."
     examples:
       - "2026-11-10: goal 23a's and 23b's gates printed \"total ... 14 steps passed\" and were taken as passed. 23a's was then stopped during cargo test, and 23b's was killed by the 30-minute background limit during vitest related, so both merged (PRs #535, #536) without their impacted tests finishing. scripts/ci.py now ends with `ci: gate passed` or `ci: gate failed`, and both runners print `run <name>` as each step starts."
+  - id: run_store_tests_from_their_crate
+    name: Run the store crate's cargo commands from fork/capsule-store
+    context: "cargo reads the .cargo/config.toml nearest the directory it runs in, not the one beside --manifest-path. The repository root vendors crates from vendor/crates; the store crate builds from fork/.cargo's fork/vendor. Run from the root with --manifest-path fork/capsule-store/Cargo.toml, cargo fails with no matching package named `anyhow`."
+    approach: "Start every cargo command for fork/capsule-store (tests, builds, listings) with that directory as its working directory, as scripts/impacted_tests.py does. A tool that runs a test named in a record runs it from the test's own crate directory."
+    examples:
+      - "2026-11-11 - goal 27a-2: once every failures.yaml entry was closed, failure_log.py --release reached FAIL-0006's store test and failed to resolve it from the root; it now runs each Rust test from its crate. The round 1 reviewer hit the same error running the brief's store command from the root."

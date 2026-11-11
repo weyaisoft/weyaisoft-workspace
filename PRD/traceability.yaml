@@ -123091,7 +123091,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 7acb110cf1f5ab6812d99d6d1287ca6210133131101e8c0a77a0264da79cba81
+  reviewed_sha256: ab490015ed55a6e0725889ee1a0796648eb64bcec8b3b65319066271faa85446
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -138598,7 +138598,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 0c07cee9659e41856ce4649962af5ced8079d489b59e956575182623dceccf7b
+  reviewed_sha256: 59f67ff69bf57d921e3e5918fd2e2214f801bcd3c23a3aff929c6468daa89718
 - path: scripts/README.md
   role: support
   mode: inline
@@ -139340,7 +139340,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 749 round 5 rejects deferred Python bodies and resolves Rust identities through
       source modules. Revision 5 records status and evidence; the mapped coverage is unchanged.
-  reviewed_sha256: f97887b8015ea55bbd6ae106a8b5c00d851161224a9b4148f0996ccdc32b5471
+  reviewed_sha256: aa72b2422f8fab5c36a2e7cd1a3a423469abaa5339d12e72d0cfd52abc253797
 - path: scripts/git_hooks.py
   role: implementation
   mode: inline
@@ -140673,7 +140673,7 @@ files:
       and ambiguity. Revision 5 records status and evidence. Ticket 1348 checks the four historical findings
       on current main, retaining async and nested Vitest regressions and extending Rust release identity
       and Python discoverability coverage.
-  reviewed_sha256: 9fa2a4e1ed0a0665b88416c41030b4351ff31c11602d171fb47542bd703a17f6
+  reviewed_sha256: ff65a9faa894bd7addc7f7e6ce594e084bb5d1e680a19e53c1523d50b6852b58
 - path: scripts/tests/test_cas.py
   role: test
   mode: inline
