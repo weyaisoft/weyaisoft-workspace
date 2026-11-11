@@ -17,6 +17,19 @@ export const AppImage = __t.object("AppImage", {
 });
 export type AppImage = __Infer<typeof AppImage>;
 
+export const AuditJob = __t.object("AuditJob", {
+  scheduledId: __t.u64(),
+  scheduledAt: __t.scheduleAt(),
+});
+export type AuditJob = __Infer<typeof AuditJob>;
+
+export const AuditState = __t.object("AuditState", {
+  singleton: __t.u8(),
+  catalogues: __t.string(),
+  bytes: __t.byteArray(),
+});
+export type AuditState = __Infer<typeof AuditState>;
+
 export const Capsule = __t.object("Capsule", {
   id: __t.string(),
   document: __t.u64(),
@@ -175,6 +188,18 @@ export const SettingValuesAsOf = __t.object("SettingValuesAsOf", {
   },
 });
 export type SettingValuesAsOf = __Infer<typeof SettingValuesAsOf>;
+
+export const StoreAudit = __t.object("StoreAudit", {
+  singleton: __t.u8(),
+  revision: __t.u64(),
+  status: __t.string(),
+  batch: __t.u64(),
+  batches: __t.u64(),
+  refusals: __t.string(),
+  startedMs: __t.u64(),
+  finishedMs: __t.u64(),
+});
+export type StoreAudit = __Infer<typeof StoreAudit>;
 
 export const TextEntry = __t.object("TextEntry", {
   id: __t.string(),
