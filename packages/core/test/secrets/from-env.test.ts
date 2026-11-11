@@ -191,6 +191,26 @@ describe("fromEnv with a complete environment", () => {
     expect(base64urlEncode(secrets.masterSecret())).toBe(complete[MASTER]);
     expect(base64urlEncode(secrets.proxySecret()!)).toBe(complete[PROXY]);
   });
+
+  it("role proxy returns a fresh copy of the proxy secret on each call", () => {
+    const secrets = fromEnv(complete, "proxy");
+    const first = secrets.proxySecret();
+    const second = secrets.proxySecret();
+    expect(second).not.toBe(first);
+    expect(second).toEqual(first);
+    first.fill(0);
+    const third = secrets.proxySecret();
+    expect(third).toEqual(second);
+    expect(base64urlEncode(third)).toBe(complete[PROXY]);
+  });
+
+  it("providerCredentials(id) returns the same frozen object on every call", () => {
+    const secrets = fromEnv(complete, "auth");
+    const credentials = secrets.providerCredentials("github");
+    expect(credentials).not.toBeNull();
+    expect(secrets.providerCredentials("github")).toBe(credentials);
+    expect(Object.isFrozen(credentials)).toBe(true);
+  });
 });
 
 describe("the variables come from the config definition", () => {
@@ -282,6 +302,25 @@ describe("fromEnv refuses a missing or faulty variable by name, never by value",
   it("refuses an empty proxy secret in role auth rather than leaving proxy mode off, saying what to do", () => {
     const refusal = expectRefused(() => fromEnv(envWith({ [PROXY]: "" }), "auth"), [PROXY], complete);
     expect(refusal.issues[0]!.problem).toBe("is set but empty; remove it or give it a value");
+  });
+
+  // A required variable can only be given a value; one the role can do without may also be removed. The provider
+  // variables are optional as a pair: removing both leaves the provider out.
+  const GIVE = "is set but empty; give it a value";
+  const REMOVE_OR_GIVE = "is set but empty; remove it or give it a value";
+  it.each([
+    [MASTER, "auth", GIVE],
+    [SIGNING, "auth", GIVE],
+    [PUBLIC, "render", GIVE],
+    [PUBLIC, "auth", GIVE],
+    [PROXY, "proxy", GIVE],
+    [PROXY, "auth", REMOVE_OR_GIVE],
+    [GITHUB_ID, "auth", REMOVE_OR_GIVE],
+    [GITHUB_SECRET, "auth", REMOVE_OR_GIVE],
+  ] as const)("refuses %s set but empty in role %s, by name and saying what to do", (name, role, problem) => {
+    const refusal = expectRefused(() => fromEnv(envWith({ [name]: "" }), role as "auth"), [name], complete);
+    expect(refusal.issues).toEqual([{ variable: name, problem }]);
+    expect(refusal.message).toContain(`${name}: ${problem}`);
   });
 
   it("accepts a proxy secret of exactly 32 bytes in roles proxy and auth", () => {
@@ -507,6 +546,31 @@ describe("the secrets objects", () => {
     expect(Object.entries(secrets)).toEqual([]);
     expect(Reflect.ownKeys(secrets)).toEqual([]);
     expect(Object.keys(structuredClone(secrets) as object)).toEqual([]);
+  });
+
+  it("hold no accessor and no secret or key in any property of the object or its prototypes", async () => {
+    const secretTexts = [complete[MASTER]!, complete[PROXY]!, complete[GITHUB_ID]!, complete[GITHUB_SECRET]!];
+    for (const role of ["render", "proxy", "auth"] as const) {
+      const secrets = fromEnv(complete, role as "auth");
+      if (isAuthSecrets(secrets)) await Promise.all([secrets.signingKey(), secrets.publicKeys()]);
+      let walked = 0;
+      for (let level: object | null = secrets; level !== null && level !== Object.prototype; level = Object.getPrototypeOf(level) as object | null) {
+        walked += 1;
+        for (const name of Reflect.ownKeys(level)) {
+          const descriptor = Object.getOwnPropertyDescriptor(level, name)!;
+          const where = `${role} level ${walked} ${String(name)}`;
+          expect(descriptor.get, `${where} has a getter`).toBeUndefined();
+          expect(descriptor.set, `${where} has a setter`).toBeUndefined();
+          const value: unknown = descriptor.value;
+          expect(ArrayBuffer.isView(value) || value instanceof ArrayBuffer, `${where} holds bytes`).toBe(false);
+          expect(value instanceof CryptoKey, `${where} holds a key`).toBe(false);
+          if (typeof value === "string") for (const text of secretTexts) expect(value).not.toContain(text);
+          if (typeof value === "object" && value !== null) expectNoValues(JSON.stringify(value) ?? "", complete);
+        }
+      }
+      // The object itself and its class's prototype.
+      expect(walked).toBe(2);
+    }
   });
 
   it("are refused by every other role's guard", () => {

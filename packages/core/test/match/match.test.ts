@@ -260,6 +260,14 @@ describe("matchRefresh: the grace window", () => {
     await expectOutcome(noHash, [noHash.previous], "reuse");
   });
 
+  it("treats the previous token as reuse, never grace, when the clock has stepped back before previousUsedAt", async () => {
+    const world = await setup({ grace: 30 });
+    world.adapter.clock.set(world.t0 - 1);
+    await expectOutcome(world, [world.previous], "reuse");
+    world.adapter.clock.set(world.t0 - 10 * SECOND);
+    await expectOutcome(world, [world.previous], "reuse");
+  });
+
   it("matches the first current or grace candidate in order when no reuse is present", async () => {
     const world = await setup({ grace: 30 });
     await expectMatch(world, [world.previous, world.current], "grace", world.previous);
@@ -312,11 +320,58 @@ describe("matchRefresh: superseded tokens", () => {
   });
 });
 
+describe("matchRefresh: a session at generation 0", () => {
+  /** A session as sign-in leaves it: generation 0, one held nonce hash and no previous generation. */
+  async function generationZero(previous: "none" | "unheld" = "none") {
+    const base = await setup({ grace: 30 });
+    const currentNonce = newNonce();
+    const current = await candidate(base.sid, 0, currentNonce);
+    const unheld = await candidate(base.sid, 0);
+    const next = await candidate(base.sid, 1);
+    // The variant with previous fields set stands for a damaged row: even then generation 0 has no c-1 to grace.
+    const previousFields = previous === "unheld" ? { previousNonceHash: unheld.nonceHash, previousUsedAt: base.t0 } : {};
+    await base.adapter.transact((tx) =>
+      tx.patch("sessions", base.sessionDocId, {
+        currentGeneration: 0,
+        currentNonceHashes: [current.nonceHash],
+        previousNonceHash: undefined,
+        previousUsedAt: undefined,
+        ...previousFields,
+      }),
+    );
+    return { world: base, current, currentAgain: await candidate(base.sid, 0, currentNonce), unheld, next };
+  }
+
+  it("matches its token as current, gives reuse for an unheld generation-0 nonce, none for generation 1, and never grace", async () => {
+    const { world, current, currentAgain, unheld, next } = await generationZero();
+    await expectMatch(world, [current], "current", current);
+    await expectMatch(world, [currentAgain], "current", currentAgain);
+    await expectOutcome(world, [unheld], "reuse");
+    await expectOutcome(world, [next], "none");
+    await expectMatch(world, [next, current], "current", current);
+    await expectOutcome(world, [current, unheld], "reuse");
+  });
+
+  it("never gives grace at generation 0, even when the row names a previous nonce inside the window", async () => {
+    const { world, current, unheld, next } = await generationZero("unheld");
+    world.adapter.clock.advance(SECOND);
+    await expectOutcome(world, [unheld], "reuse");
+    await expectMatch(world, [current], "current", current);
+    await expectOutcome(world, [next], "none");
+  });
+});
+
 describe("matchRefresh: sessions that are not live", () => {
   it("gives not_live for a revoked session, even with an old token", async () => {
     const world = await setup({ session: { revokedAt: Date.UTC(2025, 11, 31), revokeReason: "sign_out" } });
     await expectOutcome(world, [world.current], "not_live");
     await expectOutcome(world, [world.old, world.current], "not_live");
+  });
+
+  it("gives not_live for a session revoked at time 0: revokedAt counts when set, not when truthy", async () => {
+    const world = await setup({ session: { revokedAt: 0 } });
+    await expectOutcome(world, [world.current], "not_live");
+    await expectOutcome(world, [world.old], "not_live");
   });
 
   it("gives not_live for an expired session, from the instant it expires", async () => {
