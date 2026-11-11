@@ -90,7 +90,7 @@ export function row(doc: ValueDocument, index = 0) {
 export interface StateRow { capsule: string; field: string; profile: string; value: unknown; revision: number }
 type Procedure = 'app_image' | 'setting_values' | 'person_state' | 'apply_change_set' | 'read_world_revision' | 'history' | 'undo_change_set'
   | 'setting_values_as_of' | 'setting_values_as_of_time' | 'lasting' | 'rollback_plan' | 'rollback_capsules' | 'image_as_of'
-  | 'record_live_state' | 'live_history_as_of'
+  | 'record_live_state' | 'live_history_as_of' | 'client_world'
 // A capsule in a rollback plan, as the store's rollback_plan writes it (fork/capsule-store/src/lib.rs RollbackCapsule).
 export interface PlannedJson { id: string; now: boolean; then: 'present' | 'absent' | 'unknown'; reason?: string
   added_by?: { capsule: string; field: string; side: 'refers' | 'needed' } }
@@ -184,7 +184,7 @@ export function fakeStore(store: FakeStore) {
     if (!url.startsWith(at + '/v1/database/') || init.method !== 'POST' || !name ||
         !['app_image', 'setting_values', 'person_state', 'apply_change_set', 'read_world_revision', 'history', 'undo_change_set',
           'setting_values_as_of', 'setting_values_as_of_time', 'lasting', 'rollback_plan', 'rollback_capsules', 'image_as_of',
-          'record_live_state', 'live_history_as_of'].includes(name))
+          'record_live_state', 'live_history_as_of', 'client_world'].includes(name))
       return new Response('not found', { status: 404 })
     if ((name === 'apply_change_set' || name === 'undo_change_set' || name === 'rollback_capsules') && store.unreachableWrites) throw new TypeError('Failed to fetch')
     const raw = store.reply?.[name]
@@ -194,6 +194,10 @@ export function fakeStore(store: FakeStore) {
     if (name === 'app_image') {
       if (!Array.isArray(body) || body.length !== 0) return new Response('app_image takes no arguments', { status: 400 })
       reply = option(store.image === null ? undefined : [0, world.revision, JSON.stringify(store.image)])
+    } else if (name === 'client_world') {
+      // Goal 26b: the fake holds an image and values, not the documents a world is built from, so it gives none, as a
+      // store refuses one it can't build; the app then sends change sets unchecked (src/precheck.ts).
+      reply = [1, 'The fake store holds no documents, so it has no world to give.']
     } else if (name === 'read_world_revision') {
       // Ticket 1741: the store's WorldRevision row; the fake emits its image at every world revision, as app_image says.
       if (!Array.isArray(body) || body.length !== 0) return new Response('read_world_revision takes no arguments', { status: 400 })
