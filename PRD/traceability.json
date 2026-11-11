@@ -1221,8 +1221,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -2245,7 +2245,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         }
       ],
-      "reviewed_sha256": "332013f752861a6cf4cd70a4b68eaf4f62b23163071ef8a307a3a1fdd7aa439c"
+      "reviewed_sha256": "b313ddcb22b85bef862dc1d224224b28a98de58372ba60a056e1fc106da61138"
     },
     {
       "path": "packages/convex/package.json",
@@ -7138,8 +7138,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -7920,8 +7920,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -8229,8 +8229,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -8538,8 +8538,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -8847,8 +8847,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -9156,8 +9156,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -9465,8 +9465,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -9774,8 +9774,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -10083,8 +10083,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -10392,8 +10392,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -10701,8 +10701,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -11010,8 +11010,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -11319,8 +11319,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -11628,8 +11628,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -11937,8 +11937,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -12246,8 +12246,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -12555,8 +12555,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -12864,8 +12864,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -13173,8 +13173,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -13482,8 +13482,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -13791,8 +13791,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -14100,8 +14100,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -14409,8 +14409,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -14718,8 +14718,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -15027,8 +15027,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -15336,8 +15336,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -15645,8 +15645,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -15954,8 +15954,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -16263,8 +16263,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -16572,8 +16572,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -16881,8 +16881,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -17190,8 +17190,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -17499,8 +17499,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -17808,8 +17808,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -18117,8 +18117,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -18426,8 +18426,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -18735,8 +18735,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -19044,8 +19044,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -19353,8 +19353,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -19662,8 +19662,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -19971,8 +19971,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -20280,8 +20280,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -20589,8 +20589,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -20898,8 +20898,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -21207,8 +21207,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -21516,8 +21516,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -21825,8 +21825,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -22134,8 +22134,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -22443,8 +22443,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -22752,8 +22752,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -23061,8 +23061,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
@@ -23370,8 +23370,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the open question was answered by the packed-manifest check (kind and status changed, text gained the answer); it has no effect on the lint boundaries."
         },
         {
           "id": "BRN-0045",
