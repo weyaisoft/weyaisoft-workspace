@@ -14,6 +14,7 @@ import type { FoldStore } from './fold'
 import { readImage, type AppImage } from './image'
 import { loadStoredValues, withStoredValues } from './store'
 import { machineStub } from './fixtures/machines'
+import { setFixed } from './fixtures/compiled'
 import { DB, PROFILE, STORE, fakeStore, stored } from './fixtures/store'
 
 const modulePath = '../target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm'
@@ -127,4 +128,57 @@ test('a capsule only the preview draws starts no machine in the live session; on
   store = await storeAt(4)
   view.rerender(shell())
   await waitFor(() => expect(drawn).toContain(TEXT))
+})
+
+test('a program only the preview draws is never read, watched or stepped through the live session', async () => {
+  // The status-line example's panel, placed in the app with a status output from its own program; the live world hides it.
+  const PANEL = 'statusline.panel.main'
+  const source = structuredClone(cas) as unknown as AppImage
+  source.capsules[PANEL].home = { capsule: 'cas.app', host: 'contents', revision: 1 }
+  setFixed(source.capsules[PANEL], 'placement.target', 'home'); setFixed(source.capsules[PANEL], 'placement.order', 90)
+  const placed = await readImage(source)
+  const fake = fakeStore({ image: structuredClone(source), revision: 3, values: [stored(PANEL, 'placement.shown', 'personal', false)] })
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) =>
+    String(input).endsWith('.wasm') ? new Response(module) : fake.fetch(input, init)))
+  const read: string[] = []
+  const bar: BarRuntime = { ready: true, hasBindings: false, has: id => id === 'cas.bar.bottom', draw() {}, isOpen: () => true,
+    setOpen() {}, errorFor: () => undefined, popOut: () => undefined, floating: () => false, hasPopOut: () => false, menuEntry() {},
+    ...machineStub(),
+    status: program => { read.push(`status ${program}`); return 'Ready' },
+    count: program => { read.push(`count ${program}`); return undefined },
+    watch: program => { read.push(`watch ${program}`); return () => {} },
+    stamp: program => { read.push(`stamp ${program}`); return 0 } }
+  const storeAt = async (revision: number): Promise<FoldStore> =>
+    ({ address, revision, rows: [], values: await loadStoredValues(address, fake.fetch), refresh: vi.fn(async () => undefined) })
+  let store = await storeAt(3)
+  const shell = () => <ImageView image={withStoredValues(placed, [...store.values ?? []], PROFILE).image} compiled={placed} store={store}
+    barRuntime={bar} />
+  const view = render(shell())
+  const shown = () => view.container.querySelector(`[data-capsule-id="${PANEL}"]`)
+  const input = within(view.container.querySelector<HTMLElement>('[data-capsule-id="cas.bar.bottom.command"]')!).getByRole('combobox')
+  const status = () => input.getAttribute('aria-describedby')?.split(' ').map(id => document.getElementById(id)?.textContent).join(' ')
+  const type = (text: string) => fireEvent.change(input, { target: { value: text } })
+  await frames()
+  expect(shown()).toBeNull()
+  // The preview draws the panel, but its program is not evaluated in the live session for a status line or count, nor
+  // watched, so no step timer starts for it there.
+  const command = `${PANEL} set setting placement.shown value true`
+  type(' '); type('')
+  await waitFor(() => { type(command); expect(status()).toContain('Preview') })
+  await waitFor(() => expect(shown()).not.toBeNull())
+  await frames()
+  expect(read.filter(call => call.endsWith(PANEL))).toEqual([])
+  fireEvent.keyDown(input, { key: 'Escape' })
+  if ((input as HTMLInputElement).value) fireEvent.keyDown(input, { key: 'Escape' })
+  await waitFor(() => expect(shown()).toBeNull())
+  await frames()
+  expect(read.filter(call => call.endsWith(PANEL))).toEqual([])
+  // Saved, the world as saved draws the panel, and its status is read through the live session.
+  type(command)
+  await waitFor(() => expect(status()).toContain('Preview'))
+  fireEvent.keyDown(input, { key: 'Enter' })
+  await waitFor(() => expect(fake.changeSets()).toHaveLength(1))
+  store = await storeAt(4)
+  view.rerender(shell())
+  await waitFor(() => expect(read).toContain(`status ${PANEL}`))
 })

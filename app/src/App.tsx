@@ -295,7 +295,23 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
   // is compared with what the live session was last told, and each capsule drawn then is drawn through it again.
   const previewing = !!previewed
   const raiseLive = previewing ? undefined : barRuntime?.raise
-  const frameRuntime = useMemo(() => previewing && barRuntime ? { ...barRuntime, draw: drawNothing } : barRuntime, [previewing, barRuntime])
+  // The programs whose status or count the live frame has read since this image came: while text previews, only those
+  // are read or watched through the live session, so a program only the preview draws is never evaluated or stepped.
+  const liveReads = useMemo(() => new Set<string>(), [barRuntime, saved])
+  const frameRuntime = useMemo(() => {
+    if (!barRuntime) return barRuntime
+    const { status, count, watch, stamp } = barRuntime
+    if (!previewing) return { ...barRuntime,
+      status: status && ((program: string) => { liveReads.add(program); return status(program) }),
+      count: count && ((program: string) => { liveReads.add(program); return count(program) }),
+      watch: watch && ((program: string, notify: () => void) => { liveReads.add(program); return watch(program, notify) }) }
+    const live = (program: string) => liveReads.has(program)
+    return { ...barRuntime, draw: drawNothing,
+      status: status && ((program: string) => live(program) ? status(program) : undefined),
+      count: count && ((program: string) => live(program) ? count(program) : undefined),
+      watch: watch && ((program: string, notify: () => void) => live(program) ? watch(program, notify) : () => {}),
+      stamp: stamp && ((program: string) => live(program) ? stamp(program) : 0) }
+  }, [previewing, barRuntime, liveReads])
   const source = fitted.image
   // An app capsule with no home is a root; so is one whose home places it nowhere (a loop, a missing capsule or host,
   // goal 6), which can only be drawn as one, its placement error shown on it.
