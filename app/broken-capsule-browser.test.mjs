@@ -151,7 +151,7 @@ for (const width of [1440, 375]) for (const { name, apply, holder: holderId, say
         .toEqual([['cas.navigation', 'layout.thickness', 320]])
       await expect.poll(() => thickness.inputValue()).toBe('320')
       // Its place isn't drawn here, so the app root shows its report once, naming that place.
-      expect(await alertsOn(page)).toEqual([['cas.app', away]])
+      await expect.poll(() => alertsOn(page)).toEqual([['cas.app', away]])
       expect(await page.getByRole('alert').isVisible()).toBe(true)
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
 

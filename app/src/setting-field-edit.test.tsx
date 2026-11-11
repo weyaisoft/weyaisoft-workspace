@@ -230,6 +230,20 @@ test('D1 a remote revision supplies the next save\'s stored and world revisions'
   expect(view.fake.changeSets()[0].base_world_revision).toBe(4)
 })
 
+test('D1 a save the store refuses only because another part of the app moved the world is sent again against it', async () => {
+  const view = await open({ image: imageFor(), values: [stored(NAV, THICKNESS, 'personal', 224, { revision: 7 })] })
+  // A bar's opening counts saved from this page, before their read reached the field.
+  view.fake.world.revision = 4
+  commit(view.control(), '320', 'Enter')
+  await waitFor(() => expect(view.fake.changeSets()).toHaveLength(2))
+  expect(view.fake.changeSets().map(change => change.base_world_revision)).toEqual([3, 4])
+  personalSet(view.fake.changeSets()[1], NAV, THICKNESS, 320, 7)
+  await settle()
+  expect(view.control()).toHaveValue(320)
+  expect(view.field()).not.toHaveTextContent(/Not saved/)
+  expect(view.source.values.find(doc => doc.capsule === NAV && doc.setting === THICKNESS)?.value).toBe(320)
+})
+
 test('D1 an inactive override and another person\'s value do not disable editing', async () => {
   const view = await open({ image: imageFor(), values: [stored(NAV, THICKNESS, 'override', 450, { enabled: false }),
     stored(NAV, THICKNESS, 'personal', 410, { person: 'someone_else' })] })
