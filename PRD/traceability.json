@@ -727,6 +727,35 @@
       "reviewed_sha256": "1319fd2916254975b350b57af16aa28eb1f359b05e8bbfcf8b84fb8321296b5c"
     },
     {
+      "path": ".design/evo-auth-spec-review-8.md",
+      "role": "support",
+      "mode": "inline",
+      "reason": "Mapped from its trace comment (BRN-0002 BRN-0003 BRN-0034 REQ-0002).",
+      "references": [
+        {
+          "id": "BRN-0002",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "BRN-0003",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "BRN-0034",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "REQ-0002",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        }
+      ],
+      "reviewed_sha256": "a8714f462adc6670d681542cf6fc391c1a8de2f45674f4f2bda7c6b9c6535d09"
+    },
+    {
       "path": ".design/evo-auth-spec.md",
       "role": "planning",
       "mode": "inline",
@@ -753,7 +782,7 @@
           "review_note": "The owner's build spec, read in full; its revision note points to the three review files."
         }
       ],
-      "reviewed_sha256": "6bca8fa83bb9821b579a4b2f9a6a6992503e2090ed9387f4d6d7b456e9089f68"
+      "reviewed_sha256": "89ca4806c7654f860203715a4a495c6e72414e0688a259a4fbcde1cd62ecd9f0"
     },
     {
       "path": "docs/spikes/convex.md",
