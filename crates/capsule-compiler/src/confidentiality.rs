@@ -31,7 +31,7 @@ fn issue(
     d.fix = match code {
         "C_SECRET_EFFECT" => "List the action among the secret's effects, or give the effect a secret that lists it.",
         "C_SECRET_RECORD" => "Name a secret's handle and source only where exactly one secret can arrive; otherwise omit the handle and name the record's own port.",
-        "C_TRACE_PATH" => "Drop the steps reached through a redacted outcome, and record a confidential decision only once.",
+        "C_TRACE_PATH" => "Drop the steps reached through a redacted outcome, every step after it and every loop still open around it, and record a confidential decision only once.",
         "C_TRACE_OUTCOME" => "Redact the step's exit and error_code together.",
         _ => "Redact the record: a secret or secret-derived value is recorded as {\"secret\": true}.",
     }
@@ -380,6 +380,12 @@ fn contribute<'a>(w: &'a World, ports: &'a types::Ports, receivers: &Receivers<'
         if name != "variable" {
             g.connect(pc(s(&owner["id"])), pc(id));
             g.connect(decision(id), term(s(&owner["id"])));
+        }
+        // FAIL-0018: a confidential value entering a run at a step (a trigger's payload, a wait's, a read of hidden
+        // state) counts towards the run's byte budget, so a budget failure at any later step shows part of its size. A
+        // secret step's handle is the one its own declaration names, so its size shows nothing.
+        if op_of(w, owner).0 == "script" && name != "secret" {
+            g.across(&outputs, &[decision(id)]);
         }
     }
     if c["machine"].is_object() {
@@ -883,6 +889,24 @@ pub(super) fn effect_unit(w: &World, typed: &types::Typed, id: &str, e: &super::
     }
 }
 #[allow(clippy::too_many_arguments)]
+/// The loops a step runs inside, in its own script: those whose body exit leads to it, directly or through steps that do.
+fn loops_around<'a>(w: &'a World, step: &str) -> BTreeSet<&'a str> {
+    let flow = w.get("capsule", step).and_then(|c| types::container(w, c)).map_or(&[][..], |owner| list(&owner["flow"]));
+    let mut around = BTreeSet::new();
+    for entry in flow.iter().filter(|f| f["exit"] == "body") {
+        let (body_of, mut pending, mut seen) = (s(&entry["from"]), vec![s(&entry["to"])], BTreeSet::new());
+        while let Some(at) = pending.pop() {
+            if at == step {
+                around.insert(body_of);
+                break;
+            }
+            if at != body_of && seen.insert(at) {
+                pending.extend(flow.iter().filter(|f| f["from"] == at).map(|f| s(&f["to"])));
+            }
+        }
+    }
+    around
+}
 pub(super) fn trace(
     w: &World,
     ports: &types::Ports,
@@ -900,7 +924,15 @@ pub(super) fn trace(
         w.note(id);
         ports.get(id).unwrap_or(&NO_PORTS)
     };
-    let mut decided = BTreeSet::new();
+    let (mut decided, mut first) = (BTreeSet::new(), None);
+    // A program's members don't run one after another, so only a script's or machine's run ends at a secret decision.
+    let ordered = w.get("capsule", s(&t["target"]["capsule"])).is_some_and(|c| op_of(w, c).0 != "program");
+    // FAIL-0017: the step such a run's trace ends at. A loop still open around it is left out as the runtime leaves it
+    // out: how many passes it took, and so its outcome, is decided inside it.
+    let end = list(&t["steps"]).iter().map(|step| s(&step["capsule"])).find(|node| {
+        w.get("capsule", node).is_some_and(|c| !op_of(w, c).0.is_empty()) && nodes.contains(*node) && !labels.reached(node) && labels.outcome(node)
+    }).filter(|_| ordered);
+    let open = end.map(|end| (end, loops_around(w, end)));
     for (i, step) in list(&t["steps"]).iter().enumerate() {
         let node = s(&step["capsule"]);
         let at = format!("{path}.steps[{i}]");
@@ -933,12 +965,21 @@ pub(super) fn trace(
         }
         // Which way a step went is as confidential as what decided it: its outcome is recorded redacted, and a step
         // reached through a confidential outcome isn't recorded at all, since its presence would show the way.
+        // FAIL-0017: as the runtime does, a trace ends at the first step whose way a secret decides. Whatever ran after
+        // it (another visit, a loop's later passes, a call's return, a catch handler, compensation or finally) would show
+        // which way it went.
         if labels.reached(node) {
             issue(errors, "C_TRACE_PATH", cap, &format!("{at}.capsule"), format!("trace must not record {node}, reached through a redacted outcome"));
-        }
-        // A step deciding on a confidential value is recorded at most once: another visit is reached through it.
-        if labels.outcome(node) && !decided.insert(node) {
-            issue(errors, "C_TRACE_PATH", cap, &format!("{at}.capsule"), format!("trace must not record {node} again, reached through its own redacted outcome"));
+        } else if let Some((end, _)) = open.as_ref().filter(|(_, around)| first.is_none() && around.contains(node)) {
+            issue(errors, "C_TRACE_PATH", cap, &format!("{at}.capsule"), format!("trace must not record {node}, still open at {end}'s redacted outcome"));
+        } else if let Some(first) = first.filter(|_| ordered) {
+            issue(errors, "C_TRACE_PATH", cap, &format!("{at}.capsule"), format!("trace must not record {node}, after {first}'s redacted outcome"));
+        } else if labels.outcome(node) {
+            // A step deciding on a confidential value is recorded at most once: another visit is reached through it.
+            first = first.or(Some(node));
+            if !decided.insert(node) {
+                issue(errors, "C_TRACE_PATH", cap, &format!("{at}.capsule"), format!("trace must not record {node} again, reached through its own redacted outcome"));
+            }
         }
         if step["exit"].is_object() != step["error_code"].is_object() {
             issue(errors, "C_TRACE_OUTCOME", cap, &format!("{at}.exit"), "trace redacts an outcome whole: its exit and error_code together");
@@ -1056,6 +1097,33 @@ mod tests {
         w.tables.get_mut("capsule").unwrap().get_mut("b").unwrap().value["secret"] = json!(true);
         let hidden = labels(&w, &ports);
         assert!(hidden.reached("e") && hidden.reached("u"));
+    }
+    /// FAIL-0018: a step a confidential value enters a script run at has its outcome hidden, since the value's size
+    /// counts towards the run's byte budget; a secret step's handle, fixed by its declaration, doesn't.
+    #[test]
+    fn a_step_a_confidential_value_enters_at_has_its_outcome_hidden() {
+        let mut w = World::default();
+        for kind in ["capsule", "type", "op", "setting", "event"] {
+            w.tables.insert(kind, BTreeMap::new());
+        }
+        put(&mut w, "type", json!({"id":"plain"}));
+        for name in ["script", "trigger", "secret", "log"] {
+            put(&mut w, "op", json!({"name":name}));
+        }
+        put(&mut w, "capsule", json!({"id":"s","type":{"id":"plain"},"logic":{"op":{"name":"script"}},"flow":[{"from":"t","exit":"next","to":"l"}]}));
+        put(&mut w, "capsule", json!({"id":"t","type":{"id":"plain"},"home":{"capsule":"s"},"logic":{"op":{"name":"trigger","on":"manual"}}}));
+        put(&mut w, "capsule", json!({"id":"k","type":{"id":"plain"},"home":{"capsule":"s"},"logic":{"op":{"name":"secret"}}}));
+        put(&mut w, "capsule", json!({"id":"l","type":{"id":"plain"},"home":{"capsule":"s"},"logic":{"op":{"name":"log"}}}));
+        let ports: types::Ports = BTreeMap::from([
+            ("t".into(), vec![json!({"name":"text","direction":"out","value_type":{"kind":"text"}})]),
+            ("k".into(), vec![json!({"name":"out","direction":"out","value_type":{"kind":"secret"}})]),
+        ]);
+        let open = labels(&w, &ports);
+        assert!(!open.outcome("t") && !open.reached("l"));
+        assert!(open.port("k", "out") && !open.outcome("k"));
+        w.tables.get_mut("capsule").unwrap().get_mut("t").unwrap().value["ports"] = json!([{"name":"text","secret":true}]);
+        let hidden = labels(&w, &ports);
+        assert!(hidden.outcome("t") && hidden.reached("l"));
     }
     #[test]
     fn a_timer_step_is_decided_by_its_timer() {

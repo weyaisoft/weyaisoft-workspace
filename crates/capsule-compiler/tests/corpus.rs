@@ -48,6 +48,31 @@ fn a_shared_type_mismatch_is_refused_once_per_port() {
     }
 }
 
+/// FAIL-0017: a script's trace ends at its first secret-decided step, as the runtime ends it. A step recorded after it,
+/// or a loop still open around it, would show which way the secret went; the same trace without them is accepted.
+#[test]
+fn a_script_trace_ends_at_its_first_secret_decision() {
+    let invalid = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../capsuleer-schemas/examples/invalid");
+    let refusals = |file: &Path| {
+        let run = capc(&["check", file.to_str().unwrap()]);
+        let lines: Vec<serde_json::Value> = String::from_utf8_lossy(&run.stdout).lines()
+            .filter(|l| l.starts_with('{')).map(|l| serde_json::from_str(l).unwrap()).collect();
+        lines.iter().map(|r| format!("{} {}", r["path"].as_str().unwrap().rsplit(".json").next().unwrap(), r["message"].as_str().unwrap())).collect::<Vec<_>>()
+    };
+    assert_eq!(refusals(&invalid.join("trace-step-after-secret-decision.json")),
+        [".steps[2].capsule trace must not record observability.branch_script.start, after observability.branch_script.branch's redacted outcome"]);
+    let open = invalid.join("trace-loop-open-at-secret-decision.json");
+    assert_eq!(refusals(&open),
+        [".steps[3].capsule trace must not record alerts.on_alert.each, still open at alerts.on_alert.tell's redacted outcome"]);
+    let mut trace: serde_json::Value = serde_json::from_str(&fs::read_to_string(&open).unwrap()).unwrap();
+    trace["steps"].as_array_mut().unwrap().remove(3);
+    let dir = Copy(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target").join(format!("trace-end-{}", std::process::id())));
+    fs::create_dir_all(&dir.0).unwrap();
+    let file = dir.0.join("trace-end.json");
+    fs::write(&file, trace.to_string()).unwrap();
+    assert_eq!(refusals(&file), Vec::<String>::new());
+}
+
 #[test]
 fn every_example_passes_or_gives_its_pinned_refusal() {
     let run = capc(&["corpus"]);
