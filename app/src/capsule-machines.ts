@@ -131,18 +131,13 @@ export function machineInputs(image: AppImage): string {
   return JSON.stringify([machineBindings(image), named, paused])
 }
 
-// The compiled image a session opens, less the values its stored layers hold: the store re-emits its image after every
-// save, values included, and those values reach the machines through the drawn image (machineInputs). Two compiled images
-// with the same source open the same session (goal 27d, TST-0020). Worked out once per compiled image.
+// What a session opens from a compiled image (givenImage), as text: the store re-emits its image after every save, the
+// same text when the save changed only stored values (a stored layer holds no value), so two compiled images with the
+// same source open the same session (goal 27d, TST-0020). Worked out once per compiled image.
 const sources = new WeakMap<AppImage, string>()
 export function compiledSource(compiled: AppImage): string {
   let source = sources.get(compiled)
-  if (source === undefined) {
-    source = JSON.stringify(compiled, function (this: unknown, key: string, value: unknown) {
-      return key === 'value' && typeof this === 'object' && this !== null && 'store' in this ? undefined : value
-    })
-    sources.set(compiled, source)
-  }
+  if (source === undefined) sources.set(compiled, source = JSON.stringify(givenImage(compiled)))
   return source
 }
 

@@ -18753,7 +18753,7 @@ files:
   - id: TST-0032
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: b12b8baa49658bddee4184d61ac410fffd758b10c4e6fda777a4a33a9001a371
+  reviewed_sha256: 9b19d7d32db31e706c9317b99cb94ee2556ea90b2238ed39b872993f3b703486
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -18927,7 +18927,7 @@ files:
   - id: IMP-0025
     reviewed_revision: 3
     review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 3.
-  reviewed_sha256: cd3d77fd444ff37040989660f9a879247fad48692fb09101b5067e2080e7f868
+  reviewed_sha256: 9cbbda809839a3e7c7adb1e8d14ae04a612f33b54a0a251581b486db8d4be56c
 - path: app/command-browser.test.mjs
   role: test
   mode: inline
@@ -19413,7 +19413,7 @@ files:
   - id: IMP-0025
     reviewed_revision: 3
     review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 3.
-  reviewed_sha256: fe70736b5b19bc611df6c144ae75117b607be77ad44c3e2f9f06508d35cddaa4
+  reviewed_sha256: d456033dca22c2c3ce2054033b6be0ba048b21aa0e716847a798a5673b2d6d63
 - path: app/src/capsule-state.test.tsx
   role: test
   mode: inline
@@ -124315,7 +124315,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: b7c681bbdce2d133d5d1302562ae298ec019b50124ee14fefdf2a8997dcddcd5
+  reviewed_sha256: e08322a5ca66e363ccbc7bc304a4a3fc68ca75ceddded444f79bc7087a03b780
 - path: packages/cas/.gitattributes
   role: support
   mode: inline

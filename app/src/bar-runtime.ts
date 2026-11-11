@@ -129,7 +129,8 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
         opened = startCapsuleMachines(runtime, image, locale, compiled, installed.current?.states(), { clocks: clocks.current, lasting: lasting.current, effects: hand })
         installed.current = opened; opening.current = { compiled, locale, inputs }; setLoaded({ machines: opened }); opened = undefined
       } catch (cause) {
-        opened?.close(); opened = undefined; opening.current = undefined
+        opened?.close(); opened = undefined
+        if (!cancelled) opening.current = undefined
         // A failure keeps the machines on screen, if any, and their states for the next image, with its error beside them.
         if (!cancelled) setLoaded({ machines: installed.current, error: `Cannot run capsule logic: ${(cause as Error).message}` })
       }

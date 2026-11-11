@@ -87,7 +87,7 @@ test('the same image re-emitted keeps the machines; a machine name or a paused p
   hook.unmount()
   // A world whose running capsule's program is compiled to pause while hidden, with a second drag machine.
   const world = await readImage(structuredClone(cas))
-  ;(world.capsules[RUNNING].settings!['lifecycle.runs_hidden'].layers.own as { value: unknown }).value = false
+  ;(world.capsules[RUNNING].settings!['lifecycle.runs_hidden']!.layers!.own as { value: unknown }).value = false
   world.capsules['machines.drag2'] = structuredClone(world.capsules['machines.drag'])
   world.machines!['machines.drag2'] = structuredClone(world.machines!['machines.drag'])
   const values = (...given: Partial<StoredValue>[]) => {
