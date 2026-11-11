@@ -116,6 +116,30 @@ function hiddenIn(image: AppImage, id: string): boolean {
   }
   return false
 }
+// What a session's machines take from the drawn image rather than the compiled one, which the runtime opens (goal 27d,
+// TST-0020): the machine each capsule names for each kind, the bars and pop-outs that bind one, and the timed programs a
+// hidden capsule pauses. A new drawn image that leaves this as it was (stored values for anything else) needs no new
+// session, so the host keeps the machines on screen.
+export function machineInputs(image: AppImage): string {
+  const named: Record<string, unknown[]> = {}
+  for (const [id, capsule] of Object.entries(image.capsules)) {
+    const names = kinds.map(kind => setting(capsule, settings[kind]))
+    if (names.some(name => name !== undefined)) named[id] = names
+  }
+  const paused = [...timedPrograms(image).keys()].filter(program =>
+    hiddenIn(image, program) && setting(image.capsules[program], 'lifecycle.runs_hidden') !== true)
+  return JSON.stringify([machineBindings(image), named, paused])
+}
+
+// What a session opens from a compiled image (givenImage), as text: the store re-emits its image after every save, the
+// same text when the save changed only stored values (a stored layer holds no value), so two compiled images with the
+// same source open the same session (goal 27d, TST-0020). Worked out once per compiled image.
+const sources = new WeakMap<AppImage, string>()
+export function compiledSource(compiled: AppImage): string {
+  let source = sources.get(compiled)
+  if (source === undefined) sources.set(compiled, source = JSON.stringify(givenImage(compiled)))
+  return source
+}
 
 export interface CapsuleMachines {
   bindings: ReturnType<typeof machineBindings>

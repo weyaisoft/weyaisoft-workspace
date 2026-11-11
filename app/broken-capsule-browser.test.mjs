@@ -55,10 +55,11 @@ const drawn = page => page.evaluate(() => [...document.querySelectorAll('[data-c
   return { id: element.dataset.capsuleId, renderer: element.dataset.renderer, sized: box.width > 0 && box.height > 0 }
 }).sort((a, b) => a.id.localeCompare(b.id)))
 
-// The app on Home at width, against a fake store emitting image; run(page, fake), then no page errors.
+// The app on Home at width, against a fake store emitting image; run(page, fake, store), then no page errors. store is
+// what the fake keeps: its values change as it accepts change sets.
 async function withStore(image, width, run) {
   const context = await browser.newContext({ viewport: { width, height: width < 700 ? 812 : 900 } })
-  const fake = fakeStore({ image, values: [], at: origin }), errors = []
+  const store = { image, values: [], at: origin }, fake = fakeStore(store), errors = []
   await context.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
   await context.route(`${origin}/v1/database/**`, async route => {
     const request = route.request(), response = await fake.fetch(request.url(), { method: request.method(),
@@ -71,7 +72,7 @@ async function withStore(image, width, run) {
     await page.goto(`${origin}/?store=${encodeURIComponent(origin)}&db=capsules&profile=${PERSON}`)
     await page.locator('[data-capsule-id="cas.floating"]').waitFor()
     await expect.poll(() => shown(page)).toEqual(['cas.pages.home'])
-    await run(page, fake)
+    await run(page, fake, store)
     expect(errors).toEqual([])
   } finally { await context.close() }
 }
@@ -103,7 +104,7 @@ for (const width of [1440, 375]) for (const { name, apply, holder: holderId, say
     expect(whole.find(capsule => capsule.id === BROKEN)?.sized).toBe(true)
     const image = structuredClone(cas)
     apply(image.capsules[BROKEN])
-    await withStore(image, width, async (page, fake) => {
+    await withStore(image, width, async (page, fake, store) => {
       // Only the broken capsule's place shows its error: the capsule itself, or the one it would be drawn in.
       const holder = page.locator(`[data-capsule-id="${holderId}"]`)
       const atHome = says.map(text => [holderId, text])
@@ -144,14 +145,17 @@ for (const width of [1440, 375]) for (const { name, apply, holder: holderId, say
       await thickness.waitFor()
       await thickness.focus()
       await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.type('320'); await page.keyboard.press('Enter')
-      // Opening the bottom bar also saved its opening counts (goal 12d); the setting's save is the one change set besides.
-      const settings = () => fake.changeSets().filter(change => !String(change.id).startsWith('lasting.'))
-      await expect.poll(() => settings().length).toBe(1)
-      expect(settings()[0].set.map(s => [s.value.capsule, s.value.setting, s.value.value]))
+      // Opening the bottom bar also saved its opening counts (goal 12d); every other change set is the setting's save. One
+      // sent while those counts moved the world is refused and sent again against it, so the store keeps the value once.
+      await expect.poll(() => store.values.filter(v => v.capsule === 'cas.navigation' && v.setting === 'layout.thickness')
+        .map(v => [v.scope, v.person, v.value])).toEqual([['personal', PERSON, 320]])
+      const settings = fake.changeSets().filter(change => !String(change.id).startsWith('lasting.'))
+      expect(settings.length).toBeGreaterThan(0)
+      for (const change of settings) expect(change.set.map(s => [s.value.capsule, s.value.setting, s.value.value]))
         .toEqual([['cas.navigation', 'layout.thickness', 320]])
       await expect.poll(() => thickness.inputValue()).toBe('320')
       // Its place isn't drawn here, so the app root shows its report once, naming that place.
-      expect(await alertsOn(page)).toEqual([['cas.app', away]])
+      await expect.poll(() => alertsOn(page)).toEqual([['cas.app', away]])
       expect(await page.getByRole('alert').isVisible()).toBe(true)
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
 

@@ -1,6 +1,6 @@
 // trace: ARC-0011
 // trace: REQ-0051 TST-0025 TST-0036
-// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0013 IMP-0011 TST-0022 TST-0023
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0013 IMP-0011 TST-0022 TST-0023 TST-0034 REQ-0007
 //! Script runs (runtime stage two) on the valid corpus's image, emitted as tests/corpus.rs emits it: logic-script.json's
 //! alerts.on_alert (a shared count, a branch, a loop of notify effects and a call of alerts.log), loop-exits-effects.json's
 //! loopboth.script (a repeat_until loop whose body and done exits reach one effect), logic-variables-select.json's
@@ -604,6 +604,29 @@ fn programs_evaluate_as_before_beside_script_runs() {
     assert_eq!(after.verdict, fresh.verdict);
     // climate.max_humidity is shared but no script sets it: it reads its starting value, 50.
     assert_eq!(after.value("climate.guard.limit", "out"), Some(&Runtime::Known(Value::Decimal { value: Decimal::parse("50").unwrap(), unit: "percent".into() })));
+}
+
+#[test]
+fn a_shared_variable_one_script_writes_is_read_by_a_program_beside_it() {
+    // REQ-0008 (TST-0034): a variable written once is read everywhere. The guard's limit reads alerts.count in place of
+    // its own humidity limit, so the reader is a program, not the script that writes the count. Its value port takes a
+    // count, so the count is admitted rather than falling back to the default.
+    let image = changed(|json| {
+        let limit = &mut json["capsules"]["climate.guard.limit"];
+        limit["declaration"]["bindings"] = json!([{"port": "value", "source": {"kind": "variable", "ref": "alerts.count"}}]);
+        for port in limit["ports"].as_array_mut().unwrap() {
+            if port["name"] != "otherwise" { port["value_type"] = json!({"kind": "decimal", "unit": "count"}); }
+        }
+    });
+    let inputs = Inputs::new().at(AT).json("climate.guard.pick", "when", json!(true)).json("climate.guard.check", "a", json!("60"));
+    let mut session = Session::new(&image, "en-GB");
+    // Before any run the program reads the count's starting value.
+    assert_eq!(session.evaluate("climate.guard", &inputs).unwrap().value("climate.guard.limit", "out"), Some(&count("0")));
+    session.run(ON_ALERT, START, &alert(&["ann"])).unwrap();
+    session.run(ON_ALERT, START, &alert(&["ann"])).unwrap();
+    assert_eq!(session.shared("alerts.count"), Some(&count("2")));
+    // The program reads what the script committed, as the script's own next run would.
+    assert_eq!(session.evaluate("climate.guard", &inputs).unwrap().value("climate.guard.limit", "out"), Some(&count("2")));
 }
 
 fn port(name: &str, direction: &str, value_type: Json) -> Json {

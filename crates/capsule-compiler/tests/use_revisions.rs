@@ -35,18 +35,38 @@ fn a_following_use_takes_the_components_newest_revision_at_each_compile() {
 #[test]
 fn a_type_default_reaches_each_capsule_of_the_type_without_a_value_of_its_own() {
     let mut docs = support::world(&["bar-left", "text.en-GB"]);
-    let layers = |docs: &[(String, Value)]| image(docs)["capsules"]["bar.left"]["settings"]["layout.resizable"]["layers"].clone();
-    assert_eq!(layers(&docs)["type_default"]["value"], true);
-    // A changed type default, with no capsule edited, reaches the bar at the next compile.
+    // Three bars in one world: two with no layout.resizable of their own, one with its own value.
+    let left = docs.iter().find(|(_, d)| d["id"] == "bar.left").map(|(_, d)| d.clone()).expect("bar.left");
+    for (id, edge, own) in [("bar.right", "right", None), ("bar.bottom", "bottom", Some(true))] {
+        let mut bar = left.clone();
+        bar["id"] = json!(id);
+        bar["values"]["layout.edge"] = json!(edge);
+        if let Some(value) = own { bar["values"]["layout.resizable"] = json!(value); }
+        docs.push((format!("{id}.json"), bar));
+    }
+    let layers = |docs: &[(String, Value)], id: &str| image(docs)["capsules"][id]["settings"]["layout.resizable"]["layers"].clone();
+    let compiled = image(&docs);
+    for id in ["bar.left", "bar.right", "bar.bottom"] {
+        assert_eq!(compiled["capsules"][id]["settings"]["layout.resizable"]["layers"]["type_default"]["value"], true, "{id}");
+    }
+    // A changed type default, with no capsule edited, reaches every bar at the next compile; each without a value of its
+    // own takes it, and the one with its own value keeps that.
     let core = docs.iter_mut().find(|(p, _)| p == "catalogue/core.json").map(|(_, d)| d).expect("core catalogue");
     let bar = core["types"].as_array_mut().unwrap().iter_mut().find(|t| t["id"] == "bar").expect("bar type");
     bar["defaults"]["layout.resizable"] = json!(false);
-    let changed = layers(&docs);
-    assert_eq!(changed["type_default"]["value"], false);
-    assert_eq!(changed["own"], json!({"empty": true}), "the bar has no value of its own, so the type default is what it takes");
-    // A bar with its own value keeps it over the changed default.
+    let compiled = image(&docs);
+    for id in ["bar.left", "bar.right", "bar.bottom"] {
+        assert_eq!(compiled["capsules"][id]["settings"]["layout.resizable"]["layers"]["type_default"]["value"], false, "{id}");
+    }
+    for id in ["bar.left", "bar.right"] {
+        assert_eq!(compiled["capsules"][id]["settings"]["layout.resizable"]["layers"]["own"], json!({"empty": true}),
+            "{id} has no value of its own, so the type default is what it takes");
+    }
+    let own = &compiled["capsules"]["bar.bottom"]["settings"]["layout.resizable"]["layers"];
+    assert_eq!((own["own"]["value"].clone(), own["type_default"]["value"].clone()), (json!(true), json!(false)));
+    // A bar given its own value keeps it over the changed default.
     capsule_mut(&mut docs, "bar.left")["values"]["layout.resizable"] = json!(true);
-    let own = layers(&docs);
+    let own = layers(&docs, "bar.left");
     assert_eq!((own["own"]["value"].clone(), own["type_default"]["value"].clone()), (json!(true), json!(false)));
 }
 

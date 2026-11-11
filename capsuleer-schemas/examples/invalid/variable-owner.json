@@ -1,0 +1,63 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "logic.case",
+  "made_by": {
+    "kind": "agent",
+    "id": "builder"
+  },
+  "intent": "A refused logic case.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "types": [],
+  "put": [
+    {
+      "replaces_revision": 1,
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "customshow.machine.value",
+        "type": {
+          "id": "variable",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "customshow"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "customshow"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.machines.bar_show.value.title",
+          "intent": "Declares bar value for CAS interaction.",
+          "description": "Defines the default state-machine behaviour and its owned actions."
+        },
+        "home": {
+          "capsule": "dk.today",
+          "host": "children"
+        },
+        "logic": {
+          "op": {
+            "name": "variable",
+            "value_type": {
+              "kind": "choice",
+              "values": [
+                "hidden",
+                "visible"
+              ]
+            },
+            "value": "hidden",
+            "lifetime": "session",
+            "audience": "local"
+          }
+        }
+      }
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

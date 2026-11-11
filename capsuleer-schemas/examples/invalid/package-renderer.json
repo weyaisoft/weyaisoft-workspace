@@ -1,0 +1,108 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "globe",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": {
+    "schema_versions": {},
+    "renderers": []
+  },
+  "capsules": [
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "globe.check",
+      "type": {
+        "id": "globe.rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "globe"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "globe"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.globe.check.title",
+        "intent": "Compares supplied percentages through ports inherited from its package type.",
+        "description": "The type supplies both globe inputs and the boolean output, so the capsule needs only its comparison parameters and bindings."
+      },
+      "logic": {
+        "op": {
+          "name": "compare",
+          "cmp": "ge"
+        }
+      },
+      "bindings": [
+        {
+          "port": "a",
+          "source": {
+            "kind": "context",
+            "ref": "comparison.a"
+          }
+        },
+        {
+          "port": "b",
+          "source": {
+            "kind": "context",
+            "ref": "comparison.b"
+          }
+        }
+      ]
+    }
+  ],
+  "text": {
+    "type.globe.rule": "Package comparison",
+    "capsule.globe.check.title": "check"
+  },
+  "types": [
+    {
+      "schema": "capsuleer/capsule-type@1",
+      "id": "globe.rule",
+      "version": 1,
+      "label_key": "type.globe.rule",
+      "purpose": "Compares two supplied percentages.",
+      "renderer": "logic_node",
+      "forms": [
+        "control"
+      ],
+      "policy": {
+        "*": "on"
+      },
+      "parts": [],
+      "logic": {
+        "op": "compare"
+      },
+      "ports": [
+        {
+          "name": "a",
+          "direction": "in",
+          "value_type": {
+            "kind": "decimal",
+            "unit": "percent"
+          }
+        },
+        {
+          "name": "b",
+          "direction": "in",
+          "value_type": {
+            "kind": "decimal",
+            "unit": "percent"
+          }
+        },
+        {
+          "name": "out",
+          "direction": "out",
+          "value_type": {
+            "kind": "bool"
+          }
+        }
+      ]
+    }
+  ]
+}

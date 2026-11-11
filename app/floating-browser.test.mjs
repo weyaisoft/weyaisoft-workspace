@@ -77,7 +77,7 @@ test('D6 a shipped float passes the screen check with faults within half the pro
       'unreachable-tab', 'no-focus-indicator', 'focus-trap', ...(width === 375 ? ['overflow'] : [])])
       expect(run, `${checkedFloat} at ${width}px must catch ${fault}`).toContain(`${width}px: caught ${fault} injection`)
   }
-  expect(stdout).toContain('50 capsules, injected React value updates at 10 Hz')
+  expect(stdout).toContain('CAS fixture world, 50 capsules, value updates through the live store path at 10 Hz')
 })
 
 describe('floating placement in the browser', () => {

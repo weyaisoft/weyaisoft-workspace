@@ -108,6 +108,8 @@ fn a_request_settles_once_by_its_profile_and_reads_expired_after_its_lifetime() 
     // Past its lifetime an awaiting request reads as expired, ended at its expiry, and can't be settled.
     store.clock_ms = SAVED_MS + HOUR + 1;
     assert_eq!(settle_request(&mut store, 3, "mia", "refused", ""), Err("Effect request 3 expired before it was settled.".into()));
+    // An approval that comes too late fails closed too: done is refused, so the app runs nothing.
+    assert_eq!(settle_request(&mut store, 3, "mia", "done", ""), Err("Effect request 3 expired before it was settled.".into()));
     assert_eq!(states(&store, 0)[2], (3, "expired".into(), SAVED_MS + HOUR, String::new()));
     // Those that ended before since_ms are left out; an awaiting one is always read.
     assert_eq!(states(&store, at + 1), vec![(3, "expired".into(), SAVED_MS + HOUR, String::new())]);

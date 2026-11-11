@@ -230,6 +230,33 @@ test('D1 a remote revision supplies the next save\'s stored and world revisions'
   expect(view.fake.changeSets()[0].base_world_revision).toBe(4)
 })
 
+test('D1 a save the store refuses only because another part of the app moved the world is sent again against it', async () => {
+  const view = await open({ image: imageFor(), values: [stored(NAV, THICKNESS, 'personal', 224, { revision: 7 })] })
+  // A bar's opening counts saved from this page, before their read reached the field.
+  view.fake.world.revision = 4
+  commit(view.control(), '320', 'Enter')
+  await waitFor(() => expect(view.fake.changeSets()).toHaveLength(2))
+  expect(view.fake.changeSets().map(change => change.base_world_revision)).toEqual([3, 4])
+  personalSet(view.fake.changeSets()[1], NAV, THICKNESS, 320, 7)
+  await settle()
+  expect(view.control()).toHaveValue(320)
+  expect(view.field()).not.toHaveTextContent(/Not saved/)
+  expect(view.source.values.find(doc => doc.capsule === NAV && doc.setting === THICKNESS)?.value).toBe(320)
+})
+
+test('D1 the resend keeps the stored revision the save began with, so a change to the same value since is still refused', async () => {
+  const view = await open({ image: imageFor(), values: [stored(NAV, THICKNESS, 'personal', 224, { revision: 7 })] })
+  // The world moved, and this same value was changed meanwhile (to revision 8) where this page didn't see it.
+  view.fake.world.revision = 9
+  Object.assign(view.source.values.find(doc => doc.capsule === NAV && doc.setting === THICKNESS)!, { value: 410, revision: 8 })
+  commit(view.control(), '320', 'Enter')
+  await waitFor(() => expect(view.fake.changeSets()).toHaveLength(2))
+  expect(view.fake.changeSets().map(change => change.base_world_revision)).toEqual([3, 9])
+  personalSet(view.fake.changeSets()[1], NAV, THICKNESS, 320, 7)
+  await waitFor(() => expect(view.field()).toHaveTextContent(/Not saved/))
+  expect(view.source.values.find(doc => doc.capsule === NAV && doc.setting === THICKNESS)?.value).toBe(410)
+})
+
 test('D1 an inactive override and another person\'s value do not disable editing', async () => {
   const view = await open({ image: imageFor(), values: [stored(NAV, THICKNESS, 'override', 450, { enabled: false }),
     stored(NAV, THICKNESS, 'personal', 410, { person: 'someone_else' })] })
@@ -687,4 +714,36 @@ describe('2224 cog opens compiled setting fields', () => {
     shut(dialog)
     expect(document.querySelectorAll('[data-setting-announce]'), "the dialog's copy unmounts when it closes").toHaveLength(2)
   })
+})
+
+// TST-0015: a setting field is placed like any capsule. Its Move offers the Place-in list; choosing another capsule
+// saves placement.target as the person's value, the field draws there, and editing it there still saves its setting.
+test('Placed: a setting field moved into another capsule draws there and still saves its setting', async () => {
+  const source = { image: imageFor(), values: [] as ReturnType<typeof stored>[] }
+  const view = await open(source)
+  const parentOf = () => view.field().parentElement?.closest<HTMLElement>('[data-capsule-id]')?.dataset.capsuleId
+  expect(parentOf()).toBe(PAGE)
+  fireEvent.contextMenu(view.field(), { button: 2, clientX: 40, clientY: 30 })
+  const menu = screen.getAllByRole('menu')[0]
+  const move = within(menu).getAllByRole('menuitem').find(item => item.textContent?.startsWith('Move'))!
+  expect(move.getAttribute('aria-disabled')).not.toBe('true')
+  fireEvent.click(move)
+  const places = screen.getAllByRole('menu').at(-1)!
+  fireEvent.click(within(places).getAllByRole('menuitem').find(item => item.textContent === 'Navigation: Body')!)
+  await waitFor(() => expect(view.fake.changeSets()).toHaveLength(1))
+  personalSet(view.fake.changeSets()[0], FIELD, 'placement.target', `${NAV}/body`, null)
+  await act(async () => live.publish(BigInt(view.fake.world.revision), BigInt(view.fake.world.revision)))
+  await waitFor(() => expect(parentOf()).toBe(NAV))
+  // The live read of revision 4 lands before the edit (an edit sent sooner names revision 3; see PRD/triage.md).
+  await settle()
+  expect(view.field()).not.toHaveTextContent(/refused|Not saved/)
+  // Used in its new place: the edit saves the bound setting and redraws the capsule it names.
+  expect(view.control()).toBeEnabled()
+  commit(view.control(), '320', 'Enter')
+  await waitFor(() => expect(view.fake.changeSets()).toHaveLength(2))
+  personalSet(view.fake.changeSets()[1], NAV, THICKNESS, 320, null)
+  await waitFor(() => expect(view.container.querySelector(`[data-capsule-id="${NAV}"]`)).toHaveStyle({ width: '320px' }))
+  expect(parentOf()).toBe(NAV)
+  expect(source.values.map(doc => [doc.capsule, doc.setting, doc.value])).toEqual([
+    [FIELD, 'placement.target', `${NAV}/body`], [NAV, THICKNESS, 320]])
 })
