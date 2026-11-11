@@ -2,7 +2,7 @@
 // TST-0057: every invalid configuration is refused naming the setting and never its value; every limit is enforced;
 // good configurations get the documented defaults and come back frozen.
 import { describe, expect, it } from "vitest";
-import { ConfigError, RATE_LIMIT_BUCKETS, checkConfig, validateConfig } from "../../src/config/index.js";
+import { ConfigError, SETTINGS, checkConfig, validateConfig } from "../../src/config/index.js";
 
 const fn = (): undefined => undefined;
 const github = () => ({ id: "github", kind: "oauth2", authorizationUrl: fn, exchangeCode: fn, fetchProfile: fn });
@@ -62,6 +62,14 @@ const badCases: BadCase[] = [
   { name: "secret placed in config", config: { ...base(), secret: "zq-secret" }, setting: "secret", value: "zq-secret" },
   { name: "unknown rate-limit bucket", config: withSetting("rateLimits.start", { limit: 5 }), setting: "rateLimits.start" },
   {
+    name: "unknown rate-limit bucket with a valid shape",
+    config: withSetting("rateLimits.sign_in", { limit: 10, windowSeconds: 600 }),
+    setting: "rateLimits.sign_in",
+  },
+  // The logger is createAuth's third argument (review 9), never a setting.
+  { name: "logger placed in config", config: { ...base(), logger: fn }, setting: "logger" },
+  { name: "logger placed in config as an object", config: { ...base(), logger: { warn: fn } }, setting: "logger" },
+  {
     name: "unknown rate-limit field",
     config: withSetting("rateLimits.redirect_fallback.burst", 9),
     setting: "rateLimits.redirect_fallback.burst",
@@ -87,6 +95,9 @@ const badCases: BadCase[] = [
   { name: "grace as a boolean", config: withSetting("refresh.reuseGraceSeconds", true), setting: "refresh.reuseGraceSeconds" },
   { name: "reverification as a string", config: withSetting("reverification.maxAgeSeconds", "600"), setting: "reverification.maxAgeSeconds" },
   { name: "rateLimits not an object", config: withSetting("rateLimits", []), setting: "rateLimits" },
+  { name: "authEvents not an object", config: withSetting("authEvents", 86_400), setting: "authEvents" },
+  { name: "retention as a string", config: withSetting("authEvents.retentionSeconds", "86400"), setting: "authEvents.retentionSeconds" },
+  { name: "unknown authEvents field", config: withSetting("authEvents.maxRows", 5), setting: "authEvents.maxRows" },
   { name: "rate-limit limit as a string", config: withSetting("rateLimits.redirect_fallback.limit", "5"), setting: "rateLimits.redirect_fallback.limit" },
   { name: "providers not a list", config: withSetting("providers", github()), setting: "providers" },
   { name: "provider not an object", config: withSetting("providers", ["github"]), setting: "providers[0]" },
@@ -167,7 +178,7 @@ const badCases: BadCase[] = [
 interface Limit {
   readonly setting: string;
   readonly min: number;
-  readonly max?: number;
+  readonly max: number;
 }
 
 const limits: Limit[] = [
@@ -175,12 +186,31 @@ const limits: Limit[] = [
   { setting: "accessToken.lifetimeSeconds", min: 60, max: 900 },
   { setting: "clockSkewSeconds", min: 0, max: 60 },
   { setting: "refresh.reuseGraceSeconds", min: 0, max: 60 },
-  { setting: "reverification.maxAgeSeconds", min: 1 },
-  ...RATE_LIMIT_BUCKETS.flatMap((b): Limit[] => [
-    { setting: `rateLimits.${b.bucket}.limit`, min: 1 },
-    { setting: `rateLimits.${b.bucket}.windowSeconds`, min: 1 },
+  { setting: "reverification.maxAgeSeconds", min: 60, max: 3_600 },
+  { setting: "authEvents.retentionSeconds", min: 86_400, max: 34_560_000 },
+  // Each of the seven buckets by name (review 9).
+  ...[
+    "redirect_fallback_site",
+    "redirect_fallback",
+    "callback_refusal",
+    "sign_in_account",
+    "session_refresh",
+    "self_read",
+    "self_service",
+  ].flatMap((bucket): Limit[] => [
+    { setting: `rateLimits.${bucket}.limit`, min: 1, max: 1_000_000 },
+    { setting: `rateLimits.${bucket}.windowSeconds`, min: 1, max: 86_400 },
   ]),
 ];
+
+/** The fixed refusal for an out-of-range value: the documented limits, never the value given. */
+function outOfRange(setting: string): string {
+  const limitsText = SETTINGS.find((s) => s.name === setting)?.limitsText ?? "";
+  return `is out of range: must be ${limitsText}`;
+}
+
+/** Every whole-number setting in the definition table. */
+const integerSettings = SETTINGS.filter((s) => s.type === "integer").map((s) => s.name);
 
 describe("TST-0057 configuration validator", () => {
   describe("refuses every bad configuration, naming the setting and never the value", () => {
@@ -198,20 +228,29 @@ describe("TST-0057 configuration validator", () => {
       it(`${setting}: ${min} passes and ${min - 1} is refused`, () => {
         expect(checkConfig(withSetting(setting, min)).ok).toBe(true);
         const error = refusal(withSetting(setting, min - 1));
-        expect(error.issues.map((i) => i.setting)).toEqual([setting]);
-        expect(exposedText(error)).not.toContain(String(min - 1));
+        expect(error.issues).toEqual([{ setting, problem: outOfRange(setting) }]);
       });
-      if (max !== undefined) {
-        it(`${setting}: ${max} passes and ${max + 1} is refused`, () => {
-          expect(checkConfig(withSetting(setting, max)).ok).toBe(true);
-          const error = refusal(withSetting(setting, max + 1));
-          expect(error.issues.map((i) => i.setting)).toEqual([setting]);
-          expect(exposedText(error)).not.toContain(String(max + 1));
-        });
-      }
+      it(`${setting}: ${max} passes and ${max + 1} is refused`, () => {
+        expect(checkConfig(withSetting(setting, max)).ok).toBe(true);
+        const error = refusal(withSetting(setting, max + 1));
+        expect(error.issues).toEqual([{ setting, problem: outOfRange(setting) }]);
+      });
     }
+    it("covers every whole-number setting in the definition table", () => {
+      expect(limits.map((l) => l.setting).sort()).toEqual([...integerSettings].sort());
+    });
     it("refuses a clock skew of 61 seconds (REQ-0069)", () => {
       expect(refusal(withSetting("clockSkewSeconds", 61)).message).toContain("clockSkewSeconds");
+    });
+  });
+
+  describe("refuses a fractional value for each whole-number setting", () => {
+    it.each(integerSettings)("%s", (setting) => {
+      const limit = limits.find((l) => l.setting === setting);
+      const value = (limit?.min ?? 1) + 0.25;
+      const error = refusal(withSetting(setting, value));
+      expect(error.issues).toEqual([{ setting, problem: expect.stringContaining("whole number") }]);
+      expect(exposedText(error)).not.toContain(String(value));
     });
   });
 
@@ -251,7 +290,13 @@ describe("TST-0057 configuration validator", () => {
       rateLimits: {
         redirect_fallback_site: { limit: 100, windowSeconds: 600 },
         redirect_fallback: { limit: 1, windowSeconds: 600 },
+        callback_refusal: { limit: 20, windowSeconds: 600 },
+        sign_in_account: { limit: 10, windowSeconds: 600 },
+        session_refresh: { limit: 60, windowSeconds: 600 },
+        self_read: { limit: 300, windowSeconds: 600 },
+        self_service: { limit: 30, windowSeconds: 600 },
       },
+      authEvents: { retentionSeconds: 7_776_000 },
       providers: [expect.objectContaining({ id: "github", kind: "oauth2" })],
     });
   });

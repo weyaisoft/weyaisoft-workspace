@@ -25,7 +25,10 @@ export interface RateLimitInput {
   readonly windowSeconds?: number;
 }
 
-/** The object the developer writes and passes to createAuth. */
+/**
+ * The object the developer writes and passes to createAuth. The logger is not part of it: it is createAuth's
+ * optional third argument (ARC-0004), so a logger key here is refused as an unknown key.
+ */
 export interface AuthConfigInput {
   readonly publicUrl: string;
   readonly basePath?: string;
@@ -42,6 +45,7 @@ export interface AuthConfigInput {
   readonly refresh?: { readonly reuseGraceSeconds?: number };
   readonly reverification?: { readonly maxAgeSeconds?: number };
   readonly rateLimits?: { readonly [B in RateLimitBucket]?: RateLimitInput };
+  readonly authEvents?: { readonly retentionSeconds?: number };
   readonly providers: readonly ConfigProvider[];
 }
 
@@ -62,6 +66,7 @@ export interface AuthConfig {
   readonly refresh: { readonly reuseGraceSeconds: number };
   readonly reverification: { readonly maxAgeSeconds: number };
   readonly rateLimits: { readonly [B in RateLimitBucket]: { readonly limit: number; readonly windowSeconds: number } };
+  readonly authEvents: { readonly retentionSeconds: number };
   readonly providers: readonly ConfigProvider[];
 }
 

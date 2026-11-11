@@ -24,7 +24,29 @@ const EXPECTED_SETTINGS = [
   "rateLimits.redirect_fallback_site.windowSeconds",
   "rateLimits.redirect_fallback.limit",
   "rateLimits.redirect_fallback.windowSeconds",
+  "rateLimits.callback_refusal.limit",
+  "rateLimits.callback_refusal.windowSeconds",
+  "rateLimits.sign_in_account.limit",
+  "rateLimits.sign_in_account.windowSeconds",
+  "rateLimits.session_refresh.limit",
+  "rateLimits.session_refresh.windowSeconds",
+  "rateLimits.self_read.limit",
+  "rateLimits.self_read.windowSeconds",
+  "rateLimits.self_service.limit",
+  "rateLimits.self_service.windowSeconds",
+  "authEvents.retentionSeconds",
   "providers",
+];
+
+/** The seven buckets of review 9 with their defaults: [name, limit, windowSeconds]. */
+const EXPECTED_BUCKETS: readonly (readonly [string, number, number])[] = [
+  ["redirect_fallback_site", 100, 600],
+  ["redirect_fallback", 1, 600],
+  ["callback_refusal", 20, 600],
+  ["sign_in_account", 10, 600],
+  ["session_refresh", 60, 600],
+  ["self_read", 300, 600],
+  ["self_service", 30, 600],
 ];
 
 const EXPECTED_ENV = [
@@ -69,12 +91,43 @@ describe("configuration definition", () => {
     expect(by.get("accessToken.lifetimeSeconds")).toMatchObject({ default: 300, min: 60, max: 900 });
     expect(by.get("clockSkewSeconds")).toMatchObject({ default: 5, min: 0, max: 60 });
     expect(by.get("refresh.reuseGraceSeconds")).toMatchObject({ default: 30, min: 0, max: 60 });
-    expect(by.get("reverification.maxAgeSeconds")?.default).toBe(600);
-    expect(by.get("rateLimits.redirect_fallback_site.limit")?.default).toBe(100);
-    expect(by.get("rateLimits.redirect_fallback_site.windowSeconds")?.default).toBe(600);
-    expect(by.get("rateLimits.redirect_fallback.limit")?.default).toBe(1);
-    expect(by.get("rateLimits.redirect_fallback.windowSeconds")?.default).toBe(600);
-    expect(RATE_LIMIT_BUCKETS.map((b) => b.bucket)).toEqual(["redirect_fallback_site", "redirect_fallback"]);
+    expect(by.get("reverification.maxAgeSeconds")).toMatchObject({ default: 600, min: 60, max: 3_600 });
+    expect(by.get("authEvents.retentionSeconds")).toMatchObject({ default: 7_776_000, min: 86_400, max: 34_560_000 });
+  });
+
+  it("names the seven rate-limit buckets with their defaults and limits", () => {
+    const by = new Map(SETTINGS.map((s) => [s.name, s]));
+    expect(RATE_LIMIT_BUCKETS.map((b) => [b.bucket, b.limit, b.windowSeconds])).toEqual(EXPECTED_BUCKETS);
+    for (const [bucket, limit, windowSeconds] of EXPECTED_BUCKETS) {
+      expect(by.get(`rateLimits.${bucket}.limit`), bucket).toMatchObject({ type: "integer", default: limit, min: 1, max: 1_000_000 });
+      expect(by.get(`rateLimits.${bucket}.windowSeconds`), bucket).toMatchObject({
+        type: "integer",
+        default: windowSeconds,
+        min: 1,
+        max: 86_400,
+      });
+    }
+  });
+
+  it("makes every seconds setting a whole number with a range", () => {
+    const seconds = SETTINGS.filter((s) => s.name.endsWith("Seconds"));
+    expect(seconds.length).toBe(13);
+    for (const s of seconds) {
+      expect(s.type, s.name).toBe("integer");
+      expect(s.min, s.name).toBeTypeOf("number");
+      expect(s.max, s.name).toBeTypeOf("number");
+      expect(s.limitsText, s.name).toContain("whole number");
+    }
+  });
+
+  it("says in the retention doc text that a change does not rewrite existing rows", () => {
+    const doc = SETTINGS.find((s) => s.name === "authEvents.retentionSeconds")?.doc ?? "";
+    expect(doc).toContain("does not rewrite");
+    expect(doc).toContain("expiresAt");
+  });
+
+  it("has no logger setting: the logger is createAuth's third argument", () => {
+    expect(SETTINGS.some((s) => /logger/i.test(s.name))).toBe(false);
   });
 
   it("warns in the grace window's doc text what 0 costs (REQ-0066)", () => {
@@ -99,6 +152,9 @@ describe("configuration definition", () => {
     }
     const by = new Map(ENV_VARIABLES.map((v) => [v.name, v]));
     expect(by.get("EVO_AUTH_SECRET")?.strength).toContain("at least 32 bytes");
+    expect(by.get("EVO_AUTH_PROXY_SECRET")?.strength).toContain("at least 32 bytes");
+    expect(by.get("EVO_AUTH_PROXY_SECRET")?.strength).toContain("must differ from EVO_AUTH_SECRET");
+    expect(by.has("EVO_AUTH_JWKS")).toBe(false);
     expect(by.get("EVO_AUTH_PUBLIC_KEYS")?.roles).toEqual(["render", "auth"]);
     expect(by.get("EVO_AUTH_PROXY_SECRET")?.requiredIn).toEqual(["proxy"]);
   });

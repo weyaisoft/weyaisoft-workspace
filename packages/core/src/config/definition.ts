@@ -40,7 +40,10 @@ export interface SettingDefinition {
   readonly sources: readonly string[];
 }
 
-/** Rate-limit buckets whose setting names the planning records state, with their defaults (ARC-0011, REQ-0019). */
+/**
+ * The seven rate-limit buckets and their defaults (ARC-0011, REQ-0019, review 9 ruling 1). Each name is the setting
+ * rateLimits.<name>.{limit, windowSeconds} and the prefix of the bucket's storage keys.
+ */
 export interface RateLimitBucketDefinition {
   readonly bucket: string;
   readonly limit: number;
@@ -61,6 +64,36 @@ export const RATE_LIMIT_BUCKETS = Object.freeze([
     windowSeconds: 600,
     doc: "Redirect-fallback warning events per client address, counted only when the site-wide bucket admits.",
   }),
+  Object.freeze({
+    bucket: "callback_refusal",
+    limit: 20,
+    windowSeconds: 600,
+    doc: "Refused sign-in callbacks per client address, counted only when the request is refused after the sign-in cookie opened, so successful sign-ins never count.",
+  }),
+  Object.freeze({
+    bucket: "sign_in_account",
+    limit: 10,
+    windowSeconds: 600,
+    doc: "Successful sign-ins per provider account, counted once the account is known.",
+  }),
+  Object.freeze({
+    bucket: "session_refresh",
+    limit: 60,
+    windowSeconds: 600,
+    doc: "Refresh-token exchanges per session at the handshake and POST {basePath}/token, counted after reuse is checked, so a tripped limit never hides a reuse.",
+  }),
+  Object.freeze({
+    bucket: "self_read",
+    limit: 300,
+    windowSeconds: 600,
+    doc: "GET {basePath}/me and GET {basePath}/sessions carrying a Bearer token, per client address.",
+  }),
+  Object.freeze({
+    bucket: "self_service",
+    limit: 30,
+    windowSeconds: 600,
+    doc: "Self-service POSTs (session revoke, account delete) per session.",
+  }),
 ] as const satisfies readonly RateLimitBucketDefinition[]);
 
 export type RateLimitBucket = (typeof RATE_LIMIT_BUCKETS)[number]["bucket"];
@@ -75,10 +108,11 @@ function rateLimitSettings(): SettingDefinition[] {
       required: false,
       default: b.limit,
       min: 1,
+      max: 1_000_000,
       defaultText: String(b.limit),
-      limitsText: "a whole number, at least 1",
+      limitsText: "a whole number from 1 to 1000000",
       doc: `Requests allowed per window. ${b.doc}`,
-      sources: ["ARC-0011", "REQ-0019", "REQ-0016", "REQ-0055"],
+      sources: ["ARC-0004", "ARC-0011", "REQ-0019", "REQ-0055"],
     },
     {
       name: `rateLimits.${b.bucket}.windowSeconds`,
@@ -86,10 +120,11 @@ function rateLimitSettings(): SettingDefinition[] {
       required: false,
       default: b.windowSeconds,
       min: 1,
+      max: DAY,
       defaultText: String(b.windowSeconds),
-      limitsText: "a whole number of seconds, at least 1",
+      limitsText: "a whole number from 1 to 86400 (1 day)",
       doc: `Length of the fixed window in seconds. ${b.doc}`,
-      sources: ["ARC-0011", "REQ-0019", "REQ-0016", "REQ-0055"],
+      sources: ["ARC-0004", "ARC-0011", "REQ-0019", "REQ-0055"],
     },
   ]);
 }
@@ -260,13 +295,26 @@ const SETTING_LIST: readonly SettingDefinition[] = [
     type: "integer",
     required: false,
     default: 600,
-    min: 1,
-    defaultText: "600",
-    limitsText: "a whole number, at least 1",
+    min: 60,
+    max: 3_600,
+    defaultText: "600 (10 minutes)",
+    limitsText: "a whole number from 60 to 3600 (1 minute to 1 hour)",
     doc: "How recent the session's last provider confirmation must be for account deletion.",
     sources: ["ARC-0004", "ARC-0037", "REQ-0055"],
   },
   ...rateLimitSettings(),
+  {
+    name: "authEvents.retentionSeconds",
+    type: "integer",
+    required: false,
+    default: 90 * DAY,
+    min: DAY,
+    max: 400 * DAY,
+    defaultText: "7776000 (90 days)",
+    limitsText: "a whole number from 86400 to 34560000 (1 to 400 days)",
+    doc: "How long an auth event row is kept: each row's expiresAt is set when it is written, to its time plus this value, and a batched sweep removes expired rows. Changing the setting does not rewrite rows already written; they keep the expiresAt set when they were written.",
+    sources: ["ARC-0004", "ARC-0014", "REQ-0021", "REQ-0055"],
+  },
   {
     name: "providers",
     type: "Provider[]",
@@ -326,7 +374,8 @@ export const ENV_VARIABLES: readonly EnvVariableDefinition[] = Object.freeze(
         secret: true,
         purpose:
           "Shared by the auth deployment and the app's proxy only. When set on the auth side, every request must carry it in X-Evo-Proxy-Secret and the client address is read only from X-Evo-Client-IP. Required on Convex outside the development cookie mode.",
-        strength: null,
+        strength:
+          "base64url text without padding that decodes to at least 32 bytes, the rule of EVO_AUTH_SECRET, and it must differ from EVO_AUTH_SECRET; fromEnv refuses it otherwise",
         sources: ["REQ-0056", "REQ-0045", "ARC-0031", "ARC-0012"],
       },
       {

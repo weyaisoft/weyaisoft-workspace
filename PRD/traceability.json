@@ -3744,8 +3744,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed against revision 2 (packed-manifest answer; no effect on this file)."
         },
         {
           "id": "BRN-0045",
@@ -3764,8 +3764,8 @@
         },
         {
           "id": "BRN-0048",
-          "reviewed_revision": 6,
-          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
+          "reviewed_revision": 7,
+          "review_note": "Reviewed against revision 7 (retention now in the records; authEvents.retentionSeconds added)."
         },
         {
           "id": "BRN-0049",
@@ -3774,8 +3774,8 @@
         },
         {
           "id": "BRN-0050",
-          "reviewed_revision": 5,
-          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6 (retention now in the records; authEvents.retentionSeconds added)."
         },
         {
           "id": "BRN-0051",
@@ -3819,8 +3819,8 @@
         },
         {
           "id": "REQ-0055",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Reviewed against revision 5 (review 9 rulings reflected in the definition table and validator)."
         },
         {
           "id": "REQ-0069",
@@ -3834,8 +3834,8 @@
         },
         {
           "id": "REQ-0016",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6 (bucket names of review 9 ruling 1, matched by RATE_LIMIT_BUCKETS)."
         },
         {
           "id": "REQ-0017",
@@ -3849,21 +3849,21 @@
         },
         {
           "id": "ARC-0004",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Reviewed against revision 8 (review 9: seven named buckets with limits, reverification and retention ranges, whole-number seconds, logger kept out of the config)."
         },
         {
           "id": "ARC-0026",
-          "reviewed_revision": 5,
-          "review_note": "Read r5: Kind normalised from design_constraint to constraint for uniform records. Record metadata only; the file's contract is unchanged."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6 (review 9: fourteenth code method_not_allowed with Allow, WWW-Authenticate on every 401, logger as createAuth third argument)."
         },
         {
           "id": "IMP-0007",
-          "reviewed_revision": 8,
-          "review_note": "Read r8: Kind normalised from delivery_task to task for uniform records. Record metadata only; the file's contract is unchanged."
+          "reviewed_revision": 9,
+          "review_note": "Reviewed against revision 9 (review 9 contract: buckets, ranges, retention, proxy-secret entry, method_not_allowed, test/log path)."
         }
       ],
-      "reviewed_sha256": "cc01b35620159be75ac4e4b361929747c16ac7a03e7620f3b4ad4a8a757dc8cf"
+      "reviewed_sha256": "517eceee46062290792dd8d394d7748b0f5dbeb28121918bc00eb95481df97ba"
     },
     {
       "path": "packages/core/src/config/index.ts",
@@ -4033,8 +4033,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed against revision 2 (packed-manifest answer; no effect on this file)."
         },
         {
           "id": "BRN-0045",
@@ -4053,8 +4053,8 @@
         },
         {
           "id": "BRN-0048",
-          "reviewed_revision": 6,
-          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
+          "reviewed_revision": 7,
+          "review_note": "Reviewed against revision 7 (retention now in the records; authEvents.retentionSeconds added)."
         },
         {
           "id": "BRN-0049",
@@ -4063,8 +4063,8 @@
         },
         {
           "id": "BRN-0050",
-          "reviewed_revision": 5,
-          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6 (retention now in the records; authEvents.retentionSeconds added)."
         },
         {
           "id": "BRN-0051",
@@ -4108,8 +4108,8 @@
         },
         {
           "id": "REQ-0055",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Reviewed against revision 5 (review 9 rulings reflected in the definition table and validator)."
         },
         {
           "id": "REQ-0069",
@@ -4123,8 +4123,8 @@
         },
         {
           "id": "REQ-0016",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6 (bucket names of review 9 ruling 1, matched by RATE_LIMIT_BUCKETS)."
         },
         {
           "id": "REQ-0017",
@@ -4138,18 +4138,18 @@
         },
         {
           "id": "ARC-0004",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Reviewed against revision 8 (review 9: seven named buckets with limits, reverification and retention ranges, whole-number seconds, logger kept out of the config)."
         },
         {
           "id": "ARC-0026",
-          "reviewed_revision": 5,
-          "review_note": "Read r5: Kind normalised from design_constraint to constraint for uniform records. Record metadata only; the file's contract is unchanged."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6 (review 9: fourteenth code method_not_allowed with Allow, WWW-Authenticate on every 401, logger as createAuth third argument)."
         },
         {
           "id": "IMP-0007",
-          "reviewed_revision": 8,
-          "review_note": "Read r8: Kind normalised from delivery_task to task for uniform records. Record metadata only; the file's contract is unchanged."
+          "reviewed_revision": 9,
+          "review_note": "Reviewed against revision 9 (review 9 contract: buckets, ranges, retention, proxy-secret entry, method_not_allowed, test/log path)."
         }
       ],
       "reviewed_sha256": "4ba76dd1275478471678694d46562c0b89ad6d73c02596c0484dc3ba15ecfa89"
@@ -4322,8 +4322,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed against revision 2 (packed-manifest answer; no effect on this file)."
         },
         {
           "id": "BRN-0045",
@@ -4342,8 +4342,8 @@
         },
         {
           "id": "BRN-0048",
-          "reviewed_revision": 6,
-          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
+          "reviewed_revision": 7,
+          "review_note": "Reviewed against revision 7 (retention now in the records; authEvents.retentionSeconds added)."
         },
         {
           "id": "BRN-0049",
@@ -4352,8 +4352,8 @@
         },
         {
           "id": "BRN-0050",
-          "reviewed_revision": 5,
-          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6 (retention now in the records; authEvents.retentionSeconds added)."
         },
         {
           "id": "BRN-0051",
@@ -4397,8 +4397,8 @@
         },
         {
           "id": "REQ-0055",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Reviewed against revision 5 (review 9 rulings reflected in the definition table and validator)."
         },
         {
           "id": "REQ-0069",
@@ -4412,8 +4412,8 @@
         },
         {
           "id": "REQ-0016",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6 (bucket names of review 9 ruling 1, matched by RATE_LIMIT_BUCKETS)."
         },
         {
           "id": "REQ-0017",
@@ -4427,21 +4427,21 @@
         },
         {
           "id": "ARC-0004",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Reviewed against revision 8 (review 9: seven named buckets with limits, reverification and retention ranges, whole-number seconds, logger kept out of the config)."
         },
         {
           "id": "ARC-0026",
-          "reviewed_revision": 5,
-          "review_note": "Read r5: Kind normalised from design_constraint to constraint for uniform records. Record metadata only; the file's contract is unchanged."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6 (review 9: fourteenth code method_not_allowed with Allow, WWW-Authenticate on every 401, logger as createAuth third argument)."
         },
         {
           "id": "IMP-0007",
-          "reviewed_revision": 8,
-          "review_note": "Read r8: Kind normalised from delivery_task to task for uniform records. Record metadata only; the file's contract is unchanged."
+          "reviewed_revision": 9,
+          "review_note": "Reviewed against revision 9 (review 9 contract: buckets, ranges, retention, proxy-secret entry, method_not_allowed, test/log path)."
         }
       ],
-      "reviewed_sha256": "e128e6bcd8ff9417c8f95acf450a7b180f9e4b187edc3b1b7031059e35217a21"
+      "reviewed_sha256": "643b1dc2d88b87344aa21b2002ff92f6110dbc70d21ec18cf80d16d58ee8bab9"
     },
     {
       "path": "packages/core/src/errors/index.ts",
@@ -4611,8 +4611,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed against revision 2 (packed-manifest answer; no effect on this file)."
         },
         {
           "id": "BRN-0045",
@@ -4631,8 +4631,8 @@
         },
         {
           "id": "BRN-0048",
-          "reviewed_revision": 6,
-          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
+          "reviewed_revision": 7,
+          "review_note": "Reviewed against revision 7 (retention now in the records; authEvents.retentionSeconds added)."
         },
         {
           "id": "BRN-0049",
@@ -4641,8 +4641,8 @@
         },
         {
           "id": "BRN-0050",
-          "reviewed_revision": 5,
-          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6 (retention now in the records; authEvents.retentionSeconds added)."
         },
         {
           "id": "BRN-0051",
@@ -4686,8 +4686,8 @@
         },
         {
           "id": "REQ-0055",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Reviewed against revision 5 (review 9 rulings reflected in the definition table and validator)."
         },
         {
           "id": "REQ-0069",
@@ -4701,8 +4701,8 @@
         },
         {
           "id": "REQ-0016",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6 (bucket names of review 9 ruling 1, matched by RATE_LIMIT_BUCKETS)."
         },
         {
           "id": "REQ-0017",
@@ -4716,21 +4716,21 @@
         },
         {
           "id": "ARC-0004",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Reviewed against revision 8 (review 9: seven named buckets with limits, reverification and retention ranges, whole-number seconds, logger kept out of the config)."
         },
         {
           "id": "ARC-0026",
-          "reviewed_revision": 5,
-          "review_note": "Read r5: Kind normalised from design_constraint to constraint for uniform records. Record metadata only; the file's contract is unchanged."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6 (review 9: fourteenth code method_not_allowed with Allow, WWW-Authenticate on every 401, logger as createAuth third argument)."
         },
         {
           "id": "IMP-0007",
-          "reviewed_revision": 8,
-          "review_note": "Read r8: Kind normalised from delivery_task to task for uniform records. Record metadata only; the file's contract is unchanged."
+          "reviewed_revision": 9,
+          "review_note": "Reviewed against revision 9 (review 9 contract: buckets, ranges, retention, proxy-secret entry, method_not_allowed, test/log path)."
         }
       ],
-      "reviewed_sha256": "959d64975a2c6b57bed1b52f0a10eb8353bc6db907806c89afc6713497198920"
+      "reviewed_sha256": "b1c52d3559dddd55365ace63860ab49761245731b3ccf698c882f83eadd2103b"
     },
     {
       "path": "packages/core/src/index.ts",
@@ -5134,8 +5134,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed against revision 2 (packed-manifest answer; no effect on this file)."
         },
         {
           "id": "BRN-0045",
@@ -5154,8 +5154,8 @@
         },
         {
           "id": "BRN-0048",
-          "reviewed_revision": 6,
-          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
+          "reviewed_revision": 7,
+          "review_note": "Reviewed against revision 7 (retention now in the records; authEvents.retentionSeconds added)."
         },
         {
           "id": "BRN-0049",
@@ -5164,8 +5164,8 @@
         },
         {
           "id": "BRN-0050",
-          "reviewed_revision": 5,
-          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6 (retention now in the records; authEvents.retentionSeconds added)."
         },
         {
           "id": "BRN-0051",
@@ -5209,8 +5209,8 @@
         },
         {
           "id": "REQ-0055",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Reviewed against revision 5 (review 9 rulings reflected in the definition table and validator)."
         },
         {
           "id": "REQ-0069",
@@ -5224,8 +5224,8 @@
         },
         {
           "id": "REQ-0016",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6 (bucket names of review 9 ruling 1, matched by RATE_LIMIT_BUCKETS)."
         },
         {
           "id": "REQ-0017",
@@ -5239,18 +5239,18 @@
         },
         {
           "id": "ARC-0004",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Reviewed against revision 8 (review 9: seven named buckets with limits, reverification and retention ranges, whole-number seconds, logger kept out of the config)."
         },
         {
           "id": "ARC-0026",
-          "reviewed_revision": 5,
-          "review_note": "Read r5: Kind normalised from design_constraint to constraint for uniform records. Record metadata only; the file's contract is unchanged."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6 (review 9: fourteenth code method_not_allowed with Allow, WWW-Authenticate on every 401, logger as createAuth third argument)."
         },
         {
           "id": "IMP-0007",
-          "reviewed_revision": 8,
-          "review_note": "Read r8: Kind normalised from delivery_task to task for uniform records. Record metadata only; the file's contract is unchanged."
+          "reviewed_revision": 9,
+          "review_note": "Reviewed against revision 9 (review 9 contract: buckets, ranges, retention, proxy-secret entry, method_not_allowed, test/log path)."
         }
       ],
       "reviewed_sha256": "68b09b9942cc2eb6df0a38a016feec8999bd3c3ce709d5586be06d70d9a16d95"
@@ -5891,8 +5891,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed against revision 2 (packed-manifest answer; no effect on this file)."
         },
         {
           "id": "BRN-0045",
@@ -5911,8 +5911,8 @@
         },
         {
           "id": "BRN-0048",
-          "reviewed_revision": 6,
-          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
+          "reviewed_revision": 7,
+          "review_note": "Reviewed against revision 7 (retention now in the records; authEvents.retentionSeconds added)."
         },
         {
           "id": "BRN-0049",
@@ -5921,8 +5921,8 @@
         },
         {
           "id": "BRN-0050",
-          "reviewed_revision": 5,
-          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6 (retention now in the records; authEvents.retentionSeconds added)."
         },
         {
           "id": "BRN-0051",
@@ -5951,8 +5951,8 @@
         },
         {
           "id": "REQ-0055",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Reviewed against revision 5 (review 9 rulings reflected in the definition table and validator)."
         },
         {
           "id": "REQ-0042",
@@ -5976,8 +5976,8 @@
         },
         {
           "id": "REQ-0016",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6 (bucket names of review 9 ruling 1, matched by RATE_LIMIT_BUCKETS)."
         },
         {
           "id": "REQ-0017",
@@ -5991,16 +5991,16 @@
         },
         {
           "id": "ARC-0004",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Reviewed against revision 8 (review 9: seven named buckets with limits, reverification and retention ranges, whole-number seconds, logger kept out of the config)."
         },
         {
           "id": "TST-0057",
-          "reviewed_revision": 7,
-          "review_note": "Read r7: Kind normalised from unit_test to automated_test for uniform records. Record metadata only; the file's contract is unchanged."
+          "reviewed_revision": 8,
+          "review_note": "Reviewed against revision 8 (review 9 additions: each bound incl. the seven buckets, fractional values, unknown bucket, logger in config)."
         }
       ],
-      "reviewed_sha256": "683ac4bca2c3f8c800b099918c80f76f645cc20965bc61beb57f657ca415e84a"
+      "reviewed_sha256": "3fa08cc760ad9044287b2466745f39e2d90742c8b668a94ef640569cda662763"
     },
     {
       "path": "packages/core/test/config/validate.test.ts",
@@ -6170,8 +6170,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed against revision 2 (packed-manifest answer; no effect on this file)."
         },
         {
           "id": "BRN-0045",
@@ -6190,8 +6190,8 @@
         },
         {
           "id": "BRN-0048",
-          "reviewed_revision": 6,
-          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
+          "reviewed_revision": 7,
+          "review_note": "Reviewed against revision 7 (retention now in the records; authEvents.retentionSeconds added)."
         },
         {
           "id": "BRN-0049",
@@ -6200,8 +6200,8 @@
         },
         {
           "id": "BRN-0050",
-          "reviewed_revision": 5,
-          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6 (retention now in the records; authEvents.retentionSeconds added)."
         },
         {
           "id": "BRN-0051",
@@ -6230,8 +6230,8 @@
         },
         {
           "id": "REQ-0055",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Reviewed against revision 5 (review 9 rulings reflected in the definition table and validator)."
         },
         {
           "id": "REQ-0042",
@@ -6255,8 +6255,8 @@
         },
         {
           "id": "REQ-0016",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6 (bucket names of review 9 ruling 1, matched by RATE_LIMIT_BUCKETS)."
         },
         {
           "id": "REQ-0017",
@@ -6265,16 +6265,16 @@
         },
         {
           "id": "ARC-0004",
-          "reviewed_revision": 7,
-          "review_note": "Mapped when the file was added; reviewed against revision 7."
+          "reviewed_revision": 8,
+          "review_note": "Reviewed against revision 8 (review 9: seven named buckets with limits, reverification and retention ranges, whole-number seconds, logger kept out of the config)."
         },
         {
           "id": "TST-0057",
-          "reviewed_revision": 7,
-          "review_note": "Read r7: Kind normalised from unit_test to automated_test for uniform records. Record metadata only; the file's contract is unchanged."
+          "reviewed_revision": 8,
+          "review_note": "Reviewed against revision 8 (review 9 additions: each bound incl. the seven buckets, fractional values, unknown bucket, logger in config)."
         }
       ],
-      "reviewed_sha256": "78ebdd4926b1828b89977175b2c7748fe0f0d8566dc896e86f48c798d610882c"
+      "reviewed_sha256": "ef902cb7a7d9fc90b59d9e4547177789cccff8362f9a0aacecd72764fd9c13e8"
     },
     {
       "path": "packages/core/test/errors/errors.test.ts",
@@ -6444,8 +6444,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed against revision 2 (packed-manifest answer; no effect on this file)."
         },
         {
           "id": "BRN-0045",
@@ -6464,8 +6464,8 @@
         },
         {
           "id": "BRN-0048",
-          "reviewed_revision": 6,
-          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
+          "reviewed_revision": 7,
+          "review_note": "Reviewed against revision 7 (retention now in the records; authEvents.retentionSeconds added)."
         },
         {
           "id": "BRN-0049",
@@ -6474,8 +6474,8 @@
         },
         {
           "id": "BRN-0050",
-          "reviewed_revision": 5,
-          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6 (retention now in the records; authEvents.retentionSeconds added)."
         },
         {
           "id": "BRN-0051",
@@ -6504,8 +6504,8 @@
         },
         {
           "id": "REQ-0055",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Reviewed against revision 5 (review 9 rulings reflected in the definition table and validator)."
         },
         {
           "id": "REQ-0042",
@@ -6534,19 +6534,19 @@
         },
         {
           "id": "ARC-0026",
-          "reviewed_revision": 5,
-          "review_note": "Read r5: Kind normalised from design_constraint to constraint for uniform records. Record metadata only; the file's contract is unchanged."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6 (review 9: fourteenth code method_not_allowed with Allow, WWW-Authenticate on every 401, logger as createAuth third argument)."
         },
         {
           "id": "TST-0057",
-          "reviewed_revision": 7,
-          "review_note": "Read r7: Kind normalised from unit_test to automated_test for uniform records. Record metadata only; the file's contract is unchanged."
+          "reviewed_revision": 8,
+          "review_note": "Reviewed against revision 8 (review 9 additions: each bound incl. the seven buckets, fractional values, unknown bucket, logger in config)."
         }
       ],
-      "reviewed_sha256": "87f9cd178fa73c2138a1244940f5417f0214d2e1ea4425483ff294390a0879f0"
+      "reviewed_sha256": "2bc3c42d594bb2a6c682e189b763bb34a42ab2f3c4c8f952d2513a9a16a5ff71"
     },
     {
-      "path": "packages/core/test/errors/log.test.ts",
+      "path": "packages/core/test/log/log.test.ts",
       "role": "test",
       "mode": "inline",
       "reason": "Mapped from its trace comment (BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0022 BRN-0023 BRN-0024 BRN-0026 BRN-0027 BRN-0029 BRN-0031 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0055 REQ-0042 REQ-0046 REQ-0069 REQ-0066 REQ-0033 ARC-0026 TST-0057).",
@@ -6713,8 +6713,8 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
-          "review_note": "Mapped when the file was added; reviewed against revision 1."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed against revision 2 (packed-manifest answer; no effect on this file)."
         },
         {
           "id": "BRN-0045",
@@ -6733,8 +6733,8 @@
         },
         {
           "id": "BRN-0048",
-          "reviewed_revision": 6,
-          "review_note": "Read r6: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
+          "reviewed_revision": 7,
+          "review_note": "Reviewed against revision 7 (retention now in the records; authEvents.retentionSeconds added)."
         },
         {
           "id": "BRN-0049",
@@ -6743,8 +6743,8 @@
         },
         {
           "id": "BRN-0050",
-          "reviewed_revision": 5,
-          "review_note": "Read r5: Kind normalised from resolved_question to decision for uniform records. Record metadata only; the file's contract is unchanged."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6 (retention now in the records; authEvents.retentionSeconds added)."
         },
         {
           "id": "BRN-0051",
@@ -6773,8 +6773,8 @@
         },
         {
           "id": "REQ-0055",
-          "reviewed_revision": 4,
-          "review_note": "Mapped when the file was added; reviewed against revision 4."
+          "reviewed_revision": 5,
+          "review_note": "Reviewed against revision 5 (review 9 rulings reflected in the definition table and validator)."
         },
         {
           "id": "REQ-0042",
@@ -6803,13 +6803,13 @@
         },
         {
           "id": "ARC-0026",
-          "reviewed_revision": 5,
-          "review_note": "Read r5: Kind normalised from design_constraint to constraint for uniform records. Record metadata only; the file's contract is unchanged."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6 (review 9: fourteenth code method_not_allowed with Allow, WWW-Authenticate on every 401, logger as createAuth third argument)."
         },
         {
           "id": "TST-0057",
-          "reviewed_revision": 7,
-          "review_note": "Read r7: Kind normalised from unit_test to automated_test for uniform records. Record metadata only; the file's contract is unchanged."
+          "reviewed_revision": 8,
+          "review_note": "Reviewed against revision 8 (review 9 additions: each bound incl. the seven buckets, fractional values, unknown bucket, logger in config)."
         }
       ],
       "reviewed_sha256": "1a766ecc5d06537bb8680dfd898541820ca3e119fdf9bc107624ab271969b6fb"
