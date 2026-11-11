@@ -426,6 +426,117 @@
       "rules": {
         "no-restricted-properties": "off"
       }
+    },
+    {
+      "files": [
+        "**/packages/core/test/cli/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "nitro",
+                  "nitro/*",
+                  "nitropack",
+                  "nitropack/*",
+                  "@nitrojs/*"
+                ],
+                "message": "[evo-auth/no-nitro] Nitro is not a dependency of any package or example"
+              },
+              {
+                "group": [
+                  "**/storage-adapter",
+                  "**/storage-adapter.*"
+                ],
+                "message": "[evo-auth/component-reach] only registerRoutes' HTTP action module may import the convex storage adapter"
+              },
+              {
+                "group": [
+                  "convex",
+                  "convex/*",
+                  "convex-test",
+                  "convex-test/*",
+                  "@convex-dev/*",
+                  "@evo-auth/convex",
+                  "@evo-auth/convex/*"
+                ],
+                "message": "[evo-auth/core-tests] core tests import nothing from convex"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "**/packages/core/src/**"
+      ],
+      "rules": {
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "process",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "name": "Buffer",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "name": "global",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "name": "__dirname",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "name": "__filename",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "name": "require",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "name": "module",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "name": "setImmediate",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "name": "window",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "name": "document",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "name": "localStorage",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "name": "sessionStorage",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "**/packages/core/src/cli/**",
+        "**/packages/core/src/**/*.test.*",
+        "**/packages/core/src/**/*.spec.*"
+      ],
+      "rules": {
+        "no-restricted-globals": "off"
+      }
     }
   ]
 }
