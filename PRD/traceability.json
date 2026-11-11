@@ -292,6 +292,35 @@
       "reviewed_sha256": null
     },
     {
+      "path": ".agents/sub-agent-rules.md",
+      "role": "implementation",
+      "mode": "inline",
+      "reason": "Mapped from its trace comment (BRN-0001 REQ-0001 ARC-0001 IMP-0001).",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "REQ-0001",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "ARC-0001",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        },
+        {
+          "id": "IMP-0001",
+          "reviewed_revision": 1,
+          "review_note": "Mapped when the file was added; reviewed against revision 1."
+        }
+      ],
+      "reviewed_sha256": "2088f7f3f5af8953e6404a68161d19afa7964e2f9842673adf2c969ed8116de9"
+    },
+    {
       "path": ".claude/skills/repository-rules/references/evidence.md",
       "role": "support",
       "mode": "inline",
@@ -4126,7 +4155,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "bbad2511cf5f9e8ac68488dcebf721654bbecca99da9bcfeda7adc6b379822ff",
       "generated_from": [
         ".fleet/source.json"
       ]
