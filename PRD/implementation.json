@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 15,
+  "revision": 16,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -2311,8 +2311,8 @@
         {
           "id": "IMP-0028",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read r9: Added rule 4, no-restricted-globals over packages/core/src except src/cli (review 9 ruling 8); named the two modules rule 3 allows (lead point 12); allowed the command-line tests under packages/core/test/cli and packages/core/test/cli-check (lead point 13); allowed the check:lint line of the root package.json (lead point 10); linked REQ-0048, which the text already cites (lead point 11). No change needed here: the lint configuration gains the globals rule and names the two convex client modules of rule 3; the component function files this task builds are still covered only by rule 2, which is unchanged."
+          "reviewed_revision": 10,
+          "review_note": "Read IMP-0028 r10: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0035",
@@ -4158,11 +4158,11 @@
     },
     {
       "id": "IMP-0028",
-      "revision": 9,
+      "revision": 10,
       "kind": "task",
       "title": "Lint boundaries",
       "description": "Builds: the oxlint configuration with the two boundary rules of ARC-0002, a third for ARC-0015 and a fourth for the globals of REQ-0061 (review 9 ruling 8). Rule 1: core's library code (everything under packages/core/src except src/cli) imports nothing from convex, react, any framework or any node: module, and core's test files import nothing from convex (REQ-0071). Nitro is not a dependency of any package or example (REQ-0048). Rule 2: the component's function files (packages/convex/src/component) import nothing that signs, generates keys or reads secrets: from core they may import only @evo-auth/core/storage, never the root entry, @evo-auth/core/testing, or the crypto, keys, secrets, tokens and pipeline modules by any path, and core's storage entry may not import those modules either. Nothing outside src/cli may import the command line, except core's own tests of it under packages/core/test/cli and packages/core/test/cli-check. Rule 3 (condition 2 of ARC-0015, review 8): only two modules may reference the component's exchangeRefresh, signOut, reverifyStart and completeSignIn or the convex storage adapter's matching operations: registerRoutes' HTTP action module, packages/convex/src/client/http-actions.ts, and the convex storage adapter, packages/convex/src/client/storage-adapter.ts (IMP-0040). Rule 4 (REQ-0061, review 9 ruling 8): no-restricted-globals over packages/core/src except src/cli refuses process, Buffer, global, __dirname, __filename, require, module, setImmediate, window, document, localStorage and sessionStorage; crypto, fetch, Request, Response, Headers, URL, TextEncoder and TextDecoder stay allowed. scripts/check-lint-boundary.mjs runs oxlint with the real configuration over fixture files and requires every bad fixture to fail with its own rule and every good fixture to pass. Paths it may change: .oxlintrc.json, scripts/check-lint-boundary.mjs, scripts/fixtures/lint/**, and the check:lint line of the root package.json, which replaces the scaffold's stub. Done when: pnpm check:lint passes (each bad fixture fails with the rule meant for it, each good fixture passes) and pnpm lint passes on the source tree. Role: standard-coding. Tests it writes: TST-0054.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -4302,9 +4302,24 @@
         {
           "revision": 9,
           "summary": "Added rule 4, no-restricted-globals over packages/core/src except src/cli (review 9 ruling 8); named the two modules rule 3 allows (lead point 12); allowed the command-line tests under packages/core/test/cli and packages/core/test/cli-check (lead point 13); allowed the check:lint line of the root package.json (lead point 10); linked REQ-0048, which the text already cites (lead point 11)."
+        },
+        {
+          "revision": 10,
+          "summary": "Built, reviewed in four rounds with security included and merged; status accepted to implemented. The build adds a canonical-form rule for relative imports, a no-require rule, containment of the component by depth and a generated sweep; the description is brought in line with it in a following records pass."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": ".oxlintrc.json",
+          "check": "pnpm check:lint on the merged tree: every bad fixture failed with its own rule, every good fixture passed and the class sweep found no gap; pnpm lint exit 0 on the source tree, including the config, errors and logger modules merged after the branch was cut.",
+          "result": "pass"
+        },
+        {
+          "path": "scripts/check-lint-boundary.mjs",
+          "check": "Review of the whole branch, security included (Sonnet 5.5 high): rounds 1 to 3 failed on import spellings that slipped past the rules; the mechanism was changed to a canonical-form rule, containment by depth and a generated sweep in 9de3fce; round 4 passed with an independent fuzz of 93,940 cases and 50 config mutations, all detected.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0029",
@@ -13637,11 +13652,11 @@
     },
     {
       "id": "TST-0054",
-      "revision": 9,
+      "revision": 10,
       "kind": "automated_test",
       "title": "Lint boundary rules",
       "description": "Layer: repository script running oxlint on fixtures. Proves: The import boundaries, the component-reach rule and the globals rule fail the lint when crossed and pass when respected. How: scripts/check-lint-boundary.mjs runs oxlint with the real configuration over fixture files. Bad fixtures: core library code importing convex, react, a framework package or a node: module; a core test importing convex; a component function file importing the core root, @evo-auth/core/testing, the crypto, keys, secrets, tokens or pipeline modules by any path; core storage importing the crypto module; a file outside src/cli importing the command line; a module other than packages/convex/src/client/http-actions.ts (registerRoutes' HTTP action module) and packages/convex/src/client/storage-adapter.ts (the convex storage adapter) referencing the component's exchangeRefresh, signOut, reverifyStart or completeSignIn or the convex storage adapter's matching operations (condition 2 of ARC-0015); core library code using each refused global (process, Buffer, global, __dirname, __filename, require, module, setImmediate, window, document, localStorage and sessionStorage). Good fixtures: the permitted imports; the two named convex modules referencing those operations; a command-line test under packages/core/test/cli or packages/core/test/cli-check importing the command line; core library code using crypto, fetch, Request, Response, Headers, URL, TextEncoder and TextDecoder; a file under src/cli using process. Passes when: each bad fixture fails with the rule meant for it, each good fixture passes, and pnpm lint passes on the real source tree. Written by IMP-0028.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -13717,8 +13732,8 @@
         {
           "id": "IMP-0028",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read r9: Added rule 4, no-restricted-globals over packages/core/src except src/cli (review 9 ruling 8); named the two modules rule 3 allows (lead point 12); allowed the command-line tests under packages/core/test/cli and packages/core/test/cli-check (lead point 13); allowed the check:lint line of the root package.json (lead point 10); linked REQ-0048, which the text already cites (lead point 11). This item carries the same change."
+          "reviewed_revision": 10,
+          "review_note": "Read IMP-0028 r10: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -13757,9 +13772,19 @@
         {
           "revision": 9,
           "summary": "Added the globals fixtures of review 9 ruling 8, the two module paths of rule 3 (lead point 12) and the command-line test exception (lead point 13)."
+        },
+        {
+          "revision": 10,
+          "summary": "Written by IMP-0028 and merged; status accepted to implemented. Contract unchanged."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "scripts/check-lint-boundary.mjs",
+          "check": "pnpm check:lint on the merged tree: exit 0, every bad fixture failed with its own rule, every good fixture passed and the class sweep found no gap.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0055",
