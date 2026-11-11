@@ -1,6 +1,6 @@
 {
  "schema": "capsuleer/setting-catalogue@1",
- "version": 9,
+ "version": 10,
  "settings": [
   {
    "id": "layout.third",

@@ -43,6 +43,21 @@ impl Backend for Tables<'_> {
     fn image(&self) -> Option<AppImage> { self.0.db.latest_app_image().singleton().find(0) }
     fn notification(&self) -> Option<WorldRevision> { self.0.db.world_revision().singleton().find(0) }
     fn log(&self) -> Vec<ChangeSetLog> { self.0.db.change_set_log().iter().collect() }
+    fn live_rows(&self, profile: &str) -> Vec<LiveRecord> {
+        let mut rows: Vec<LiveRecord> = self.0.db.live_history().profile().filter(profile).collect();
+        rows.sort_by_key(|r| r.seq);
+        rows
+    }
+    fn record_live(&mut self, row: LiveRecord, drop: &[u64]) -> Result<u64, String> {
+        for seq in drop { self.0.db.live_history().seq().delete(seq); }
+        self.0.db.live_history().try_insert(row).map(|r| r.seq).map_err(|e| e.to_string())
+    }
+    fn update_live(&mut self, row: LiveRecord, drop: &[u64]) -> Result<(), String> {
+        for seq in drop { self.0.db.live_history().seq().delete(seq); }
+        if self.0.db.live_history().seq().find(row.seq).is_none() { return Err(format!("Live-state record {} is not kept", row.seq)); }
+        self.0.db.live_history().seq().update(row);
+        Ok(())
+    }
     fn now_ms(&self) -> u64 { u64::try_from(self.0.timestamp.to_micros_since_unix_epoch() / 1000).unwrap_or(0) }
     fn take_cache(&mut self) -> SessionCache { CACHE.with(|cache| std::mem::take(&mut *cache.borrow_mut())) }
     fn put_cache(&mut self, value: SessionCache) { CACHE.with(|cache| *cache.borrow_mut() = value); }
@@ -190,6 +205,13 @@ pub fn setting_values_as_of(ctx: &mut ProcedureContext, revision: u64, capsule: 
 pub fn setting_values_as_of_time(ctx: &mut ProcedureContext, time_ms: u64, capsule: Option<String>, person: Option<String>) -> Result<SettingValuesAsOf,String> {
     ctx.with_tx(|tx| super::setting_values_as_of_time(&Tables(tx), time_ms, capsule.as_deref(), person.as_deref()))
 }
+/// Clients redraw the app as it stood right after a saved revision through this procedure (goal 24d): the image the
+/// store would have emitted then, for that reader, with every later change set walked back. What the log can't give
+/// refuses the redraw, naming it (REQ-0045). Reading writes nothing.
+#[procedure]
+pub fn image_as_of(ctx: &mut ProcedureContext, revision: u64, person: Option<String>) -> Result<AppImage,String> {
+    ctx.with_tx(|tx| super::image_as_of(&Tables(tx), revision, person.as_deref()))
+}
 #[procedure]
 pub fn app_image(ctx: &mut ProcedureContext) -> Option<AppImage> {
     ctx.with_tx(|tx| super::app_image(&Tables(tx)))
@@ -216,6 +238,20 @@ pub fn undo_change_set(ctx: &ReducerContext, revision: u64, profile: String) -> 
     let outcome = super::undo_change_set(&mut Tables(ctx), revision, &profile, &mut Timers::default());
     log::info!("UNDO_END {}", json!({"revision":revision,"accepted":outcome.is_ok(),"linear_bytes":linear_bytes()}));
     outcome.map(|_| ())
+}
+/// Records one capsule's live state for a profile (goal 24e, REQ-0045): `record` is {state, box, signals}, `retention`
+/// how long the store keeps that capsule's history ({keep: person}, {keep: count, count} or {keep: span, span_ms}). A
+/// secret value, a secret capsule or anything malformed is refused; retention is kept in the same transaction. `fresh` is
+/// the first record the app sends for the capsule since it opened, which never stretches an earlier record's coverage.
+#[reducer]
+pub fn record_live_state(ctx: &ReducerContext, profile: String, capsule: String, record: String, retention: String, fresh: bool) -> Result<(),String> {
+    super::record_live_state(&mut Tables(ctx), &profile, &capsule, &record, &retention, fresh).map(|_| ())
+}
+/// Clients read a capsule's live state at a time through this procedure (goal 24e): only the given profile's records, the
+/// last kept by then, or a refusal naming the times its history covers.
+#[procedure]
+pub fn live_history_as_of(ctx: &mut ProcedureContext, capsule: String, time_ms: u64, profile: String) -> Result<LiveRecord,String> {
+    ctx.with_tx(|tx| super::live_history_as_of(&Tables(tx), &capsule, time_ms, &profile))
 }
 /// Roll back (goal 24c, REQ-0046), checked only: which capsules changed since `revision`, which a rollback of
 /// `capsules` adds and why, and the check's report for the whole change set (`change_set` carrying the values chosen,

@@ -131,6 +131,9 @@ pub struct MemoryStore {
     pub ships_catalogue: Option<u64>,
     /// Plays another build's setting catalogue releases by version; a version not here is this build's.
     pub releases: BTreeMap<u64, ReleasedCatalogue>,
+    /// Live-state records by seq (goal 24e), and the last seq given, as the module's auto_inc gives them.
+    pub live: BTreeMap<u64, LiveRecord>,
+    pub live_seq: u64,
 }
 impl MemoryStore {
     /// Plays a build that released exactly what `change`'s catalogue steps save from this store's world: each step's
@@ -165,6 +168,20 @@ impl Backend for MemoryStore {
     fn image(&self) -> Option<AppImage> { self.image.clone() }
     fn notification(&self) -> Option<WorldRevision> { self.notification.clone() }
     fn log(&self) -> Vec<ChangeSetLog> { self.log.values().cloned().collect() }
+    fn live_rows(&self, profile: &str) -> Vec<LiveRecord> { self.live.values().filter(|r| r.profile == profile).cloned().collect() }
+    fn record_live(&mut self, mut row: LiveRecord, drop: &[u64]) -> Result<u64, String> {
+        for seq in drop { self.live.remove(seq); }
+        self.live_seq += 1;
+        row.seq = self.live_seq;
+        self.live.insert(row.seq, row);
+        Ok(self.live_seq)
+    }
+    fn update_live(&mut self, row: LiveRecord, drop: &[u64]) -> Result<(), String> {
+        for seq in drop { self.live.remove(seq); }
+        let kept = self.live.get_mut(&row.seq).ok_or_else(|| format!("Live-state record {} is not kept", row.seq))?;
+        *kept = row;
+        Ok(())
+    }
     fn now_ms(&self) -> u64 { self.clock_ms }
     fn take_cache(&mut self) -> SessionCache { std::mem::take(&mut self.cache) }
     fn put_cache(&mut self, cache: SessionCache) { self.cache = cache; }

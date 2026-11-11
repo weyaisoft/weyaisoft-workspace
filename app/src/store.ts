@@ -55,17 +55,21 @@ type Fetcher =(input: string, init: RequestInit) => Promise<Response>
 // text. A redirect could lead off loopback, so none is followed: fetch refuses it, and a reply that says it was
 // redirected is refused too. A reducer's refusal (HTTP 530) names the compiler report's refusals, each led by its code
 // (goal 10) unless its message already starts with it and a colon.
-async function post(address: StoreAddress, name: string, args: unknown[], fetcher: Fetcher): Promise<string> {
+// keepalive lets a call made as the page goes away (goal 24e's last live-state record) outlive it.
+async function post(address: StoreAddress, name: string, args: unknown[], fetcher: Fetcher, keepalive = false): Promise<string> {
   const url = `${address.store}/v1/database/${encodeURIComponent(address.db)}/call/${name}`
   let response: Response
   try {
-    response = await fetcher(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(args), redirect: 'error' })
+    response = await fetcher(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(args), redirect: 'error',
+      ...(keepalive ? { keepalive } : {}) })
   } catch (error) { throw Error(`Cannot reach the store at ${address.store}: ${(error as Error).message}`) }
   if (response.redirected || response.type === 'opaqueredirect' || (response.url !== '' && response.url !== new URL(url).href))
     throw Error(`The store's ${name} redirected away from ${address.store}; the app follows no redirect.`)
   if (response.status === 530) {
-    const messages = refusalMessages(await response.text())
+    const text = await response.text(), messages = refusalMessages(text)
     if (messages.length) throw Error(`The store refused the change: ${messages.join('; ')}.`)
+    // A reducer that returns its own reason (goal 24e's record_live_state) sends it as plain text.
+    if (text.trim() !== '' && !/^[[{]/.test(text.trim())) throw Error(`The store refused it: ${text.trim()}`)
   }
   if (!response.ok) throw Error(`The store's ${name} failed: HTTP ${response.status}.`)
   return response.text()
@@ -178,6 +182,40 @@ export async function loadStore(address: StoreAddress, fetcher: Fetcher = (input
   return { image, revision: row.revision, values }
 }
 
+// Goal 24d (REQ-0045): the app as it stood right after revision, through the store's image_as_of: the image the store
+// would have emitted then, for the profile, and the stored values the profile resolved with then (setting_values_as_of),
+// which the app draws in place of now, read-only. Its reply is a Result: [0, [0, revision, image]], or [1, reason] when
+// the log can't give it (the reason names what). A refusal, a malformed reply, an image for another revision, or values
+// the store can't give are refused; nothing is drawn from now in their place.
+export async function imageAsOf(address: StoreAddress, revision: number, fetcher: Fetcher = (input, init) => fetch(input, init)):
+  Promise<{ image: AppImage; values: StoredValue[] }> {
+  if (!unsigned(revision)) throw Error('A revision is a whole number from 0.')
+  const reply = await call(address, 'image_as_of', [revision, some(address.profile)], fetcher)
+  if (Array.isArray(reply) && reply.length === 2 && reply[0] === 1 && typeof reply[1] === 'string')
+    throw Error(reply[1])
+  if (!Array.isArray(reply) || reply.length !== 2 || reply[0] !== 0) throw Error("The store's image_as_of reply is not a result.")
+  const row = appImageRow(reply[1])
+  if (row.revision !== revision) throw Error(`The store sent the image of revision ${row.revision} for revision ${revision}.`)
+  let parsed: unknown
+  try { parsed = JSON.parse(row.image) } catch { throw Error("The store's image as of a revision is not JSON.") }
+  const image = await readImage(parsed)
+  const asOf = await settingValuesAsOf(address, revision, fetcher)
+  if (asOf.unknown.length) throw Error(`The store can't redraw revision ${revision}: ${asOf.unknown.map(u => `${u.setting} on ${u.capsule}: ${u.reason}`).join('; ')}`)
+  return { image, values: asOf.values }
+}
+
+// Goal 24d: the History page's entries as they stood right after revision - the newest HISTORY_LIMIT the profile may see
+// that were saved by then. Each later revision adds at most one entry, so when the newest HISTORY_LIMIT reach past it,
+// reading as many more as the newest entry is past revision reaches every entry the page showed then.
+export async function historyAsOf(address: StoreAddress, revision: number, fetcher: Fetcher = (input, init) => fetch(input, init)):
+  Promise<HistoryEntry[]> {
+  if (!unsigned(revision)) throw Error('A revision is a whole number from 0.')
+  let entries = await loadHistory(address, HISTORY_LIMIT, fetcher)
+  const later = (entries[0]?.revision ?? revision) - revision
+  if (entries.length === HISTORY_LIMIT && later > 0) entries = await loadHistory(address, HISTORY_LIMIT + later, fetcher)
+  return entries.filter(entry => entry.revision <= revision).slice(0, HISTORY_LIMIT)
+}
+
 // The store's current world and image revisions, through read_world_revision (ticket 1741): the same public row the
 // live subscription follows. image is -1 while the store has emitted no image. Anything malformed is refused.
 export async function loadWorldRevision(address: StoreAddress, fetcher: Fetcher = (input, init) => fetch(input, init)):
@@ -207,6 +245,9 @@ function historyRow(value: unknown): HistoryEntry {
   return { revision, name, made_by: { kind, id }, saved_ms, intent,
     counts: Object.fromEntries(HISTORY_COUNTS.map((count, n) => [count, counts[n]])) as HistoryEntry['counts'] }
 }
+// The History page shows this many of the newest entries; older ones stay in the store for the rollback slice.
+export const HISTORY_LIMIT = 100
+
 // The newest saved change sets the profile may see, at most limit, newest first, through the store's history procedure
 // (ticket 2759, goal 24): one holding only another profile's entries is left out, and each counts only the profile's own
 // and shared entries. Its reply is a Result: [0, entries], or [1, reason] when the store can't read its log. Anything
@@ -302,6 +343,72 @@ export async function settingValuesAsOfTime(address: StoreAddress, timeMs: numbe
 // covers (start, end), or a history with nothing to show. The message is the store's, for anyone not wording it.
 export class OutsideHistory extends Error {
   constructor(message: string, readonly side: 'before' | 'after' | 'empty', readonly start?: number, readonly end?: number) { super(message) }
+}
+
+// Goal 24e (REQ-0045, decision live_state_history): a capsule's live state as the app records it - its resolved settings,
+// its box in page pixels (null while it isn't drawn) and its switched-on signals - at a time in milliseconds since 1970.
+export interface LiveBox { x: number; y: number; width: number; height: number }
+// held_ms: the last time the app saw this state (recorded again, or until the next record while the app stayed open); a
+// record covers its time to its held_ms (none: its time only).
+export interface LiveRecord { time_ms: number; state: Record<string, unknown>; box: LiveBox | null; signals: Record<string, boolean | string>
+  held_ms?: number }
+// How long a capsule's live history is kept (state.history_keep): session and device in the app, the rest in the store.
+export type Retention = { keep: 'person' | 'device' | 'session' } | { keep: 'count'; count: number } | { keep: 'span'; span_ms: number }
+// What held at a time: the record then, or the range the history covers (and, for a time in a gap between one record's
+// coverage and the next record, while the app wasn't showing the capsule, the gap from and to), or none kept.
+export type LiveAnswer = { record: LiveRecord } | { outside: 'before' | 'after'; start: number; end: number }
+  | { outside: 'gap'; start: number; end: number; from: number; to: number } | { empty: true }
+const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
+// A record as the app keeps or the store returns it; anything else is refused.
+export function liveRecord(value: unknown): LiveRecord {
+  const message = 'A live-state record is malformed.'
+  if (!object(value) || !unsigned(value.time_ms) || !object(value.state) || !object(value.signals) ||
+      (value.held_ms !== undefined && !(unsigned(value.held_ms) && value.held_ms >= value.time_ms))) throw Error(message)
+  const box = value.box
+  if (box !== null && !(object(box) && ['x', 'y', 'width', 'height'].every(k => finite(box[k])) && (box.width as number) >= 0 &&
+      (box.height as number) >= 0)) throw Error(message)
+  if (!Object.values(value.signals).every(v => typeof v === 'boolean' || typeof v === 'string')) throw Error(message)
+  return { time_ms: value.time_ms, state: value.state, box: box as LiveBox | null, signals: value.signals as LiveRecord['signals'],
+    ...(value.held_ms !== undefined ? { held_ms: value.held_ms as number } : {}) }
+}
+// Records the profile's live state of a capsule in the store, kept as retention says (person, count or span); the store
+// stamps the time, adds none when it equals the last record (that one's coverage then runs to now), and refuses a secret
+// capsule or value, naming why. `fresh` is the first record this page sends for the capsule (or since its recording
+// paused): it never moves an earlier record's coverage on, so the time the app wasn't showing it stays a gap. keepalive
+// sends it as the page goes away.
+export async function recordLiveState(address: StoreAddress, capsule: string, record: Omit<LiveRecord, 'time_ms' | 'held_ms'>, retention: Retention,
+  fresh: boolean, fetcher: Fetcher = (input, init) => fetch(input, init), keepalive = false): Promise<void> {
+  if (retention.keep === 'session' || retention.keep === 'device') throw Error('A session or device history is kept in the app, never in the store.')
+  await post(address, 'record_live_state', [address.profile, capsule, JSON.stringify(record), JSON.stringify(retention), fresh], fetcher, keepalive)
+}
+// The profile's live state of a capsule at a time, through the store's live_history_as_of procedure. Its reply is a Result:
+// [0, row] (seq, profile, capsule, time_ms, state, bounds, signals, held_ms, span_ms; LiveRecord in
+// fork/capsule-store/src/lib.rs), or
+// [1, reason], which names the range the history covers (and the gap a time falls in) or that it has none. A row for another profile or capsule, or
+// anything malformed, is refused.
+export async function liveHistoryAsOf(address: StoreAddress, capsule: string, timeMs: number,
+  fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<LiveAnswer> {
+  if (!unsigned(timeMs) || timeMs > 8.64e15) throw Error('A time is a whole number of milliseconds from 0 to 8640000000000000.')
+  const reply = await call(address, 'live_history_as_of', [capsule, timeMs, address.profile], fetcher)
+  if (Array.isArray(reply) && reply.length === 2 && reply[0] === 1 && typeof reply[1] === 'string') {
+    const reason = reply[1], escaped = capsule.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const range = new RegExp(`^Time ${timeMs} is (before|after) ${escaped}'s (?:live history began|last live-state record); its live history covers (\\d+) to (\\d+) \\(milliseconds since 1970\\)$`).exec(reason)
+    if (range) return { outside: range[1] as 'before' | 'after', start: Number(range[2]), end: Number(range[3]) }
+    const gap = new RegExp(`^Time ${timeMs} is in a gap in ${escaped}'s live history, from (\\d+) to (\\d+), when the app wasn't showing it; its live history covers (\\d+) to (\\d+) \\(milliseconds since 1970\\)$`).exec(reason)
+    if (gap) return { outside: 'gap', from: Number(gap[1]), to: Number(gap[2]), start: Number(gap[3]), end: Number(gap[4]) }
+    if (reason === `${capsule} has no live history for ${address.profile}, so nothing is known of time ${timeMs}`) return { empty: true }
+    throw Error(`The store can't give ${capsule}'s live state: ${reason}`)
+  }
+  const message = 'The store\'s live_history_as_of reply is not a live-state record.'
+  if (!Array.isArray(reply) || reply.length !== 2 || reply[0] !== 0 || !Array.isArray(reply[1]) || reply[1].length !== 9) throw Error(message)
+  const [, profile, row, time, state, bounds, signals, held, span] = reply[1] as unknown[]
+  if (profile !== address.profile || row !== capsule || typeof state !== 'string' || typeof bounds !== 'string' || typeof signals !== 'string' ||
+      !unsigned(span)) throw Error(message)
+  let parts: [unknown, unknown, unknown]
+  try { parts = [JSON.parse(state), JSON.parse(bounds), JSON.parse(signals)] } catch { throw Error(message) }
+  const record = liveRecord({ time_ms: time, state: parts[0], box: parts[1], signals: parts[2], held_ms: held })
+  if (record.time_ms > timeMs) throw Error(message)
+  return { record }
 }
 // An as-of reply: [0, [revision, values, unknown, forward]], or [1, reason]. Anything malformed, for a revision that isn't
 // the one asked for, or for another person, is refused.

@@ -89,7 +89,8 @@ export function row(doc: ValueDocument, index = 0) {
 // A stored person-state row (ticket 1643): one per capsule, field and profile, as the store keeps it.
 export interface StateRow { capsule: string; field: string; profile: string; value: unknown; revision: number }
 type Procedure = 'app_image' | 'setting_values' | 'person_state' | 'apply_change_set' | 'read_world_revision' | 'history' | 'undo_change_set'
-  | 'setting_values_as_of' | 'setting_values_as_of_time' | 'lasting' | 'rollback_plan' | 'rollback_capsules'
+  | 'setting_values_as_of' | 'setting_values_as_of_time' | 'lasting' | 'rollback_plan' | 'rollback_capsules' | 'image_as_of'
+  | 'record_live_state' | 'live_history_as_of'
 // A capsule in a rollback plan, as the store's rollback_plan writes it (fork/capsule-store/src/lib.rs RollbackCapsule).
 export interface PlannedJson { id: string; now: boolean; then: 'present' | 'absent' | 'unknown'; reason?: string
   added_by?: { capsule: string; field: string; side: 'refers' | 'needed' } }
@@ -120,6 +121,24 @@ export interface FakeStore {
   lasting?: LastingRow[]
   // Goal 24c: the store's rollback plan for a revision and the capsules asked (none: only the listing).
   rollback?: (revision: number, capsules: string[]) => { listed?: PlannedJson[]; chosen?: PlannedJson[]; refusals?: string[] }
+  // Goal 24d: the image the store draws as of a revision for a person, or the reason it refuses.
+  asOfImage?: (revision: number, person: string | undefined) => unknown
+  // Goal 24e: the reason the store refuses a capsule's live-state record (a secret capsule or value), if it does.
+  liveRefusal?: (capsule: string, record: Record<string, unknown>) => string | undefined
+}
+// Goal 24e: a live-state row as the store keeps it (LiveRecord in fork/capsule-store/src/lib.rs), its parts as JSON text.
+export interface LiveRow { seq: number; profile: string; capsule: string; time_ms: number; state: string; bounds: string; signals: string
+  held_ms: number; span_ms: number }
+// Where a capsule's rows (seq order) still cover at `now`, as the store's live_cover: how many of the oldest a span lets
+// go, and the first time covered. A row covers its time to its held_ms.
+function liveCover(rows: LiveRow[], now: number): [number, number] {
+  const last = rows.at(-1)
+  if (!last) return [0, 0]
+  if (!last.span_ms) return [0, rows[0].time_ms]
+  const from = Math.max(0, now - last.span_ms)
+  let gone = rows.findIndex(row => row.held_ms >= from)
+  if (gone < 0) gone = rows.length
+  return [gone, rows[gone] ? Math.max(rows[gone].time_ms, from) : from]
 }
 const TOKEN = /^[a-z][a-z0-9_-]{0,63}$/
 // A refusal as the store's reducer returns it: HTTP 530 with the compiler's report (fork/capsule-store/run-fork.py).
@@ -133,6 +152,8 @@ export function fakeStore(store: FakeStore) {
     lasting: (store.lasting ?? []).map(r => ({ ...r })) }
   // The text of each change set it accepted, by the revision it made; entries given in history have none.
   const kept = new Map<number, Record<string, unknown>>()
+  // Goal 24e: the live-state rows the store keeps, in seq order.
+  const live: LiveRow[] = []
   // A stored value's address, keyed as the store's setting_id keys it, and a kept change set's set and reset entries.
   const address = (doc: Partial<ValueDocument>) => JSON.stringify([doc.capsule, doc.setting, doc.scope, doc.scope === 'personal' ? doc.person : null,
     doc.scope === 'locale' ? doc.locale : null])
@@ -162,7 +183,8 @@ export function fakeStore(store: FakeStore) {
     const name = /\/v1\/database\/[^/]+\/call\/([a-z_]+)$/.exec(url)?.[1] as Procedure | undefined
     if (!url.startsWith(at + '/v1/database/') || init.method !== 'POST' || !name ||
         !['app_image', 'setting_values', 'person_state', 'apply_change_set', 'read_world_revision', 'history', 'undo_change_set',
-          'setting_values_as_of', 'setting_values_as_of_time', 'lasting', 'rollback_plan', 'rollback_capsules'].includes(name))
+          'setting_values_as_of', 'setting_values_as_of_time', 'lasting', 'rollback_plan', 'rollback_capsules', 'image_as_of',
+          'record_live_state', 'live_history_as_of'].includes(name))
       return new Response('not found', { status: 404 })
     if ((name === 'apply_change_set' || name === 'undo_change_set' || name === 'rollback_capsules') && store.unreachableWrites) throw new TypeError('Failed to fetch')
     const raw = store.reply?.[name]
@@ -240,6 +262,57 @@ export function fakeStore(store: FakeStore) {
         const by = shown.findIndex(e => e.saved_ms > time), revision = shown[(by < 0 ? shown.length : by) - 1].revision
         return fetch(url.replace(/_time$/, ''), { method: 'POST', headers: init.headers, body: JSON.stringify([revision, body[1], body[2]]) })
       }
+    } else if (name === 'record_live_state') {
+      // record_live_state(profile, capsule, record, retention, fresh), as the store's: stamps the time; unless fresh, moves
+      // the capsule's last record's held_ms to now and adds none when the record equals it; and drops what the retention
+      // lets go; a refusal is HTTP 530 with its text.
+      if (!Array.isArray(body) || body.length !== 5 || !body.slice(0, 4).every(a => typeof a === 'string') || typeof body[4] !== 'boolean')
+        return new Response('record_live_state takes four strings and a bool', { status: 400 })
+      const [profile, capsule, text, keepText] = body as string[], fresh = body[4] as boolean
+      const no = (reason: string) => new Response(reason, { status: 530 })
+      const record = JSON.parse(text) as Record<string, unknown>, keep = JSON.parse(keepText) as Record<string, unknown>
+      if (!profile) return no('A live-state record names its profile')
+      if (Object.keys(record).sort().join() !== 'box,signals,state') return no('A live-state record is {state, box, signals}')
+      if (keep.keep === 'session' || keep.keep === 'device') return no('A session or device history is kept in the app, never in the store')
+      const refusal = store.liveRefusal?.(capsule, record)
+      if (refusal) return no(refusal)
+      const rows = live.filter(r => r.profile === profile && r.capsule === capsule), last = rows.at(-1)
+      const parts = [JSON.stringify(record.state), JSON.stringify(record.box), JSON.stringify(record.signals)]
+      const now = Date.now(), span_ms = keep.keep === 'span' ? keep.span_ms as number : 0
+      if (last && !fresh) last.held_ms = Math.max(last.held_ms, now)
+      if (last && !fresh && JSON.stringify([JSON.parse(last.state), JSON.parse(last.bounds), JSON.parse(last.signals)]) === JSON.stringify(parts.map(p => JSON.parse(p)))) {
+        last.span_ms = span_ms
+      } else {
+        const row = { seq: (live.at(-1)?.seq ?? 0) + 1, profile, capsule, time_ms: now, state: parts[0], bounds: parts[1], signals: parts[2], held_ms: now, span_ms }
+        live.push(row); rows.push(row)
+      }
+      const gone = keep.keep === 'count' ? Math.max(0, rows.length - (keep.count as number)) : keep.keep === 'span' ? liveCover(rows, now)[0] : 0
+      for (const row of rows.slice(0, gone)) live.splice(live.indexOf(row), 1)
+      return new Response('', { status: 200 })
+    } else if (name === 'live_history_as_of') {
+      // live_history_as_of(capsule, time_ms, profile), as the store's: [0, row], the profile's last record by then, or
+      // [1, reason] naming the times its history covers (and the gap a time falls in), or that it has none.
+      if (!Array.isArray(body) || body.length !== 3 || typeof body[0] !== 'string' || !Number.isSafeInteger(body[1]) || body[1] < 0 ||
+          typeof body[2] !== 'string') return new Response('live_history_as_of takes a string, a u64 and a string', { status: 400 })
+      const [capsule, time, profile] = body as [string, number, string]
+      const all = live.filter(r => r.profile === profile && r.capsule === capsule)
+      const [gone, start] = liveCover(all, Date.now()), rows = all.slice(gone), end = rows.at(-1)?.held_ms
+      const range = `its live history covers ${start} to ${end} (milliseconds since 1970)`
+      let at = rows.length - 1
+      while (at > 0 && rows[at].time_ms > time) at -= 1
+      const row = rows[at]
+      reply = end === undefined ? [1, `${capsule} has no live history for ${profile}, so nothing is known of time ${time}`]
+        : time < start ? [1, `Time ${time} is before ${capsule}'s live history began; ${range}`]
+        : time > end ? [1, `Time ${time} is after ${capsule}'s last live-state record; ${range}`]
+        : time > row.held_ms ? [1, `Time ${time} is in a gap in ${capsule}'s live history, from ${row.held_ms} to ${rows[at + 1].time_ms}, when the app wasn't showing it; ${range}`]
+        : [0, [row!.seq, row!.profile, row!.capsule, row!.time_ms, row!.state, row!.bounds, row!.signals, row!.held_ms, row!.span_ms]]
+    } else if (name === 'image_as_of') {
+      // image_as_of(revision, person), as the store's: [0, [0, revision, image]], or [1, reason] when it can't redraw it.
+      const person = Array.isArray(body) && body.length === 2 ? argument(body[1]) : false
+      if (!Array.isArray(body) || !Number.isSafeInteger(body[0]) || body[0] < 0 || person === false)
+        return new Response('image_as_of takes a u64 revision and an optional string', { status: 400 })
+      const drawn = store.asOfImage ? store.asOfImage(body[0] as number, person) : `The fake store draws no revision`
+      reply = typeof drawn === 'string' ? [1, drawn] : [0, [0, body[0], JSON.stringify(drawn)]]
     } else if (name === 'setting_values_as_of') {
       // setting_values_as_of(revision, capsule, person), as the store's: the values right after revision, from the current
       // ones with each later kept change set's set and reset entries undone, newest first, and what the log can't give,
@@ -481,5 +554,5 @@ export function fakeStore(store: FakeStore) {
     if (index < 0) values.push(doc); else values[index] = doc
     world.revision += 1
   }
-  return { fetch, calls, procedures, valueReads, changeSets, stateReads, write, writeValue, world }
+  return { fetch, calls, procedures, valueReads, changeSets, stateReads, write, writeValue, world, live }
 }

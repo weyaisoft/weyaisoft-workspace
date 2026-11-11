@@ -137,6 +137,10 @@
   "settings.cog_visible",
   "settings.summonable",
   "state.fold_kept",
+  "state.history",
+  "state.history_count",
+  "state.history_keep",
+  "state.history_span_ms",
   "state.loading_after_ms",
   "state.reduced_motion",
   "state.show_empty",
@@ -171,6 +175,10 @@
   {
    "version": 8,
    "sha256": "a9457d4227d75c1f49b038d9a26bb8e78c3e9254debe089bb78e33e5cde7372d"
+  },
+  {
+   "version": 9,
+   "sha256": "115fc0462e2c7cb702beaac0cac7056252726e9a09e9fb46bee862a781951cb3"
   }
  ]
 }

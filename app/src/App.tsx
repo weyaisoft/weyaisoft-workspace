@@ -34,9 +34,11 @@ import { floatingLabel } from './capsule-machines'
 import { useBarSizes } from './bar-size'
 import { useLayoutBoxes } from './spatial'
 import { useSignals, type Status } from './signals'
+import { useLiveHistory } from './live-history'
 import { capsuleState, isEmpty, StoreStateContext, useOverdue, type CapsuleState, type StoreState } from './capsule-state'
 import { countBadge, drawsOutputs, statusLine } from './status-line'
 import { fittedImage, type StoredValueError } from './store'
+import { RedrawBanner, RedrawContext, imageWords, useRedraw } from './redraw'
 import { useKeepFocus, useLiveStore } from './live-store'
 import { boundSetting, SettingAnnouncer, SettingEditContext, useSettingEdits } from './setting-field'
 import { CommandLineContext, commandPreview, useCommandLines } from './command'
@@ -369,6 +371,12 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
     status: id => barRuntime?.leftOut?.[id] !== undefined || barRuntime?.errorFor(id) !== undefined ? 'error'
       : (elements.current.get(id)?.dataset.capsuleState as Status | undefined) ?? 'ready',
   }, barRuntime?.raise)
+  // Goal 24e: each capsule that keeps a live history is recorded as it is drawn now - never a redraw of a past revision.
+  const redrawing = !!useContext(RedrawContext)?.state?.drawn
+  useLiveHistory(image, store?.address, id => {
+    const element = elements.current.get(id)
+    return element?.isConnected && element.getClientRects().length ? measureCapsule(id, element).box : undefined
+  }, id => signals.values(id), redrawing)
   const states = useMemo(() => ({ ...storeState, changed: signals.refresh }), [storeState, signals])
   // What a live machine run asks the app to do (goal 13): its notices show with the store's own.
   const effectNotices = useEffectHandlers(barRuntime, image, locale, pages, frame.choosePage, elements.current, root, signals)
@@ -1000,13 +1008,18 @@ export function App() {
   const live = useLiveStore(query)
   const view = live.active ? { ...live.view, error: live.error } : loaded
   const locale = query.get('locale') ?? 'en-GB'
-  const barRuntime = useBarRuntime(view.image, locale, view.compiled, view.store)
+  // Goal 24d: while a History entry's redraw shows, the app draws the image and values as of its revision in place of now,
+  // read-only (src/redraw.tsx); live updates keep reaching now, drawn again on Back.
+  const redraw = useRedraw(live.active ? live.view?.store?.address : undefined)
+  const then = redraw.state?.drawn
+  const shown = then ? { ...view, image: then.image, compiled: then.compiled, errors: then.errors } : view
+  const barRuntime = useBarRuntime(shown.image, locale, shown.compiled, view.store)
   // Goal 21: the store is stale while its live updates are disconnected or its last read failed.
   const storeState = useMemo(() => ({ stale: !!live.offline || !!live.problem, reading: live.reading }), [live.offline, live.problem, live.reading])
   // Once installed, the frame stays up while a live update's new image opens its session.
   const installed = useRef(false)
   if (barRuntime.ready) installed.current = true
-  useKeepFocus(view.image)
+  useKeepFocus(shown.image)
   useEffect(() => {
     if (live.active) return
     const controller = new AbortController()
@@ -1032,6 +1045,10 @@ export function App() {
     {live.offline && <p role="status" className="live-status">The store's live updates are disconnected; reconnecting.</p>}
     {waiting && <p role="status" className="live-status live-waiting">{`${live.waiting!.length > 1 ? 'Newer types are' : 'A newer type is'} waiting for a restart: ${waiting}. Their capsules stay as they are until you reload the app.`}</p>}
   </> : undefined
-  return view.image ? <ImageView image={view.image} locale={locale} barRuntime={barRuntime} storedErrors={view.errors} store={view.store}
-    compiled={view.compiled} notices={notices} storeState={live.active ? storeState : undefined} appId={query.get('app') ?? undefined} pageId={query.get('page') ?? undefined} /> : null
+  return shown.image ? <RedrawContext.Provider value={redraw}>
+    <ImageView image={shown.image} locale={locale} barRuntime={barRuntime} storedErrors={shown.errors} store={view.store}
+      compiled={shown.compiled} notices={then ? undefined : notices} storeState={live.active ? storeState : undefined}
+      appId={query.get('app') ?? undefined} pageId={query.get('page') ?? undefined} />
+    {then && <RedrawBanner revision={redraw.state!.revision} words={imageWords(view.image, locale)} back={redraw.back} />}
+  </RedrawContext.Provider> : null
 }
