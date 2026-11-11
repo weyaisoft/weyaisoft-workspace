@@ -3,7 +3,7 @@
 
 For the agent building the `EVO_AUTH` repository. Written by the Evo_Bench lead on 2026-11-11 from Clerk's own docs (sources at the end). Read all of it before planning.
 
-**Revision note, 2026-11-11.** The spec's author answered eleven review points in `evo-auth-spec-review-1.md`, next to this file. Where the two differ, the review file wins.
+**Revision note, 2026-11-11.** The spec's author answered eleven review points in `evo-auth-spec-review-1.md` and seven more, after two spikes, in `evo-auth-spec-review-2.md`, both next to this file. Where they differ from this spec, the review files win, and review 2 wins over review 1.
 
 ## 1. What this is
 
