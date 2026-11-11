@@ -153,3 +153,45 @@ fn a_value_the_log_cannot_give_refuses_the_redraw() {
     // Another reader doesn't see owner's value, so it doesn't stand in their way.
     image_as_of(&store, start, Some("mia")).unwrap_or_else(|e| panic!("mia's redraw: {e}"));
 }
+
+/// TST-0030: a redraw from history matches a capture taken then. At a revision the store emits its image and gives mia's
+/// stored values, as the app reads them; after later change sets put, edit and delete capsules, write text and change
+/// her values, the redraw of that revision is the captured image exactly, and her values as of then are the captured ones.
+#[test]
+fn a_redraw_matches_the_capture_taken_at_its_revision() {
+    let mut store = loaded();
+    let (room, child) = pair(&store);
+    let width = |value: u64, revision: u64| json!([{"replaces_revision": if revision == 1 { Value::Null } else { json!(revision - 1) },
+        "value":{"schema":"capsuleer/setting-value@1","capsule":"spec.room","setting":"layout.width","scope":"personal","person":"mia",
+            "value":value,"revision":revision,"changed_ms":SAVED_MS,"changed_by":"mia"}}]);
+    put(&mut store, &room, json!(null));
+    save(&mut store, json!([{"capsule":child,"replaces_revision":null}]), json!([]),
+        json!({"en-GB":{"spec.redraw.word":"Said then"}}), width(320, 1));
+    // The capture: the image the store emits at this revision, and mia's values, as the live app reads them.
+    let then = store.metadata.revision;
+    emit_app_image(&mut store).unwrap();
+    let captured = app_image(&store).expect("an emitted image");
+    assert_eq!(captured.revision, then);
+    let values = |list: Vec<SettingValue>| { let mut list: Vec<String> = list.iter().map(|v| format!("{v:?}")).collect(); list.sort(); list };
+    let captured_values = values(setting_values(&store, None, Some("mia")));
+    assert!(captured_values.iter().any(|v| v.contains("spec.room") && v.contains("320")), "{captured_values:?}");
+    // Later: the room edited, the child deleted, the text and mia's width changed, and another capsule put.
+    let mut edited = room.clone();
+    edited["text"]["intent"] = json!("Edited after the capture");
+    edited["revision"] = json!(2);
+    put(&mut store, &edited, json!(1));
+    save(&mut store, json!([]), json!([{"id":"spec.child","revision":1}]), json!({"en-GB":{"spec.redraw.word":"Said since"}}), width(480, 2));
+    let mut later = child.clone();
+    later["id"] = json!("spec.later");
+    put(&mut store, &later, json!(null));
+    emit_app_image(&mut store).unwrap();
+    assert_ne!(app_image(&store).unwrap().image, captured.image, "the world moved on since the capture");
+    // The redraw of the captured revision is the capture.
+    let redrawn = image_as_of(&store, then, Some("mia")).unwrap();
+    assert_eq!(redrawn.revision, then);
+    let (redrawn_image, captured_image): (Value, Value) = (serde_json::from_str(&redrawn.image).unwrap(), serde_json::from_str(&captured.image).unwrap());
+    assert_eq!(redrawn_image, captured_image);
+    let as_of = setting_values_as_of(&store, then, None, Some("mia")).unwrap();
+    assert!(as_of.unknown.is_empty(), "{:?}", as_of.unknown);
+    assert_eq!(values(as_of.values), captured_values);
+}
