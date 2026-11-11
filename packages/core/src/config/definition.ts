@@ -107,6 +107,14 @@ export type RateLimitBucket = (typeof RATE_LIMIT_BUCKETS)[number]["bucket"];
 
 const DAY = 86_400;
 
+/**
+ * The format of every redirectTarget setting in words: the redirect module's rule (checkRedirectTarget, ARC-0033)
+ * plus the allowedRedirectOrigins check, so a value that validates is one validateRedirect keeps and a legal
+ * Location header.
+ */
+const REDIRECT_TARGET_LIMITS =
+  "a relative path starting with exactly one / (not // or /\\), with no backslash and only visible ASCII characters (U+0021 to U+007E; percent-encode any other character), or an absolute http or https URL with no user name or password, written exactly as a URL parser writes it back (lower-case scheme and host, no default port, no dot segments; a bare origin may leave out the final /), whose origin is in allowedRedirectOrigins; no spaces, other whitespace or control characters; at most 2,048 characters";
+
 function rateLimitSettings(): SettingDefinition[] {
   return RATE_LIMIT_BUCKETS.flatMap((b): SettingDefinition[] => [
     {
@@ -221,8 +229,7 @@ const SETTING_LIST: readonly SettingDefinition[] = [
     required: false,
     default: "/",
     defaultText: "/",
-    limitsText:
-      "a relative path starting with exactly one / (not // or /\\), or an absolute URL whose origin is in allowedRedirectOrigins; no control characters; at most 2,048 characters",
+    limitsText: REDIRECT_TARGET_LIMITS,
     doc: "Where the browser goes after sign-in when no valid redirect was given.",
     sources: ["ARC-0004", "REQ-0016", "REQ-0055"],
   },
@@ -233,8 +240,7 @@ const SETTING_LIST: readonly SettingDefinition[] = [
     required: false,
     default: "/",
     defaultText: "/",
-    limitsText:
-      "a relative path starting with exactly one / (not // or /\\), or an absolute URL whose origin is in allowedRedirectOrigins; no control characters; at most 2,048 characters",
+    limitsText: REDIRECT_TARGET_LIMITS,
     doc: "Where the browser goes after sign-out.",
     sources: ["ARC-0004", "REQ-0016", "REQ-0055"],
   },
@@ -245,8 +251,7 @@ const SETTING_LIST: readonly SettingDefinition[] = [
     required: false,
     default: "/sign-in",
     defaultText: "/sign-in",
-    limitsText:
-      "a relative path starting with exactly one / (not // or /\\), or an absolute URL whose origin is in allowedRedirectOrigins; no control characters; at most 2,048 characters",
+    limitsText: REDIRECT_TARGET_LIMITS,
     doc: "The app's sign-in page. Failed navigation requests redirect here with error=<code>.",
     sources: ["ARC-0004", "ARC-0026", "REQ-0016", "REQ-0055"],
   },
