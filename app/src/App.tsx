@@ -278,7 +278,7 @@ const noErrors: StoredValueError[] = [], fresh: StoreState = { stale: false }
 export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRuntime, storedErrors = noErrors, store, compiled, notices, storeState = fresh, registry = renderers, contracts = rendererContracts }: ImageViewProps) {
   const elements = useRef(new Map<string, HTMLElement>())
   // A command line's text and what it said outlive a store refresh's redraw, as the fields' drafts do (src/command.tsx).
-  const commands = useCommandLines(compiled, store, locale)
+  const commands = useCommandLines(compiled, store, locale, barRuntime?.hand)
   // So does the History page's read, its rollback panel and where its focus was (src/history.tsx).
   const history = useHistoryMemory()
   // While a command line's text reads to steps, the shell draws what saving them would give (goal 5); otherwise, and once
@@ -835,7 +835,7 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
         status={status} count={count} state={state} stateId={stateId} map={renderer === 'app_map' ? map() : undefined}
         boxes={renderer === 'app_map' ? boxes : undefined}
         locate={renderer === 'app_map' ? locate : undefined}
-        world={renderer === 'history' ? { image, locale } : undefined}
+        world={renderer === 'history' || renderer === 'command' ? { image, locale } : undefined}
         part={name => ({ 'data-part': name, 'data-part-of': id })}
         folded={folds.folded(id)} fold={foldable(capsule) ? () => folds.toggle(id) : undefined} /></>
   }

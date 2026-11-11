@@ -168,10 +168,12 @@ async function tabToLine(page) {
   throw Error(`Tab never reached the command line: ${path.slice(-40).join(' ')}`)
 }
 const lineInput = page => capsule(page, LINE).locator('input')
-// Type a command into the focused command line and press Enter; it saves one change set and the line says Saved.
+// Type a command into the focused command line, wait for its preview as a person would, and press Enter; it saves one
+// change set and the line says Saved. Enter before the preview, on a world that moved, asks for Enter again (goal 25b).
 async function runCommand(session, text) {
   const { page, fake } = session, before = fake.changeSets().length
   await page.keyboard.type(text)
+  await expect.poll(() => capsule(page, LINE).locator('[role="status"]').textContent(), `${text}: previewed`).toBe(word('cas.command.preview'))
   await page.keyboard.press('Enter')
   await expect.poll(() => fake.changeSets().length, `${text}: one change set`).toBe(before + 1)
   await expect.poll(() => capsule(page, LINE).locator('[role="status"]').textContent()).toBe(word('cas.command.saved'))

@@ -134,6 +134,9 @@ pub struct MemoryStore {
     /// Live-state records by seq (goal 24e), and the last seq given, as the module's auto_inc gives them.
     pub live: BTreeMap<u64, LiveRecord>,
     pub live_seq: u64,
+    /// Effect requests by id (goal 25c), and the last id given, as the module's auto_inc gives them.
+    pub requests: BTreeMap<u64, EffectRequest>,
+    pub request_seq: u64,
 }
 impl MemoryStore {
     /// Plays a build that released exactly what `change`'s catalogue steps save from this store's world: each step's
@@ -179,6 +182,12 @@ impl Backend for MemoryStore {
     fn update_live(&mut self, row: LiveRecord, drop: &[u64]) -> Result<(), String> {
         for seq in drop { self.live.remove(seq); }
         let kept = self.live.get_mut(&row.seq).ok_or_else(|| format!("Live-state record {} is not kept", row.seq))?;
+        *kept = row;
+        Ok(())
+    }
+    fn requests(&self, profile: &str) -> Vec<EffectRequest> { self.requests.values().filter(|r| r.profile == profile).cloned().collect() }
+    fn settle(&mut self, row: EffectRequest) -> Result<(), String> {
+        let kept = self.requests.get_mut(&row.id).ok_or_else(|| format!("Effect request {} is not kept", row.id))?;
         *kept = row;
         Ok(())
     }
@@ -236,6 +245,7 @@ impl Backend for MemoryStore {
         if let Some(state) = patch.checkpoint { self.checked = Some(state); wrote!(); }
         if let Some(image) = patch.image { self.image = Some(image); wrote!(); }
         if let Some(row) = patch.log { self.log.insert(row.revision,row); wrote!(); }
+        for mut row in patch.requests { self.request_seq += 1; row.id = self.request_seq; self.requests.insert(row.id, row); wrote!(); }
         if let Some(row) = patch.notification { self.notification = Some(row); wrote!(); }
         self.metadata = patch.world;
         wrote!();

@@ -69,6 +69,20 @@ export const Document = __t.object("Document", {
 });
 export type Document = __Infer<typeof Document>;
 
+export const EffectRequest = __t.object("EffectRequest", {
+  id: __t.u64(),
+  profile: __t.string(),
+  revision: __t.u64(),
+  effect: __t.string(),
+  ports: __t.string(),
+  state: __t.string(),
+  madeMs: __t.u64(),
+  expiresMs: __t.u64(),
+  endedMs: __t.u64(),
+  reason: __t.string(),
+});
+export type EffectRequest = __Infer<typeof EffectRequest>;
+
 export const ForwardValue = __t.object("ForwardValue", {
   id: __t.string(),
   body: __t.option(__t.string()),

@@ -21,7 +21,12 @@ fn run(text: &str) -> Result<Vec<Step>, CommandRefusal> {
     Session::new(image(), "en-GB").command(text, &held())
 }
 fn step(capsule: &str, action: &str, setting: &str, value: Option<Json>) -> Step {
-    Step { capsule: capsule.into(), action: action.into(), setting: setting.into(), value }
+    Step::Setting { capsule: capsule.into(), action: action.into(), setting: setting.into(), value }
+}
+/// The core catalogue's effects a command can request, in its order (goal 25c): those with a request lifetime.
+const EFFECTS: [&str; 2] = ["notify", "open_capsule"];
+fn effect(id: &str, ports: Json) -> Step {
+    Step::Effect { effect: id.into(), ports: ports.as_object().unwrap().clone() }
 }
 fn refused(at: usize, reason: &str, choices: &[&str]) -> Result<Vec<Step>, CommandRefusal> {
     Err(CommandRefusal { at, reason: reason.into(), choices: choices.iter().map(|c| c.to_string()).collect() })
@@ -138,9 +143,10 @@ fn follow_ups_and_chains() {
         step("cas.floating", "reset", "placement.order", None),
     ]));
     // A trailing or leading colon is an empty step, and so is empty text; the choices are the valid next tokens: every
-    // capsule's id, after a step's ":" its capsule's actions first.
+    // capsule's id, after a step's ":" its capsule's actions first, then the core catalogue's effects (goal 25c).
     let mut ids: Vec<String> = image().capsules().map(str::to_string).collect();
     ids.sort();
+    ids.extend(EFFECTS.map(String::from));
     let ids: Vec<&str> = ids.iter().map(String::as_str).collect();
     let next: Vec<&str> = ["reset", "set"].into_iter().chain(ids.iter().copied()).collect();
     assert_eq!(run("cas.floating reset setting text.name :"),
@@ -233,6 +239,7 @@ fn the_reply_has_the_abi_shape() {
 fn an_incomplete_command_offers_the_valid_next_tokens() {
     let mut ids: Vec<String> = image().capsules().map(str::to_string).collect();
     ids.sort();
+    ids.extend(EFFECTS.map(String::from));
     let ids: Vec<&str> = ids.iter().map(String::as_str).collect();
     assert!(ids.contains(&"cas.floating") && ids.contains(&"cas.header.home"), "{ids:?}");
     let first = "Incomplete: the next expected token is a capsule's id or title.";
@@ -339,9 +346,10 @@ fn a_focused_capsule_stands_in_for_the_first_steps() {
     let read = |text: &str, focus: Option<&str>| session.command_on(text, &held(), focus);
     assert_eq!(read("set setting placement.order value 2 : reset setting placement.order", Some("cas.floating")),
         (Ok(vec![step("cas.floating", "set", "placement.order", Some(json!(2))), step("cas.floating", "reset", "placement.order", None)]), floating()));
-    // Where the first capsule goes, the focused capsule's actions come first, then every capsule.
+    // Where the first capsule goes, the focused capsule's actions come first, then every capsule, then the effects.
     let mut ids: Vec<String> = image().capsules().map(str::to_string).collect();
     ids.sort();
+    ids.extend(EFFECTS.map(String::from));
     let choices: Vec<String> = ["reset".to_string(), "set".to_string()].into_iter().chain(ids).collect();
     assert_eq!(read("", Some("cas.floating")), (Err(CommandRefusal { at: 0,
         reason: "Incomplete: the next expected token is a capsule, or an action of cas.floating.".into(), choices }), floating()));
@@ -362,4 +370,33 @@ fn a_focused_capsule_stands_in_for_the_first_steps() {
     assert_eq!(reply_on(&read("set setting placement.order value 2", Some("cas.floating")).0, &floating()),
         json!({"steps": [{"capsule": "cas.floating", "action": "set", "setting": "placement.order", "value": 2}],
             "on": {"capsule": "cas.floating", "title": "Floating note"}}));
+}
+
+/// Goal 25c: a step may be an effect in the core catalogue, with its ports by name in the catalogue's order. It names no
+/// capsule the text is on, and a follow-up after it is on the capsule before it.
+#[test]
+fn an_effect_step_names_its_ports_and_leaves_the_capsule_as_it_was() {
+    let session = Session::new(image(), "en-GB");
+    let read = |text: &str| session.command_on(text, &held(), None);
+    let notify = || effect("notify", json!({"to": "owner", "message": "cas.command.saved"}));
+    let (result, on) = read("notify to owner message cas.command.saved");
+    assert_eq!((result, on.map(|on| on.capsule)), (Ok(vec![notify()]), None));
+    let (result, on) = read("cas.floating set setting appearance.opacity value 60 : notify to owner message cas.command.saved : reset setting placement.order");
+    assert_eq!(result, Ok(vec![step("cas.floating", "set", "appearance.opacity", Some(json!(60))), notify(),
+        step("cas.floating", "reset", "placement.order", None)]));
+    assert_eq!(on.map(|on| on.capsule), Some("cas.floating".to_string()));
+    // A capsule port takes a capsule by id or title.
+    assert_eq!(read("open_capsule capsule \"Floating note\"").0, Ok(vec![effect("open_capsule", json!({"capsule": "cas.floating"}))]));
+    // Each port comes by name, in order; a text key must be one the app has text for.
+    assert_eq!(read("notify message cas.command.saved").0, refused(1, "notify takes its port to here, not message.", &["to"]));
+    assert_eq!(read("notify to owner").0, refused(3, "Incomplete: the next expected token is notify's port message.", &["message"]));
+    assert_eq!(read("notify to owner message cas.nothing").0, refused(4, "The app has no en-GB text cas.nothing.", &[]));
+    assert_eq!(read("notify to owner message cas.command.saved again").0,
+        refused(5, "notify takes no more ports: end the command here, or chain a step with \":\".", &[]));
+    // A quoted first token is always a capsule, so a capsule may still be titled like an effect.
+    assert!(read("\"notify\" set setting text.name value x").0.unwrap_err().reason.starts_with("No capsule \"notify\""));
+    // The host's reply lists the effects apart from the steps.
+    assert_eq!(capsule_runtime::command::reply(&read("cas.floating set setting appearance.opacity value 60 : notify to owner message cas.command.saved").0),
+        json!({"steps": [{"capsule": "cas.floating", "action": "set", "setting": "appearance.opacity", "value": 60}],
+            "effects": [{"effect": "notify", "ports": {"to": "owner", "message": "cas.command.saved"}}]}));
 }

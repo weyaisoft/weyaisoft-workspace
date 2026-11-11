@@ -1491,6 +1491,31 @@ decisions:
     consequences:
       - "crates/capsule-runtime/src/command.rs (read, command_on, On, reply_on), crates/capsule-runtime-wasm (focus, on), app/src/runtime.ts, app/src/command.tsx (the line's focus, the mark, On {capsule}), app/src/style.css, packages/cas/frame/text.en-GB.json (cas.command.on)."
       - "A command read without a focus is unchanged except that its reply also names the capsule it is on."
+  - id: command_effect_requests
+    date: "2026-11-11"
+    title: A command's effects are kept in the store as requests awaiting the person's approval, tied to the revision the command made; Approve runs one through the app's effect handlers, Deny refuses it, and a refused, expired or failed one offers a rollback
+    status: accepted
+    context: >-
+      Goal 25 slice c (REQ-0048) - "outside effects wait as pending, ask for approval, survive a restart, and a refusal offers
+      rollback". Commands until now only set and reset settings; the core catalogue's effects (goal 13) ran only from a
+      machine run, through the app's effect handlers, and a request handler said approval had no screen yet.
+    decision: >-
+      Decided by the builder (wwud; owner can overturn). A command step may name a core catalogue effect that has a
+      request lifetime (notify, open_capsule), its ports by name in the catalogue's order. Every effect a command names
+      waits for approval: none runs as it is typed or saved. Enter saves the command through a new store reducer,
+      apply_command, which checks each request (an effect a command may request, exactly its ports, each a string that fits
+      its port) and saves the change set and the requests in one transaction, each awaiting, tied to the revision the change
+      set made; a command naming only effects saves an empty change set. The requests live in the store's effect_request
+      table, so they outlast a restart; settle_request settles one of the profile's own once, as done, failed (with why) or
+      refused, never after its request lifetime, after which effect_requests reads it as expired. The command line lists the
+      profile's requests (awaiting, and those ended within the longest request lifetime) with Approve and Deny. Approve
+      settles the request done first, so nothing runs that the store didn't take as approved, then hands the effect to the
+      app's effect handlers as a machine run would; an app with none settles it failed. A refused, expired or failed request
+      offers "Roll back to before revision N", which opens goal 24's rollback panel at the revision before the command's.
+    consequences:
+      - "crates/capsule-runtime/src/command.rs (effect steps), fork/capsule-store/src/lib.rs, module.rs and native.rs (effect_request table, apply_command, settle_request, effect_requests), app/src/store.ts (saveCommand through apply_command, loadEffectRequests, settleRequest), app/src/command.tsx (pending status, the requests list), app/src/bar-runtime.ts (hand), packages/cas/frame/text.en-GB.json."
+      - "Effects without a request lifetime (retokenise, reset_signals) can't be named in a command."
+      - "The effect handlers report no failure, so an approved effect that does nothing visible (a navigate to a capsule not drawn) still reads done."
   - id: command_stale_enter
     date: "2026-11-11"
     title: An Enter on a world that moved since the preview saves only when the command reads to the steps previewed, else it shows the new preview and asks for Enter again
