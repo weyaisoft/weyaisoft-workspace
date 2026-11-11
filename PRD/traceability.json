@@ -1364,8 +1364,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -10722,8 +10722,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -11509,8 +11509,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -11823,8 +11823,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -12137,8 +12137,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -12451,8 +12451,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -12765,8 +12765,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -13079,8 +13079,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -13393,8 +13393,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -13707,8 +13707,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -14021,8 +14021,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -14335,8 +14335,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -14649,8 +14649,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -14963,8 +14963,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -15277,8 +15277,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -15591,8 +15591,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -15905,8 +15905,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -16219,8 +16219,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -16533,8 +16533,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -16847,8 +16847,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -17161,8 +17161,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -17475,8 +17475,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -17789,8 +17789,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -18103,8 +18103,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -18417,8 +18417,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -18731,8 +18731,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -19045,8 +19045,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -19359,8 +19359,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -19673,8 +19673,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -19987,8 +19987,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -20301,8 +20301,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -20615,8 +20615,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -20929,8 +20929,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -21243,8 +21243,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -21557,8 +21557,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -21871,8 +21871,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -22185,8 +22185,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -22499,8 +22499,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -22813,8 +22813,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -23127,8 +23127,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -23441,8 +23441,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -23755,8 +23755,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -24069,8 +24069,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -24383,8 +24383,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -24697,8 +24697,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -25011,8 +25011,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -25325,8 +25325,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -25639,8 +25639,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -25953,8 +25953,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -26267,8 +26267,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -26581,8 +26581,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -26895,8 +26895,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -27209,8 +27209,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -27523,8 +27523,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -27837,8 +27837,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -28151,8 +28151,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -28465,8 +28465,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -28779,8 +28779,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -29093,8 +29093,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -29407,8 +29407,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -29721,8 +29721,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -30035,8 +30035,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -30349,8 +30349,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -30663,8 +30663,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -30977,8 +30977,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -31291,8 +31291,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -31605,8 +31605,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -31919,8 +31919,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -32233,8 +32233,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -32547,8 +32547,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -32861,8 +32861,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -33175,8 +33175,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -33489,8 +33489,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -33803,8 +33803,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -34117,8 +34117,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -34431,8 +34431,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -34745,8 +34745,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -35059,8 +35059,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -35373,8 +35373,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -35687,8 +35687,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -36001,8 +36001,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -36315,8 +36315,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -36629,8 +36629,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -36943,8 +36943,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -37257,8 +37257,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -37571,8 +37571,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -37885,8 +37885,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -38199,8 +38199,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -38513,8 +38513,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -38827,8 +38827,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -39141,8 +39141,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -39455,8 +39455,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -39769,8 +39769,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -40083,8 +40083,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -40397,8 +40397,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -40711,8 +40711,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -41025,8 +41025,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -41339,8 +41339,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -41653,8 +41653,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -41967,8 +41967,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -42281,8 +42281,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -42595,8 +42595,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -42909,8 +42909,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -43223,8 +43223,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -43537,8 +43537,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -43851,8 +43851,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -44165,8 +44165,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -44479,8 +44479,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -44793,8 +44793,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -45107,8 +45107,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -45421,8 +45421,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -45735,8 +45735,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -46049,8 +46049,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -46363,8 +46363,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -46677,8 +46677,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -46991,8 +46991,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -47305,8 +47305,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -47619,8 +47619,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -47933,8 +47933,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -48247,8 +48247,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -48561,8 +48561,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -48875,8 +48875,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -49189,8 +49189,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -49503,8 +49503,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -49817,8 +49817,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -50131,8 +50131,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -50445,8 +50445,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -50759,8 +50759,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -51073,8 +51073,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -51387,8 +51387,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -51701,8 +51701,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -52015,8 +52015,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -52329,8 +52329,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -52643,8 +52643,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -52957,8 +52957,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -53271,8 +53271,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -53585,8 +53585,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -53899,8 +53899,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -54213,8 +54213,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -54527,8 +54527,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -54841,8 +54841,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -55155,8 +55155,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -55469,8 +55469,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -55783,8 +55783,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -56097,8 +56097,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -56411,8 +56411,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -56725,8 +56725,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -57039,8 +57039,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -57353,8 +57353,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -57667,8 +57667,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -57981,8 +57981,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -58295,8 +58295,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Mapped when the file was added; reviewed against revision 5."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
@@ -58609,8 +58609,8 @@
         },
         {
           "id": "ARC-0002",
-          "reviewed_revision": 5,
-          "review_note": "Reviewed against revision 5: its globals rule and the cli-check test folder are built in this ticket."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed against revision 6: the createGetAuth export from the main entry changes no lint boundary."
         },
         {
           "id": "ARC-0003",
