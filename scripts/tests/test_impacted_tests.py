@@ -393,7 +393,12 @@ class Progress(unittest.TestCase):
             ran.extend(s["name"] for s in steps)
             return real(steps, left)
         key = {"tree": f"tree-{head}", "base": "b"} if clean else None
-        with mock.patch.object(impacted_tests, "stamp_key", return_value=key),                 mock.patch.object(impacted_tests, "git", return_value=head),                 mock.patch.object(impacted_tests, "is_ancestor", return_value=ancestor),                 mock.patch.object(impacted_tests, "plan", side_effect=lambda base: list(planned)) as plan,                 mock.patch.object(impacted_tests, "run", run),                 contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()):
+        with mock.patch.object(impacted_tests, "stamp_key", return_value=key), \
+                mock.patch.object(impacted_tests, "git", return_value=head), \
+                mock.patch.object(impacted_tests, "is_ancestor", return_value=ancestor), \
+                mock.patch.object(impacted_tests, "plan", side_effect=lambda base: list(planned)) as plan, \
+                mock.patch.object(impacted_tests, "run", run), \
+                contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()):
             code = impacted_tests.main(["--base", "origin/main"])
         return code, plan, ran, out.getvalue()
 
@@ -432,24 +437,42 @@ class Progress(unittest.TestCase):
         code, plan, ran, out = self.main("h1", [step("all")])
         plan.assert_called_once_with("origin/main")
 
-    def test_a_failed_vitest_step_is_left_less_the_files_that_passed_and_runs_after_the_other_steps(self):
-        vitest = {"name": "vitest related (2 changed files)", "cwd": impacted_tests.APP, "report": True,
-                  "run": ["node", "vitest.mjs", "related", "--run", "--bail", "1", "--passWithNoTests", "--reporter=json", "a.ts"]}
-        narrowed = impacted_tests.narrowed(vitest, {"src/a.test.ts", "b-browser.test.mjs"})
-        self.assertEqual(narrowed["run"], ["node", "vitest.mjs", "related", "--run", "--bail", "1", "--passWithNoTests",
-                                           "--exclude", "**/b-browser.test.mjs", "--exclude", "**/src/a.test.ts", "--reporter=json", "a.ts"])
-        self.assertIs(impacted_tests.narrowed(vitest, set()), vitest)
-        self.assertEqual([s["name"] for s in impacted_tests.merged([narrowed, step("x")], [step("x"), step("y")])],
-                         ["x", "y", narrowed["name"]])
+    def test_a_failed_vitest_step_leaves_a_run_of_only_its_unproven_files_after_the_other_steps(self):
+        app = impacted_tests.APP
+        report = {"testResults": [
+            {"name": str(app / "src" / "a.test.ts"), "status": "passed", "assertionResults": [{"status": "passed"}]},
+            {"name": str(app / "b-browser.test.mjs"), "status": "failed",
+             "assertionResults": [{"status": "passed"}, {"status": "failed"}]},
+            # --bail 1: a queued file cancelled (no assertions) and one stopped mid-run (skipped) are reported as passed.
+            {"name": str(app / "src" / "c.test.tsx"), "status": "passed", "assertionResults": []},
+            {"name": str(app / "src" / "d.test.tsx"), "status": "passed",
+             "assertionResults": [{"status": "passed"}, {"status": "skipped"}]}]}
+        writer = ("import json, sys; path = sys.argv[1].split('=', 1)[1]; "
+                  f"open(path, 'w', encoding='utf-8').write(json.dumps({report!r})); raise SystemExit(1)")
+        vitest = {"name": "vitest related (2 changed files)", "cwd": ROOT, "report": True,
+                  "run": [sys.executable, "-c", writer]}
+        left = []
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(impacted_tests.run([vitest, step("after")], left), 1)
+        self.assertEqual([s["name"] for s in left], ["vitest run (3 test files left)", "after"])
+        self.assertEqual(left[0]["run"][:3], ["node", "node_modules/vitest/vitest.mjs", "run"])
+        self.assertEqual(left[0]["run"][-3:],
+                         [str(app / p) for p in ("b-browser.test.mjs", "src/c.test.tsx", "src/d.test.tsx")])
+        self.assertNotIn("--exclude", left[0]["run"])
+        self.assertTrue(left[0]["report"])
+        self.assertEqual([s["name"] for s in impacted_tests.merged([left[0], step("x")], [step("x"), step("y")])],
+                         ["x", "y", left[0]["name"]])
 
-    def test_the_passed_files_come_from_vitest_s_json_report(self):
+    def test_a_report_naming_no_failed_file_or_unreadable_leaves_the_whole_step(self):
         with tempfile.TemporaryDirectory() as folder:
             report = Path(folder) / "report.json"
             report.write_text(json.dumps({"testResults": [
-                {"name": str(impacted_tests.APP / "src" / "a.test.ts"), "status": "passed"},
-                {"name": str(impacted_tests.APP / "b-browser.test.mjs"), "status": "failed"}]}), encoding="utf-8")
-            self.assertEqual(impacted_tests.passed_files(report), {"src/a.test.ts"})
-            self.assertEqual(impacted_tests.passed_files(Path(folder) / "missing.json"), set())
+                {"name": str(impacted_tests.APP / "src" / "a.test.ts"), "status": "passed", "assertionResults": []}]}),
+                encoding="utf-8")
+            self.assertEqual(impacted_tests.unproven(report), set())
+            self.assertEqual(impacted_tests.unproven(Path(folder) / "missing.json"), set())
+        vitest = {"name": "vitest related (1 changed files)", "cwd": ROOT, "report": True, "run": ["node", "x"]}
+        self.assertIs(impacted_tests.narrowed(vitest, set()), vitest)
 
 
 class Run(unittest.TestCase):

@@ -191,13 +191,14 @@ active_tasks:
       - "Goal 12 done (PR 501, 2026-11-09). Next is goal 13 (REQ-0041); goal 9's run-trace work is already on main (PRs 480 and 481), so goal 13 builds on it - task goal13a_machine_trace."
     blockers: []
   - id: fix_gate_carries_on
-    outcome: "Critical (owner, 2026-11-11, repeated: gates rerun the whole branch for a one-line fix) - after a run on a clean tree, the next gate from a commit built on it runs only the steps it left (the failed one narrowed to the test files that hadn't passed, and those after it) and the tests the commits since reach."
+    outcome: "Critical (owner, 2026-11-11, repeated: gates rerun the whole branch for a one-line fix) - after a run on a clean tree, the next gate from a commit built on it runs only the steps it left (the failed one cut to a run of the test files not proven to pass, and those after it) and the tests the commits since reach."
     status: in_progress
-    acceptance_check: "A clean run that fails remembers HEAD and what it left; a later run from a descendant commit plans from that HEAD, runs the left steps first and nothing that already passed; a vitest step is left less the files its JSON report says passed; a non-descendant head, a tree with changes or an unreadable record falls back to the base."
+    acceptance_check: "A clean run that fails remembers HEAD and what it left; a later run from a descendant commit plans from that HEAD, runs the left steps first and nothing that already passed; a failed vitest step is left as a vitest run of only the files its JSON report doesn't prove passed (a file passes only with assertions that all passed, so files cancelled by --bail or with skipped tests run again), or whole when the report names no failed file; a non-descendant head, a tree with changes or an unreadable record falls back to the base."
     evidence:
       - "Built on branch fix/gate-delta."
-      - "scripts/tests - test_impacted_tests.py 36 passed (Progress: carried on from its head, non-descendant head, tree with changes, unreadable record, narrowed vitest step, passed files from the JSON report); test_ci.py OK."
-      - "vitest 3.2.4 (app/) - the json reporter's testResults give each test file's status; vitest related --exclude \"**/src/map-zoom.test.ts\" src/map-zoom.ts found no test files, while a plain relative path did not exclude it under vitest run."
+      - "Review 1 (roadshow-progress:review-high) - fail, two blocking: --exclude never reaches the inline projects, and the JSON report marks files cancelled by --bail (and files with skipped tests) passed. Reworked to a run of the unproven files."
+      - "scripts/tests - test_impacted_tests.py 36 passed (Progress: carried on from its head, non-descendant head, tree with changes, unreadable record; run() with a fake vitest report leaves a run of the failed, cancelled and skipped files after the other steps; a report naming no failed file or unreadable leaves the whole step); test_ci.py 23 OK."
+      - "vitest 3.2.4 (app/) - vitest list --filesOnly with absolute paths D:/Projects/Capsuleer/app/src/bar-size.test.tsx, src/menu.test.tsx and menu-browser.test.mjs listed [timers], [unit] and [browser] one each, so file filters reach every project (--exclude only reaches the root config, per the review)."
     blockers: []
   - id: fix_live_history_timers
     outcome: "Critical (main's tests red) - src/live-history.test.tsx waits on real time (three 5 ms setTimeout waits, so a later record's time is later) but ran in the parallel unit project, so test-scheduling.test.mjs's D1 rule failed on main for every change that runs it."

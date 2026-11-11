@@ -381,22 +381,30 @@ def merged(left, planned):
     return [s for s in steps if not s.get("report")] + [s for s in steps if s.get("report")]
 
 
-def narrowed(step, passed):
-    """A vitest step that failed, less the test files that passed in it (by --exclude, before the changed files; vitest
-    related matches an exclude as a glob, so each path from app/ is given as **/path)."""
-    if not passed:
+def narrowed(step, left):
+    """A vitest step that failed, as a run of only the test files not proven to pass in it (file filters reach every
+    project; --exclude doesn't). Unchanged when nothing is known to be left."""
+    if not left:
         return step
-    at = step["run"].index("--passWithNoTests") + 1
-    excludes = [a for p in sorted(passed) for a in ("--exclude", f"**/{p}")]
-    return {**step, "run": step["run"][:at] + excludes + step["run"][at:]}
+    return {"name": f"vitest run ({len(left)} test files left)", "cwd": step["cwd"], "report": True,
+            "run": ["node", "node_modules/vitest/vitest.mjs", "run", "--configLoader", "runner", "--bail", "1",
+                    "--passWithNoTests", "--reporter=default", "--reporter=json", *[str(APP / p) for p in sorted(left)]]}
 
 
-def passed_files(report):
-    """The test files a vitest JSON report says passed, as paths from app/."""
+def unproven(report):
+    """The test files a failed vitest run's JSON report doesn't prove passed, as paths from app/: a file counts as passed
+    only with at least one assertion and every assertion passed, since --bail 1 reports cancelled files (no assertions)
+    and skipped ones as passed. Empty when the report can't be read or names no failed file, so the failure can't be
+    pinned to a file and the whole step is left."""
     try:
         results = json.loads(report.read_text(encoding="utf-8"))["testResults"]
-        return {Path(r["name"]).resolve().relative_to(APP.resolve()).as_posix() for r in results if r.get("status") == "passed"}
-    except (OSError, ValueError, KeyError, TypeError):
+        files = {Path(r["name"]).resolve().relative_to(APP.resolve()).as_posix():
+                 bool(r.get("assertionResults")) and all(a.get("status") == "passed" for a in r["assertionResults"])
+                 for r in results}
+        if not any(r.get("status") == "failed" for r in results):
+            return set()
+        return {path for path, passed in files.items() if not passed}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return set()
 
 
@@ -424,7 +432,7 @@ def run(steps, left=None):
             if step.get("traced"):
                 save_reads(step["traced"], reads if reads.is_file() else None, passed=result.returncode == 0)
             if result.returncode and left is not None:
-                left[:] = [narrowed(step, passed_files(report)) if step.get("report") else step] + steps[number + 1:]
+                left[:] = [narrowed(step, unproven(report)) if step.get("report") else step] + steps[number + 1:]
         seconds = time.monotonic() - started
         total += seconds
         if result.returncode:
