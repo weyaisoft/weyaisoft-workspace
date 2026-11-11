@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 35bf884d02f7964e7b81731296959c2fb7b4c78289d296e3f1697c52e180697e
+  reviewed_sha256: d623b995e0bbe442045447e237a22eb4c267602c6c416380cca06226e3bfe433
 - path: README.md
   role: support
   mode: inline
@@ -138722,7 +138722,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 5cf2c053ad32b4c260747f5d4b68095b7b364cc9597d35e2f4149f3f2c573bd8
+  reviewed_sha256: cfe263f250dfaa6c85ae6206ac73c1f2edb611a4115a3119145cf9b6baf1c029
 - path: scripts/keep_moving.py
   role: implementation
   mode: inline
@@ -140257,7 +140257,7 @@ files:
   - id: TST-0001
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 7b8a4e51af19d7ad06890a82d784439e8cd086af37b0a099948bd2dface7723f
+  reviewed_sha256: 0405201427c6f68ba1999d7a044b49d793ceda10784ab360e759bc4069e77892
 - path: scripts/tests/test_keep_moving.py
   role: test
   mode: inline
