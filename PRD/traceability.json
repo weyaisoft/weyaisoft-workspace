@@ -13668,7 +13668,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 11."
         }
       ],
-      "reviewed_sha256": "a06d4fcff1d0293a32bb2ac2d91dca41f9afd044814c794ff030559be836b645"
+      "reviewed_sha256": "77a8c623d9b8131cc6d3509c4a9c71300344120556b8392bcb784e03578039bc"
     },
     {
       "path": "packages/core/test-support/fake-github.test.ts",
@@ -14784,7 +14784,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 9."
         }
       ],
-      "reviewed_sha256": "bb73042d82e33b24665fcd783f8d861b0b053342295b5050fd9bf8e669cf7689"
+      "reviewed_sha256": "b6937f9d639f6c3a57fcb1e6ab6acc79b708e986e379e3704d428b97ae835626"
     },
     {
       "path": "packages/core/test-support/fetch-guard.ts",

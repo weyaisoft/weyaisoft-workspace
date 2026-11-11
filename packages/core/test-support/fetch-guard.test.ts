@@ -55,7 +55,7 @@ describe("the installed guard", () => {
 function scripted(hops: Record<string, [number, string | null]>) {
   const calls: { url: string; init: RequestInit | undefined }[] = [];
   const inner = vi.fn(async (input: Parameters<typeof fetch>[0], init?: RequestInit) => {
-    const url = String(input);
+    const url = input instanceof Request ? input.url : String(input);
     calls.push({ url, init });
     const [status, location] = hops[url] ?? [200, null];
     return new Response(status === 200 ? "final" : null, { status, headers: location === null ? {} : { location } });
@@ -116,6 +116,61 @@ describe("redirects", () => {
       stream.guarded("http://127.0.0.1:1/a", { method: "POST", body, duplex: "half" } as RequestInit),
     ).rejects.toBeInstanceOf(TypeError);
     expect(stream.calls).toHaveLength(1);
+  });
+
+  it.each([301, 302])("sends a POST followed through a %i as a GET with no body", async (status) => {
+    const { calls, guarded } = scripted({ "http://127.0.0.1:1/a": [status, "/b"] });
+    await guarded("http://127.0.0.1:1/a", { method: "POST", body: "payload" });
+    expect(calls[0]!.init).toMatchObject({ method: "POST", body: "payload" });
+    expect(calls[1]!.url).toBe("http://127.0.0.1:1/b");
+    expect(calls[1]!.init!.method).toBe("GET");
+    expect(calls[1]!.init!.body).toBeUndefined();
+  });
+
+  it("keeps the method and body on a 308", async () => {
+    const { calls, guarded } = scripted({ "http://127.0.0.1:1/a": [308, "/b"] });
+    await guarded("http://127.0.0.1:1/a", { method: "PUT", body: "payload" });
+    expect(calls[1]!.url).toBe("http://127.0.0.1:1/b");
+    expect(calls[1]!.init).toMatchObject({ method: "PUT", body: "payload" });
+  });
+
+  it("passes the caller's headers on to later hops, from init and from a Request", async () => {
+    const fromInit = scripted({ "http://127.0.0.1:1/a": [302, "/b"] });
+    await fromInit.guarded("http://127.0.0.1:1/a", { headers: { "x-test": "from-init" } });
+    expect(new Headers(fromInit.calls[1]!.init!.headers).get("x-test")).toBe("from-init");
+
+    const fromRequest = scripted({ "http://127.0.0.1:1/a": [302, "/b"] });
+    await fromRequest.guarded(new Request("http://127.0.0.1:1/a", { headers: { "x-test": "from-request" } }));
+    expect(new Headers(fromRequest.calls[1]!.init!.headers).get("x-test")).toBe("from-request");
+  });
+
+  it("passes the caller's signal on to later hops, from init and from a Request, so aborting it reaches them", async () => {
+    const fromInit = scripted({ "http://127.0.0.1:1/a": [302, "/b"] });
+    const controller = new AbortController();
+    await fromInit.guarded("http://127.0.0.1:1/a", { signal: controller.signal });
+    const laterSignal = fromInit.calls[1]!.init!.signal as AbortSignal;
+    expect(laterSignal.aborted).toBe(false);
+    controller.abort();
+    expect(laterSignal.aborted).toBe(true);
+
+    const fromRequest = scripted({ "http://127.0.0.1:1/a": [302, "/b"] });
+    const other = new AbortController();
+    await fromRequest.guarded(new Request("http://127.0.0.1:1/a", { signal: other.signal }));
+    const requestSignal = fromRequest.calls[1]!.init!.signal as AbortSignal;
+    expect(requestSignal.aborted).toBe(false);
+    other.abort();
+    expect(requestSignal.aborted).toBe(true);
+  });
+
+  it("honours a redirect mode set on a Request rather than in init", async () => {
+    const manual = scripted({ "http://127.0.0.1:1/a": [302, "/b"] });
+    const response = await manual.guarded(new Request("http://127.0.0.1:1/a", { redirect: "manual" }));
+    expect(response.status).toBe(302);
+    expect(manual.calls).toHaveLength(1);
+
+    const error = scripted({ "http://127.0.0.1:1/a": [302, "/b"] });
+    await expect(error.guarded(new Request("http://127.0.0.1:1/a", { redirect: "error" }))).rejects.toBeInstanceOf(TypeError);
+    expect(error.calls).toHaveLength(1);
   });
 
   it("refuses a chain of two hops at the second, when the second is public", async () => {
