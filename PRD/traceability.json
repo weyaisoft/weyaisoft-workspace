@@ -14500,7 +14500,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 9."
         }
       ],
-      "reviewed_sha256": "8edd907aadf5c94452097d24eb3d8d180e8c2bebe55986e2b28380fd1966b989"
+      "reviewed_sha256": "bb73042d82e33b24665fcd783f8d861b0b053342295b5050fd9bf8e669cf7689"
     },
     {
       "path": "packages/core/test-support/fetch-guard.ts",
@@ -14779,7 +14779,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 11."
         }
       ],
-      "reviewed_sha256": "1ba78aa37ace799504e4b7dab156ef1555b91b964f8f9518e20168c0937cda11"
+      "reviewed_sha256": "da1142d44737eb3fdb80f67b52323841349a2c2d741e038adb7a199041e50acf"
     },
     {
       "path": "packages/core/test-support/index.ts",
@@ -15337,7 +15337,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 9."
         }
       ],
-      "reviewed_sha256": "3c6247560d6be8627c9c2a91fdd2674028a5012ecd36176ea44a26b8e2c60c33"
+      "reviewed_sha256": "344dfbd7e4185f47d6b3197a577d23be5df4044a17616214a673cef2ded2d884"
     },
     {
       "path": "packages/core/test-support/test-config.ts",
@@ -21180,7 +21180,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         }
       ],
-      "reviewed_sha256": "e994028fa9fd5093ff93f5deff08cba78088daf7c056f2fcf30875325a5d4236"
+      "reviewed_sha256": "e0b68716ebf213870bb62419567b5ae53dcafaae3978965e9cc5d03fda9f1bf3"
     },
     {
       "path": "packages/react/package.json",
