@@ -227,13 +227,18 @@ fn frame_pairs(world: &World, theme_id: &str, theme: &Value, errors: &mut Vec<Di
     for pair in &world.frame_pairs {
         let (foreground, background) = (s(&pair.value["foreground"]), s(&pair.value["background"]));
         let where_ = format!("theme {theme_id} frame pair {foreground} on {background}");
+        // The refusal points at the theme's token, not at core's frame_pairs row (FAIL-0001).
+        let at = |name: &str| {
+            let theme = world.theme_paths.get(theme_id).cloned().unwrap_or_else(|| format!("theme {theme_id}"));
+            format!("{theme}.tokens.{name}")
+        };
         let token = |name: &str| {
             let token = &theme["tokens"][name];
             (token["kind"] == "colour").then(|| colour(s(&token["value"]))).flatten()
         };
         let (Some(front), Some(back)) = (token(foreground), token(background)) else {
             let missing = if token(foreground).is_none() { foreground } else { background };
-            let mut error = Diagnostic::new(Phase::Types, "T_TOKEN", "", &pair.path,
+            let mut error = Diagnostic::new(Phase::Types, "T_TOKEN", "", &at(missing),
                 format!("T_TOKEN: {where_}: token {missing} is not a colour in this theme"));
             error.fix = "Declare every token the frame draws as a colour in every theme.".into();
             errors.push(error);
@@ -244,7 +249,7 @@ fn frame_pairs(world: &World, theme_id: &str, theme: &Value, errors: &mut Vec<Di
         if actual >= threshold {
             continue;
         }
-        let mut error = Diagnostic::new(Phase::Types, "T_CONTRAST", "", &pair.path,
+        let mut error = Diagnostic::new(Phase::Types, "T_CONTRAST", "", &at(foreground),
             format!("T_CONTRAST: {where_}: token({foreground}) against token({background}) is {actual:.2}:1; requires {threshold}:1"));
         error.fix = "Choose theme colours meeting the WCAG contrast threshold for every pair the frame draws.".into();
         errors.push(error);

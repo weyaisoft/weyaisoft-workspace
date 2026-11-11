@@ -2474,6 +2474,11 @@
   "path": ".steps[1].exit",
   "message": "trace must redact a secret or derived outcome"
  },
+ "trace-loop-open-at-secret-decision.json": {
+  "code": "C_TRACE_PATH",
+  "path": ".steps[3].capsule",
+  "message": "trace must not record alerts.on_alert.each, still open at alerts.on_alert.tell's redacted outcome"
+ },
  "trace-old-unresolved-secret.json": {
   "code": "T_SECRET_RECORD",
   "path": ".steps[1].inputs.token",
@@ -2488,6 +2493,11 @@
   "code": "C_TRACE_PATH",
   "path": ".steps[2].capsule",
   "message": "trace must not record observability.branch_script.yes, reached through a redacted outcome"
+ },
+ "trace-step-after-secret-decision.json": {
+  "code": "C_TRACE_PATH",
+  "path": ".steps[2].capsule",
+  "message": "trace must not record observability.branch_script.start, after observability.branch_script.branch's redacted outcome"
  },
  "trigger-unknown-event.json": {
   "code": "R_UNKNOWN_NAME",
