@@ -83,6 +83,14 @@
         "minLength": 1
       }
     },
+    "legacy_files": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^PRD/"
+      }
+    },
     "integrations": {
       "type": "array",
       "items": {

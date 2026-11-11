@@ -63,9 +63,9 @@
   "checks": [
     {
       "name": "fleet_hook_upgrade_review",
-      "command": "fleet.py --adopt then fleet.py --check (fleet-source 6f69c78); project records tests",
+      "command": "fleet.py --adopt then fleet.py --check (fleet-source 52d1dfe, uniform records); project records tests",
       "result": "pass",
-      "evidence": "2026-11-11: changed files reviewed. Pre-tool guard files and scripts/fleet_tracking.py removed; guard and tracking handlers gone from .claude/settings.json and .codex/hooks.json, other handlers kept; scout guard changed from advisory to off. scripts/fleet_completion.py matches fleet-source bootstrap/completion.py. fleet.py --check: checked, portable launcher and git hook active, no retired guard. Records tests in scripts/tests all OK."
+      "evidence": "Uniform records adopted with fleet-source 52d1dfe on 11 November 2026: adoption validation (schemas and impact) passed; history check against master (3ef58c1) passed; scripts/tests 113 passed. Review hashes of changed files stay unset for content review."
     },
     {
       "name": "records",
@@ -102,6 +102,11 @@
       "date": "2026-11-11",
       "version": "1.1.0",
       "summary": "Adoption verified: every starter mapping reviewed against the kit source and hashed, the rule differences recorded, and the records, traceability and regression checks passed. The kit source has since gained a prd-spec skill and a newer validator; taking those is a kit update, not part of this adoption."
+    },
+    {
+      "date": "2026-11-11",
+      "version": "1.1.0",
+      "summary": "Applied the Fleet hook upgrade: removed the Stop-time tracking review; the completion check now looks only at outcomes (open promises, test claims without a test run, unmentioned uncommitted changes). Preserved existing records and unrelated hook handlers. Added the master env keys missing from .env and listed every key name in .env.example. Uniform records: current planning tools and the prd-spec skill; 157 item kind(s) moved onto the stage lists, 18 research finding(s) marked with a sources gap. Current validation and content review are required before adoption can be marked verified."
     }
   ]
 }

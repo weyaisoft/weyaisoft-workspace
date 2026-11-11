@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 10,
+  "revision": 11,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -38,8 +38,8 @@
     },
     {
       "id": "REQ-0002",
-      "revision": 3,
-      "kind": "scope",
+      "revision": 4,
+      "kind": "constraint",
       "title": "Product scope",
       "description": "EVO_AUTH is a free, self-hosted, lightweight sign-in system that any user or agent can configure in any repository. It gives sign-in, sessions, a user record, prebuilt React components and backend verification, as a proper, professional app that may be open-sourced (REQ-0054). Phase 1 is GitHub sign-in on Convex and any Fetch-based framework; the TanStack Start and Convex app is the main example.",
       "status": "accepted",
@@ -74,6 +74,10 @@
         {
           "revision": 3,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 4,
+          "summary": "Kind normalised from scope to constraint for uniform records."
         }
       ],
       "evidence": []
@@ -93,7 +97,7 @@
         {
           "id": "BRN-0003",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0003 r2: goal 3 is use by any project, user or agent in any repository, and the dependency rule points at the list review 1 approved. No change needed: the no-third-party-sign-up rule is unchanged by the reworded goals."
         }
       ],
@@ -140,7 +144,7 @@
         {
           "id": "BRN-0003",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0003 r2: goal 3 is use by any project, user or agent in any repository, and the dependency rule points at the list review 1 approved. No change needed: the dependency policy is unchanged; the goal only points at the approved list in REQ-0048."
         },
         {
@@ -152,7 +156,7 @@
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Coverage review D7: the CLI needs Node built-ins, so the WebCrypto-and-fetch rule is scoped to library code."
         }
       ],
@@ -187,7 +191,7 @@
         {
           "id": "BRN-0004",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Carries the constraint into the requirements unchanged."
         }
       ],
@@ -240,7 +244,7 @@
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Coverage review F1.4 asked for getAuth's place in core to be recorded with its reason; check 5 called this item bundled."
         }
       ],
@@ -314,25 +318,25 @@
         {
           "id": "BRN-0038",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Read BRN-0038 r1: Clerk's reverification and per-user actions, as stated in review 1 and not re-read here. lastVerifiedAt is what reverification reads."
         },
         {
           "id": "BRN-0046",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the sign-out bucket among the changes applied after review 3, which review 8 ruling Q1 removes."
         },
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the point of review 4 that review 8 ruling Q1 amends (point b's token and handshake refusal bucket per address), so this record does not state it as the current plan."
         },
         {
           "id": "BRN-0053",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read r2: Marked the points of review 7 that review 8 amends (detail 8's list of reads, detail 5's restore case) and recorded that detail 1's component-mutation check has run."
         }
       ],
@@ -412,31 +416,31 @@
         {
           "id": "BRN-0015",
           "relation": "derives_from",
-          "reviewed_revision": 4,
+          "reviewed_revision": 5,
           "review_note": "Read BRN-0015 r3: adds the Origin check as the CSRF defence, no Domain, the development cookie mode's loopback rule, the revocation flag, the clock-skew limits, no proxy header logging, and the CSP nonce. Checked against this item's current text."
         },
         {
           "id": "BRN-0046",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the sign-out bucket among the changes applied after review 3, which review 8 ruling Q1 removes."
         },
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the point of review 4 that review 8 ruling Q1 amends (point b's token and handshake refusal bucket per address), so this record does not state it as the current plan."
         },
         {
           "id": "BRN-0053",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read r2: Marked the points of review 7 that review 8 amends (detail 8's list of reads, detail 5's restore case) and recorded that detail 1's component-mutation check has run."
         },
         {
           "id": "BRN-0055",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Review 8 (BRN-0055) rules on the last security look; this requirement carries its part."
         }
       ],
@@ -518,19 +522,19 @@
         {
           "id": "BRN-0015",
           "relation": "derives_from",
-          "reviewed_revision": 4,
+          "reviewed_revision": 5,
           "review_note": "Read BRN-0015 r3: adds the Origin check as the CSRF defence, no Domain, the development cookie mode's loopback rule, the revocation flag, the clock-skew limits, no proxy header logging, and the CSP nonce. Checked against this item's current text."
         },
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Coverage review check 5: REQ-0035's rotation tests move into this item's check."
         },
         {
           "id": "BRN-0053",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read r2: Marked the points of review 7 that review 8 amends (detail 8's list of reads, detail 5's restore case) and recorded that detail 1's component-mutation check has run."
         }
       ],
@@ -596,13 +600,13 @@
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Coverage review F1.1 (the claim limit was missing) and D10 (where the app id comes from)."
         },
         {
           "id": "BRN-0046",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the sign-out bucket among the changes applied after review 3, which review 8 ruling Q1 removes."
         }
       ],
@@ -665,19 +669,19 @@
         {
           "id": "BRN-0015",
           "relation": "derives_from",
-          "reviewed_revision": 4,
+          "reviewed_revision": 5,
           "review_note": "Read BRN-0015 r3: adds the Origin check as the CSRF defence, no Domain, the development cookie mode's loopback rule, the revocation flag, the clock-skew limits, no proxy header logging, and the CSP nonce. Checked against this item's current text."
         },
         {
           "id": "BRN-0046",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the sign-out bucket among the changes applied after review 3, which review 8 ruling Q1 removes."
         },
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Security finding 9 and decision 7: the kid is recomputed and never trusted from the JWK."
         }
       ],
@@ -749,7 +753,7 @@
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Coverage review check 5: REQ-0035's token tests move into this item's check."
         }
       ],
@@ -809,19 +813,19 @@
         {
           "id": "BRN-0015",
           "relation": "derives_from",
-          "reviewed_revision": 4,
+          "reviewed_revision": 5,
           "review_note": "Read BRN-0015 r3: adds the Origin check as the CSRF defence, no Domain, the development cookie mode's loopback rule, the revocation flag, the clock-skew limits, no proxy header logging, and the CSP nonce. The sign-in flow is unchanged; the Origin check and proxy rules it adds are carried by REQ-0017 and REQ-0079."
         },
         {
           "id": "BRN-0021",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "GitHub's docs confirm PKCE S256 support and that client_secret is still required."
         },
         {
           "id": "BRN-0046",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the sign-out bucket among the changes applied after review 3, which review 8 ruling Q1 removes."
         }
       ],
@@ -882,7 +886,7 @@
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Coverage review check 5: this item had no observable check."
         }
       ],
@@ -947,25 +951,25 @@
         {
           "id": "BRN-0046",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the sign-out bucket among the changes applied after review 3, which review 8 ruling Q1 removes."
         },
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Coverage review check 5 called this item bundled; the security review dropped HEAD from the handshake."
         },
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the point of review 4 that review 8 ruling Q1 amends (point b's token and handshake refusal bucket per address), so this record does not state it as the current plan."
         },
         {
           "id": "BRN-0053",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read r2: Marked the points of review 7 that review 8 amends (detail 8's list of reads, detail 5's restore case) and recorded that detail 1's component-mutation check has run."
         }
       ],
@@ -1043,31 +1047,31 @@
         {
           "id": "BRN-0015",
           "relation": "derives_from",
-          "reviewed_revision": 4,
+          "reviewed_revision": 5,
           "review_note": "Read BRN-0015 r3: adds the Origin check as the CSRF defence, no Domain, the development cookie mode's loopback rule, the revocation flag, the clock-skew limits, no proxy header logging, and the CSP nonce. The redirect rule is unchanged; allowedOrigins for POSTs is separate and carried by REQ-0017."
         },
         {
           "id": "BRN-0037",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Read BRN-0037 r1: Clerk's origin-based redirect rule with a fallback, as stated in review 1 and not re-read here. The rule follows Clerk's origin check with a fallback."
         },
         {
           "id": "BRN-0046",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the sign-out bucket among the changes applied after review 3, which review 8 ruling Q1 removes."
         },
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Coverage review check 5 (edge cases missing from the tests) and security finding 8 (one warning per bucket window)."
         },
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the point of review 4 that review 8 ruling Q1 amends (point b's token and handshake refusal bucket per address), so this record does not state it as the current plan."
         }
       ],
@@ -1131,13 +1135,13 @@
         {
           "id": "BRN-0042",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Read BRN-0042 r1: WebKit sent Lax cookies on cross-site POST, Chromium and Firefox did not, so SameSite cannot be the defence."
         },
         {
           "id": "BRN-0043",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0043 r2: notes that review 3 amends ruling 3 (proxy mandatory on Convex, no state cap) and ruling 5 (transient handshake sets no cookie). Checked against this item; no change needed here."
         }
       ],
@@ -1195,13 +1199,13 @@
         {
           "id": "BRN-0015",
           "relation": "derives_from",
-          "reviewed_revision": 4,
+          "reviewed_revision": 5,
           "review_note": "Read BRN-0015 r3: adds the Origin check as the CSRF defence, no Domain, the development cookie mode's loopback rule, the revocation flag, the clock-skew limits, no proxy header logging, and the CSP nonce. Checked against this item's current text."
         },
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Coverage review check 5: this item had no observable check."
         }
       ],
@@ -1268,37 +1272,37 @@
         {
           "id": "BRN-0046",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the sign-out bucket among the changes applied after review 3, which review 8 ruling Q1 removes."
         },
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Security findings 2, 8 and 12 and decision 11; coverage review D11 (the handshake and self-service limits were missing here)."
         },
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the point of review 4 that review 8 ruling Q1 amends (point b's token and handshake refusal bucket per address), so this record does not state it as the current plan."
         },
         {
           "id": "BRN-0050",
           "relation": "derives_from",
-          "reviewed_revision": 4,
+          "reviewed_revision": 5,
           "review_note": "Read r3: Marked item a of review 5, which review 8 ruling Q1 replaces (reverify start refusals counted toward the token and handshake refusal bucket, peeked before the read)."
         },
         {
           "id": "BRN-0053",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read r2: Marked the points of review 7 that review 8 amends (detail 8's list of reads, detail 5's restore case) and recorded that detail 1's component-mutation check has run."
         },
         {
           "id": "BRN-0055",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Review 8 (BRN-0055) rules on the last security look; this requirement carries its part."
         }
       ],
@@ -1385,31 +1389,31 @@
         {
           "id": "BRN-0046",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the sign-out bucket among the changes applied after review 3, which review 8 ruling Q1 removes."
         },
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Security finding 8 (limiter rows expire); the architect's requirement problem 4 (fields the design needs)."
         },
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the point of review 4 that review 8 ruling Q1 amends (point b's token and handshake refusal bucket per address), so this record does not state it as the current plan."
         },
         {
           "id": "BRN-0053",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read r2: Marked the points of review 7 that review 8 amends (detail 8's list of reads, detail 5's restore case) and recorded that detail 1's component-mutation check has run."
         },
         {
           "id": "BRN-0055",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Review 8 (BRN-0055) rules on the last security look; this requirement carries its part."
         }
       ],
@@ -1487,13 +1491,13 @@
         {
           "id": "BRN-0015",
           "relation": "derives_from",
-          "reviewed_revision": 4,
+          "reviewed_revision": 5,
           "review_note": "Read BRN-0015 r3: adds the Origin check as the CSRF defence, no Domain, the development cookie mode's loopback rule, the revocation flag, the clock-skew limits, no proxy header logging, and the CSP nonce. Checked against this item's current text."
         },
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Coverage review check 5: this item had no observable check."
         }
       ],
@@ -1555,7 +1559,7 @@
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Coverage review check 5: this item had no observable check."
         }
       ],
@@ -1651,7 +1655,7 @@
         {
           "id": "BRN-0041",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0041 r2: adds the AES-GCM and HKDF addendum: sealing works in an HTTP action on a local backend; Convex cloud is unverified; the secret encoding must be fixed. Checked against this item; no change needed here."
         }
       ],
@@ -1716,13 +1720,13 @@
         {
           "id": "BRN-0046",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the sign-out bucket among the changes applied after review 3, which review 8 ruling Q1 removes."
         },
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the point of review 4 that review 8 ruling Q1 amends (point b's token and handshake refusal bucket per address), so this record does not state it as the current plan."
         }
       ],
@@ -1788,19 +1792,19 @@
         {
           "id": "BRN-0019",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0019 r2: the spike verified ES256 with both JWKS forms and found that the runtime identity field is picture, not pictureUrl. Checked against this item's current text."
         },
         {
           "id": "BRN-0041",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0041 r2: adds the AES-GCM and HKDF addendum: sealing works in an HTTP action on a local backend; Convex cloud is unverified; the secret encoding must be fixed. This item was revised in the same change to match."
         },
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Coverage review D12 and security decision 7: removeAfter stripped and drift between the two environments flagged."
         }
       ],
@@ -1866,13 +1870,13 @@
         {
           "id": "BRN-0046",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the sign-out bucket among the changes applied after review 3, which review 8 ruling Q1 removes."
         },
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Security findings 13 (broadcast tokens adopted unchecked) and 14 (a signed-out render never retried)."
         }
       ],
@@ -1933,7 +1937,7 @@
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "The architect's requirement problem 8 (the fresh confirm click) and security decision 14 (what the click does not defend against)."
         }
       ],
@@ -1995,13 +1999,13 @@
         {
           "id": "BRN-0015",
           "relation": "derives_from",
-          "reviewed_revision": 4,
+          "reviewed_revision": 5,
           "review_note": "Read BRN-0015 r3: adds the Origin check as the CSRF defence, no Domain, the development cookie mode's loopback rule, the revocation flag, the clock-skew limits, no proxy header logging, and the CSP nonce. Checked against this item's current text."
         },
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Coverage review check 5: \"WCAG 2.2 AA contrast\" and \"phone width\" had no named method."
         }
       ],
@@ -2067,13 +2071,13 @@
         {
           "id": "BRN-0019",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0019 r2: the spike verified ES256 with both JWKS forms and found that the runtime identity field is picture, not pictureUrl. Checked against this item's current text."
         },
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Coverage review check 5: this item had no observable check."
         }
       ],
@@ -2137,13 +2141,13 @@
         {
           "id": "BRN-0046",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the sign-out bucket among the changes applied after review 3, which review 8 ruling Q1 removes."
         },
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Security finding 4 (Origin rule), finding 6 (render role) and decision 15 (prefetch skipped, HEAD reconsidered)."
         }
       ],
@@ -2205,7 +2209,7 @@
         {
           "id": "BRN-0046",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the sign-out bucket among the changes applied after review 3, which review 8 ruling Q1 removes."
         }
       ],
@@ -2262,19 +2266,19 @@
         {
           "id": "BRN-0015",
           "relation": "derives_from",
-          "reviewed_revision": 4,
+          "reviewed_revision": 5,
           "review_note": "Read BRN-0015 r3: adds the Origin check as the CSRF defence, no Domain, the development cookie mode's loopback rule, the revocation flag, the clock-skew limits, no proxy header logging, and the CSP nonce. Checked against this item's current text."
         },
         {
           "id": "BRN-0046",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the sign-out bucket among the changes applied after review 3, which review 8 ruling Q1 removes."
         },
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Security finding 6: the simplest integration put every secret on the app server."
         }
       ],
@@ -2331,7 +2335,7 @@
         {
           "id": "BRN-0015",
           "relation": "derives_from",
-          "reviewed_revision": 4,
+          "reviewed_revision": 5,
           "review_note": "Read BRN-0015 r3: adds the Origin check as the CSRF defence, no Domain, the development cookie mode's loopback rule, the revocation flag, the clock-skew limits, no proxy header logging, and the CSP nonce. Checked against this item's current text."
         },
         {
@@ -2343,7 +2347,7 @@
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Coverage review check 5: REQ-0035's ban and revocation tests move into this item's check."
         }
       ],
@@ -2405,25 +2409,25 @@
         {
           "id": "BRN-0041",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0041 r2: adds the AES-GCM and HKDF addendum: sealing works in an HTTP action on a local backend; Convex cloud is unverified; the secret encoding must be fixed. This item was revised in the same change to match."
         },
         {
           "id": "BRN-0042",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Read BRN-0042 r1: the browser spike supplies the Origin, loop-guard and development-cookie cases these tests cover."
         },
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Coverage review check 5 (bundled), check 2 (local backend left running) and security finding 10 (the fake GitHub refuses a redirect_uri mismatch)."
         },
         {
           "id": "BRN-0046",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the sign-out bucket among the changes applied after review 3, which review 8 ruling Q1 removes."
         }
       ],
@@ -2453,8 +2457,8 @@
     },
     {
       "id": "REQ-0036",
-      "revision": 3,
-      "kind": "acceptance_criterion",
+      "revision": 4,
+      "kind": "requirement",
       "title": "Phase 1 acceptance",
       "description": "Phase 1 is done when all six pass on examples/tanstack-convex, and the two additions in REQ-0071 pass: 1. Sign in with GitHub, see the avatar in UserButton, and a Convex mutation reads the identity. 2. Reload the page: the server-rendered page shows the signed-in state with no flash, with no redirect while the session cookie is valid and at most one handshake redirect when the access token has expired. 3. Leave it running past several access-token lifetimes: requests keep working and refresh happens in the background. 4. Sign out in one tab: the other tab is signed out within one token lifetime. 5. Revoke a session from UserProfile in another browser: that browser loses access within one token lifetime. 6. pnpm why shows no runtime dependency in core and only peer dependencies in react and convex.",
       "status": "accepted",
@@ -2482,14 +2486,18 @@
         {
           "revision": 3,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 4,
+          "summary": "Kind normalised from acceptance_criterion to requirement for uniform records."
         }
       ],
       "evidence": []
     },
     {
       "id": "REQ-0037",
-      "revision": 3,
-      "kind": "scope",
+      "revision": 4,
+      "kind": "constraint",
       "title": "Phase 1 scope",
       "description": "Phase 1 is GitHub sign-in on Convex and any Fetch-based framework. It delivers core with the Fetch handler, the storage adapter interface and the in-memory adapter; the Convex adapter; the React package; the GitHub provider; the evo-auth CLI; the example app; public-project basics and publish-ready packages. It meets the security requirements and passes the tests and acceptance. What it leaves out is in REQ-0070.",
       "status": "accepted",
@@ -2501,7 +2509,7 @@
         {
           "id": "BRN-0017",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0017 r2: phase 1 is GitHub sign-in on Convex and any Fetch-based framework with review 1's exclusion list; webhooks and the generic OAuth/OIDC provider are phase 2. The phase 1 scope was rewritten to match."
         }
       ],
@@ -2517,14 +2525,18 @@
         {
           "revision": 3,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 4,
+          "summary": "Kind normalised from scope to constraint for uniform records."
         }
       ],
       "evidence": []
     },
     {
       "id": "REQ-0038",
-      "revision": 3,
-      "kind": "scope",
+      "revision": 4,
+      "kind": "constraint",
       "title": "Phase 2 scope (not built in phase 1)",
       "description": "A standalone server package on Node HTTP and SQLite that uses the same core, for projects without Convex. It adds signed webhooks for apps whose database is elsewhere: HMAC-SHA256, id and timestamp headers, at-least-once delivery, dedupe by id. It also adds the generic OAuth/OIDC provider. More providers (Google OAuth, passkeys, email one-time codes) are added only as the owner picks them; email needs a mail sender, which is a new account and the owner's call.",
       "status": "accepted",
@@ -2538,7 +2550,7 @@
         {
           "id": "BRN-0017",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0017 r2: phase 1 is GitHub sign-in on Convex and any Fetch-based framework with review 1's exclusion list; webhooks and the generic OAuth/OIDC provider are phase 2. Phase 2 gains the generic OAuth/OIDC provider to match."
         },
         {
@@ -2560,14 +2572,18 @@
         {
           "revision": 3,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 4,
+          "summary": "Kind normalised from scope to constraint for uniform records."
         }
       ],
       "evidence": []
     },
     {
       "id": "REQ-0039",
-      "revision": 2,
-      "kind": "scope",
+      "revision": 3,
+      "kind": "constraint",
       "title": "Phase 3 scope (not built in phase 1)",
       "description": "Organisations, roles and permissions carried in an o claim, and invitations, if a project needs them.",
       "status": "accepted",
@@ -2579,7 +2595,7 @@
         {
           "id": "BRN-0017",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0017 r2: phase 1 is GitHub sign-in on Convex and any Fetch-based framework with review 1's exclusion list; webhooks and the generic OAuth/OIDC provider are phase 2. No change needed: phase 3 scope is unchanged by the phase 1 and phase 2 edits."
         }
       ],
@@ -2591,14 +2607,18 @@
         {
           "revision": 2,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 3,
+          "summary": "Kind normalised from scope to constraint for uniform records."
         }
       ],
       "evidence": []
     },
     {
       "id": "REQ-0040",
-      "revision": 2,
-      "kind": "scope",
+      "revision": 3,
+      "kind": "constraint",
       "title": "Clerk features excluded from v1",
       "description": "v1 does not build SMS codes, SAML or OIDC enterprise SSO, SCIM directory sync, Web3 wallets, billing, bot checks, a hosted dashboard, satellite domains or impersonation. Adding any of them is a new decision for the owner.",
       "status": "accepted",
@@ -2610,7 +2630,7 @@
         {
           "id": "BRN-0006",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Carries the exclusions into the requirements."
         }
       ],
@@ -2622,6 +2642,10 @@
         {
           "revision": 2,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 3,
+          "summary": "Kind normalised from scope to constraint for uniform records."
         }
       ],
       "evidence": []
@@ -2709,7 +2733,7 @@
         {
           "id": "BRN-0023",
           "relation": "derives_from",
-          "reviewed_revision": 4,
+          "reviewed_revision": 5,
           "review_note": "Read BRN-0023 r3: cut to the question and outcome, with the review 3 binding of the refresh cookie to the uat session added. This item was revised in the same change to match."
         },
         {
@@ -2727,37 +2751,37 @@
         {
           "id": "BRN-0035",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Read BRN-0035 r1: Clerk's split cookies and handshake, as stated in review 1 and not re-read here. The cookie split follows Clerk as review 1 states it."
         },
         {
           "id": "BRN-0042",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Read BRN-0042 r1: the browser spike showed WebKit never sends Secure or __Host- cookies on http://localhost, and that Firefox accepted __Host- with Domain on localhost, so the mode is needed and Domain is banned."
         },
         {
           "id": "BRN-0043",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0043 r2: notes that review 3 amends ruling 3 (proxy mandatory on Convex, no state cap) and ruling 5 (transient handshake sets no cookie). This item was revised in the same change to match."
         },
         {
           "id": "BRN-0046",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the sign-out bucket among the changes applied after review 3, which review 8 ruling Q1 removes."
         },
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Coverage review D3 (the callback sends four Set-Cookie headers), D8 (who sees the refresh cookie) and D9 (uat must not outlive the session)."
         },
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the point of review 4 that review 8 ruling Q1 amends (point b's token and handshake refusal bucket per address), so this record does not state it as the current plan."
         }
       ],
@@ -2842,7 +2866,7 @@
         {
           "id": "BRN-0024",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read BRN-0024 r4: cut to the question and outcome; a transient handshake failure now sets no cookie (ruling D) and only GET is handshaken. This item was revised in the same change to match."
         },
         {
@@ -2866,19 +2890,19 @@
         {
           "id": "BRN-0035",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Read BRN-0035 r1: Clerk's split cookies and handshake, as stated in review 1 and not re-read here. The handshake follows Clerk as review 1 states it."
         },
         {
           "id": "BRN-0046",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the sign-out bucket among the changes applied after review 3, which review 8 ruling Q1 removes."
         },
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Coverage review D1 and check 5 (bundled), security decision 15 (prefetch and HEAD) and the architect's note that an expired session cookie is a missing one."
         }
       ],
@@ -2954,7 +2978,7 @@
         {
           "id": "BRN-0025",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read BRN-0025 r4: notes the fresh confirm click before the retried deletion. This item was revised in the same change to match."
         },
         {
@@ -2972,13 +2996,13 @@
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Security finding 8: /me and /sessions had no bucket."
         },
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the point of review 4 that review 8 ruling Q1 amends (point b's token and handshake refusal bucket per address), so this record does not state it as the current plan."
         }
       ],
@@ -3052,7 +3076,7 @@
         {
           "id": "BRN-0026",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read BRN-0026 r4: cut to the question and outcome; on Convex the proxy is mandatory, the proxy needs an explicit clientAddress and deletes forwarding headers, and the state cap is gone. This item was revised in the same change to match."
         },
         {
@@ -3064,25 +3088,25 @@
         {
           "id": "BRN-0041",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0041 r2: adds the AES-GCM and HKDF addendum: sealing works in an HTTP action on a local backend; Convex cloud is unverified; the secret encoding must be fixed. This item was revised in the same change to match."
         },
         {
           "id": "BRN-0043",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0043 r2: notes that review 3 amends ruling 3 (proxy mandatory on Convex, no state cap) and ruling 5 (transient handshake sets no cookie). This item was revised in the same change to match."
         },
         {
           "id": "BRN-0046",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the sign-out bucket among the changes applied after review 3, which review 8 ruling Q1 removes."
         },
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Security finding 2 and the architect's requirement problem 5 (the proxy secret is an env variable, not proxy.secret)."
         }
       ],
@@ -3159,7 +3183,7 @@
         {
           "id": "BRN-0027",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0027 r2: settled: one publicUrl used as iss, callback base, JWKS location and Convex issuer. The requirement states the settled publicUrl rule."
         },
         {
@@ -3223,7 +3247,7 @@
         {
           "id": "BRN-0028",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read BRN-0028 r4: cut to the question and outcome; no contract changed. Checked against this item; no change needed here."
         },
         {
@@ -3235,7 +3259,7 @@
         {
           "id": "BRN-0042",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Read BRN-0042 r1: the spike verified the hand-off payload and found the headers missing from the 307 until moved before the early exit."
         }
       ],
@@ -3296,7 +3320,7 @@
         {
           "id": "BRN-0029",
           "relation": "derives_from",
-          "reviewed_revision": 4,
+          "reviewed_revision": 5,
           "review_note": "Read BRN-0029 r3: adds @types/node and replaces the prepare script with release tarballs. Checked against this item's current text."
         },
         {
@@ -3308,19 +3332,19 @@
         {
           "id": "BRN-0043",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0043 r2: notes that review 3 amends ruling 3 (proxy mandatory on Convex, no state cap) and ruling 5 (transient handshake sets no cookie). This item was revised in the same change to match."
         },
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Coverage review check 2: the spike advised pinning exact framework versions."
         },
         {
           "id": "BRN-0046",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the sign-out bucket among the changes applied after review 3, which review 8 ruling Q1 removes."
         }
       ],
@@ -3380,7 +3404,7 @@
         {
           "id": "BRN-0030",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read BRN-0030 r4: cut to the question and outcomes; no rule changed. Checked against this item; no change needed here."
         },
         {
@@ -3442,13 +3466,13 @@
         {
           "id": "BRN-0031",
           "relation": "derives_from",
-          "reviewed_revision": 4,
+          "reviewed_revision": 5,
           "review_note": "Read BRN-0031 r3: a local Convex deployment needs no account (verified), each release needs the owner's go-ahead, and an npm publish needs an npm account. Checked against this item's current text."
         },
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Coverage review check 2: anonymous mode is beta."
         }
       ],
@@ -3519,7 +3543,7 @@
         {
           "id": "BRN-0032",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read BRN-0032 r4: cut to the question and outcome, and states that no secret reaches the component. This item was revised in the same change to match."
         },
         {
@@ -3537,13 +3561,13 @@
         {
           "id": "BRN-0041",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0041 r2: adds the AES-GCM and HKDF addendum: sealing works in an HTTP action on a local backend; Convex cloud is unverified; the secret encoding must be fixed. This item was revised in the same change to match."
         },
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Coverage review D5: this item said secrets reach the component, where the architecture passes none."
         }
       ],
@@ -3619,7 +3643,7 @@
         {
           "id": "BRN-0033",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read BRN-0033 r4: cut to the question and outcome; the oauth cookie now carries the sealed attempt in place of the nonce and state row (ruling C). This item was revised in the same change to match."
         },
         {
@@ -3631,7 +3655,7 @@
         {
           "id": "BRN-0046",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the sign-out bucket among the changes applied after review 3, which review 8 ruling Q1 removes."
         }
       ],
@@ -3675,7 +3699,7 @@
         {
           "id": "BRN-0003",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0003 r2: goal 3 is use by any project, user or agent in any repository, and the dependency rule points at the list review 1 approved. Goal 3 was reworded to match."
         },
         {
@@ -3772,7 +3796,7 @@
         {
           "id": "BRN-0040",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Read BRN-0040 r1: Clerk's configuration surface, as stated in review 1 and not re-read here. The configuration object follows Clerk's configuration surface as review 1 describes it."
         },
         {
@@ -3784,7 +3808,7 @@
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Coverage review D10 and the architect's requirement problem 7: appId, the session lifetime range and the rate limits were missing from the list."
         }
       ],
@@ -3858,7 +3882,7 @@
         {
           "id": "BRN-0026",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read BRN-0026 r4: cut to the question and outcome; on Convex the proxy is mandatory, the proxy needs an explicit clientAddress and deletes forwarding headers, and the state cap is gone. This item was revised in the same change to match."
         },
         {
@@ -3876,31 +3900,31 @@
         {
           "id": "BRN-0046",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the sign-out bucket among the changes applied after review 3, which review 8 ruling Q1 removes."
         },
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Security finding 6 (roles) and decision 9 (salt and labels); the coverage review asked for the deferral to architecture to go."
         },
         {
           "id": "BRN-0041",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "The spike addendum used two encodings of the secret, so this item fixes one."
         },
         {
           "id": "BRN-0053",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read r2: Marked the points of review 7 that review 8 amends (detail 8's list of reads, detail 5's restore case) and recorded that detail 1's component-mutation check has run."
         },
         {
           "id": "BRN-0054",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "The last security look (BRN-0054) found the missing comma between two labels."
         }
       ],
@@ -3974,7 +3998,7 @@
         {
           "id": "BRN-0022",
           "relation": "derives_from",
-          "reviewed_revision": 4,
+          "reviewed_revision": 5,
           "review_note": "Read BRN-0022 r3: the leftover \"needs the spike\" notes now point to the spike answers; no fact changed. This item was revised in the same change to match."
         },
         {
@@ -3986,13 +4010,13 @@
         {
           "id": "BRN-0042",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Read BRN-0042 r1: the spike ran the proxy route in the dev server and a Node production build."
         },
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Coverage review check 6 (mount snippets unchecked) and check 3 (the deferral the architecture answered)."
         }
       ],
@@ -4078,13 +4102,13 @@
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Security findings 7 (serializable, not only atomic) and 12 (operations read the time themselves)."
         },
         {
           "id": "BRN-0046",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the sign-out bucket among the changes applied after review 3, which review 8 ruling Q1 removes."
         }
       ],
@@ -4169,7 +4193,7 @@
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Coverage review check 3: the deferral to architecture had been answered."
         }
       ],
@@ -4251,13 +4275,13 @@
         {
           "id": "BRN-0046",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the sign-out bucket among the changes applied after review 3, which review 8 ruling Q1 removes."
         },
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Security findings 9 and 15 and decision 7: activate step, JWKS comparison, ignored key file with mode 0600."
         }
       ],
@@ -4397,7 +4421,7 @@
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Coverage review check 6: SECURITY.md had no response policy."
         }
       ],
@@ -4461,7 +4485,7 @@
         {
           "id": "BRN-0043",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0043 r2: notes that review 3 amends ruling 3 (proxy mandatory on Convex, no state cap) and ruling 5 (transient handshake sets no cookie). Checked against this item; no change needed here."
         }
       ],
@@ -4610,7 +4634,7 @@
         {
           "id": "BRN-0038",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Read BRN-0038 r1: Clerk's reverification and per-user actions, as stated in review 1 and not re-read here. The requirement follows Clerk's reverification as review 1 states it."
         },
         {
@@ -4628,25 +4652,25 @@
         {
           "id": "BRN-0046",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the sign-out bucket among the changes applied after review 3, which review 8 ruling Q1 removes."
         },
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Security finding 11 and decision 13; the architect's requirement problems 8 (confirm click) and 9 (strength of reverification)."
         },
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the point of review 4 that review 8 ruling Q1 amends (point b's token and handshake refusal bucket per address), so this record does not state it as the current plan."
         },
         {
           "id": "BRN-0053",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read r2: Marked the points of review 7 that review 8 amends (detail 8's list of reads, detail 5's restore case) and recorded that detail 1's component-mutation check has run."
         }
       ],
@@ -4719,7 +4743,7 @@
         {
           "id": "BRN-0036",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Read BRN-0036 r1: the Okta and Auth0 reuse grace window, as stated in review 1 and not re-read here. The requirement follows the Okta and Auth0 grace window as review 1 states it."
         },
         {
@@ -4737,13 +4761,13 @@
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Security finding 12 and decision 1 (theft wording, generation invariant, cost of a late retry); the architect's requirement problem 2 (the cost of a 0 window)."
         },
         {
           "id": "BRN-0053",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read r2: Marked the points of review 7 that review 8 amends (detail 8's list of reads, detail 5's restore case) and recorded that detail 1's component-mutation check has run."
         }
       ],
@@ -4809,7 +4833,7 @@
         {
           "id": "BRN-0040",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Read BRN-0040 r1: Clerk's configuration surface, as stated in review 1 and not re-read here. The appearance and strings options follow Clerk as review 1 describes it."
         },
         {
@@ -4827,7 +4851,7 @@
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Coverage review check 5: this item had no observable check."
         }
       ],
@@ -4891,7 +4915,7 @@
         {
           "id": "BRN-0040",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Read BRN-0040 r1: Clerk's configuration surface, as stated in review 1 and not re-read here. Typed metadata follows Clerk's configuration surface as review 1 describes it."
         },
         {
@@ -4969,7 +4993,7 @@
         {
           "id": "BRN-0040",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Read BRN-0040 r1: Clerk's configuration surface, as stated in review 1 and not re-read here. Clock skew is one of the settings review 1 names from Clerk."
         },
         {
@@ -4981,7 +5005,7 @@
         {
           "id": "BRN-0043",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0043 r2: notes that review 3 amends ruling 3 (proxy mandatory on Convex, no state cap) and ruling 5 (transient handshake sets no cookie). Checked against this item; no change needed here."
         }
       ],
@@ -5007,8 +5031,8 @@
     },
     {
       "id": "REQ-0070",
-      "revision": 2,
-      "kind": "scope",
+      "revision": 3,
+      "kind": "constraint",
       "title": "Left out of phase 1",
       "description": "Phase 1 does not build: a dashboard; Clerk-style development and production instance keys (one env set per deployment is enough); JWT templates; satellite and multi-domain setups; organisations; webhooks (phase 2, with the standalone server); language packs (English only, overridable); RegExp redirect origins; impersonation; MFA and passkeys; the generic OAuth/OIDC provider (phase 2). REQ-0040 lists the Clerk features left out of v1.",
       "status": "accepted",
@@ -5020,13 +5044,13 @@
         {
           "id": "BRN-0017",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0017 r2: phase 1 is GitHub sign-in on Convex and any Fetch-based framework with review 1's exclusion list; webhooks and the generic OAuth/OIDC provider are phase 2. The exclusions restate the phase 1 scope in those phases."
         },
         {
           "id": "REQ-0037",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read REQ-0037 r2: phase 1 scope restated as GitHub sign-in on Convex and any Fetch-based framework. It narrows the phase 1 scope there."
         }
       ],
@@ -5038,14 +5062,18 @@
         {
           "revision": 2,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 3,
+          "summary": "Kind normalised from scope to constraint for uniform records."
         }
       ],
       "evidence": []
     },
     {
       "id": "REQ-0071",
-      "revision": 6,
-      "kind": "acceptance_criterion",
+      "revision": 7,
+      "kind": "requirement",
       "title": "Phase 1 acceptance: neutral core and evo-auth check",
       "description": "Two more checks count toward phase 1 being done, beside the six of REQ-0036. 1. Core's full test suite passes on the in-memory adapter with no Convex import. 2. evo-auth check on a fresh clone reports every missing setting by name.",
       "status": "accepted",
@@ -5093,7 +5121,7 @@
         {
           "id": "REQ-0036",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read REQ-0036 r2: acceptance check 2 allows one handshake redirect; two more checks are in REQ-0071. They sit beside the six checks of this requirement."
         },
         {
@@ -5139,6 +5167,10 @@
         {
           "revision": 6,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 7,
+          "summary": "Kind normalised from acceptance_criterion to requirement for uniform records."
         }
       ],
       "evidence": []
@@ -5194,13 +5226,13 @@
         {
           "id": "BRN-0041",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0041 r2: adds the AES-GCM and HKDF addendum: sealing works in an HTTP action on a local backend; Convex cloud is unverified; the secret encoding must be fixed. This item was revised in the same change to match."
         },
         {
           "id": "BRN-0043",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0043 r2: notes that review 3 amends ruling 3 (proxy mandatory on Convex, no state cap) and ruling 5 (transient handshake sets no cookie). This item was revised in the same change to match."
         },
         {
@@ -5218,19 +5250,19 @@
         {
           "id": "BRN-0046",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the sign-out bucket among the changes applied after review 3, which review 8 ruling Q1 removes."
         },
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Security decision 4: the thumbprint check before signing, and hooks already committed when sign_failed revokes."
         },
         {
           "id": "BRN-0053",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read r2: Marked the points of review 7 that review 8 amends (detail 8's list of reads, detail 5's restore case) and recorded that detail 1's component-mutation check has run."
         }
       ],
@@ -5295,7 +5327,7 @@
         {
           "id": "BRN-0043",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0043 r2: notes that review 3 amends ruling 3 (proxy mandatory on Convex, no state cap) and ruling 5 (transient handshake sets no cookie). Checked against this item; no change needed here."
         },
         {
@@ -5371,7 +5403,7 @@
         {
           "id": "BRN-0043",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0043 r2: notes that review 3 amends ruling 3 (proxy mandatory on Convex, no state cap) and ruling 5 (transient handshake sets no cookie). Checked against this item; no change needed here."
         },
         {
@@ -5457,13 +5489,13 @@
         {
           "id": "BRN-0026",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read BRN-0026 r4: cut to the question and outcome; on Convex the proxy is mandatory, the proxy needs an explicit clientAddress and deletes forwarding headers, and the state cap is gone. This item was revised in the same change to match."
         },
         {
           "id": "BRN-0043",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0043 r2: notes that review 3 amends ruling 3 (proxy mandatory on Convex, no state cap) and ruling 5 (transient handshake sets no cookie). This item was revised in the same change to match."
         },
         {
@@ -5481,13 +5513,13 @@
         {
           "id": "BRN-0046",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the sign-out bucket among the changes applied after review 3, which review 8 ruling Q1 removes."
         },
         {
           "id": "BRN-0041",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "The spike addendum verified AES-GCM and HKDF in an HTTP action on a local backend."
         },
         {
@@ -5499,13 +5531,13 @@
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the point of review 4 that review 8 ruling Q1 amends (point b's token and handshake refusal bucket per address), so this record does not state it as the current plan."
         },
         {
           "id": "BRN-0050",
           "relation": "derives_from",
-          "reviewed_revision": 4,
+          "reviewed_revision": 5,
           "review_note": "Read r3: Marked item a of review 5, which review 8 ruling Q1 replaces (reverify start refusals counted toward the token and handshake refusal bucket, peeked before the read)."
         }
       ],
@@ -5588,13 +5620,13 @@
         {
           "id": "BRN-0041",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0041 r2: adds the AES-GCM and HKDF addendum: sealing works in an HTTP action on a local backend; Convex cloud is unverified; the secret encoding must be fixed. This item was revised in the same change to match."
         },
         {
           "id": "BRN-0043",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0043 r2: notes that review 3 amends ruling 3 (proxy mandatory on Convex, no state cap) and ruling 5 (transient handshake sets no cookie). This item was revised in the same change to match."
         },
         {
@@ -5612,13 +5644,13 @@
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Coverage review D2 (batch arithmetic ignored refresh rows) and check 2 (the read model was stated beyond what the spike measured)."
         },
         {
           "id": "BRN-0053",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read r2: Marked the points of review 7 that review 8 amends (detail 8's list of reads, detail 5's restore case) and recorded that detail 1's component-mutation check has run."
         }
       ],
@@ -5682,19 +5714,19 @@
         {
           "id": "BRN-0028",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read BRN-0028 r4: cut to the question and outcome; no contract changed. Checked against this item; no change needed here."
         },
         {
           "id": "BRN-0042",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Read BRN-0042 r1: the spike counted the three inline scripts and ran no CSP test."
         },
         {
           "id": "BRN-0043",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0043 r2: notes that review 3 amends ruling 3 (proxy mandatory on Convex, no state cap) and ruling 5 (transient handshake sets no cookie). Checked against this item; no change needed here."
         },
         {
@@ -5753,19 +5785,19 @@
         {
           "id": "BRN-0030",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read BRN-0030 r4: cut to the question and outcomes; no rule changed. This item was revised in the same change to match."
         },
         {
           "id": "BRN-0043",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0043 r2: notes that review 3 amends ruling 3 (proxy mandatory on Convex, no state cap) and ruling 5 (transient handshake sets no cookie). This item was revised in the same change to match."
         },
         {
           "id": "BRN-0042",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Read BRN-0042 r1: the spike showed WebKit and the other two browsers differ on cookies and SameSite, which is why the three-browser suite runs after each merge."
         },
         {
@@ -5777,7 +5809,7 @@
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Coverage review F1.2: the edge-case wording of review 2 point 7 was missing here."
         }
       ],
@@ -5841,7 +5873,7 @@
         {
           "id": "BRN-0015",
           "relation": "derives_from",
-          "reviewed_revision": 4,
+          "reviewed_revision": 5,
           "review_note": "Read BRN-0015 r3: the security requirements, which now say the proxy must not log request headers."
         },
         {
@@ -5930,19 +5962,19 @@
         {
           "id": "BRN-0024",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read BRN-0024 r4: cut to the question and outcome; a transient handshake failure now sets no cookie (ruling D) and only GET is handshaken. This item was revised in the same change to match."
         },
         {
           "id": "BRN-0042",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Read BRN-0042 r1: the spike showed the unguarded loop in all three browsers."
         },
         {
           "id": "BRN-0043",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read BRN-0043 r2: notes that review 3 amends ruling 3 (proxy mandatory on Convex, no state cap) and ruling 5 (transient handshake sets no cookie). This item was revised in the same change to match."
         },
         {
@@ -5954,13 +5986,13 @@
         {
           "id": "BRN-0046",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the sign-out bucket among the changes applied after review 3, which review 8 ruling Q1 removes."
         },
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Coverage review D1 and security decision 2 (the marker built with the URL API)."
         }
       ],
@@ -6036,13 +6068,13 @@
         {
           "id": "BRN-0046",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the sign-out bucket among the changes applied after review 3, which review 8 ruling Q1 removes."
         },
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Security finding 1 describes the session fixation and repeated sign-out this prevents."
         },
         {
@@ -6060,25 +6092,25 @@
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the point of review 4 that review 8 ruling Q1 amends (point b's token and handshake refusal bucket per address), so this record does not state it as the current plan."
         },
         {
           "id": "BRN-0050",
           "relation": "derives_from",
-          "reviewed_revision": 4,
+          "reviewed_revision": 5,
           "review_note": "Read r3: Marked item a of review 5, which review 8 ruling Q1 replaces (reverify start refusals counted toward the token and handshake refusal bucket, peeked before the read)."
         },
         {
           "id": "BRN-0053",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read r2: Marked the points of review 7 that review 8 amends (detail 8's list of reads, detail 5's restore case) and recorded that detail 1's component-mutation check has run."
         },
         {
           "id": "BRN-0055",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Review 8 (BRN-0055) rules on the last security look; this requirement carries its part."
         }
       ],
@@ -6151,31 +6183,31 @@
         {
           "id": "BRN-0046",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the sign-out bucket among the changes applied after review 3, which review 8 ruling Q1 removes."
         },
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Security decisions 1, 6 and 14 ask for the grace-window cost, the deployment-wide secrets and the honest description of the confirm click."
         },
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the point of review 4 that review 8 ruling Q1 amends (point b's token and handshake refusal bucket per address), so this record does not state it as the current plan."
         },
         {
           "id": "BRN-0053",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read r2: Marked the points of review 7 that review 8 amends (detail 8's list of reads, detail 5's restore case) and recorded that detail 1's component-mutation check has run."
         },
         {
           "id": "BRN-0055",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Review 8 (BRN-0055) rules on the last security look; this requirement carries its part."
         }
       ],
@@ -6245,19 +6277,19 @@
         {
           "id": "BRN-0046",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the sign-out bucket among the changes applied after review 3, which review 8 ruling Q1 removes."
         },
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Security findings 2 and 5: shared socket address, path pinning and header allowlist."
         },
         {
           "id": "BRN-0042",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "The Start spike left compressed bodies and a reverse proxy in front of Start untested."
         },
         {
@@ -6341,19 +6373,19 @@
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Coverage review check 6: nothing covered rotating the master or proxy secret."
         },
         {
           "id": "BRN-0046",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the sign-out bucket among the changes applied after review 3, which review 8 ruling Q1 removes."
         },
         {
           "id": "BRN-0053",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read r2: Marked the points of review 7 that review 8 amends (detail 8's list of reads, detail 5's restore case) and recorded that detail 1's component-mutation check has run."
         }
       ],
@@ -6412,13 +6444,13 @@
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Coverage review check 6: nothing on upgrades, breaking changes or component schema changes."
         },
         {
           "id": "BRN-0046",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the sign-out bucket among the changes applied after review 3, which review 8 ruling Q1 removes."
         }
       ],
@@ -6473,13 +6505,13 @@
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Coverage review check 6: no Node floor or version matrix."
         },
         {
           "id": "BRN-0046",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the sign-out bucket among the changes applied after review 3, which review 8 ruling Q1 removes."
         }
       ],
@@ -6533,7 +6565,7 @@
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Coverage review check 6: SECURITY.md had no response policy and depends on a remote that is not configured."
         }
       ],
@@ -6588,7 +6620,7 @@
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Coverage review check 6: the codes were listed but no requirement documents them."
         },
         {
@@ -6649,13 +6681,13 @@
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Coverage review check 6: nothing covered registering the GitHub app."
         },
         {
           "id": "BRN-0046",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the sign-out bucket among the changes applied after review 3, which review 8 ruling Q1 removes."
         }
       ],
@@ -6716,13 +6748,13 @@
         {
           "id": "BRN-0046",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the sign-out bucket among the changes applied after review 3, which review 8 ruling Q1 removes."
         },
         {
           "id": "BRN-0045",
           "relation": "derives_from",
-          "reviewed_revision": 2,
+          "reviewed_revision": 3,
           "review_note": "Security finding 14 and decision 3: a signed-out render never retried, and a transient failure should not clear a good session."
         },
         {
@@ -6740,13 +6772,13 @@
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 5,
+          "reviewed_revision": 6,
           "review_note": "Read r4: Marked the point of review 4 that review 8 ruling Q1 amends (point b's token and handshake refusal bucket per address), so this record does not state it as the current plan."
         },
         {
           "id": "BRN-0053",
           "relation": "derives_from",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "Read r2: Marked the points of review 7 that review 8 amends (detail 8's list of reads, detail 5's restore case) and recorded that detail 1's component-mutation check has run."
         }
       ],

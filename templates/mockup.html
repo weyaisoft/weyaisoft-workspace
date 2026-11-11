@@ -1,0 +1,59 @@
+<!doctype html>
+<!-- trace: BRN-0001 REQ-0001 -->
+<!-- Copy to PRD/mockups/REQ-NNNN.html, set data-requirement below, replace the trace IDs with the
+     requirement's own origins and ID, and map the file in PRD/traceability. Put the mock inside <main>. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup</title>
+<style>
+  :root { --bg: #f7f7f5; --fg: #1d1d1b; --muted: #6b6b66; --line: #d9d9d4; --bar: #ffffff; --ok: #1f7a3d; --no: #a3271f; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161615; --fg: #ececea; --muted: #9a9a94; --line: #34342f; --bar: #20201e; --ok: #5cc27d; --no: #f07a70; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.45 system-ui, sans-serif; }
+  main { padding: 16px 16px 72px; }
+  #review { position: fixed; right: 12px; bottom: 12px; left: 12px; max-width: 520px; margin-left: auto;
+            display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; padding: 6px 8px; background: var(--bar);
+            border: 1px solid var(--line); border-radius: 8px; font-size: 13px; }
+  #review b { white-space: nowrap; }
+  #review input { flex: 1 1 8em; min-width: 0; padding: 3px 6px; border: 1px solid var(--line); border-radius: 4px;
+                  background: transparent; color: var(--fg); font: inherit; }
+  #review a { cursor: pointer; text-decoration: none; white-space: nowrap; }
+  #review a[data-state=approved] { color: var(--ok); }
+  #review a[data-state=rejected] { color: var(--no); }
+  #review output { flex-basis: 100%; color: var(--muted); }
+  #review output:empty { display: none; }
+</style>
+</head>
+<body data-requirement="REQ-NNNN">
+<main>
+  <!-- The mock goes here. -->
+</main>
+<div id="review" aria-label="Review this mockup">
+  <b id="requirement"></b>
+  <input id="note" placeholder="Comment (optional)" aria-label="Comment">
+  <a data-state="approved" role="button" tabindex="0">✓ Approve</a>
+  <a data-state="rejected" role="button" tabindex="0">✕ Reject</a>
+  <output id="status" aria-live="polite"></output>
+</div>
+<script>
+  // Builds a one-line answer for the chat; the agent records it in the requirement's mockup.approval.
+  const requirement = document.body.dataset.requirement;
+  document.getElementById('requirement').textContent = requirement;
+  const status = document.getElementById('status');
+  async function answer(state) {
+    const note = document.getElementById('note').value.trim();
+    const text = requirement + ' mockup ' + state + (note ? ': ' + note : '');
+    try { await navigator.clipboard.writeText(text); status.textContent = 'Copied, paste in chat'; }
+    catch { status.textContent = text; }
+  }
+  for (const link of document.querySelectorAll('#review a')) {
+    link.addEventListener('click', () => answer(link.dataset.state));
+    link.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') answer(link.dataset.state); });
+  }
+</script>
+</body>
+</html>

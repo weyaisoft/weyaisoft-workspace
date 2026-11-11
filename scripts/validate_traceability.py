@@ -56,6 +56,8 @@ DOCUMENTS = {
 TRACKING_RECORDS = ("memory.yaml", "decisions.yaml", "patterns.yaml", "changelog.yaml")
 ID = re.compile(r"(?:BRN|REQ|ARC|IMP|TST|DOC)-[0-9]{4,}")
 ANNOTATION = re.compile(r"^\s*(?:#|//|<!--|/\*|\*|;)\s*trace:\s*(.*?)\s*(?:-->|\*/)?\s*$", re.M)
+RECORD_NAMES = {"brainstorm", "prd", "architecture", "implementation", "traceability", "adoption"}
+MOCKUP = re.compile(r"PRD/mockups/(REQ-[0-9]{4,})\.html")
 INLINE_SUFFIXES = {".py", ".js", ".ts", ".jsx", ".tsx", ".mjs", ".cjs", ".css", ".scss", ".html", ".md", ".yaml", ".yml", ".toml", ".sh", ".ps1", ".rs", ".go", ".java", ".c", ".h", ".cpp", ".cs", ".sql"}
 RELATIONS = {
     "derives_from": {"BRN": {"BRN"}, "REQ": {"BRN", "REQ"}},
@@ -269,6 +271,45 @@ def validate_items(root, items, graph, strict):
             safe_path(root, evidence["path"])
 
 
+def validate_rules(items):
+    """Every accepted standing rule reaches every active delivery task through its origins."""
+    rules = sorted(identity for identity, item in items.items()
+                   if item["kind"] == "standing_rule" and item["status"] == "accepted")
+    for identity, item in items.items():
+        if prefix(identity) == "IMP" and item["status"] != "retired" and item["kind"] != "method":
+            missing = [rule for rule in rules if rule not in item["origin_ids"]]
+            require(not missing, f"{identity}: does not derive from standing rule(s) {missing}; "
+                                 "link one of its requirements to them with derives_from")
+
+
+def validate_places(root, items, inventory):
+    """Each PRD file has one place: a record, the README, or a requirement's mockup."""
+    adoption_path = resolve_record(root / "PRD/adoption.yaml")
+    legacy = set(read_yaml(adoption_path).get("legacy_files", [])) if adoption_path.is_file() else set()
+    for path in sorted(legacy):
+        require(path in inventory, f"PRD/adoption: legacy file {path} no longer exists; remove it from legacy_files")
+    mocked = {}
+    for identity, item in items.items():
+        if "mockup" not in item:
+            continue
+        mockup = item["mockup"]
+        require(mockup["path"] == f"PRD/mockups/{identity}.html", f"{identity}: mockup must be PRD/mockups/{identity}.html")
+        safe_path(root, mockup["path"])
+        mocked[mockup["path"]] = identity
+        if item["status"] != "draft" and item["status"] != "retired":
+            require(mockup["approval"]["state"] == "approved", f"{identity}: an {item['status']} requirement needs its mockup approved")
+    for path in sorted(inventory):
+        if not path.startswith("PRD/") or path in legacy:
+            continue
+        name = PurePosixPath(path)
+        if len(name.parts) == 2 and (name.name == "README.md" or (name.stem in RECORD_NAMES and name.suffix in {".yaml", ".json"})):
+            continue
+        match = MOCKUP.fullmatch(path)
+        require(match is not None, f"{path}: PRD holds only the records, README.md and PRD/mockups/REQ-NNNN.html; "
+                                   "move it to its place (evidence/ for evidence, a record for facts)")
+        require(path in mocked, f"{path}: no requirement names this mockup; set {match.group(1)}.mockup")
+
+
 def validate_files(root, manifest, records, items, graph, strict):
     files = manifest["files"]
     paths = [entry["path"] for entry in files]
@@ -429,6 +470,7 @@ def validate(root, base=None, impact=None):
     graph = graph_for(items)
     validate_items(root, items, graph, strict=impact is None)
     files = validate_files(root, manifest, records, items, graph, strict=impact is None)
+    validate_places(root, items, repository_files(root))
     if impact:
         require(impact in items, f"Unknown impact ID: {impact}")
         affected_ids = affected(impact, graph)
@@ -437,6 +479,7 @@ def validate(root, base=None, impact=None):
         unreviewed = sorted(entry["path"] for entry in files if entry["path"] != manifest_path.relative_to(root).as_posix() and entry["reviewed_sha256"] != entry_hash(root, entry, inventory))
         return {"mode": "impact_only", "items": affected_ids, "files": affected_files, "unreviewed_files": unreviewed}
     validate_completion(items, files)
+    validate_rules(items)
     if base:
         validate_history(root, base, documents, items)
     return {"mode": "validation", "items": len(items), "files": len(files), "history_base": base}

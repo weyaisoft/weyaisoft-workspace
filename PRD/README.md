@@ -2,20 +2,38 @@
 # Planning and traceability
 
 Every substantive planning entry is an item with a permanent ID. Each item is
-defined once; other records link to it. The starter items describe only the adopted planning method. Product items are
-added from the adopting project's own intent, never copied from another product.
+defined once; other records link to it. The starter items describe the adopted planning method, plus one
+standing rule: schema driven. Product items are added from the adopting project's own intent, never copied
+from another product.
 
-| File | Item prefix | Examples of item kinds |
+Every item's `kind` comes from a fixed list for its stage, and the schema refuses any other:
+
+| File | Prefix | Kinds |
 | --- | --- | --- |
-| `brainstorm.json` | `BRN` | Idea, question, assumption, research finding |
-| `prd.json` | `REQ` | Requirement, goal, constraint, risk, acceptance criterion |
-| `architecture.json` | `ARC` | Component, interface, data model, design constraint |
-| `implementation.json` | `IMP`, `TST` | Delivery task, migration, acceptance test |
+| `brainstorm.json` | `BRN` | `idea`, `open_question`, `decision`, `research_finding`, `standing_rule`, `term` |
+| `prd.json` | `REQ` | `goal`, `requirement`, `constraint` |
+| `architecture.json` | `ARC` | `component`, `interface`, `data_model`, `constraint` |
+| `implementation.json` | `IMP`, `TST` | `task`, `spike`, `migration`; `automated_test`, `user_check` |
 
-Documents have `DOC` IDs. `kind` describes an item's purpose. Put long explanations
-in record `description` fields (escape line breaks in JSON strings); do not bury separately actionable items
-in prose. IDs, review notes, revision history, and evidence are record metadata,
-not additional product items requiring their own IDs.
+`method` is allowed in every stage for the planning-method starter items only. Some kinds carry typed fields:
+
+- `research_finding` needs `sources`: each with `ref` (URL or repository path) and `checked` (date).
+  Findings migrated from older records without sources carry `legacy_gaps: [sources]` instead.
+- `user_check` needs `steps`: what the user does and sees, in order. No other kind takes steps.
+- A requirement may carry `mockup`: `path` (always `PRD/mockups/<its ID>.html`) and `approval`
+  (`state` pending, approved or rejected; `date` once decided; optional `note`). An accepted,
+  implemented or verified requirement needs its mockup approved.
+- An accepted `standing_rule` applies to every delivery task: each active `IMP` must have it among its
+  `origin_ids`, which it gets when a requirement it implements derives from the rule.
+
+`PRD/` holds only these records, `README.md` and `mockups/REQ-NNNN.html`, each named by its requirement.
+Evidence lives outside it. Files that predate this rule are listed in the adoption record's
+`legacy_files` until they move to their place; nothing else is accepted. `scripts/spec.py render` prints
+the spec from the records; `scripts/spec.py ticket IMP-NNNN` reads back one task and its gaps.
+
+Documents have `DOC` IDs. Put long explanations in record `description` fields (escape line breaks in JSON strings); do not bury
+separately actionable items in prose. IDs, review notes, revision history, and evidence are record
+metadata, not additional product items requiring their own IDs.
 
 Keep accepted intent separate from optional designs. When an accepted entry contains
 an unapproved mechanism or alternative, retain the accepted behaviour on its existing
