@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 2,
+  "revision": 3,
   "document": "brainstorm",
   "status": "draft",
   "title": "Brainstorm",
@@ -27,10 +27,10 @@
     },
     {
       "id": "BRN-0002",
-      "revision": 1,
+      "revision": 2,
       "kind": "idea",
-      "title": "EVO_AUTH: a self-hosted sign-in system for the owner's projects",
-      "description": "A free, self-hosted, lightweight sign-in system that any of the owner's projects can drop in. It does the useful part of what Clerk does: sign-in, sessions, a user record, prebuilt React components and backend verification. There is no vendor account, no per-user pricing and no marketing email. Evo_Bench (Convex and TanStack Start) is the first user. Source: .design/evo-auth-spec.md, written by the Evo_Bench lead on 2026-11-11.",
+      "title": "EVO_AUTH: a self-hosted sign-in system any user or agent can configure in any repository",
+      "description": "A free, self-hosted, lightweight sign-in system that any user or agent can configure in any repository (BRN-0034). It does the useful part of what Clerk does: sign-in, sessions, a user record, prebuilt React components and backend verification. There is no vendor account, no per-user pricing and no marketing email. It is built as a proper, professional app that may be open-sourced. Phase 1 is GitHub sign-in on Convex and any Fetch-based framework; the TanStack Start and Convex app is the main example. Source: .design/evo-auth-spec.md, written by the spec's author on 2026-11-11 and amended by .design/evo-auth-spec-review-1.md, which wins where the two differ.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002"
@@ -40,16 +40,20 @@
         {
           "revision": 1,
           "summary": "Drafted from .design/evo-auth-spec.md section 1. Draft until the owner accepts the read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Reworded after review 1 point 11 (2026-11-11): the idea is no longer shaped around one first user. \"Any of the owner's projects\" and \"Evo_Bench is the first user\" give way to portability for any user or agent in any repository (BRN-0034). Phase 1 is stated as GitHub sign-in on Convex and any Fetch-based framework."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0003",
-      "revision": 1,
+      "revision": 2,
       "kind": "goal",
       "title": "Owner's goals in priority order",
-      "description": "1. No third-party sign-ups: the only outside account is the identity provider the end user picks (GitHub first). 2. Few dependencies: core has zero runtime dependencies (WebCrypto and fetch only); React and Convex are peer dependencies of their own packages; ask the owner before adding any dependency. 3. Reusable across projects, with Evo_Bench first. 4. Secure by default: this is security code and gets the strictest treatment.",
+      "description": "1. No third-party sign-ups: the only outside account is the identity provider the end user picks (GitHub first). 2. Few dependencies: core has zero runtime dependencies (WebCrypto and fetch only); React and Convex are peer dependencies of their own packages; the spec's rule is to ask the owner before adding any dependency, and review 1 point 10 approved a named list (REQ-0048). 3. Usable by any project: any user or agent can configure it in any repository, and it may be open-sourced (BRN-0034); no project comes first. 4. Secure by default: this is security code and gets the strictest treatment.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -59,14 +63,18 @@
         {
           "id": "BRN-0002",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "The goals rank what the product concept must protect first."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0002 r2: now describes a system any user or agent can configure in any repository, with phase 1 as GitHub sign-in on Convex and any Fetch-based framework, not an Evo_Bench-first product. Goal 3 and the dependency rule were reworded to match."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Drafted from .design/evo-auth-spec.md section 1. Draft until the owner accepts the read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Goal 3 reworded after review 1 point 11 and the owner's portability statement: usable by any project, user or agent in any repository, not \"Evo_Bench first\". The dependency rule now points at the list review 1 point 10 approved (REQ-0048)."
         }
       ],
       "evidence": []
@@ -86,8 +94,8 @@
         {
           "id": "BRN-0002",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Limits how the concept may borrow from Clerk."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0002 r2: now describes a system any user or agent can configure in any repository, with phase 1 as GitHub sign-in on Convex and any Fetch-based framework, not an Evo_Bench-first product. No change needed: the not-a-copy-of-Clerk constraint does not depend on who uses the product."
         }
       ],
       "history": [
@@ -113,8 +121,8 @@
         {
           "id": "BRN-0002",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Describes the product whose useful behaviour the concept rebuilds."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0002 r2: now describes a system any user or agent can configure in any repository, with phase 1 as GitHub sign-in on Convex and any Fetch-based framework, not an Evo_Bench-first product. No change needed: this finding records how Clerk works and does not depend on the audience; the Clerk detail review 1 adds is in BRN-0035, BRN-0036, BRN-0037, BRN-0038 and BRN-0040."
         }
       ],
       "history": [
@@ -140,8 +148,8 @@
         {
           "id": "BRN-0002",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Bounds the concept: these parts of Clerk are outside it."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0002 r2: now describes a system any user or agent can configure in any repository, with phase 1 as GitHub sign-in on Convex and any Fetch-based framework, not an Evo_Bench-first product. No change needed: the Clerk features left out of v1 are unchanged; review 1's phase 1 exclusions are in BRN-0017."
         }
       ],
       "history": [
@@ -154,10 +162,10 @@
     },
     {
       "id": "BRN-0007",
-      "revision": 1,
+      "revision": 2,
       "kind": "idea",
       "title": "Shape: a portable core with adapters",
-      "description": "One code path for the protocol and crypto; storage and HTTP are plugged in. packages/core: protocol, tokens, crypto, flows, storage interface (zero runtime dependencies). packages/convex: Convex adapter with tables, HTTP actions, auth.config helper, rate limits. packages/react: provider, hooks, components, Convex bridge, SSR helpers. packages/server: phase 2 standalone Node server with SQLite for non-Convex projects. examples/tanstack-convex: the acceptance app, mirroring Evo_Bench. Language: TypeScript, strict. Package manager: pnpm workspace. Distribution: not published to npm in v1 (publishing is the owner's call); projects consume it as a pnpm git dependency pinned to a tag. Licence: MIT.",
+      "description": "One code path for the protocol and crypto; storage and HTTP are plugged in. @evo-auth/core: protocol, tokens, crypto, flows, the Fetch handler, the storage adapter interface and the provider interface, with zero runtime dependencies and no import from Convex, React or any framework (a lint rule enforces it). @evo-auth/convex: the Convex adapter (tables, HTTP actions mounted with one call, auth.config helper, rate limits), a Convex component if the packaging spike passes and otherwise a library with prefixed tables (BRN-0032). @evo-auth/react: provider, hooks, components, Convex bridge, SSR helpers. The in-memory adapter for tests and the evo-auth CLI are in phase 1; which package holds each is for architecture. packages/server: phase 2 standalone Node server with SQLite. examples: the acceptance app, TanStack Start and Convex, which is the main example. Language: TypeScript, strict. Package manager: pnpm workspace. Build: tsc -b to ESM with exports maps and types, and a prepare script in each package so a git-tag install builds itself. Distribution: the packages are publish-ready from day one but nothing is published to npm yet (the npm scope check and first publish are the owner's); projects install them as a pnpm git dependency pinned to a tag, and moving to npm changes only how they are installed. Licence: MIT.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -168,30 +176,34 @@
         {
           "id": "BRN-0002",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Gives the concept its package structure and distribution."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0002 r2: now describes a system any user or agent can configure in any repository, with phase 1 as GitHub sign-in on Convex and any Fetch-based framework, not an Evo_Bench-first product. The shape was rewritten to match."
         },
         {
           "id": "BRN-0003",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Applies goals 2 and 3: a dependency-free core that other projects can reuse."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0003 r2: goal 3 is use by any project, user or agent in any repository, and the dependency rule points at the list review 1 approved. The shape was rewritten to match."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Drafted from .design/evo-auth-spec.md section 3. Draft until the owner accepts the read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Reshaped after review 1 points 9, 10 and 11: packages named @evo-auth/core, /convex and /react; core gains the Fetch handler, the storage and provider interfaces and an in-memory adapter and imports nothing from Convex, React or any framework; the Convex adapter is a component if the spike passes; builds are tsc -b to ESM with exports maps; packages are publish-ready from day one; the example app is the main example rather than a mirror of one project."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0008",
-      "revision": 1,
+      "revision": 2,
       "kind": "idea",
-      "title": "Session model: session row, rotating refresh cookie, short access token",
-      "description": "Session: a row (id, userId, createdAt, lastActiveAt, expiresAt, revokedAt, userAgent) in the app database, 30 days absolute and configurable. Refresh token: 256-bit random, stored as a SHA-256 hash, rotated on every use, in cookie evo_refresh (HttpOnly, Secure, SameSite=Lax, Path=/auth, first-party), living as long as the session. Access token: an ES256 JWT held in browser memory and sent as Authorization: Bearer, 5 minutes and configurable from 1 to 15. Rotation and reuse detection: each refresh issues a new refresh token and marks the old one used; a used token presented again revokes the whole session because it was stolen. The refresh cookie must be first-party to the app: either the auth endpoints share the app's site, or the app's server proxies /auth/* to them. Never store refresh tokens in localStorage. This replaces Clerk's CNAME and dev-browser workarounds. Server rendering needs no redirect handshake: the app server can call refresh internally when a request has a refresh cookie but no valid access token. Access token claims: iss (the deployment URL), aud (app id, always checked), sub (our user id), sid, iat, nbf, exp, jti, v: 1, plus name and picture. Claims stay stable between refreshes so Convex queries do not re-run; only the time claims and jti change. Signing keys: ES256; the private key lives in an environment variable, never in the database, code or logs; each key has a kid; JWKS is published at /.well-known/jwks.json and a retired key stays there until every token it signed has expired; rotation is a documented command.",
+      "title": "Session model: session row, three cookies, rotating refresh token, short access token",
+      "description": "Session: a row (id, userId, createdAt, lastActiveAt, lastVerifiedAt, expiresAt, revokedAt, userAgent) in the app database, 30 days absolute and configurable. Three cookies (review 1 point 1): the access token in __Host-evo_session (HttpOnly, Secure, SameSite=Lax, Path=/, access-token lifetime); the refresh token in __Secure-evo_refresh (HttpOnly, Secure, SameSite=Lax, Path={basePath}, default /auth, session lifetime); and __Host-evo_uat, the last sign-in or sign-out time, 0 when signed out, not secret (Secure, SameSite=Lax, Path=/, session lifetime). Names come from cookies.prefix (default evo). On http://localhost in development the __Host- and __Secure- prefixes and the Secure flag are dropped; the config check refuses any other http:// origin. The refresh cookie never reaches page routes. Refresh token: 256-bit random, stored as a SHA-256 hash, and exchanged only by rotating it. Access token: ES256 JWT, 5 minutes and configurable from 1 to 15, sent as Authorization: Bearer to backends. Server rendering (point 2): a valid session cookie is signed in; no session cookie and evo_uat at 0 or missing is signed out; an expired or missing session cookie with evo_uat above 0 gets a 307 to {basePath}/handshake?redirect=<relative path>, which rotates the refresh token, sets new session and uat cookies and returns a 307 to the redirect. If the refresh fails, the handshake clears the cookies, sets evo_uat=0 and redirects, so a failure cannot loop. Browser refresh: POST {basePath}/token rotates, one refresh at a time across tabs with the Web Locks API. Rotation and reuse: every exchange rotates; within refresh.reuseGraceSeconds (default 30, maximum 60, 0 turns it off) the immediately previous token may be exchanged again and issues a sibling for the same session; when one sibling is used the others are invalidated; any other reuse revokes the session; every reuse and revocation is recorded in authEvents. Cookies are first-party to the app: the auth endpoints share the app's site or the app's server proxies {basePath}/* to them. Nothing goes in localStorage. Claims: iss (exactly publicUrl), aud (app id, always checked), sub, sid, iat, nbf, exp, jti, v: 1, name and picture; between refreshes only the time claims and jti change. Signing keys: ES256, private key in env, a kid per key, JWKS at {publicUrl}/.well-known/jwks.json, a retired key kept there until every token it signed has expired, rotation by evo-auth keys rotate. Rejected by review 1: the Path=/ refresh cookie (BRN-0023), the non-rotating server read (BRN-0024) and \"iss is the deployment URL\" (BRN-0027).",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -202,8 +214,8 @@
         {
           "id": "BRN-0002",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Defines the sessions the concept promises."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0002 r2: now describes a system any user or agent can configure in any repository, with phase 1 as GitHub sign-in on Convex and any Fetch-based framework, not an Evo_Bench-first product. The session model was rewritten to match."
         },
         {
           "id": "BRN-0005",
@@ -216,16 +228,20 @@
         {
           "revision": 1,
           "summary": "Drafted from .design/evo-auth-spec.md section 4. Draft until the owner accepts the read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Rewritten after review 1 points 1, 2, 3, 6 and 7: three cookies replace the single Path=/auth refresh cookie; server rendering uses a handshake and the refresh token is only ever exchanged by rotating it, with a reuse grace window; iss is the one configured publicUrl; sessions gain lastVerifiedAt; JWKS moves under publicUrl and key rotation is the evo-auth keys command."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0009",
-      "revision": 1,
+      "revision": 2,
       "kind": "idea",
       "title": "Sign-in providers: GitHub OAuth first",
-      "description": "Phase 1 is GitHub OAuth only: authorization code flow with state and PKCE S256; the token exchange still needs client_secret. state and code_verifier live in a short-lived row: 10 minutes, single use, hashed state. On callback, read the GitHub numeric id, login, name and avatar URL and upsert accounts by (provider, providerUserId). Never match accounts by email: email-based auto-linking lets someone take over an account through an unverified address. Do not request the email scope in v1; comments need no email. Phase 2 candidates, for the owner to decide: Google OAuth, passkeys (WebAuthn), email one-time codes. Email needs a mail sender, which is a new account and so the owner's call.",
+      "description": "Phase 1 is GitHub OAuth only, behind a provider interface so the core assumes no particular provider: authorization code flow with state and PKCE S256; the token exchange still needs client_secret; the callback is {publicUrl}/github/callback. state and code_verifier live in a short-lived row: 10 minutes, single use, hashed state. The attempt is tied to the starting browser by the __Host-evo_oauth cookie (BRN-0033). On callback, read the GitHub numeric id, login, name and avatar URL and upsert accounts by (provider, providerUserId). Never match accounts by email: email-based auto-linking lets someone take over an account through an unverified address. Do not request the email scope in v1; comments need no email. Enabled providers are configuration. Phase 2 candidates: the generic OAuth/OIDC provider (review 1), Google OAuth, passkeys (WebAuthn), email one-time codes. Email needs a mail sender, which is a new account and so the owner's call.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -236,30 +252,34 @@
         {
           "id": "BRN-0002",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Defines how users sign in to the concept."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0002 r2: now describes a system any user or agent can configure in any repository, with phase 1 as GitHub sign-in on Convex and any Fetch-based framework, not an Evo_Bench-first product. The provider text was revised to match."
         },
         {
           "id": "BRN-0003",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Applies goal 1: GitHub is the only outside account."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0003 r2: goal 3 is use by any project, user or agent in any repository, and the dependency rule points at the list review 1 approved. The provider text was revised to match."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Drafted from .design/evo-auth-spec.md section 5. Draft until the owner accepts the read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Added after review 1 point 11 and point 3: a provider interface with GitHub as the first implementation; the callback URL comes from publicUrl; the sign-in attempt is bound to the starting browser by the oauth cookie; the generic OAuth/OIDC provider is phase 2."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0010",
-      "revision": 1,
+      "revision": 2,
       "kind": "idea",
-      "title": "Auth HTTP surface",
-      "description": "GET /auth/:provider/start?redirect= creates state and PKCE, then redirects to the provider; redirect must match the allowlist. GET /auth/:provider/callback checks state, exchanges the code, upserts user and account, creates the session, sets evo_refresh, then redirects. POST /auth/token rotates the refresh cookie and returns { accessToken, expiresAt }. POST /auth/signout revokes the session and clears the cookie. GET /auth/session returns the current user and session summary (allow-listed fields only). GET /.well-known/jwks.json returns the public keys. POST endpoints check Origin against the allowlist (CSRF), on top of SameSite=Lax. Every error is one generic refusal with a reason code; nothing echoes input and nothing leaks whether a user exists. Rate-limit start, callback and token per IP hash and per session with a fixed-window counter in storage; no library.",
+      "title": "Auth HTTP surface under {basePath}",
+      "description": "Under {basePath} (default /auth): GET {basePath}/:provider/start?redirect= creates state and PKCE, sets __Host-evo_oauth and redirects to the provider. redirect is a relative path or an absolute URL whose origin is in allowedRedirectOrigins; anything else falls back to afterSignInUrl and records a warning event. GET {basePath}/:provider/callback checks the oauth cookie and state, exchanges the code, upserts user and account, creates the session, sets the three cookies and redirects. GET {basePath}/handshake?redirect=<relative path> rotates the refresh token, sets new session and uat cookies and returns a 307. POST {basePath}/token rotates and returns { accessToken, expiresAt }. POST {basePath}/signout revokes the session and clears the cookies. GET {basePath}/session returns the current user and a session summary (allow-listed fields). Self-service, each needing a Bearer access token whose session is live and whose user is not banned: GET {basePath}/me (user, linked accounts, current session), GET {basePath}/sessions, POST {basePath}/sessions/revoke, POST {basePath}/account/delete (needs reverification). GET {publicUrl}/.well-known/jwks.json returns the public keys. POST endpoints check Origin on top of SameSite=Lax. Every error is one generic refusal with a reason code; nothing echoes input or reveals whether a user exists. Rate limits on start, callback and token count per client-address HMAC, per session and per provider account where one is known, with a fixed-window counter in storage and no library. Client address: when proxy.secret is set, only from X-Evo-Client-IP together with X-Evo-Proxy-Secret (constant-time check), and requests without the secret are refused; without it, the connection address, trusting no forwarded header.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -273,30 +293,34 @@
         {
           "id": "BRN-0008",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Exposes the session model's refresh, sign-out and key publication over HTTP."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0008 r2: three cookies (session, refresh on Path={basePath}, uat), a three-state server render with a handshake, rotation-only refresh with a reuse grace window, iss = publicUrl, sessions with lastVerifiedAt. The endpoint text was revised to match the new session model and providers."
         },
         {
           "id": "BRN-0009",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Exposes the provider start and callback steps over HTTP."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0009 r2: GitHub sits behind a provider interface, the callback is {publicUrl}/github/callback, the attempt is bound to the browser by the oauth cookie, and the generic OAuth/OIDC provider is phase 2. The endpoint text was revised to match the new session model and providers."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Drafted from .design/evo-auth-spec.md section 6. Draft until the owner accepts the read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Rewritten after review 1 points 1 to 8: every path sits under {basePath}; added handshake, me, sessions, sessions/revoke and account/delete; JWKS under publicUrl; redirect rule is Clerk's origin rule with a fallback, not an exact allowlist; the proxy secret and client-address header; rate limits also per provider account."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0011",
-      "revision": 1,
+      "revision": 2,
       "kind": "idea",
       "title": "Data model behind a storage interface",
-      "description": "users: id, displayName, avatarUrl, createdAt, updatedAt, bannedAt?, deletedAt?, publicMetadata (readable by the client), privateMetadata (server only). accounts: userId, provider, providerUserId (unique with provider), login, linkedAt. sessions: id, userId, createdAt, lastActiveAt, expiresAt, revokedAt, userAgent. refreshTokens: sessionId, tokenHash (unique), usedAt?, expiresAt. oauthStates: stateHash (unique), provider, codeVerifier, redirect, expiresAt. rateLimits: key, windowStart, count. authEvents: type (sign_in, sign_out, refresh_reuse, ban, delete and so on), userId?, sessionId?, at; never tokens, secrets or raw IPs. Indexes are named by_<fields>. All writes go through the adapter's functions; the app never writes these tables directly. The Convex tables live in the adapter.",
+      "description": "users: id, displayName, avatarUrl, createdAt, updatedAt, bannedAt?, deletedAt?, publicMetadata (readable by the client), privateMetadata (server only), both typed with TypeScript generics. accounts: userId, provider, providerUserId (unique with provider), login, linkedAt. sessions: id, userId, createdAt, lastActiveAt, lastVerifiedAt, expiresAt, revokedAt, userAgent. refreshTokens: sessionId, tokenHash (unique), usedAt?, expiresAt, and whatever the grace window needs to tell the immediately previous token and its siblings apart and to invalidate siblings (the shape is for architecture). oauthStates: stateHash (unique), nonceHash, provider, codeVerifier, redirect (stored here, never read from the callback query), expiresAt. rateLimits: key, windowStart, count, with keys built from the address HMAC, the session or the provider account. authEvents: type (sign_in, sign_out, refresh_reuse, session revocation, ban, delete, redirect-fallback warning and so on), userId?, sessionId?, at; never tokens, secrets or raw IPs. Addresses are stored only as an HMAC-SHA256 with IPv6 cut to /64. Indexes are named by_<fields>. All writes go through the adapter's functions and the app never writes these tables directly; as a Convex component that holds by construction, as a library with prefixed tables it holds by convention (BRN-0032). The Convex tables live in the Convex adapter; the in-memory adapter implements the same interface.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -310,30 +334,34 @@
         {
           "id": "BRN-0008",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Stores the session and refresh-token records the session model needs."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0008 r2: three cookies (session, refresh on Path={basePath}, uat), a three-state server render with a handshake, rotation-only refresh with a reuse grace window, iss = publicUrl, sessions with lastVerifiedAt. The data model was revised to match."
         },
         {
           "id": "BRN-0009",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Stores the accounts and OAuth state the provider flow needs."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0009 r2: GitHub sits behind a provider interface, the callback is {publicUrl}/github/callback, the attempt is bound to the browser by the oauth cookie, and the generic OAuth/OIDC provider is phase 2. The data model was revised to match."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Drafted from .design/evo-auth-spec.md section 7. Draft until the owner accepts the read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Updated after review 1 points 2, 3, 4, 5 and 11: sessions gain lastVerifiedAt; oauthStates keep a nonce hash; refresh tokens must express the grace window; rate-limit keys use an HMAC of the address, the session and the provider account; metadata is typed; Convex isolation depends on the packaging spike."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0012",
-      "revision": 1,
+      "revision": 2,
       "kind": "idea",
       "title": "Backend API for the app's server code",
-      "description": "verifyAccessToken(token): local verification (signature, iss, aud, exp, nbf and kid lookup) returning claims or a typed failure. getUser, listUsers (paged), banUser and unbanUser (ban revokes all sessions), revokeSession, revokeAllSessions, deleteUser (hard delete of accounts and sessions, user row anonymised, for GDPR), setPublicMetadata, setPrivateMetadata. In-process hooks: onUserCreated, onUserUpdated, onUserDeleted, onSignIn. In Convex these run in the same transaction, so the app keeps its own user data in step without webhooks. No dashboard in v1. Admin actions are functions the app exposes as it sees fit, plus a small CLI for key rotation and banning.",
+      "description": "verifyAccessToken(token): local verification (signature, iss, aud, exp and nbf with the configured clock skew, and kid lookup) returning claims or a typed failure. getUser, listUsers (paged), banUser and unbanUser (ban revokes all sessions), revokeSession, revokeAllSessions, deleteUser (hard delete of accounts and sessions, user row anonymised, for GDPR), setPublicMetadata and setPrivateMetadata, typed with TypeScript generics. In-process hooks: onUserCreated, onUserUpdated, onUserDeleted, onSignIn. In Convex they run in the same transaction so the app keeps its own user data in step without webhooks; as a library that is by construction, as a component it is the first condition of the packaging spike (BRN-0039). A hook that throws stops the commit. No dashboard in v1; admin actions are functions the app exposes as it sees fit. The CLI is evo-auth: init, keys generate|rotate and check (BRN-0034). Review 1 does not list banning among its commands, where the spec had \"a small CLI for key rotation and banning\"; banning stays a server function.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -348,30 +376,34 @@
         {
           "id": "BRN-0008",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Verifies the session model's access tokens and revokes its sessions."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0008 r2: three cookies (session, refresh on Path={basePath}, uat), a three-state server render with a handshake, rotation-only refresh with a reuse grace window, iss = publicUrl, sessions with lastVerifiedAt. The backend API text was revised to match."
         },
         {
           "id": "BRN-0011",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Reads and changes the user, account and session records."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0011 r2: sessions gain lastVerifiedAt, oauthStates a nonceHash, refreshTokens must express the grace window, rate-limit keys use HMAC addresses, and metadata is typed. The backend API text was revised to match."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Drafted from .design/evo-auth-spec.md section 8. Draft until the owner accepts the read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Updated after review 1 points 9 and 11: typed metadata, clock skew in verification, the evo-auth CLI (init, keys generate|rotate, check) replaces \"a small CLI for key rotation and banning\", and the same-transaction hook claim depends on the packaging spike."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0013",
-      "revision": 1,
+      "revision": 2,
       "kind": "idea",
       "title": "Convex adapter",
-      "description": "An auth.config.ts helper returns a customJwt provider: issuer, applicationID (checked against aud), algorithm ES256, and jwks as a data URI built from the public keys in env, so the deployment does not fetch itself. HTTP actions mount the endpoints in convex/http.ts with one call. ctx.auth.getUserIdentity() gives subject = our user id, plus name and pictureUrl from the standard claims; check the exact field mapping against Convex's UserIdentity type. Test with convex-test and Vitest.",
+      "description": "An auth.config.ts helper returns a customJwt provider: issuer (exactly publicUrl, the same value as the iss claim and the base of provider callbacks), applicationID (checked against aud), algorithm ES256, and jwks as a data URI built from the public keys in env, so the deployment does not fetch itself. HTTP actions mount the endpoints from the app's own convex/http.ts with one call. ctx.auth.getUserIdentity() gives subject = our user id, plus name and pictureUrl from the standard claims; check the exact field mapping against Convex's UserIdentity type. Packaging: a Convex component is preferred and a library with prefixed tables is the fallback; the Convex packaging spike decides (BRN-0032, BRN-0039). Test the adapter with convex-test and Vitest; core's own tests run on the in-memory adapter.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -388,36 +420,40 @@
         {
           "id": "BRN-0007",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Fills the packages/convex slot of the package shape."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0007 r2: packages are @evo-auth/core, /convex and /react; core holds the Fetch handler and the storage and provider interfaces and imports no framework; the Convex adapter is a component if the spike passes; packages are publish-ready. The Convex adapter text was revised to match."
         },
         {
           "id": "BRN-0010",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Hosts the HTTP surface as Convex HTTP actions."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0010 r2: all routes sit under {basePath}; handshake, me, sessions, sessions/revoke and account/delete are added; the redirect rule is origin-based with a fallback; the client address comes only through the proxy header and secret. The Convex adapter text was revised to match."
         },
         {
           "id": "BRN-0011",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Implements the storage interface as Convex tables."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0011 r2: sessions gain lastVerifiedAt, oauthStates a nonceHash, refreshTokens must express the grace window, rate-limit keys use HMAC addresses, and metadata is typed. The Convex adapter text was revised to match."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Drafted from .design/evo-auth-spec.md section 9. Draft until the owner accepts the read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Updated after review 1 points 6 and 9: the issuer is publicUrl; the adapter is a component if the spike passes and a library otherwise; core's tests run on the in-memory adapter."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0014",
-      "revision": 1,
+      "revision": 2,
       "kind": "idea",
       "title": "React package",
-      "description": "AuthProvider holds the access token in memory and refreshes it before expiry; one refresh can be in flight at a time, shared across tabs with BroadcastChannel. Hooks: useAuth() gives { isLoaded, isSignedIn, userId, sessionId, getToken() }; useUser() gives { isLoaded, user }; useSessions(). Control components: SignedIn, SignedOut, AuthLoading, RedirectToSignIn. Unstyled components: SignInButton provider=github, SignOutButton. Styled components: SignIn (a card listing configured providers), UserButton (avatar menu: profile, sign out), UserProfile (linked accounts, active sessions with revoke, delete account). Styling: CSS variables for every colour, radius and font, with no hard-coded colours. Components are small, keyboard accessible, meet WCAG 2.2 AA contrast with default tokens and work at phone width. Convex bridge: ConvexProviderWithEvoAuth, built on Convex's ConvexProviderWithAuth with { isLoading, isAuthenticated, fetchAccessToken }. SSR helper (TanStack Start first): getAuth(request) verifies the access token or refreshes internally from the cookie, and returns the same shape as useAuth().",
+      "description": "AuthProvider holds the access token in memory, takes initialState from the server (BRN-0028) and refreshes before expiry, straight away if the token expires within 30 seconds. One refresh is in flight at a time across tabs, using the Web Locks API, with BroadcastChannel sharing the result. Hooks: useAuth() gives { isLoaded, isSignedIn, userId, sessionId, getToken() }; useUser() gives { isLoaded, user }; useSessions(). Control components: SignedIn, SignedOut, AuthLoading, RedirectToSignIn (sends the current path and query). Unstyled components: SignInButton provider=github, SignOutButton. Styled components: SignIn (a card listing configured providers), UserButton (avatar menu: profile, sign out), UserProfile (linked accounts, active sessions with revoke, delete account, which sends the user through the provider again when reverification is required). Styling: CSS variables for every colour, radius and font, with no hard-coded colours, an appearance option for CSS variables and class-name slots, and overridable UI strings (English only). Components are small, keyboard accessible, meet WCAG 2.2 AA contrast with default tokens and work at phone width. Convex bridge: ConvexProviderWithEvoAuth, built on Convex's ConvexProviderWithAuth with { isLoading, isAuthenticated, fetchAccessToken }. SSR helper: getAuth(request) returns { state, accessToken?, expiresAt?, user? }; it passes on the access token it already verified from the session cookie and mints nothing. It works with any Fetch-based framework; TanStack Start is the main example.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -431,30 +467,34 @@
         {
           "id": "BRN-0007",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Fills the packages/react slot of the package shape."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0007 r2: packages are @evo-auth/core, /convex and /react; core holds the Fetch handler and the storage and provider interfaces and imports no framework; the Convex adapter is a component if the spike passes; packages are publish-ready. The React package text was revised to match."
         },
         {
           "id": "BRN-0008",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Holds and refreshes the session model's access token in the browser and on the server."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0008 r2: three cookies (session, refresh on Path={basePath}, uat), a three-state server render with a handshake, rotation-only refresh with a reuse grace window, iss = publicUrl, sessions with lastVerifiedAt. The React package text was revised to match."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Drafted from .design/evo-auth-spec.md section 10. Draft until the owner accepts the read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Updated after review 1 points 4, 7, 8 and 11: getAuth returns { state, accessToken?, expiresAt?, user? } and AuthProvider takes initialState; Web Locks single-flight across tabs; RedirectToSignIn sends path and query; appearance and localization; account deletion goes through reverification; the Fetch handler serves any framework and TanStack Start is the main example."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0015",
-      "revision": 1,
+      "revision": 2,
       "kind": "constraint",
       "title": "Security requirements, all mandatory",
-      "description": "Tokens: 256-bit random from crypto.getRandomValues, stored only as SHA-256 hashes, compared in constant time. PKCE S256 and single-use state on every OAuth flow. Exact-match redirect allowlist, so there are no open redirects. Cookies: HttpOnly, Secure, SameSite=Lax, first-party, narrow Path. Secrets (client secret, private keys) only in environment variables; never logged, returned or stored in tables. Logs name events, never tokens or arguments. Refresh reuse revokes the session. A ban revokes all sessions. Revocation takes effect within one access-token lifetime. Unknown or malformed input gets one generic refusal. Do not guess. No inline scripts in components, so they work under a strict CSP.",
+      "description": "Tokens: 256-bit random from crypto.getRandomValues, stored only as SHA-256 hashes, compared in constant time. PKCE S256 and single-use state on every OAuth flow, with the attempt bound to the starting browser by the __Host-evo_oauth cookie. Redirects: a relative path (one leading /, not // or /\\) or an absolute URL whose origin is in allowedRedirectOrigins (exact origins, no RegExps); anything else falls back to afterSignInUrl and records a warning, so there are no open redirects. Cookies: the refresh cookie is HttpOnly, Secure, SameSite=Lax, first-party and limited to Path={basePath}; the session cookie is HttpOnly on Path=/; the uat cookie holds no secret and is not HttpOnly; development on http://localhost drops the prefixes and Secure. The refresh token is only ever exchanged by rotating it, and reuse outside the grace window revokes the session. Secrets (client secret, private keys, the master secret, the proxy secret) only in environment variables; never logged, returned or stored in tables. Logs name events, never tokens or arguments. A ban revokes all sessions. Revocation takes effect within one access-token lifetime. Account deletion needs recent proof of identity (reverification). Unknown or malformed input gets one generic refusal. Do not guess. No inline scripts in components, so they work under a strict CSP.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -465,24 +505,28 @@
         {
           "id": "BRN-0003",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Spells out goal 4, secure by default, as rules every part must meet."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0003 r2: goal 3 is use by any project, user or agent in any repository, and the dependency rule points at the list review 1 approved. The security requirements were revised to match."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Drafted from .design/evo-auth-spec.md section 11. Draft until the owner accepts the read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Updated after review 1 points 1, 2, 3, 4, 5 and 8: the exact-match redirect allowlist becomes the origin rule with a fallback; cookies are no longer all narrow-Path (the session and uat cookies are Path=/, the uat cookie is not HttpOnly); the refresh token is only exchanged by rotating; login CSRF, reverification and the proxy secret added."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0016",
-      "revision": 1,
+      "revision": 2,
       "kind": "idea",
       "title": "Tests and acceptance",
-      "description": "Unit and integration tests (Vitest, convex-test) must cover: a state mismatch, a reused state, an expired state, a missing or wrong PKCE verifier; access tokens that are expired, not yet valid, from the wrong aud or iss, of unknown kid, or with a tampered signature; refresh rotation, reuse of a rotated token revoking the session, and refresh after sign-out failing; a banned user can neither sign in nor refresh; key rotation, where old tokens still verify until expiry and new tokens use the new key; rate limits that trip and reset; a redirect allowlist that rejects anything off-list; deleteUser leaving no account or session rows. Use a fake GitHub (a local test double of the authorize and token endpoints); no live GitHub calls in tests. Phase 1 is done when all of these pass on examples/tanstack-convex: 1. Sign in with GitHub, see the avatar in UserButton, and a Convex mutation reads the identity. 2. Reload the page: a server-rendered page shows the signed-in state with no flash and no redirect. 3. Leave it running past several access-token lifetimes: requests keep working and refresh happens in the background. 4. Sign out in one tab: the other tab is signed out within one token lifetime. 5. Revoke a session from UserProfile in another browser: that browser loses access within one token lifetime. 6. pnpm why shows no runtime dependency in core and only peer dependencies in react and convex.",
+      "description": "Unit and integration tests (Vitest, convex-test) must cover: a state mismatch, a reused state, an expired state, a missing or wrong PKCE verifier, and a callback without or with the wrong oauth cookie; access tokens that are expired, not yet valid, from the wrong aud or iss, of unknown kid, or with a tampered signature, and clock skew at its edges; refresh rotation, reuse of a rotated token revoking the session, the grace window (previous token accepted inside it, refused outside, siblings invalidated), and refresh after sign-out failing; the three server-rendering states and a failed handshake that clears the cookies without looping; a banned user can neither sign in nor refresh; key rotation, where old tokens still verify until expiry and new tokens use the new key; rate limits that trip and reset; a redirect that is off-list falling back to afterSignInUrl with a warning; reverification before account deletion; the proxy secret and client-address header; configuration errors and the evo-auth commands; deleteUser leaving no account or session rows. Use a fake GitHub written with node:http and no dependency; no live GitHub calls in tests. Phase 1 is done when all of these pass on the example app (TanStack Start and Convex): 1. Sign in with GitHub, see the avatar in UserButton, and a Convex mutation reads the identity. 2. Reload the page: a server-rendered page shows the signed-in state with no flash, with no redirect while the session cookie is valid and at most one handshake redirect when the access token has expired. 3. Leave it running past several access-token lifetimes: requests keep working and refresh happens in the background. 4. Sign out in one tab: the other tab is signed out within one token lifetime. 5. Revoke a session from UserProfile in another browser: that browser loses access within one token lifetime. 6. pnpm why shows no runtime dependency in core and only peer dependencies in react and convex. 7 (review 1). Core's full test suite passes on the in-memory adapter with no Convex import. 8 (review 1). evo-auth check on a fresh clone reports every missing setting by name.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -492,24 +536,28 @@
         {
           "id": "BRN-0002",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "States how the concept is proven to work."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0002 r2: now describes a system any user or agent can configure in any repository, with phase 1 as GitHub sign-in on Convex and any Fetch-based framework, not an Evo_Bench-first product. Tests and acceptance were revised to match the reworded product."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Drafted from .design/evo-auth-spec.md section 12. Draft until the owner accepts the read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Updated after review 1 points 2 to 8 and 11: tests added for the handshake, the grace window, login CSRF, the redirect fallback, reverification, the proxy secret, configuration and the CLI; the redirect test changes from \"rejects\" to \"falls back\"; two acceptance additions; acceptance check 2 allows the one handshake redirect that review 1 introduces."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0017",
-      "revision": 1,
+      "revision": 2,
       "kind": "scope",
-      "title": "Phases",
-      "description": "Phase 1 (what Evo_Bench needs): core, Convex adapter, React package, GitHub provider, the example app, with the security requirements and the tests and acceptance passing. Phase 2 (any project): the standalone server package (Node HTTP and SQLite, same core). It adds signed webhooks for apps whose database is elsewhere: HMAC-SHA256, id and timestamp headers, at-least-once delivery, dedupe by id. More providers come only as the owner picks them. Phase 3 (if a project needs it): organisations, roles and permissions in an o claim like Clerk's, and invitations.",
+      "title": "Phases and what phase 1 leaves out",
+      "description": "Phase 1: GitHub sign-in on Convex and any Fetch-based framework. It covers core with the Fetch handler, the storage adapter interface and the in-memory adapter; the Convex adapter; the React package; the GitHub provider; the evo-auth CLI; the example app (TanStack Start and Convex); public-project basics and publish-ready packages; with the security requirements and the tests and acceptance passing. Left out of phase 1 (review 1 point 11): a dashboard; Clerk-style development and production instance keys (one env set per deployment is enough); JWT templates; satellite and multi-domain setups; organisations; webhooks (phase 2, with the standalone server); language packs (English only, overridable); RegExp redirect origins; impersonation; MFA and passkeys; the generic OAuth/OIDC provider (phase 2). Phase 2 (any project): the standalone server package (Node HTTP and SQLite, same core); signed webhooks for apps whose database is elsewhere (HMAC-SHA256, id and timestamp headers, at-least-once delivery, dedupe by id); the generic OAuth/OIDC provider. More providers come only as the owner picks them. Phase 3 (if a project needs it): organisations, roles and permissions in an o claim like Clerk's, and invitations.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -519,24 +567,28 @@
         {
           "id": "BRN-0002",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Orders the concept's delivery and keeps later capabilities visible."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0002 r2: now describes a system any user or agent can configure in any repository, with phase 1 as GitHub sign-in on Convex and any Fetch-based framework, not an Evo_Bench-first product. The phases were revised to match."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Drafted from .design/evo-auth-spec.md section 13. Draft until the owner accepts the read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Reworded after review 1 point 11: phase 1 is \"GitHub sign-in on Convex and any Fetch-based framework\", not \"what Evo_Bench needs\". Added the phase 1 exclusions review 1 lists, and moved webhooks and the generic OAuth/OIDC provider to phase 2."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0018",
-      "revision": 1,
+      "revision": 2,
       "kind": "method",
-      "title": "Working rules for the build",
-      "description": "Planning before code: write the repo's PRD and architecture from the spec, and read back the interpretation to the owner before building. Use the same development method as Evo_Bench (D:/Projects/Evo_Bench/AGENTS.md, Development method): one branch per change, affected tests once on the finished commit, one review stage, local merge, and no paid CI. Security code gets up to 5 review rounds. Agents are Claude only: Opus 5.5 high for auth logic and review, Sonnet 5.5 medium to high for well-specified work, Haiku 5.5 medium to high for mechanical work. The edge-case rule applies, but security findings are never dismissed as edge cases.",
+      "title": "Working rules for the build are this repository's rules, not product requirements",
+      "description": "Planning before code: write the repo's PRD and architecture from the spec and read back the interpretation to the owner before building. The spec's section 14 also asked for another repository's development method (one branch per change, affected tests once on the finished commit, one review stage, local merge, no paid CI, up to 5 review rounds for security code), Claude-only agents with set models, and the edge-case rule with security findings never dismissed as edge cases. Review 1 point 11 removes these from the spec: they are working rules for this repository's own AGENTS.md and agents.json, not product requirements. AGENTS.md and agents.json stay the authority for method and models; whether they change to match section 14 is not settled by review 1 (BRN-0030). How design points are settled: the owner does not take design questions (\"you need to speak to the agent who wrote the spec\"), so the open points were settled by the spec's author from Clerk research, at the owner's direction (review 1). They are not owner decisions.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -546,14 +598,18 @@
         {
           "id": "BRN-0002",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Says how the concept is to be built."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0002 r2: now describes a system any user or agent can configure in any repository, with phase 1 as GitHub sign-in on Convex and any Fetch-based framework, not an Evo_Bench-first product. The working rules were revised to match."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Drafted from .design/evo-auth-spec.md section 14. Draft until the owner accepts the read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Reworded after review 1 point 11: the Evo_Bench method, the Claude-only agent roster and the edge-case rule are working rules for this repository, not product requirements. Recorded how design points are settled (the spec's author, not the owner) and the open question that review 1 leaves about AGENTS.md (BRN-0030)."
         }
       ],
       "evidence": []
@@ -581,8 +637,8 @@
         {
           "id": "BRN-0013",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Checks the Convex adapter idea's claims against Convex's own documentation."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0013 r2: the issuer is exactly publicUrl, the adapter is a component if the spike passes and a library otherwise, and core tests run on the in-memory adapter. No change needed: the Convex custom-JWT facts read on 2026-11-11 still hold; the issuer value and the packaging changed, and neither contradicts them."
         }
       ],
       "history": [
@@ -616,14 +672,14 @@
         {
           "id": "BRN-0013",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Sets the limits the Convex adapter has to work within."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0013 r2: the issuer is exactly publicUrl, the adapter is a component if the spike passes and a library otherwise, and core tests run on the in-memory adapter. No change needed: the HTTP action, runtime and component facts still hold; BRN-0039 adds review 1's statement on component transactions."
         },
         {
           "id": "BRN-0010",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Shows where the HTTP surface is served and so why the cookie needs a proxy."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0010 r2: all routes sit under {basePath}; handshake, me, sessions, sessions/revoke and account/delete are added; the redirect rule is origin-based with a fallback; the client address comes only through the proxy header and secret. No change needed: the HTTP action facts do not depend on the path layout, which now sits under {basePath}."
         }
       ],
       "history": [
@@ -651,8 +707,8 @@
         {
           "id": "BRN-0009",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Checks the provider idea's GitHub claims against GitHub's own documentation."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0009 r2: GitHub sits behind a provider interface, the callback is {publicUrl}/github/callback, the attempt is bound to the browser by the oauth cookie, and the generic OAuth/OIDC provider is phase 2. No change needed: the GitHub facts hold; the callback now comes from publicUrl and must still equal the registered redirect URI exactly."
         }
       ],
       "history": [
@@ -684,20 +740,20 @@
         {
           "id": "BRN-0016",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Shows what the named test tools can and cannot check."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0016 r2: tests for the handshake, grace window, login CSRF, redirect fallback, reverification, proxy, config and CLI, plus two acceptance additions and check 2 allowing one handshake redirect. No change needed: the tooling facts hold as read; review 1 adds oxlint and drops no tool, and the TanStack Start relay stays unverified."
         },
         {
           "id": "BRN-0007",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Shows how a pnpm git dependency can select one package of the workspace."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0007 r2: packages are @evo-auth/core, /convex and /react; core holds the Fetch handler and the storage and provider interfaces and imports no framework; the Convex adapter is a component if the spike passes; packages are publish-ready. No change needed: the tooling facts hold as read; review 1 adds oxlint and drops no tool, and the TanStack Start relay stays unverified."
         },
         {
           "id": "BRN-0014",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Shows the TanStack Start server API the SSR helper and proxy must fit."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0014 r2: initialState from getAuth, Web Locks across tabs, RedirectToSignIn sends path and query, appearance and strings, reverification on delete, any Fetch-based framework. No change needed: the tooling facts hold as read; review 1 adds oxlint and drops no tool, and the TanStack Start relay stays unverified."
         }
       ],
       "history": [
@@ -710,68 +766,97 @@
     },
     {
       "id": "BRN-0023",
-      "revision": 1,
-      "kind": "open_question",
+      "revision": 2,
+      "kind": "resolved_question",
       "title": "The refresh cookie's Path=/auth hides it from server-rendered page requests",
-      "description": "The spec sets the refresh cookie's Path to /auth (section 4) and asks for a narrow Path (section 11). It also says the app server can refresh internally when a request has a refresh cookie (section 4), and acceptance check 2 needs a reloaded page to render signed in with no flash and no redirect. A browser sends a Path=/auth cookie only on requests under /auth, so a request for a page such as / or /dashboard carries no refresh cookie and the server cannot tell the user is signed in. Options: (a) set Path=/ so every same-origin request carries the cookie; it stays HttpOnly, Secure and SameSite=Lax. (b) Keep Path=/auth and add a second HttpOnly cookie on Path=/ that holds the access token; a reload after the access token has expired then renders signed out until the browser refreshes, which fails check 2. (c) Redirect through /auth on page load, which the spec rules out. Recommendation: (a). HttpOnly is what keeps the token from scripts; the path adds little because all paths share one origin. With Path=/ the cookie can also take the __Host- prefix (name __Host-evo_refresh), which stops a site on a sibling subdomain from planting or overwriting it. That is recommended too; it changes the cookie name the spec gives. The owner decides because it changes a cookie attribute the spec marks mandatory.",
+      "description": "The spec sets the refresh cookie's Path to /auth (section 4) and asks for a narrow Path (section 11). It also says the app server can refresh internally when a request has a refresh cookie (section 4), and acceptance check 2 needs a reloaded page to render signed in with no flash and no redirect. A browser sends a Path=/auth cookie only on requests under /auth, so a request for a page such as / or /dashboard carries no refresh cookie and the server cannot tell the user is signed in. Options: (a) set Path=/ so every same-origin request carries the cookie; it stays HttpOnly, Secure and SameSite=Lax. (b) Keep Path=/auth and add a second HttpOnly cookie on Path=/ that holds the access token; a reload after the access token has expired then renders signed out until the browser refreshes, which fails check 2. (c) Redirect through /auth on page load, which the spec rules out. Earlier recommendation, rejected below: (a). HttpOnly is what keeps the token from scripts; the path adds little because all paths share one origin. With Path=/ the cookie can also take the __Host- prefix (name __Host-evo_refresh), which stops a site on a sibling subdomain from planting or overwriting it. That is recommended too; it changes the cookie name the spec gives. Outcome (review 1 point 1, 2026-11-11; settled by the spec's author from Clerk research, at the owner's direction; not an owner decision): the bug is real, since a Path=/auth cookie never reaches page requests, but Path=/ is rejected: it would send the long-lived credential with every page load and through the app's logs, which Clerk deliberately avoids (BRN-0035). Three cookies instead: __Host-evo_session (the access token, Path=/), __Secure-evo_refresh (Path={basePath}, never reaches page routes) and __Host-evo_uat (a non-secret marker, Path=/). This is option (b) plus the handshake of BRN-0024, which removes the signed-out render after the access token expires. See REQ-0042.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
         "BRN-0005",
         "BRN-0008",
-        "BRN-0023"
+        "BRN-0023",
+        "BRN-0035"
       ],
       "links": [
         {
           "id": "BRN-0008",
           "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0008 r2: three cookies (session, refresh on Path={basePath}, uat), a three-state server render with a handshake, rotation-only refresh with a reuse grace window, iss = publicUrl, sessions with lastVerifiedAt. The outcome is written against this three-cookie session model."
+        },
+        {
+          "id": "BRN-0035",
+          "relation": "derives_from",
           "reviewed_revision": 1,
-          "review_note": "Questions the cookie path in the session model against its own server-rendering promise."
+          "review_note": "Read BRN-0035 r1: Clerk's split cookies and handshake, as stated in review 1 and not re-read here. The outcome rests on Clerk's split cookies as review 1 states them."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Raised by the agent while converting the spec; not stated in the spec. Draft until the owner decides."
+        },
+        {
+          "revision": 2,
+          "summary": "Outcome added after review 1 point 1. Rejected the earlier Path=/ proposal (recommendation (a)) because it exposes the refresh token to every page request and the app's logs; adopted three cookies. Removed the \"owner decides\" sentence: the point was settled by the spec's author, not the owner."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0024",
-      "revision": 1,
-      "kind": "open_question",
+      "revision": 2,
+      "kind": "resolved_question",
       "title": "Rotating the refresh token on every use causes false theft alarms",
-      "description": "The spec rotates the refresh token on every use and revokes the whole session when a used token is presented again. It also has the app server refresh internally during server rendering. Ordinary use then presents used tokens without theft: a page load whose response the browser never stores (a quick double reload, leaving during a slow render) leaves the browser holding a token the server has already rotated; several tabs restored at once send the same cookie; two tabs can refresh in the same moment. A rotated cookie on a server-rendered page is also a risk if that page is ever stored by a shared cache. Options: (a) As written: these users are signed out and a false refresh_reuse is recorded. (b) Server rendering reads the session without rotating: a server-only operation checks the refresh token and returns an access token, sets no cookie and never revokes; only the browser's POST /auth/token rotates, and the browser allows one refresh at a time across tabs with the Web Locks API. The reuse rule stays strict at the token endpoint. (c) As (b), plus a grace window that re-sends the successor token when a response was lost; this needs more machinery and another secret. Recommendation: (b). What remains is a lost response to the browser's own refresh, which is rare and costs one new sign-in. (c) can be added if false revocations are seen in use. The owner decides because (b) is an exception to the rule that the token is rotated on every use.",
+      "description": "The spec rotates the refresh token on every use and revokes the whole session when a used token is presented again. It also has the app server refresh internally during server rendering. Ordinary use then presents used tokens without theft: a page load whose response the browser never stores (a quick double reload, leaving during a slow render) leaves the browser holding a token the server has already rotated; several tabs restored at once send the same cookie; two tabs can refresh in the same moment. A rotated cookie on a server-rendered page is also a risk if that page is ever stored by a shared cache. Options: (a) As written: these users are signed out and a false refresh_reuse is recorded. (b) Server rendering reads the session without rotating: a server-only operation checks the refresh token and returns an access token, sets no cookie and never revokes; only the browser's POST /auth/token rotates, and the browser allows one refresh at a time across tabs with the Web Locks API. The reuse rule stays strict at the token endpoint. (c) As (b), plus a grace window that re-sends the successor token when a response was lost; this needs more machinery and another secret. Earlier recommendation, rejected below: (b). What remains is a lost response to the browser's own refresh, which is rare and costs one new sign-in. (c) can be added if false revocations are seen in use. Outcome (review 1 point 2 (and 7), 2026-11-11; settled by the spec's author from Clerk research, at the owner's direction; not an owner decision): the server-only, non-rotating read (b) is rejected: anyone holding a stolen refresh cookie could load pages and receive access tokens indefinitely, and reuse detection would never fire. One rule stands: the refresh token is only ever exchanged by rotating it. Server rendering uses Clerk's three-state handshake instead (BRN-0035): a valid session cookie is signed in; no session cookie and uat at 0 or missing is signed out; an expired or missing session cookie with uat above 0 gets a 307 to {basePath}/handshake, which rotates and redirects back, and a failed refresh clears the cookies and sets uat to 0 so it cannot loop. The false-alarm races (a double reload, restored tabs, an abandoned response) are handled as Okta and Auth0 do, with a short grace window (BRN-0036): refresh.reuseGraceSeconds, default 30, maximum 60, 0 turns it off; only the immediately previous token may be exchanged again, which issues a sibling; when one sibling is used the others are invalidated; any other reuse revokes the session; each is recorded in authEvents. Browser tabs keep a Web Locks single-flight. Option (c), the grace window, is adopted from the start rather than \"if false revocations are seen in use\". See REQ-0043 and REQ-0066.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
         "BRN-0005",
         "BRN-0008",
-        "BRN-0024"
+        "BRN-0024",
+        "BRN-0035",
+        "BRN-0036"
       ],
       "links": [
         {
           "id": "BRN-0008",
           "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0008 r2: three cookies (session, refresh on Path={basePath}, uat), a three-state server render with a handshake, rotation-only refresh with a reuse grace window, iss = publicUrl, sessions with lastVerifiedAt. The outcome is written against this rotation model."
+        },
+        {
+          "id": "BRN-0035",
+          "relation": "derives_from",
           "reviewed_revision": 1,
-          "review_note": "Questions rotation on every use in the session model against ordinary use and server rendering."
+          "review_note": "Read BRN-0035 r1: Clerk's split cookies and handshake, as stated in review 1 and not re-read here. The handshake outcome rests on Clerk's handshake as review 1 states it."
+        },
+        {
+          "id": "BRN-0036",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0036 r1: the Okta and Auth0 reuse grace window, as stated in review 1 and not re-read here. The grace window outcome rests on the Okta and Auth0 practice review 1 cites."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Raised by the agent while converting the spec; not stated in the spec. Draft until the owner decides."
+        },
+        {
+          "revision": 2,
+          "summary": "Outcome added after review 1 point 2. Rejected the earlier non-rotating server read (recommendation (b)) because a stolen refresh cookie would then yield access tokens indefinitely with no reuse alarm; adopted the handshake plus a reuse grace window. Removed the \"owner decides\" sentence."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0025",
-      "revision": 1,
-      "kind": "open_question",
+      "revision": 2,
+      "kind": "resolved_question",
       "title": "The endpoint table has nothing for the user's own sessions and account",
-      "description": "The React package needs useSessions(), and UserProfile needs linked accounts, active sessions with revoke, and delete account (spec section 10). The endpoint table (section 6) has no operation for listing a user's sessions and accounts, revoking one of the user's own sessions, or deleting the user's own account, and the backend API (section 8) is server only. Proposal: three signed-in operations on the auth surface: list my sessions and linked accounts, revoke one of my sessions, delete my account. This fills a gap the spec implies; it adds endpoints, so it is recorded for the read-back.",
+      "description": "The React package needs useSessions(), and UserProfile needs linked accounts, active sessions with revoke, and delete account (spec section 10). The endpoint table (section 6) has no operation for listing a user's sessions and accounts, revoking one of the user's own sessions, or deleting the user's own account, and the backend API (section 8) is server only. Proposal: three signed-in operations on the auth surface: list my sessions and linked accounts, revoke one of my sessions, delete my account. This fills a gap the spec implies; it adds endpoints. Outcome (review 1 point 4, 2026-11-11; settled by the spec's author from Clerk research, at the owner's direction; not an owner decision): agreed, with a fourth operation and reverification for account deletion. GET {basePath}/me, GET {basePath}/sessions, POST {basePath}/sessions/revoke and POST {basePath}/account/delete; each needs a Bearer access token whose session is live and whose user is not banned, and the POSTs pass the Origin check. Account deletion also needs the session's lastVerifiedAt within reverification.maxAgeSeconds (default 600), otherwise it returns 403 reverification_required, the UI sends the user through the provider again and then retries. The check reads the session row, not a token claim (BRN-0038). Review 1 adds /me without removing GET {basePath}/session, and /me also returns the current session; both stay until architecture says otherwise. See REQ-0044 and REQ-0065.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -782,36 +867,47 @@
         "BRN-0009",
         "BRN-0010",
         "BRN-0014",
-        "BRN-0025"
+        "BRN-0025",
+        "BRN-0038"
       ],
       "links": [
         {
           "id": "BRN-0014",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "The React components need these operations to do what the spec lists."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0014 r2: initialState from getAuth, Web Locks across tabs, RedirectToSignIn sends path and query, appearance and strings, reverification on delete, any Fetch-based framework. The outcome supplies the endpoints the React package's sessions and profile parts call."
         },
         {
           "id": "BRN-0010",
           "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0010 r2: all routes sit under {basePath}; handshake, me, sessions, sessions/revoke and account/delete are added; the redirect rule is origin-based with a fallback; the client address comes only through the proxy header and secret. The outcome adds four routes to this endpoint list."
+        },
+        {
+          "id": "BRN-0038",
+          "relation": "derives_from",
           "reviewed_revision": 1,
-          "review_note": "Adds to the HTTP surface the spec tabulated."
+          "review_note": "Read BRN-0038 r1: Clerk's reverification and per-user actions, as stated in review 1 and not re-read here. Reverification for deletion rests on Clerk's model as review 1 states it."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Raised by the agent while converting the spec; not stated in the spec. Draft until the owner decides."
+        },
+        {
+          "revision": 2,
+          "summary": "Outcome added after review 1 point 4: the proposal is agreed and extended with a me route and reverification for account deletion."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0026",
-      "revision": 1,
-      "kind": "open_question",
+      "revision": 2,
+      "kind": "resolved_question",
       "title": "Per-IP rate limits need the real client address through the app's proxy",
-      "description": "The spec limits start, callback and token per IP hash. When the app's server proxies /auth/* to the adapter, the adapter sees the proxy's address, so every user would share one counter. A forwarded-address header is only safe when it comes from the app's server; a header anyone can send lets a caller pick a new counter on each request. Proposal: the proxy sends the client address with a shared secret. When a proxy secret is configured the adapter refuses any request without it, so the auth endpoints cannot be called directly, and uses the forwarded address. The proxy gets the address from a function the app supplies, because only the app knows how its host reports it. IPv6 addresses are cut to their /64 before hashing, since one host can use many addresses within it. A plain SHA-256 of an IPv4 address can be reversed by trying all addresses, so the proposal hashes with a keyed HMAC. This adds two secrets to the deployment: the proxy secret and the IP hash key.",
+      "description": "The spec limits start, callback and token per IP hash. When the app's server proxies /auth/* to the adapter, the adapter sees the proxy's address, so every user would share one counter. A forwarded-address header is only safe when it comes from the app's server; a header anyone can send lets a caller pick a new counter on each request. Proposal: the proxy sends the client address with a shared secret. When a proxy secret is configured the adapter refuses any request without it, so the auth endpoints cannot be called directly, and uses the forwarded address. The proxy gets the address from a function the app supplies, because only the app knows how its host reports it. IPv6 addresses are cut to their /64 before hashing, since one host can use many addresses within it. A plain SHA-256 of an IPv4 address can be reversed by trying all addresses, so the proposal hashes with a keyed HMAC. This adds two secrets to the deployment: the proxy secret and the IP hash key. Outcome (review 1 point 5, 2026-11-11; settled by the spec's author from Clerk research, at the owner's direction; not an owner decision): agreed, with fewer secrets: internal keys derive from one master secret. When proxy.secret is set the adapter accepts the client address only from X-Evo-Client-IP together with X-Evo-Proxy-Secret (constant-time check) and refuses requests that lack the secret; without a proxy secret it uses the connection address and trusts no forwarded header. Addresses are stored only as an HMAC-SHA256 with IPv6 cut to /64, keyed from EVO_AUTH_SECRET through HKDF. Rate limits also count per session and per provider account where known. The secrets are EVO_AUTH_SECRET (32+ bytes), EVO_AUTH_PROXY_SECRET, the signing keys and each provider's client secret, replacing the two new secrets this proposal named. Clerk does not face this problem: its auth server runs on its own subdomain and sees the client address directly. See REQ-0045 and REQ-0056.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -826,24 +922,28 @@
         {
           "id": "BRN-0010",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Makes the per-IP limit in the HTTP surface work behind the proxy the cookie needs."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0010 r2: all routes sit under {basePath}; handshake, me, sessions, sessions/revoke and account/delete are added; the redirect rule is origin-based with a fallback; the client address comes only through the proxy header and secret. The outcome adds the proxy header and secret to this endpoint surface."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Raised by the agent while converting the spec; not stated in the spec. Draft until the owner decides."
+        },
+        {
+          "revision": 2,
+          "summary": "Outcome added after review 1 point 5: agreed, with the IP hash key and proxy secret reduced to one master secret plus the proxy secret."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0027",
-      "revision": 1,
-      "kind": "open_question",
+      "revision": 2,
+      "kind": "resolved_question",
       "title": "Which URL is the issuer",
-      "description": "The spec says iss is the deployment URL. With the Convex adapter there are two URLs: the Convex site URL that serves the HTTP actions, and the app's public origin that the browser uses through the proxy. Convex requires its configured issuer to equal iss exactly, and GitHub's callback URL is built from the same base. Proposal: the issuer is one configured public base URL, the origin the browser uses to reach /auth, and that one value is used for iss, the OAuth callback URL and Convex's auth config.",
+      "description": "The spec says iss is the deployment URL. With the Convex adapter there are two URLs: the Convex site URL that serves the HTTP actions, and the app's public origin that the browser uses through the proxy. Convex requires its configured issuer to equal iss exactly, and GitHub's callback URL is built from the same base. Proposal: the issuer is one configured public base URL, the origin the browser uses to reach /auth, and that one value is used for iss, the OAuth callback URL and Convex's auth config. Outcome (review 1 point 6, 2026-11-11; settled by the spec's author from Clerk research, at the owner's direction; not an owner decision): agreed, following Clerk, whose iss is the public URL of its auth server (Clerk session-token docs, as stated in review 1). One required setting, publicUrl, holds the absolute URL the browser uses for auth endpoints (origin plus basePath, for example https://app.example.com/auth). It is used exactly as the iss claim, the base of each provider callback ({publicUrl}/github/callback), the JWKS location ({publicUrl}/.well-known/jwks.json) and the issuer in Convex's auth.config.ts. See REQ-0046.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -855,24 +955,28 @@
         {
           "id": "BRN-0008",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Pins down the iss claim the session model names."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0008 r2: three cookies (session, refresh on Path={basePath}, uat), a three-state server render with a handshake, rotation-only refresh with a reuse grace window, iss = publicUrl, sessions with lastVerifiedAt. The outcome fixes the issuer value this session model signs into tokens."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Raised by the agent while converting the spec; not stated in the spec. Draft until the owner decides."
+        },
+        {
+          "revision": 2,
+          "summary": "Outcome added after review 1 point 6: the issuer is the one configured publicUrl."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0028",
-      "revision": 1,
-      "kind": "open_question",
+      "revision": 2,
+      "kind": "resolved_question",
       "title": "How the server-rendered page hands the session to the browser",
-      "description": "After a reload the browser holds no access token, because it lives in memory only. When the server refreshes during rendering it holds a new access token and a rotated refresh cookie. Options: (a) pass the user summary and the access token to the provider as initial state, so the page hydrates signed in and Convex can authenticate at once; the token then appears in the page payload for its 5-minute life, and signed-in pages must not be stored by shared caches. (b) Pass only the user summary and let the browser fetch its own token after hydration; this costs a second rotation on every page load and Convex queries wait for it. Recommendation: (a).",
+      "description": "After a reload the browser holds no access token, because it lives in memory only. When the server refreshes during rendering it holds a new access token and a rotated refresh cookie. Options: (a) pass the user summary and the access token to the provider as initial state, so the page hydrates signed in and Convex can authenticate at once; the token then appears in the page payload for its 5-minute life, and signed-in pages must not be stored by shared caches. (b) Pass only the user summary and let the browser fetch its own token after hydration; this costs a second rotation on every page load and Convex queries wait for it. Earlier recommendation, agreed below: (a). Outcome (review 1 point 7, 2026-11-11; settled by the spec's author from Clerk research, at the owner's direction; not an owner decision): option (a), agreed, now that point 1 is settled: getAuth passes on the access token it already verified from the session cookie and mints nothing new. getAuth(request) returns { state, accessToken?, expiresAt?, user? }; the app passes it to <AuthProvider initialState> so the page hydrates signed in and Convex authenticates at once; if the token expires within 30 seconds the provider refreshes straight away. Signed-in responses carry Cache-Control: private, no-store and Vary: Cookie. See REQ-0047.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -881,36 +985,47 @@
         "BRN-0007",
         "BRN-0008",
         "BRN-0014",
-        "BRN-0028"
+        "BRN-0028",
+        "BRN-0035"
       ],
       "links": [
         {
           "id": "BRN-0014",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Fills in how getAuth and AuthProvider meet."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0014 r2: initialState from getAuth, Web Locks across tabs, RedirectToSignIn sends path and query, appearance and strings, reverification on delete, any Fetch-based framework. The outcome sets the initial state this package's provider takes."
         },
         {
           "id": "BRN-0008",
           "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0008 r2: three cookies (session, refresh on Path={basePath}, uat), a three-state server render with a handshake, rotation-only refresh with a reuse grace window, iss = publicUrl, sessions with lastVerifiedAt. The outcome reads the session cookie this model defines."
+        },
+        {
+          "id": "BRN-0035",
+          "relation": "derives_from",
           "reviewed_revision": 1,
-          "review_note": "Keeps the access token in memory while still rendering signed in."
+          "review_note": "Read BRN-0035 r1: Clerk's split cookies and handshake, as stated in review 1 and not re-read here. The outcome follows the three server-render states review 1 takes from Clerk."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Raised by the agent while converting the spec; not stated in the spec. Draft until the owner decides."
+        },
+        {
+          "revision": 2,
+          "summary": "Outcome added after review 1 point 7: option (a) agreed; the token comes from the session cookie, not from a server-side refresh."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0029",
-      "revision": 1,
-      "kind": "open_question",
+      "revision": 2,
+      "kind": "resolved_question",
       "title": "Dependencies that need the owner's approval",
-      "description": "The spec says to ask the owner before adding any dependency. Proposed package names: @evo-auth/core, @evo-auth/convex and @evo-auth/react. The spec names the folders only. Proposed peer dependencies: react for the react package; convex for the convex package and, as an optional peer, for the react package's Convex bridge; and the core package as a peer of both so that they carry no dependencies of their own. Proposed development dependencies for the workspace: typescript, vitest, convex-test, @edge-runtime/vm, convex, react, react-dom, their type packages, @types/node and jsdom. Proposed for the example app only: @tanstack/react-start, @tanstack/react-router, vite and what TanStack Start's template requires. Proposed for browser acceptance: @playwright/test. Nothing is installed until the owner approves the list.",
+      "description": "The spec says to ask the owner before adding any dependency. Proposed package names: @evo-auth/core, @evo-auth/convex and @evo-auth/react. The spec names the folders only. Proposed peer dependencies: react for the react package; convex for the convex package and, as an optional peer, for the react package's Convex bridge; and the core package as a peer of both so that they carry no dependencies of their own. Proposed development dependencies for the workspace: typescript, vitest, convex-test, @edge-runtime/vm, convex, react, react-dom, their type packages, @types/node and jsdom. Proposed for the example app only: @tanstack/react-start, @tanstack/react-router, vite and what TanStack Start's template requires. Proposed for browser acceptance: @playwright/test. Outcome (review 1 point 10, 2026-11-11; settled by the spec's author from Clerk research, at the owner's direction; not an owner decision): confirmed with changes. Package names are @evo-auth/core, @evo-auth/convex and @evo-auth/react; nothing is published yet, and checking that the npm scope is free before the first publish is the owner's. Development dependencies: all of those proposed (typescript, vitest, convex-test, @edge-runtime/vm, convex, react, react-dom, @types/react, @types/react-dom, jsdom, @playwright/test) plus oxlint for lint, including a rule that core imports nothing from convex or react; no formatter, testing-library or bundler. Review 1's list leaves out @types/node, which the proposal had and which strict TypeScript normally needs for node:http; review 1 does not settle it. Build: tsc -b to ESM with exports maps and types, and a prepare script in each package. The fake GitHub is written with node:http and no dependency. Example app only: TanStack Start, TanStack Router, Vite and the React plugin Vite needs. Versions are checked at install; Playwright's browser download is approved. A dependency outside this list still falls under the spec's rule to ask first; review 1 does not change that. See REQ-0048.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -921,24 +1036,28 @@
         {
           "id": "BRN-0003",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Applies goal 2's rule to ask before adding any dependency."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0003 r2: goal 3 is use by any project, user or agent in any repository, and the dependency rule points at the list review 1 approved. The outcome approves the dependency list the reworded rule points at."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Raised by the agent while converting the spec; not stated in the spec. Draft until the owner decides."
+        },
+        {
+          "revision": 2,
+          "summary": "Outcome added after review 1 point 10: the list is confirmed, oxlint added, @types/node not in review 1's list (noted as unsettled). Removed \"nothing is installed until the owner approves the list\"."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0030",
-      "revision": 1,
+      "revision": 2,
       "kind": "open_question",
       "title": "The build method and the agents file differ from the spec's working rules",
-      "description": "The spec asks for Evo_Bench's development method: one branch per change, affected tests once on the finished commit, one review stage, local merge, no pull requests or paid CI, and no QA stage. This repository's AGENTS.md still describes pull requests and a QA role, and has no Development method section. The spec asks for Opus 5.5 high for review; agents.json gives the review role Sonnet 5.5 at medium to high. It asks for Haiku at medium to high; agents.json gives the Haiku roles low to medium. agents.json is the owner's file and the authority for models. Proposal: adopt the Evo_Bench method section in AGENTS.md, and set the review role to Opus 5.5 high for this repository.",
+      "description": "The spec asks for Evo_Bench's development method: one branch per change, affected tests once on the finished commit, one review stage, local merge, no pull requests or paid CI, and no QA stage. This repository's AGENTS.md still describes pull requests and a QA role, and has no Development method section. The spec asks for Opus 5.5 high for review; agents.json gives the review role Sonnet 5.5 at medium to high. It asks for Haiku at medium to high; agents.json gives the Haiku roles low to medium. agents.json is the owner's file and the authority for models. Proposal: adopt the Evo_Bench method section in AGENTS.md, and set the review role to Opus 5.5 high for this repository. Outcome (review 1 point 11, 2026-11-11; settled by the spec's author from Clerk research, at the owner's direction; not an owner decision): review 1 removes section 14's references to another repository's path, the owner's development method and Claude-only agents from the spec: they are working rules for this repository's own AGENTS.md, not product requirements, so they leave the product plan (REQ-0041, REQ-0049). Review 1 does not say whether this repository's AGENTS.md and agents.json change to match section 14, which is the proposal above, so that part stays open. Until it is settled AGENTS.md and agents.json remain the authority for method and models (BRN-0018). It is a matter for this repository's rules, not a design question.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -949,24 +1068,28 @@
         {
           "id": "BRN-0018",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Compares the working rules with what this repository currently says."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0018 r2: the other repository's method, the agent roster and the edge-case rule are this repository's working rules, not product requirements, and design points are settled by the spec's author. The outcome says the working rules left the product plan."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Raised by the agent while converting the spec; not stated in the spec. Draft until the owner decides."
+        },
+        {
+          "revision": 2,
+          "summary": "Outcome added after review 1 point 11: the method and agent rules are moved out of the product requirements; whether AGENTS.md and agents.json change is not settled by review 1 and stays open."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0031",
-      "revision": 1,
-      "kind": "open_question",
+      "revision": 2,
+      "kind": "resolved_question",
       "title": "Things only the owner can provide",
-      "description": "A GitHub OAuth app (client id and secret) on the owner's GitHub account, for real sign-in. Automated tests use the fake GitHub and do not need it. Local development may need a second app, because an OAuth app is recalled to have one callback URL (unverified). A git remote for this repository, so that projects can install a tag. None is configured. A Convex deployment for the example app. A local one is planned; whether it runs without a Convex account is unverified and is checked in the Convex spike.",
+      "description": "A GitHub OAuth app (client id and secret) on the owner's GitHub account, for real sign-in. Automated tests use the fake GitHub and do not need it. Local development may need a second app, because an OAuth app is recalled to have one callback URL (unverified). A git remote for this repository, so that projects can install a tag. None is configured. A Convex deployment for the example app. A local one is planned; whether it runs without a Convex account is unverified and is checked in the Convex spike. Outcome (review 1 point 10 and 11, 2026-11-11; settled by the spec's author from Clerk research, at the owner's direction; not an owner decision): the owner-only items are these three, each needed at a stated point. (1) A GitHub OAuth app (client id and secret) on the owner's account: needed for the first real GitHub sign-in, which is acceptance check 1 run against real GitHub; automated tests use the fake GitHub and do not need it. (2) A git remote for this repository: needed when another repository installs from a tag; none is configured. (3) The npm scope check and the first publish (review 1 point 10): needed before the first npm publish; nothing is published. Unverified and settled by checks, not by the owner: whether a local Convex deployment runs without a Convex account (the Convex packaging spike) and how many callback URLs an OAuth app allows (the first registration; evo-auth check prints the exact callback URL for each provider).",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -979,30 +1102,34 @@
         {
           "id": "BRN-0016",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Acceptance check 1 signs in with real GitHub."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0016 r2: tests for the handshake, grace window, login CSRF, redirect fallback, reverification, proxy, config and CLI, plus two acceptance additions and check 2 allowing one handshake redirect. The outcome ties the GitHub OAuth app to the acceptance check that needs it."
         },
         {
           "id": "BRN-0007",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Distribution by git tag needs a remote."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0007 r2: packages are @evo-auth/core, /convex and /react; core holds the Fetch handler and the storage and provider interfaces and imports no framework; the Convex adapter is a component if the spike passes; packages are publish-ready. The outcome ties the git remote and npm items to the install path described there."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Raised by the agent while converting the spec; not stated in the spec. Draft until the owner decides."
+        },
+        {
+          "revision": 2,
+          "summary": "Outcome added after review 1 points 10 and 11: the owner-only items are narrowed to the GitHub OAuth app, the git remote and the npm scope check with first publish, each with the point it is needed."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0032",
-      "revision": 1,
+      "revision": 2,
       "kind": "open_question",
       "title": "Convex packaging: a component or a library",
-      "description": "The adapter can be a Convex component, isolated from the app, or a library whose tables are added to the app's schema. A component would enforce the spec's rule that the app never writes the auth tables and avoid table-name clashes with the app, such as users. (Table isolation is general knowledge of Convex components, not re-read on 2026-11-11.) A component cannot read the app's secrets or ctx.auth and reaches the app's hooks only through function handles; whether its writes and a hook's writes commit and roll back together was not on the page read. A library is simpler to build and package and runs hooks with the app's own context, but keeps the app out of the tables by convention only and needs prefixed table names. Recommendation: a library with prefixed table names for phase 1, unless the Convex spike shows a component gives the same-transaction hooks and installs from a git tag.",
+      "description": "The adapter can be a Convex component, isolated from the app, or a library whose tables are added to the app's schema. A component would enforce the spec's rule that the app never writes the auth tables and avoid table-name clashes with the app, such as users. (Table isolation is general knowledge of Convex components, not re-read on 2026-11-11.) A component cannot read the app's secrets or ctx.auth and reaches the app's hooks only through function handles; whether its writes and a hook's writes commit and roll back together was not on the page read. A library is simpler to build and package and runs hooks with the app's own context, but keeps the app out of the tables by convention only and needs prefixed table names. Earlier recommendation, reversed by review 1: a library with prefixed table names for phase 1, unless the Convex spike shows a component gives the same-transaction hooks and installs from a git tag. Outcome (review 1 point 9, 2026-11-11; settled by the spec's author from Clerk research, at the owner's direction; not an owner decision): flipped: a component is preferred, with a library as the fallback. Isolated tables suit any repository, with no name clashes, and the app cannot write the auth tables directly, which enforces \"all writes through the adapter\" by construction. A spike decides. Ship a Convex component if all three hold: (1) a hook called through a function handle runs in the same transaction and can abort it; (2) it installs from a git tag with pnpm's #<tag>&path:/packages/convex (pnpm 9 or later); (3) the app mounts the auth routes from its own convex/http.ts with one call. If any fails, ship a library with prefixed tables. The spike result is recorded as a decision. None of the three is verified yet; review 1 itself notes that the Convex docs do not state (1) outright (BRN-0039). See REQ-0051.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -1015,55 +1142,314 @@
         "BRN-0011",
         "BRN-0013",
         "BRN-0020",
-        "BRN-0032"
+        "BRN-0032",
+        "BRN-0039"
       ],
       "links": [
         {
           "id": "BRN-0013",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Chooses how the Convex adapter is packaged."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0013 r2: the issuer is exactly publicUrl, the adapter is a component if the spike passes and a library otherwise, and core tests run on the in-memory adapter. The spike decides whether the adapter described there is a component or a library."
         },
         {
           "id": "BRN-0020",
           "relation": "derives_from",
           "reviewed_revision": 1,
           "review_note": "Uses the documented limits of Convex components."
+        },
+        {
+          "id": "BRN-0039",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0039 r1: Convex component transactions and the unstated function-handle gap, as stated in review 1 and not re-read here. The spike settles the transaction and function-handle gap stated there."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Raised by the agent while converting the spec; not stated in the spec. Draft until the owner decides."
+        },
+        {
+          "revision": 2,
+          "summary": "Outcome added after review 1 point 9. Reversed the earlier recommendation of a library first: a component is preferred because it enforces isolation by construction, and the Convex packaging spike decides on three stated conditions."
         }
       ],
       "evidence": []
     },
     {
       "id": "BRN-0033",
-      "revision": 1,
-      "kind": "open_question",
+      "revision": 2,
+      "kind": "resolved_question",
       "title": "The OAuth state is not tied to the browser that started sign-in",
-      "description": "The spec keeps state and code_verifier in a server row and checks the state on callback. Nothing ties that row to the browser that began the flow. An attacker can start sign-in, approve with their own GitHub account, stop before the callback and send the callback link to someone else; that person's browser is then signed in to the attacker's account (login CSRF), and what they save lands in an account the attacker controls. Proposal: start also sets a short-lived HttpOnly, Secure, SameSite=Lax cookie holding the state, and callback requires that cookie to equal the state in the URL before it consumes the row, then clears it. A SameSite=Lax cookie is recalled to be sent on the top-level redirect back from the provider; that is checked in the Convex spike. This adds one cookie that lives at most 10 minutes. It is raised for the owner because the spec does not mention it; both reviewers of these records found the gap independently.",
+      "description": "The spec keeps state and code_verifier in a server row and checks the state on callback. Nothing ties that row to the browser that began the flow. An attacker can start sign-in, approve with their own GitHub account, stop before the callback and send the callback link to someone else; that person's browser is then signed in to the attacker's account (login CSRF), and what they save lands in an account the attacker controls. Proposal: start also sets a short-lived HttpOnly, Secure, SameSite=Lax cookie holding the state, and callback requires that cookie to equal the state in the URL before it consumes the row, then clears it. A SameSite=Lax cookie is recalled to be sent on the top-level redirect back from the provider; that is checked in the Convex spike. This adds one cookie that lives at most 10 minutes. Outcome (review 1 point 3, 2026-11-11; settled by the spec's author from Clerk research, at the owner's direction; not an owner decision): agreed. Clerk binds an OAuth attempt to the browser's own client cookie (BRN-0035); this gives the same binding without a client object. start sets __Host-evo_oauth (HttpOnly, Secure, SameSite=Lax, Path=/, Max-Age 600) holding a random 256-bit nonce, and the state row stores its hash. callback requires the cookie, compares the hash in constant time, deletes the state row and the cookie, and refuses with one generic error on any mismatch. SameSite=Lax is enough because the callback is a top-level GET navigation from the provider (review 1's reasoning; the example app's browser test confirms it). See REQ-0052.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
+        "BRN-0005",
         "BRN-0009",
-        "BRN-0033"
+        "BRN-0033",
+        "BRN-0035"
       ],
       "links": [
         {
           "id": "BRN-0009",
           "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0009 r2: GitHub sits behind a provider interface, the callback is {publicUrl}/github/callback, the attempt is bound to the browser by the oauth cookie, and the generic OAuth/OIDC provider is phase 2. The outcome binds the provider attempt described there to the browser."
+        },
+        {
+          "id": "BRN-0035",
+          "relation": "derives_from",
           "reviewed_revision": 1,
-          "review_note": "Closes a gap in the provider flow's state check."
+          "review_note": "Read BRN-0035 r1: Clerk's split cookies and handshake, as stated in review 1 and not re-read here. The nonce cookie is one of the three review 1 cookie additions modelled on Clerk."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Raised by the agent while converting the spec; not stated in the spec. Draft until the owner decides."
+        },
+        {
+          "revision": 2,
+          "summary": "Outcome added after review 1 point 3: the proposal is agreed with a nonce cookie and a stored hash. Removed the sentence that raised it for the owner."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0034",
+      "revision": 1,
+      "kind": "idea",
+      "title": "Portable, professional and open-source ready: configurable by any user or agent in any repository",
+      "description": "The owner, 2026-11-11: \"it may be opensourced at some point so it needs to be a propper professional app that can be configured by any user/agent in any repo\". The product is therefore not shaped around one project, one machine or one person's setup. Any user or agent can install it into any repository and configure it from the documentation alone. Review 1 (point 11, new spec section 3a) gives the shape: (1) one config object, createAuth(config), with safe defaults for every name, path, lifetime, limit, provider and cookie attribute, checked at start-up by a hand-written validator with exact errors; (2) secrets never in that object, only from env through fromEnv() with documented EVO_AUTH_* names; (3) reference docs generated from the config definition so they cannot drift; (4) one Fetch handler, handler(request: Request): Promise<Response>, that every framework mounts with one call (Convex HTTP actions, TanStack Start, Next, Hono, Bun, Deno, and Node through a small adapter); (5) storage behind an adapter interface, with the Convex adapter and an in-memory adapter for tests in phase 1; (6) a provider interface with GitHub first, so the core assumes no particular provider; (7) a CLI, evo-auth, with init, keys generate|rotate and check; (8) a core that imports nothing from Convex, React or any framework, enforced by a lint rule, with its tests on the in-memory adapter; (9) public-project basics: a README with a quick start an agent can follow alone, an MIT LICENSE, an SPDX header in every source file, SECURITY.md with private reporting through GitHub security advisories, a short docs/security-model.md, a Keep a Changelog CHANGELOG, semantic versioning from 0.1.0, and CONTRIBUTING; (10) packages that are publish-ready from day one (exports, files, built dist), so moving from a git tag to npm changes only how they are installed. Review 1 also removes the spec's references to another repository's path, the owner's development method and Claude-only agents from the product (they are working rules for this repository's AGENTS.md), and replaces \"any of the owner's projects\" and \"what Evo_Bench needs\" with \"GitHub sign-in on Convex and any Fetch-based framework\". The TanStack Start and Convex app stays as the main example.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0034"
+      ],
+      "links": [
+        {
+          "id": "BRN-0002",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0002 r2: now describes a system any user or agent can configure in any repository, with phase 1 as GitHub sign-in on Convex and any Fetch-based framework, not an Evo_Bench-first product. This idea builds on the reworded scope and goals."
+        },
+        {
+          "id": "BRN-0003",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0003 r2: goal 3 is use by any project, user or agent in any repository, and the dependency rule points at the list review 1 approved. This idea builds on the reworded scope and goals."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added from the owner's portability statement of 2026-11-11 and review 1 point 11. Draft; not an acceptance."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0035",
+      "revision": 1,
+      "kind": "research_finding",
+      "title": "Research: Clerk's split cookies and handshake, as stated in review 1",
+      "description": "As stated in review 1, not re-read in this repository. Source named by review 1 (points 1 and 2): https://clerk.com/docs/how-clerk-works/overview and https://clerk.com/docs/guides/development/sdk-development/terminology. Clerk never sends its long-lived credential to app pages. __client sits on the auth domain, and the docs say this keeps it out of the app's logs if those leak. Pages receive only __session, a 60-second JWT on the app domain, and __client_uat, a non-secret \"updated at\" marker that tells the server whether the user should be signed in. The server sorts each request into three states: signed-in (a valid __session), signed-out (no token) and handshake (an expired token with __client_uat above 0). In the handshake state it returns a 307 to the auth server's handshake endpoint, which reads the long-lived cookie, sets fresh cookies and redirects back; the app server never handles the long-lived credential. In an OAuth sign-in the attempt belongs to the browser's own client (its __client cookie), so a callback completes only in the browser that started it. Review 1 also gives Clerk's iss claim as \"your instance's Frontend API URL\" (https://clerk.com/docs/guides/sessions/session-tokens) and says Clerk's auth server runs on its own subdomain through a CNAME, so it sees the client's address directly. Review 1 uses this to reject the earlier Path=/ refresh cookie and the non-rotating server read.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0005",
+        "BRN-0035"
+      ],
+      "links": [
+        {
+          "id": "BRN-0005",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0005 r1: unchanged: how Clerk works, as the spec describes it. Adds the cookie and handshake detail review 1 states to the Clerk model."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Recorded from .design/evo-auth-spec-review-1.md (2026-11-11). Its statements were not re-read in this repository. Evidence for planning, not an owner decision."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0036",
+      "revision": 1,
+      "kind": "research_finding",
+      "title": "Research: refresh-token reuse grace window at Okta and Auth0, as stated in review 1",
+      "description": "As stated in review 1, not re-read in this repository. Sources named by review 1 (point 2): https://developer.okta.com/docs/guides/refresh-tokens/main/ and https://auth0.com/docs/secure/tokens/refresh-tokens/configure-refresh-token-rotation. The ordinary races around rotation (a double reload, restored tabs, an abandoned response) are what Okta and Auth0 handle with a short grace window. Okta's default is 30 seconds, adjustable from 0 to 60. Auth0 calls it the \"rotation overlap period\", and only the immediately previous token may be reused within it.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0005",
+        "BRN-0008",
+        "BRN-0036"
+      ],
+      "links": [
+        {
+          "id": "BRN-0008",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0008 r2: three cookies (session, refresh on Path={basePath}, uat), a three-state server render with a handshake, rotation-only refresh with a reuse grace window, iss = publicUrl, sessions with lastVerifiedAt. Research on the rotation model of this session design."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Recorded from .design/evo-auth-spec-review-1.md (2026-11-11). Its statements were not re-read in this repository. Evidence for planning, not an owner decision."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0037",
+      "revision": 1,
+      "kind": "research_finding",
+      "title": "Research: Clerk's origin-based redirect rule with a fallback, as stated in review 1",
+      "description": "As stated in review 1, not re-read in this repository. Sources named by review 1 (point 8): https://clerk.com/docs/react/reference/components/clerk-provider, with the default list traced in https://github.com/jballo/camino/issues/87. Clerk checks redirect URLs by origin: allowedRedirectOrigins (strings or RegExps) defaults to the app's own origin. An unmatched URL is not an error; Clerk uses the fallback (signInFallbackRedirectUrl, default /) and logs a warning. Review 1 judges this better than an exact-URL list plus sessionStorage, and leaves out RegExps because they are easy to get wrong.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0015",
+        "BRN-0037"
+      ],
+      "links": [
+        {
+          "id": "BRN-0010",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0010 r2: all routes sit under {basePath}; handshake, me, sessions, sessions/revoke and account/delete are added; the redirect rule is origin-based with a fallback; the client address comes only through the proxy header and secret. Research on the redirect handling in this surface."
+        },
+        {
+          "id": "BRN-0015",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0015 r2: origin-based redirect rule with a fallback, mixed cookie Paths, rotation-only refresh, login CSRF binding, reverification and the proxy secret. Research on the redirect rule in the security requirements."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Recorded from .design/evo-auth-spec-review-1.md (2026-11-11). Its statements were not re-read in this repository. Evidence for planning, not an owner decision."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0038",
+      "revision": 1,
+      "kind": "research_finding",
+      "title": "Research: Clerk's reverification and per-user actions, as stated in review 1",
+      "description": "As stated in review 1, not re-read in this repository. Source named by review 1 (point 4): https://clerk.com/docs/guides/secure/reverification. Per-user actions go through Clerk's frontend API, which per the docs covers \"listing a user's sessions\". Deleting an account and other sensitive actions need reverification: recent proof of identity, with a default window of 10 minutes for Clerk's own protected actions. Clerk's fva claim changes every minute, and Convex had to strip it to stop queries re-running, so review 1 has the check read the session row rather than a token claim.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0005",
+        "BRN-0038"
+      ],
+      "links": [
+        {
+          "id": "BRN-0005",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0005 r1: unchanged: how Clerk works, as the spec describes it. Adds reverification and per-user actions to the Clerk model."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Recorded from .design/evo-auth-spec-review-1.md (2026-11-11). Its statements were not re-read in this repository. Evidence for planning, not an owner decision."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0039",
+      "revision": 1,
+      "kind": "research_finding",
+      "title": "Research: Convex component transactions and the gap in them, as stated in review 1",
+      "description": "As stated in review 1, not re-read in this repository. Sources named by review 1 (point 9): https://docs.convex.dev/components/using, https://labs.convex.dev/better-auth/features/triggers, https://pnpm.io/package-sources and https://github.com/orgs/pnpm/discussions/8194. Convex says: \"All writes for a top-level mutation call, including writes performed by calls into other components' mutations, are committed at the same time.\" Better Auth's Convex component runs its triggers in the same transaction, and a trigger that throws stops the commit. Convex Auth v2 moved to a component. The gap review 1 names: the official docs do not state outright that a callback through a function handle shares the caller's transaction. That is the first of the three conditions of the Convex packaging spike (REQ-0051). The second, installing from a git tag with pnpm's #<tag>&path:/packages/convex (pnpm 9 or later), rests on the pnpm pages; BRN-0022 records the #ref&path: form as read there on 2026-11-11, and the version floor is review 1's statement. The third, mounting the auth routes from the app's own convex/http.ts with one call, is also for the spike. Until it runs, none of the three is verified.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0013",
+        "BRN-0020",
+        "BRN-0039"
+      ],
+      "links": [
+        {
+          "id": "BRN-0020",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0020 r1: unchanged: Convex HTTP action, runtime and component facts. Adds review 1's statement on component transactions to the Convex component facts."
+        },
+        {
+          "id": "BRN-0013",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0013 r2: the issuer is exactly publicUrl, the adapter is a component if the spike passes and a library otherwise, and core tests run on the in-memory adapter. Bears on the adapter's packaging."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Recorded from .design/evo-auth-spec-review-1.md (2026-11-11). Its statements were not re-read in this repository. Evidence for planning, not an owner decision."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0040",
+      "revision": 1,
+      "kind": "research_finding",
+      "title": "Research: Clerk's configuration surface, as stated in review 1",
+      "description": "As stated in review 1, not re-read in this repository. Review 1 (point 11) states that Clerk's own configuration surface supports its candidates; it gives no separate source for the list, and the nearest source it cites is https://clerk.com/docs/react/reference/components/clerk-provider. The surface: a public identifier and a secret key in env; signInUrl, signInFallbackRedirectUrl, afterSignOutUrl and allowedRedirectOrigins on the provider; appearance and localization for the look and the text; session and token lifetimes, clock skew, enabled providers and restrictions in settings. Review 1 keeps from Clerk: public and secret settings kept apart; the redirect and after-sign-out URLs; allowed redirect origins; appearance through CSS variables and class-name slots; overridable UI strings; lifetimes and clock skew; providers on or off; user bans; typed public and private metadata (TypeScript generics).",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0034",
+        "BRN-0040"
+      ],
+      "links": [
+        {
+          "id": "BRN-0005",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0005 r1: unchanged: how Clerk works, as the spec describes it. Adds Clerk's configuration surface to the Clerk model."
+        },
+        {
+          "id": "BRN-0034",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0034 r1: records the owner's portability and open-source statement and review 1's configuration and portability shape. Supports the configuration part of the portability idea."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Recorded from .design/evo-auth-spec-review-1.md (2026-11-11). Its statements were not re-read in this repository. Evidence for planning, not an owner decision."
         }
       ],
       "evidence": []
