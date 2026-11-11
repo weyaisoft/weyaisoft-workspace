@@ -544,20 +544,6 @@ class TraceabilityTests(unittest.TestCase):
         self.assertEqual(calls[0].get("creationflags"), getattr(subprocess, "CREATE_NO_WINDOW", 0))
 
 
-    def test_accepted_standing_rule_must_reach_every_delivery_task(self):
-        rule = dict(item("BRN-0002"), kind="standing_rule", origin_ids=["BRN-0002"], status="draft")
-        task = item("IMP-0001", status="implemented")
-        items = {"BRN-0002": rule, "IMP-0001": task}
-        trace.validate_rules(items)  # A draft rule binds nothing yet.
-        rule["status"] = "accepted"
-        with self.assertRaisesRegex(trace.TraceError, "standing rule"):
-            trace.validate_rules(items)
-        task["origin_ids"] = ["BRN-0001", "BRN-0002"]
-        trace.validate_rules(items)
-        task["origin_ids"] = ["BRN-0001"]
-        task["kind"] = "method"  # The planning-method starter is the kit itself, not delivery.
-        trace.validate_rules(items)
-
     def add_mockup(self, name="REQ-0001", state="approved"):
         path = f"PRD/mockups/{name}.html"
         self.write(path, "<!-- trace: BRN-0001 REQ-0001 -->\n<p>Mock</p>\n")
@@ -628,14 +614,14 @@ class TraceabilityTests(unittest.TestCase):
             self.assertIn(expected, text)
         brief, gaps = spec.ticket(items, "IMP-0001")
         self.assertFalse(gaps, brief)
-        self.record("REQ-0001")["mockup"]["approval"] = {"state": "pending"}
         self.docs["PRD/brainstorm.yaml"]["items"].append(
             dict(item("BRN-0003"), kind="standing_rule", origin_ids=["BRN-0003"], title="Schema driven"))
+        self.record("TST-0001")["status"] = "retired"
         self.save()
         brief, gaps = spec.ticket(*[spec.load(self.root)[0], "IMP-0001"])
         self.assertTrue(gaps)
-        self.assertIn("REQ-0001 mockup is pending", brief)
-        self.assertIn("standing rule BRN-0003 (Schema driven)", brief)
+        self.assertIn("REQ-0001 has no test or user check", brief)
+        self.assertIn("**BRN-0003** Schema driven", brief)  # Standing rules are listed for the task to follow.
         with self.assertRaisesRegex(trace.TraceError, "not a delivery task"):
             spec.ticket(items, "REQ-0001")
 

@@ -42,31 +42,12 @@ del _r
 ROLES = tuple(DEFAULT_BINDINGS)
 BINDING_KEYS = ('path', 'format', 'schema')
 SETTINGS_KEYS = ('schema_version', 'revision', 'features', 'bindings')
-OPTIONAL_SETTINGS_KEYS = ('guard_limits',)
-GUARD_HOSTS = ('codex', 'claude')
-# TypeSafe documents 32k per-question, 64k per-request and 262k long-context
-# tokens for Jev 1.14. The 18,000-byte action caps come from the 2026-11-02
-# calibration (PRD/guard-size-calibration.jsonl): every planted violation was
-# blocked up to 17,707 action bytes, 89% from 19,792 to 26,091 and 64% from
-# 36,604 to 51,339. Long context blocked no more violations than the default
-# context at the same size, so it is off for both hosts.
-DEFAULT_GUARD_LIMITS = {
-    'classifier_models': {
-        'jev-1.14.0': {'per_question_tokens': 32000, 'per_request_tokens': 64000,
-                       'long_context_tokens': 262000},
-    },
-    'hosts': {
-        'codex': {'max_action_bytes': 18000, 'long_context': False},
-        'claude': {'max_action_bytes': 18000, 'long_context': False},
-    },
-}
 
 FEATURE_SPEC = {
     'retrieval': (bool, None),
     'compaction_replay': (bool, None),
     'patterns': (bool, None),
     'monitoring': (bool, None),
-    'guard': (str, ('off', 'advisory', 'enforce')),
     'scout_emphasis': (str, ('balanced', 'rules-first')),
     'pin_rules': (bool, None),
 }
@@ -81,18 +62,11 @@ def defaults():
             'compaction_replay': True,
             'patterns': True,
             'monitoring': True,
-            'guard': 'enforce',
             'scout_emphasis': 'balanced',
             'pin_rules': False,
         },
         'bindings': copy.deepcopy(DEFAULT_BINDINGS),
-        'guard_limits': copy.deepcopy(DEFAULT_GUARD_LIMITS),
     }
-
-
-def guard_limits(doc):
-    """Configured guard limits, or the built-in defaults when the optional section is absent."""
-    return copy.deepcopy(doc.get('guard_limits', DEFAULT_GUARD_LIMITS))
 
 
 def _default_rules():
@@ -225,19 +199,11 @@ def _check_bindings(root, bindings, on_disk):
             _load_schema(root, b['schema'])
 
 
-def _check_guard_limits(limits):
-    for model, entry in limits['classifier_models'].items():
-        if not (entry['per_question_tokens'] <= entry['per_request_tokens'] <= entry['long_context_tokens']):
-            _err('guard_limits for %s must satisfy per_question <= per_request <= long_context' % model)
-
-
 def check_settings(root, doc, on_disk=True):
     if not isinstance(doc, dict):
         _err('document must be an object')
     validate(root, doc, SETTINGS_SCHEMA)
-    _exact_keys({k: v for k, v in doc.items() if k not in OPTIONAL_SETTINGS_KEYS}, SETTINGS_KEYS, 'settings')
-    if 'guard_limits' in doc:
-        _check_guard_limits(doc['guard_limits'])
+    _exact_keys(doc, SETTINGS_KEYS, 'settings')
     if not _is_int(doc['schema_version']) or doc['schema_version'] != 1:
         _err('schema_version must be integer 1')
     rev = doc['revision']
