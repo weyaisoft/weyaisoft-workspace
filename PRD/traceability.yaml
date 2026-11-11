@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: a117cf711ab5719aa5497e60a7993c23652720b1171d82ca524ef870f2a9294f
+  reviewed_sha256: 3bb1f0c728dc7299462bbdffe11cad86447ed3bda3bfb2db49bf034a230be064
 - path: README.md
   role: support
   mode: inline
@@ -16583,7 +16583,7 @@ files:
   - id: TST-0018
     reviewed_revision: 6
     review_note: Ticket 2095 - exercise the header brand alongside the other focus stops in forward and reverse walks.
-  reviewed_sha256: b24ec3801435dd3edf8984d2ad177e410472d784d5ed94ec30e132bd617ae8bc
+  reviewed_sha256: 9753a479a43380b62eef70fb78e8a983aaaef976fea0f735408d91d3ddd9e3df
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -102992,7 +102992,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 51245b4de72157e591cd046c86a79dc7583dfe80300602a58fbf9dd5b688ffaf
+  reviewed_sha256: 67ab65b7d41ddcd896fa1297dd3aee3d1c1fad16c667f8ac83120ab10139bb17
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -122903,7 +122903,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 3782652a57343f582f91cc2ba3d510f020ae67c3fa49441eb03e20a4a1b5ab06
+  reviewed_sha256: e068b3f79f5048b1b0c1c880d97cf740a7191eead69567960f61b793d400f2dd
 - path: packages/cas/.gitattributes
   role: support
   mode: inline

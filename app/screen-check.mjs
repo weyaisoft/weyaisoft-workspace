@@ -2,7 +2,7 @@
 // trace: REQ-0034 IMP-0020 TST-0018
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0027 REQ-0028 REQ-0036 ARC-0012 IMP-0013 IMP-0014 TST-0011 TST-0012 TST-0020
 // trace: REQ-0029 REQ-0032 ARC-0015 IMP-0012 IMP-0015 TST-0014 TST-0016
-// Run from app/: node screen-check.mjs [--faults] [image.json ...]
+// Run from app/: node screen-check.mjs [--faults] [image.json ...] [--store URL --profile NAME [--db NAME]]
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import os from 'node:os'
@@ -57,8 +57,18 @@ export async function withSampleLock(lock, sample) {
 
 async function run() {
 const args = process.argv.slice(2), faults = args.includes('--faults')
-const images = args.filter(arg => arg !== '--faults')
-if (!images.length) images.push('demo-image.json')
+// Goal 27c: --store checks the store-backed shell: the app opened on that store (a copy of the app's database, never
+// owner's own) for the profile, and its window.capsuleSnapshot checked as a snapshot file is.
+const valued = ['--store', '--db', '--profile'], option = name => args.includes(name) ? args[args.indexOf(name) + 1] : undefined
+const unknown = args.find((arg, i) => arg.startsWith('--') && arg !== '--faults' && !valued.includes(arg) && !valued.includes(args[i - 1]))
+if (unknown) throw Error(`unknown option ${unknown}`)
+for (const name of valued) if (args.includes(name) && (option(name) === undefined || option(name).startsWith('--'))) throw Error(`${name} needs a value`)
+const store = args.includes('--store') ? new URL(option('--store')) : undefined
+if (store && !args.includes('--profile')) throw Error('--store needs --profile')
+if (!store && (args.includes('--db') || args.includes('--profile'))) throw Error('--db and --profile go with --store')
+if (store && faults) throw Error('--faults runs on an image file, not the store-backed shell')
+const images = args.filter((arg, i) => arg !== '--faults' && !valued.includes(arg) && !valued.includes(args[i - 1]))
+if (!images.length && !store) images.push('demo-image.json')
 const catalogue = JSON.parse(await readFile('../capsuleer-schemas/catalogue/settings.json', 'utf8')).settings
 const defaults = Object.fromEntries(catalogue.map(s => [s.id, s.default]))
 const core = JSON.parse(await readFile('../capsuleer-schemas/catalogue/core.json', 'utf8'))
@@ -142,12 +152,30 @@ try {
   server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', build: { outDir }, preview: { host: '127.0.0.1', port: 0 } })
   const origin = `http://127.0.0.1:${server.httpServer.address().port}`
   browser = await chromium.launch({ headless: true, ...(process.platform === 'win32' || process.env.CAPSULEER_CHROME === '1' ? { channel: 'chrome' } : {}) })
+  // Goal 27c: with --store every page refuses the calls that write (store writes go only through these HTTP calls; the
+  // WebSocket only subscribes), so the check saves nothing to the store, and a refused write's 530 is the check's own
+  // and isn't counted as a console error.
+  const writes = new Set(['apply_change_set', 'apply_command', 'record_live_state', 'rollback_capsules', 'settle_request', 'undo_change_set'])
+  const isWrite = url => Boolean(store) && url.startsWith(`${store.origin}/v1/database/`) && /\/call\/[^/]+$/.test(new URL(url).pathname)
+    && writes.has(new URL(url).pathname.split('/').pop())
+  // Each store-backed page proves it refuses writes: a malformed write call must get the check's own 530 (were the
+  // refusal missing, the store would refuse the malformed call itself, so the probe writes nothing either way).
+  async function refusesWrites(page) {
+    const db = option('--db') ?? 'capsuleer-dev'
+    const status = await page.evaluate(async url => (await fetch(url, { method: 'POST', body: '"screen-check probe"' })).status,
+      `${store.origin}/v1/database/${encodeURIComponent(db)}/call/record_live_state`)
+    if (status !== 530) throw Error(`store-backed shell: a write call wasn't refused by the check (status ${status})`)
+  }
   async function open(width, height) {
     const page = await browser.newPage({ viewport: { width, height } })
     const errors = []
-    page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
+    page.on('console', message => { if (message.type() === 'error' && !isWrite(message.location()?.url ?? '')) errors.push(message.text()) })
     page.on('pageerror', error => errors.push(error.message))
-    await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
+    await page.route('**/*', route => {
+      const url = route.request().url()
+      if (isWrite(url)) return route.fulfill({ status: 530, contentType: 'text/plain', body: 'The screen check saves nothing.' })
+      return [origin, store?.origin].some(allowed => allowed && url.startsWith(`${allowed}/`)) ? route.continue() : route.abort()
+    })
     return { page, errors }
   }
   // Faults are independent DOM mutations. Undo each one before the next, rather than reloading and rebuilding the
@@ -552,6 +580,158 @@ try {
       return forward
     } catch (error) { throw Error(`${label}: ${error.message}`) }
   }
+  // Goal 27c: every distinct menu a capsule on the first page opens (Shift+F10, through keymaps.default), each of its
+  // submenus, and every dialog one of their items opens, checked open at this width: it fits the viewport, nothing in
+  // it is cut off or scrolls sideways, a dialog taller than the screen scrolls, focus is inside it, and Escape closes
+  // it with focus back on the capsule that opened it. An item that opens no dialog may change what's drawn, so the page
+  // is reloaded before the next one; a snapshot has no store, so nothing an item does is saved.
+  async function overlayProblem(page, selector) {
+    return page.evaluate(selector => {
+      const root = document.documentElement, vw = root.clientWidth, vh = window.innerHeight
+      if (root.scrollWidth > vw) return `horizontal overflow (${root.scrollWidth} > ${vw})`
+      const boxes = [...document.querySelectorAll(selector)]
+      if (!boxes.length) return `nothing open for ${selector}`
+      const labelled = element => document.getElementById(element.getAttribute('aria-labelledby') ?? '')?.textContent?.trim()
+      for (const box of boxes) {
+        const r = box.getBoundingClientRect(), style = getComputedStyle(box)
+        const name = box.getAttribute('aria-label') || labelled(box) || selector
+        if (r.width < 1 || r.height < 1) return `${name} has no size`
+        if (r.left < -0.5 || r.top < -0.5 || r.right > vw + 0.5 || r.bottom > vh + 0.5)
+          return `${name} doesn't fit the ${vw}x${vh} viewport (${Math.round(r.left)},${Math.round(r.top)} to ${Math.round(r.right)},${Math.round(r.bottom)})`
+        if (box.scrollWidth > box.clientWidth + 1) return `${name} scrolls sideways (${box.scrollWidth} > ${box.clientWidth})`
+        if (box.scrollHeight > box.clientHeight + 1 && !['auto', 'scroll'].includes(style.overflowY))
+          return `${name} is cut off: its content is taller than it and it doesn't scroll`
+        for (const item of box.querySelectorAll('[role="menuitem"], button, a[href], input, select, textarea')) {
+          if (item.closest('[hidden], [inert]') || getComputedStyle(item).display === 'none' || item.type === 'file') continue
+          const words = (item.getAttribute('aria-label') || item.textContent || item.getAttribute('title') || '').trim()
+            || (item.id && document.querySelector(`label[for="${CSS.escape(item.id)}"]`)?.textContent?.trim())
+            || item.closest('label')?.textContent?.trim() || labelled(item)
+          if (!words) return `${name}: a ${item.getAttribute('role') ?? item.tagName.toLowerCase()} has no name`
+          const ir = item.getBoundingClientRect()
+          if (ir.width && (ir.left < r.left - 0.5 || ir.right > r.right + 0.5)) return `${name}: ${words} is cut off at the side`
+        }
+        for (const label of box.querySelectorAll('.menu-label, h1, h2, h3, p, label, button')) {
+          if (label.clientWidth && label.scrollWidth > label.clientWidth + 1 && getComputedStyle(label).overflowX !== 'visible')
+            return `${name}: ${label.textContent.trim()} is cut off (${label.scrollWidth} > ${label.clientWidth})`
+        }
+      }
+      if (!boxes.some(box => box.contains(document.activeElement))) return `focus is outside ${selector}`
+      return ''
+    }, selector)
+  }
+  async function overlays(page, image, width, errors, order, label) {
+    const report = [], seen = new Set(), dialogs = new Set()
+    const ready = async () => { await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function') }
+    const levels = () => page.locator('.capsule-menu[role="menu"]')
+    const fail = message => { throw Error(`${label}: ${width}px: ${message}`) }
+    const openMenu = async id => {
+      const capsule = page.locator(`[data-capsule-id="${id}"]`).first()
+      if (!await capsule.count()) return false
+      await capsule.focus()
+      await page.keyboard.press('Shift+F10')
+      return page.waitForSelector('.capsule-menu[role="menu"]', { timeout: 400 }).then(() => true, () => false)
+    }
+    const focusedIn = id => page.evaluate(id => document.activeElement?.closest('[data-capsule-id]')?.getAttribute('data-capsule-id') === id, id)
+    for (const id of order.filter(id => image.capsules[id])) {
+      if (!await openMenu(id)) continue
+      const signature = await levels().first().evaluate(menu => `${menu.getAttribute('aria-label')}|${[...menu.querySelectorAll(':scope > [role="menuitem"]')].map(item => item.textContent.trim()).join('|')}`)
+      if (seen.has(signature)) { await page.keyboard.press('Escape'); continue }
+      seen.add(signature)
+      const leaves = []
+      const explore = async path => {
+        const level = levels().nth(path.length)
+        const problem = await overlayProblem(page, '.capsule-menu[role="menu"]')
+        if (problem) fail(`menu of ${id}${path.length ? ` (submenu ${path.join('>')})` : ''}: ${problem}`)
+        const items = await level.locator(':scope > [role="menuitem"]').evaluateAll(all => all.map(item => ({
+          index: Number(item.dataset.index), submenu: item.getAttribute('aria-haspopup') === 'menu', disabled: item.getAttribute('aria-disabled') === 'true' })))
+        for (const item of items) {
+          if (item.index < 0 || item.disabled) continue
+          if (!item.submenu) { leaves.push([...path, item.index]); continue }
+          await level.locator(`:scope > [data-index="${item.index}"]`).focus()
+          await page.keyboard.press('ArrowRight')
+          if (await levels().count() !== path.length + 2) fail(`menu of ${id}: submenu ${[...path, item.index].join('>')} doesn't open`)
+          await explore([...path, item.index])
+          await page.keyboard.press('ArrowLeft')
+        }
+      }
+      await explore([])
+      // --faults: the first open menu is pushed off the screen, then one of its labels is squeezed, and each must be caught.
+      if (faults && seen.size === 1) {
+        for (const [fault, expected] of [['off-screen', "doesn't fit"], ['cut-off', 'is cut off']]) {
+          await page.evaluate(fault => {
+            const menu = document.querySelector('.capsule-menu[role="menu"]'), label = menu.querySelector('.menu-label')
+            const element = fault === 'off-screen' ? menu : label, before = element.getAttribute('style')
+            window.__screenCleanup = [() => before === null ? element.removeAttribute('style') : element.setAttribute('style', before)]
+            if (fault === 'off-screen') element.style.setProperty('transform', 'translateX(-200vw)', 'important')
+            else { element.style.setProperty('display', 'block'); element.style.setProperty('flex', '0 0 8px', 'important'); element.style.setProperty('width', '8px', 'important'); element.style.setProperty('overflow', 'hidden', 'important'); element.style.setProperty('white-space', 'nowrap', 'important') }
+          }, fault)
+          const caught = await overlayProblem(page, '.capsule-menu[role="menu"]')
+          await clean(page)
+          if (!caught.includes(expected)) fail(`menu of ${id}: failed to catch the ${fault} menu fault: ${caught || 'no problem found'}`)
+          report.push(`${label}: ${width}px: caught ${fault} menu fault: ${caught}`)
+        }
+      }
+      await page.keyboard.press('Escape')
+      if (await levels().count()) fail(`menu of ${id}: Escape leaves it open`)
+      if (!await focusedIn(id)) fail(`menu of ${id}: focus doesn't return to the capsule after Escape`)
+      report.push(`${label}: ${width}px menu of ${id} passed (${leaves.length} items)`)
+      for (const path of leaves) {
+        await ready()
+        if (!await openMenu(id)) fail(`menu of ${id} doesn't open again`)
+        for (const [n, index] of path.entries()) {
+          await levels().nth(n).locator(`:scope > [data-index="${index}"]`).focus()
+          await page.keyboard.press(n < path.length - 1 ? 'ArrowRight' : 'Enter')
+        }
+        if (!await page.waitForSelector('dialog[open]', { timeout: 700 }).then(() => true, () => false)) continue
+        // A capsule's Help and Settings dialogs carry the same title, so a dialog is named by its kind (class) and title.
+        const name = await page.locator('dialog[open]').first().evaluate(box => `${box.className} ${box.getAttribute('aria-label')
+          || document.getElementById(box.getAttribute('aria-labelledby') ?? '')?.textContent?.trim() || ''}`.trim())
+        if (dialogs.has(name)) continue
+        dialogs.add(name)
+        const problem = await overlayProblem(page, 'dialog[open]')
+        if (problem) fail(`dialog ${name} (from ${id}'s menu): ${problem}`)
+        await page.keyboard.press('Escape')
+        if (await page.waitForFunction(() => !document.querySelector('dialog[open]'), null, { timeout: 1000 }).then(() => false, () => true))
+          fail(`dialog ${name}: Escape leaves it open`)
+        if (!await focusedIn(id)) fail(`dialog ${name}: focus doesn't return to ${id} after Escape`)
+        report.push(`${label}: ${width}px dialog ${name} passed`)
+      }
+      await ready()
+    }
+    if (!seen.size) fail('no capsule on the first page opens a menu')
+    if (errors.length) fail(`console error with menus and dialogs open: ${errors[0]}`)
+    return report
+  }
+  // Goal 27c: the store-backed shell's menus and dialogs are checked live, since without a store the snapshot greys out
+  // the items that open Settings, Rename, Hide and Save layout; open() refuses its writes.
+  let storeFile, storePage
+  async function live(width, height) {
+    const { page, errors } = await open(width, height)
+    await page.goto(storePage)
+    await page.waitForFunction(() => typeof window.capsuleBoxes === 'function', null, { timeout: 60000 })
+    await refusesWrites(page)
+    return { page, errors }
+  }
+  if (store) {
+    const { page, errors } = await open(1440, 900)
+    const query = new URLSearchParams({ store: store.origin, db: option('--db') ?? 'capsuleer-dev', profile: option('--profile') })
+    storePage = `${origin}/?${query}`
+    const refused = []
+    page.on('response', async response => { if (response.status() >= 400 && !isWrite(response.url())) refused.push(`${response.status()} ${response.url()}: ${(await response.text().catch(() => '')).slice(0, 200)}`) })
+    await page.goto(storePage)
+    try { await page.waitForFunction(() => typeof window.capsuleSnapshot === 'function', null, { timeout: 60000 }) }
+    catch {
+      const shown = (await page.locator('body').innerText().catch(() => '')).trim().replace(/\s+/g, ' ').slice(0, 300)
+      throw Error(`store-backed shell: no snapshot from ${store.origin} within 60 s${refused.length ? `; HTTP ${refused[0]}` : errors.length ? `; console error: ${errors[0]}` : ''}${shown ? `; it shows: ${shown}` : ''}`)
+    }
+    await refusesWrites(page)
+    const file = join(outDir, 'store-snapshot.json')
+    await writeFile(file, JSON.stringify(await page.evaluate(() => window.capsuleSnapshot())))
+    if (errors.length) throw Error(`store-backed shell: console error: ${errors[0]}`)
+    await page.close()
+    images.push(file)
+    storeFile = file
+  }
   for (const file of images) {
     // Goal 24f: a snapshot file ({image, values, profile}, as the store-backed app's window.capsuleSnapshot gives it) is
     // drawn as that app draws it, the image as the store emitted it with the profile's stored values fitted in; what each
@@ -606,6 +786,15 @@ try {
         }
       }
       await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+      if (file === storeFile) {
+        const shell = await live(width, height)
+        report.push(...await overlays(shell.page, image, width, shell.errors, forward.order, `${file} (live store-backed shell)`))
+        await shell.page.close()
+      } else {
+        report.push(...await overlays(page, image, width, errors, forward.order, file))
+        // The last menu item activated may have changed the page; the fault checks below start from a fresh one.
+        await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+      }
       if (faults) {
         const floatBars = page.locator('[data-renderer="bar"][data-push="float"]')
         const floatBar = await floatBars.count() ? await floatBars.first().getAttribute('data-capsule-id') : null
