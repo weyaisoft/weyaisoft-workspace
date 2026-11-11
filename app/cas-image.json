@@ -4069,7 +4069,7 @@
   },
   "lifetimes.run.session": {
    "capabilities": ["reset","set"],
-   "confidential": {"ports":["value"]},
+   "confidential": {"outcome":true,"ports":["value"]},
    "declaration": {"home":{"capsule":"lifetimes.run","host":"steps"},"id":"lifetimes.run.session","logic":{"op":{"audience":"local","lifetime":"session","name":"variable","value":false,"value_type":{"kind":"bool"}}},"origin":{"created_ms":1793059200000,"made_by":{"id":"lifetimes","kind":"package"}},"owner":{"id":"lifetimes","kind":"package"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"A static contract checked before execution; keeping values and running clocks belongs to the runtime.","intent":"Declares state and time for run.session.","title_key":"capsule.lifetimes.run.session.title"},"type":{"id":"variable","version":1}},
    "execution": {"op":{"audience":"local","lifetime":"session","name":"variable","value":false,"value_type":{"kind":"bool"}},"source":{"capsule":"lifetimes.run.session","path":"/logic/op"}},
    "home": {"capsule":"lifetimes.run","host":"steps","revision":1},
@@ -4105,7 +4105,7 @@
   },
   "lifetimes.run.state_get": {
    "capabilities": ["reset","set"],
-   "confidential": {"ports":["out"]},
+   "confidential": {"outcome":true,"ports":["out"]},
    "declaration": {"home":{"capsule":"lifetimes.run","host":"steps"},"id":"lifetimes.run.state_get","logic":{"op":{"capsule":"lifetimes.panel","field":"person","name":"state_get"}},"origin":{"created_ms":1793059200000,"made_by":{"id":"lifetimes","kind":"package"}},"owner":{"id":"lifetimes","kind":"package"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"A static contract checked before execution; keeping values and running clocks belongs to the runtime.","intent":"Declares state and time for run.state_get.","title_key":"capsule.lifetimes.run.state_get.title"},"type":{"id":"rule","version":1}},
    "execution": {"op":{"capsule":"lifetimes.panel","field":"person","name":"state_get"},"source":{"capsule":"lifetimes.run.state_get","path":"/logic/op"}},
    "home": {"capsule":"lifetimes.run","host":"steps","revision":1},
@@ -4295,6 +4295,7 @@
   },
   "lifetimes.watch_state": {
    "capabilities": ["reset","set"],
+   "confidential": {"outcome":true},
    "declaration": {"flow":[{"exit":"next","from":"lifetimes.watch_state.start","to":"lifetimes.watch_state.end"}],"id":"lifetimes.watch_state","logic":{"op":{"max_effects":0,"name":"script"}},"origin":{"created_ms":1793059200000,"made_by":{"id":"lifetimes","kind":"package"}},"owner":{"id":"lifetimes","kind":"package"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"A static contract checked before execution; keeping values and running clocks belongs to the runtime.","intent":"Declares state and time for watch_state.","title_key":"capsule.lifetimes.watch_state.title"},"type":{"id":"script","version":1}},
    "execution": {"op":{"max_effects":0,"name":"script"},"source":{"capsule":"lifetimes.watch_state","path":"/logic/op"}},
    "ports": [],
@@ -4305,6 +4306,7 @@
   },
   "lifetimes.watch_state.end": {
    "capabilities": ["reset","set"],
+   "confidential": {"outcome":true,"reached":true},
    "declaration": {"home":{"capsule":"lifetimes.watch_state","host":"steps"},"id":"lifetimes.watch_state.end","logic":{"op":{"name":"return"}},"origin":{"created_ms":1793059200000,"made_by":{"id":"lifetimes","kind":"package"}},"owner":{"id":"lifetimes","kind":"package"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"A static contract checked before execution; keeping values and running clocks belongs to the runtime.","intent":"Declares state and time for watch_state.end.","title_key":"capsule.lifetimes.watch_state.end.title"},"type":{"id":"step","version":1}},
    "execution": {"op":{"name":"return"},"source":{"capsule":"lifetimes.watch_state.end","path":"/logic/op"}},
    "home": {"capsule":"lifetimes.watch_state","host":"steps","revision":1},
@@ -4316,7 +4318,7 @@
   },
   "lifetimes.watch_state.start": {
    "capabilities": ["reset","set"],
-   "confidential": {"ports":["capsule","field"]},
+   "confidential": {"outcome":true,"ports":["capsule","field"]},
    "declaration": {"home":{"capsule":"lifetimes.watch_state","host":"steps"},"id":"lifetimes.watch_state.start","logic":{"op":{"field":"person","name":"trigger","on":"change","ref":"lifetimes.panel","source":"state"}},"origin":{"created_ms":1793059200000,"made_by":{"id":"lifetimes","kind":"package"}},"owner":{"id":"lifetimes","kind":"package"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"A static contract checked before execution; keeping values and running clocks belongs to the runtime.","intent":"Declares state and time for watch_state.start.","title_key":"capsule.lifetimes.watch_state.start.title"},"type":{"id":"step","version":1}},
    "execution": {"op":{"field":"person","name":"trigger","on":"change","ref":"lifetimes.panel","source":"state"},"source":{"capsule":"lifetimes.watch_state.start","path":"/logic/op"}},
    "home": {"capsule":"lifetimes.watch_state","host":"steps","revision":1},
@@ -6824,7 +6826,7 @@
   },
   "typeops.indices.counter": {
    "capabilities": ["reset","set"],
-   "confidential": {"ports":["value"]},
+   "confidential": {"outcome":true,"ports":["value"]},
    "declaration": {"home":{"capsule":"typeops.indices","host":"steps"},"id":"typeops.indices.counter","logic":{"op":{"audience":"local","lifetime":"session","name":"variable","value":0,"value_type":{"kind":"int","max":99999,"min":0,"unit":"count"}}},"origin":{"created_ms":1793059200000,"made_by":{"id":"typeops","kind":"package"}},"owner":{"id":"typeops","kind":"package"},"revision":1,"schema":"capsuleer/capsule@1","text":{"description":"Declares typed inputs and outputs for static validation before a script or program runs.","intent":"Checks the indices.counter operation contract.","title_key":"capsule.typeops.indices.counter.title"},"type":{"id":"variable","version":1}},
    "execution": {"op":{"audience":"local","lifetime":"session","name":"variable","value":0,"value_type":{"kind":"int","max":99999,"min":0,"unit":"count"}},"source":{"capsule":"typeops.indices.counter","path":"/logic/op"}},
    "home": {"capsule":"typeops.indices","host":"steps","revision":1},
