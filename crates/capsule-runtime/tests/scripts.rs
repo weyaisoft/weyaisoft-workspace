@@ -4159,27 +4159,50 @@ mod trace_acceptance {
         assert_eq!(forged(&called, 1, "nestq.caller.each"), 1);
         // A loop whose body and done exits both lead to the deciding step: over an empty list it finishes first, the
         // runtime records the finished visit, and capc accepts it as written.
-        let mut merged: Json = serde_json::from_str(include_str!("trace-loops.json")).unwrap();
-        let capsules = merged["capsules"].as_array_mut().unwrap();
-        capsules.retain(|c| !matches!(c["id"].as_str(), Some("nestq.on_alert.groups" | "nestq.on_alert.outer")));
-        let script = capsules.iter_mut().find(|c| c["id"] == "nestq.on_alert").unwrap();
-        let touches_gone = |end: &Json| matches!(end.as_str(), Some("nestq.on_alert.groups" | "nestq.on_alert.outer"));
-        script["flow"].as_array_mut().unwrap().retain(|f| !touches_gone(&f["from"]) && !touches_gone(&f["to"]));
-        script["flow"].as_array_mut().unwrap().extend([
-            json!({"from": "nestq.on_alert.big", "exit": "then", "to": "nestq.on_alert.each"}),
-            json!({"from": "nestq.on_alert.each", "exit": "done", "to": "nestq.on_alert.tell"})]);
-        script["wires"].as_array_mut().unwrap().retain(|w| !touches_gone(&w["from"]["capsule"]) && !touches_gone(&w["to"]["capsule"]));
-        script["wires"].as_array_mut().unwrap().push(json!({"from": {"capsule": "nestq.on_alert.start", "port": "who"},
-            "to": {"capsule": "nestq.on_alert.each", "port": "items"}}));
-        let mut docs = compiler_support::corpus();
-        docs.push(("trace-loops.json".into(), merged));
-        let image = Image::load(&compiler_support::emit(&docs).unwrap_or_else(|r| panic!("{:?}", compiler_support::reasons(&r)))).unwrap();
-        let inputs = Inputs::new().at(AT).json("nestq.on_alert.start", "who", json!([])).traced();
-        let finished = Session::new(&image, "en-GB").run("nestq.on_alert", "nestq.on_alert.start", &inputs).unwrap()
-            .trace(&image, "qa.trace.finished").unwrap();
+        // on_alert without its outer loop, each over the alert's people, its flow rewired by `rewire`.
+        let flat = |rewire: &dyn Fn(&mut Vec<Json>)| {
+            let mut package: Json = serde_json::from_str(include_str!("trace-loops.json")).unwrap();
+            let gone = |end: &Json| matches!(end.as_str(), Some("nestq.on_alert.groups" | "nestq.on_alert.outer"));
+            let capsules = package["capsules"].as_array_mut().unwrap();
+            capsules.retain(|c| !gone(&c["id"]));
+            let script = capsules.iter_mut().find(|c| c["id"] == "nestq.on_alert").unwrap();
+            script["flow"].as_array_mut().unwrap().retain(|f| !gone(&f["from"]) && !gone(&f["to"]));
+            script["flow"].as_array_mut().unwrap().push(json!({"from": "nestq.on_alert.big", "exit": "then", "to": "nestq.on_alert.each"}));
+            rewire(script["flow"].as_array_mut().unwrap());
+            script["wires"].as_array_mut().unwrap().retain(|w| !gone(&w["from"]["capsule"]) && !gone(&w["to"]["capsule"]));
+            script["wires"].as_array_mut().unwrap().push(json!({"from": {"capsule": "nestq.on_alert.start", "port": "who"},
+                "to": {"capsule": "nestq.on_alert.each", "port": "items"}}));
+            let mut docs = compiler_support::corpus();
+            docs.push(("trace-loops.json".into(), package));
+            let image = Image::load(&compiler_support::emit(&docs).unwrap_or_else(|r| panic!("{:?}", compiler_support::reasons(&r)))).unwrap();
+            (docs, image)
+        };
+        let run = |image: &Image, who: Json| {
+            let inputs = Inputs::new().at(AT).json("nestq.on_alert.start", "who", who).traced();
+            Session::new(image, "en-GB").run("nestq.on_alert", "nestq.on_alert.start", &inputs).unwrap().trace(image, "qa.trace.flat").unwrap()
+        };
+        let reasons = |docs: &[(String, Json)], t: &Json| compiler_support::reasons(&compiler_support::check(docs, &[("trace.json".into(), t.clone())]));
+        // Each loop's body and done exits both lead to the deciding step: over an empty list it finishes first, the
+        // runtime records the finished visit, and capc accepts it as written.
+        let (docs, image) = flat(&|flow| flow.push(json!({"from": "nestq.on_alert.each", "exit": "done", "to": "nestq.on_alert.tell"})));
+        let finished = run(&image, json!([]));
         assert_eq!(recorded(&finished), a(&["on_alert.start", "on_alert.bump", "on_alert.big", "on_alert.each", "on_alert.tell"]));
         assert_eq!(finished["steps"][3]["exit"], "done");
-        assert_eq!(compiler_support::reasons(&compiler_support::check(&docs, &[("trace.json".into(), finished)])), Vec::<String>::new());
+        assert_eq!(reasons(&docs, &finished), Vec::<String>::new());
+        // The deciding step also reached past the loop, never through its done exit: a run through the body leaves the
+        // loop's visit open, and a record of it is refused.
+        let (docs, image) = flat(&|flow| {
+            flow.push(json!({"from": "nestq.on_alert.each", "exit": "done", "to": "nestq.on_alert.end"}));
+            flow.iter_mut().filter(|f| f["from"] == "nestq.on_alert.log").for_each(|f| f["to"] = json!("nestq.on_alert.tell"));
+        });
+        let through = run(&image, json!(["ann"]));
+        assert_eq!(recorded(&through), a(&["on_alert.start", "on_alert.bump", "on_alert.big", "on_alert.tell"]));
+        assert_eq!(reasons(&docs, &through), Vec::<String>::new());
+        let mut forged = through.clone();
+        let mut record = forged["steps"][0].clone();
+        (record["capsule"], record["op"], record["exit"], record["outputs"]) = (json!("nestq.on_alert.each"), json!("loop"), json!("done"), json!({}));
+        forged["steps"].as_array_mut().unwrap().insert(3, record);
+        assert_eq!(reasons(&docs, &forged).iter().filter(|r| r.contains("still open")).count(), 1, "{:?}", reasons(&docs, &forged));
     }
 
     #[test]
