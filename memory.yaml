@@ -65,7 +65,7 @@ active_tasks:
     blockers: []
   - id: goal26a_store_audit
     outcome: "Goal 26 slice a (REQ-0024, REQ-0025, ARC-0014) - the store audits itself after commits: the whole materialised world is checked again in batches, one per scheduled run, and the report names what a corrupted store holds that the rules refuse."
-    status: in_progress
+    status: done
     acceptance_check: "A sealed load and every new revision are audited batch by batch and pass; a corrupted capsule or an unreadable row is named in the report while nothing else is written; a save during an audit restarts it at the new revision; the audit passes on a 50,000-capsule world with each run measured; live, a corrupted copy of owner's store is named by the audit after the next save."
     evidence:
       - "Built on branch feat/store-audit."
@@ -78,6 +78,7 @@ active_tasks:
       - "Review round 2 (roadshow-progress:review-high, fresh agent, diff 463137db..88420577): pass - the fix holds for both callers in the Fork (scheduler.rs deletes the running row by id after the run; sequence ids are never reused, so a stale RUNNING_AUDIT after a trap is harmless); bindings match the module. Ran cargo test --test store_audit 8 passed and the wasm check. Non-blocking: memory at 50,000 capsules is unproven in the Fork (added to the measurement row on PRD/triage.md); the live run predated the fix (rerun above)."
       - "Fork probe of the fix (temp/live-26a/probe.py, own standalone on port 3496, the baseline and CAS without the example change sets plus a generated 6,000-capsule world): the sealed load's audit ran 3 scheduled batches in the Fork (898.6 ms, 3,269.5 ms, 1,728.4 ms) and passed revision 0, 3 batches; after capsule cas.app's type was corrupted and a change set saved, the audit of revision 1 failed 4.9 s later naming cas.app, R_UNKNOWN_NAME (probe-result.txt). With the example change sets, the same world's load failed with HTTP 402; emit_app_image failed after 10.6 s on this world. Both on PRD/triage.md."
       - "Bindings regenerated (Fork CLI 2.7.0, spacetimedb-cli generate --lang typescript): read_store_audit_procedure.ts added, index.ts, types.ts and types/procedures.ts gain it; the audit tables are private."
+      - "Local gate on bcddacf9bd181aabbff6ac61aa9d0420482fa5f4 - scripts/ci.py --event pr --base origin/main: scripts/ci.py --event pr --base origin/main: impacted tests: 8 steps passed in 2138.4s; ci: gate passed"
     blockers: []
   - id: goal25d_preview_apart
     outcome: "Goal 25 slice d (REQ-0048) - a command's preview stays in its worldline: its signals, layout boxes and live history never reach the live session; its latency while typing is measured and reported at 1440 and 375 px."
@@ -248,6 +249,19 @@ active_tasks:
       - "2026-11-09 (T3 Code) - goal 13 slice e done on feat/cas-script-tests (every CAS script has a passing test capsule). Left in goal 13 - a secret never appears in a trace or log."
       - "2026-11-09 18:13 GMT - paused for the move to T3 Code (HANDOVER.md, branch records/handover-2026-11-09). Goal 13 slices a to d merged (PRs 508, 510, 511, 514); slice e in progress on feat/cas-script-tests (task goal13e_cas_script_tests); 'a secret never appears in a trace or log' not started; then goals 14 to 17 and 20 to 27."
       - "Goal 12 done (PR 501, 2026-11-09). Next is goal 13 (REQ-0041); goal 9's run-trace work is already on main (PRs 480 and 481), so goal 13 builds on it - task goal13a_machine_trace."
+    blockers: []
+  - id: fix_gate_carries_on
+    outcome: "Critical (owner, 2026-11-11, repeated: gates rerun the whole branch for a one-line fix) - after a run on a clean tree, the next gate from a commit built on it runs only the steps it left (the failed one cut to a run of the test files not proven to pass, and those after it) and the tests the commits since reach."
+    status: done
+    acceptance_check: "A clean run that fails remembers HEAD and what it left; a later run from a descendant commit against the same base commit plans from that HEAD, runs the left steps and the change since, the app's tests last, and nothing that already passed; a failed vitest step is left as a vitest run of only the files its JSON report doesn't prove passed (a file passes only with its own status passed and assertions that all passed, so a file failed by an afterAll hook, files cancelled by --bail or with skipped tests run again), or whole when the report names no failed file; a non-descendant head, a tree with changes or an unreadable record falls back to the base."
+    evidence:
+      - "Built on branch fix/gate-delta."
+      - "Review 1 (roadshow-progress:review-high) - fail, two blocking: --exclude never reaches the inline projects, and the JSON report marks files cancelled by --bail (and files with skipped tests) passed. Reworked to a run of the unproven files."
+      - "Review 2 (roadshow-progress:review-high, 896fdb6d..def55468) - fail, two blocking: a file failed only in afterAll (every test passed) counted as proven; the record ignored the base, so a pass against a narrower --base would let the landing gate against origin/main skip what the branch reached before it. Fixed: the file's own status must be passed, and the record keeps the base commit and is carried only against the same one. Two non-blocking to PRD/triage.md. The two new tests fail without the fixes (checked by reverting each)."
+      - "Review 3 (roadshow-progress:review-high, fresh agent, head 5ef69c12) - pass; all four earlier blocking findings fixed, no realistic skip found. Non-blocking: the acceptance wording (fixed here), a carried step that can never pass (PRD/triage.md), and the builder's note to gate a fix against a narrower base, which now only brings back the full rerun (retired)."
+      - "scripts/tests - test_impacted_tests.py 37 passed (Progress: carried on from its head, non-descendant head, record from another base, tree with changes, unreadable record; run() with a fake vitest report leaves a run of the failed, hook-failed, cancelled and skipped files after the other steps; a report naming no failed file or unreadable leaves the whole step); test_ci.py 23 OK."
+      - "vitest 3.2.4 (app/) - vitest list --filesOnly with absolute paths D:/Projects/Capsuleer/app/src/bar-size.test.tsx, src/menu.test.tsx and menu-browser.test.mjs listed [timers], [unit] and [browser] one each, so file filters reach every project (--exclude only reaches the root config, per the review)."
+      - "Local gate on 1ef1f18d - scripts/ci.py --event pr --base origin/main: Local gate on 1ef1f18d - scripts/ci.py --event pr --base origin/main: ci: gate passed (impacted tests: 9 steps passed in 393.2s)"
     blockers: []
   - id: fix_live_history_timers
     outcome: "Critical (main's tests red) - src/live-history.test.tsx waits on real time (three 5 ms setTimeout waits, so a later record's time is later) but ran in the parallel unit project, so test-scheduling.test.mjs's D1 rule failed on main for every change that runs it."
