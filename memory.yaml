@@ -174,7 +174,7 @@ active_tasks:
     blockers: []
   - id: goal24e_live_history
     outcome: "Goal 24 slice e (REQ-0045) - a capsule that switches on Keep history has its live state (resolved settings, box, signals) recorded on change, kept as its retention says, and the History page answers where it was at a UK time."
-    status: in_progress
+    status: done
     acceptance_check: "With state.history on, each change of a capsule's resolved state, box or signals adds one record (none while a redraw shows, none for a secret capsule, no confidential value), kept in the session, on the device or in the store for the profile, within its count or span; Where was it? answers a capsule and a UK time with the record that held then, or the range its history covers when the time is outside it, or that none is kept; another profile's records are never returned."
     evidence:
       - "Decision (builder, wwud) - live_state_history."
@@ -186,6 +186,7 @@ active_tasks:
       - "Review round 2 (roadshow-progress:review-high): fail, one blocking. A page reopened on the same state stretched the record from before it closed over the closed time. Fixed: record_live_state takes fresh (the first record a page sends for a capsule, or the first after its recording pauses), which is always added and never moves an earlier record's held_ms; a change while the page stays open holds the last record up to the change; each record covers its time to its held_ms, and a time between is a gap that live_history_as_of and Where was it? name. Non-blocking: whole seconds floored, decision wording, a hook keepalive test; the queued keepalive race went to PRD/triage.md."
       - "After the round-2 fix: cargo test --test live_history 5 passed; live-history.test.tsx 9 passed; tsc clean; bindings regenerated (record_live_state fresh); cas-image.json re-emitted (cas.history.where.gap). Live check on a fresh copy (temp/live-24e/live.mjs, result.txt) passed: a reload adds a fresh record; closing the page moved the coverage to the close with no new record; reopening 5 s later on the same state added a fresh record, and the store and Where was it? named the gap from 23:19:11 to 23:19:16 GMT; 0 console errors."
       - "Review round 3 (roadshow-progress:review-high): pass. Eight non-blocking findings: the decision's word count fixed (21); seven to PRD/triage.md (the run key and the retention's place, a redraw's opening tail, signals changing without a commit, the fake record_live_state's checks, a reply whose coverage ended before the time, device history order, the confidential-settings parse)."
+      - "Local gate on bdf1f5d1 - scripts/ci.py --event pr --base origin/main: ci: gate passed (impacted tests: 17 steps passed in 3486.1s)"
     blockers: []
   - id: goal24d_history_redraw
     outcome: "Goal 24 slice d (REQ-0045) - a History entry redraws how the app looked right after its revision, in place and read-only, matching the box map captured then."
