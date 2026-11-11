@@ -6,10 +6,11 @@
 // only the preview draws start its machines in the live session.
 import '@testing-library/jest-dom/vitest'
 import { act, cleanup, fireEvent, render, waitFor, within } from '@testing-library/react'
+import { useMemo } from 'react'
 import { afterEach, beforeAll, expect, test, vi } from 'vitest'
 import cas from '../cas-image.json'
 import { ImageView } from './App'
-import type { BarRuntime } from './bar-runtime'
+import { useBarRuntime, type BarRuntime } from './bar-runtime'
 import type { FoldStore } from './fold'
 import { readImage, type AppImage } from './image'
 import { loadStoredValues, withStoredValues } from './store'
@@ -223,4 +224,58 @@ test('a capsule the live world draws keeps its status line and watch while a pre
   expect(read).toContain(`status ${PANEL}`)
   // Watching keeps the runtime's own function, so the redraw subscribed the panel again for nothing.
   expect(read).not.toContain(`watch ${PANEL}`)
+})
+
+// TST-0033: clearing the text leaves every token and the live session as they were. The bar runtime here is the real one
+// on the built module, so its tokens are the live session's, worked out against the stored values.
+test('a preview that changes a capsule\'s state, once cleared, leaves every token and the live session as they were', async () => {
+  const fake = fakeStore({ image: structuredClone(cas), revision: 3, values: [stored(TEXT, 'behaviour.signal_changed', 'personal', true)] })
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) =>
+    String(input).endsWith('.wasm') ? new Response(module) : fake.fetch(input, init)))
+  const store: FoldStore = { address, revision: 3, rows: [], values: await loadStoredValues(address, fake.fetch), refresh: vi.fn(async () => undefined) }
+  const image = withStoredValues(compiled, [...store.values ?? []], PROFILE).image
+  const raised: string[] = []
+  let bar!: BarRuntime
+  function Shell() {
+    bar = useBarRuntime(image, 'en-GB', compiled, store)
+    const { raise } = bar
+    const counted = useMemo(() => raise && ((event: string, payload: { capsule: string } & Record<string, unknown>, fresh?: boolean) => {
+      raised.push(`${event} ${payload.capsule}`); return raise(event, payload, fresh) }), [raise])
+    return <ImageView image={image} compiled={compiled} store={store} barRuntime={{ ...bar, raise: counted }} />
+  }
+  const view = render(<Shell />)
+  await waitFor(() => expect(bar.ready).toBe(true))
+  await waitFor(() => expect(bar.token?.(TEXT)).toBeDefined())
+  // The bottom bar, where the command line lives, starts closed; the person opens it.
+  act(() => bar.setOpen('cas.bar.bottom', true))
+  await waitFor(() => expect(view.container.querySelector('[data-capsule-id="cas.bar.bottom.command"]')).not.toBeNull())
+  const ids = Object.keys(compiled.capsules)
+  const tokens = () => Object.fromEntries(ids.map(id => [id, bar.token?.(id)]))
+  const before = tokens(), session = bar.raise, token = bar.token
+  // What the preview would save changes the text capsule's resolved state, which gives it a new token once saved
+  // (signals-hook.test.tsx, 'the app raises signal.changed when a new image changes the capsule's resolved state').
+  const input = within(view.container.querySelector<HTMLElement>('[data-capsule-id="cas.bar.bottom.command"]')!).getByRole('combobox')
+  const status = () => input.getAttribute('aria-describedby')?.split(' ').map(id => document.getElementById(id)?.textContent).join(' ')
+  const type = (text: string) => fireEvent.change(input, { target: { value: text } })
+  type(' '); type('')
+  await waitFor(() => { type(`${TEXT} set setting appearance.show_title value false`); expect(status()).toContain('Preview') })
+  await frames()
+  const heading = () => view.container.querySelector<HTMLElement>(`[data-capsule-id="${TEXT}"] > header.capsule-heading`)!
+  expect(heading().hidden, 'the preview draws the title hidden').toBe(true)
+  expect(tokens(), 'the live session keeps its tokens while the preview draws').toEqual(before)
+  // Cleared by deleting the text, then by Escape: the tokens, the session and its token function are the ones before.
+  type('')
+  await frames()
+  expect(tokens()).toEqual(before)
+  type(`${TEXT} set setting appearance.show_title value false`)
+  await waitFor(() => expect(status()).toContain('Preview'))
+  fireEvent.keyDown(input, { key: 'Escape' }); fireEvent.keyDown(input, { key: 'Escape' })
+  expect(input).toHaveValue('')
+  await frames()
+  expect(tokens()).toEqual(before)
+  expect(bar.raise).toBe(session)
+  expect(bar.token).toBe(token)
+  expect(raised.filter(event => event.startsWith('signal.changed'))).toEqual([])
+  expect(fake.changeSets()).toEqual([])
+  expect(heading().hidden, 'the title draws again').toBe(false)
 })

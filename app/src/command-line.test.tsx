@@ -417,3 +417,35 @@ test('without a focused capsule the first step names one, and nothing is marked 
   expect(document.querySelector('[data-capsule-id="cas.floating"]')).toHaveAttribute('data-command-on')
   expect(fake.changeSets()).toEqual([])
 })
+
+// TST-0033: after each keystroke, deletions too, the preview is the current text applied to the current world: the steps
+// the runtime reads from the text as it is now, or nothing while the text reads to none.
+test('after every keystroke and every deletion the preview is what the text reads to now', async () => {
+  const { fake, input, type } = await line()
+  const expected = (text: string) => {
+    const read = lines.parse!(text) as { steps?: unknown[] }
+    return read.steps?.length ? read.steps : undefined
+  }
+  const command = 'cas.floating set setting appearance.opacity value 60'
+  const seen = new Set<string>()
+  const check = (text: string) => {
+    type(text)
+    expect(input).toHaveValue(text)
+    const want = expected(text)
+    expect(lines.preview, JSON.stringify(text)).toEqual(want)
+    if (want) seen.add(JSON.stringify(want))
+  }
+  for (let n = 1; n <= command.length; n += 1) check(command.slice(0, n))
+  // Deleting back one key at a time, past the value and into the setting name, then typing a new value.
+  for (let n = command.length - 1; n >= 'cas.floating set setting appearance.opacity'.length; n -= 1) check(command.slice(0, n))
+  for (const text of ['cas.floating set setting appearance.opacity v', 'cas.floating set setting appearance.opacity value 4',
+    'cas.floating set setting appearance.opacity value 45']) check(text)
+  // The values the preview took on the way: 6, 60, 6 again after deleting the 0, then 4 and 45.
+  expect([...seen].map(steps => JSON.parse(steps)[0].value)).toEqual([6, 60, 4, 45])
+  expect(lines.preview).toEqual([{ capsule: 'cas.floating', action: 'set', setting: 'appearance.opacity', value: 45 }])
+  // Clearing the text, key by key to nothing, previews nothing; nothing was saved at any keystroke.
+  for (let n = 'cas.floating set setting appearance.opacity value 45'.length - 1; n >= 0; n -= 1)
+    check('cas.floating set setting appearance.opacity value 45'.slice(0, n))
+  expect(lines.preview).toBeUndefined()
+  expect(fake.changeSets()).toEqual([])
+})
