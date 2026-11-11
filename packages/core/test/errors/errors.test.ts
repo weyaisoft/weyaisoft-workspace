@@ -30,9 +30,11 @@ const CODES = [
 
 const target = { publicUrl: "https://app.example.com/auth", signInUrl: "/sign-in" };
 
-/** An AuthError for any code; method_not_allowed needs the route's methods. */
+/** An AuthError for any code; method_not_allowed needs the route's methods and rate_limited its Retry-After. */
 function make(code: ErrorCode): AuthError {
-  return code === "method_not_allowed" ? new AuthError(code, { allow: ["GET", "POST"] }) : new AuthError(code);
+  if (code === "method_not_allowed") return new AuthError(code, { allow: ["GET", "POST"] });
+  if (code === "rate_limited") return new AuthError(code, { retryAfterSeconds: 60 });
+  return new AuthError(code);
 }
 
 describe("reason-code table", () => {
@@ -103,7 +105,11 @@ describe("AuthError", () => {
   it("keeps a whole-number Retry-After from 1 to 86400 on rate_limited", () => {
     expect(new AuthError("rate_limited", { retryAfterSeconds: 1 }).retryAfterSeconds).toBe(1);
     expect(new AuthError("rate_limited", { retryAfterSeconds: 86_400 }).retryAfterSeconds).toBe(86_400);
-    expect(new AuthError("rate_limited").retryAfterSeconds).toBeUndefined();
+  });
+
+  it("refuses rate_limited without retryAfterSeconds (round 2, N5)", () => {
+    expect(() => new AuthError("rate_limited")).toThrow(TypeError);
+    expect(() => new AuthError("rate_limited", {})).toThrow(TypeError);
   });
 
   it.each([
@@ -210,6 +216,7 @@ describe("renderAuthError", () => {
       expect(response.headers.get("Content-Type")).toBe("application/json");
       expect(response.headers.get("WWW-Authenticate")).toBe(status === 401 ? 'Bearer realm="evo-auth"' : null);
       expect(response.headers.get("Allow")).toBe(status === 405 ? "GET, POST" : null);
+      expect(response.headers.get("Retry-After")).toBe(status === 429 ? "60" : null);
       expect(await response.json()).toEqual({ error: code });
     },
   );
@@ -253,6 +260,57 @@ describe("renderAuthError", () => {
     const response = renderAuthError(fake, { navigation: false, ...target });
     expect(response.status).toBe(503);
     expect(await response.json()).toEqual({ error: "unavailable" });
+  });
+
+  it("reads the code once (round 2, N3)", async () => {
+    let reads = 0;
+    const changing = {
+      get code() {
+        reads += 1;
+        return reads === 1 ? "unavailable" : "zq_injected";
+      },
+    } as unknown as AuthError;
+    const response = renderAuthError(changing, { navigation: false, ...target });
+    expect(reads).toBe(1);
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: "unavailable" });
+  });
+
+  const forged: readonly (readonly [string, unknown])[] = [
+    ["method_not_allowed without allow", { code: "method_not_allowed" }],
+    ["a prototype-made method_not_allowed", Object.create(AuthError.prototype, { code: { value: "method_not_allowed" } })],
+    ["method_not_allowed with bad methods", { code: "method_not_allowed", allow: ["get", "x y"] }],
+    ["rate_limited without Retry-After", { code: "rate_limited" }],
+    ["rate_limited with a negative Retry-After", { code: "rate_limited", retryAfterSeconds: -5 }],
+    ["rate_limited with text as Retry-After", { code: "rate_limited", retryAfterSeconds: "soon" }],
+    ["rate_limited with 1e21 as Retry-After", { code: "rate_limited", retryAfterSeconds: 1e21 }],
+  ];
+
+  it.each(forged)("renders a forged %s as unavailable (round 2, N4)", async (_label, candidate) => {
+    const response = renderAuthError(candidate as AuthError, { navigation: false, ...target });
+    expect(response.status).toBe(503);
+    expect(response.headers.get("Allow")).toBeNull();
+    expect(response.headers.get("Retry-After")).toBeNull();
+    expect(await response.json()).toEqual({ error: "unavailable" });
+  });
+
+  it("sends every 405 with Allow, every 429 with Retry-After and every 401 with WWW-Authenticate", () => {
+    const candidates: unknown[] = [
+      ...ERROR_CODES.map((row) => make(row.code)),
+      ...forged.map(([, candidate]) => candidate),
+      { code: "method_not_allowed", allow: ["GET"] },
+      { code: "rate_limited", retryAfterSeconds: 30 },
+      { code: "unauthenticated" },
+    ];
+    const seen = new Set<number>();
+    for (const candidate of candidates) {
+      const response = renderAuthError(candidate as AuthError, { navigation: false, ...target });
+      seen.add(response.status);
+      if (response.status === 405) expect(response.headers.get("Allow")).toMatch(/^[A-Z]+(, [A-Z]+)*$/);
+      if (response.status === 429) expect(response.headers.get("Retry-After")).toMatch(/^[1-9]\d*$/);
+      if (response.status === 401) expect(response.headers.get("WWW-Authenticate")).toBe('Bearer realm="evo-auth"');
+    }
+    expect([...seen]).toEqual(expect.arrayContaining([401, 405, 429]));
   });
 
   it("sets Retry-After on a rate-limited refusal", () => {

@@ -176,6 +176,8 @@ function checkPublicUrl(value: string): Problem {
   if (value.includes("?")) return "must not have a query";
   if (value.includes("#")) return "must not have a fragment";
   if (url.username !== "" || url.password !== "") return "must not contain a user name or password";
+  // A bare origin (the likeliest mistake) parses with the path "/".
+  if (url.pathname === "/") return "its path must equal basePath";
   // Stored and used exactly as typed (iss, callback base, JWKS location), so it must already be the parsed form.
   if (value !== url.origin + url.pathname) {
     return "must be written in its normal form: lower-case scheme and host, no default port, no dot segments, the origin followed by the path";
@@ -248,11 +250,13 @@ const NOT_PLAIN_PROVIDER = "must be a plain object as returned by a provider fac
 
 /**
  * Reads a provider's members once, from own data properties of a plain object. A class instance or a getter is
- * refused: either could hand back a different value after validation. Undefined when refused.
+ * refused: either could hand back a different value after validation. Undefined when refused. The record has no
+ * prototype, so an own "__proto__" key is collected as a plain key (and refused as not a member) instead of
+ * reaching the prototype setter.
  */
 function readProvider(provider: unknown): Record<string, unknown> | undefined {
   if (!isPlainObject(provider)) return undefined;
-  const record: Record<string, unknown> = {};
+  const record = Object.create(null) as Record<string, unknown>;
   for (const key of Object.keys(provider)) {
     const descriptor = Object.getOwnPropertyDescriptor(provider, key);
     if (descriptor === undefined || !("value" in descriptor)) return undefined;

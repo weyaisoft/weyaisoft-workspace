@@ -4441,7 +4441,7 @@
           "review_note": "Reviewed against revision 9 (review 9 contract: buckets, ranges, retention, proxy-secret entry, method_not_allowed, test/log path)."
         }
       ],
-      "reviewed_sha256": "43ce51c56777be0f7c72dce2abfcbd6721aefd4042e213e7f7fbddbbc45bbff8"
+      "reviewed_sha256": "a8537a977269d365481071e2ab16246fb81e06b2efbaa30a056de6997cc76625"
     },
     {
       "path": "packages/core/src/errors/index.ts",
@@ -4730,7 +4730,7 @@
           "review_note": "Reviewed against revision 9 (review 9 contract: buckets, ranges, retention, proxy-secret entry, method_not_allowed, test/log path)."
         }
       ],
-      "reviewed_sha256": "a2e05f53a7a9ef444d59050c1a5f02653c9d3dc4c16a4fe5c83bbdcb98eda12b"
+      "reviewed_sha256": "d11574f41bc4f7dccfac518f16e3ba518030b1668d5a4dcdd4bd02ce939b202f"
     },
     {
       "path": "packages/core/src/index.ts",
@@ -6274,7 +6274,7 @@
           "review_note": "Reviewed against revision 8 (review 9 additions: each bound incl. the seven buckets, fractional values, unknown bucket, logger in config)."
         }
       ],
-      "reviewed_sha256": "627723a0d1752ae52d7201f175276406dbc714ba7746099ce5907cc983702a28"
+      "reviewed_sha256": "69d9424aa9851426ac52505fb04ff0d2575e5c6ca5344f26331243767d77fa04"
     },
     {
       "path": "packages/core/test/errors/errors.test.ts",
@@ -6543,7 +6543,7 @@
           "review_note": "Reviewed against revision 8 (review 9 additions: each bound incl. the seven buckets, fractional values, unknown bucket, logger in config)."
         }
       ],
-      "reviewed_sha256": "a31770be19e7cd1f42b2cbf7b1e2e7b6cddaf441455a4f6bb46a397ba69e549d"
+      "reviewed_sha256": "873f2be5a687d0e07670223db10f2a15809f970998942580dd8a7606b3cf9845"
     },
     {
       "path": "packages/core/test/log/log.test.ts",

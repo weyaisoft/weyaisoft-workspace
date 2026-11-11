@@ -114,7 +114,7 @@ const HTTP_METHOD = /^[A-Z]+$/;
 const MAX_RETRY_AFTER_SECONDS = 86_400;
 
 export interface AuthErrorOptions {
-  /** rate_limited only: whole seconds until the tripped window ends, 1 to 86,400; rendered as Retry-After. */
+  /** rate_limited only, and required there: whole seconds until the window ends, 1 to 86,400; rendered as Retry-After. */
   readonly retryAfterSeconds?: number;
   /** method_not_allowed only, and required there: the route's methods, rendered as Allow. */
   readonly allow?: readonly string[];
@@ -133,6 +133,11 @@ function copyMethods(value: unknown): string[] | undefined {
     copy.push(method);
   }
   return copy;
+}
+
+/** A Retry-After value: a whole number of seconds from 1 to 86,400. */
+function isRetryAfter(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= MAX_RETRY_AFTER_SECONDS;
 }
 
 /**
@@ -163,11 +168,10 @@ export class AuthError extends Error {
       throw new TypeError("only method_not_allowed carries the route's methods");
     }
     const retry = options.retryAfterSeconds;
-    if (retry !== undefined) {
-      if (code !== "rate_limited") throw new TypeError("only rate_limited carries retryAfterSeconds");
-      if (typeof retry !== "number" || !Number.isInteger(retry) || retry < 1 || retry > MAX_RETRY_AFTER_SECONDS) {
-        throw new TypeError("retryAfterSeconds must be a whole number from 1 to 86400");
-      }
+    if (code === "rate_limited") {
+      if (!isRetryAfter(retry)) throw new TypeError("rate_limited needs retryAfterSeconds, a whole number from 1 to 86400");
+    } else if (retry !== undefined) {
+      throw new TypeError("only rate_limited carries retryAfterSeconds");
     }
     super(code);
     this.code = code;
@@ -200,13 +204,23 @@ export interface RenderErrorOptions {
  * is used, so nothing is echoed.
  */
 export function renderAuthError(error: AuthError, options: RenderErrorOptions): Response {
-  // Everything comes from the code and the code table; anything that is not a code renders as unavailable.
-  const code: ErrorCode = isErrorCode(error.code) ? error.code : "unavailable";
+  // Each field is read once and passes the constructor's checks again, so a forged or changed object cannot send
+  // a 405 without Allow or a 429 without a valid Retry-After. Anything that fails renders as unavailable.
+  const given: unknown = error.code;
+  let code: ErrorCode = isErrorCode(given) ? given : "unavailable";
+  let allow: string[] | undefined;
+  let retry: number | undefined;
+  if (code === "method_not_allowed") {
+    allow = copyMethods(error.allow);
+    if (allow === undefined) code = "unavailable";
+  } else if (code === "rate_limited") {
+    const value: unknown = error.retryAfterSeconds;
+    if (isRetryAfter(value)) retry = value;
+    else code = "unavailable";
+  }
   const status = STATUS_BY_CODE.get(code) ?? 503;
   const headers = new Headers();
-  if (code === "rate_limited" && error.retryAfterSeconds !== undefined) {
-    headers.set("Retry-After", String(error.retryAfterSeconds));
-  }
+  if (retry !== undefined) headers.set("Retry-After", String(retry));
   if (options.navigation && code !== "method_not_allowed") {
     const location = new URL(options.signInUrl, new URL(options.publicUrl).origin);
     location.searchParams.set("error", code);
@@ -215,6 +229,6 @@ export function renderAuthError(error: AuthError, options: RenderErrorOptions): 
   }
   headers.set("Content-Type", "application/json");
   if (status === 401) headers.set("WWW-Authenticate", WWW_AUTHENTICATE);
-  if (code === "method_not_allowed" && error.allow !== undefined) headers.set("Allow", error.allow.join(", "));
+  if (allow !== undefined) headers.set("Allow", allow.join(", "));
   return new Response(JSON.stringify({ error: code }), { status, headers });
 }

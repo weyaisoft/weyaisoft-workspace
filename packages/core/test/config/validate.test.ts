@@ -239,6 +239,40 @@ const badCases: BadCase[] = [
     config: withSetting("providers", [Object.defineProperty({ ...github() }, "fetchProfile", { get: () => fn, enumerable: true })]),
     setting: "providers[0]",
   },
+  // An own __proto__ key is collected as a key and refused, never used as the prototype (round 2, N1).
+  {
+    name: "provider with an own __proto__ key",
+    config: withSetting("providers", [
+      Object.defineProperty({}, "__proto__", {
+        value: { id: "zqproto", kind: "oauth2", authorizationUrl: fn, exchangeCode: fn, fetchProfile: fn },
+        enumerable: true,
+        writable: true,
+        configurable: true,
+      }),
+    ]),
+    setting: "providers[0].__proto__",
+    value: "zqproto",
+  },
+  {
+    name: "provider spread from JSON with __proto__",
+    config: withSetting("providers", [
+      { ...(JSON.parse('{"__proto__":{"id":"zqproto","kind":"oauth2"}}') as object), authorizationUrl: fn, exchangeCode: fn, fetchProfile: fn },
+    ]),
+    setting: "providers[0].__proto__",
+    value: "zqproto",
+  },
+  {
+    name: "config with an own __proto__ key",
+    config: { ...base(), ...(JSON.parse('{"__proto__":{"zqproto":1}}') as object) },
+    setting: "__proto__",
+    value: "zqproto",
+  },
+  {
+    name: "rate-limit group with an own __proto__ key",
+    config: withSetting("rateLimits", JSON.parse('{"__proto__":{"zqproto":{"limit":1}}}')),
+    setting: "rateLimits.__proto__",
+    value: "zqproto",
+  },
   // Lists are copied by index and a hole is a wrong type (item 4).
   // eslint-disable-next-line no-sparse-arrays
   { name: "allowedOrigins with a hole", config: withSetting("allowedOrigins", [, "https://app.example.com"]), setting: "allowedOrigins" },
@@ -431,6 +465,10 @@ describe("TST-0057 configuration validator", () => {
     const config = validateConfig({ ...base(), publicUrl: `https://app.example.com${basePath}`, basePath });
     expect(config.basePath).toBe(basePath);
     expect(config.publicUrl).toBe(`https://app.example.com${basePath}`);
+  });
+
+  it.each(["https://app.example.com", "https://app.example.com/"])("tells a bare origin %s that its path must equal basePath", (publicUrl) => {
+    expect(refusal({ ...base(), publicUrl }).issues).toEqual([{ setting: "publicUrl", problem: "its path must equal basePath" }]);
   });
 
   it("stores the list items it checked, not what a custom iterator yields", () => {
