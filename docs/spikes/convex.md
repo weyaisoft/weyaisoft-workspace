@@ -1,4 +1,4 @@
-<!-- trace: BRN-0020 REQ-0026 -->
+<!-- trace: BRN-0002 BRN-0003 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0013 BRN-0019 BRN-0020 BRN-0039 BRN-0041 REQ-0026 -->
 # Convex spike: how Convex behaves before the adapter is designed
 
 Run on 2026-11-11 against a local anonymous Convex deployment on Windows 11. Throwaway code is in `temp/spikes/convex/` in the spike worktree and is not committed. No Convex account, login or API key was used; all keys and secrets are throwaway values generated for the spike.

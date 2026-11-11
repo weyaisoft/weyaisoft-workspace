@@ -49,6 +49,75 @@
         "Spikes IMP-0002 and IMP-0003 settle the points marked unverified.",
         "TASK-0002: finish PRD-kit adoption so strict traceability passes."
       ]
+    },
+    {
+      "date": "2026-11-11",
+      "task_id": "TASK-0001",
+      "summary": "Settled the design gaps with the spec's author instead of the owner, ran two spikes and two independent reviews, and rewrote the planning records to match; the security review's fixes are being applied and nothing is accepted yet.",
+      "status": "partial",
+      "changes": [
+        ".design/evo-auth-spec-review-1.md, -2.md and -3.md: the spec author's answers to 11, 7 and 7 points; the spec's revision note says a later review wins.",
+        "docs/spikes/convex.md and docs/spikes/start-and-cookies.md: spike reports, including an addendum showing HKDF and AES-256-GCM work in an HTTP action on a local Convex backend.",
+        "PRD/brainstorm.json revision 4 (BRN-0001 to BRN-0044), PRD/prd.json revision 4 (REQ-0001 to REQ-0080), PRD/architecture.json revision 3 (ARC-0001 to ARC-0039), PRD/implementation.json revision 3 (48 delivery tasks, 63 tests), all rewritten by sub-agents and still draft.",
+        "AGENTS.md: a 'Development method' section (DEC-0002).",
+        "decisions.json: DEC-0001 to DEC-0008. memory.json: OQ-0001 to OQ-0012 resolved from the author's reviews, TASK-0001 no longer waits on the owner.",
+        "agents.json: the rules setting now names .agents/sub-agent-rules.md; it held the rules sentence itself, which made the agent launcher's tidy command fail.",
+        ".gitignore: ignores /.claude/worktrees/.",
+        "Housekeeping: seven merged agent worktrees and their branches removed (899 MB to 4.3 MB), the merged branch planning/evo-auth-spec deleted, three orphaned convex dev processes from the spike agents stopped after confirming their working directories.",
+        "PRD/traceability.json: mappings for the new files; the design and spike files now list every origin of the items they cite."
+      ],
+      "verification": [
+        {
+          "check": "item and history checks (validate_history against master, validate_items strict)",
+          "result": "pass",
+          "details": "Printed 'history ok' and 'items ok 274' after the delivery plan was merged."
+        },
+        {
+          "check": "scripts/validate_records.py",
+          "result": "pass",
+          "details": "Tracking and adoption schemas passed (5 records)."
+        },
+        {
+          "check": "scripts/validate_traceability.py --impact BRN-0001",
+          "result": "pass",
+          "details": "Passed after the design and spike files' origin lists were brought in line."
+        },
+        {
+          "check": "scripts/validate_traceability.py (strict)",
+          "result": "not_run",
+          "details": "Still expected to stop at the starter mappings that carry no hash (TASK-0002)."
+        },
+        {
+          "check": "independent security review of prd.json and architecture.json",
+          "result": "fail",
+          "details": "Verdict: not fit to build on until findings 1 to 3 are fixed. 16 findings, three high. The spec's author ruled on them in review 3; the fixes are being applied."
+        },
+        {
+          "check": "independent coverage review of the three planning records",
+          "result": "fail",
+          "details": "One missing source point, twelve contradictions, stale wording and open-source gaps; the fixes are being applied with the security fixes."
+        },
+        {
+          "check": "agents_config.py check",
+          "result": "pass",
+          "details": "10 roles, 18 Claude agent types, 0 problems."
+        }
+      ],
+      "evidence": [
+        ".design/evo-auth-spec-review-1.md",
+        ".design/evo-auth-spec-review-2.md",
+        ".design/evo-auth-spec-review-3.md",
+        "docs/spikes/convex.md",
+        "docs/spikes/start-and-cookies.md",
+        "decisions.json"
+      ],
+      "remaining_work": [
+        "Merge the revision of brainstorm, PRD and architecture that applies review 3 and both reviews.",
+        "Carry those changes into the delivery plan and tests.",
+        "Second-round security and coverage review of the fixes; fix what is real.",
+        "Lead acceptance of the planning items (IMP-0004), then merge planning/spec-review-1 into master.",
+        "Run the launcher's tidy command after the next merge to confirm it now works."
+      ]
     }
   ]
 }

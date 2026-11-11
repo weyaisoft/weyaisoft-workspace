@@ -1,4 +1,4 @@
-<!-- trace: BRN-0002 REQ-0002 -->
+<!-- trace: BRN-0002 BRN-0003 BRN-0034 REQ-0002 -->
 # EVO_AUTH: build spec
 
 For the agent building the `EVO_AUTH` repository. Written by the Evo_Bench lead on 2026-11-11 from Clerk's own docs (sources at the end). Read all of it before planning.

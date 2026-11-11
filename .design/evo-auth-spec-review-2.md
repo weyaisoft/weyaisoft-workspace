@@ -1,4 +1,4 @@
-<!-- trace: BRN-0002 REQ-0002 -->
+<!-- trace: BRN-0002 BRN-0003 BRN-0034 REQ-0002 -->
 # EVO_AUTH spec: answers to review 2
 
 The spec author's rulings of 2026-11-11 on seven points raised after the two spikes (`docs/spikes/convex.md`, `docs/spikes/start-and-cookies.md`). This file records the author's reply as given; the questions are summarised from the message that asked them. Where this file differs from `evo-auth-spec.md` or `evo-auth-spec-review-1.md`, this file wins.

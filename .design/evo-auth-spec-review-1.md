@@ -1,4 +1,4 @@
-<!-- trace: BRN-0002 REQ-0002 -->
+<!-- trace: BRN-0002 BRN-0003 BRN-0034 REQ-0002 -->
 # EVO_AUTH spec: answers to review 1
 
 These are the Evo_Bench lead's answers to the EVO_AUTH agent's 10 points and the owner's addition (point 11), dated 2026-11-11. Where this file and `evo-auth-spec.md` differ, this file wins. Clerk facts come from Clerk's docs, checked 2026-11-11 (sources at the end).
