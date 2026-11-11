@@ -14,7 +14,7 @@
     "test:react": "vitest run --project react --passWithNoTests",
     "test:local-backend": "node -e \"console.error('test:local-backend is not built yet'); process.exit(1)\"",
     "test:browser": "node -e \"console.error('test:browser is not built yet'); process.exit(1)\"",
-    "check:packed": "pnpm run build && node scripts/check-packed-manifest.mjs",
+    "check:packed": "node -e \"for (const p of ['core', 'convex', 'react']) for (const f of ['dist', 'tsconfig.tsbuildinfo']) require('node:fs').rmSync('packages/' + p + '/' + f, { recursive: true, force: true })\" && pnpm run build && node scripts/check-packed-manifest.mjs",
     "check:lint": "node -e \"console.error('check:lint is not built yet'); process.exit(1)\"",
     "check:public": "node -e \"console.error('check:public is not built yet'); process.exit(1)\"",
     "check:docs": "node -e \"console.error('check:docs is not built yet'); process.exit(1)\"",

@@ -18,7 +18,7 @@ pnpm install
 pnpm build           # tsc -b, then copies packages/react/src/styles.css into dist
 pnpm lint
 pnpm test
-pnpm check:packed    # packs each package, unpacks the tarball and checks its package.json
+pnpm check:packed    # builds from clean, packs each package, unpacks the tarball and checks its package.json
 ```
 
-`check:packed` also runs the check on the fixture packages in `scripts/fixtures/packed`; each broken one must fail. Run one by name to see its message: `node scripts/check-packed-manifest.mjs scripts/fixtures/packed/script-prepare`. Release tarballs come from `pnpm pack` in each package directory; nothing is published to npm. Browser tests need Playwright's browsers once: `pnpm exec playwright install chromium firefox webkit`. Keep real secrets in `.env` or `.env.local`; both are ignored.
+`check:packed` also runs the check on the fixture packages in `scripts/fixtures/packed`; each broken one must fail. Run one by name to see its message: `pnpm run check:packed script-prepare`. The check starts pnpm without a shell and only runs under pnpm, so do not run `scripts/check-packed-manifest.mjs` with a bare `node` for a full check. Release tarballs come from `pnpm pack` in each package directory; nothing is published to npm. Browser tests need Playwright's browsers once: `pnpm exec playwright install chromium firefox webkit`. Keep real secrets in `.env` or `.env.local`; both are ignored.

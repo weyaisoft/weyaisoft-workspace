@@ -1,11 +1,13 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0022 BRN-0026 BRN-0029 BRN-0031 BRN-0034 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 REQ-0004 REQ-0005 REQ-0006 REQ-0048 REQ-0063 REQ-0073 ARC-0002 ARC-0028 IMP-0005 TST-0053
 // Packed-manifest check (REQ-0073, ARC-0028, TST-0053). Node built-ins only.
 //
-//   node scripts/check-packed-manifest.mjs            pack the three packages (run tsc -b first), check each tarball,
-//                                                     report what pnpm pack does to workspace: in peerDependencies
-//                                                     (BRN-0044) and prove the check fails on every fixture package
-//   node scripts/check-packed-manifest.mjs <fixture>  check one fixture directory from scripts/fixtures/packed
+//   pnpm run check:packed             build from clean, pack the three packages, check each tarball, print the file list of
+//                                     each and the packed package.json of @evo-auth/convex, report what pnpm pack does to
+//                                     workspace: in peerDependencies (BRN-0044) and prove the check fails on every fixture
+//   pnpm run check:packed <fixture>   the same build, then check only one fixture directory from scripts/fixtures/packed
 //
+// Run it through pnpm: it finds pnpm from npm_execpath and starts it without a shell, and refuses to run a pack without
+// it. A fixture run packs nothing, so `node scripts/check-packed-manifest.mjs <fixture>` also works.
 // A fixture directory holds the package.json a tarball would contain. The shared built files in
 // scripts/fixtures/packed/_dist are copied beside it, so a fixture names them or not.
 import { spawnSync } from "node:child_process";
@@ -43,9 +45,11 @@ const FIXTURES = [
   ["missing-types-file", "missing-types"],
 ];
 
+// A failure the check expects and explains; main() prints its message, without a stack, and exits 1.
+class CheckError extends Error {}
+
 function fail(message) {
-  console.error(`check-packed-manifest: ${message}`);
-  process.exit(1);
+  throw new CheckError(message);
 }
 
 // ---- tarball reading (ustar and pax, enough for pnpm pack) ----
@@ -61,7 +65,7 @@ function paxPath(data) {
   while (offset < data.length) {
     const space = data.indexOf(0x20, offset);
     const length = Number.parseInt(data.subarray(offset, space).toString("utf8"), 10);
-    if (space === -1 || !Number.isInteger(length) || length <= 0) throw new Error("malformed pax header");
+    if (space === -1 || !Number.isInteger(length) || length <= 0) fail("malformed pax header");
     const record = data.subarray(space + 1, offset + length - 1).toString("utf8");
     if (record.startsWith("path=")) return record.slice(5);
     offset += length;
@@ -78,13 +82,13 @@ function readTar(buffer) {
     const header = buffer.subarray(offset, offset + 512);
     if (header.every((byte) => byte === 0)) break;
     const size = Number.parseInt(cString(header, 124, 12).trim() || "0", 8);
-    if (!Number.isInteger(size) || size < 0) throw new Error("malformed tar header");
+    if (!Number.isInteger(size) || size < 0) fail("malformed tar header");
     const type = header[156] === 0 ? "0" : String.fromCharCode(header[156]);
     const prefix = cString(header, 345, 155);
     const name = cString(header, 0, 100);
     offset += 512;
     const data = buffer.subarray(offset, offset + size);
-    if (data.length !== size) throw new Error("truncated tar entry");
+    if (data.length !== size) fail("truncated tar entry");
     offset += Math.ceil(size / 512) * 512;
     if (type === "x") {
       pax = paxPath(data);
@@ -98,7 +102,7 @@ function readTar(buffer) {
       longName = null;
       if (type === "0") entries.push({ path, data });
     } else {
-      throw new Error(`unsupported tar entry type "${type}" for ${name}`);
+      fail(`unsupported tar entry type "${type}" for ${name}`);
     }
   }
   return entries;
@@ -109,7 +113,7 @@ function unpack(tarball, destination) {
   for (const { path, data } of entries) {
     const parts = path.split("/");
     if (parts[0] !== "package" || parts.length < 2 || parts.some((part) => part === ".." || part === "" || part.includes("\\") || part.includes(":"))) {
-      throw new Error(`unsafe path in tarball: ${path}`);
+      fail(`unsafe path in tarball: ${path}`);
     }
     const target = join(destination, ...parts.slice(1));
     mkdirSync(dirname(target), { recursive: true });
@@ -119,16 +123,20 @@ function unpack(tarball, destination) {
 
 // ---- running pnpm ----
 
-function runPnpm(args, cwd) {
-  const options = { cwd, encoding: "utf8", windowsHide: true };
+// pnpm's own script, which pnpm sets in npm_execpath when it runs a package script. Started with node and an argument
+// list, never through a shell.
+function pnpmScript() {
   const execPath = process.env.npm_execpath;
-  const viaPnpmScript = execPath && /pnpm/i.test(basename(execPath)) && /\.[cm]?js$/.test(execPath);
-  let result;
-  if (viaPnpmScript) result = spawnSync(process.execPath, [execPath, ...args], options);
-  else if (process.platform === "win32") result = spawnSync(["pnpm", ...args.map((arg) => `"${arg}"`)].join(" "), { ...options, shell: true });
-  else result = spawnSync("pnpm", args, options);
+  if (!execPath || !/pnpm/i.test(basename(execPath)) || !/\.[cm]?js$/.test(execPath)) {
+    fail("this check starts pnpm from the pnpm that ran it; run it with `pnpm run check:packed`");
+  }
+  return execPath;
+}
+
+function runPnpm(args, cwd) {
+  const result = spawnSync(process.execPath, [pnpmScript(), ...args], { cwd, encoding: "utf8", windowsHide: true });
   if (result.error || result.status !== 0) {
-    throw new Error(`pnpm ${args.join(" ")} failed in ${cwd}: ${result.error?.message ?? (result.stderr || result.stdout).trim()}`);
+    fail(`pnpm ${args.join(" ")} failed in ${cwd}: ${result.error?.message ?? (result.stderr || result.stdout).trim()}`);
   }
 }
 
@@ -139,7 +147,7 @@ function packAndUnpack(packageDir, workDir) {
   mkdirSync(unpacked);
   runPnpm(["pack", "--pack-destination", tarballs], packageDir);
   const produced = readdirSync(tarballs).filter((file) => file.endsWith(".tgz"));
-  if (produced.length !== 1) throw new Error(`pnpm pack made ${produced.length} tarballs in ${packageDir}, expected 1`);
+  if (produced.length !== 1) fail(`pnpm pack made ${produced.length} tarballs in ${packageDir}, expected 1`);
   unpack(join(tarballs, produced[0]), unpacked);
   return unpacked;
 }
@@ -172,8 +180,9 @@ function inspect(directory) {
   const manifestPath = join(directory, "package.json");
   if (!existsSync(manifestPath)) return { name: basename(directory), faults: ["no-manifest: package.json is missing"] };
   let manifest;
+  const manifestText = readFileSync(manifestPath, "utf8");
   try {
-    manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+    manifest = JSON.parse(manifestText);
   } catch (error) {
     return { name: basename(directory), faults: [`no-manifest: package.json is not valid JSON (${error.message})`] };
   }
@@ -208,7 +217,7 @@ function inspect(directory) {
     else if (value.includes("*")) faults.push(`${code}: ${path} "${value}" is a pattern, which this check cannot verify`);
     else if (!files.has(value.slice(2))) faults.push(`${code}: ${path} "${value}" is not in the tarball`);
   }
-  return { name, faults };
+  return { name, faults, files: [...files].sort(), manifestText };
 }
 
 function report({ name, faults }) {
@@ -218,7 +227,9 @@ function report({ name, faults }) {
 
 function inspectFixture(fixtureName, workDir) {
   const source = join(fixtureRoot, fixtureName);
-  if (!existsSync(join(source, "package.json"))) fail(`fixture ${fixtureName} has no package.json`);
+  if (fixtureName === "_dist" || !existsSync(join(source, "package.json"))) {
+    fail(`no fixture named "${fixtureName}"; the fixtures are ${FIXTURES.map(([name]) => name).join(", ")}`);
+  }
   const target = mkdtempSync(join(workDir, "fixture-"));
   cpSync(source, target, { recursive: true });
   cpSync(join(fixtureRoot, "_dist"), join(target, "dist"), { recursive: true });
@@ -242,7 +253,7 @@ function probeWorkspaceRewrite(workDir) {
   );
   // pnpm pack resolves workspace: from the installed links; the probe has only workspace packages, so nothing is downloaded.
   runPnpm(["install", "--no-frozen-lockfile", "--ignore-scripts", "--offline"], probe);
-  const unpacked = packAndUnpack(join(probe, "user"),mkdtempSync(join(workDir, "probe-out-")));
+  const unpacked = packAndUnpack(join(probe, "user"), mkdtempSync(join(workDir, "probe-out-")));
   const packed = JSON.parse(readFileSync(join(unpacked, "package.json"), "utf8"));
   const rewritten = Object.entries(peers).map(([name, range]) => `"${range}" -> "${packed.peerDependencies?.[name]}"`);
   const left = Object.values(packed.peerDependencies ?? {}).some((value) => String(value).includes("workspace:"));
@@ -251,17 +262,35 @@ function probeWorkspaceRewrite(workDir) {
 }
 
 function main() {
-  const argument = process.argv[2];
+  const argument = process.argv.slice(2).find((value) => value !== "--");
   const workDir = mkdtempSync(join(tmpdir(), "evo-packed-"));
   let failed = false;
   try {
     if (argument) {
       const result = inspectFixture(basename(argument), workDir);
       console.log(`${result.name}: fixture ${basename(argument)}`);
-      process.exitCode = report(result) ? 0 : 1;
-      return;
+      failed = !report(result);
+    } else {
+      failed = checkEverything(workDir);
     }
+  } catch (error) {
+    console.error(error instanceof CheckError ? `check-packed-manifest: ${error.message}` : (error?.stack ?? String(error)));
+    failed = true;
+  } finally {
+    try {
+      rmSync(workDir, { recursive: true, force: true });
+    } catch (error) {
+      console.error(`check-packed-manifest: could not remove ${workDir}: ${error.message}`);
+    }
+  }
+  process.exitCode = failed ? 1 : 0;
+}
 
+// Returns true when anything failed.
+function checkEverything(workDir) {
+  let failed = false;
+  {
+    pnpmScript();
     console.log("Packed packages:");
     for (const [directory, expectedName] of PACKAGES) {
       const packageDir = join(root, directory);
@@ -270,6 +299,8 @@ function main() {
       if (result.name !== expectedName) result.faults.push(`wrong-name: expected ${expectedName}`);
       if (report(result)) console.log(`  ok   ${result.name}`);
       else failed = true;
+      console.log(`  tarball files: ${result.files.join(", ")}`);
+      if (result.name === "@evo-auth/convex") console.log(`  packed package.json of ${result.name}, as read from its tarball:\n${result.manifestText.trimEnd()}`);
     }
 
     console.log("BRN-0044:");
@@ -299,18 +330,9 @@ function main() {
         failed = true;
       }
     }
-  } catch (error) {
-    console.error(`check-packed-manifest: ${error.message}`);
-    failed = true;
-  } finally {
-    rmSync(workDir, { recursive: true, force: true });
   }
-  if (failed) {
-    process.exitCode = 1;
-    return;
-  }
-  if (argument) return;
-  console.log("check-packed-manifest: all packages and fixtures behaved as required");
+  if (!failed) console.log("check-packed-manifest: all packages and fixtures behaved as required");
+  return failed;
 }
 
 main();

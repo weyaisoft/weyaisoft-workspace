@@ -1936,7 +1936,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         }
       ],
-      "reviewed_sha256": "28755823d1e92a275e262e515578034ccc2e4b865eaa8b236e9a5106986be998"
+      "reviewed_sha256": "332013f752861a6cf4cd70a4b68eaf4f62b23163071ef8a307a3a1fdd7aa439c"
     },
     {
       "path": "packages/convex/package.json",
@@ -6863,7 +6863,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         }
       ],
-      "reviewed_sha256": "03e20a1fb2a3a77016a7c8fded3882c0f9ab7fb3b2cfce1b8f7b93c49fc26559"
+      "reviewed_sha256": "6881f62f4e93ea8431ab1685ef6dbd6f5ec7a0172396152b98a5757aeaa85441"
     },
     {
       "path": "scripts/copy-assets.mjs",
@@ -13777,7 +13777,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": "2a5c44c3e4485036cf416dd50414adc6ecdcad81270e6c8da3e03d04c8ae078e",
+      "reviewed_sha256": "869311fe80d5ed375ff2290bee8709902ce9537feab13b4face509c36ebb61d5",
       "generated_from": [
         ".fleet/source.json"
       ]
