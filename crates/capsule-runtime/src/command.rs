@@ -6,10 +6,12 @@
 //!
 //! ```text
 //! command  = step *( ":" step )
-//! step     = [ capsule ] action *( argument )
+//! step     = [ capsule ] action *( argument ) / effect *( port )
 //! capsule  = word / quoted          ; a capsule id, or its title in the session's locale
 //! action   = word                   ; an id in that capsule's capability list
 //! argument = word ( word / quoted ) ; the argument's name, then its value
+//! effect   = word                   ; an effect id in the core catalogue (goal 25c)
+//! port     = word ( word / quoted ) ; the port's name, then its value
 //! word     = 1*( ALPHA / DIGIT / "." / "_" / "-" )
 //! quoted   = DQUOTE *( any but DQUOTE and "\" / "\" DQUOTE / "\\" ) DQUOTE
 //! ```
@@ -17,7 +19,9 @@
 //! Spaces separate tokens; a ":" needs none. A capsule is matched by exact id, else by its resolved title (its own
 //! text.name, else its title key's text) case-insensitively; a title two capsules share is refused with their ids. A
 //! step whose first word is an action of the previous step's capsule is a follow-up on that capsule; a quoted first
-//! token is always a capsule; the first step names one. An action's arguments come in the core catalogue's order, each
+//! token is always a capsule; the first step names one, unless the command is read with a focused capsule (goal 25a,
+//! REQ-0048): then a first step whose first word is an action of the focused capsule is on it, as a follow-up is on the
+//! previous step's capsule, and where the first capsule comes its actions are offered first. An action's arguments come in the core catalogue's order, each
 //! once. A setting is one of the capsule's settings at policy on that the action can change, as the store would take
 //! it: a set's setting has a personal scope and a value type a command can write, and a reset's is one the person holds
 //! a value of their own of (a personal value in the stores given). Its value is read by the setting's value type: bool
@@ -26,18 +30,26 @@
 //! valid choices. A missing token's choices are the valid next tokens, which the command bar suggests (REQ-0048): every
 //! capsule's id where a capsule comes (after a ":", the previous capsule's actions first), and where a value comes, the
 //! values the setting's value type reads from a word: a choice's value ids, a bool's false and true, and none for a
-//! number or text.
+//! number or text. The capsule the text is on is the last one it reached: the capsule of the step being read, else the
+//! focused one; the host's reply names it with its title, so the command bar can show and focus it as its name is typed.
+//!
+//! Goal 25c (REQ-0048): a step whose first word is an effect in the core catalogue that can be requested (it has a request
+//! lifetime), and neither a capsule's id nor an
+//! action of the previous step's capsule, is that effect: its ports follow in the catalogue's order, each by name, then
+//! its value, read by the port's value type (a capsule ref by id or title, text checked at the value boundary, and a
+//! text key only one the image has text for in the session's locale). An effect leaves the shell: it never runs in a
+//! preview, and once the command is saved it waits for approval. It names no capsule the text is on, and a follow-up
+//! after it is on the capsule before it. Where a step starts, the effects are offered after the capsules.
 use crate::{admit, entries, list, s, Image, Input, Resolved, Runtime, Session, Stores, CORE};
 use serde_json::{json, Value as Json};
 use std::collections::BTreeSet;
 
-/// One resolved step: an action on a capsule's setting, with the value a set stores.
+/// One resolved step: an action on a capsule's setting, with the value a set stores, or an effect with its ports'
+/// values (goal 25c).
 #[derive(Clone, Debug, PartialEq)]
-pub struct Step {
-    pub capsule: String,
-    pub action: String,
-    pub setting: String,
-    pub value: Option<Json>,
+pub enum Step {
+    Setting { capsule: String, action: String, setting: String, value: Option<Json> },
+    Effect { effect: String, ports: serde_json::Map<String, Json> },
 }
 /// Why a command was refused: the index of the token at fault (the token count when one is missing), the reason and
 /// the valid choices there.
@@ -47,22 +59,54 @@ pub struct CommandRefusal {
     pub reason: String,
     pub choices: Vec<String>,
 }
-/// The host's reply: {"steps": [{capsule, action, setting, value?}]} or {"refused": {at, reason, choices}}.
+/// The host's reply: {"steps": [{capsule, action, setting, value?}], "effects"?: [{effect, ports}]} - the effects in
+/// the command's order, only when it has some - or {"refused": {at, reason, choices}}.
 pub fn reply(result: &Result<Vec<Step>, CommandRefusal>) -> Json {
     match result {
-        Ok(steps) => json!({"steps": steps.iter().map(|step| {
-            let mut out = json!({"capsule": step.capsule, "action": step.action, "setting": step.setting});
-            if let Some(value) = &step.value { out["value"] = value.clone(); }
+        Ok(steps) => {
+            let mut out = json!({"steps": steps.iter().filter_map(|step| match step {
+                Step::Setting { capsule, action, setting, value } => {
+                    let mut out = json!({"capsule": capsule, "action": action, "setting": setting});
+                    if let Some(value) = value { out["value"] = value.clone(); }
+                    Some(out)
+                }
+                Step::Effect { .. } => None,
+            }).collect::<Vec<_>>()});
+            let effects: Vec<Json> = steps.iter().filter_map(|step| match step {
+                Step::Effect { effect, ports } => Some(json!({"effect": effect, "ports": ports})),
+                Step::Setting { .. } => None,
+            }).collect();
+            if !effects.is_empty() { out["effects"] = json!(effects); }
             out
-        }).collect::<Vec<_>>()}),
+        }
         Err(r) => json!({"refused": {"at": r.at, "reason": r.reason, "choices": r.choices}}),
     }
+}
+
+/// The capsule a command's text is on (goal 25a): the last capsule it reached, with its title in the session's locale.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct On {
+    pub capsule: String,
+    pub title: String,
+}
+/// The host's reply with the capsule the text is on: reply()'s, with "on": {capsule, title} when it reached one.
+pub fn reply_on(result: &Result<Vec<Step>, CommandRefusal>, on: &Option<On>) -> Json {
+    let mut out = reply(result);
+    if let Some(on) = on {
+        out["on"] = json!({"capsule": on.capsule, "title": on.title});
+    }
+    out
 }
 
 impl Session<'_> {
     /// Reads command text against the session's image, its locale's titles and the stored values given.
     pub fn command(&self, text: &str, stores: &dyn Stores) -> Result<Vec<Step>, CommandRefusal> {
         parse(self.image, &self.locale, text, stores)
+    }
+    /// Reads command text as command() does, with the capsule that has focus (goal 25a): a first step may leave it
+    /// unnamed. Also gives the capsule the text is on. A focus that isn't a capsule in the image is refused.
+    pub fn command_on(&self, text: &str, stores: &dyn Stores, focus: Option<&str>) -> (Result<Vec<Step>, CommandRefusal>, Option<On>) {
+        read(self.image, &self.locale, text, stores, focus)
     }
 }
 
@@ -139,8 +183,67 @@ fn core() -> &'static Json {
     static PARSED: std::sync::OnceLock<Json> = std::sync::OnceLock::new();
     PARSED.get_or_init(|| serde_json::from_str(CORE).expect("the shipped core catalogue is JSON"))
 }
-/// Every capsule's id, sorted: the choices where a capsule comes.
+/// The core catalogue's effects a command can request (goal 25c): those with a request lifetime, which is how long the
+/// request waits for approval.
+fn requestable() -> impl Iterator<Item = &'static Json> {
+    list(&core()["effects"]).iter().filter(|e| e["request_lifetime_ms"].as_u64().is_some())
+}
+/// Every capsule's id, sorted, then the effects a command can request (goal 25c): the choices where a step starts.
 fn capsule_ids(image: &Image) -> Vec<String> {
+    let mut ids: Vec<String> = image.capsules().map(str::to_string).collect();
+    ids.sort();
+    ids.extend(requestable().map(|e| s(&e["id"]).to_string()));
+    ids
+}
+/// The effect a command can request with this id, unless a capsule has it as its id.
+fn effect_named(image: &Image, word: &str) -> Option<Json> {
+    if image.json["capsules"].get(word).is_some() { return None; }
+    requestable().find(|e| e["id"] == word).cloned()
+}
+/// An effect step's ports (goal 25c), from the token after its id: each port by name in the catalogue's order, then its
+/// value by the port's value type.
+fn effect_ports(image: &Image, locale: &str, stores: &dyn Stores, tokens: &[Token], at: &mut usize, effect: &Json)
+    -> Result<serde_json::Map<String, Json>, CommandRefusal> {
+    let id = s(&effect["id"]);
+    let mut ports = serde_json::Map::new();
+    for port in list(&effect["ports"]) {
+        let name = s(&port["name"]);
+        match tokens.get(*at) {
+            None => return incomplete(*at, &format!("{id}'s port {name}"), vec![name.into()]),
+            Some(t) if t.kind != Kind::Word || t.text != name => {
+                let what = if t.kind == Kind::Colon { "\":\"".to_string() } else { t.text.clone() };
+                return refuse(*at, format!("{id} takes its port {name} here, not {what}."), vec![name.into()]);
+            }
+            Some(_) => *at += 1,
+        }
+        let vt = &port["value_type"];
+        let refs_capsule = s(&vt["kind"]) == "ref" && s(&vt["to"]) == "capsule";
+        let token = match tokens.get(*at) {
+            None | Some(Token { kind: Kind::Colon, .. }) =>
+                return incomplete(*at, &format!("the value of {id}'s {name}"), if refs_capsule { capsule_list(image) } else { vec![] }),
+            Some(t) => t,
+        };
+        let value = match s(&vt["kind"]) {
+            _ if refs_capsule => json!(capsule(image, locale, stores, token, *at)?),
+            "text" => {
+                if s(&vt["format"]) == "text_key" && image.text(locale, &token.text).is_none() {
+                    return refuse(*at, format!("The app has no {locale} text {}.", token.text), vec![]);
+                }
+                let value = json!(token.text);
+                match admit(vt, &Input::Json(value.clone())) {
+                    Runtime::Known(_) => value,
+                    Runtime::Error { reason, .. } | Runtime::Unknown(reason) => return refuse(*at, format!("The value doesn't fit {id}'s {name}: {reason}."), vec![]),
+                }
+            }
+            kind => return refuse(*at, format!("{id}'s {name} takes a {kind} value, which a command can't write."), vec![]),
+        };
+        ports.insert(name.into(), value);
+        *at += 1;
+    }
+    Ok(ports)
+}
+/// Every capsule's id, sorted: the choices where a capsule ref comes.
+fn capsule_list(image: &Image) -> Vec<String> {
     let mut ids: Vec<String> = image.capsules().map(str::to_string).collect();
     ids.sort();
     ids
@@ -292,13 +395,40 @@ fn value(image: &Image, setting: &str, token: &Token, at: usize) -> Result<Json,
 
 /// Reads command text into its steps against the image, in the locale's titles and with the stored values given.
 pub fn parse(image: &Image, locale: &str, text: &str, stores: &dyn Stores) -> Result<Vec<Step>, CommandRefusal> {
+    read(image, locale, text, stores, None).0
+}
+/// parse() with the capsule that has focus, also giving the capsule the text is on (goal 25a).
+pub fn read(image: &Image, locale: &str, text: &str, stores: &dyn Stores, focus: Option<&str>) -> (Result<Vec<Step>, CommandRefusal>, Option<On>) {
+    if let Some(focus) = focus.filter(|f| image.json["capsules"].get(*f).is_none()) {
+        return (refuse(0, format!("The focused capsule {focus} isn't in the image."), vec![]), None);
+    }
+    let mut on = focus.map(str::to_string);
+    let result = steps(image, locale, text, stores, &mut on);
+    let on = on.map(|capsule| On { title: title(image, locale, stores, &capsule).unwrap_or_else(|| capsule.clone()), capsule });
+    (result, on)
+}
+fn steps(image: &Image, locale: &str, text: &str, stores: &dyn Stores, on: &mut Option<String>) -> Result<Vec<Step>, CommandRefusal> {
     let tokens = tokens(text)?;
     let kind = |at: usize| tokens.get(at).map(|t| t.kind);
     let mut steps = vec![];
     let mut at = 0;
-    let mut previous: Option<String> = None;
+    // The focused capsule stands in for a previous step's: a first step may be on it without naming it.
+    let mut previous: Option<String> = on.clone();
     loop {
         let follow_up = previous.as_ref().filter(|p| kind(at) == Some(Kind::Word) && capabilities(image, p).contains(&tokens[at].text));
+        // An effect step (goal 25c) leaves the capsule the text is on, and the previous step's, as they were.
+        if let Some(effect) = follow_up.is_none().then(|| tokens.get(at).filter(|t| t.kind == Kind::Word)).flatten()
+            .and_then(|t| effect_named(image, &t.text)) {
+            at += 1;
+            let ports = effect_ports(image, locale, stores, &tokens, &mut at, &effect)?;
+            let id = s(&effect["id"]).to_string();
+            steps.push(Step::Effect { effect: id.clone(), ports });
+            match kind(at) {
+                None => return Ok(steps),
+                Some(Kind::Colon) => { at += 1; continue; }
+                Some(_) => return refuse(at, format!("{id} takes no more ports: end the command here, or chain a step with \":\"."), vec![]),
+            }
+        }
         let capsule = match (follow_up, kind(at)) {
             (Some(p), _) => p.clone(),
             (None, None | Some(Kind::Colon)) => match &previous {
@@ -310,6 +440,7 @@ pub fn parse(image: &Image, locale: &str, text: &str, stores: &dyn Stores) -> Re
                 capsule(image, locale, stores, &tokens[at - 1], at - 1)?
             }
         };
+        *on = Some(capsule.clone());
         let actions = capabilities(image, &capsule);
         let action = match tokens.get(at) {
             None => return incomplete(at, &format!("an action of {capsule}"), actions),
@@ -366,7 +497,7 @@ pub fn parse(image: &Image, locale: &str, text: &str, stores: &dyn Stores) -> Re
             at += 1;
         }
         let Some(setting) = setting else { return refuse(at, format!("{action} names no setting."), vec![]) };
-        steps.push(Step { capsule: capsule.clone(), action: action.clone(), setting, value: stored });
+        steps.push(Step::Setting { capsule: capsule.clone(), action: action.clone(), setting, value: stored });
         match kind(at) {
             None => return Ok(steps),
             Some(Kind::Colon) => {

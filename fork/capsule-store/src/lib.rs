@@ -175,6 +175,28 @@ pub struct LiveRecord {
     pub held_ms: u64,
     pub span_ms: u64,
 }
+/// A command's effect waiting for approval (goal 25c, REQ-0048): an effect that leaves the shell, from a command one
+/// profile saved as the change set at `revision`. ports is the effect's port values as JSON text. state is awaiting until
+/// the person settles it: done once approved and run, failed (with its reason) when it ran and failed, refused when they
+/// denied it; one still awaiting after expires_ms (made_ms plus the effect's request lifetime) reads as expired, ended at
+/// expires_ms. ended_ms is when it was settled, 0 while it awaits. Only its profile reads or settles it.
+#[table(accessor = effect_request)]
+#[derive(Clone, Debug, PartialEq)]
+pub struct EffectRequest {
+    #[primary_key]
+    #[auto_inc]
+    pub id: u64,
+    #[index(btree)]
+    pub profile: String,
+    pub revision: u64,
+    pub effect: String,
+    pub ports: String,
+    pub state: String,
+    pub made_ms: u64,
+    pub expires_ms: u64,
+    pub ended_ms: u64,
+    pub reason: String,
+}
 #[table(accessor = checked_state)]
 #[derive(Clone, Debug, PartialEq)]
 pub struct CheckedState {
@@ -253,6 +275,8 @@ pub struct Patch {
     pub notification: Option<WorldRevision>,
     /// The change set log entry this revision adds; its revision must be new.
     pub log: Option<ChangeSetLog>,
+    /// The effect requests a saved command adds (goal 25c), each given the store's next id.
+    pub requests: Vec<EffectRequest>,
 }
 /// commit must be one transaction, including the world revision, or leave all rows unchanged on error.
 pub trait Backend {
@@ -305,6 +329,10 @@ pub trait Backend {
     /// Replaces the audit's report and its carried prefix (None clears it) in one transaction; with `more`, schedules
     /// the next run.
     fn commit_audit(&mut self, audit: StoreAudit, state: Option<AuditState>, more: bool) -> Result<(), String>;
+    /// One profile's effect requests, in id order (goal 25c).
+    fn requests(&self, profile: &str) -> Vec<EffectRequest>;
+    /// Replaces the effect request with `row`'s id by `row`.
+    fn settle(&mut self, row: EffectRequest) -> Result<(), String>;
 }
 /// Timers are observational. A refusal never records anything in a database table.
 pub trait Meter { fn start(&mut self, phase: &'static str); fn end(&mut self); }
@@ -1820,9 +1848,87 @@ fn list(v: &Value) -> &[Value] { v.as_array().map(Vec::as_slice).unwrap_or(&[]) 
 /// Check first, then write one prepared transaction. No compiler rules are reimplemented here.
 pub fn apply_change_set(store: &mut impl Backend, name: &str, text: &str, meter: &mut impl Meter) -> Result<String,String> {
     let mut cache = store.take_cache();
-    let result = apply_cached(store, name, text, meter, &mut cache);
+    let result = apply_cached(store, name, text, meter, &mut cache, vec![]);
     store.put_cache(cache);
     result
+}
+/// Saves a command (goal 25c, REQ-0048): its change set as apply_change_set saves it, and its effects as requests awaiting
+/// approval for `profile`, tied to the revision the change set makes, in the same transaction. `requests` is a JSON array
+/// of {effect, ports}, checked before anything else; a refusal of either saves neither.
+pub fn apply_command(store: &mut impl Backend, name: &str, text: &str, profile: &str, requests: &str, meter: &mut impl Meter) -> Result<String,String> {
+    let requests = command_requests(store, profile, requests)?;
+    let mut cache = store.take_cache();
+    let result = apply_cached(store, name, text, meter, &mut cache, requests);
+    store.put_cache(cache);
+    result
+}
+/// The effect a command may request (goal 25c): one of the shipped core catalogue's effects with a request lifetime.
+fn requestable(id: &str) -> Option<Value> {
+    let core: Value = serde_json::from_str(shipped_core()).ok()?;
+    list(&core["effects"]).iter().find(|e| e["id"] == id && e["request_lifetime_ms"].as_u64().is_some()).cloned()
+}
+/// A command's requests (goal 25c), checked before anything is saved: each {effect, ports}, an effect a command may
+/// request, its ports exactly the effect's, each a string - text not empty and no longer than its max_bytes, a capsule
+/// ref a capsule the store holds. Anything else is refused, naming the request by its place.
+fn command_requests(store: &impl Backend, profile: &str, text: &str) -> Result<Vec<EffectRequest>,String> {
+    if profile.is_empty() { return Err("A command's requests need the profile they are for.".into()); }
+    let requests: Value = serde_json::from_str(text).map_err(|e| format!("A command's requests are not JSON: {e}"))?;
+    let Some(requests) = requests.as_array() else { return Err("A command's requests are a JSON array.".into()) };
+    let now = store.now_ms();
+    requests.iter().enumerate().map(|(at, request)| {
+        let Some(entry) = request.as_object().filter(|o| o.len() == 2 && o.contains_key("effect") && o.contains_key("ports")) else {
+            return Err(format!("Request {at} is not {{effect, ports}}."));
+        };
+        let id = entry["effect"].as_str().unwrap_or_default();
+        let effect = requestable(id).ok_or_else(|| format!("Request {at}: {} is not an effect a command can request.", entry["effect"]))?;
+        let ports = entry["ports"].as_object().ok_or_else(|| format!("Request {at}: its ports are not an object."))?;
+        let declared = list(&effect["ports"]);
+        let names: Vec<&str> = declared.iter().map(|p| p["name"].as_str().unwrap_or_default()).collect();
+        if ports.len() != names.len() || names.iter().any(|name| !ports.contains_key(*name)) {
+            return Err(format!("Request {at}: {id} takes exactly its ports {}.", names.join(", ")));
+        }
+        for (port, name) in declared.iter().zip(&names) {
+            let vt = &port["value_type"];
+            let Some(value) = ports[*name].as_str() else { return Err(format!("Request {at}: {id}'s {name} is not text.")) };
+            let fits = match vt["kind"].as_str() {
+                Some("ref") if vt["to"] == "capsule" => store.capsule(value).is_some(),
+                Some("text") => !value.is_empty() && vt["max_bytes"].as_u64().is_none_or(|max| value.len() as u64 <= max),
+                _ => return Err(format!("Request {at}: {id}'s {name} takes a value a command can't send.")),
+            };
+            if !fits { return Err(format!("Request {at}: {value:?} doesn't fit {id}'s {name}.")); }
+        }
+        let lifetime = effect["request_lifetime_ms"].as_u64().unwrap_or_default();
+        Ok(EffectRequest { id:0, profile:profile.into(), revision:0, effect:id.into(), ports:entry["ports"].to_string(),
+            state:"awaiting".into(), made_ms:now, expires_ms:now.saturating_add(lifetime), ended_ms:0, reason:String::new() })
+    }).collect()
+}
+/// Settles an awaiting effect request (goal 25c): done once the person approved it and the app ran it, failed with the
+/// reason when it ran and failed, refused when they denied it. Only its profile settles it, only while it awaits, and not
+/// once it has expired.
+pub fn settle_request(store: &mut impl Backend, id: u64, profile: &str, state: &str, reason: &str) -> Result<(),String> {
+    let mut row = store.requests(profile).into_iter().find(|r| r.id == id).ok_or_else(|| format!("{profile:?} has no effect request {id}."))?;
+    if row.state != "awaiting" { return Err(format!("Effect request {id} is already {}.", row.state)); }
+    let now = store.now_ms();
+    if now > row.expires_ms { return Err(format!("Effect request {id} expired before it was settled.")); }
+    match (state, reason.is_empty()) {
+        ("done" | "refused", true) | ("failed", false) => {}
+        ("failed", true) => return Err("A failed effect request names why it failed.".into()),
+        ("done" | "refused", false) => return Err(format!("A {state} effect request takes no reason.")),
+        _ => return Err(format!("An effect request settles as done, failed or refused, not {state:?}.")),
+    }
+    row.state = state.into();
+    row.reason = reason.into();
+    row.ended_ms = now;
+    store.settle(row)
+}
+/// One profile's effect requests as clients read them (goal 25c): those awaiting, and those that ended at or after
+/// `since_ms`, in id order; one awaiting past its expiry reads as expired, ended at expires_ms.
+pub fn effect_requests(store: &impl Backend, profile: &str, since_ms: u64) -> Vec<EffectRequest> {
+    let now = store.now_ms();
+    store.requests(profile).into_iter().map(|mut row| {
+        if row.state == "awaiting" && now > row.expires_ms { row.state = "expired".into(); row.ended_ms = row.expires_ms; }
+        row
+    }).filter(|row| row.state == "awaiting" || row.ended_ms >= since_ms).collect()
 }
 fn ensure_cached(store: &mut impl Backend, meter: &mut impl Meter, cache: &mut SessionCache) -> Result<World,String> {
     if !store.world().ready { return Err("world loading is not complete".into()); }
@@ -1860,7 +1966,8 @@ pub fn persist_checked_state(store: &mut impl Backend) -> Result<(),String> {
     store.put_cache(cache);
     result
 }
-fn apply_cached(store: &mut impl Backend, name: &str, text: &str, meter: &mut impl Meter, cache: &mut SessionCache) -> Result<String,String> {
+fn apply_cached(store: &mut impl Backend, name: &str, text: &str, meter: &mut impl Meter, cache: &mut SessionCache,
+    requests: Vec<EffectRequest>) -> Result<String,String> {
     let world = ensure_cached(store, meter, cache)?;
     meter.start("check");
     let (mut result, accepted) = cache.0.as_mut().unwrap().1.check_change_set(name, text, world.revision);
@@ -1907,6 +2014,9 @@ fn apply_cached(store: &mut impl Backend, name: &str, text: &str, meter: &mut im
         // Ticket 2759: the set is kept whole, with its maker, at the revision it makes, in the same transaction.
         patch.log = Some(ChangeSetLog { revision:patch.world.revision, name:name.into(), made_by:change["made_by"].to_string(),
             saved_ms:store.now_ms(), change_set:text.into() });
+        // Goal 25c: a command's effects wait for approval, tied to the revision its change set makes.
+        let revision_made = patch.world.revision;
+        patch.requests = requests.into_iter().map(|row| EffectRequest { revision:revision_made, ..row }).collect();
         store.commit(patch)?;
         cache.0 = Some((revision, session));
         Ok::<_,String>(())

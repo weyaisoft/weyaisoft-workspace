@@ -1,4 +1,4 @@
-// trace: BRN-0026 REQ-0047 ARC-0022 TST-0032
+// trace: BRN-0026 REQ-0047 REQ-0048 ARC-0022 TST-0032
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039
 // @vitest-environment node
 // Ticket 2785: CAS's command line (packages/cas/frame/bar.bottom.command.json) in the built app against the store's
@@ -8,6 +8,8 @@
 // the store refresh after the save keeps the bar's machine state (src/bar-runtime.ts) and the line's Saved
 // (src/command.tsx). A refused command keeps its text, shows its reason and choices under the field and saves nothing;
 // Escape clears it. The command line fits the viewport. Goal 5's suggestions, preview and Undo are checked after these.
+// Goal 25d (REQ-0048): the preview's latency while typing, each keystroke and deletion to the next frame the shell
+// paints, is measured and reported at both widths.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -246,6 +248,49 @@ for (const width of [1440, 375]) {
       const top = page.locator('[data-capsule-id="cas.pages.revisions.list"] li').first()
       await expect.poll(() => top.locator('.history-intent').textContent()).toBe(`Command: ${DONE}`)
       expect(commands(fake)).toHaveLength(1)
+    })
+  })
+
+  // Each keystroke's latency is from its keydown to the frame painted after it: a frame callback then a task, so the
+  // render the text's preview causes, and its paint, are inside it. Keys go one at a time, each once the last is measured:
+  // the command typed, then its last value edited over and over (deleting and typing digits), where most keys preview.
+  test(`at ${width} px the preview's latency while typing and deleting is measured and reported`, async () => {
+    await withStore(width, async (page, fake) => {
+      const line = page.locator(`[data-capsule-id="${LINE}"]`), input = line.locator('input')
+      await tabTo(page, fake)
+      // Each sample also says whether the frame it waited for showed a preview (the status under the field says so).
+      await page.evaluate(line => {
+        window.keyLatency = []
+        addEventListener('keydown', () => {
+          const start = performance.now()
+          requestAnimationFrame(() => setTimeout(() => window.keyLatency.push({ ms: performance.now() - start,
+            preview: !!document.querySelector(`[data-capsule-id="${line}"] [role="status"]`)?.textContent?.startsWith('Preview') })))
+        }, true)
+      }, LINE)
+      const measured = () => page.evaluate(() => window.keyLatency.length)
+      const text = 'cas.header.home set setting text.name value "Start" : cas.floating set setting appearance.opacity value 60'
+      const edits = Array(10).fill(['Backspace', 'Backspace', '4', '5', 'Backspace', 'Backspace', '6', '0']).flat()
+      const keys = [...text.split(''), ...edits]
+      for (const [n, key] of keys.entries()) {
+        await page.keyboard.press(key === ' ' ? 'Space' : key)
+        await expect.poll(measured).toBe(n + 1)
+      }
+      expect(await input.inputValue()).toBe(text)
+      expect(await input.evaluate(e => e === document.activeElement)).toBe(true)
+      expect(commands(fake)).toHaveLength(0)
+      const taken = await page.evaluate(() => window.keyLatency)
+      expect(taken).toHaveLength(keys.length)
+      expect(taken.every(sample => Number.isFinite(sample.ms))).toBe(true)
+      const previewed = taken.filter(sample => sample.preview)
+      expect(previewed.length, 'some keystrokes draw a preview').toBeGreaterThan(0)
+      const ms = value => `${value.toFixed(1)} ms`
+      const summary = list => {
+        const sorted = list.map(sample => sample.ms).sort((a, b) => a - b), max = sorted[sorted.length - 1]
+        const at = q => sorted[Math.min(sorted.length - 1, Math.ceil(q * sorted.length) - 1)]
+        return `median ${ms(at(0.5))}, p95 ${ms(at(0.95))}, max ${ms(max)} (key ${taken.findIndex(sample => sample.ms === max) + 1})`
+      }
+      console.log(`preview latency at ${width} px over ${taken.length} keystrokes (${text.length} typed, then ${edits.length} edits): ${summary(taken)};`,
+        `the ${previewed.length} that drew a preview: ${summary(previewed)}`)
     })
   })
 

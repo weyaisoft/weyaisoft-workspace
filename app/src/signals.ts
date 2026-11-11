@@ -146,9 +146,12 @@ export function useSignals(image: AppImage, sense: Sense,
       }, viewport, (event, payload) => raise(event, payload as SignalPayload & Record<string, unknown>, fresh))
     })
   }).current
+  // Without a raise (goal 25d: while a command previews) what is drawn says nothing of the live session's signals, so
+  // what it was last told is kept.
   useLayoutEffect(() => {
+    if (!raise) return
     if (!on.size) tracked.current.clear()
-    else if (raise) schedule()
+    else schedule()
   })
   const onResize = useRef(() => schedule(true)).current, onChange = useRef(() => schedule()).current
   const onPerson = useRef(() => { input.current = true }).current

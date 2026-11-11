@@ -2,6 +2,7 @@
 // Goal 24e (REQ-0045, decision live_state_history): a capsule that switches on state.history has its live state recorded
 // whenever it differs from its last record, kept as state.history_keep says, never while a redraw shows a past revision;
 // the History page's Where was it? answers a capsule and a UK time with the record then, or the range its history covers.
+// Goal 25d (REQ-0048): while a command's preview draws, the history is held: nothing is recorded and its run goes on.
 import '@testing-library/jest-dom/vitest'
 import { cleanup, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
@@ -179,6 +180,40 @@ test('a session history is kept in memory, only when the live state differs from
   box = { x: 5, y: 2, width: 3, height: 4 }
   window.dispatchEvent(new Event('resize'))
   await waitFor(async () => expect(await last('session')).toHaveProperty('record.box.x', 5))
+  hook.unmount()
+})
+
+test('while held, as while a command previews, nothing is recorded and the run goes on, leaving no record and no gap', async () => {
+  const kept = await image({ 'state.history_keep': 'session' })
+  let box: LiveBox = { x: 1, y: 2, width: 3, height: 4 }
+  const frame = () => new Promise(resolve => requestAnimationFrame(resolve))
+  const pause = () => new Promise(resolve => setTimeout(resolve, 5))
+  const plain = await image()
+  const hook = renderHook(({ drawn, held }) => useLiveHistory(drawn, address, () => box, () => ({ visible: true }), false, held),
+    { initialProps: { drawn: kept, held: false } })
+  await waitFor(async () => expect(await last('session')).toHaveProperty('record.box.x', 1))
+  const first = (await last('session') as { record: { time_ms: number } }).record.time_ms
+  // The preview moves the box and switches the history off: nothing is recorded, not even as the page goes away, and
+  // the history the live world keeps runs on.
+  hook.rerender({ drawn: plain, held: true })
+  box = { x: 9, y: 2, width: 3, height: 4 }
+  window.dispatchEvent(new Event('resize'))
+  await frame(); await frame()
+  window.dispatchEvent(new Event('pagehide'))
+  await pause()
+  const mid = Date.now()
+  await pause()
+  expect(await last('session')).toHaveProperty('record.box.x', 1)
+  // Cleared, the box is back where it was: that equals the last record, so nothing new is sent.
+  box = { x: 1, y: 2, width: 3, height: 4 }
+  hook.rerender({ drawn: kept, held: false })
+  await frame(); await frame()
+  expect(await last('session')).toHaveProperty('record.time_ms', first)
+  // The next change is recorded on the same run, so the held time is covered by the record before it, not left a gap.
+  box = { x: 5, y: 2, width: 3, height: 4 }
+  window.dispatchEvent(new Event('resize'))
+  await waitFor(async () => expect(await last('session')).toHaveProperty('record.box.x', 5))
+  expect(await liveStateAt(address, LIST, { keep: 'session' }, mid)).toHaveProperty('record.box.x', 1)
   hook.unmount()
 })
 

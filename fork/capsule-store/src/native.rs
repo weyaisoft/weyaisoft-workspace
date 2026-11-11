@@ -84,6 +84,9 @@ pub struct MemoryStore {
     /// Whether an audit run is due: the module schedules one after a commit that tells clients of a new revision, and
     /// after a run that leaves batches to check.
     pub audit_due: bool,
+    /// Effect requests by id (goal 25c), and the last id given, as the module's auto_inc gives them.
+    pub requests: BTreeMap<u64, EffectRequest>,
+    pub request_seq: u64,
 }
 impl MemoryStore {
     /// Runs the audit the module would schedule, batch after batch, until none is due; gives how many runs it took.
@@ -150,6 +153,12 @@ impl Backend for MemoryStore {
         self.audit_due = more;
         Ok(())
     }
+    fn requests(&self, profile: &str) -> Vec<EffectRequest> { self.requests.values().filter(|r| r.profile == profile).cloned().collect() }
+    fn settle(&mut self, row: EffectRequest) -> Result<(), String> {
+        let kept = self.requests.get_mut(&row.id).ok_or_else(|| format!("Effect request {} is not kept", row.id))?;
+        *kept = row;
+        Ok(())
+    }
     fn now_ms(&self) -> u64 { self.clock_ms }
     fn take_cache(&mut self) -> SessionCache { std::mem::take(&mut self.cache) }
     fn put_cache(&mut self, cache: SessionCache) { self.cache = cache; }
@@ -204,6 +213,7 @@ impl Backend for MemoryStore {
         if let Some(state) = patch.checkpoint { self.checked = Some(state); wrote!(); }
         if let Some(image) = patch.image { self.image = Some(image); wrote!(); }
         if let Some(row) = patch.log { self.log.insert(row.revision,row); wrote!(); }
+        for mut row in patch.requests { self.request_seq += 1; row.id = self.request_seq; self.requests.insert(row.id, row); wrote!(); }
         if let Some(row) = patch.notification { self.notification = Some(row); self.audit_due = true; wrote!(); }
         self.metadata = patch.world;
         wrote!();
