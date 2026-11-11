@@ -118,8 +118,18 @@ class KeepMoving(unittest.TestCase):
     def test_without_a_record_it_falls_back_to_the_flag(self):
         with tempfile.TemporaryDirectory() as root:
             Path(root, "temp").write_text("a file where the folder would go", encoding="utf-8")
-            self.assertIsNone(self.run_hook({"stop_hook_active": True}, memory("in_progress"), root))
-            self.assertEqual(self.run_hook({}, memory("in_progress"), root)["decision"], "block")
+            # A marker it can't write: the flag is all that stops a loop.
+            self.assertIsNone(self.run_hook({"stop_hook_active": True, "session_id": "s"}, memory("in_progress"), root))
+            self.assertEqual(self.run_hook({"session_id": "s"}, memory("in_progress"), root)["decision"], "block")
+
+    def test_a_marker_that_comes_good_between_stops_blocks_twice_then_ends(self):
+        with tempfile.TemporaryDirectory() as root:
+            Path(root, "temp").write_text("a file where the folder would go", encoding="utf-8")
+            first = self.run_hook({"session_id": "s"}, memory("in_progress"), root)
+            Path(root, "temp").unlink()
+            again = {"stop_hook_active": True, "session_id": "s"}
+            self.assertEqual([first["decision"], self.run_hook(again, memory("in_progress"), root)["decision"],
+                              self.run_hook(again, memory("in_progress"), root)], ["block", "block", None])
 
     def test_lets_the_turn_end_when_the_goals_are_done(self):
         self.assertIsNone(self.run_hook({}, memory("done")))

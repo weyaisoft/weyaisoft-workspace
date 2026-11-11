@@ -9,8 +9,8 @@ task is still open or in progress.
 What's in flight comes from the hook input's background_tasks, Claude Code's list of work still running, and its
 session_crons, the wake-ups scheduled for the session. When the input has neither, nothing is taken to be running.
 
-It blocks a session's stop at most once in a row, so it can never trap a session and a real blocker that needs owner
-can still be reported. Its block leaves a marker, temp/keep-moving/<session_id>, and the session's next stop finds it,
+It blocks a session's stops at most twice in a row, twice only when the marker's state changes between them (a write
+that failed then works), so it never traps a session and a real blocker that needs owner can still be reported. Its block leaves a marker, temp/keep-moving/<session_id>, and the session's next stop finds it,
 removes it and ends. It doesn't take the input's stop_hook_active for that: the flag is set after any Stop hook blocks,
 and stale_tasks.py blocks most turns, so trusting it let turns end idle with goals left. One file per session means
 sessions stopping at once never share a record. When it can't tell whether it blocked last (no usable session_id, a
