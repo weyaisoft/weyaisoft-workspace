@@ -52,3 +52,19 @@ The rule depends on the result of the key-pickup check in the local-backend suit
 - **A deployment without Convex** needs nothing new: `check` compares the public set that deployment reads with the staged key, as it does now.
 
 **Records the author names.** ARC-0007, ARC-0023, IMP-0042 and IMP-0025 for the reworded rule; IMP-0041 and TST-0047, whose recorded result selects the rule; the key-rotation docs; and the command-line reference for `--confirm-redeployed`.
+
+## 4. Addendum: how the Convex data URI gets each key's kid
+
+**Question.** `authConfigProvider(config)` returns the customJwt entry for `convex/auth.config.ts`, with `jwks` as a data URI built from `EVO_AUTH_PUBLIC_KEYS` (section 1). Three accepted rules meet there and the records do not say how. `auth.config.ts` exports a plain object, so the entry has to be built synchronously; the Convex spike built it that way, and top-level await in `auth.config.ts` is unverified. Convex picks the key by the token's `kid` header, so each key in the data URI needs its `kid`. The kid is always the RFC 7638 thumbprint, recomputed wherever a key is read, and a `kid` field in a JWK is never trusted (ARC-0007, TST-0059); core computes the thumbprint with `crypto.subtle.digest`, which is async, and core has no runtime dependency. Options put to the author: (a) core gets a small synchronous SHA-256 used only for the thumbprint of a public key; (b) the `keys` commands store the computed `kid` in each public JWK and the synchronous builder passes it through; (c) `authConfigProvider` is async and users `await` it at the top level of `auth.config.ts`.
+
+**Ruling.** (a), and one synchronous implementation covers every thumbprint. No accepted rule changes. (a) keeps "a kid field is never trusted" without an exception and depends on nothing unverified, and the hash only ever sees public key material. (b) adds an exception to a security rule to save about 50 lines. (c) waits on a Convex check that can only run after the key module exists.
+
+Every thumbprint, sync or async, goes through the same synchronous function: with two implementations the kid could differ between readers, which is the drift TST-0059 guards against. Web Crypto keeps everything that touches secret or token material (HMAC, HKDF, signing, the nonce hash) and is the test oracle for the synchronous hash.
+
+**Wording the author gives for ARC-0007.**
+
+> Core's own synchronous SHA-256 is used only to compute RFC 7638 thumbprints of public keys, and every thumbprint in the product goes through it. Every hash of secret or token material uses Web Crypto. The synchronous SHA-256 is tested against `crypto.subtle.digest` over the FIPS 180-4 example vectors (the empty string, "abc", the 448-bit two-block message and one million "a"), the RFC 7638 section 3.1 example thumbprint, and a generated sweep of inputs of every length from 0 to 1024 bytes, which covers the padding boundaries at 55, 56 and 64 bytes.
+
+Core keeps no runtime dependency. A lint or review rule that bans hand-written crypto names this function as the one allowed exception. The author recommends building the synchronous hash and its oracle tests first, before the data-URI builder, since everything else in the key module takes its kid from it.
+
+**Records the author names.** ARC-0007 for the sentence above; IMP-0030, where the key module builds the synchronous hash and the data-URI builder; TST-0059 for the vectors and the sweep; and whichever item states core's no-runtime-dependency rule, if it says anything about hashing (the author has not checked).
