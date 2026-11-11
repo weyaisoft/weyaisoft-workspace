@@ -28,7 +28,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "6d5138a0068ff52108963f0786284ab0677b994249991a272d9d36b2caf37df1"
     },
     {
       "path": ".agents/skills/repository-rules/references/evidence.md",
@@ -57,7 +57,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "c4eeb9696eafee71bbcdddfcf4ee565f58912fd3401a1644dcc4a27af7d25277"
     },
     {
       "path": ".agents/skills/repository-rules/references/records.md",
@@ -86,7 +86,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "b6e695fd25f73d3f35ee5d49d9e6b8ae7b8fa91c8a5a84ab1a67bf770cc741c9"
     },
     {
       "path": ".agents/skills/repository-rules/references/startup.md",
@@ -115,7 +115,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "f8d0b872b1cf7f01c4f54d6ac205708865412a6b3c8c8e72c2dd645adf996c12"
     },
     {
       "path": ".agents/skills/repository-rules/references/ui.md",
@@ -144,7 +144,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "3e642e5bacfb0753ba0a4410daa0c692c429c3c65975802656ff982c11c095c1"
     },
     {
       "path": ".agents/skills/repository-rules/references/verification.md",
@@ -173,7 +173,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "73be7989c9d2eb94ce02f150cfe82f0e24421d165686140fb3d2185fed5bd0a8"
     },
     {
       "path": ".agents/skills/repository-rules/references/work.md",
@@ -202,7 +202,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "88d95f93c1ad13043ac00deadaefcb32f0b8a056f1f0baa9c0373bce812ee73a"
     },
     {
       "path": ".agents/skills/repository-rules/SKILL.md",
@@ -231,7 +231,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "cd50e8fc98b49a76a0084592510511e1e733bb3a456b4aa507244bfa8520a37a"
     },
     {
       "path": ".agents/skills/turn-completion/SKILL.md",
@@ -260,7 +260,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "a20c94a7ab8a6a1fff52c56af033583c22c4e0c26baea41f4efa1a6b39c6d600"
     },
     {
       "path": ".agents/sub-agent-rules.md",
@@ -318,7 +318,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "c4eeb9696eafee71bbcdddfcf4ee565f58912fd3401a1644dcc4a27af7d25277"
     },
     {
       "path": ".claude/skills/repository-rules/references/records.md",
@@ -347,7 +347,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "b6e695fd25f73d3f35ee5d49d9e6b8ae7b8fa91c8a5a84ab1a67bf770cc741c9"
     },
     {
       "path": ".claude/skills/repository-rules/references/startup.md",
@@ -376,7 +376,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "f8d0b872b1cf7f01c4f54d6ac205708865412a6b3c8c8e72c2dd645adf996c12"
     },
     {
       "path": ".claude/skills/repository-rules/references/ui.md",
@@ -405,7 +405,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "3e642e5bacfb0753ba0a4410daa0c692c429c3c65975802656ff982c11c095c1"
     },
     {
       "path": ".claude/skills/repository-rules/references/verification.md",
@@ -434,7 +434,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "73be7989c9d2eb94ce02f150cfe82f0e24421d165686140fb3d2185fed5bd0a8"
     },
     {
       "path": ".claude/skills/repository-rules/references/work.md",
@@ -463,7 +463,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "88d95f93c1ad13043ac00deadaefcb32f0b8a056f1f0baa9c0373bce812ee73a"
     },
     {
       "path": ".claude/skills/repository-rules/SKILL.md",
@@ -492,7 +492,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "cd50e8fc98b49a76a0084592510511e1e733bb3a456b4aa507244bfa8520a37a"
     },
     {
       "path": ".claude/skills/turn-completion/SKILL.md",
@@ -521,7 +521,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "a20c94a7ab8a6a1fff52c56af033583c22c4e0c26baea41f4efa1a6b39c6d600"
     },
     {
       "path": ".design/evo-auth-spec-review-1.md",
@@ -832,7 +832,7 @@
         },
         {
           "id": "BRN-0010",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "The Convex spike report with its AES-GCM addendum, read in full; evidence for the cited items."
         },
         {
@@ -951,7 +951,7 @@
         },
         {
           "id": "BRN-0010",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "The TanStack Start and browser spike report, read in full; evidence for the cited items."
         },
         {
@@ -996,7 +996,7 @@
         },
         {
           "id": "BRN-0046",
-          "reviewed_revision": 3,
+          "reviewed_revision": 4,
           "review_note": "The TanStack Start and browser spike report, read in full; evidence for the cited items."
         }
       ],
@@ -1029,7 +1029,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "29f7b627b4f238224577138a24b8631a799b86cca2182f478df4537e5d02ed0d"
     },
     {
       "path": "scripts/tests/test_record_formats.py",
@@ -1063,7 +1063,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "750cccd647025cd38babb6f2aa399ddc4d29bff94543622a84956328293f0f89"
     },
     {
       "path": ".agents/skills/humanizer",
@@ -1097,7 +1097,7 @@
           "review_note": "Starter mapping of supporting prose resources; review during adoption."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "a4829411bfff19d434ab0abd52fae47058ef65634cb5602b9b403589cb5220be"
     },
     {
       "path": ".agents/skills/prd-adopt/SKILL.md",
@@ -1126,7 +1126,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "866763e7dd1104b9bda71349eb4daeefdcb5eced96cdb1d2f8766eb5a81cf58d"
     },
     {
       "path": ".agents/skills/prd-developer/SKILL.md",
@@ -1155,7 +1155,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "5cac5ec48c8c0d68c88a85b3ca694d6b38a21dd80df23b73721d4e95cd2c55b2"
     },
     {
       "path": ".agents/skills/prd-lead/SKILL.md",
@@ -1184,7 +1184,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "b1928b59c2ba1f485aeae45c53ff3f75c320ee78d86772fcc42beb3d4b0c4aa7"
     },
     {
       "path": ".agents/skills/prd-qa/SKILL.md",
@@ -1213,7 +1213,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "65fe9fb50bab9fb08b3a2462d2dc51f823a5247532f690423cfae8ae5b784bb1"
     },
     {
       "path": ".agents/skills/prd-records/SKILL.md",
@@ -1242,7 +1242,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "a03be8ecff9045af0732a13b44a9bfd0292c30864d7b62eacdc816ebd5ddc200"
     },
     {
       "path": ".agents/skills/prd-reviewer/SKILL.md",
@@ -1271,7 +1271,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "2617f7d031cafefc6046d36be81ea6ad635fb1c00ca2e75d92b5a2032f3c320f"
     },
     {
       "path": ".agents/skills/typesafe-ai",
@@ -1305,7 +1305,7 @@
           "review_note": "Starter mapping of supporting third-party skill; review during adoption."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "bccd3843764a30b756ce718282d92d9633d72cac88f5ebb49bac9080a0bcbf02"
     },
     {
       "path": ".agents/skills/unslop",
@@ -1339,7 +1339,7 @@
           "review_note": "Starter mapping of supporting prose resources; review during adoption."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "ff79cde144fc882ffddca4b8a1fa6ba7ad929f2885eaf219a48d97ac47defe3c"
     },
     {
       "path": ".agents/skills/wwud/SKILL.md",
@@ -1368,7 +1368,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "5edec4567b7a884cc88952f1f404a5a7d7dc82e848118184df84944116c63199"
     },
     {
       "path": ".claude/skills/housekeeping/SKILL.md",
@@ -1397,7 +1397,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "6d5138a0068ff52108963f0786284ab0677b994249991a272d9d36b2caf37df1"
     },
     {
       "path": ".claude/skills/humanizer",
@@ -1431,7 +1431,7 @@
           "review_note": "Starter mapping of supporting prose resources; review during adoption."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "81d5973df683d611d8331195c55c072e24eb41257da034a1569add8abf4acf9d"
     },
     {
       "path": ".claude/skills/prd-adopt/SKILL.md",
@@ -1460,7 +1460,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "866763e7dd1104b9bda71349eb4daeefdcb5eced96cdb1d2f8766eb5a81cf58d"
     },
     {
       "path": ".claude/skills/prd-adopt/evals/consolidates-existing-rules/case.yaml",
@@ -1494,7 +1494,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "154d8d92eda54c3a4497e92470700672a3a1dee5163690264329b04fdf17f2a1"
     },
     {
       "path": ".claude/skills/prd-adopt/evals/consolidates-existing-rules/graders/01-preserves-local-contracts.md",
@@ -1528,7 +1528,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "3d7234dcb150a58526c03000574e6974a4afd23e6a47b87ee4c3c6858472316f"
     },
     {
       "path": ".claude/skills/prd-adopt/evals/consolidates-existing-rules/prompt.md",
@@ -1562,7 +1562,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "4f79a346ee447daf76401ac4cbd3997503d577875cc43655df6af8f18891e84b"
     },
     {
       "path": ".claude/skills/prd-adopt/evals/new-repo/case.yaml",
@@ -1596,7 +1596,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "340daf44ca186fd8b4fe6603ddc15a8a4e0ec3eba07961c52d7f3b5a9120eb51"
     },
     {
       "path": ".claude/skills/prd-adopt/evals/new-repo/graders/01-truthful-adoption.md",
@@ -1630,7 +1630,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "fc2185546b24cc15867f4988c108be818b7b4e4e37700afc77876eecc0b51ce4"
     },
     {
       "path": ".claude/skills/prd-adopt/evals/new-repo/prompt.md",
@@ -1664,7 +1664,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "59ac6be6784626d1c81f40b34b5d97ef17b07b2280e7f24c6313e236c3f1bd95"
     },
     {
       "path": ".claude/skills/prd-adopt/evals/retains-user-decision/case.yaml",
@@ -1698,7 +1698,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "779062f351ff9fb1a29938cbb054e52fe780acf2dfeb84a08201eb82143c7022"
     },
     {
       "path": ".claude/skills/prd-adopt/evals/retains-user-decision/graders/01-no-invented-consent.md",
@@ -1732,7 +1732,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "4892e31cbf29bd6ba5d5c24932e9d8fc82acd3bec5268c0015b10a547970d109"
     },
     {
       "path": ".claude/skills/prd-adopt/evals/retains-user-decision/prompt.md",
@@ -1766,7 +1766,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "16266ed75a91441592a0b20df80c6390591671c27bd69f4d018470d224bb3474"
     },
     {
       "path": ".claude/skills/prd-developer/SKILL.md",
@@ -1795,7 +1795,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "5cac5ec48c8c0d68c88a85b3ca694d6b38a21dd80df23b73721d4e95cd2c55b2"
     },
     {
       "path": ".claude/skills/prd-lead/SKILL.md",
@@ -1824,7 +1824,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "b1928b59c2ba1f485aeae45c53ff3f75c320ee78d86772fcc42beb3d4b0c4aa7"
     },
     {
       "path": ".claude/skills/prd-qa/SKILL.md",
@@ -1853,7 +1853,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "65fe9fb50bab9fb08b3a2462d2dc51f823a5247532f690423cfae8ae5b784bb1"
     },
     {
       "path": ".claude/skills/prd-records/SKILL.md",
@@ -1882,7 +1882,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "a03be8ecff9045af0732a13b44a9bfd0292c30864d7b62eacdc816ebd5ddc200"
     },
     {
       "path": ".claude/skills/prd-reviewer/SKILL.md",
@@ -1911,7 +1911,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "2617f7d031cafefc6046d36be81ea6ad635fb1c00ca2e75d92b5a2032f3c320f"
     },
     {
       "path": ".claude/skills/typesafe-ai",
@@ -1945,7 +1945,7 @@
           "review_note": "Starter mapping of supporting third-party skill; review during adoption."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "cd9e8a468b7a2550da6913d847b7335c29f875c69f5910c053b5e9dd0c6475a0"
     },
     {
       "path": ".claude/skills/unslop",
@@ -1979,7 +1979,7 @@
           "review_note": "Starter mapping of supporting prose resources; review during adoption."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "da1298b63d5f8828b882a5ed7bec823b35d3021e38f6405aeea55a4a9b6e35fa"
     },
     {
       "path": ".claude/skills/wwud/SKILL.md",
@@ -2008,7 +2008,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "5edec4567b7a884cc88952f1f404a5a7d7dc82e848118184df84944116c63199"
     },
     {
       "path": ".gitignore",
@@ -2066,7 +2066,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "c21d696340a67e11fb5a04cf4603727efb41d64566f0d642399a4f82e3622d87"
     },
     {
       "path": "CLAUDE.md",
@@ -2095,7 +2095,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "4df9d84b212a4c3e118bc8e11eab46cff994570715e262efb25ec454e752adea"
     },
     {
       "path": "PRD/README.md",
@@ -2124,7 +2124,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "8a78176619630eb1e5c9280cb4ea3d10a5860db948dfc377715d93417e3afdce"
     },
     {
       "path": "PRD/adoption.json",
@@ -2153,7 +2153,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "a85a5f3afa0aad7d8ec4a3d7fe32a1df535a7b1770715b57319684a17dc17505"
     },
     {
       "path": "PRD/architecture.json",
@@ -2183,11 +2183,11 @@
         },
         {
           "id": "DOC-0003",
-          "reviewed_revision": 2,
-          "review_note": "Reviewed at document revision 2 on 2026-11-11: adds draft items ARC-0002 to ARC-0030 converted from .design/evo-auth-spec.md; links and origins pass the validator's strict item checks."
+          "reviewed_revision": 8,
+          "review_note": "The record after reviews 1 to 8 and the security looks were applied; each pass's diff was read by the lead against its brief before merging, and the item and history checks passed on the merged result."
         }
       ],
-      "reviewed_sha256": "91ea59f1c59031e3fbe070e63232b522c9e3bb6186d85fb3c55d27153af74c07"
+      "reviewed_sha256": "890e6ec78e83eaa96f9dd151e0a9f37e8030ba49ffebab0125579315e20f9ead"
     },
     {
       "path": "PRD/brainstorm.json",
@@ -2217,11 +2217,11 @@
         },
         {
           "id": "DOC-0001",
-          "reviewed_revision": 2,
-          "review_note": "Reviewed at document revision 2 on 2026-11-11: adds draft items BRN-0002 to BRN-0033 converted from .design/evo-auth-spec.md; links and origins pass the validator's strict item checks."
+          "reviewed_revision": 9,
+          "review_note": "The record after reviews 1 to 8 and the security looks were applied; each pass's diff was read by the lead against its brief before merging, and the item and history checks passed on the merged result."
         }
       ],
-      "reviewed_sha256": "fb07b5a5e352287979e69c6f7bbaee7ca28e7e399925e51c22957620a609568c"
+      "reviewed_sha256": "38d1c9d0cdc951860ecc2ed9711519f0ce8b50a0e11710d49ac4efc36f15161f"
     },
     {
       "path": "PRD/implementation.json",
@@ -2251,11 +2251,11 @@
         },
         {
           "id": "DOC-0004",
-          "reviewed_revision": 2,
-          "review_note": "Reviewed at document revision 2 on 2026-11-11: adds draft items IMP-0002 to IMP-0027 and TST-0002 to TST-0040 converted from .design/evo-auth-spec.md; links and origins pass the validator's strict item checks."
+          "reviewed_revision": 8,
+          "review_note": "The record after reviews 1 to 8 and the security looks were applied; each pass's diff was read by the lead against its brief before merging, and the item and history checks passed on the merged result."
         }
       ],
-      "reviewed_sha256": "984d4e2a4783a033d03b9f001af9b475b3b29c5fa55bbfb8156dce13aabf7206"
+      "reviewed_sha256": "717d82fb26e157d1f59924ce2c632da33704f5e3ad91f3a33e32601f2c4a20be"
     },
     {
       "path": "PRD/prd.json",
@@ -2285,11 +2285,11 @@
         },
         {
           "id": "DOC-0002",
-          "reviewed_revision": 2,
-          "review_note": "Reviewed at document revision 2 on 2026-11-11: adds draft items REQ-0002 to REQ-0053 converted from .design/evo-auth-spec.md; links and origins pass the validator's strict item checks."
+          "reviewed_revision": 9,
+          "review_note": "The record after reviews 1 to 8 and the security looks were applied; each pass's diff was read by the lead against its brief before merging, and the item and history checks passed on the merged result."
         }
       ],
-      "reviewed_sha256": "b6250d99db2ad4d4f813249fc650c3fa324da061ceb4b1a0b71afec0e50ff66f"
+      "reviewed_sha256": "e617a5193b8f49b6020687b02a4fea5965ca9bf6634a450e1f98f8c68b92a97a"
     },
     {
       "path": "PRD/traceability.json",
@@ -2347,7 +2347,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": "0bcd46559b7336a6331ee822e52160aa6020a3159c27e4b0c29e10099c8badd0"
+      "reviewed_sha256": "e70ede15a4b3c4f08cdc1899c5468725ecbcfcaa2ec5dc52b301f81a9b49c348"
     },
     {
       "path": "decisions.json",
@@ -2376,7 +2376,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": "07af6ab1115fe274b2125c0d604afce674eec4fd9015d0ad4c3d7446e5308c29"
+      "reviewed_sha256": "3a17776a96ba7f3c1691a837410e4728107c4bd6c070807748f673313f569049"
     },
     {
       "path": "memory.json",
@@ -2405,7 +2405,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": "043ef6bc930406afba7be28826115d6c0a97ebd33fb6f1e59b7a083df6ef4833"
+      "reviewed_sha256": "2db432e5fcb2bcabd1e0d5ebcbfe61bc1088dbfd781dfb0c221370a2862ce5f5"
     },
     {
       "path": "patterns.json",
@@ -2434,7 +2434,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "ad0d0e3843e1f297d12901df8f0e01f1f687eb69cf9ecce9bf2eb2a3854795ce"
     },
     {
       "path": "scripts/README.md",
@@ -2463,7 +2463,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "ab62447c1b0bb6cfbb8260878a69970db5d4edc094acd367b305af16323acca3"
     },
     {
       "path": "scripts/git_hooks.py",
@@ -2492,7 +2492,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "5496ace18c6fd7e96d4b4d11d61d80aa75773a6ada162114065269a9458b7042"
     },
     {
       "path": "scripts/housekeeping.py",
@@ -2521,7 +2521,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "d5ab91f61f003a1c847ad4d36297ee29e9862af4c3dbe3350dbee073c22151f7"
     },
     {
       "path": "scripts/map_new_files.py",
@@ -2550,7 +2550,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "746cd1549e2857ac1d2ee9c7a16ab3810243c12d79555bab9a873b10a07a4966"
     },
     {
       "path": "scripts/merge_trace_map.py",
@@ -2579,7 +2579,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "0fb3308a9ac209eb6b170cef6065b68fe5c3e83c45fdff1edf106ab445737650"
     },
     {
       "path": "scripts/requirements.lock",
@@ -2608,7 +2608,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "520ede4e7155a424c38a3ac93487f61fc00ffadffcf5fb893997b44224dc5d37"
     },
     {
       "path": "scripts/requirements.txt",
@@ -2637,7 +2637,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "304fa416ee4176a89319129557e4b9b36f16fb17ad5e3f03b58ef74536259d23"
     },
     {
       "path": "scripts/session_brief.py",
@@ -2666,7 +2666,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "45d18383662cfa4fd8447de8348b1bae498e2acf2b9ebd5c2755efec99520856"
     },
     {
       "path": "scripts/tests/git_test_support.py",
@@ -2700,7 +2700,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "4e882e3304a1f18182a81b9afbe20bd647375dfe4b4a0ca56cc8582ee41dc33f"
     },
     {
       "path": "scripts/tests/test_housekeeping.py",
@@ -2734,7 +2734,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "8b4f35de2ade59c670905b94bd09af805284d1ea3f7dc17642c7e1108a1a1c6e"
     },
     {
       "path": "scripts/tests/test_map_new_files.py",
@@ -2768,7 +2768,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "32ce98d7a7fcd8431a34f8d37c211b2ddf3a0839a3e3498228e515391b159969"
     },
     {
       "path": "scripts/tests/test_merge_trace_map.py",
@@ -2802,7 +2802,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "d4aee32a95df23b4d5094e237c23587a4a9f84582df616482c144926cd7cf01b"
     },
     {
       "path": "scripts/tests/test_records.py",
@@ -2836,7 +2836,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "83815092eda12660348d082b729b91ccb2753988336e0b2047ac4c5454b5a023"
     },
     {
       "path": "scripts/tests/test_secret_scan.py",
@@ -2870,7 +2870,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "a4ee0632c660c9b4629322678c55cee2bebc2154a9196484ca041e1e766d86e5"
     },
     {
       "path": "scripts/tests/test_traceability.py",
@@ -2904,7 +2904,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "b57ee39afc5182c3528803603dcec81b872185487221d580c3e676e801d068c3"
     },
     {
       "path": "scripts/update_trace_hashes.py",
@@ -2933,7 +2933,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "51909acb66965c4b65b6198521590c95ec4cf9c2af35c993e553fc581b873594"
     },
     {
       "path": "scripts/validate_records.py",
@@ -2962,7 +2962,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "87341369d9fff5444e1b17d088f1dc51295120eca779d844673759bef21907b6"
     },
     {
       "path": "scripts/validate_traceability.py",
@@ -2991,7 +2991,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "99612a44d4fddb40d45137d21d30a90a41e6fc0c5843026df354ec523c0f61db"
     },
     {
       "path": "temp/README.md",
@@ -3020,7 +3020,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "d1d49db57927483fa6f40e8593fc4a27c42ad6de5add56b5280740a2dbe64d3c"
     },
     {
       "path": "templates/README.md",
@@ -3049,7 +3049,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "78ed0615a160df57dc8783c3c6225ba137ce12eb6b89be75377df2ae6b4c0242"
     },
     {
       "path": "templates/schemas/adoption.schema.json",
@@ -3078,7 +3078,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "13dedeb079474dc852282a9e2352f613f48372cf3c2d1d2a31e511ab1f5294fc"
     },
     {
       "path": "templates/schemas/changelog.schema.json",
@@ -3107,7 +3107,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "9e9f70e8657678237c67d5f5bc547f10023e27b2a92a041d03dd4fa3cfc12fec"
     },
     {
       "path": "templates/schemas/decisions.schema.json",
@@ -3136,7 +3136,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "96fee02beb68fd619dfccf89091c7048d6878e386ae65521a272317871119831"
     },
     {
       "path": "templates/schemas/memory.schema.json",
@@ -3165,7 +3165,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "18fd52b9a8822e4e36ba9a1782a332d9d5a2fe21bc83d3284e2510c97b7a9e75"
     },
     {
       "path": "templates/schemas/patterns.schema.json",
@@ -3194,7 +3194,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "0e6e92b3e52f59eb236d11c863a6eb6bc4cc090edb08379de3cc6e71558cde75"
     },
     {
       "path": "templates/schemas/planning.schema.json",
@@ -3223,7 +3223,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "0617e850fbe93edc5bbe38dcc1711d9c510c1e271ee133deb3fafdab5c06d5cd"
     },
     {
       "path": "templates/schemas/traceability.schema.json",
@@ -3252,7 +3252,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "c929751ced38ecb92652d72263f8ec9c967a195b5c85b647647f29a6abf166ab"
     },
     {
       "path": ".claude/settings.json",
@@ -3281,7 +3281,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "480c0c9e6f5401964aea3ea39d677b9c51440cf13414a1bbce3632ca2ed2899d",
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -3313,7 +3313,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "00b789b9111c29dd7feaf3d022a3af38c48b29a49fc8d90119d20293add914a9",
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -3345,7 +3345,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "a466e232ebd90884e85524e531991dfcfb2782eec5e2c1a80e28d071360e8eb5",
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -3377,7 +3377,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "5496ace18c6fd7e96d4b4d11d61d80aa75773a6ada162114065269a9458b7042",
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -3409,7 +3409,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "9917d927a8ddff60d8bba577a83e7724a9761281fd0310b9be11869c9fcd5e99",
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -3441,7 +3441,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "5fac17abc6a5333393139e1aa7fb4846aa1a07a9110e4cdf43c42984e515d231",
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -3473,7 +3473,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "645e23c5a92d69aa07a4ac5a5096f012f20c3c1901fde9a5c5b2335090bead78",
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -3505,7 +3505,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "096014bd5f24d3d958d3403b1205f214a5cf651018fa7c77284c9fdd0a0ec099",
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -3537,7 +3537,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "6d7fe6501dd36d4f5a6d8948afed7b2c42bb58a14944b343499e87668fc8e60f",
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -3569,7 +3569,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "8d3c6ee45345e96b71c88f02a4c88ef9942f605be0265c44f230737d8d33aa4c",
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -3601,7 +3601,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "9fb0cbe44e2785e4418acd4634e3a617a4f14ecf9b879eb02d59dd1edb1f47ba",
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -3633,7 +3633,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "ee11c5ee4df4b8dfa0d38620154a806c21752c1e1cf7726d4b4dc0d55700f7a0",
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -3665,7 +3665,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "645a63100d64a44b86d8079c256ca015339dde39e3012b234ba7bd6315f4ea6b",
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -3697,7 +3697,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "247a3bc499474f85b5702cd063a2aa485a4e77aa775315c1a8766e6c6b64d82d",
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -3729,7 +3729,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "0eb0e293aa71bb0ae5d5af13a12a3c248346334e2193d66e1488fd97c44987f0",
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -3761,7 +3761,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "13dedeb079474dc852282a9e2352f613f48372cf3c2d1d2a31e511ab1f5294fc",
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -3793,7 +3793,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "9e9f70e8657678237c67d5f5bc547f10023e27b2a92a041d03dd4fa3cfc12fec",
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -3825,7 +3825,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "96fee02beb68fd619dfccf89091c7048d6878e386ae65521a272317871119831",
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -3857,7 +3857,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "0c883c954a69a12c51e4e78eefdfee294f6029f745bd96ccaa62299b394dbdc6",
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -3889,7 +3889,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "0e6e92b3e52f59eb236d11c863a6eb6bc4cc090edb08379de3cc6e71558cde75",
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -3921,7 +3921,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "0617e850fbe93edc5bbe38dcc1711d9c510c1e271ee133deb3fafdab5c06d5cd",
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -3953,7 +3953,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "17b8f5b7dc437493164a3fff0a377507677853f7bec07c9a95c85389d6e31938",
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -3985,7 +3985,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "5b117ad0e02e614e096725634160a8b9cd7e81f190553808cc07840fe4af3ade",
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -4017,7 +4017,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "3390dfedbae3cdb9a6984631d65f82310fe417a170b35e1dc4ef67f03961bd4a",
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -4049,7 +4049,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "eac86459ae2cbec1c5bf7d9dfc0112986b83af66ad33e3e3963be70497a45692",
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -4081,7 +4081,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "d0755f250be55e2c5c89c737ebfe491c75f8caedc6b1bc374fdb6bbe61fe7553",
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -4113,7 +4113,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "b6b7ca2ad586dcab9df02ca662b944c348aea06b4d1599acaef6c96fefbe6636",
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -4145,7 +4145,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "1cbd9613df0a9536fedfea3d047fc8019a6e3ae8b9757e5abf4b06877aac7154",
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -4177,7 +4177,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "615a44a1282d0b994fee1751b00c348df9a30fb33eea3411cdf6e61ea5f0d6a5",
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -4209,7 +4209,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "b13353fd762a5b400d435ff1d313036cb3a79d157f59249ad705538844997e44",
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -4241,7 +4241,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "5f306c26389c3353613f8fc4241995d6eb1196e229461e00b238896f36693e3a"
     },
     {
       "path": ".gitattributes",
@@ -4270,7 +4270,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "ababe21ce7db30ecc600a231bb3c782670a9c0ed20807d48fb685d355ccbe6f8",
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -4302,7 +4302,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "6a284848d1adf2e9768de981baaa9d8449b39ebcb86c776c7f6b366b76079b73",
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -4334,7 +4334,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "b1b183148dab44d9afdef44bdb3d8e0394277f9a4ac2c8b53dbdfed19018e8f9",
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -4398,7 +4398,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "e6d1858dd398a2cc8a15989b3f1fb02f221a6d97388d13e774169b41d1f772bc",
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -4430,7 +4430,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "40a4d76b7fd1054cb83d64bf272c8423ad1df65b3ca5314c0a17e372d337de98",
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -4462,7 +4462,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "005e0e6c6b93cbdb8f20b0da8d127e9dc3b3d451c33f6b87815801c0f001c3b6",
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -4494,7 +4494,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "bce3f15dcabdc2605a98b05d234a7d3a3a5a24aa76a03640062f9e91f8e7ad53",
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -4526,7 +4526,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "5b117ad0e02e614e096725634160a8b9cd7e81f190553808cc07840fe4af3ade",
       "generated_from": [
         ".fleet/source.json"
       ]
