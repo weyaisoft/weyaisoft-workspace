@@ -6258,6 +6258,270 @@
       "reviewed_sha256": "d5fa242663710c7db7ef1e100cb0d26981dd3bf92f485ba2331e79e8d3c96ec1"
     },
     {
+      "path": "packages/core/src/ratelimit/index.ts",
+      "role": "implementation",
+      "mode": "inline",
+      "reason": "Mapped from its trace comment (BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0026 BRN-0027 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0019 ARC-0011 ARC-0012 IMP-0012).",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "BRN-0002",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0003",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0004",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0005",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0007",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0008",
+          "reviewed_revision": 7,
+          "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "BRN-0009",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0010",
+          "reviewed_revision": 9,
+          "review_note": "Mapped when the file was added; reviewed against revision 9."
+        },
+        {
+          "id": "BRN-0011",
+          "reviewed_revision": 7,
+          "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "BRN-0012",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0013",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0014",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0015",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0016",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0020",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0021",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0022",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0023",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0024",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0026",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0027",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0029",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0031",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0033",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0034",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0035",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0036",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0037",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0038",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0039",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0040",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0041",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0042",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0043",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0044",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "BRN-0045",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0046",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0047",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0048",
+          "reviewed_revision": 7,
+          "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "BRN-0049",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0050",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0051",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0052",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0053",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0054",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0055",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "REQ-0019",
+          "reviewed_revision": 9,
+          "review_note": "Mapped when the file was added; reviewed against revision 9."
+        },
+        {
+          "id": "ARC-0011",
+          "reviewed_revision": 10,
+          "review_note": "Mapped when the file was added; reviewed against revision 10."
+        },
+        {
+          "id": "ARC-0012",
+          "reviewed_revision": 9,
+          "review_note": "Mapped when the file was added; reviewed against revision 9."
+        },
+        {
+          "id": "IMP-0012",
+          "reviewed_revision": 12,
+          "review_note": "Mapped when the file was added; reviewed against revision 12."
+        }
+      ],
+      "reviewed_sha256": "58f6cb07432b19f653e485e03af2a3d61b91023065d21bb4b7fa1b97024d2acf"
+    },
+    {
       "path": "packages/core/src/redirect/index.ts",
       "role": "implementation",
       "mode": "inline",
@@ -8149,7 +8413,7 @@
       "path": "packages/core/src/storage/flows/ratelimit.ts",
       "role": "implementation",
       "mode": "inline",
-      "reason": "Mapped from its trace comment (BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0026 BRN-0027 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0020 REQ-0058 REQ-0068 ARC-0005 IMP-0008).",
+      "reason": "Mapped from its trace comment; IMP-0012 replaced the stub with hitRateLimit, sweepRateLimits and ensureSweep.",
       "references": [
         {
           "id": "BRN-0001",
@@ -8410,9 +8674,29 @@
           "id": "IMP-0008",
           "reviewed_revision": 11,
           "review_note": "Records pass 2 (33d82af) changed descriptions only; link reviews advanced by the lead at its merge. Conformance of each built item to its new text is checked before the item is marked implemented."
+        },
+        {
+          "id": "REQ-0019",
+          "reviewed_revision": 9,
+          "review_note": "Read REQ-0019 r9 when IMP-0012 replaced the stub with the rate limiter; the file builds it."
+        },
+        {
+          "id": "ARC-0011",
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0011 r10 when IMP-0012 replaced the stub with the rate limiter; the file builds it."
+        },
+        {
+          "id": "ARC-0036",
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0036 r9 when IMP-0012 replaced the stub with the rate limiter; the file builds it."
+        },
+        {
+          "id": "IMP-0012",
+          "reviewed_revision": 12,
+          "review_note": "Read IMP-0012 r12 when IMP-0012 replaced the stub with the rate limiter; the file builds it."
         }
       ],
-      "reviewed_sha256": "b8fcff4f8daa46394fbf3af2110dc6d19d1a0d39b1a1239ea09a059e2da6e52e"
+      "reviewed_sha256": "e1f933706f946ac698029352748dd67a9d5612aaba5ac4039aa2adeb40017551"
     },
     {
       "path": "packages/core/src/storage/flows/reverify.ts",
@@ -17849,6 +18133,564 @@
         }
       ],
       "reviewed_sha256": "77465092de9bbcb3299303c3340a101c92deccebe3d9e7bec0619c7befc1ee95"
+    },
+    {
+      "path": "packages/core/test/ratelimit/address-buckets.test.ts",
+      "role": "test",
+      "mode": "inline",
+      "reason": "Mapped from its trace comment (BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0026 BRN-0027 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0019 REQ-0045 ARC-0011 ARC-0012 TST-0007 TST-0028 IMP-0012).",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "BRN-0002",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0003",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0004",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0005",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0007",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0008",
+          "reviewed_revision": 7,
+          "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "BRN-0009",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0010",
+          "reviewed_revision": 9,
+          "review_note": "Mapped when the file was added; reviewed against revision 9."
+        },
+        {
+          "id": "BRN-0011",
+          "reviewed_revision": 7,
+          "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "BRN-0012",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0013",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0014",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0015",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0016",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0020",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0021",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0022",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0023",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0024",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0026",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0027",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0029",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0031",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0033",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0034",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0035",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0036",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0037",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0038",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0039",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0040",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0041",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0042",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0043",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0044",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "BRN-0045",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0046",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0047",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0048",
+          "reviewed_revision": 7,
+          "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "BRN-0049",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0050",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0051",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0052",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0053",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0054",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0055",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "REQ-0019",
+          "reviewed_revision": 9,
+          "review_note": "Mapped when the file was added; reviewed against revision 9."
+        },
+        {
+          "id": "REQ-0045",
+          "reviewed_revision": 9,
+          "review_note": "Mapped when the file was added; reviewed against revision 9."
+        },
+        {
+          "id": "ARC-0011",
+          "reviewed_revision": 10,
+          "review_note": "Mapped when the file was added; reviewed against revision 10."
+        },
+        {
+          "id": "ARC-0012",
+          "reviewed_revision": 9,
+          "review_note": "Mapped when the file was added; reviewed against revision 9."
+        },
+        {
+          "id": "TST-0007",
+          "reviewed_revision": 11,
+          "review_note": "Mapped when the file was added; reviewed against revision 11."
+        },
+        {
+          "id": "TST-0028",
+          "reviewed_revision": 10,
+          "review_note": "Mapped when the file was added; reviewed against revision 10."
+        },
+        {
+          "id": "IMP-0012",
+          "reviewed_revision": 12,
+          "review_note": "Mapped when the file was added; reviewed against revision 12."
+        },
+        {
+          "id": "REQ-0035",
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0035 r5 when IMP-0012 added this file."
+        }
+      ],
+      "reviewed_sha256": "412ba64dd982caf759dce6ee672e3e076116194b8969d71dfad2d1f02f0afe62"
+    },
+    {
+      "path": "packages/core/test/ratelimit/ratelimit.test.ts",
+      "role": "test",
+      "mode": "inline",
+      "reason": "Mapped from its trace comment (BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0026 BRN-0027 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0019 ARC-0011 ARC-0036 TST-0007 IMP-0012).",
+      "references": [
+        {
+          "id": "BRN-0001",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "BRN-0002",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0003",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0004",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0005",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0007",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0008",
+          "reviewed_revision": 7,
+          "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "BRN-0009",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0010",
+          "reviewed_revision": 9,
+          "review_note": "Mapped when the file was added; reviewed against revision 9."
+        },
+        {
+          "id": "BRN-0011",
+          "reviewed_revision": 7,
+          "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "BRN-0012",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0013",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0014",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0015",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0016",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0020",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0021",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0022",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0023",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0024",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0026",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0027",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0029",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0031",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0033",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0034",
+          "reviewed_revision": 5,
+          "review_note": "Mapped when the file was added; reviewed against revision 5."
+        },
+        {
+          "id": "BRN-0035",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0036",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0037",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0038",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0039",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0040",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0041",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0042",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0043",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0044",
+          "reviewed_revision": 2,
+          "review_note": "Mapped when the file was added; reviewed against revision 2."
+        },
+        {
+          "id": "BRN-0045",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0046",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0047",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0048",
+          "reviewed_revision": 7,
+          "review_note": "Mapped when the file was added; reviewed against revision 7."
+        },
+        {
+          "id": "BRN-0049",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0050",
+          "reviewed_revision": 6,
+          "review_note": "Mapped when the file was added; reviewed against revision 6."
+        },
+        {
+          "id": "BRN-0051",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0052",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0053",
+          "reviewed_revision": 4,
+          "review_note": "Mapped when the file was added; reviewed against revision 4."
+        },
+        {
+          "id": "BRN-0054",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "BRN-0055",
+          "reviewed_revision": 3,
+          "review_note": "Mapped when the file was added; reviewed against revision 3."
+        },
+        {
+          "id": "REQ-0019",
+          "reviewed_revision": 9,
+          "review_note": "Mapped when the file was added; reviewed against revision 9."
+        },
+        {
+          "id": "ARC-0011",
+          "reviewed_revision": 10,
+          "review_note": "Mapped when the file was added; reviewed against revision 10."
+        },
+        {
+          "id": "ARC-0036",
+          "reviewed_revision": 9,
+          "review_note": "Mapped when the file was added; reviewed against revision 9."
+        },
+        {
+          "id": "TST-0007",
+          "reviewed_revision": 11,
+          "review_note": "Mapped when the file was added; reviewed against revision 11."
+        },
+        {
+          "id": "IMP-0012",
+          "reviewed_revision": 12,
+          "review_note": "Mapped when the file was added; reviewed against revision 12."
+        },
+        {
+          "id": "REQ-0035",
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0035 r5 when IMP-0012 added this file."
+        }
+      ],
+      "reviewed_sha256": "b95e97c97d9b777516d40ed8b5f6c2dc1b294c64c8b36df0ce9366cd71b4d0f0"
     },
     {
       "path": "packages/core/test/redirect/redirect.test.ts",
