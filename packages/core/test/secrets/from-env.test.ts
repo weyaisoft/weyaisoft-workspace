@@ -6,10 +6,11 @@ import { inspect } from "node:util";
 
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { ENV_VARIABLES } from "../../src/config/definition.js";
+import { ENV_VARIABLES, PROVIDER_CREDENTIALS } from "../../src/config/definition.js";
 import { exportPrivateJwk, exportPublicJwk, jwkThumbprint } from "../../src/crypto/ecdsa.js";
-import { base64urlEncode } from "../../src/crypto/encoding.js";
+import { base64urlDecode, base64urlEncode } from "../../src/crypto/encoding.js";
 import { randomBytes } from "../../src/crypto/random.js";
+import { bindVariable, checkProviderVariables } from "../../src/secrets/bind.js";
 import {
   type SecretsEnv,
   SecretsError,
@@ -81,13 +82,17 @@ function checkRefusal(error: unknown, names: string[], env: SecretsEnv): Secrets
   expect(refusal.issues.map((i) => i.variable).sort()).toEqual([...new Set(names)].sort());
   const text = `${refusal.message} ${String(refusal)} ${JSON.stringify(refusal.issues)} ${refusal.stack ?? ""}`;
   for (const name of names) expect(text).toContain(name);
+  expectNoValues(text, env);
+  return refusal;
+}
+
+/** Checks that text holds none of the env's values, nor the members of a JSON value such as a key's d, x and y. */
+function expectNoValues(text: string, env: SecretsEnv): void {
   for (const value of Object.values(env)) {
     if (typeof value !== "string" || value.length < 8) continue;
     expect(text).not.toContain(value);
-    // Also the members of a JSON value, such as a key's d, x and y.
     for (const part of value.match(/[A-Za-z0-9_-]{16,}/g) ?? []) expect(text).not.toContain(part);
   }
-  return refusal;
 }
 
 /** Calls fromEnv synchronously and checks its refusal. */
@@ -137,7 +142,7 @@ describe("fromEnv with a complete environment", () => {
   it("role proxy returns the proxy secret only", () => {
     const secrets = fromEnv(complete, "proxy");
     expect(isProxySecrets(secrets)).toBe(true);
-    expect(base64urlEncode(secrets.proxySecret)).toBe(complete[PROXY]);
+    expect(base64urlEncode(secrets.proxySecret())).toBe(complete[PROXY]);
     for (const name of ["masterSecret", "signingKey", "publicKeys", "providerCredentials"]) {
       expect(name in secrets).toBe(false);
     }
@@ -146,11 +151,12 @@ describe("fromEnv with a complete environment", () => {
   it("role auth returns every secret, and the proxy secret selects proxy mode", async () => {
     const secrets = fromEnv(complete, "auth");
     expect(isAuthSecrets(secrets)).toBe(true);
-    expect(base64urlEncode(secrets.masterSecret)).toBe(complete[MASTER]);
-    expect(base64urlEncode(secrets.proxySecret!)).toBe(complete[PROXY]);
+    expect(base64urlEncode(secrets.masterSecret())).toBe(complete[MASTER]);
+    expect(base64urlEncode(secrets.proxySecret()!)).toBe(complete[PROXY]);
     const signing = await secrets.signingKey();
     expect(signing.key.type).toBe("private");
     expect(signing.key.extractable).toBe(false);
+    expect(signing.key.usages).toEqual(["sign"]);
     expect(signing.kid).toBe(active.kid);
     expect((await secrets.publicKeys()).map((k) => k.kid)).toEqual([active.kid, retiring.kid]);
     expect(secrets.providerCredentials("github")).toEqual({
@@ -170,7 +176,7 @@ describe("fromEnv with a complete environment", () => {
   });
 
   it("role auth without the proxy secret is not in proxy mode", () => {
-    expect(fromEnv(envWith({ [PROXY]: undefined }), "auth").proxySecret).toBeNull();
+    expect(fromEnv(envWith({ [PROXY]: undefined }), "auth").proxySecret()).toBeNull();
   });
 
   it("roles render and proxy require only their own variable", () => {
@@ -180,10 +186,10 @@ describe("fromEnv with a complete environment", () => {
 
   it("returns a copy of each secret's bytes, so a caller cannot change the held value", () => {
     const secrets = fromEnv(complete, "auth");
-    secrets.masterSecret.fill(0);
-    secrets.proxySecret!.fill(0);
-    expect(base64urlEncode(secrets.masterSecret)).toBe(complete[MASTER]);
-    expect(base64urlEncode(secrets.proxySecret!)).toBe(complete[PROXY]);
+    secrets.masterSecret().fill(0);
+    secrets.proxySecret()!.fill(0);
+    expect(base64urlEncode(secrets.masterSecret())).toBe(complete[MASTER]);
+    expect(base64urlEncode(secrets.proxySecret()!)).toBe(complete[PROXY]);
   });
 });
 
@@ -198,6 +204,26 @@ describe("the variables come from the config definition", () => {
         expectRefused(() => fromEnv(env, role as "auth"), [variable.name], env);
       }
     }
+  });
+
+  it("binding a name throws when the definition lacks it or lists other roles for it", () => {
+    const master = ENV_VARIABLES.find((v) => v.name === MASTER)!;
+    expect(bindVariable(ENV_VARIABLES, MASTER, ["auth"])).toBe(master);
+    const without = ENV_VARIABLES.filter((v) => v.name !== MASTER);
+    expect(() => bindVariable(without, MASTER, ["auth"])).toThrow(`secrets: ${MASTER} is not in the config definition`);
+    const otherRoles = ENV_VARIABLES.map((v) => (v.name === MASTER ? { ...v, roles: ["auth", "proxy"] as const } : v));
+    expect(() => bindVariable(otherRoles, MASTER, ["auth"])).toThrow(`secrets: the config definition gives ${MASTER} other roles`);
+    expect(() => bindVariable(ENV_VARIABLES, PROXY, ["proxy"])).toThrow(`gives ${PROXY} other roles`);
+    // A provider's variable does not bind as a non-provider one.
+    expect(() => bindVariable(ENV_VARIABLES, GITHUB_ID, ["auth"])).toThrow("is not in the config definition");
+  });
+
+  it("checking the provider names throws when the definition lacks one", () => {
+    expect(() => checkProviderVariables(ENV_VARIABLES, PROVIDER_CREDENTIALS)).not.toThrow();
+    const without = ENV_VARIABLES.filter((v) => v.name !== GITHUB_SECRET);
+    expect(() => checkProviderVariables(without, PROVIDER_CREDENTIALS)).toThrow(
+      `secrets: ${GITHUB_SECRET} is not in the config definition as a credential of provider github`,
+    );
   });
 
   it("each variable is required exactly in the roles the definition says", () => {
@@ -240,8 +266,8 @@ describe("fromEnv refuses a missing or faulty variable by name, never by value",
   it("accepts a master secret of exactly 32 bytes", () => {
     const value = secretOf(32);
     const secrets = fromEnv(envWith({ [MASTER]: value }), "auth");
-    expect(secrets.masterSecret.length).toBe(32);
-    expect(base64urlEncode(secrets.masterSecret)).toBe(value);
+    expect(secrets.masterSecret().length).toBe(32);
+    expect(base64urlEncode(secrets.masterSecret())).toBe(value);
   });
 
   it.each([
@@ -253,15 +279,16 @@ describe("fromEnv refuses a missing or faulty variable by name, never by value",
     expectRefused(() => fromEnv(env, "auth"), [PROXY], env);
   });
 
-  it("refuses an empty proxy secret in role auth rather than leaving proxy mode off", () => {
-    expectRefused(() => fromEnv(envWith({ [PROXY]: "" }), "auth"), [PROXY], complete);
+  it("refuses an empty proxy secret in role auth rather than leaving proxy mode off, saying what to do", () => {
+    const refusal = expectRefused(() => fromEnv(envWith({ [PROXY]: "" }), "auth"), [PROXY], complete);
+    expect(refusal.issues[0]!.problem).toBe("is set but empty; remove it or give it a value");
   });
 
   it("accepts a proxy secret of exactly 32 bytes in roles proxy and auth", () => {
     const value = secretOf(32);
     const env = envWith({ [PROXY]: value });
-    expect(base64urlEncode(fromEnv(env, "proxy").proxySecret)).toBe(value);
-    expect(base64urlEncode(fromEnv(env, "auth").proxySecret!)).toBe(value);
+    expect(base64urlEncode(fromEnv(env, "proxy").proxySecret())).toBe(value);
+    expect(base64urlEncode(fromEnv(env, "auth").proxySecret()!)).toBe(value);
   });
 
   it("role auth refuses a proxy secret equal to the master secret, naming both and neither value", () => {
@@ -286,6 +313,7 @@ describe("fromEnv refuses a missing or faulty variable by name, never by value",
     ["a key on another curve", () => JSON.stringify({ ...active.privateJwk, crv: "P-384" })],
     ["a key whose d is not 32 bytes", () => JSON.stringify({ ...active.privateJwk, d: secretOf(31) })],
     ["a key for another algorithm", () => JSON.stringify({ ...active.privateJwk, alg: "RS256" })],
+    ["a key for encryption", () => JSON.stringify({ ...active.privateJwk, use: "enc" })],
   ])("refuses a signing key that is %s", (_, make) => {
     const env = envWith({ [SIGNING]: make() });
     expectRefused(() => fromEnv(env, "auth"), [SIGNING], env);
@@ -304,6 +332,8 @@ describe("fromEnv refuses a missing or faulty variable by name, never by value",
     ["a list holding a private key", () => JSON.stringify([active.privateJwk])],
     ["a list holding a key with a short x", () => JSON.stringify([active.publicJwk, { ...retiring.publicJwk, x: secretOf(31) }])],
     ["a list holding a key without y", () => JSON.stringify([active.publicJwk, { kty: "EC", crv: "P-256", x: secretOf(32) }])],
+    ["a list holding a key for another algorithm", () => JSON.stringify([active.publicJwk, { ...retiring.publicJwk, alg: "RS256" }])],
+    ["a list holding a key for encryption", () => JSON.stringify([active.publicJwk, { ...retiring.publicJwk, use: "enc" }])],
   ])("refuses a public set that is %s, in roles render and auth", (_, make) => {
     const env = envWith({ [PUBLIC]: make() });
     expectRefused(() => fromEnv(env, "render"), [PUBLIC], env);
@@ -316,7 +346,14 @@ describe("fromEnv refuses a missing or faulty variable by name, never by value",
     expectRefused(() => fromEnv(idOnly, "auth"), [GITHUB_SECRET], idOnly);
     const secretOnly = envWith({ [GITHUB_ID]: undefined });
     expectRefused(() => fromEnv(secretOnly, "auth"), [GITHUB_ID], secretOnly);
-    expectRefused(() => fromEnv(envWith({ [GITHUB_SECRET]: "" }), "auth"), [GITHUB_SECRET], complete);
+    const empty = expectRefused(() => fromEnv(envWith({ [GITHUB_SECRET]: "" }), "auth"), [GITHUB_SECRET], complete);
+    expect(empty.issues[0]!.problem).toBe("is set but empty; remove it or give it a value");
+  });
+
+  it("refuses a provider variable that is not a string, by name", () => {
+    const env = { ...complete, [GITHUB_ID]: 42 } as unknown as SecretsEnv;
+    const refusal = expectRefused(() => fromEnv(env, "auth"), [GITHUB_ID], complete);
+    expect(refusal.issues[0]!.problem).toBe("is not a string");
   });
 
   it("refuses a value that is not a string and never reads an inherited property", () => {
@@ -381,6 +418,27 @@ describe("the secrets objects", () => {
     }
   });
 
+  it("hand out no secret material to inspect with customInspect off, showHidden and getters on", async () => {
+    // Bytes as inspect would print them: decimal, as in "Uint8Array(32) [ 1, 2, ... ]", and as hex.
+    const byteForms = (text: string): string[] => {
+      const bytes = base64urlDecode(text);
+      if (bytes === null) return [];
+      const head = Array.from(bytes.subarray(0, 8));
+      return [head.join(", "), head.map((b) => b.toString(16).padStart(2, "0")).join(" ")];
+    };
+    for (const role of ["render", "proxy", "auth"] as const) {
+      const secrets = fromEnv(complete, role as "auth");
+      if (isAuthSecrets(secrets)) await Promise.all([secrets.signingKey(), secrets.publicKeys()]);
+      const printed = inspect({ secrets }, { customInspect: false, showHidden: true, getters: true, depth: 5 });
+      expectNoValues(printed, complete);
+      // inspect may print one byte per line, so compare with the whitespace collapsed.
+      const flat = printed.replace(/\s+/g, " ");
+      for (const name of [MASTER, PROXY]) {
+        for (const form of byteForms(complete[name]!)) expect(flat).not.toContain(form);
+      }
+    }
+  });
+
   it("let no spread, Object.entries or structuredClone copy a value out", async () => {
     const secrets = fromEnv(complete, "auth");
     await secrets.signingKey();
@@ -404,7 +462,7 @@ describe("the secrets objects", () => {
     const auth = fromEnv(complete, "auth");
     const prototype = Object.getPrototypeOf(auth) as object;
     const lookAlike = {
-      masterSecret: auth.masterSecret,
+      masterSecret: auth.masterSecret(),
       signingKey: () => auth.signingKey(),
       publicKeys: () => auth.publicKeys(),
       proxySecret: null,

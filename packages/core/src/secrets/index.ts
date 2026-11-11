@@ -10,10 +10,12 @@
 //
 // The returned objects keep their values in private class fields, read through members on the prototype, so a
 // spread, Object.entries, structuredClone or JSON.stringify copies nothing out, and toJSON, toString and the Node
-// inspection hook print [redacted]. Each role has its own class and guard, so a consumer can refuse another
+// inspection hook print [redacted]. Secret material is handed out only by methods, never getters, so no inspection
+// option (getters: true included) can run one. Each role has its own class and guard, so a consumer can refuse another
 // role's object at run time, and a hand-built look-alike has no private field and fails the guard.
 
 import { ENV_VARIABLES, PROVIDER_CREDENTIALS, type EnvRole, type EnvVariableDefinition } from "../config/definition.js";
+import { bindVariable, checkProviderVariables } from "./bind.js";
 import { type Es256PrivateJwk, type Es256PublicJwk, importSigningKey, importVerifyKey, jwkThumbprint } from "../crypto/ecdsa.js";
 import { type Bytes, base64urlDecode } from "../crypto/encoding.js";
 import { MIN_MASTER_SECRET_BYTES } from "../crypto/keys.js";
@@ -38,31 +40,11 @@ export class SecretsError extends Error {
   }
 }
 
-/**
- * The definition entry of a variable this module reads, checked against the roles the module reads it in. Throws at
- * module load when the name is missing from the definition or its roles differ, so the two cannot drift apart.
- */
-function bind(name: string, roles: readonly EnvRole[]): EnvVariableDefinition {
-  const entry = ENV_VARIABLES.find((v) => v.name === name && v.provider === undefined);
-  if (entry === undefined) throw new Error(`secrets: ${name} is not in the config definition`);
-  if (entry.roles.length !== roles.length || !roles.every((r) => entry.roles.includes(r))) {
-    throw new Error(`secrets: the config definition gives ${name} other roles than fromEnv reads it in`);
-  }
-  return entry;
-}
-
-const MASTER_SECRET = bind("EVO_AUTH_SECRET", ["auth"]);
-const PROXY_SECRET = bind("EVO_AUTH_PROXY_SECRET", ["proxy", "auth"]);
-const SIGNING_KEY = bind("EVO_AUTH_SIGNING_KEY", ["auth"]);
-const PUBLIC_KEYS = bind("EVO_AUTH_PUBLIC_KEYS", ["render", "auth"]);
-
-for (const [id, names] of Object.entries(PROVIDER_CREDENTIALS)) {
-  for (const name of [names.clientId, names.clientSecret]) {
-    if (!ENV_VARIABLES.some((v) => v.name === name && v.provider === id && v.roles.includes("auth"))) {
-      throw new Error(`secrets: ${name} is not in the config definition as a credential of provider ${id}`);
-    }
-  }
-}
+const MASTER_SECRET = bindVariable(ENV_VARIABLES, "EVO_AUTH_SECRET", ["auth"]);
+const PROXY_SECRET = bindVariable(ENV_VARIABLES, "EVO_AUTH_PROXY_SECRET", ["proxy", "auth"]);
+const SIGNING_KEY = bindVariable(ENV_VARIABLES, "EVO_AUTH_SIGNING_KEY", ["auth"]);
+const PUBLIC_KEYS = bindVariable(ENV_VARIABLES, "EVO_AUTH_PUBLIC_KEYS", ["render", "auth"]);
+checkProviderVariables(ENV_VARIABLES, PROVIDER_CREDENTIALS);
 
 const REDACTED = "[redacted]";
 const INSPECT: unique symbol = Symbol.for("nodejs.util.inspect.custom");
@@ -155,8 +137,8 @@ class ProxySecrets {
     this.#proxySecret = proxySecret;
   }
 
-  /** The decoded proxy secret, a fresh copy on each read. base64urlEncode gives back its one accepted spelling. */
-  get proxySecret(): Bytes {
+  /** The decoded proxy secret, a fresh copy on each call. base64urlEncode gives back its one accepted spelling. */
+  proxySecret(): Bytes {
     return new Uint8Array(this.#proxySecret);
   }
 
@@ -196,8 +178,8 @@ class AuthSecrets {
     this.#values = values;
   }
 
-  /** The decoded master secret, the HKDF input for every internal key; a fresh copy on each read. */
-  get masterSecret(): Bytes {
+  /** The decoded master secret, the HKDF input for every internal key; a fresh copy on each call. */
+  masterSecret(): Bytes {
     return new Uint8Array(this.#values.masterSecret);
   }
 
@@ -211,8 +193,8 @@ class AuthSecrets {
     return (this.#publicKeys ??= importPublicKeys(this.#values.publicJwks));
   }
 
-  /** The decoded proxy secret, a fresh copy on each read, or null when it is not set. Set means proxy mode. */
-  get proxySecret(): Bytes | null {
+  /** The decoded proxy secret, a fresh copy on each call, or null when it is not set. Set means proxy mode. */
+  proxySecret(): Bytes | null {
     const secret = this.#values.proxySecret;
     return secret === null ? null : new Uint8Array(secret);
   }
@@ -279,8 +261,9 @@ function isCoordinate(value: unknown): value is string {
 /**
  * The shape of a P-256 JWK, without Web Crypto: kty EC, crv P-256, x and y (and d for a private key) each canonical
  * base64url of 32 bytes; alg, when present, ES256 and use, when present, sig. A public key may not hold d. Only the
- * key members are kept, so a kid or removeAfter member is never read. Whether the point is on the curve is known
- * only when the key is imported.
+ * key members are kept, so a kid or removeAfter member is never read. Checking that the point is on the curve, and
+ * that d belongs to x and y, is left by design to the import on first use (lead ruling); evo-auth check runs that
+ * step before deployment. No curve arithmetic is done here.
  */
 function readEcJwk(value: unknown, part: "public"): Es256PublicJwk | null;
 function readEcJwk(value: unknown, part: "private"): Es256PrivateJwk | null;
@@ -331,11 +314,19 @@ class Reader {
     return null;
   }
 
-  /** The text; undefined when unset and optional in this role; null (with an issue) when faulty. */
-  text(name: string, required: boolean): string | null | undefined {
+  /**
+   * The text; undefined when unset and optional in this role; null (with an issue) when faulty. An empty value is
+   * refused with what to do about it: a blank line copied from an env template is the usual way to get one, and
+   * removing it is advice only for a variable this role can do without.
+   */
+  text(name: string, required: boolean, removable = !required): string | null | undefined {
     const value = lookup(this.#env, name);
     if (value === NOT_A_STRING) return this.refuse(name, "is not a string");
     if (value === undefined) return required ? this.refuse(name, "is not set") : undefined;
+    if (value === "") {
+      const advice = removable ? "remove it or give it a value" : "give it a value";
+      return this.refuse(name, `is set but empty; ${advice}`);
+    }
     return value;
   }
 
@@ -388,10 +379,9 @@ class Reader {
       const idSet = lookup(this.#env, names.clientId) !== undefined;
       const secretSet = lookup(this.#env, names.clientSecret) !== undefined;
       if (!idSet && !secretSet) continue;
-      const clientId = this.text(names.clientId, true);
-      const clientSecret = this.text(names.clientSecret, true);
-      if (clientId === "") this.refuse(names.clientId, "is empty");
-      if (clientSecret === "") this.refuse(names.clientSecret, "is empty");
+      // Both are required once either is set; a provider can be left out by removing both.
+      const clientId = this.text(names.clientId, true, true);
+      const clientSecret = this.text(names.clientSecret, true, true);
       if (clientId && clientSecret) providers.set(id, Object.freeze({ clientId, clientSecret }));
     }
     return providers;
