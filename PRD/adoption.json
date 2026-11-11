@@ -2,7 +2,7 @@
   "schema_version": 1,
   "source": "D:\\Projects\\fleet-source\\prd-kit",
   "version": "1.1.0",
-  "status": "in_progress",
+  "status": "verified",
   "baseline": "2b852ff",
   "rule_decisions": [
     {
@@ -63,33 +63,33 @@
   "checks": [
     {
       "name": "fleet_hook_upgrade_review",
-      "command": "Review changed files; run fleet.py --check and the hook checks on each seat",
-      "result": "not_run",
-      "evidence": "Upgrade applied; current validation and review are pending. Earlier check results are retained as historical evidence, not proof of this upgrade."
+      "command": "read each changed file against the kit source (fleet-source fb000ab); fleet.py --check --target . on this seat",
+      "result": "pass",
+      "evidence": "2026-11-11, Fleet update merged as 981318f: fleet.py --check reported the portable launcher checked on this seat, the git hook active and the memory scout active; the 14 changed mapped files were read and their review hashes recorded (see rule_consolidation)."
     },
     {
       "name": "records",
       "command": "scripts/validate_records.py --ready",
       "result": "pass",
-      "evidence": "2026-11-11, re-run after the uniform records review: the five tracking and adoption records pass their schemas with adoption verified."
+      "evidence": "2026-11-11, re-run after the review of the Fleet update merged as 981318f: the five tracking and adoption records pass their schemas with adoption verified."
     },
     {
       "name": "traceability",
       "command": "scripts/validate_traceability.py --base master",
       "result": "pass",
-      "evidence": "2026-11-11, re-run after the uniform records review: 309 items and 189 mapped files pass in strict mode with history checked against master; every mapped file carries a review hash."
+      "evidence": "2026-11-11, re-run after the review of the Fleet update merged as 981318f: 312 items and 376 mapped files pass in strict mode with history checked against master; every mapped file carries a review hash."
     },
     {
       "name": "regression",
       "command": "python -m unittest discover -s scripts/tests -f",
       "result": "pass",
-      "evidence": "2026-11-11, re-run after the uniform records review: 113 tests ran, all OK."
+      "evidence": "2026-11-11, re-run after the review of the Fleet update merged as 981318f: 112 tests ran, all OK (the update removed the one standing-rule test)."
     },
     {
       "name": "rule_consolidation",
       "command": "compare every unreviewed mapped file with the kit source and its git history; read each local difference",
       "result": "pass",
-      "evidence": "2026-11-11: 218 files match the kit payload byte for byte, six match an earlier kit commit, the Fleet hook files match their source apart from two scout scripts Fleet installed, the skill edits only rename record files from YAML to JSON, AGENTS.md adds the development method, and the local config files hold no secret values (.env is ignored and untracked; .env.example lists 27 names with empty values). Uniform records update (fleet-source 52d1dfe), reviewed 2026-11-11: of its 21 changed mapped files, ten match the kit payload byte for byte; the two prd-records skill copies and PRD/README.md differ only by the JSON file names; AGENTS.md adds only the development method; the two .fleet schema copies equal templates/schemas; .fleet/project.json updates two hashes; the four planning records changed only in kind, revision, history, link review numbers and the sources-gap marker, with no description, status or link target changed."
+      "evidence": "2026-11-11: 218 files match the kit payload byte for byte, six match an earlier kit commit, the Fleet hook files match their source apart from two scout scripts Fleet installed, the skill edits only rename record files from YAML to JSON, AGENTS.md adds the development method, and the local config files hold no secret values (.env is ignored and untracked; .env.example lists 27 names with empty values). Uniform records update (fleet-source 52d1dfe), reviewed 2026-11-11: of its 21 changed mapped files, ten match the kit payload byte for byte; the two prd-records skill copies and PRD/README.md differ only by the JSON file names; AGENTS.md adds only the development method; the two .fleet schema copies equal templates/schemas; .fleet/project.json updates two hashes; the four planning records changed only in kind, revision, history, link review numbers and the sources-gap marker, with no description, status or link target changed. Fleet update merged as 981318f (fleet-source fb000ab), reviewed 2026-11-11: of its 14 changed mapped files, nine match the kit source byte for byte (validate_traceability.py, its test, spec.py, the two prd-spec skill copies, the three riker scripts and the riker settings schema); PRD/README.md differs from the kit only by the JSON file names; .fleet/project.json and .fleet/source.json update the hashes of the changed files; scout-settings.json drops the retired guard's switch and limits; scripts/fleet_completion.py drops the UserPromptSubmit, SessionEnd and Interrupt branches, and this repository wires the completion check only to SessionStart and Stop."
     }
   ],
   "history": [
@@ -117,6 +117,11 @@
       "date": "2026-11-11",
       "version": "1.1.0",
       "summary": "Applied the Fleet hook upgrade: removed the Stop-time tracking review; the completion check now looks only at outcomes (open promises, test claims without a test run, unmentioned uncommitted changes). Preserved existing records and unrelated hook handlers. Added the master env keys missing from .env and listed every key name in .env.example. Uniform records: current planning tools and the prd-spec skill; every item kind already on its stage list. Current validation and content review are required before adoption can be marked verified."
+    },
+    {
+      "date": "2026-11-11",
+      "version": "1.1.0",
+      "summary": "Content review of the Fleet update merged as 981318f done and its 14 review hashes recorded; records, traceability and regression checks re-run on the result."
     }
   ]
 }
