@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 3,
+  "revision": 4,
   "document": "product_requirements",
   "status": "draft",
   "title": "Product Requirements",
@@ -54,8 +54,8 @@
         {
           "id": "BRN-0034",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0034 r1: records the owner's portability and open-source statement and review 1's configuration and portability shape. The scope now points at the portability requirement."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0034 r2: item 10 now refers to release tarballs instead of a git tag. Checked against this item's current text."
         }
       ],
       "history": [
@@ -119,8 +119,8 @@
         {
           "id": "BRN-0007",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0007 r2: packages are @evo-auth/core, /convex and /react; core holds the Fetch handler and the storage and provider interfaces and imports no framework; the Convex adapter is a component if the spike passes; packages are publish-ready. No change needed: core still has zero runtime dependencies; the no-framework-import rule is REQ-0061."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0007 r3: distribution is now release tarballs made by pnpm pack with no prepare script and no committed dist, core is a peer dependency of every adapter, and the Convex adapter is a component. The dependency policy is unchanged; core stays a peer dependency of every adapter and @types/node is added in REQ-0048."
         }
       ],
       "history": [
@@ -160,10 +160,10 @@
     },
     {
       "id": "REQ-0006",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "Packages and distribution",
-      "description": "A pnpm workspace in strict TypeScript with packages/core (@evo-auth/core), packages/convex (@evo-auth/convex), packages/react (@evo-auth/react) and examples/tanstack-convex, the main example; packages/server follows in phase 2. Protocol and crypto have one code path in core; storage and HTTP are plugged in by adapters behind the Fetch handler (REQ-0057, REQ-0058). The licence is MIT. Nothing is published to npm yet; the npm scope check and first publish are the owner's (REQ-0050). Projects install the packages as a pnpm git dependency pinned to a tag, and moving to npm changes only how they are installed (REQ-0063).",
+      "description": "A pnpm workspace in strict TypeScript with packages/core (@evo-auth/core), packages/convex (@evo-auth/convex), packages/react (@evo-auth/react) and examples/tanstack-convex, the main example; packages/server follows in phase 2. Protocol and crypto have one code path in core; storage and HTTP are plugged in by adapters behind the Fetch handler (REQ-0057, REQ-0058). The licence is MIT. The Convex adapter is a Convex component (REQ-0051). Nothing is published to npm yet; the npm scope check, an npm account and the first publish are the owner's (REQ-0050). A release is a tarball per package made by pnpm pack, which projects install by URL or file path; core is a peer dependency of every adapter, so an app ends up with one copy (REQ-0063, REQ-0073). Moving to npm changes only how the packages are installed.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -174,8 +174,8 @@
         {
           "id": "BRN-0007",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0007 r2: packages are @evo-auth/core, /convex and /react; core holds the Fetch handler and the storage and provider interfaces and imports no framework; the Convex adapter is a component if the spike passes; packages are publish-ready. The package and distribution text was rewritten to match."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0007 r3: distribution is now release tarballs made by pnpm pack with no prepare script and no committed dist, core is a peer dependency of every adapter, and the Convex adapter is a component. Checked against this item's current text."
         }
       ],
       "history": [
@@ -186,6 +186,10 @@
         {
           "revision": 2,
           "summary": "Revised after review 1 points 9, 10 and 11 (2026-11-11): package names, a Fetch handler and adapters, the example app as the main example rather than a mirror of one project, and the install path stated as a git tag now and npm later. Publish-readiness moves to REQ-0063."
+        },
+        {
+          "revision": 3,
+          "summary": "Revised after review 2 point 2 (2026-11-11): a release is a tarball per package made by pnpm pack, installed by URL or file path; core is a peer dependency of every adapter; the Convex adapter is a component; publishing to npm also needs an npm account."
         }
       ],
       "evidence": []
@@ -207,8 +211,8 @@
         {
           "id": "BRN-0008",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0008 r2: three cookies (session, refresh on Path={basePath}, uat), a three-state server render with a handshake, rotation-only refresh with a reuse grace window, iss = publicUrl, sessions with lastVerifiedAt. The session row gains lastVerifiedAt to match."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0008 r3: adds the development cookie mode (required, refuses a non-loopback publicUrl, no Domain), a handshake that always ends plus a one-attempt loop guard, GET and HEAD only, and signing in actions after the commit. Checked against this item's current text."
         },
         {
           "id": "BRN-0038",
@@ -247,14 +251,14 @@
         {
           "id": "BRN-0008",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0008 r2: three cookies (session, refresh on Path={basePath}, uat), a three-state server render with a handshake, rotation-only refresh with a reuse grace window, iss = publicUrl, sessions with lastVerifiedAt. Rewritten to the new cookie and rotation rule."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0008 r3: adds the development cookie mode (required, refuses a non-loopback publicUrl, no Domain), a handshake that always ends plus a one-attempt loop guard, GET and HEAD only, and signing in actions after the commit. The refresh cookie rules still match; the development cookie mode and the no-Domain rule are carried by REQ-0042."
         },
         {
           "id": "BRN-0015",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0015 r2: origin-based redirect rule with a fallback, mixed cookie Paths, rotation-only refresh, login CSRF binding, reverification and the proxy secret. Cookie attributes follow the revised security requirements."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0015 r3: adds the Origin check as the CSRF defence, no Domain, the development cookie mode's loopback rule, the revocation flag, the clock-skew limits, no proxy header logging, and the CSP nonce. Checked against this item's current text."
         }
       ],
       "history": [
@@ -287,14 +291,14 @@
         {
           "id": "BRN-0008",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0008 r2: three cookies (session, refresh on Path={basePath}, uat), a three-state server render with a handshake, rotation-only refresh with a reuse grace window, iss = publicUrl, sessions with lastVerifiedAt. Rewritten to the rotation rule with one grace-window exception."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0008 r3: adds the development cookie mode (required, refuses a non-loopback publicUrl, no Domain), a handshake that always ends plus a one-attempt loop guard, GET and HEAD only, and signing in actions after the commit. Rotation and reuse rules are unchanged by it; signing after the commit is carried by REQ-0072."
         },
         {
           "id": "BRN-0015",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0015 r2: origin-based redirect rule with a fallback, mixed cookie Paths, rotation-only refresh, login CSRF binding, reverification and the proxy secret. The reuse rule follows the revised security requirements."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0015 r3: adds the Origin check as the CSRF defence, no Domain, the development cookie mode's loopback rule, the revocation flag, the clock-skew limits, no proxy header logging, and the CSP nonce. Checked against this item's current text."
         }
       ],
       "history": [
@@ -325,8 +329,8 @@
         {
           "id": "BRN-0008",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0008 r2: three cookies (session, refresh on Path={basePath}, uat), a three-state server render with a handshake, rotation-only refresh with a reuse grace window, iss = publicUrl, sessions with lastVerifiedAt. The token text was rewritten to match."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0008 r3: adds the development cookie mode (required, refuses a non-loopback publicUrl, no Domain), a handshake that always ends plus a one-attempt loop guard, GET and HEAD only, and signing in actions after the commit. Checked against this item's current text."
         }
       ],
       "history": [
@@ -343,10 +347,10 @@
     },
     {
       "id": "REQ-0011",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "Signing keys and JWKS",
-      "description": "Tokens are signed with ES256 keys, each with a kid. The private key is supplied by environment variable (REQ-0056) and is never in the database, the code or the logs. Public keys are published at {publicUrl}/.well-known/jwks.json. A retired key stays published until every token it signed has expired. evo-auth keys generate and evo-auth keys rotate manage the keys (REQ-0060).",
+      "description": "Tokens are signed with ES256 keys, each with a kid. The private key is supplied by environment variable (REQ-0056) and is never in the database, the code or the logs. Public keys are published at {publicUrl}/.well-known/jwks.json. A retired key stays published until every token it signed has expired. evo-auth keys generate and evo-auth keys rotate manage the keys (REQ-0060). The keys commands write the private key to the environment, and only actions read it. A key is generated by the command line or an action and never in a mutation, because ECDSA generateKey and sign fail in Convex queries and mutations (REQ-0072). Check: no query or mutation reads the private key or calls generateKey or sign.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -359,14 +363,14 @@
         {
           "id": "BRN-0008",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0008 r2: three cookies (session, refresh on Path={basePath}, uat), a three-state server render with a handshake, rotation-only refresh with a reuse grace window, iss = publicUrl, sessions with lastVerifiedAt. JWKS location and the rotation command were rewritten."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0008 r3: adds the development cookie mode (required, refuses a non-loopback publicUrl, no Domain), a handshake that always ends plus a one-attempt loop guard, GET and HEAD only, and signing in actions after the commit. Checked against this item's current text."
         },
         {
           "id": "BRN-0015",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0015 r2: origin-based redirect rule with a fallback, mixed cookie Paths, rotation-only refresh, login CSRF binding, reverification and the proxy secret. Key handling is unchanged in substance; keys come from env."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0015 r3: adds the Origin check as the CSRF defence, no Domain, the development cookie mode's loopback rule, the revocation flag, the clock-skew limits, no proxy header logging, and the CSP nonce. Checked against this item's current text."
         }
       ],
       "history": [
@@ -377,6 +381,10 @@
         {
           "revision": 2,
           "summary": "Revised after review 1 points 6 and 11 (2026-11-11): JWKS is served at {publicUrl}/.well-known/jwks.json, and rotation is the evo-auth keys command."
+        },
+        {
+          "revision": 3,
+          "summary": "Revised after review 2 point 1 (2026-11-11): the private key is written to env by the keys commands and only actions read it; keys are never generated in a mutation, and signing happens only in actions (REQ-0072)."
         }
       ],
       "evidence": []
@@ -401,14 +409,14 @@
         {
           "id": "BRN-0012",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0012 r2: typed metadata, clock skew in verification, the evo-auth CLI (init, keys, check) in place of a key-and-ban CLI, and same-transaction hooks depending on the packaging spike. No change needed: verification is unchanged; clock skew is added in REQ-0069, which derives from this item."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0012 r3: the hook claim is verified for a component and the clock-skew default is 5 seconds with a maximum of 60. Verification is unchanged; the clock skew default and maximum are carried by REQ-0069."
         },
         {
           "id": "BRN-0008",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0008 r2: three cookies (session, refresh on Path={basePath}, uat), a three-state server render with a handshake, rotation-only refresh with a reuse grace window, iss = publicUrl, sessions with lastVerifiedAt. No change needed: the checks (signature, iss, aud, exp, nbf, kid) are unchanged; the iss value is set in REQ-0010 and REQ-0046."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0008 r3: adds the development cookie mode (required, refuses a non-loopback publicUrl, no Domain), a handshake that always ends plus a one-attempt loop guard, GET and HEAD only, and signing in actions after the commit. Local verification is unchanged; the clock skew default and maximum are carried by REQ-0069."
         }
       ],
       "history": [
@@ -443,8 +451,8 @@
         {
           "id": "BRN-0015",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0015 r2: origin-based redirect rule with a fallback, mixed cookie Paths, rotation-only refresh, login CSRF binding, reverification and the proxy secret. The state and PKCE rules follow the security requirements."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0015 r3: adds the Origin check as the CSRF defence, no Domain, the development cookie mode's loopback rule, the revocation flag, the clock-skew limits, no proxy header logging, and the CSP nonce. The sign-in flow is unchanged; the Origin check and proxy rules it adds are carried by REQ-0017 and REQ-0079."
         },
         {
           "id": "BRN-0021",
@@ -495,10 +503,10 @@
     },
     {
       "id": "REQ-0015",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "Auth endpoints",
-      "description": "Under {basePath} (default /auth): GET {basePath}/:provider/start?redirect= creates state and PKCE, sets the oauth cookie and redirects to the provider. GET {basePath}/:provider/callback checks the oauth cookie and state, exchanges the code, upserts the user and account, creates the session, sets the three cookies and redirects to the redirect stored in the state row, never one read from the callback's query string. GET {basePath}/handshake?redirect=<relative path> rotates the refresh token, sets new session and uat cookies and returns a 307 (REQ-0043). POST {basePath}/token rotates the refresh token and returns { accessToken, expiresAt }. POST {basePath}/signout revokes the session and clears the cookies. GET {basePath}/session returns the current user and a session summary, allow-listed fields only. GET {publicUrl}/.well-known/jwks.json returns the public keys. The self-service routes are in REQ-0044.",
+      "description": "Under {basePath} (default /auth): GET {basePath}/:provider/start?redirect= creates state and PKCE, sets the oauth cookie and redirects to the provider. GET {basePath}/:provider/callback checks the oauth cookie and state, exchanges the code, upserts the user and account, creates the session, sets the three cookies and redirects to the redirect stored in the state row, never one read from the callback's query string. GET {basePath}/handshake?redirect=<relative path> rotates the refresh token, sets new session and uat cookies and returns a 307 (REQ-0043); only GET and HEAD document requests are handshaken. POST {basePath}/token rotates the refresh token and returns { accessToken, expiresAt }. POST {basePath}/signout revokes the session and clears the cookies. There is no GET {basePath}/session; GET {basePath}/me replaces it (REQ-0044). GET {publicUrl}/.well-known/jwks.json returns the public keys. The self-service routes are in REQ-0044. The callback, handshake and token endpoints commit the state change first and then sign the access token; they set the session and refresh cookies in one response, and only after signing succeeds (REQ-0072).",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -512,8 +520,8 @@
         {
           "id": "BRN-0010",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0010 r2: all routes sit under {basePath}; handshake, me, sessions, sessions/revoke and account/delete are added; the redirect rule is origin-based with a fallback; the client address comes only through the proxy header and secret. The endpoint list was rewritten to match."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0010 r3: drops GET {basePath}/session, /me returns the session id and expiry, the Origin check uses allowedOrigins and refuses a missing or null Origin, the Convex adapter's client-address mode, and signing after the commit. Checked against this item's current text."
         }
       ],
       "history": [
@@ -524,6 +532,10 @@
         {
           "revision": 2,
           "summary": "Revised after review 1 points 1, 2, 4, 6 and 8 (2026-11-11): every path sits under {basePath}; added the handshake; JWKS moved under publicUrl; the self-service routes are in REQ-0044; the redirect is stored in the state row."
+        },
+        {
+          "revision": 3,
+          "summary": "Revised after review 2 points 1 and 6b and the Start spike (2026-11-11): GET {basePath}/session is dropped and /me replaces it; the handshake serves GET and HEAD document requests only; the endpoints that issue tokens commit the state change first and set cookies only after signing succeeds."
         }
       ],
       "evidence": []
@@ -549,14 +561,14 @@
         {
           "id": "BRN-0010",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0010 r2: all routes sit under {basePath}; handshake, me, sessions, sessions/revoke and account/delete are added; the redirect rule is origin-based with a fallback; the client address comes only through the proxy header and secret. The redirect rule was rewritten to the origin rule."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0010 r3: drops GET {basePath}/session, /me returns the session id and expiry, the Origin check uses allowedOrigins and refuses a missing or null Origin, the Convex adapter's client-address mode, and signing after the commit. The redirect rule is unchanged; the endpoint changes are carried by REQ-0015 and REQ-0044."
         },
         {
           "id": "BRN-0015",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0015 r2: origin-based redirect rule with a fallback, mixed cookie Paths, rotation-only refresh, login CSRF binding, reverification and the proxy secret. The rule follows the revised security requirements."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0015 r3: adds the Origin check as the CSRF defence, no Domain, the development cookie mode's loopback rule, the revocation flag, the clock-skew limits, no proxy header logging, and the CSP nonce. The redirect rule is unchanged; allowedOrigins for POSTs is separate and carried by REQ-0017."
         },
         {
           "id": "BRN-0037",
@@ -579,31 +591,58 @@
     },
     {
       "id": "REQ-0017",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "CSRF check on POST",
-      "description": "Every POST endpoint checks the Origin header against the configured allowlist. This is in addition to SameSite=Lax.",
+      "description": "Every POST endpoint checks the Origin header against allowedOrigins, a setting of its own whose default is the origin of publicUrl and which is separate from allowedRedirectOrigins. A POST whose Origin is missing or null is refused, and so is one from an origin not in the list. The Origin check is the CSRF defence; SameSite=Lax is not relied on, because Playwright's WebKit sent Lax cookies on a cross-site POST (docs/spikes/start-and-cookies.md). Check: a POST with a listed Origin succeeds; a POST with a cross-site, missing or null Origin is refused with one generic error and changes nothing.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
         "BRN-0005",
+        "BRN-0007",
         "BRN-0008",
         "BRN-0009",
-        "BRN-0010"
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043"
       ],
       "links": [
         {
           "id": "BRN-0010",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0010 r2: all routes sit under {basePath}; handshake, me, sessions, sessions/revoke and account/delete are added; the redirect rule is origin-based with a fallback; the client address comes only through the proxy header and secret. No change needed: every POST still checks Origin against the configured allowlist. Review 1 does not say whether that list is allowedRedirectOrigins, so the wording is kept."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0010 r3: drops GET {basePath}/session, /me returns the session id and expiry, the Origin check uses allowedOrigins and refuses a missing or null Origin, the Convex adapter's client-address mode, and signing after the commit. Checked against this item's current text."
+        },
+        {
+          "id": "BRN-0042",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0042 r1: WebKit sent Lax cookies on cross-site POST, Chromium and Firefox did not, so SameSite cannot be the defence."
+        },
+        {
+          "id": "BRN-0043",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0043 r1: review 2 rulings 5 and 6c make the Origin check the defence and give it allowedOrigins."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Drafted from .design/evo-auth-spec.md section 6. Draft until the owner accepts the read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Revised after review 2 points 5 and 6c and the Start spike (2026-11-11): the Origin check is the CSRF defence, not SameSite; a POST with a missing or null Origin is refused; the allowed list is its own allowedOrigins setting, default the origin of publicUrl."
         }
       ],
       "evidence": []
@@ -628,14 +667,14 @@
         {
           "id": "BRN-0010",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0010 r2: all routes sit under {basePath}; handshake, me, sessions, sessions/revoke and account/delete are added; the redirect rule is origin-based with a fallback; the client address comes only through the proxy header and secret. No change needed: refusals are still one generic reason-coded response; the new reverification_required code fits."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0010 r3: drops GET {basePath}/session, /me returns the session id and expiry, the Origin check uses allowedOrigins and refuses a missing or null Origin, the Convex adapter's client-address mode, and signing after the commit. Checked against this item's current text."
         },
         {
           "id": "BRN-0015",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0015 r2: origin-based redirect rule with a fallback, mixed cookie Paths, rotation-only refresh, login CSRF binding, reverification and the proxy secret. No change needed: the refusal rule matches the revised security requirements."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0015 r3: adds the Origin check as the CSRF defence, no Domain, the development cookie mode's loopback rule, the revocation flag, the clock-skew limits, no proxy header logging, and the CSP nonce. Checked against this item's current text."
         }
       ],
       "history": [
@@ -665,8 +704,8 @@
         {
           "id": "BRN-0010",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0010 r2: all routes sit under {basePath}; handshake, me, sessions, sessions/revoke and account/delete are added; the redirect rule is origin-based with a fallback; the client address comes only through the proxy header and secret. Limits were rewritten to the new counting keys."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0010 r3: drops GET {basePath}/session, /me returns the session id and expiry, the Origin check uses allowedOrigins and refuses a missing or null Origin, the Convex adapter's client-address mode, and signing after the commit. Checked against this item's current text."
         }
       ],
       "history": [
@@ -683,10 +722,10 @@
     },
     {
       "id": "REQ-0020",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "Data model",
-      "description": "Storage is an interface with these records: users (id, displayName, avatarUrl, createdAt, updatedAt, bannedAt?, deletedAt?, publicMetadata, privateMetadata); accounts (userId, provider, providerUserId unique with provider, login, linkedAt); sessions (id, userId, createdAt, lastActiveAt, lastVerifiedAt, expiresAt, revokedAt, userAgent); refreshTokens (sessionId, tokenHash unique, usedAt?, expiresAt, plus what the grace window of REQ-0066 needs to tell the immediately previous token and its siblings apart); oauthStates (stateHash unique, nonceHash, provider, codeVerifier, redirect, expiresAt); rateLimits (key, windowStart, count); authEvents. publicMetadata is readable by the client; privateMetadata is server only (REQ-0068). Indexes are named by_<fields>. All writes go through the adapter's functions; the app never writes these tables directly. The Convex table names depend on the packaging outcome (REQ-0051).",
+      "description": "Storage is an interface with these records: users (id, displayName, avatarUrl, createdAt, updatedAt, bannedAt?, deletedAt?, publicMetadata, privateMetadata); accounts (userId, provider, providerUserId unique with provider, login, linkedAt); sessions (id, userId, createdAt, lastActiveAt, lastVerifiedAt, expiresAt, revokedAt, userAgent); refreshTokens (sessionId, tokenHash unique, usedAt?, expiresAt, plus what the grace window of REQ-0066 needs to tell the immediately previous token and its siblings apart); oauthStates (stateHash unique, nonceHash, provider, codeVerifier, redirect, expiresAt); rateLimits (key, windowStart, count); authEvents. publicMetadata is readable by the client; privateMetadata is server only (REQ-0068). Indexes are named by_<fields>. All writes go through the adapter's functions; the app never writes these tables directly. In the Convex component the tables are isolated from the app's own, so their names need no prefix (REQ-0051); the library fallback would need prefixed names. sessions.revokedAt and users.deletedAt are the flags that revocation and deletion set in their first mutation (REQ-0076).",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -700,8 +739,8 @@
         {
           "id": "BRN-0011",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0011 r2: sessions gain lastVerifiedAt, oauthStates a nonceHash, refreshTokens must express the grace window, rate-limit keys use HMAC addresses, and metadata is typed. The record list was rewritten to match."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0011 r3: pending oauthStates are capped, and revocation and deletion set the flag first with row cleanup in batches of 1,000. Checked against this item's current text."
         }
       ],
       "history": [
@@ -712,6 +751,10 @@
         {
           "revision": 2,
           "summary": "Revised after review 1 points 2, 3, 4, 5, 9 and 11 (2026-11-11): sessions gain lastVerifiedAt; oauthStates gain nonceHash; refreshTokens must express the grace window; metadata is typed; table names depend on the packaging spike."
+        },
+        {
+          "revision": 3,
+          "summary": "Revised after the Convex spike and review 2 point 4 (2026-11-11): the Convex adapter is a component with isolated tables, and sessions.revokedAt and users.deletedAt are the flags that revocation and deletion set first (REQ-0076)."
         }
       ],
       "evidence": []
@@ -736,14 +779,14 @@
         {
           "id": "BRN-0011",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0011 r2: sessions gain lastVerifiedAt, oauthStates a nonceHash, refreshTokens must express the grace window, rate-limit keys use HMAC addresses, and metadata is typed. Event types were extended to match."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0011 r3: pending oauthStates are capped, and revocation and deletion set the flag first with row cleanup in batches of 1,000. Checked against this item's current text."
         },
         {
           "id": "BRN-0015",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0015 r2: origin-based redirect rule with a fallback, mixed cookie Paths, rotation-only refresh, login CSRF binding, reverification and the proxy secret. Events still never hold tokens, secrets or raw IPs."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0015 r3: adds the Origin check as the CSRF defence, no Domain, the development cookie mode's loopback rule, the revocation flag, the clock-skew limits, no proxy header logging, and the CSP nonce. Checked against this item's current text."
         }
       ],
       "history": [
@@ -778,8 +821,8 @@
         {
           "id": "BRN-0012",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0012 r2: typed metadata, clock skew in verification, the evo-auth CLI (init, keys, check) in place of a key-and-ban CLI, and same-transaction hooks depending on the packaging spike. No change needed: the user management functions are unchanged; typed metadata is REQ-0068, which derives from this item."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0012 r3: the hook claim is verified for a component and the clock-skew default is 5 seconds with a maximum of 60. Checked against this item's current text."
         }
       ],
       "history": [
@@ -792,10 +835,10 @@
     },
     {
       "id": "REQ-0023",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "Account deletion",
-      "description": "deleteUser hard-deletes the user's accounts and sessions and anonymises the user row. After it, no account or session row for that user remains. A user deleting their own account goes through POST {basePath}/account/delete (REQ-0044), which needs reverification (REQ-0065) before it deletes. Review 1 applies reverification to that route and does not apply it to deleteUser called from server code.",
+      "description": "deleteUser sets users.deletedAt in its first mutation, which ends access at once, then hard-deletes the user's accounts and sessions in batches (REQ-0076) and anonymises the user row. After the last batch, no account or session row for that user remains. A user deleting their own account goes through POST {basePath}/account/delete (REQ-0044), which needs reverification (REQ-0065) before it deletes. Review 1 applies reverification to that route and does not apply it to deleteUser called from server code.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -810,8 +853,8 @@
         {
           "id": "BRN-0012",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0012 r2: typed metadata, clock skew in verification, the evo-auth CLI (init, keys, check) in place of a key-and-ban CLI, and same-transaction hooks depending on the packaging spike. Deletion was rewritten to route self-service deletion through reverification."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0012 r3: the hook claim is verified for a component and the clock-skew default is 5 seconds with a maximum of 60. Checked against this item's current text."
         }
       ],
       "history": [
@@ -822,32 +865,48 @@
         {
           "revision": 2,
           "summary": "Revised after review 1 point 4 (2026-11-11): a user deleting their own account goes through the self-service route and reverification first."
+        },
+        {
+          "revision": 3,
+          "summary": "Revised after review 2 point 4 and the Convex spike (2026-11-11): deleteUser sets the deleted flag in its first mutation and removes rows in batches, so access ends at once and no rows remain after the last batch (REQ-0076)."
         }
       ],
       "evidence": []
     },
     {
       "id": "REQ-0024",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "In-process hooks",
-      "description": "The app can register onUserCreated, onUserUpdated, onUserDeleted and onSignIn. Hooks run in process. In Convex a hook runs in the same transaction as the change that triggered it, and a hook that throws stops the commit, so the app's own user data stays in step without webhooks. As a library that holds by construction; as a component it is the first condition of the packaging spike (REQ-0051) and is unverified until the spike runs.",
+      "description": "The app can register onUserCreated, onUserUpdated, onUserDeleted and onSignIn. Hooks run in process. In Convex a hook runs in the same transaction as the change that triggered it, and a hook that throws stops the commit, so the app's own user data stays in step without webhooks. The Convex spike verified this for a component: a hook called through a function handle runs in the caller's transaction. If the hook's error escapes, the hook's, the component's and the app's earlier writes all roll back; if the component catches it, only the hook's writes roll back and the component's commit (REQ-0051). Check: a hook that throws leaves none of the writes of that mutation.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
         "BRN-0005",
+        "BRN-0007",
         "BRN-0008",
         "BRN-0009",
+        "BRN-0010",
         "BRN-0011",
-        "BRN-0012"
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0020",
+        "BRN-0039",
+        "BRN-0041"
       ],
       "links": [
         {
           "id": "BRN-0012",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0012 r2: typed metadata, clock skew in verification, the evo-auth CLI (init, keys, check) in place of a key-and-ban CLI, and same-transaction hooks depending on the packaging spike. The same-transaction claim was made conditional on the packaging spike."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0012 r3: the hook claim is verified for a component and the clock-skew default is 5 seconds with a maximum of 60. Checked against this item's current text."
+        },
+        {
+          "id": "BRN-0041",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0041 r1: the spike ran the hook through a function handle and observed the rollback cases this contract states."
         }
       ],
       "history": [
@@ -858,6 +917,10 @@
         {
           "revision": 2,
           "summary": "Revised after review 1 point 9 (2026-11-11): the same-transaction claim depends on the Convex packaging spike; a hook that throws stops the commit."
+        },
+        {
+          "revision": 3,
+          "summary": "Revised after the Convex spike (2026-11-11): the same-transaction hook behaviour is verified for a component (BRN-0041, REQ-0051)."
         }
       ],
       "evidence": []
@@ -882,8 +945,8 @@
         {
           "id": "BRN-0012",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0012 r2: typed metadata, clock skew in verification, the evo-auth CLI (init, keys, check) in place of a key-and-ban CLI, and same-transaction hooks depending on the packaging spike. Admin tooling was rewritten around the evo-auth CLI."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0012 r3: the hook claim is verified for a component and the clock-skew default is 5 seconds with a maximum of 60. Checked against this item's current text."
         }
       ],
       "history": [
@@ -900,10 +963,10 @@
     },
     {
       "id": "REQ-0026",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "Convex integration",
-      "description": "A helper for auth.config.ts returns a customJwt provider with the issuer (exactly publicUrl, REQ-0046), applicationID (checked against aud), algorithm ES256 and jwks as a data URI built from the public keys in env, so the deployment does not fetch itself. One call in the app's own convex/http.ts mounts the auth endpoints as HTTP actions. ctx.auth.getUserIdentity() returns subject as our user id, with name and pictureUrl from the standard claims. The Convex package is a component if the packaging spike passes and a library otherwise (REQ-0051). The adapter is tested with convex-test and Vitest.",
+      "description": "A helper for auth.config.ts returns a customJwt provider with the issuer (exactly publicUrl, REQ-0046), applicationID (checked against aud), algorithm ES256 and jwks as a data URI built from the public keys in env, so the deployment does not fetch itself. One call in the app's own convex/http.ts mounts the auth endpoints as HTTP actions. ctx.auth.getUserIdentity() returns subject as our user id, with name and picture from the claims: at runtime the field is picture, not the pictureUrl the types declare (BRN-0041). The Convex package is a component (REQ-0051). ctx.auth is null inside a component, so the app's HTTP action passes the verified subject in. The Convex CLI requires every environment variable named in auth.config.ts to be set, despite a ?? fallback. The adapter is tested with convex-test and Vitest.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -915,20 +978,29 @@
         "BRN-0010",
         "BRN-0011",
         "BRN-0013",
-        "BRN-0019"
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0039",
+        "BRN-0041"
       ],
       "links": [
         {
           "id": "BRN-0013",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0013 r2: the issuer is exactly publicUrl, the adapter is a component if the spike passes and a library otherwise, and core tests run on the in-memory adapter. The Convex integration was rewritten to match."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0013 r3: the adapter is a verified component; the identity field is picture; the app passes the verified subject and secrets into the component. Checked against this item's current text."
         },
         {
           "id": "BRN-0019",
           "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0019 r2: the spike verified ES256 with both JWKS forms and found that the runtime identity field is picture, not pictureUrl. Checked against this item's current text."
+        },
+        {
+          "id": "BRN-0041",
+          "relation": "derives_from",
           "reviewed_revision": 1,
-          "review_note": "Convex's docs confirm the customJwt fields, ES256, the data URI and the identity mapping."
+          "review_note": "Read BRN-0041 r1: the spike found the picture field, ctx.auth null in a component, and the env requirement this contract states."
         }
       ],
       "history": [
@@ -939,6 +1011,10 @@
         {
           "revision": 2,
           "summary": "Revised after review 1 points 6 and 9 (2026-11-11): issuer is exactly publicUrl; the routes mount from the app's own convex/http.ts; the package is a component or a library by REQ-0051."
+        },
+        {
+          "revision": 3,
+          "summary": "Revised after the Convex spike (2026-11-11): the runtime identity field is picture, not pictureUrl; the package is a component; ctx.auth is null inside a component, so the app's HTTP action passes the verified subject in; the CLI needs every variable named in auth.config.ts set."
         }
       ],
       "evidence": []
@@ -962,8 +1038,8 @@
         {
           "id": "BRN-0014",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0014 r2: initialState from getAuth, Web Locks across tabs, RedirectToSignIn sends path and query, appearance and strings, reverification on delete, any Fetch-based framework. The auth state text was rewritten to match."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0014 r3: records Web Locks and BroadcastChannel as verified in three browsers and the strict-CSP nonce need. Checked against this item's current text."
         }
       ],
       "history": [
@@ -997,8 +1073,8 @@
         {
           "id": "BRN-0014",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0014 r2: initialState from getAuth, Web Locks across tabs, RedirectToSignIn sends path and query, appearance and strings, reverification on delete, any Fetch-based framework. The component list was rewritten to match."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0014 r3: records Web Locks and BroadcastChannel as verified in three browsers and the strict-CSP nonce need. Checked against this item's current text."
         }
       ],
       "history": [
@@ -1015,10 +1091,10 @@
     },
     {
       "id": "REQ-0029",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "Styling, accessibility and CSP",
-      "description": "Every colour, radius and font is a CSS variable; no colour is hard-coded. Each styled component also exposes class-name slots so an app can restyle it (REQ-0067). Components are small, work by keyboard, meet WCAG 2.2 AA contrast with the default tokens and work at phone width. Components use no inline scripts, so they work under a strict Content-Security-Policy.",
+      "description": "Every colour, radius and font is a CSS variable; no colour is hard-coded. Each styled component also exposes class-name slots so an app can restyle it (REQ-0067). Components are small, work by keyboard, meet WCAG 2.2 AA contrast with the default tokens and work at phone width. Components use no inline scripts, so they work under a strict Content-Security-Policy. The package's own pages and components ship no inline scripts. A framework that adds inline scripts, as TanStack Start's server render does, needs a nonce generated fresh for each response (REQ-0077).",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -1033,14 +1109,14 @@
         {
           "id": "BRN-0014",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0014 r2: initialState from getAuth, Web Locks across tabs, RedirectToSignIn sends path and query, appearance and strings, reverification on delete, any Fetch-based framework. Class-name slots were added to match."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0014 r3: records Web Locks and BroadcastChannel as verified in three browsers and the strict-CSP nonce need. Checked against this item's current text."
         },
         {
           "id": "BRN-0015",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0015 r2: origin-based redirect rule with a fallback, mixed cookie Paths, rotation-only refresh, login CSRF binding, reverification and the proxy secret. The CSP and no-inline-script rule is unchanged."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0015 r3: adds the Origin check as the CSRF defence, no Domain, the development cookie mode's loopback rule, the revocation flag, the clock-skew limits, no proxy header logging, and the CSP nonce. Checked against this item's current text."
         }
       ],
       "history": [
@@ -1051,6 +1127,10 @@
         {
           "revision": 2,
           "summary": "Revised after review 1 point 11 (2026-11-11): appearance also works through class-name slots, not only CSS variables."
+        },
+        {
+          "revision": 3,
+          "summary": "Revised after the Start spike and review 2 point 6e (2026-11-11): the package's own pages and components ship no inline scripts, and a framework that adds inline scripts needs a nonce generated fresh for each response (REQ-0077)."
         }
       ],
       "evidence": []
@@ -1079,14 +1159,14 @@
         {
           "id": "BRN-0014",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0014 r2: initialState from getAuth, Web Locks across tabs, RedirectToSignIn sends path and query, appearance and strings, reverification on delete, any Fetch-based framework. No change needed: the Convex bridge is unchanged; the initial state reaches it through AuthProvider."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0014 r3: records Web Locks and BroadcastChannel as verified in three browsers and the strict-CSP nonce need. Checked against this item's current text."
         },
         {
           "id": "BRN-0019",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Convex's docs confirm the shape ConvexProviderWithAuth expects."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0019 r2: the spike verified ES256 with both JWKS forms and found that the runtime identity field is picture, not pictureUrl. Checked against this item's current text."
         }
       ],
       "history": [
@@ -1116,14 +1196,14 @@
         {
           "id": "BRN-0014",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0014 r2: initialState from getAuth, Web Locks across tabs, RedirectToSignIn sends path and query, appearance and strings, reverification on delete, any Fetch-based framework. Rewritten to getAuth's new return shape."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0014 r3: records Web Locks and BroadcastChannel as verified in three browsers and the strict-CSP nonce need. Checked against this item's current text."
         },
         {
           "id": "BRN-0008",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0008 r2: three cookies (session, refresh on Path={basePath}, uat), a three-state server render with a handshake, rotation-only refresh with a reuse grace window, iss = publicUrl, sessions with lastVerifiedAt. Rewritten to the three-state model."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0008 r3: adds the development cookie mode (required, refuses a non-loopback publicUrl, no Domain), a handshake that always ends plus a one-attempt loop guard, GET and HEAD only, and signing in actions after the commit. The three request states and the handshake 307 still match; the GET and HEAD limit and the loop guard are carried by REQ-0043 and REQ-0080."
         }
       ],
       "history": [
@@ -1154,8 +1234,8 @@
         {
           "id": "BRN-0008",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0008 r2: three cookies (session, refresh on Path={basePath}, uat), a three-state server render with a handshake, rotation-only refresh with a reuse grace window, iss = publicUrl, sessions with lastVerifiedAt. The first-party cookie text was rewritten to cover all three cookies."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0008 r3: adds the development cookie mode (required, refuses a non-loopback publicUrl, no Domain), a handshake that always ends plus a one-attempt loop guard, GET and HEAD only, and signing in actions after the commit. Checked against this item's current text."
         }
       ],
       "history": [
@@ -1186,8 +1266,8 @@
         {
           "id": "BRN-0015",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0015 r2: origin-based redirect rule with a fallback, mixed cookie Paths, rotation-only refresh, login CSRF binding, reverification and the proxy secret. The secret rule was rewritten to match."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0015 r3: adds the Origin check as the CSRF defence, no Domain, the development cookie mode's loopback rule, the revocation flag, the clock-skew limits, no proxy header logging, and the CSP nonce. Checked against this item's current text."
         }
       ],
       "history": [
@@ -1204,10 +1284,10 @@
     },
     {
       "id": "REQ-0034",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "Revocation and ban take effect quickly",
-      "description": "Revoking a session, by sign-out, by an admin, by a ban or by refresh reuse, ends its access within one access-token lifetime. A banned user can neither sign in nor refresh.",
+      "description": "Revoking a session, by sign-out, by an admin, by a ban or by refresh reuse, ends its access within one access-token lifetime, and at once wherever a check reads storage (REQ-0076). A banned user can neither sign in nor refresh.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -1223,41 +1303,71 @@
         {
           "id": "BRN-0015",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0015 r2: origin-based redirect rule with a fallback, mixed cookie Paths, rotation-only refresh, login CSRF binding, reverification and the proxy secret. No change needed: revocation still takes effect within one access-token lifetime, and the self-service routes also check the live session in storage (REQ-0044)."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0015 r3: adds the Origin check as the CSRF defence, no Domain, the development cookie mode's loopback rule, the revocation flag, the clock-skew limits, no proxy header logging, and the CSP nonce. Checked against this item's current text."
         },
         {
           "id": "BRN-0012",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0012 r2: typed metadata, clock skew in verification, the evo-auth CLI (init, keys, check) in place of a key-and-ban CLI, and same-transaction hooks depending on the packaging spike. No change needed: a ban still revokes all sessions."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0012 r3: the hook claim is verified for a component and the clock-skew default is 5 seconds with a maximum of 60. Checked against this item's current text."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Drafted from .design/evo-auth-spec.md section 8, 11 and 12. Draft until the owner accepts the read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Revised after review 2 point 4 (2026-11-11): revocation and ban also end access at once wherever a check reads storage, because the first mutation sets a flag those checks read (REQ-0076)."
         }
       ],
       "evidence": []
     },
     {
       "id": "REQ-0035",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "Automated tests",
-      "description": "Unit and integration tests with Vitest and convex-test cover, at least: OAuth state mismatch, reuse, expiry, a missing or wrong PKCE verifier, and a callback with a missing or wrong oauth cookie; access tokens that are expired, not yet valid, from the wrong aud or iss, of unknown kid or with a tampered signature, and clock skew at its edges; refresh rotation, reuse of a rotated token revoking the session, the grace window (previous token accepted inside it, refused outside it, siblings invalidated) and refresh failing after sign-out; the three server-rendering states and a failed handshake that clears the cookies without looping; a banned user unable to sign in or refresh; key rotation, with old tokens verifying until expiry and new tokens using the new key; rate limits tripping and resetting; an off-list redirect falling back to afterSignInUrl with a warning event; reverification before account deletion; the proxy secret and client-address header; configuration errors and the evo-auth commands; deleteUser leaving no account or session rows. Core's tests run on the in-memory adapter. Tests use a fake GitHub, a local double of the authorize and token endpoints written with node:http and no dependency, and make no live GitHub calls.",
+      "description": "Unit and integration tests with Vitest and convex-test cover, at least: OAuth state mismatch, reuse, expiry, a missing or wrong PKCE verifier, and a callback with a missing or wrong oauth cookie; access tokens that are expired, not yet valid, from the wrong aud or iss, of unknown kid or with a tampered signature, and clock skew at its edges; refresh rotation, reuse of a rotated token revoking the session, the grace window (previous token accepted inside it, refused outside it, siblings invalidated) and refresh failing after sign-out; the three server-rendering states and a failed handshake that clears the cookies without looping; a banned user unable to sign in or refresh; key rotation, with old tokens verifying until expiry and new tokens using the new key; rate limits tripping and resetting; an off-list redirect falling back to afterSignInUrl with a warning event; reverification before account deletion; the proxy secret and client-address header; configuration errors and the evo-auth commands; deleteUser leaving no account or session rows. Core's tests run on the in-memory adapter. Tests use a fake GitHub, a local double of the authorize and token endpoints written with node:http and no dependency, and make no live GitHub calls. Also covered: a POST with a cross-site, missing or null Origin refused and one from allowedOrigins accepted (REQ-0017); a handshake that changes no cookies stopping after one attempt (REQ-0080); revoke and account deletion ending access at once through the flag, with rows removed in batches of 1,000 deletes (REQ-0076); the cap on pending OAuth states (REQ-0075); the client-address modes with and without a proxy secret and check printing the active mode (REQ-0045); clock skew at its 5 second default and refused above 60 (REQ-0069); the development cookie mode refused unless publicUrl is http on a loopback host, and no Domain on any cookie (REQ-0042); a failed sign returning an error and no Set-Cookie (REQ-0072). convex-test 0.0.69 does not block cryptographic randomness in a mutation and enforces no limits unless transactionLimits is set, and then allows 5,000 deletes in one mutation, so two behaviours need a check against a local Convex backend: that ECDSA sign and generateKey are refused in queries and mutations, and that a mutation stops at 16,000 writes and at 4,096 reads, each delete counting as a read.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
-        "BRN-0016"
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042"
       ],
       "links": [
         {
           "id": "BRN-0016",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0016 r2: tests for the handshake, grace window, login CSRF, redirect fallback, reverification, proxy, config and CLI, plus two acceptance additions and check 2 allowing one handshake redirect. The test list was rewritten to match."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0016 r3: adds tests for the Origin check, loop guard, revocation flag and batching, pending-state cap, client-address modes and clock-skew limits, the three-browser suite schedule, and local-backend checks for the two behaviours convex-test misses. Checked against this item's current text."
+        },
+        {
+          "id": "BRN-0041",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0041 r1: the Convex spike measured what convex-test 0.0.69 does not enforce, which is why two checks run against a local backend."
+        },
+        {
+          "id": "BRN-0042",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0042 r1: the browser spike supplies the Origin, loop-guard and development-cookie cases these tests cover."
         }
       ],
       "history": [
@@ -1268,6 +1378,10 @@
         {
           "revision": 2,
           "summary": "Revised after review 1 points 2 to 8 and 10 (2026-11-11): tests added for the handshake, grace window, login CSRF, redirect fallback, reverification, proxy secret, configuration and CLI; the redirect test now expects a fallback; core's tests run on the in-memory adapter; the fake GitHub uses node:http."
+        },
+        {
+          "revision": 3,
+          "summary": "Revised after review 2 and both spikes (2026-11-11): the test list gains the Origin check, the loop guard, the revocation flag and batching, the pending-state cap, the client-address modes, the clock-skew limits and the development cookie mode; two behaviours that convex-test does not enforce are checked against a local Convex backend."
         }
       ],
       "evidence": []
@@ -1287,8 +1401,8 @@
         {
           "id": "BRN-0016",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0016 r2: tests for the handshake, grace window, login CSRF, redirect fallback, reverification, proxy, config and CLI, plus two acceptance additions and check 2 allowing one handshake redirect. Acceptance check 2 was reworded to match."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0016 r3: adds tests for the Origin check, loop guard, revocation flag and batching, pending-state cap, client-address modes and clock-skew limits, the three-browser suite schedule, and local-backend checks for the two behaviours convex-test misses. The acceptance list is unchanged; the added test cases are carried by REQ-0035, so this item's six checks still hold."
         }
       ],
       "history": [
@@ -1429,10 +1543,10 @@
     },
     {
       "id": "REQ-0041",
-      "revision": 2,
+      "revision": 3,
       "kind": "method",
       "title": "Build method",
-      "description": "No product code is written until the PRD and architecture exist and the owner has heard the interpretation read back. How the build is run (branches, review, agents, models) is set by this repository's AGENTS.md and agents.json, not by a product requirement (REQ-0049).",
+      "description": "No product code is written until the PRD and architecture exist and the owner has heard the interpretation read back. How the build is run (branches, review, agents, models) is set by this repository's AGENTS.md and agents.json, not by a product requirement (REQ-0049). The development method is in AGENTS.md with the author's changes (REQ-0049, REQ-0078).",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -1442,8 +1556,8 @@
         {
           "id": "BRN-0018",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0018 r2: the other repository's method, the agent roster and the edge-case rule are this repository's working rules, not product requirements, and design points are settled by the spec's author. The build method was reduced to planning before code, with the rest moved to AGENTS.md."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0018 r3: the question BRN-0030 left open is settled by review 2 point 7. Checked against this item's current text."
         }
       ],
       "history": [
@@ -1454,16 +1568,20 @@
         {
           "revision": 2,
           "summary": "Revised after review 1 point 11 (2026-11-11): the other repository's method, the owner's method, the agent roster and the edge-case rule are removed from the product requirements."
+        },
+        {
+          "revision": 3,
+          "summary": "Revised after review 2 point 7 (2026-11-11): the development method is carried into AGENTS.md with the author's changes (REQ-0049, REQ-0078)."
         }
       ],
       "evidence": []
     },
     {
       "id": "REQ-0042",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "Three cookies: session, refresh and uat",
-      "description": "Sign-in sets three cookies, named from cookies.prefix (default evo). __Host-evo_session holds the access token (JWT): HttpOnly, Secure, SameSite=Lax, Path=/, lasting as long as the access token. __Secure-evo_refresh holds the refresh token: HttpOnly, Secure, SameSite=Lax, Path={basePath} (default /auth), lasting as long as the session. __Host-evo_uat holds the time of the last sign-in or sign-out, 0 when signed out, and is not secret: Secure, SameSite=Lax, Path=/, lasting as long as the session. The refresh cookie never reaches page routes; only the auth endpoints see it. In development on http://localhost the __Host- and __Secure- prefixes and the Secure flag are dropped, and the config check refuses any other http:// origin. Rejected: one refresh cookie on Path=/, which would send the long-lived credential with every page load and through the app's logs. Check: the callback response sets exactly these three cookies with these attributes, and a request to a page route carries no refresh cookie.",
+      "description": "Sign-in sets three cookies, named from cookies.prefix (default evo). __Host-evo_session holds the access token (JWT): HttpOnly, Secure, SameSite=Lax, Path=/, lasting as long as the access token. __Secure-evo_refresh holds the refresh token: HttpOnly, Secure, SameSite=Lax, Path={basePath} (default /auth), lasting as long as the session. __Host-evo_uat holds the time of the last sign-in or sign-out, 0 when signed out, and is not secret: Secure, SameSite=Lax, Path=/, lasting as long as the session. The refresh cookie never reaches page routes; only the auth endpoints see it. A development cookie mode drops the __Host- and __Secure- prefixes and the Secure flag. Local use needs it, because Playwright's WebKit stores Secure and __Host- cookies on http://localhost but never sends them. The mode refuses to start unless publicUrl is http on a loopback host. The cookie writer never emits Domain. Rejected: one refresh cookie on Path=/, which would send the long-lived credential with every page load and through the app's logs. Check: the callback response sets exactly these three cookies with these attributes and no Domain, and a request to a page route carries no refresh cookie; in the development cookie mode it sets the same three without the prefixes and Secure, and a non-loopback http publicUrl refuses to start.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -1471,10 +1589,21 @@
         "BRN-0005",
         "BRN-0007",
         "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0013",
         "BRN-0014",
         "BRN-0015",
+        "BRN-0016",
+        "BRN-0020",
+        "BRN-0022",
         "BRN-0023",
-        "BRN-0035"
+        "BRN-0035",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043"
       ],
       "links": [
         {
@@ -1500,6 +1629,18 @@
           "relation": "derives_from",
           "reviewed_revision": 1,
           "review_note": "Read BRN-0035 r1: Clerk's split cookies and handshake, as stated in review 1 and not re-read here. The cookie split follows Clerk as review 1 states it."
+        },
+        {
+          "id": "BRN-0042",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0042 r1: the browser spike showed WebKit never sends Secure or __Host- cookies on http://localhost, and that Firefox accepted __Host- with Domain on localhost, so the mode is needed and Domain is banned."
+        },
+        {
+          "id": "BRN-0043",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0043 r1: review 2 ruling 5 requires the development cookie mode with the loopback refusal and no Domain."
         }
       ],
       "history": [
@@ -1510,16 +1651,20 @@
         {
           "revision": 2,
           "summary": "Rewritten from a proposal to the settled requirement after review 1 point 1 (2026-11-11); settled by the spec's author from Clerk research, at the owner's direction, not an owner decision. \"Proposed:\" dropped from the title. Now the three-cookie requirement; the single Path=/ refresh cookie is rejected."
+        },
+        {
+          "revision": 3,
+          "summary": "Revised after review 2 point 5 and the Start spike (2026-11-11): the development cookie mode is required for local use, refuses to start unless publicUrl is http on a loopback host, and no cookie ever carries Domain."
         }
       ],
       "evidence": []
     },
     {
       "id": "REQ-0043",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "Server rendering states, handshake and rotation-only refresh",
-      "description": "The server sorts each request into three states. A valid session cookie is signed in. No session cookie with evo_uat at 0 or missing is signed out. An expired or missing session cookie with evo_uat above 0 gets a 307 to {basePath}/handshake?redirect=<relative path>. The handshake rotates the refresh token, sets new session and uat cookies and returns a 307 to the redirect. If the refresh fails it clears the cookies, sets evo_uat=0 and redirects, so a failure can never loop. Browser refresh is POST {basePath}/token, which rotates; one refresh runs at a time across tabs, using the Web Locks API, with BroadcastChannel sharing the result. Every exchange of a refresh token rotates it, and no path issues tokens without rotating (REQ-0009 applies unchanged). Rejected: a server-only read that does not rotate, because anyone holding a stolen refresh cookie could then load pages and receive access tokens indefinitely, and reuse detection would never fire.",
+      "description": "The server sorts each request into three states. A valid session cookie is signed in. No session cookie with evo_uat at 0 or missing is signed out. An expired or missing session cookie with evo_uat above 0 gets a 307 to {basePath}/handshake?redirect=<relative path>. The handshake rotates the refresh token, sets new session and uat cookies and returns a 307 to the redirect. A handshake always ends in new tokens or in cleared cookies with evo_uat reset to 0, so a failure cannot loop; the loop guard in REQ-0080 is the backstop. Only GET and HEAD document requests are handshaken, since a 307 keeps the method. The 307 responses carry Cache-Control: private, no-store and Vary: Cookie like the pages. Browser refresh is POST {basePath}/token, which rotates; one refresh runs at a time across tabs, using the Web Locks API, with BroadcastChannel sharing the result. Every exchange of a refresh token rotates it, and no path issues tokens without rotating (REQ-0009 applies unchanged). Rejected: a server-only read that does not rotate, because anyone holding a stolen refresh cookie could then load pages and receive access tokens indefinitely, and reuse detection would never fire.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -1537,8 +1682,8 @@
         {
           "id": "BRN-0024",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0024 r2: settled: handshake and rotation-only refresh with a reuse grace window; the non-rotating server read is rejected. The requirement states the settled handshake and rotation-only outcome."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0024 r3: adds GET and HEAD only, the always-ends rule, the one-attempt loop guard and the cache headers on the 307s. Checked against this item's current text."
         },
         {
           "id": "REQ-0008",
@@ -1573,16 +1718,20 @@
         {
           "revision": 2,
           "summary": "Rewritten from a proposal to the settled requirement after review 1 point 2 (2026-11-11); settled by the spec's author from Clerk research, at the owner's direction, not an owner decision. \"Proposed:\" dropped from the title. Now the handshake requirement; the non-rotating server read is rejected."
+        },
+        {
+          "revision": 3,
+          "summary": "Revised after review 2 point 5 and the Start spike (2026-11-11): only GET and HEAD document requests are handshaken; a handshake always ends in new tokens or cleared cookies; a loop guard is the backstop (REQ-0080); the 307 responses carry the cache headers."
         }
       ],
       "evidence": []
     },
     {
       "id": "REQ-0044",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "Self-service session and account endpoints",
-      "description": "Four endpoints serve the signed-in user: GET {basePath}/me returns the user, linked accounts and current session (allow-listed fields); GET {basePath}/sessions lists the user's live sessions; POST {basePath}/sessions/revoke revokes one of the user's own sessions by id, and revoking the current one signs out; POST {basePath}/account/delete deletes the account. All four need a Bearer access token whose session is live and whose user is not banned, checked in storage so a revoked session or a banned user cannot use a token that has not yet expired. The POSTs also pass the Origin check and follow the refusal and rate-limit rules of the other endpoints. They act only on the caller's own records. Account deletion also needs reverification (REQ-0065). These are what useSessions() and UserProfile need.",
+      "description": "Four endpoints serve the signed-in user: GET {basePath}/me returns the user, linked accounts, the session id and its expiry (allow-listed fields) and replaces the dropped GET {basePath}/session; GET {basePath}/sessions lists the user's live sessions; POST {basePath}/sessions/revoke revokes one of the user's own sessions by id, and revoking the current one signs out; POST {basePath}/account/delete deletes the account. All four need a Bearer access token whose session is live and whose user is not banned, checked in storage so a revoked session or a banned user cannot use a token that has not yet expired. The POSTs also pass the Origin check and follow the refusal and rate-limit rules of the other endpoints. They act only on the caller's own records. Account deletion also needs reverification (REQ-0065). These are what useSessions() and UserProfile need.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -1600,8 +1749,8 @@
         {
           "id": "BRN-0025",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0025 r2: settled: me, sessions, sessions/revoke and account/delete routes, with reverification for deletion. The requirement states the settled self-service routes."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0025 r3: drops GET {basePath}/session and says what /me returns. Checked against this item's current text."
         },
         {
           "id": "REQ-0028",
@@ -1624,38 +1773,65 @@
         {
           "revision": 2,
           "summary": "Rewritten from a proposal to the settled requirement after review 1 point 4 (2026-11-11); settled by the spec's author from Clerk research, at the owner's direction, not an owner decision. \"Proposed:\" dropped from the title. Now the settled endpoints, with a me route and reverification for deletion."
+        },
+        {
+          "revision": 3,
+          "summary": "Revised after review 2 point 6b (2026-11-11): /me returns the user, linked accounts, the session id and its expiry, and replaces the dropped GET {basePath}/session."
         }
       ],
       "evidence": []
     },
     {
       "id": "REQ-0045",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "Trusted client address for per-IP limits",
-      "description": "When proxy.secret is set, the adapter accepts the client address only from the X-Evo-Client-IP header, together with X-Evo-Proxy-Secret checked in constant time, and refuses requests that lack the secret, so the auth endpoints cannot be called directly. Without a proxy secret it uses the connection address and trusts no forwarded header. The app's proxy sets the header from whatever its host reports. Addresses are stored only as an HMAC-SHA256, with IPv6 cut to /64 first; the HMAC key comes from EVO_AUTH_SECRET through HKDF. Rate limits also count per session and per provider account where one is known (REQ-0019).",
+      "description": "When proxy.secret is set, the adapter accepts the client address only from the X-Evo-Client-IP header, together with X-Evo-Proxy-Secret checked in constant time, and refuses requests that lack the secret, so the auth endpoints cannot be called directly. Without a proxy secret an adapter uses the connection address where it has one and trusts no forwarded header. The Convex adapter has none, so it uses the address from request metadata, and the docs state that its trust depends on the host's edge: on a local deployment it is the leftmost X-Forwarded-For entry, taken without validation. Per-session and per-account limits apply regardless. evo-auth check prints which mode is active (REQ-0060). Pending OAuth states are capped (REQ-0075). The app's proxy sets the header from whatever its host reports. Addresses are stored only as an HMAC-SHA256, with IPv6 cut to /64 first; the HMAC key comes from EVO_AUTH_SECRET through HKDF. Rate limits also count per session and per provider account where one is known (REQ-0019).",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
         "BRN-0005",
+        "BRN-0007",
         "BRN-0008",
         "BRN-0009",
         "BRN-0010",
-        "BRN-0026"
+        "BRN-0011",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0026",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043"
       ],
       "links": [
         {
           "id": "BRN-0026",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0026 r2: settled: proxy secret and X-Evo-Client-IP header, HMAC addresses keyed from one master secret. The requirement states the settled proxy header and secret."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0026 r3: the Convex adapter has no connection address, so without a proxy secret it uses request metadata's address; pending states are capped; check prints the IP mode. Checked against this item's current text."
         },
         {
           "id": "REQ-0019",
           "relation": "derives_from",
           "reviewed_revision": 2,
           "review_note": "Read REQ-0019 r2: limits count per HMAC address, session and provider account. Rate limits count by the HMAC address this requirement defines."
+        },
+        {
+          "id": "BRN-0041",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0041 r1: the Convex spike showed request metadata's ip is the leftmost X-Forwarded-For taken without validation, and that cloud behaviour is unverified."
+        },
+        {
+          "id": "BRN-0043",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0043 r1: review 2 ruling 3 sets the no-secret behaviour and the check output."
         }
       ],
       "history": [
@@ -1666,6 +1842,10 @@
         {
           "revision": 2,
           "summary": "Rewritten from a proposal to the settled requirement after review 1 point 5 (2026-11-11); settled by the spec's author from Clerk research, at the owner's direction, not an owner decision. \"Proposed:\" dropped from the title. Now the settled client-address rule; two proposed secrets become one master secret plus the proxy secret."
+        },
+        {
+          "revision": 3,
+          "summary": "Revised after review 2 point 3 and the Convex spike (2026-11-11): the Convex adapter has no connection address, so without a proxy secret it uses request metadata's address, whose trust depends on the host's edge; per-session and per-account limits apply regardless; check prints the active mode."
         }
       ],
       "evidence": []
@@ -1711,10 +1891,10 @@
     },
     {
       "id": "REQ-0047",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "The server render hands the verified access token to the provider",
-      "description": "getAuth(request) returns { state, accessToken?, expiresAt?, user? }. It passes on the access token it already verified from the session cookie and mints nothing new. The app passes the result to <AuthProvider initialState>, so the page hydrates signed in and Convex authenticates at once. If the token expires within 30 seconds the provider refreshes straight away. Signed-in responses carry Cache-Control: private, no-store and Vary: Cookie, set by the helper and not left to the app, because the token is in the page payload for its lifetime.",
+      "description": "getAuth(request) returns { state, accessToken?, expiresAt?, user? }. It passes on the access token it already verified from the session cookie and mints nothing new. The app passes the result to <AuthProvider initialState>, so the page hydrates signed in and Convex authenticates at once. If the token expires within 30 seconds the provider refreshes straight away. Signed-in responses carry Cache-Control: private, no-store and Vary: Cookie, set by the helper and not left to the app, because the token is in the page payload for its lifetime. The handshake's 307 responses carry the same headers (REQ-0043), set before any early exit: the spike's first version left them off the 307 (docs/spikes/start-and-cookies.md). Under a strict CSP the page's inline scripts need a nonce generated fresh for each response (REQ-0077).",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -1723,21 +1903,30 @@
         "BRN-0007",
         "BRN-0008",
         "BRN-0014",
+        "BRN-0016",
+        "BRN-0022",
         "BRN-0028",
-        "BRN-0035"
+        "BRN-0035",
+        "BRN-0042"
       ],
       "links": [
         {
           "id": "BRN-0028",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0028 r2: settled: getAuth returns { state, accessToken?, expiresAt?, user? } from the session cookie and the provider takes initialState. The requirement states the settled getAuth hand-off."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0028 r3: records the verified hand-off and its escaping, and the per-response nonce under a strict CSP. Checked against this item's current text."
         },
         {
           "id": "REQ-0031",
           "relation": "derives_from",
           "reviewed_revision": 2,
           "review_note": "Read REQ-0031 r2: getAuth classifies the request into three states, verifies the session cookie and mints nothing. getAuth is the function this requirement describes."
+        },
+        {
+          "id": "BRN-0042",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0042 r1: the spike verified the hand-off payload and found the headers missing from the 307 until moved before the early exit."
         }
       ],
       "history": [
@@ -1748,35 +1937,59 @@
         {
           "revision": 2,
           "summary": "Rewritten from a proposal to the settled requirement after review 1 point 7 (2026-11-11); settled by the spec's author from Clerk research, at the owner's direction, not an owner decision. \"Proposed:\" dropped from the title."
+        },
+        {
+          "revision": 3,
+          "summary": "Revised after the Start spike (2026-11-11): the cache headers also go on the handshake's 307 responses and are set before any early exit."
         }
       ],
       "evidence": []
     },
     {
       "id": "REQ-0048",
-      "revision": 2,
+      "revision": 3,
       "kind": "constraint",
       "title": "Approved dependencies and tooling",
-      "description": "Package names: @evo-auth/core, @evo-auth/convex, @evo-auth/react. Peer dependencies: react (react package); convex (convex package, and an optional peer of the react package for its Convex bridge); the core package as a peer of both. Development dependencies: typescript, vitest, convex-test, @edge-runtime/vm, convex, react, react-dom, @types/react, @types/react-dom, jsdom, @playwright/test, and oxlint for lint, with a rule that core imports nothing from convex or react. No formatter, testing-library or bundler. The build is tsc -b to ESM. The fake GitHub uses node:http and no dependency. Example app only: TanStack Start, TanStack Router, Vite and the React plugin Vite needs. Versions are checked at install; Playwright's browser download is approved. @types/node is not in review 1's list and is not approved here. A dependency outside this list needs approval under the spec's rule (REQ-0004).",
+      "description": "Package names: @evo-auth/core, @evo-auth/convex, @evo-auth/react. Peer dependencies: react (react package); convex (convex package, and an optional peer of the react package for its Convex bridge); the core package as a peer of both. Development dependencies: typescript, vitest, convex-test, @edge-runtime/vm, convex, react, react-dom, @types/react, @types/react-dom, jsdom, @playwright/test, and oxlint for lint, with a rule that core imports nothing from convex or react. No formatter, testing-library or bundler. The build is tsc -b to ESM. The fake GitHub uses node:http and no dependency. Example app only: TanStack Start, TanStack Router, Vite and the React plugin Vite needs. Versions are checked at install; Playwright's browser download is approved. @types/node is also a development dependency (review 2 point 6d), because strict TypeScript needs it for node:http. A dependency outside this list needs approval under the spec's rule (REQ-0004).",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
+        "BRN-0005",
         "BRN-0007",
-        "BRN-0029"
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0029",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043"
       ],
       "links": [
         {
           "id": "BRN-0029",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0029 r2: settled: approved package names and development dependencies, oxlint added, @types/node not in review 1's list. The requirement lists the dependencies and package names as review 1 approves them."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0029 r3: adds @types/node and replaces the prepare script with release tarballs. Checked against this item's current text."
         },
         {
           "id": "REQ-0004",
           "relation": "derives_from",
           "reviewed_revision": 1,
           "review_note": "Follows the rule to ask before adding any dependency."
+        },
+        {
+          "id": "BRN-0043",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0043 r1: review 2 ruling 6d adds @types/node."
         }
       ],
       "history": [
@@ -1787,34 +2000,54 @@
         {
           "revision": 2,
           "summary": "Rewritten from a proposal to the settled requirement after review 1 point 10 (2026-11-11); settled by the spec's author from Clerk research, at the owner's direction, not an owner decision. \"Proposed:\" dropped from the title. Lists the dependencies review 1 confirmed, with oxlint added."
+        },
+        {
+          "revision": 3,
+          "summary": "Revised after review 2 point 6d (2026-11-11): @types/node is added to the development dependencies."
         }
       ],
       "evidence": []
     },
     {
       "id": "REQ-0049",
-      "revision": 2,
+      "revision": 3,
       "kind": "constraint",
       "title": "Working rules belong to this repository, not the product",
-      "description": "The spec's section 14 (another repository's development method, the owner's method, Claude-only agents and the edge-case rule) is not a product requirement. It is a set of working rules for this repository's own AGENTS.md and agents.json, which remain the authority for method and models. No product requirement names another repository, a machine path or a person's method. Whether AGENTS.md and agents.json change to match section 14 is not settled by review 1 (BRN-0030).",
+      "description": "The spec's section 14 (another repository's development method, the owner's method, Claude-only agents and the edge-case rule) is not a product requirement. It is a set of working rules for this repository's own AGENTS.md and agents.json, which remain the authority for method and models. No product requirement names another repository, a machine path or a person's method. Review 2 point 7 settled it (BRN-0030): AGENTS.md carries the development method with the author's changes, agents.json stays as the owner set it, and auth logic and its review go to the Opus 5.5 high roles, well-specified work to Sonnet 5.5 and mechanical work to Haiku 5.5 (REQ-0078).",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
         "BRN-0018",
-        "BRN-0030"
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0030",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043"
       ],
       "links": [
         {
           "id": "BRN-0030",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0030 r2: the method and agent rules leave the product plan; whether AGENTS.md changes stays open. The requirement records the working rules as leaving the product plan."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0030 r3: settled: the method is in AGENTS.md with the author's changes, agents.json is unchanged, and auth logic and its review use the Opus 5.5 high roles. Checked against this item's current text."
         },
         {
           "id": "REQ-0041",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0041 r2: build method moved out to AGENTS.md and agents.json. It replaces the build method text this requirement reduced."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0041 r3: says the method now lives in AGENTS.md with the author's changes. Checked against this item's current text."
         }
       ],
       "history": [
@@ -1825,30 +2058,43 @@
         {
           "revision": 2,
           "summary": "Rewritten from a proposal to the settled requirement after review 1 point 11 (2026-11-11); settled by the spec's author from Clerk research, at the owner's direction, not an owner decision. \"Proposed:\" dropped from the title. Now says the working rules are this repository's, not the product's."
+        },
+        {
+          "revision": 3,
+          "summary": "Settled by review 2 point 7 (2026-11-11): AGENTS.md carries the development method with the author's changes, agents.json stays as the owner set it, and auth logic and its review go to the Opus 5.5 high roles."
         }
       ],
       "evidence": []
     },
     {
       "id": "REQ-0050",
-      "revision": 2,
+      "revision": 3,
       "kind": "constraint",
       "title": "Owner-only prerequisites",
-      "description": "Three things need the owner, each at a stated point. (1) A GitHub OAuth app on the owner's account, with its client id and secret set as environment variables: needed for the first real GitHub sign-in (phase 1 acceptance check 1 against real GitHub). Automated tests use the fake GitHub and need none of it. (2) A git remote for this repository: needed when another repository installs from a tag; none is configured. (3) The npm scope check and the first publish: needed before the first npm publish; nothing is published. Whether a local Convex deployment for the example app runs without a Convex account is unverified; the Convex packaging spike settles it.",
+      "description": "Four things need the owner, each at a stated point. (1) A GitHub OAuth app on the owner's account, with its client id and secret set as environment variables: needed for the first real GitHub sign-in (phase 1 acceptance check 1 against real GitHub). Automated tests use the fake GitHub and need none of it. (2) A git remote for this repository: needed when another repository installs a release by URL (a file path works without one); none is configured. (3) The npm scope check, an npm account and the first publish: needed before the first npm publish; nothing is published. (4) Each release's go-ahead: a release tag and its tarball upload count as publishing and need the owner's go-ahead every time; a backup push of the default branch does not. A local Convex deployment for the example app runs without a Convex account (verified by the Convex spike, BRN-0041), so it needs nothing from the owner.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
+        "BRN-0005",
         "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0013",
         "BRN-0016",
-        "BRN-0031"
+        "BRN-0020",
+        "BRN-0031",
+        "BRN-0039",
+        "BRN-0041"
       ],
       "links": [
         {
           "id": "BRN-0031",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0031 r2: owner-only items narrowed to the GitHub OAuth app, the git remote and the npm scope check with first publish. The requirement lists the three owner-only items and when each is needed."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0031 r3: a local Convex deployment needs no account (verified), each release needs the owner's go-ahead, and an npm publish needs an npm account. Checked against this item's current text."
         }
       ],
       "history": [
@@ -1859,16 +2105,20 @@
         {
           "revision": 2,
           "summary": "Rewritten from a proposal to the settled requirement after review 1 point 10 and 11 (2026-11-11); settled by the spec's author from Clerk research, at the owner's direction, not an owner decision. \"Proposed:\" dropped from the title."
+        },
+        {
+          "revision": 3,
+          "summary": "Revised after the Convex spike and review 2 points 2 and 7 (2026-11-11): four things need the owner, adding each release's go-ahead; an npm publish also needs an npm account; the install is by URL; a local Convex deployment needs no account (verified)."
         }
       ],
       "evidence": []
     },
     {
       "id": "REQ-0051",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
-      "title": "Convex packaging: component if the spike passes, otherwise a library",
-      "description": "A spike decides the Convex packaging. Ship a Convex component if all three hold: a hook called through a function handle runs in the same transaction and can abort it; the package installs from a git tag with pnpm's #<tag>&path:/packages/convex (pnpm 9 or later); the app mounts the auth routes from its own convex/http.ts with one call. If any of them fails, ship a library with prefixed tables. Record the spike result as a decision. Until the spike runs none of the three is verified. A component is preferred because isolated tables avoid name clashes and stop the app writing auth tables directly. Reversed: the earlier proposal to ship a library first.",
+      "title": "Convex packaging: a component, with a library as the recorded fallback",
+      "description": "The Convex adapter is a Convex component, verified by the Convex spike (BRN-0041). A hook the component calls through a function handle runs in the caller's transaction and can abort it. The app mounts the auth routes from its own convex/http.ts with one registerRoutes call. The component's _generated files are committed, because component codegen needs a deployment. ctx.auth is null inside a component, so the app's HTTP action passes the verified subject in. The component cannot read the app's environment, so secrets reach it as arguments read from the app's process.env, or through component env bound in app.use. The package is installed from a release tarball (REQ-0063). A library with prefixed tables is the recorded fallback and not the plan. A component is the plan because isolated tables avoid name clashes and stop the app writing auth tables directly. Check: a test where a throwing hook leaves none of the hook's, the component's or the app's earlier writes; one registerRoutes call serves GET and POST under the prefix; a component function reading an app-only variable gets null.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -1883,26 +2133,33 @@
         "BRN-0019",
         "BRN-0020",
         "BRN-0032",
-        "BRN-0039"
+        "BRN-0039",
+        "BRN-0041"
       ],
       "links": [
         {
           "id": "BRN-0032",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0032 r2: a component is preferred with a library fallback, decided by a three-condition spike. The requirement states the component-versus-library choice and the spike."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0032 r3: settled: the adapter is a verified component and the library is a recorded fallback; the git-tag condition is met by release tarballs. Checked against this item's current text."
         },
         {
           "id": "REQ-0026",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0026 r2: the issuer is publicUrl and the package is a component or library by REQ-0051. The Convex integration it constrains is in this requirement."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0026 r3: fixes the identity field to picture, names the component, and adds ctx.auth null and the env requirement. Checked against this item's current text."
         },
         {
           "id": "REQ-0020",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0020 r2: records gain lastVerifiedAt, nonceHash and grace-window fields, and metadata is typed. The tables it constrains are in this requirement."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0020 r3: the packaging outcome is now known, and the two flag fields are tied to the flag-first rule. Checked against this item's current text."
+        },
+        {
+          "id": "BRN-0041",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0041 r1: the spike verified the hook transaction, one registerRoutes call, ctx.auth null in a component and the env isolation this contract states."
         }
       ],
       "history": [
@@ -1913,33 +2170,43 @@
         {
           "revision": 2,
           "summary": "Rewritten from a proposal to the settled requirement after review 1 point 9 (2026-11-11); settled by the spec's author from Clerk research, at the owner's direction, not an owner decision. \"Proposed:\" dropped from the title. Component preferred, library as fallback; the earlier library-first proposal is reversed."
+        },
+        {
+          "revision": 3,
+          "summary": "Rewritten after the Convex spike and review 2 (2026-11-11): the adapter is a Convex component, verified by running; the library with prefixed tables is the recorded fallback, not the plan; the spike's findings on _generated files, ctx.auth and component env are stated."
         }
       ],
       "evidence": []
     },
     {
       "id": "REQ-0052",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "Login CSRF: bind the OAuth attempt to the starting browser",
-      "description": "start sets __Host-evo_oauth: HttpOnly, Secure, SameSite=Lax, Path=/, Max-Age 600. It holds a random 256-bit nonce, and the state row stores its hash. callback requires the cookie, compares the hash in constant time, deletes the state row and the cookie, and refuses with one generic error on any mismatch. A callback link opened in a browser that did not start the flow creates no session. SameSite=Lax is enough because the callback is a top-level GET navigation from the provider. Review 1 states the development-mode prefix rule for the three session cookies only; applying it to this cookie is for architecture to confirm.",
+      "description": "start sets __Host-evo_oauth: HttpOnly, Secure, SameSite=Lax, Path=/, Max-Age 600. It holds a random 256-bit nonce, and the state row stores its hash. callback requires the cookie, compares the hash in constant time, deletes the state row and the cookie, and refuses with one generic error on any mismatch. A callback link opened in a browser that did not start the flow creates no session. SameSite=Lax is enough because the callback is a top-level GET navigation from the provider. In the development cookie mode (REQ-0042) this cookie also drops the __Host- prefix and the Secure flag, because Playwright's WebKit never sends them on http://localhost; this is inferred from the cookie test, and the OAuth flow itself was not run (docs/spikes/start-and-cookies.md). The browser spike confirmed in Chromium and Firefox that a Lax cookie is sent on a top-level GET arriving from another site; Playwright's WebKit does not enforce SameSite.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
         "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
         "BRN-0009",
+        "BRN-0014",
         "BRN-0015",
+        "BRN-0016",
         "BRN-0021",
+        "BRN-0022",
         "BRN-0033",
-        "BRN-0035"
+        "BRN-0035",
+        "BRN-0042"
       ],
       "links": [
         {
           "id": "BRN-0033",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0033 r2: settled: a __Host-evo_oauth nonce cookie with a stored hash binds the attempt to the browser. The requirement states the settled login-CSRF nonce cookie."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0033 r3: records what the browser spike showed about the Lax cookie on the redirect back, and what stayed unverified. Checked against this item's current text."
         },
         {
           "id": "REQ-0013",
@@ -1956,6 +2223,10 @@
         {
           "revision": 2,
           "summary": "Rewritten from a proposal to the settled requirement after review 1 point 3 (2026-11-11); settled by the spec's author from Clerk research, at the owner's direction, not an owner decision. \"Proposed:\" dropped from the title."
+        },
+        {
+          "revision": 3,
+          "summary": "Revised after the Start spike (2026-11-11): the development cookie mode (REQ-0042) applies to this cookie too, inferred from the cookie test; the Lax behaviour on the provider's redirect back is confirmed in Chromium and Firefox."
         }
       ],
       "evidence": []
@@ -1982,8 +2253,8 @@
         {
           "id": "BRN-0034",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0034 r1: records the owner's portability and open-source statement and review 1's configuration and portability shape. Goal 3 points at the portability requirement."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0034 r2: item 10 now refers to release tarballs instead of a git tag. Checked against this item's current text."
         }
       ],
       "history": [
@@ -2014,8 +2285,8 @@
         {
           "id": "BRN-0034",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0034 r1: records the owner's portability and open-source statement and review 1's configuration and portability shape. The requirement turns the owner's portability statement into a constraint."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0034 r2: item 10 now refers to release tarballs instead of a git tag. Checked against this item's current text."
         }
       ],
       "history": [
@@ -2028,10 +2299,10 @@
     },
     {
       "id": "REQ-0055",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "One validated configuration object with defaults",
-      "description": "createAuth(config) takes one object. Every name, path, lifetime, limit, provider and cookie attribute has a safe default. A hand-written validator with no dependency checks the object at start-up and gives exact errors: the setting's name and what is wrong. It refuses a publicUrl that is not absolute, an http:// origin other than localhost in development, a refresh.reuseGraceSeconds above 60 and an access-token lifetime outside 1 to 15 minutes. Settings include publicUrl (required), basePath (default /auth), cookies.prefix (default evo), allowedRedirectOrigins, afterSignInUrl, afterSignOutUrl, signInUrl, refresh.reuseGraceSeconds, reverification.maxAgeSeconds, the session and token lifetimes, the clock skew allowance (REQ-0069), the rate limits and which providers are enabled. Secrets are never in the object (REQ-0056).",
+      "description": "createAuth(config) takes one object. Every name, path, lifetime, limit, provider and cookie attribute has a safe default. A hand-written validator with no dependency checks the object at start-up and gives exact errors: the setting's name and what is wrong. It refuses a publicUrl that is not absolute, a development cookie mode unless publicUrl is http on a loopback host, a clock skew allowance above 60 seconds, a refresh.reuseGraceSeconds above 60 and an access-token lifetime outside 1 to 15 minutes. Settings include publicUrl (required), basePath (default /auth), cookies.prefix (default evo), allowedOrigins (default the origin of publicUrl, REQ-0017), allowedRedirectOrigins, afterSignInUrl, afterSignOutUrl, signInUrl, refresh.reuseGraceSeconds, reverification.maxAgeSeconds, the session and token lifetimes, the clock skew allowance (REQ-0069), the development cookie mode (REQ-0042), the rate limits and which providers are enabled. Secrets are never in the object (REQ-0056).",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -2044,8 +2315,8 @@
         {
           "id": "BRN-0034",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0034 r1: records the owner's portability and open-source statement and review 1's configuration and portability shape. The requirement carries out the configuration side of the portability idea."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0034 r2: item 10 now refers to release tarballs instead of a git tag. Checked against this item's current text."
         },
         {
           "id": "BRN-0040",
@@ -2064,6 +2335,10 @@
         {
           "revision": 1,
           "summary": "Added after review 1 (2026-11-11): one config object with defaults and a validator. Draft; not an acceptance."
+        },
+        {
+          "revision": 2,
+          "summary": "Revised after review 2 points 5, 6a and 6c (2026-11-11): the configuration refuses a development cookie mode unless publicUrl is http on a loopback host and a clock skew allowance above 60 seconds; allowedOrigins and the development cookie mode are named settings."
         }
       ],
       "evidence": []
@@ -2091,14 +2366,14 @@
         {
           "id": "BRN-0034",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0034 r1: records the owner's portability and open-source statement and review 1's configuration and portability shape. Secrets from env serve the portability idea."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0034 r2: item 10 now refers to release tarballs instead of a git tag. Checked against this item's current text."
         },
         {
           "id": "BRN-0026",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0026 r2: settled: proxy secret and X-Evo-Client-IP header, HMAC addresses keyed from one master secret. The proxy secret is one of the secrets read this way."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0026 r3: the Convex adapter has no connection address, so without a proxy secret it uses request metadata's address; pending states are capped; check prints the IP mode. The secrets list is unchanged; the review 2 additions are a cap on pending states and an address mode, not secrets."
         },
         {
           "id": "REQ-0033",
@@ -2109,8 +2384,8 @@
         {
           "id": "REQ-0055",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0055 r1: one validated configuration object with defaults. The secrets sit in the configuration object this requirement defines."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0055 r2: adds allowedOrigins, the development cookie mode, and the loopback and clock-skew refusals. Secrets still stay out of the config object; the new settings are not secrets."
         }
       ],
       "history": [
@@ -2123,10 +2398,10 @@
     },
     {
       "id": "REQ-0057",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "One Fetch handler, mounted with one call",
-      "description": "Core exposes handler(request: Request): Promise<Response>, the one entry for the auth endpoints (REQ-0015, REQ-0044). A framework mounts it with one call: Convex HTTP actions, TanStack Start, Next, Hono, Bun, Deno, and Node through a small adapter. The handler uses only Fetch types, so core carries no framework dependency (REQ-0061). Review 1 does not say which mounts are built and tested in phase 1; the reading here is Convex HTTP actions and the TanStack Start example, with the others as documented one-call mounts. Unverified: relaying Set-Cookie through a TanStack Start route has no official guide (BRN-0022); the TanStack Start spike settles it.",
+      "description": "Core exposes handler(request: Request): Promise<Response>, the one entry for the auth endpoints (REQ-0015, REQ-0044). A framework mounts it with one call: Convex HTTP actions, TanStack Start, Next, Hono, Bun, Deno, and Node through a small adapter. The handler uses only Fetch types, so core carries no framework dependency (REQ-0061). Review 1 does not say which mounts are built and tested in phase 1; the reading here is Convex HTTP actions and the TanStack Start example, with the others as documented one-call mounts. The TanStack Start spike verified that a server route relays several Set-Cookie headers one by one, 302 and 307 responses untouched and POST bodies including a 3 MB stream; no official guide covers it, so the spike is the source (BRN-0042). The proxy needs redirect: manual, and it deletes the client's X-Evo-Client-IP and X-Evo-Proxy-Secret and sets its own (REQ-0045).",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -2139,32 +2414,43 @@
         "BRN-0014",
         "BRN-0016",
         "BRN-0022",
-        "BRN-0034"
+        "BRN-0034",
+        "BRN-0042"
       ],
       "links": [
         {
           "id": "BRN-0034",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0034 r1: records the owner's portability and open-source statement and review 1's configuration and portability shape. The Fetch handler serves the any-framework part of the portability idea."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0034 r2: item 10 now refers to release tarballs instead of a git tag. Checked against this item's current text."
         },
         {
           "id": "BRN-0022",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0022 r1: unchanged: test and framework tooling facts, with the TanStack Start Set-Cookie relay unverified. The framework tooling facts constrain which frameworks can be tested; the TanStack Start relay stays unverified."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0022 r2: answers the open tooling points: the Start proxy route and Set-Cookie relay, the convex-test limits and env behaviour, and the pnpm git-dependency rules. Checked against this item's current text."
         },
         {
           "id": "REQ-0015",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0015 r2: endpoints sit under {basePath} with a handshake; self-service routes are in REQ-0044. The handler serves the endpoints listed in this requirement."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0015 r3: drops GET {basePath}/session, limits the handshake to GET and HEAD, and states the commit-then-sign order. The handler still serves the endpoints REQ-0015 lists; the dropped GET {basePath}/session is not named here."
+        },
+        {
+          "id": "BRN-0042",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0042 r1: the spike ran the proxy route in the dev server and a Node production build."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Added after review 1 (2026-11-11): a framework-neutral Fetch handler. Draft; not an acceptance."
+        },
+        {
+          "revision": 2,
+          "summary": "Revised after the Start spike (2026-11-11): relaying Set-Cookie, redirects and POST bodies through a Start server route is verified by running, replacing the unverified sentence."
         }
       ],
       "evidence": []
@@ -2189,14 +2475,14 @@
         {
           "id": "BRN-0034",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0034 r1: records the owner's portability and open-source statement and review 1's configuration and portability shape. The storage adapter serves the portability idea."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0034 r2: item 10 now refers to release tarballs instead of a git tag. Checked against this item's current text."
         },
         {
           "id": "REQ-0020",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0020 r2: records gain lastVerifiedAt, nonceHash and grace-window fields, and metadata is typed. The adapter stores the records listed in this requirement."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0020 r3: the packaging outcome is now known, and the two flag fields are tied to the flag-first rule. Checked against this item's current text."
         }
       ],
       "history": [
@@ -2226,8 +2512,8 @@
         {
           "id": "BRN-0034",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0034 r1: records the owner's portability and open-source statement and review 1's configuration and portability shape. The provider interface serves the portability idea."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0034 r2: item 10 now refers to release tarballs instead of a git tag. Checked against this item's current text."
         },
         {
           "id": "BRN-0009",
@@ -2252,10 +2538,10 @@
     },
     {
       "id": "REQ-0060",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "The evo-auth command line",
-      "description": "evo-auth provides three commands. init writes a config skeleton and .env.example. keys generate and keys rotate manage the signing keys (REQ-0011). check validates the config and env, reports what is missing or weak without printing any secret value, and prints the exact callback URL to register with each provider. On a fresh clone, check reports every missing setting by name (REQ-0071).",
+      "description": "evo-auth provides three commands. init writes a config skeleton and .env.example and prints the install command for the release tarballs (REQ-0074). keys generate and keys rotate manage the signing keys (REQ-0011). check validates the config and env, reports what is missing or weak without printing any secret value, prints the exact callback URL to register with each provider, and prints which client-address mode is active (REQ-0045). On a fresh clone, check reports every missing setting by name (REQ-0071).",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -2273,14 +2559,14 @@
         {
           "id": "BRN-0034",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0034 r1: records the owner's portability and open-source statement and review 1's configuration and portability shape. The CLI serves configuration by any user or agent in any repository."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0034 r2: item 10 now refers to release tarballs instead of a git tag. Checked against this item's current text."
         },
         {
           "id": "REQ-0011",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0011 r2: JWKS sits under publicUrl and evo-auth keys manages rotation. The keys command manages the key rotation in this requirement."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0011 r3: adds who writes and who reads the private key, and no key generation in a mutation. Checked against this item's current text."
         },
         {
           "id": "REQ-0056",
@@ -2293,6 +2579,10 @@
         {
           "revision": 1,
           "summary": "Added after review 1 (2026-11-11): the evo-auth CLI with init, keys and check. Draft; not an acceptance."
+        },
+        {
+          "revision": 2,
+          "summary": "Revised after review 2 points 2 and 3 (2026-11-11): init prints the install command for the release tarballs, and check prints which client-address mode is active."
         }
       ],
       "evidence": []
@@ -2314,8 +2604,8 @@
         {
           "id": "BRN-0034",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0034 r1: records the owner's portability and open-source statement and review 1's configuration and portability shape. A framework-neutral core serves the portability idea."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0034 r2: item 10 now refers to release tarballs instead of a git tag. Checked against this item's current text."
         },
         {
           "id": "REQ-0004",
@@ -2326,8 +2616,8 @@
         {
           "id": "REQ-0006",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0006 r2: package names, adapters behind the Fetch handler, git-tag install now and npm later. The package split it protects is in this requirement."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0006 r3: distribution is release tarballs instead of a git dependency, core is a peer of every adapter, and the Convex adapter is a component. Core still imports no framework; the tarball distribution is carried by REQ-0063 and REQ-0073."
         }
       ],
       "history": [
@@ -2354,8 +2644,8 @@
         {
           "id": "BRN-0034",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0034 r1: records the owner's portability and open-source statement and review 1's configuration and portability shape. Public-project basics serve the open-source part of the idea."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0034 r2: item 10 now refers to release tarballs instead of a git tag. Checked against this item's current text."
         },
         {
           "id": "REQ-0054",
@@ -2374,35 +2664,59 @@
     },
     {
       "id": "REQ-0063",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "Publish-ready packages",
-      "description": "Each package is publish-ready from day one: an exports map, a files list, types and a built dist from tsc -b to ESM, plus a prepare script so a git-tag install builds itself. Moving from a git tag to npm changes only how the packages are installed. Nothing is published; the npm scope check and the first publish are the owner's (REQ-0050). Check: each package's packed contents hold the built files and types its exports map names.",
+      "description": "Each package is publish-ready from day one: an exports map, a files list and types, built to ESM by tsc -b. A release is a tarball per package made by pnpm pack, installed by URL or file path with no install script. No package has a prepare script and built output is not committed. Core is a peer dependency of every adapter. The packed manifest is checked (REQ-0073) and each release's notes list every tarball's SHA-256 (REQ-0074). Moving from a tarball to npm changes only how the packages are installed. Nothing is published; the npm scope check, an npm account and the first publish are the owner's, and each release needs the owner's go-ahead (REQ-0050). Check: each package's packed contents hold the built files and types its exports map names, and no package.json has a prepare script.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
+        "BRN-0005",
         "BRN-0007",
-        "BRN-0034"
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043"
       ],
       "links": [
         {
           "id": "BRN-0034",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0034 r1: records the owner's portability and open-source statement and review 1's configuration and portability shape. Publish-ready packages serve the open-source part of the idea."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0034 r2: item 10 now refers to release tarballs instead of a git tag. Checked against this item's current text."
         },
         {
           "id": "REQ-0006",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0006 r2: package names, adapters behind the Fetch handler, git-tag install now and npm later. It adds publish-readiness to the package and install text there."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0006 r3: distribution is release tarballs instead of a git dependency, core is a peer of every adapter, and the Convex adapter is a component. Checked against this item's current text."
+        },
+        {
+          "id": "BRN-0043",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0043 r1: review 2 ruling 2 replaces the git install and prepare script with release tarballs."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Added after review 1 (2026-11-11): packages are publish-ready though not yet published. Draft; not an acceptance."
+        },
+        {
+          "revision": 2,
+          "summary": "Rewritten after review 2 point 2 and the Convex spike (2026-11-11): a release is a tarball per package made by pnpm pack, installed by URL or file path; no package has a prepare script and built output is not committed; core is a peer dependency of every adapter."
         }
       ],
       "evidence": []
@@ -2430,14 +2744,14 @@
         {
           "id": "BRN-0034",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0034 r1: records the owner's portability and open-source statement and review 1's configuration and portability shape. Generated reference docs serve use by any user or agent."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0034 r2: item 10 now refers to release tarballs instead of a git tag. Checked against this item's current text."
         },
         {
           "id": "REQ-0055",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0055 r1: one validated configuration object with defaults. The docs are generated from the config definition this requirement states."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0055 r2: adds allowedOrigins, the development cookie mode, and the loopback and clock-skew refusals. The config contract still holds; allowedOrigins, the development cookie mode and the clock skew limits are added to REQ-0055 only."
         },
         {
           "id": "REQ-0056",
@@ -2483,8 +2797,8 @@
         {
           "id": "REQ-0044",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0044 r2: the four self-service endpoints with reverification for deletion. The delete route it guards is in this requirement."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0044 r3: /me returns the session id and expiry and replaces GET {basePath}/session. Reverification applies to POST {basePath}/account/delete as before; the /me change does not touch it."
         },
         {
           "id": "REQ-0007",
@@ -2536,8 +2850,8 @@
         {
           "id": "REQ-0043",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0043 r2: three server-render states, handshake and rotation-only refresh. The Web Locks single flight it keeps is in this requirement."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0043 r3: limits the handshake to GET and HEAD, says it always ends, points to the loop guard and adds cache headers on the 307s. The grace window is unchanged; the handshake now covers GET and HEAD only and a failed sign retries inside the window (REQ-0072)."
         }
       ],
       "history": [
@@ -2582,8 +2896,8 @@
         {
           "id": "REQ-0029",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0029 r2: class-name slots join CSS variables. It extends the CSS variables there with class-name slots."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0029 r3: adds the per-response nonce for frameworks that add inline scripts. Appearance and class-name slots are unchanged by the added nonce rule."
         }
       ],
       "history": [
@@ -2622,8 +2936,8 @@
         {
           "id": "REQ-0020",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0020 r2: records gain lastVerifiedAt, nonceHash and grace-window fields, and metadata is typed. The metadata fields it types are in the records there."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0020 r3: the packaging outcome is now known, and the two flag fields are tied to the flag-first rule. Checked against this item's current text."
         },
         {
           "id": "REQ-0022",
@@ -2642,21 +2956,32 @@
     },
     {
       "id": "REQ-0069",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "Clock skew allowance",
-      "description": "Token verification applies a configurable clock skew allowance to exp and nbf. A token expired by less than the allowance verifies and one expired by more does not; likewise for nbf. Review 1 names clock skew as a setting and gives no value, so the default and the maximum are set in the config definition (REQ-0055).",
+      "description": "Token verification applies a configurable clock skew allowance to exp and nbf. A token expired by less than the allowance verifies and one expired by more does not; likewise for nbf. The default is 5 seconds and the maximum is 60 (review 2 point 6a); a configured allowance above 60 is refused at start-up (REQ-0055). Check: with the default, a token expired by 4 seconds verifies and one expired by 6 seconds does not; a configuration of 61 seconds is refused.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
         "BRN-0005",
+        "BRN-0007",
         "BRN-0008",
         "BRN-0009",
+        "BRN-0010",
         "BRN-0011",
         "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0020",
+        "BRN-0022",
         "BRN-0034",
-        "BRN-0040"
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043"
       ],
       "links": [
         {
@@ -2670,12 +2995,22 @@
           "relation": "derives_from",
           "reviewed_revision": 1,
           "review_note": "Read REQ-0012 r1: unchanged: local token verification. It adds a skew allowance to the verification there."
+        },
+        {
+          "id": "BRN-0043",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0043 r1: review 2 ruling 6a gives the 5 second default and the 60 second maximum."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Added after review 1 (2026-11-11): clock skew as a setting. Draft; not an acceptance."
+        },
+        {
+          "revision": 2,
+          "summary": "Revised after review 2 point 6a (2026-11-11): the default clock skew allowance is 5 seconds and the maximum is 60."
         }
       ],
       "evidence": []
@@ -2739,8 +3074,8 @@
         {
           "id": "BRN-0016",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read BRN-0016 r2: tests for the handshake, grace window, login CSRF, redirect fallback, reverification, proxy, config and CLI, plus two acceptance additions and check 2 allowing one handshake redirect. The two checks add to the acceptance items there."
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0016 r3: adds tests for the Origin check, loop guard, revocation flag and batching, pending-state cap, client-address modes and clock-skew limits, the three-browser suite schedule, and local-backend checks for the two behaviours convex-test misses. The two extra phase 1 checks are unchanged; the added test cases are carried by REQ-0035."
         },
         {
           "id": "REQ-0036",
@@ -2757,8 +3092,8 @@
         {
           "id": "REQ-0060",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0060 r1: the evo-auth CLI with init, keys and check. Check 2 runs the check command this requirement defines."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0060 r2: init prints the install command and check prints the IP mode. The check on a fresh clone still reports missing settings by name; check now also prints the IP mode and init the install command."
         },
         {
           "id": "REQ-0061",
@@ -2771,6 +3106,573 @@
         {
           "revision": 1,
           "summary": "Added after review 1 (2026-11-11): the two acceptance additions. Draft; not an acceptance."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0072",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Access tokens are signed only in actions, after the state change commits",
+      "description": "In Convex, ECDSA sign and generateKey fail in queries and mutations (BRN-0041). Access tokens are therefore signed only in actions: the mutation commits the session creation or rotation and returns, and the HTTP action then signs the access token. The HTTP action sets the session and refresh cookies in one response, and only after signing succeeds. A failed sign returns an error with no Set-Cookie, and the browser still holds its previous refresh token, which the grace window accepts for a retry (REQ-0066). Keys are generated by the command line or an action, never in a mutation (REQ-0011). Check: with signing made to fail, the response is an error with no Set-Cookie header, the session change is committed, and a retry with the previous refresh token inside the grace window succeeds; against a local Convex backend, signing in a mutation is refused and signing in an HTTP action works.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0024",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043"
+      ],
+      "links": [
+        {
+          "id": "BRN-0008",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0008 r3: the session model and its signing rule from review 2, which this contract states."
+        },
+        {
+          "id": "BRN-0041",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0041 r1: the spike showed ECDSA sign and generateKey refused in queries and mutations and working in actions and HTTP actions."
+        },
+        {
+          "id": "BRN-0043",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0043 r1: review 2 ruling 1 adds one response for both cookies, only after signing succeeds."
+        },
+        {
+          "id": "REQ-0011",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0011 r3: the key rules, which now say only actions read the private key."
+        },
+        {
+          "id": "REQ-0066",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0066 r1: the grace window that lets the browser retry with its previous refresh token after a failed sign."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added after review 2 point 1 (2026-11-11): no existing requirement carries the commit-then-sign order and the single response."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0073",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Each release tarball has a clean packed manifest",
+      "description": "Each package's release tarball is made by pnpm pack from the package directory. Its packed package.json has no workspace: range anywhere, lists core as a peer dependency with a real version range in every adapter (convex and react), and has no prepare, preinstall, install or postinstall script. Whether pnpm pack rewrites workspace: ranges inside peerDependencies is not known (BRN-0044); this check settles it. The Convex spike's adapter declared core as a literal peer range (0.1.x) with workspace:* only as a development dependency. Check: for each package, run pnpm pack, unpack the tarball into an empty directory, read its package.json, and fail on any workspace: string, on a missing core peer range in an adapter, or on any of those scripts.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044"
+      ],
+      "links": [
+        {
+          "id": "BRN-0043",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0043 r1: review 2 ruling 2 asks for the packed package.json to be checked and keeps the peerDependencies question open."
+        },
+        {
+          "id": "BRN-0044",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0044 r1: the open question about pnpm pack and peerDependencies, which this check answers."
+        },
+        {
+          "id": "REQ-0063",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0063 r2: the distribution contract this check supports."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added after review 2 point 2 (2026-11-11): no existing requirement states what the packed manifest must show."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0074",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Release notes list each tarball's SHA-256 and init prints the install command",
+      "description": "Each release's notes list the SHA-256 of every tarball, one line per tarball. evo-auth init prints the install command for those tarballs, naming each by URL or file path. Check: the notes' digests equal the SHA-256 of the released files; init's output holds an install command that names the core, convex and react tarballs.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0026",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043"
+      ],
+      "links": [
+        {
+          "id": "BRN-0043",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0043 r1: review 2 ruling 2 puts each tarball's SHA-256 in the release notes and has init print the install command."
+        },
+        {
+          "id": "REQ-0063",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0063 r2: the release-tarball contract this adds checksums to."
+        },
+        {
+          "id": "REQ-0060",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0060 r2: the command line, where init prints the command."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added after review 2 point 2 (2026-11-11): no existing requirement states the checksums or the printed command."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0075",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Pending OAuth states are capped and expired rows cleaned up",
+      "description": "The number of unexpired pending OAuth state rows is capped globally, so a spoofed client address cannot fill the table. A start request over the cap is refused with one generic error and creates no row and no cookie. Expired rows are cleaned up, so the count falls as rows expire. The cap is a setting with a default in the config definition (REQ-0055). Check: with the cap at N, N starts succeed and start N+1 is refused with no row created; a different X-Forwarded-For on each request does not get past the cap; once rows have expired and cleanup has run, a start succeeds again.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0026",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043"
+      ],
+      "links": [
+        {
+          "id": "BRN-0026",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0026 r3: the client-address item, which now holds the cap and the cleanup."
+        },
+        {
+          "id": "BRN-0043",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0043 r1: review 2 ruling 3 adds the global cap and the cleanup."
+        },
+        {
+          "id": "REQ-0045",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0045 r3: the client-address rules whose weakness without a proxy secret this cap covers."
+        },
+        {
+          "id": "REQ-0013",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0013 r2: the OAuth state and PKCE contract whose rows this caps."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added after review 2 point 3 (2026-11-11): no existing requirement caps pending states."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0076",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Revocation and deletion set a flag first, then clean up in batches",
+      "description": "Revoking a session and deleting an account set sessions.revokedAt or users.deletedAt in their first mutation, and every check that reads storage reads that flag, so access ends at once. The rows are then removed in batches of at most 1,000 deletes, each batch scheduling the next with runAfter(0) until none remain, so the batches only tidy up. The batch size stays far below the Convex limits seen in the spike: one mutation stopped at about 4,000 deletes, because each delete counts as a read against the limit of 4,096, and a mutation may write at most 16,000 documents (BRN-0041). Check: for a user with 2,500 sessions, deleteUser sets the flag in its first mutation and a token check refuses the user at once; three batches follow (1,000, 1,000 and 500 deletes) and no account or session row remains; against a local Convex backend no batch is refused for limits.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043"
+      ],
+      "links": [
+        {
+          "id": "BRN-0011",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0011 r3: the storage and revocation item, which now holds the flag-first rule and the batch size."
+        },
+        {
+          "id": "BRN-0041",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0041 r1: the spike measured the 16,000 write and 4,096 read limits and the delete counting."
+        },
+        {
+          "id": "BRN-0043",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0043 r1: review 2 ruling 4 sets the flag, the batch size of 1,000 and the chaining."
+        },
+        {
+          "id": "REQ-0023",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0023 r3: account deletion, which now points to this contract."
+        },
+        {
+          "id": "REQ-0034",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0034 r2: revocation and ban timing, which now says access ends at once where a check reads storage."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added after review 2 point 4 (2026-11-11): no existing requirement states the flag-first order and the batch size."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0077",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Strict CSP: a fresh nonce for each response",
+      "description": "The package's own pages and components ship no inline scripts. A framework that adds inline scripts needs a nonce generated fresh for each response: TanStack Start's server render adds three inline scripts to a page (scroll restoration, the hydration payload and a stream-boundary script; BRN-0042). The example app shows the nonce in use and the docs say so. Whether createRouter({ ssr: { nonce } }) covers every one of those scripts is not verified, so the check is the proof. Check: the example app served with a script-src policy that names a nonce and does not allow unsafe-inline loads and hydrates in Chromium, Firefox and WebKit with no CSP violation reported; two responses carry different nonces.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0028",
+        "BRN-0035",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043"
+      ],
+      "links": [
+        {
+          "id": "BRN-0014",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0014 r3: the React package item, which now records the nonce need and the verified Web Locks result."
+        },
+        {
+          "id": "BRN-0028",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0028 r3: the server-render hand-off, which now records the three inline scripts and the escaped payload."
+        },
+        {
+          "id": "BRN-0042",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0042 r1: the spike counted the three inline scripts and ran no CSP test."
+        },
+        {
+          "id": "BRN-0043",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0043 r1: review 2 ruling 6e requires the fresh nonce, the example and the docs."
+        },
+        {
+          "id": "REQ-0029",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0029 r3: the styling and CSP contract for the package's own components."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added after review 2 point 6e (2026-11-11): no existing requirement covers a framework's inline scripts."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0078",
+      "revision": 1,
+      "kind": "method",
+      "title": "Working rules in AGENTS.md: review rounds, test schedule and release go-ahead",
+      "description": "This repository's AGENTS.md carries the development method with the author's changes (BRN-0030). Auth logic gets up to 5 review rounds, in the one review stage that covers security, with no separate security stage. The full test suite, including the three-browser Playwright suite (Chromium, Firefox and WebKit), runs hidden after each merge and nightly, not on every commit. Release tags and tarball uploads count as publishing, and each release needs the owner's go-ahead (REQ-0050); a backup push of the default branch does not. agents.json stays as the owner set it, and auth logic and its review go to the Opus 5.5 high roles. These are working rules for this repository, not product behaviour (REQ-0049). Check: AGENTS.md's Development method section states each of these rules and names no other repository's decision.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0018",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0030",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043"
+      ],
+      "links": [
+        {
+          "id": "BRN-0030",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0030 r3: the working-rules item, now settled by review 2."
+        },
+        {
+          "id": "BRN-0043",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0043 r1: review 2 ruling 7 lists these rules."
+        },
+        {
+          "id": "BRN-0042",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0042 r1: the spike showed WebKit and the other two browsers differ on cookies and SameSite, which is why the three-browser suite runs after each merge."
+        },
+        {
+          "id": "REQ-0049",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0049 r3: the statement that working rules belong to this repository, now with the settled outcome."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added after review 2 point 7 (2026-11-11): no existing requirement states the review rounds, the test schedule and the release go-ahead."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0079",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "The app's proxy does not log request headers",
+      "description": "The refresh cookie travels on {basePath}/* requests, so the app's proxy sees it there. The proxy in the example app, and the proxy recipe in the docs, log no request headers and no cookie values for those requests, and the docs tell integrators to do the same. The refresh cookie never reaches page routes (REQ-0042). Check: the example app's proxy code has no header or cookie logging on {basePath}/*, and a request carrying a refresh cookie sent through it leaves no cookie value in captured output.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0035",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043"
+      ],
+      "links": [
+        {
+          "id": "BRN-0015",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0015 r3: the security requirements, which now say the proxy must not log request headers."
+        },
+        {
+          "id": "BRN-0008",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0008 r3: the session model that puts the refresh cookie on {basePath} only."
+        },
+        {
+          "id": "REQ-0042",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0042 r3: the cookie contract that keeps the refresh cookie off page routes."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added from the ticket's reading of review 1 and review 2 (2026-11-11): the proxy sees the refresh cookie on auth requests."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0080",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Handshake loop guard: one attempt per navigation",
+      "description": "A handshake attempt is marked on the redirect. A document request that arrives marked as a second attempt is treated as signed out and gets no further handshake redirect, so a navigation gets at most one handshake. This is the backstop: the handshake already always ends in new tokens or in cleared cookies (REQ-0043). Without a guard, a handshake that changed no cookies looped 19 times in Chromium, 21 in Firefox and 20 in WebKit until the browser stopped it (BRN-0042). Check: with a handshake that sets no cookies, the request chain ends after one handshake (307 to the handshake, 307 back, then a normal signed-out page) in Chromium, Firefox and WebKit.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0024",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043"
+      ],
+      "links": [
+        {
+          "id": "BRN-0024",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Read BRN-0024 r3: the rotation and handshake item, which now holds the loop guard and its source."
+        },
+        {
+          "id": "BRN-0042",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0042 r1: the spike showed the unguarded loop in all three browsers."
+        },
+        {
+          "id": "BRN-0043",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0043 r1: review 2 ruling 5 requires the one-attempt guard as the backstop."
+        },
+        {
+          "id": "REQ-0043",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0043 r3: the handshake contract this guard backs up."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added after review 2 point 5 and the Start spike (2026-11-11): no existing requirement states the guard."
         }
       ],
       "evidence": []
