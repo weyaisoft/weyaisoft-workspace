@@ -646,7 +646,7 @@ try {
             const element = fault === 'off-screen' ? menu : label, before = element.getAttribute('style')
             window.__screenCleanup = [() => before === null ? element.removeAttribute('style') : element.setAttribute('style', before)]
             if (fault === 'off-screen') element.style.setProperty('transform', 'translateX(-200vw)', 'important')
-            else { element.style.setProperty('display', 'block'); element.style.setProperty('width', '8px', 'important'); element.style.setProperty('overflow', 'hidden', 'important'); element.style.setProperty('white-space', 'nowrap', 'important') }
+            else { element.style.setProperty('display', 'block'); element.style.setProperty('flex', '0 0 8px', 'important'); element.style.setProperty('width', '8px', 'important'); element.style.setProperty('overflow', 'hidden', 'important'); element.style.setProperty('white-space', 'nowrap', 'important') }
           }, fault)
           const caught = await overlayProblem(page, '.capsule-menu[role="menu"]')
           await clean(page)
@@ -776,7 +776,11 @@ try {
         const shell = await live(width, height)
         report.push(...await overlays(shell.page, image, width, shell.errors, forward.order, `${file} (live store-backed shell)`))
         await shell.page.close()
-      } else report.push(...await overlays(page, image, width, errors, forward.order, file))
+      } else {
+        report.push(...await overlays(page, image, width, errors, forward.order, file))
+        // The last menu item activated may have changed the page; the fault checks below start from a fresh one.
+        await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+      }
       if (faults) {
         const floatBars = page.locator('[data-renderer="bar"][data-push="float"]')
         const floatBar = await floatBars.count() ? await floatBars.first().getAttribute('data-capsule-id') : null
