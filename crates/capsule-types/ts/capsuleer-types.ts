@@ -3008,7 +3008,7 @@ export namespace migration {
 
   export type MigrationLayer = "value-types" | "setting-catalogue" | "capsule" | "capsule-type" | "design" | "theme" | "package";
 
-  export type MigrationStepsItem = MigrationStepsItemRenameSetting | MigrationStepsItemMapValue | MigrationStepsItemRetireValues | MigrationStepsItemRetypeCapsules | MigrationStepsItemRenamePart;
+  export type MigrationStepsItem = MigrationStepsItemRenameSetting | MigrationStepsItemMapValue | MigrationStepsItemRetireValues | MigrationStepsItemInsertItem | MigrationStepsItemRetypeCapsules | MigrationStepsItemRenamePart;
 
   export interface MigrationStepsItemRenameSetting {
     op: MigrationStepsItemRenameSettingOp;
@@ -3038,6 +3038,19 @@ export namespace migration {
   }
 
   export type MigrationStepsItemRetireValuesOp = "retire_values";
+
+  /**
+   * Adds one item to a list each held value of the setting keeps: the value itself, or its field list. The item goes after the first element equal to after, or at the end when the list holds no such element or after is omitted; a list already holding the item, or a value with no such list, is left as it is.
+   */
+  export interface MigrationStepsItemInsertItem {
+    op: MigrationStepsItemInsertItemOp;
+    setting: string;
+    list?: value_types.Token;
+    item: unknown;
+    after?: unknown;
+  }
+
+  export type MigrationStepsItemInsertItemOp = "insert_item";
 
   export interface MigrationStepsItemRetypeCapsules {
     op: MigrationStepsItemRetypeCapsulesOp;
@@ -3527,6 +3540,10 @@ export namespace theme {
     version: number;
     label_key: value_types.DottedId;
     colour_scheme?: ThemeColourScheme;
+    /**
+     * A held theme, with no based_on of its own, that gives this theme each token it doesn't declare (all but wallpaper, density and shape), so a theme a person tries keeps working when a release adds a token to the shipped themes (FAIL-0015).
+     */
+    based_on?: value_types.Token;
     tokens: Record<string, ThemeTokensValue>;
   }
 

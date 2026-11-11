@@ -179,6 +179,10 @@
   {
    "version": 9,
    "sha256": "115fc0462e2c7cb702beaac0cac7056252726e9a09e9fb46bee862a781951cb3"
+  },
+  {
+   "version": 10,
+   "sha256": "1bd18db9d8cb214be91aa523766517bb489212685de8682a5040366aa742b2c3"
   }
  ]
 }

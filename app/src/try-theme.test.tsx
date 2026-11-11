@@ -129,6 +129,9 @@ test('the passing theme is checked, saved with its name, offered by the Theme fi
   expect(save).toMatchObject({ check_only: false, made_by: { kind: 'person', id: PROFILE }, themes: [mint],
     text: { 'en-GB': { 'theme.mint': 'Mint' } }, put: [], delete: [] })
   expect(save.base_world_revision).toBe(check.base_world_revision)
+  // FAIL-0015: the tried theme names the default theme as its base, so it keeps any token a later release adds.
+  expect(check.themes).toEqual([{ ...mint, based_on: cas.theme.id }])
+  expect(save.themes).toEqual([{ ...mint, based_on: cas.theme.id }])
   const root = () => view.container.querySelector<HTMLElement>(`[data-capsule-id="${ROOT}"]`)!
   expect(root().style.getPropertyValue('--theme-surface')).toBe(cas.themes.dark.tokens.surface.value)
   fireEvent.change(within(view.field()).getByRole('combobox'), { target: { value: 'mint' } })
@@ -137,6 +140,13 @@ test('the passing theme is checked, saved with its name, offered by the Theme fi
     value: expect.objectContaining({ capsule: ROOT, setting: 'appearance.theme', scope: 'personal', person: PROFILE, value: 'mint' }) })])
   await waitFor(() => expect(root().style.getPropertyValue('--theme-surface')).toBe(mint.tokens.surface.value))
   expect(root().style.colorScheme).toBe('light')
+})
+
+test('a theme that names its own base keeps it (FAIL-0015)', async () => {
+  const view = await open()
+  await view.pick('mint.json', JSON.stringify({ ...mint, based_on: 'light' }))
+  await waitFor(() => expect(view.fake.changeSets()).toHaveLength(2))
+  expect(view.fake.changeSets().map(change => change.themes)).toEqual([[{ ...mint, based_on: 'light' }], [{ ...mint, based_on: 'light' }]])
 })
 
 test('a theme whose label_key isn\'t theme.<id> is refused at once, so trying it can\'t rename anything else', async () => {

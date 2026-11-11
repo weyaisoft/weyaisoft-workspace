@@ -41,7 +41,7 @@ export interface BoundSetting {
   choices?: { value: unknown; label: string }[]
   // Goal 1: a setting that refers to a theme can take a theme added from a file: whether the workspace already holds a
   // theme with this id (shipped or added), which a file may never replace.
-  themes?: { held: (id: string) => boolean }
+  themes?: { held: (id: string) => boolean; base: string }
 }
 
 // The provenance tag's words for each layer: their text keys, and the English an image without them shows instead
@@ -93,7 +93,7 @@ export function boundSetting(image: AppImage, capsule: Capsule, locale: string, 
       .map(theme => ({ value: theme.id as unknown, label: text(image, locale, theme.label_key) }))
     : vt.kind === 'choice' && Array.isArray(vt.values) ? vt.values.map(value => ({ value, label: String(value) })) : undefined
   const themes = vt.kind === 'ref' && vt.to === 'theme'
-    ? { held: (theme: string) => Object.hasOwn({ ...image.themes, [image.theme.id]: image.theme }, theme) } : undefined
+    ? { held: (theme: string) => Object.hasOwn({ ...image.themes, [image.theme.id]: image.theme }, theme), base: image.theme.id } : undefined
   return { label: text(image, locale, definition.label_key), type: definition.value_type, ...resolved, choices, themes,
     refusals: errors.filter(error => error.capsule === target && error.setting === id).map(error => error.message),
     field: capsule.declaration.id, capsule: target, setting: id, personal, shared,
@@ -424,7 +424,9 @@ function TryTheme({ v, field, why, refusal }: { v: RendererView; field: BoundSet
     } catch { edits.refuse(field, words.notTheme.replaceAll('{file}', file.name)); return }
     if (field.themes!.held(theme.id)) { edits.refuse(field, words.held.replaceAll('{id}', theme.id)); return }
     if (theme.label_key !== `theme.${theme.id}`) { edits.refuse(field, words.label.replaceAll('{id}', theme.id)); return }
-    edits.tryTheme(field, theme, words.refused, words.added.replaceAll('{name}', themeName(theme.id)).replaceAll('{field}', field.label))
+    // FAIL-0015: a tried theme names the default theme as its base unless it names one, so it keeps every token a later
+    // release adds to the shipped themes.
+    edits.tryTheme(field, { ...theme, based_on: theme.based_on ?? field.themes!.base }, words.refused, words.added.replaceAll('{name}', themeName(theme.id)).replaceAll('{field}', field.label))
   }
   // Enabled, a refusal on the field describes it; disabled, the field's reason why.
   const enabled = !!edits.store, describedBy = enabled ? refusal : why

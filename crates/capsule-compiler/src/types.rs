@@ -283,10 +283,13 @@ fn token(w: &World, name: &str, want: &str, cap: &str, path: &str, errors: &mut 
     if w.themes.is_empty() {
         return;
     }
+    // FAIL-0015: a based theme declares the tokens its base gives it (as World::themes_resolved fills them).
     let kinds: Vec<_> = w
         .themes
         .values()
-        .filter_map(|t| t["tokens"][name]["kind"].as_str())
+        .filter_map(|t| t["tokens"][name]["kind"].as_str().or_else(|| w.theme_base(t)
+            .and_then(|base| base["tokens"][name]["kind"].as_str())
+            .filter(|kind| !crate::resolve::OPTIONAL_TOKEN_KINDS.contains(kind))))
         .collect();
     if kinds.is_empty() || kinds.iter().any(|k| *k != want) {
         issue(

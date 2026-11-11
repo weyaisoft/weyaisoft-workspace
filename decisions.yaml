@@ -1592,6 +1592,36 @@ decisions:
     consequences:
       - "app/src/command.tsx (runCommand's seen and the changed outcome, the line's changed status), packages/cas/frame/text.en-GB.json (cas.command.changed)."
       - "The steps are compared whole (capsule, action and arguments), so a step that resolves to another capsule after a rename counts as changed."
+  - id: app_checks_before_sending
+    date: "2026-11-11"
+    title: The app checks each change set with the compiler built for WebAssembly against the world it holds, and sends it unchecked when it holds no world at its base
+    status: accepted
+    context: >-
+      Goal 26 slice b (REQ-0024, REQ-0025, ARC-0014) - "the app checks a change set with the WebAssembly compiler before
+      sending it"; done when an invalid edit made with the store stopped is refused at once. The app held only the
+      compiled image and the stored values, so the compiler had no world to check against, and the compiler module's
+      entry points rebuilt the whole world on every call (about 0.25 s for CAS in Node).
+    decision: >-
+      Decided by the builder (wwud; owner can overturn). The store gains a client_world procedure: the documents the
+      audit checks, less what the reader may not read - another person's personal values (each a document of its own,
+      so its document goes with it) and another profile's person state and lasting values - plus the reader's own state
+      and lasting values in the form the session's seeds take. The compiler module gains capc_open, which builds from
+      that the session the store builds from its rows and holds it; capc_try, which checks one change set against it as
+      the store's reducer does and leaves it as it was; and capc_advance, which moves it on by a change set the store
+      saved. The app holds the world of each revision the live store reaches (src/precheck.ts, called from
+      live-store.ts) and checks every change set it sends (apply_change_set and apply_command) before sending it: a refusal is shown with its codes and
+      nothing is sent. The store stays the judge: a change set whose base revision isn't the held world's (no world read
+      yet, or another writer moved it on) goes unchecked, and any failure of the check itself - no module, a world the
+      compiler refuses, a malformed reply - lets the save go to the store. After the store saves one, the held world
+      takes it (about 5 ms), so the next check needs no new world. The schema set is bundled with the app from
+      capsuleer-schemas, as build.rs embeds it for the store.
+    consequences:
+      - "fork/capsule-store: client_world (lib.rs) and its procedure (module.rs); tests/client_world.rs compares the held world's verdicts with the store's, before and after following its saves; the compiler module is a dev-dependency."
+      - "crates/capsule-compiler-wasm: capc_open, capc_try and capc_advance; README section."
+      - "app: src/precheck.ts, store.ts's post checks apply_change_set first, live-store.ts holds each revision's world; src/precheck.test.ts; package.json, scripts/cas.py and the impacted tests build the compiler module beside the runtime."
+      - "Opening the world runs on the page's main thread when a revision is reached that the held world hasn't followed (about 0.25 s for CAS); a much larger world would want a worker."
+      - "A secret value the reader may read is in the world sent to the app, as setting_values already sends it."
+      - "apply_command (goal 25c) carries its change set in the same place, and is checked the same way."
   - id: gate_carries_on_from_last_run
     date: "2026-11-11"
     title: A gate after a fix runs only what the last run left and what the commits since reach

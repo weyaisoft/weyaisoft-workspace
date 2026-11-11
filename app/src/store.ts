@@ -11,6 +11,7 @@ import { LAYERS, object, opName, readImage, settingEntry, type AppImage, type Fi
 import { fitsSchema } from './keys'
 import { machineStatesFor } from './capsule-machines'
 import type { CommandEffect, StoredRow } from './runtime'
+import { precheck, settle } from './precheck'
 
 export interface StoreAddress { store: string; db: string; profile: string; fault?: 'layout-switch' }
 // A stored setting-value document (capsuleer/setting-value@1), as the store keeps it.
@@ -56,8 +57,17 @@ type Fetcher =(input: string, init: RequestInit) => Promise<Response>
 // redirected is refused too. A reducer's refusal (HTTP 530) names the compiler report's refusals, each led by its code
 // (goal 10) unless its message already starts with it and a colon.
 // keepalive lets a call made as the page goes away (goal 24e's last live-state record) outlive it.
+// A change set is checked first against the world the app holds (goal 26b, src/precheck.ts): one the compiler refuses
+// is refused here, with its codes, and not sent; once the store saves one, the held world takes it too.
 async function post(address: StoreAddress, name: string, args: unknown[], fetcher: Fetcher, keepalive = false): Promise<string> {
   const url = `${address.store}/v1/database/${encodeURIComponent(address.db)}/call/${name}`
+  // apply_command (goal 25c) carries its change set in the same place.
+  const change = (name === 'apply_change_set' || name === 'apply_command') && typeof args[0] === 'string' && typeof args[1] === 'string'
+    ? [args[0], args[1]] as const : undefined
+  if (change) {
+    const refused = await precheck(address, ...change)
+    if (refused !== undefined) throw Error(`Refused before sending: ${(refusalMessages(refused).join('; ') || 'the compiler refused the change')}.`)
+  }
   let response: Response
   try {
     response = await fetcher(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(args), redirect: 'error',
@@ -72,6 +82,7 @@ async function post(address: StoreAddress, name: string, args: unknown[], fetche
     if (text.trim() !== '' && !/^[[{]/.test(text.trim())) throw Error(`The store refused it: ${text.trim()}`)
   }
   if (!response.ok) throw Error(`The store's ${name} failed: HTTP ${response.status}.`)
+  if (change) void settle(address, ...change)
   return response.text()
 }
 // The refusals in a compiler report's text, each with its code; none when the text isn't a report.
@@ -88,6 +99,9 @@ async function call(address: StoreAddress, name: string, args: unknown[], fetche
   const text = await post(address, name, args, fetcher)
   try { return JSON.parse(text) } catch { throw Error(`The store's ${name} reply is not JSON.`) }
 }
+// A read procedure's parsed reply, for src/precheck.ts's client_world.
+export const callStore = (address: StoreAddress, name: string, args: unknown[], fetcher: Fetcher = (input, init) => fetch(input, init)) =>
+  call(address, name, args, fetcher)
 const some = (value: string) => ({ some: value }), none = { none: [] }
 
 // HTTP calls return positional SATS-JSON, not the SDK's named records. Field order is defined by

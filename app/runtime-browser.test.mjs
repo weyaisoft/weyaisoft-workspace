@@ -71,7 +71,8 @@ async function casPage(at = origin, wasm, width = 1440, image = cas) {
 }
 
 test('npm run build carries the runtime module, and the built app loads it and starts casmachines.bar', async () => {
-  const built = (await files(outDir)).filter(path => path.endsWith('.wasm'))
+  // Goal 26b: the compiler module the app checks change sets with is built in beside it.
+  const built = (await files(outDir)).filter(path => path.endsWith('.wasm') && path.includes('capsule_runtime_wasm'))
   expect(built).toHaveLength(1)
   // It is the module cargo built from crates/capsule-runtime-wasm, byte for byte.
   expect(sha256(await readFile(built[0]))).toBe(sha256(await readFile(modulePath)))
