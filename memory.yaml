@@ -51,6 +51,16 @@ open_questions: []
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
+  - id: goal27d_release_gaps
+    outcome: "Goal 27 slice d (REQ-0022, TST-0021, TST-0034) - every acceptance test TST-0021 depends on is proved clause by clause, so TST-0021 and TST-0034 can pass on a copy of the app's database before owner's acceptance. The goal 27 status audit (PRD/research/goal27-status-audit.md) left gaps in TST-0007, TST-0008, TST-0015, TST-0020, TST-0026, TST-0028, TST-0029, TST-0030, TST-0033 and TST-0034; they block goal 27, so they are this slice's work, not triage."
+    status: in_progress
+    acceptance_check: "Each gap the audit named has a test that asserts the clause and fails without the behaviour, or the clause's wording follows a recorded decision; the TSTs move to verified with evidence; the tests the change reaches pass."
+    evidence:
+      - "Built on branch feat/release-gaps."
+      - "TST-0026 and TST-0033 (8bb9c16a): fork/capsule-store/tests/effect_requests.rs refuses a late done as it refuses a late deny (cargo test --offline --test effect_requests: 3 passed); app/src/command-line.test.tsx 'approving a request after its expiry runs nothing, keeps the saved changes and offers rollback' passes, and fails with the fake store's expiry guard removed."
+      - "TST-0034 clause 8 (f59fb869): use_revisions.rs a type default change reaches two bars without their own value while a third keeps its own (cargo test --offline -p capsule-compiler --test use_revisions: 9 passed)."
+      - "TST-0034 clause 2 (ab35b069): scripts.rs a_shared_variable_one_script_writes_is_read_by_a_program_beside_it - the guard program reads alerts.count's start value 0, then the 2 two script runs committed (passes)."
+    blockers: []
   - id: goal27c_screen_menus
     outcome: "Goal 27 slice c (REQ-0022, REQ-0023) - the screen check runs on the store-backed shell at 1440 and 375 px with every menu, submenu and dialog open: each fits the screen, nothing in it is cut off, Escape closes it and focus returns to the capsule that opened it."
     status: done
