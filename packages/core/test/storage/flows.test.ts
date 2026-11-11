@@ -7,10 +7,9 @@ import {
   FLOW_FAMILIES,
   OPERATION_NAMES,
   flows,
-  isFamilyBuilt,
   isNotBuilt,
   isNotBuiltError,
-  type FlowFamily,
+  isOperationBuilt,
   type Transaction,
 } from "../../src/storage/index.js";
 
@@ -38,10 +37,7 @@ describe("flow registry", () => {
     expect(isNotBuiltError(new Error("not built"))).toBe(false);
   });
 
-  it("calls a family built only when none of its operations is a stub", () => {
-    for (const family of Object.keys(FLOW_FAMILIES) as FlowFamily[]) {
-      const stubs = FLOW_FAMILIES[family].filter((name) => isNotBuilt(flows[name]));
-      expect(isFamilyBuilt(family)).toBe(stubs.length === 0);
-    }
+  it("calls an operation built exactly when its flow function is not a stub", () => {
+    for (const name of OPERATION_NAMES) expect(isOperationBuilt(name)).toBe(!isNotBuilt(flows[name]));
   });
 });

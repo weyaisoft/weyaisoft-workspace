@@ -170,21 +170,24 @@ class MemoryTransaction implements Transaction {
   private jobsWritten: PendingJob[] | null = null;
   private nextId: number;
   private open = true;
+  /** The one reading of the clock for this operation: now(), _creationTime and a job's due time all use it. */
+  private readonly startedAt: number;
 
   constructor(
     private readonly state: State,
-    private readonly clock: MemoryClock,
+    clock: MemoryClock,
     settings: StorageSettings,
     hooks: Hooks,
   ) {
     this.settings = settings;
     this.hooks = hooks;
     this.nextId = state.nextId;
+    this.startedAt = clock.now();
   }
 
   now(): number {
     this.assertOpen();
-    return this.clock.now();
+    return this.startedAt;
   }
 
   /** Ends the transaction: nothing may use it afterwards. */
@@ -274,7 +277,7 @@ class MemoryTransaction implements Transaction {
     this.assertOpen();
     this.nextId += 1;
     const id = `${table}:${this.nextId}`;
-    const row = deepFreeze({ ...stored(fields), _id: id, _creationTime: this.clock.now() }) as AnyDoc;
+    const row = deepFreeze({ ...stored(fields), _id: id, _creationTime: this.startedAt }) as AnyDoc;
     this.assertUnique(table, row);
     this.table(table, true).set(id, row);
     return id;
@@ -305,7 +308,7 @@ class MemoryTransaction implements Transaction {
     this.assertOpen();
     if (!Number.isFinite(delayMs) || delayMs < 0) throw new Error("schedule: the delay is a number of milliseconds, 0 or more");
     this.nextId += 1;
-    const pending: PendingJob = deepFreeze({ id: `job:${this.nextId}`, runAt: this.clock.now() + delayMs, job: structuredClone(job) });
+    const pending: PendingJob = deepFreeze({ id: `job:${this.nextId}`, runAt: this.startedAt + delayMs, job: structuredClone(job) });
     this.jobsWritten = [...(this.jobsWritten ?? this.state.jobs), pending];
     return pending.id;
   }

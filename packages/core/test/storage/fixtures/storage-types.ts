@@ -25,6 +25,8 @@ import type {
   RevokeAllSessionsOutcome,
   RevokeReason,
   RevokeSessionOutcome,
+  SelfAccount,
+  SelfUser,
   SetMetadataOutcome,
   SignInProfile,
   SignOutOutcome,
@@ -40,6 +42,27 @@ import { createMemoryAdapter, runStorageContract, type MemoryAdapter } from "../
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
 type Expect<T extends true> = T;
 type Candidates = readonly VerifiedCandidate[];
+// Same members with the same types, whether written as one object type or an intersection.
+type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
+type Branch<T extends { outcome: string }, Name extends string> = Extract<T, { outcome: Name }>;
+
+// What the signing pipeline reads after a commit, and what /me lists, with the record types' field names and types.
+type Issued = {
+  readonly sessionId: string;
+  readonly generation: number;
+  readonly userId: string;
+  readonly displayName: string;
+  readonly avatarUrl: string | null;
+  readonly expiresAt: number;
+};
+export type Outcomes = [
+  Expect<Same<Branch<CompleteSignInOutcome, "signed_in">, { readonly outcome: "signed_in" } & Omit<Issued, "generation"> & { readonly generation: 0 }>>,
+  Expect<Same<Branch<ExchangeRefreshOutcome, "rotated">, { readonly outcome: "rotated" } & Issued>>,
+  Expect<Same<Branch<ExchangeRefreshOutcome, "grace">, { readonly outcome: "grace" } & Issued>>,
+  Expect<Same<Branch<GetSelfOutcome, "found">["accounts"], readonly { readonly provider: string; readonly login: string; readonly linkedAt: number }[]>>,
+  Expect<Same<Branch<GetSelfOutcome, "found">["user"], SelfUser>>,
+  Expect<Same<SelfAccount, { readonly provider: string; readonly login: string; readonly linkedAt: number }>>,
+];
 
 // Every operation as built: its arguments, none of them a time, and its outcome.
 export type Signatures = [

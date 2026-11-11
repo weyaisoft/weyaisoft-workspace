@@ -4,7 +4,7 @@
 // must commit (a reuse revocation, for one). `Operations` is the type of a flow function, which takes the
 // transaction first; `Storage` is what an adapter exposes, the same operations without it.
 
-import type { AuthEventType, Metadata, RevokeReason, SessionDoc, UserDoc } from "./records.js";
+import type { AccountFields, AuthEventType, Metadata, RevokeReason, SessionDoc, UserDoc } from "./records.js";
 import type { Transaction } from "./transaction.js";
 import type { VerifiedCandidate } from "./verified-candidate.js";
 
@@ -54,15 +54,32 @@ export interface SelfUser {
   readonly publicMetadata: Metadata;
 }
 
+/** One linked account as /me lists it: three members of the accounts record, no provider user id. */
+export type SelfAccount = Readonly<Pick<AccountFields, "provider" | "login" | "linkedAt">>;
+
+/**
+ * What the signing pipeline needs after a commit (ARC-0034 step 2): the session id and generation the new token
+ * carries, and the claim inputs (user id, name, picture) with the session's expiry for each cookie's Max-Age.
+ * Field names and types are those of the session and user records; `expiresAt` is milliseconds since the epoch.
+ */
+export interface IssuedSession<Generation extends number = number> {
+  readonly sessionId: string;
+  readonly generation: Generation;
+  readonly userId: string;
+  readonly displayName: string;
+  readonly avatarUrl: string | null;
+  readonly expiresAt: number;
+}
+
 export type CompleteSignInOutcome =
-  | { readonly outcome: "signed_in"; readonly sessionId: string; readonly generation: 0; readonly userId: string }
+  | ({ readonly outcome: "signed_in" } & IssuedSession<0>)
   | { readonly outcome: "user_refused" }
   | { readonly outcome: "session_exists" }
   | { readonly outcome: "rate_limited"; readonly retryAfterSeconds: number };
 
 export type ExchangeRefreshOutcome =
-  | { readonly outcome: "rotated"; readonly generation: number }
-  | { readonly outcome: "grace"; readonly generation: number }
+  | ({ readonly outcome: "rotated" } & IssuedSession)
+  | ({ readonly outcome: "grace" } & IssuedSession)
   | { readonly outcome: "reuse" }
   | { readonly outcome: "invalid_refresh" }
   | { readonly outcome: "session_ended" }
@@ -107,7 +124,12 @@ export type RecordEventOutcome = { readonly outcome: "recorded" };
 export type UserPage = { readonly users: readonly UserDoc[]; readonly nextCursor: string | null };
 
 export type GetSelfOutcome =
-  | { readonly outcome: "found"; readonly user: SelfUser; readonly session: SessionSummary }
+  | {
+      readonly outcome: "found";
+      readonly user: SelfUser;
+      readonly accounts: readonly SelfAccount[];
+      readonly session: SessionSummary;
+    }
   | { readonly outcome: "not_live" };
 
 export type ListSessionsOutcome =

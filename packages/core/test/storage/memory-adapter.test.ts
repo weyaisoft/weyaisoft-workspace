@@ -116,6 +116,31 @@ describe("in-memory adapter", () => {
     await expect(adapter.transact((tx) => tx.schedule(-1, { operation: "sweepRateLimits" }))).rejects.toThrow(/delay/);
   });
 
+  it("gives one operation one time, even when the clock moves while it is suspended", async () => {
+    const clock = createMemoryClock(1_000);
+    const adapter = createMemoryAdapter({ clock });
+    let moved: () => void = () => undefined;
+    const suspended = new Promise<void>((resolve) => {
+      moved = resolve;
+    });
+    const seen = adapter.transact(async (tx) => {
+      const first = tx.now();
+      const before = await tx.insert("rateLimits", { key: "a", windowStart: 0, count: 1, expiresAt: 1 });
+      await suspended;
+      const second = tx.now();
+      const after = await tx.insert("rateLimits", { key: "b", windowStart: 0, count: 1, expiresAt: 1 });
+      await tx.schedule(500, { operation: "sweepRateLimits" });
+      return { first, second, created: [(await tx.get("rateLimits", before))?._creationTime, (await tx.get("rateLimits", after))?._creationTime] };
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    clock.advance(7_000);
+    moved();
+    expect(await seen).toEqual({ first: 1_000, second: 1_000, created: [1_000, 1_000] });
+    expect(adapter.jobs.list().map((job) => job.runAt)).toEqual([1_500]);
+    // The next operation reads the clock afresh.
+    expect(await adapter.transact(async (tx) => tx.now())).toBe(8_000);
+  });
+
   it("refuses a clock set to a time that is not a number", () => {
     const clock = createMemoryClock();
     expect(() => clock.set(Number.NaN)).toThrow(TypeError);

@@ -52,6 +52,7 @@ export {
   type DeleteUserStartOutcome,
   type ExchangeRefreshOutcome,
   type GetSelfOutcome,
+  type IssuedSession,
   type HitRateLimitOutcome,
   type ListSessionsOutcome,
   type OperationName,
@@ -63,6 +64,7 @@ export {
   type ReverifyStartOutcome,
   type RevokeAllSessionsOutcome,
   type RevokeSessionOutcome,
+  type SelfAccount,
   type SelfUser,
   type SessionSummary,
   type SetMetadataOutcome,
@@ -74,4 +76,4 @@ export {
   type UserPage,
 } from "./operations.js";
 export type { VerifiedCandidate } from "./verified-candidate.js";
-export { FLOW_FAMILIES, flows, isFamilyBuilt, isNotBuilt, isNotBuiltError, type FlowFamily } from "./flows/index.js";
+export { FLOW_FAMILIES, flows, isNotBuilt, isOperationBuilt, isNotBuiltError, type FlowFamily } from "./flows/index.js";
