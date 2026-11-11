@@ -269,6 +269,11 @@
   "path": ".put[0].replaces_revision",
   "message": "replaces revision 2, current revision 1"
  },
+ "change-set-text-empty.json": {
+  "code": "S_LENGTH",
+  "path": ".text.en-GB.capsule.batch.title.title",
+  "message": "violates minLength"
+ },
  "change-set-type-core.json": {
   "code": "R_TYPE_CORE",
   "path": ".types[0]",
