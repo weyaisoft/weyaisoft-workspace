@@ -385,14 +385,14 @@ class Progress(unittest.TestCase):
             self.addCleanup(patcher.stop)
         self.progress = impacted_tests.PROGRESS
 
-    def main(self, head, planned, ancestor=True, clean=True):
+    def main(self, head, planned, ancestor=True, clean=True, base="b"):
         ran = []
         real = impacted_tests.run
 
         def run(steps, left=None):
             ran.extend(s["name"] for s in steps)
             return real(steps, left)
-        key = {"tree": f"tree-{head}", "base": "b"} if clean else None
+        key = {"tree": f"tree-{head}", "base": base} if clean else None
         with mock.patch.object(impacted_tests, "stamp_key", return_value=key), \
                 mock.patch.object(impacted_tests, "git", return_value=head), \
                 mock.patch.object(impacted_tests, "is_ancestor", return_value=ancestor), \
@@ -417,11 +417,19 @@ class Progress(unittest.TestCase):
         plan.assert_called_once_with("h1")
         self.assertEqual(ran, ["fails", "after", "new"])
         self.assertIn("since h1", out)
-        self.assertEqual(json.loads(self.progress.read_text(encoding="utf-8")), {"head": "h2", "left": []})
+        self.assertEqual(json.loads(self.progress.read_text(encoding="utf-8")), {"head": "h2", "base": "b", "left": []})
 
     def test_a_head_not_built_on_the_remembered_one_runs_everything_against_the_base(self):
         self.main("h1", [step("fails", 3)])
         code, plan, ran, out = self.main("other", [step("all")], ancestor=False)
+        plan.assert_called_once_with("origin/main")
+        self.assertEqual(ran, ["all"])
+
+    def test_a_record_from_a_run_against_another_base_is_not_carried(self):
+        # A narrow run (--base <last gated head>) passing proves nothing before that base, so the landing gate against
+        # origin/main plans from origin/main.
+        self.main("h1", [step("narrow")], base="narrow-base")
+        code, plan, ran, out = self.main("h2", [step("all")])
         plan.assert_called_once_with("origin/main")
         self.assertEqual(ran, ["all"])
 
@@ -446,7 +454,9 @@ class Progress(unittest.TestCase):
             # --bail 1: a queued file cancelled (no assertions) and one stopped mid-run (skipped) are reported as passed.
             {"name": str(app / "src" / "c.test.tsx"), "status": "passed", "assertionResults": []},
             {"name": str(app / "src" / "d.test.tsx"), "status": "passed",
-             "assertionResults": [{"status": "passed"}, {"status": "skipped"}]}]}
+             "assertionResults": [{"status": "passed"}, {"status": "skipped"}]},
+            # An afterAll failure fails the file while every test passed.
+            {"name": str(app / "src" / "e.test.tsx"), "status": "failed", "assertionResults": [{"status": "passed"}]}]}
         writer = ("import json, sys; path = sys.argv[1].split('=', 1)[1]; "
                   f"open(path, 'w', encoding='utf-8').write(json.dumps({report!r})); raise SystemExit(1)")
         vitest = {"name": "vitest related (2 changed files)", "cwd": ROOT, "report": True,
@@ -454,10 +464,10 @@ class Progress(unittest.TestCase):
         left = []
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(impacted_tests.run([vitest, step("after")], left), 1)
-        self.assertEqual([s["name"] for s in left], ["vitest run (3 test files left)", "after"])
+        self.assertEqual([s["name"] for s in left], ["vitest run (4 test files left)", "after"])
         self.assertEqual(left[0]["run"][:3], ["node", "node_modules/vitest/vitest.mjs", "run"])
-        self.assertEqual(left[0]["run"][-3:],
-                         [str(app / p) for p in ("b-browser.test.mjs", "src/c.test.tsx", "src/d.test.tsx")])
+        self.assertEqual(left[0]["run"][-4:], [str(app / p) for p in
+                                               ("b-browser.test.mjs", "src/c.test.tsx", "src/d.test.tsx", "src/e.test.tsx")])
         self.assertNotIn("--exclude", left[0]["run"])
         self.assertTrue(left[0]["report"])
         self.assertEqual([s["name"] for s in impacted_tests.merged([left[0], step("x")], [step("x"), step("y")])],

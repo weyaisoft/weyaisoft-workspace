@@ -354,21 +354,23 @@ def is_ancestor(older, newer):
                           creationflags=HIDDEN).returncode == 0
 
 
-def read_progress(head):
-    """The commit the last clean run here was made at and the steps it left, when HEAD is built on that commit."""
+def read_progress(head, base):
+    """The commit the last clean run here was made at and the steps it left, when HEAD is built on that commit and the
+    run was planned against the same base commit (a run against a narrower base proves nothing before it)."""
     try:
         progress = json.loads(PROGRESS.read_text(encoding="utf-8"))
         since, left = progress["head"], progress["left"]
-        if not isinstance(since, str) or not isinstance(left, list) or not is_ancestor(since, head):
+        if (not isinstance(since, str) or not isinstance(left, list) or progress.get("base") != base
+                or not is_ancestor(since, head)):
             return None
         return since, [{**step, "cwd": ROOT / step["cwd"]} for step in left]
     except (OSError, ValueError, KeyError, TypeError):
         return None
 
 
-def save_progress(head, left):
+def save_progress(head, base, left):
     PROGRESS.parent.mkdir(exist_ok=True)
-    PROGRESS.write_text(json.dumps({"head": head, "left": [{**step, "cwd": Path(step["cwd"]).relative_to(ROOT).as_posix()}
+    PROGRESS.write_text(json.dumps({"head": head, "base": base, "left": [{**step, "cwd": Path(step["cwd"]).relative_to(ROOT).as_posix()}
                                                            for step in left]}), encoding="utf-8")
 
 
@@ -393,13 +395,13 @@ def narrowed(step, left):
 
 def unproven(report):
     """The test files a failed vitest run's JSON report doesn't prove passed, as paths from app/: a file counts as passed
-    only with at least one assertion and every assertion passed, since --bail 1 reports cancelled files (no assertions)
-    and skipped ones as passed. Empty when the report can't be read or names no failed file, so the failure can't be
+    only when its own status passed (an afterAll failure fails the file with every test passed) and it has at least one
+    assertion, all passed, since --bail 1 reports cancelled files (no assertions) and skipped ones as passed. Empty when the report can't be read or names no failed file, so the failure can't be
     pinned to a file and the whole step is left."""
     try:
         results = json.loads(report.read_text(encoding="utf-8"))["testResults"]
         files = {Path(r["name"]).resolve().relative_to(APP.resolve()).as_posix():
-                 bool(r.get("assertionResults")) and all(a.get("status") == "passed" for a in r["assertionResults"])
+                 r.get("status") == "passed" and bool(r.get("assertionResults")) and all(a.get("status") == "passed" for a in r["assertionResults"])
                  for r in results}
         if not any(r.get("status") == "failed" for r in results):
             return set()
@@ -461,7 +463,7 @@ def main(argv=None):
             except ValueError:
                 pass
         head = git("rev-parse", "HEAD") if key else None
-        progress = read_progress(head) if head else None
+        progress = read_progress(head, key["base"]) if head else None
         if progress:
             since, carried = progress
             steps = merged(carried, plan(since))
@@ -477,7 +479,7 @@ def main(argv=None):
         left = []
         code = run(steps, left)
         if head:
-            save_progress(head, left if code else [])
+            save_progress(head, key["base"], left if code else [])
         if code == 0 and key:
             STAMP.parent.mkdir(exist_ok=True)
             STAMP.write_text(json.dumps(key), encoding="utf-8")

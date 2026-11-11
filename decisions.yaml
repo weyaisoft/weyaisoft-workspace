@@ -1520,14 +1520,14 @@ decisions:
       origin/main on every run, so a one-line test fix after a failed gate reran every test the branch reached (about 130
       files, 40 minutes, for goal 25c). Its stamp only skipped a run on the very same tree.
     decision: >-
-      Decided by the builder (wwud; owner can overturn). On a clean tree each run saves HEAD and the steps it left in
+      Decided by the builder (wwud; owner can overturn). On a clean tree each run saves HEAD, the base commit and the steps it left in
       temp/impacted-progress.json: none after a pass; after a failure, the failed step and those after it, a vitest step
-      cut to a vitest run of only the test files its JSON report doesn't prove passed (at least one assertion, all
-      passed; --exclude doesn't reach vitest's inline projects and --bail reports cancelled files as passed), or left
+      cut to a vitest run of only the test files its JSON report doesn't prove passed (its own status passed and at least
+      one assertion, all passed; --exclude doesn't reach vitest's inline projects and --bail reports cancelled files as passed), or left
       whole when the report names no failed file. A later run from a commit built on that
-      HEAD plans from it rather than the base, runs the left steps first and the app's tests last, and saves again. A head
-      not built on it, a tree with changes or an unreadable record plans from the base as before.
+      HEAD, against the same base commit, plans from it rather than the base, runs the left steps first and the app's tests last, and saves again. A head
+      not built on it, another base, a tree with changes or an unreadable record plans from the base as before.
     consequences:
       - "scripts/impacted_tests.py (read_progress, save_progress, merged, narrowed, unproven; run fills what it left; the vitest step writes a JSON report); scripts/tests/test_impacted_tests.py (Progress)."
-      - "Every test the branch reaches has passed at some commit of the branch, and everything changed since was tested again."
+      - "Every test the branch reaches against the base has passed at some commit of the branch, and everything changed since was tested again (save a worker crash or unhandled error together with a second failure in one run, on PRD/triage.md)."
       - "temp/ is each worktree's own, so the record follows the worktree; a rebase leaves HEAD not built on it, which falls back to the base."
