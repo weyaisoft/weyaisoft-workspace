@@ -1,6 +1,6 @@
 {
   "project": "Evo_Auth",
-  "rules": "Claude only: every sub-agent runs on Claude. Pick the role that matches the work and start at the low end of its effort range.",
+  "rules": ".agents/sub-agent-rules.md",
   "platforms": {
     "claude": {
       "enabled": true,

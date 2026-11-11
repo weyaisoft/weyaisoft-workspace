@@ -49,6 +49,214 @@
         "Spikes IMP-0002 and IMP-0003 settle the points marked unverified.",
         "TASK-0002: finish PRD-kit adoption so strict traceability passes."
       ]
+    },
+    {
+      "date": "2026-11-11",
+      "task_id": "TASK-0001",
+      "summary": "Settled the design gaps with the spec's author instead of the owner, ran two spikes and two independent reviews, and rewrote the planning records to match; the security review's fixes are being applied and nothing is accepted yet.",
+      "status": "partial",
+      "changes": [
+        ".design/evo-auth-spec-review-1.md, -2.md and -3.md: the spec author's answers to 11, 7 and 7 points; the spec's revision note says a later review wins.",
+        "docs/spikes/convex.md and docs/spikes/start-and-cookies.md: spike reports, including an addendum showing HKDF and AES-256-GCM work in an HTTP action on a local Convex backend.",
+        "PRD/brainstorm.json revision 4 (BRN-0001 to BRN-0044), PRD/prd.json revision 4 (REQ-0001 to REQ-0080), PRD/architecture.json revision 3 (ARC-0001 to ARC-0039), PRD/implementation.json revision 3 (48 delivery tasks, 63 tests), all rewritten by sub-agents and still draft.",
+        "AGENTS.md: a 'Development method' section (DEC-0002).",
+        "decisions.json: DEC-0001 to DEC-0008. memory.json: OQ-0001 to OQ-0012 resolved from the author's reviews, TASK-0001 no longer waits on the owner.",
+        "agents.json: the rules setting now names .agents/sub-agent-rules.md; it held the rules sentence itself, which made the agent launcher's tidy command fail.",
+        ".gitignore: ignores /.claude/worktrees/.",
+        "Housekeeping: seven merged agent worktrees and their branches removed (899 MB to 4.3 MB), the merged branch planning/evo-auth-spec deleted, three orphaned convex dev processes from the spike agents stopped after confirming their working directories.",
+        "PRD/traceability.json: mappings for the new files; the design and spike files now list every origin of the items they cite."
+      ],
+      "verification": [
+        {
+          "check": "item and history checks (validate_history against master, validate_items strict)",
+          "result": "pass",
+          "details": "Printed 'history ok' and 'items ok 274' after the delivery plan was merged."
+        },
+        {
+          "check": "scripts/validate_records.py",
+          "result": "pass",
+          "details": "Tracking and adoption schemas passed (5 records)."
+        },
+        {
+          "check": "scripts/validate_traceability.py --impact BRN-0001",
+          "result": "pass",
+          "details": "Passed after the design and spike files' origin lists were brought in line."
+        },
+        {
+          "check": "scripts/validate_traceability.py (strict)",
+          "result": "not_run",
+          "details": "Still expected to stop at the starter mappings that carry no hash (TASK-0002)."
+        },
+        {
+          "check": "independent security review of prd.json and architecture.json",
+          "result": "fail",
+          "details": "Verdict: not fit to build on until findings 1 to 3 are fixed. 16 findings, three high. The spec's author ruled on them in review 3; the fixes are being applied."
+        },
+        {
+          "check": "independent coverage review of the three planning records",
+          "result": "fail",
+          "details": "One missing source point, twelve contradictions, stale wording and open-source gaps; the fixes are being applied with the security fixes."
+        },
+        {
+          "check": "agents_config.py check",
+          "result": "pass",
+          "details": "10 roles, 18 Claude agent types, 0 problems."
+        }
+      ],
+      "evidence": [
+        ".design/evo-auth-spec-review-1.md",
+        ".design/evo-auth-spec-review-2.md",
+        ".design/evo-auth-spec-review-3.md",
+        "docs/spikes/convex.md",
+        "docs/spikes/start-and-cookies.md",
+        "decisions.json"
+      ],
+      "remaining_work": [
+        "Merge the revision of brainstorm, PRD and architecture that applies review 3 and both reviews.",
+        "Carry those changes into the delivery plan and tests.",
+        "Second-round security and coverage review of the fixes; fix what is real.",
+        "Lead acceptance of the planning items (IMP-0004), then merge planning/spec-review-1 into master.",
+        "Run the launcher's tidy command after the next merge to confirm it now works."
+      ]
+    },
+    {
+      "date": "2026-11-11",
+      "task_id": "TASK-0001",
+      "summary": "Ran three more security checks of the records, took each real finding to the spec's author (reviews 4 to 8) and applied reviews 4 to 7; the refresh token now proves its own origin. Review 8 is being applied and nothing is accepted yet.",
+      "status": "partial",
+      "changes": [
+        ".design/evo-auth-spec-review-4.md to -8.md: the spec author's rulings, recorded as given; the spec's revision note lists them and says a later review wins.",
+        "PRD/brainstorm.json revision 8 (BRN-0001 to BRN-0053), PRD/prd.json revision 8, PRD/architecture.json revision 7, PRD/implementation.json revision 7: 307 items, all draft. Reviews 4 to 7 applied by sub-agents and merged into planning/spec-review-1.",
+        "Refresh matching replaced (reviews 6 and 7): the token is {sid}.{gen}.{nonce}.{mac}, checked by HMAC in the route handler; the refresh token table, the token history and the per-session refusal bucket are gone.",
+        "docs/spikes/convex.md, Addendum 2: on a local backend no caller without the admin key could run a component function; three conditions keep that true.",
+        "decisions.json: DEC-0009. memory.json: TASK-0001 check and evidence, TASK-0003 for auth-event retention, a fact about sub-agents in T3 Code.",
+        "PRD/traceability.json: mappings for the five new review files; design and spike file reviews advanced after each merge.",
+        "Housekeeping: each agent's worktree and branch removed at its merge; .claude/worktrees is empty and only master and planning/spec-review-1 exist."
+      ],
+      "verification": [
+        {
+          "check": "item and history checks (validate_history against master, validate_items strict)",
+          "result": "pass",
+          "details": "Printed 'history ok' and 'items ok 307' on planning/spec-review-1 after reviews 6 and 7 were merged."
+        },
+        {
+          "check": "independent check of the review 6 token design (read-only, Opus 5.5 high)",
+          "result": "pass",
+          "details": "Sound once details were settled; two points went to the author and became review 7."
+        },
+        {
+          "check": "last security look at the applied records (read-only, Opus 5.5 high)",
+          "result": "fail",
+          "details": "Fit to accept once fixes are made: one High (the three conditions behind the component trust are not stated or checked), one Medium (verifyRefresh must tie the token to the session named in the signed-in marker), four Low. Two questions went to the author and became review 8. The fixes are being applied."
+        },
+        {
+          "check": "Convex spike: can a client call a component function",
+          "result": "pass",
+          "details": "232 attempts without the admin key refused, no row written; the same addressing with the admin key ran. Local backend only."
+        },
+        {
+          "check": "scripts/validate_traceability.py (strict)",
+          "result": "not_run",
+          "details": "Still expected to stop at the starter mappings that carry no hash (TASK-0002)."
+        }
+      ],
+      "evidence": [
+        ".design/evo-auth-spec-review-4.md",
+        ".design/evo-auth-spec-review-5.md",
+        ".design/evo-auth-spec-review-6.md",
+        ".design/evo-auth-spec-review-7.md",
+        ".design/evo-auth-spec-review-8.md",
+        "docs/spikes/convex.md",
+        "decisions.json"
+      ],
+      "remaining_work": [
+        "Merge the pass that applies review 8 and the last look's findings, after reading its diff against them.",
+        "Lead acceptance of the planning items (IMP-0004), then merge planning/spec-review-1 into master.",
+        "Start the build in the delivery plan's order; run the three-browser production-cookie probe before the session flows are built on the cookie design.",
+        "Convex cloud checks stay unverified until a cloud deployment exists."
+      ]
+    },
+    {
+      "date": "2026-11-11",
+      "task_id": "TASK-0001",
+      "status": "verified",
+      "summary": "Applied review 8 and the last security look to the planning records and accepted them: 307 items and the four documents are accepted on the spec author's rulings.",
+      "changes": [
+        "PRD/brainstorm.json revision 10 (BRN-0001 to BRN-0055), PRD/prd.json revision 10, PRD/architecture.json revision 9, PRD/implementation.json revision 9: 309 items. Review 8 applied by a sub-agent (commit bc86256), read by the lead against its brief and merged.",
+        "Review 8: the handshake, POST /token, sign-out and reverify start have no per-address bucket; verifyRefresh takes the session id from the signed-in marker; the three conditions behind the Convex component's trust each have a check.",
+        "Acceptance: every live item moved from draft to accepted. BRN-0044 stays draft as an open question that the packed-manifest check of IMP-0005 settles. IMP-0003 (the spikes) and IMP-0004 (this acceptance) are implemented, with evidence.",
+        "PRD/traceability.json: review numbers advanced for the status-only change; the four documents' own reviews advanced.",
+        "The sub-agent's worktree, branch and leftover process were removed at the merge."
+      ],
+      "verification": [
+        {
+          "check": "scripts/validate_traceability.py --base master",
+          "result": "pass",
+          "details": "309 items, 142 files, strict, history checked against master."
+        },
+        {
+          "check": "scripts/validate_records.py --ready",
+          "result": "pass",
+          "details": "Five tracking and adoption records pass with adoption verified."
+        },
+        {
+          "check": "python -m unittest discover -s scripts/tests -f",
+          "result": "pass",
+          "details": "106 tests, all OK."
+        },
+        {
+          "check": "lead read of the review 8 diff against the 12 points of its brief",
+          "result": "pass",
+          "details": "Each point is carried by the items the sub-agent's report names; the removed bucket is gone from every live item."
+        }
+      ],
+      "evidence": [
+        "PRD/brainstorm.json",
+        "PRD/prd.json",
+        "PRD/architecture.json",
+        "PRD/implementation.json",
+        "decisions.json",
+        ".design/evo-auth-spec-review-8.md"
+      ],
+      "remaining_work": [
+        "Build the product in the delivery plan's order (TASK-0004).",
+        "Auth-event retention is still to be settled with the spec's author (TASK-0003).",
+        "Convex cloud behaviour is unverified; no cloud deployment exists and no task asks for one."
+      ]
+    },
+    {
+      "date": "2026-11-11",
+      "task_id": "TASK-0002",
+      "status": "verified",
+      "summary": "Finished the PRD-kit adoption: every starter mapping is reviewed against the kit source and hashed, and the adoption record is verified.",
+      "changes": [
+        "PRD/traceability.json: all 142 mapped files carry a review hash.",
+        "PRD/adoption.json: status verified, baseline 2b852ff, three rule decisions, four integrations with their state, the four required checks."
+      ],
+      "verification": [
+        {
+          "check": "comparison of each unreviewed mapped file with the kit source and its git history",
+          "result": "pass",
+          "details": "218 files identical to the kit payload, six to an earlier kit commit, Fleet hook files identical to their source apart from two scout scripts; local skill edits only rename record files to .json; no secret values in local config."
+        },
+        {
+          "check": "scripts/validate_traceability.py --base master",
+          "result": "pass",
+          "details": "Strict mode, 309 items, 142 files."
+        },
+        {
+          "check": "scripts/validate_records.py --ready",
+          "result": "pass",
+          "details": "Adoption verified with passing checks."
+        }
+      ],
+      "evidence": [
+        "PRD/adoption.json",
+        "PRD/traceability.json"
+      ],
+      "remaining_work": [
+        "The kit source has since gained a prd-spec skill and a newer validator; taking them is a kit update through Fleet."
+      ]
     }
   ]
 }

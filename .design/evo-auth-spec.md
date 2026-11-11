@@ -1,7 +1,9 @@
-<!-- trace: BRN-0002 REQ-0002 -->
+<!-- trace: BRN-0002 BRN-0003 BRN-0034 REQ-0002 -->
 # EVO_AUTH: build spec
 
 For the agent building the `EVO_AUTH` repository. Written by the Evo_Bench lead on 2026-11-11 from Clerk's own docs (sources at the end). Read all of it before planning.
+
+**Revision note, 2026-11-11.** The spec's author answered eleven review points in `evo-auth-spec-review-1.md` seven more, after two spikes, in `evo-auth-spec-review-2.md`, seven more, after a security review, in `evo-auth-spec-review-3.md`, the points from a second security check in `evo-auth-spec-review-4.md`, the points from its recheck in `evo-auth-spec-review-5.md`, a change to the refresh token format in `evo-auth-spec-review-6.md`, the rulings on its independent check in `evo-auth-spec-review-7.md`, and the rulings from the last security look in `evo-auth-spec-review-8.md`, all next to this file. Where they differ from this spec, the review files win, and a later review wins over an earlier one.
 
 ## 1. What this is
 

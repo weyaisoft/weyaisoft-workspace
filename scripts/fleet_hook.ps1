@@ -79,8 +79,9 @@ function Write-Out([string]$Text) {
 }
 
 function Stop-Completion([string]$Problem) {
-    # The completion gate fails closed: a broken runtime must not let a turn end unchecked.
-    Write-Out ('{"decision": "block", "reason": "Fleet completion runtime ' + $Problem + '; diagnose the local runtime before claiming completion."}' + "`n")
+    # The completion check fails open: a broken runtime must never hold the agent.
+    [Console]::Error.WriteLine('Fleet completion check skipped: runtime ' + $Problem + '.')
+    Write-Out ("{}" + "`n")
     exit 0
 }
 

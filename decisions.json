@@ -1,4 +1,115 @@
 {
   "schema_version": 1,
-  "decisions": []
+  "decisions": [
+    {
+      "id": "DEC-0001",
+      "date": "2026-11-11",
+      "status": "accepted",
+      "title": "Design gaps are settled by the spec's author and by spikes, not by the owner",
+      "context": "The first read-back handed the owner twelve technical questions. The owner rejected that: the spec is the owner's brief, its author knows how it works, and Clerk's behaviour is the reference.",
+      "decision": "Owner's instruction. A gap in the spec goes to the spec's author, or is settled from Clerk's documented behaviour or a spike. The author's answers are kept next to the spec as evo-auth-spec-review-1.md, -2.md and -3.md; a later review wins over an earlier one and over the spec. The owner is asked only for things that are the owner's: accounts, a git remote, the go-ahead for each release.",
+      "consequences": [
+        "OQ-0001 to OQ-0012 were resolved without the owner.",
+        "The lead accepts planning items on the author's rulings and records which ruling settled each (IMP-0004)."
+      ]
+    },
+    {
+      "id": "DEC-0002",
+      "date": "2026-11-11",
+      "status": "accepted",
+      "title": "Development method for this repository",
+      "context": "The spec asks for the development method of another of the owner's projects. The spec's author carried it over with changes in review 2 (working rules).",
+      "decision": "The spec author's ruling, written into AGENTS.md as the section 'Development method': one branch per change, tests once on the finished commit recorded as a git note, one review that covers security, at most 3 rounds (5 for security, auth logic or data loss), local merge, no pull requests or paid CI, the full suite after each merge and nightly, and sub-agents by this repository's agents.json.",
+      "consequences": [
+        "It overrides the pull-request, CI and QA defaults of the PRD kit's role skills; the prd-qa role is not used.",
+        "agents.json stays as the owner set it: auth logic and its review on Opus 5.5 high, well-specified work on Sonnet 5.5, mechanical work on Haiku 5.5."
+      ]
+    },
+    {
+      "id": "DEC-0003",
+      "date": "2026-11-11",
+      "status": "accepted",
+      "title": "The product must stand as an open-source project anyone can configure",
+      "context": "The owner said the project may be open-sourced, so it has to be a proper professional app that any user or agent can configure in any repository.",
+      "decision": "Owner's requirement. Nothing in the packages is shaped around one project or machine: one validated config object, settings from EVO_AUTH_* env variables, a framework-neutral core, storage and provider interfaces, a command line for setup and checks, and the files a public project needs (README, MIT licence, security policy, security model, changelog, contributing guide, generated config reference).",
+      "consequences": [
+        "Requirements and architecture carry these as contracts with their own checks.",
+        "Publishing anything (a release tag, a tarball upload, npm) stays the owner's call."
+      ]
+    },
+    {
+      "id": "DEC-0004",
+      "date": "2026-11-11",
+      "status": "accepted",
+      "title": "The main session orchestrates; sub-agents do the work",
+      "context": "The owner said this session orchestrates the work and does not implement it, using the sub-agents agents.json authorises.",
+      "decision": "Owner's instruction. Record rewrites, spikes, code and reviews go to sub-agents by role, each with a brief that lists the paths it may change and a checkable done line. The main session writes briefs, reviews diffs, merges, keeps the tracking records and talks to the spec's author.",
+      "consequences": [
+        "Each agent's worktree and branch are removed in the same step as its merge.",
+        "Sub-agents do not edit tracking records, start other agents or push."
+      ]
+    },
+    {
+      "id": "DEC-0005",
+      "date": "2026-11-11",
+      "status": "accepted",
+      "title": "The Convex adapter is a Convex component",
+      "context": "A component isolates the auth tables from the app, but only works if app hooks can run in the same transaction. The Convex spike (docs/spikes/convex.md) verified that a hook called through a function handle shares the caller's transaction and rolls back with it.",
+      "decision": "The spec author's ruling in review 2, on the spike's evidence. The adapter ships as a component mounted with one registerRoutes call. The component cannot read the app's env and has no ctx.auth, so the route handlers run in the app's context and pass in what the component needs.",
+      "consequences": [
+        "A library with prefixed tables is the recorded fallback, not the plan.",
+        "Behaviour on Convex cloud was not checked: every run used a local backend with no account."
+      ]
+    },
+    {
+      "id": "DEC-0006",
+      "date": "2026-11-11",
+      "status": "accepted",
+      "title": "Access tokens are signed only in actions, after the state change commits",
+      "context": "The Convex spike found that ECDSA sign and generateKey fail inside queries and mutations and work in actions and HTTP actions.",
+      "decision": "The spec author's ruling in review 2. A mutation commits the session or rotation; the HTTP action then signs and sets both cookies in one response. A failed sign returns an error with no Set-Cookie, and the browser retries with its previous refresh token inside the reuse grace window. The private key lives in env, written by the keys command, and only actions read it.",
+      "consequences": [
+        "The reuse grace window (default 30 seconds, maximum 60, 0 turns it off) is part of the signing design, not only a multi-tab convenience."
+      ]
+    },
+    {
+      "id": "DEC-0007",
+      "date": "2026-11-11",
+      "status": "accepted",
+      "title": "Releases are tarballs; nothing installs from a git tag",
+      "context": "The install spike showed newer pnpm versions refuse a git dependency's prepare script unless the consuming app allow-lists it by commit hash.",
+      "decision": "The spec author's ruling in review 2. A release is one tarball per package made by pnpm pack, with no install scripts and no committed build output. Core is a peer dependency of every adapter. Each tarball's SHA-256 goes in the release notes. Publishing the same tarballs to npm is the owner's call.",
+      "consequences": [
+        "Every release tag and tarball upload needs the owner's go-ahead.",
+        "The first build task checks a packed package.json, because pnpm's handling of workspace ranges in peerDependencies is unverified."
+      ]
+    },
+    {
+      "id": "DEC-0008",
+      "date": "2026-11-11",
+      "status": "accepted",
+      "title": "Security review outcomes that changed earlier rulings",
+      "context": "An independent security review of the requirements and architecture found three high findings: a sibling subdomain could plant a refresh cookie, per-address limits collapse behind a load balancer, and a global cap on pending sign-ins let anyone block sign-in. The spec's author ruled on them in review 3.",
+      "decision": "The spec author's rulings in review 3. The refresh token carries its session id and is used only when it matches the session named in the __Host- signed-in marker. The app proxy requires an explicit client-address function, and the Convex adapter refuses to start without the proxy secret outside development mode. A pending sign-in is held in a sealed cookie (AES-256-GCM, key derived from the master secret), not in a table. Banning is an internal function, not a command-line command.",
+      "consequences": [
+        "The oauthStates table, its cap and direct IP mode on Convex are gone.",
+        "AES-GCM and HKDF were verified in an HTTP action on a local Convex backend (docs/spikes/convex.md, addendum); Convex cloud is unverified and the row-based design is the recorded fallback.",
+        "What GitHub does when the redirect_uri differs at the code exchange is unverified; integrators are told to turn wildcard redirect matching off."
+      ]
+    },
+    {
+      "id": "DEC-0009",
+      "date": "2026-11-11",
+      "status": "accepted",
+      "title": "Refresh tokens prove their own origin; later security rulings",
+      "context": "Three more independent security checks of the records found that each repair of refresh-token matching left a way to hide a stolen token: a refusal for duplicates, a cap on history lookups, a per-session refusal bucket and a per-address refusal bucket. The spec's author ruled on them in reviews 4 to 8.",
+      "decision": "The spec author's rulings in reviews 4 to 8, which add to DEC-0008. The refresh token is {sid}.{gen}.{nonce}.{mac}, with an HMAC keyed from the master secret; the route handler checks the MAC in memory before any storage call, and storage keeps only a hash of the nonce on the session row. A valid MAC on a superseded generation, or with a nonce the row does not hold, is reuse and revokes the session, even beside a live token. A value whose MAC fails makes no storage call and counts toward no limit. The handshake, POST /token, sign-out and reverify start have no per-address refusal bucket. The session id is 128 random bits made by the product. A new session starts with no reverification time. Sign-in start writes no storage and has no bucket. A browser that sends a planted cookie as the real signed-in marker blocks release.",
+      "consequences": [
+        "There is no refresh token table, no token history and no per-session or per-address refusal bucket on the refresh routes.",
+        "Replacing EVO_AUTH_SECRET signs everyone out, and anyone holding it can force the revocation of a session whose id they know.",
+        "Someone holding a real token, even from a revoked session, can make the server read the session and its user on each request with no limit from the product; raw request volume is left to the host.",
+        "The Convex component's storage operations trust the HTTP action. On a local backend no caller without the admin key could run a component function (docs/spikes/convex.md, Addendum 2). That holds while the component defines no HTTP routes, the app-side package exports no public function that forwards caller input to a refresh operation, and admin and deploy keys stay out of the browser; each condition gets a check. Convex cloud is unverified."
+      ]
+    }
+  ]
 }

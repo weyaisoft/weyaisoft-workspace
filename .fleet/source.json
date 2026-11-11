@@ -4,7 +4,5 @@
   "prd_manifest_sha256": "069edb925ecc6a16cf4dff592d134dfabe6ee753ff714b30697599ba9aa29b24",
   "hooks_manifest_sha256": "4e11606e39dc32ae805f6f69720b590eb1ccdf57b88bb5a9b8413ef7a95dba61",
   "source": "D:\\Projects\\fleet-source",
-  "tracking_sha256": "937be69e1eb505e290df76d624c1772ab56565a710491625e012b03bf5b99851",
-  "tracking_skill_sha256": "8d7770138508768c994ae524117ec9d7752d9681b06b572d8872cd04506a8e73",
-  "completion_sha256": "6355bdbf162363562378076ed59698dfa010de15a1c9f7f7df8f9d06e889a45b"
+  "completion_sha256": "40a4d76b7fd1054cb83d64bf272c8423ad1df65b3ca5314c0a17e372d337de98"
 }
