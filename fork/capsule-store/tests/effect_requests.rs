@@ -1,4 +1,4 @@
-// trace: BRN-0026 REQ-0047 REQ-0048 ARC-0022
+// trace: BRN-0026 REQ-0047 ARC-0022 TST-0032
 //! Goal 25c (REQ-0048): a saved command's effects wait in the store as approval requests, tied to the revision its change
 //! set made and saved in the same transaction; each settles once, by its own profile, as done, failed or refused; one
 //! left past its request lifetime reads as expired and can no longer be settled; and they are read only by their profile.
@@ -52,6 +52,13 @@ fn a_saved_commands_effects_wait_for_approval_tied_to_its_revision() {
     let change = command(&store, 330, Some(1));
     apply_command(&mut store, "command", &change, "mia", "[]", &mut NoMeter).unwrap();
     assert_eq!((store.metadata.revision, effect_requests(&store, "mia", 0).len()), (before + 2, 1));
+    // A command that only names effects saves an empty change set, whose revision its requests are tied to.
+    let bare = json!({"schema":"capsuleer/change-set@1","id":"command.mia","made_by":{"kind":"person","id":"mia"},
+        "intent":"Command: notify","base_world_revision":store.metadata.revision,"check_only":false,
+        "put":[],"delete":[],"text":{},"state":[],"set":[],"reset":[]}).to_string();
+    apply_command(&mut store, "command", &bare, "mia", &notify(), &mut NoMeter).unwrap();
+    assert_eq!(store.metadata.revision, before + 3);
+    assert_eq!(effect_requests(&store, "mia", 0).last().map(|r| r.revision), Some(before + 3));
 }
 
 #[test]

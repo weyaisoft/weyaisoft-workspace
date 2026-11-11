@@ -63,6 +63,9 @@ export interface BarRuntime {
   // Each effect a live machine run hands the app, with the capsule whose machine ran, until the returned function stops
   // it (src/effect-handlers.tsx, goal 13).
   onEffect?(take: (effect: HandedEffect) => void): () => void
+  // Hands effects to everyone onEffect has given them to, as a run of the capsule's machine does: how a command's effect
+  // runs once the person approves it (goal 25c).
+  hand?(effects: Effect[], capsule: string): void
 }
 export type HandedEffect = Effect & { capsule: string }
 
@@ -186,7 +189,8 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
     },
     lastingErrors,
     onEffect,
-  }), [bindings, bound, machines, error, draw, watch, raise, token, version, lastingErrors, onEffect])
+    hand,
+  }), [bindings, bound, machines, error, draw, watch, raise, token, version, lastingErrors, onEffect, hand])
 }
 
 declare global { interface Window { capsuleMachines?: () => CapsuleStates } }

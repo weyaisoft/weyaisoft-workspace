@@ -51,6 +51,14 @@ open_questions: []
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
+  - id: goal25c_effect_approvals
+    outcome: "Goal 25 slice c (REQ-0048) - a command may name outside effects; they wait in the store as pending requests, ask for approval, survive a restart, and a refused one offers rollback."
+    status: in_progress
+    acceptance_check: "Type a notify command: the status says Enter asks for approval; Enter saves it and lists it waiting; restart and it is still waiting; Deny refuses it and offers a rollback to before its revision; Approve runs it through the effect handlers; in tests and live on a copy of owner's store."
+    evidence:
+      - "Built on branch feat/command-approvals."
+      - "Decision (builder, wwud) - command_effect_requests."
+    blockers: []
   - id: goal25b_live_preview
     outcome: "Goal 25 slice b (REQ-0048) - the command's preview follows each live update while the person types, and an Enter on a world that moved since the preview, where the command now reads to other steps, saves nothing, shows the new preview and asks for Enter again."
     status: in_progress

@@ -385,6 +385,13 @@ body { margin: 0; }
 [data-command-on] { outline: 2px dashed var(--theme-accent); outline-offset: 2px; }
 .command-refusal { color: var(--theme-loss); }
 .command-refusal > p { margin: 0; }
+/* Goal 25c: the effects a command asked for, under the field, each with its state in words and its Approve and Deny (or
+   rollback) links on its row; a rollback panel opens under its request. */
+.command-requests { flex-basis: 100%; min-width: 0; }
+.command-requests-title { margin: 0; font-weight: 600; }
+.command-requests > ul { margin: 0; padding: 0; list-style: none; }
+.command-request { overflow-wrap: anywhere; padding: 2px 0; }
+.command-request-effect { font-family: var(--theme-mono, monospace); }
 /* Goal 5: the command line's suggestions, a list under the field inside the bar that scrolls past about eight rows. The
    active option is outlined as well as shaded, so it doesn't rely on colour alone. */
 .command-suggestions { flex-basis: 100%; box-sizing: border-box; max-height: calc(8 * (1.5em + 4px) + 2px); overflow: hidden auto; margin: 0; padding: 0; list-style: none; border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); background: var(--theme-surface); }
