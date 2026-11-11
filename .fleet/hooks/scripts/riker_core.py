@@ -89,10 +89,10 @@ def settings_preview(root, doc, base_hash):
         raise RikerError('invalid_settings', 'schema_version must be 1')
     if proposed.get('bindings') != current.get('bindings'):
         raise RikerError('bindings_locked', 'bindings change only through migration preview')
-    editable = {'schema_version', 'revision', 'bindings', 'features', 'guard_limits'}
+    editable = {'schema_version', 'revision', 'bindings', 'features'}
     extra = set(proposed) - editable
     if extra or set(current) - editable - set(proposed):
-        raise RikerError('invalid_settings', 'only features and guard_limits may be edited')
+        raise RikerError('invalid_settings', 'only features may be edited')
     proposed['revision'] = int(current.get('revision', 0)) + 1
     config.check_settings(root, proposed)
     expected = _base_expected(root)

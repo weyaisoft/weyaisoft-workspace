@@ -1,4 +1,4 @@
-// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0022 BRN-0023 BRN-0024 BRN-0026 BRN-0027 BRN-0029 BRN-0031 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0018 REQ-0033 REQ-0046 REQ-0055 REQ-0069 REQ-0066 REQ-0016 REQ-0017 REQ-0042 ARC-0004 ARC-0026 IMP-0007
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0026 BRN-0027 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0016 REQ-0017 REQ-0018 REQ-0019 REQ-0021 REQ-0033 REQ-0042 REQ-0046 REQ-0055 REQ-0056 REQ-0066 REQ-0069 ARC-0004 ARC-0026 IMP-0007
 // The hand-written start-up validator (ARC-0004, REQ-0055). It reads only the definition table, refuses unknown
 // keys, wrong types and out-of-range values, and names the setting and what is wrong, never the value. The result
 // is a new, deeply frozen object; the caller's object is not changed.
@@ -11,6 +11,7 @@ import {
   type RateLimitBucket,
   type SettingDefinition,
 } from "./definition.js";
+import { checkRedirectTarget } from "../redirect/target.js";
 
 /** A provider as the configuration sees it (ARC-0009). The provider task defines the full interface. */
 export interface ConfigProvider {
@@ -105,7 +106,6 @@ const SAFE_KEY = /^[A-Za-z0-9_$-]{1,64}$/;
 const COOKIE_PREFIX = /^[a-z0-9]+$/;
 const PROVIDER_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const LOOPBACK_V4 = /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/;
-const MAX_REDIRECT_LENGTH = 2_048;
 const PATH_BASE = "http://base.invalid";
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -208,19 +208,15 @@ function checkOrigin(value: string): Problem {
   return undefined;
 }
 
-/** The redirect rule of REQ-0016. An absolute target's origin is checked against allowedRedirectOrigins later. */
-function checkRedirectTarget(value: string): Problem {
-  if (value.length > MAX_REDIRECT_LENGTH) return "must be at most 2,048 characters";
-  if (hasControl(value)) return "must not contain control characters";
-  if (value.startsWith("/")) {
-    if (value.startsWith("//") || value.startsWith("/\\")) return "must start with exactly one / (not // or /\\)";
-    if (new URL(value, PATH_BASE).origin !== PATH_BASE) return "must be a path on this site";
-    return undefined;
-  }
-  const url = parseUrl(value);
-  if (url === undefined || (url.protocol !== "https:" && url.protocol !== "http:")) {
-    return "must be a relative path starting with one / or an absolute http or https URL";
-  }
+/**
+ * The redirect module's rule for the text of a target (REQ-0016, ARC-0033), so every accepted value is one
+ * validateRedirect would keep and a legal Location header. A relative path must also stay on this site; an absolute
+ * target's origin is checked against allowedRedirectOrigins later, once that list is resolved.
+ */
+function checkRedirectSetting(value: string): Problem {
+  const check = checkRedirectTarget(value);
+  if (!check.ok) return check.problem;
+  if (check.origin === undefined && new URL(value, PATH_BASE).origin !== PATH_BASE) return "must be a path on this site";
   return undefined;
 }
 
@@ -235,7 +231,7 @@ function checkString(setting: SettingDefinition, value: string): Problem {
     case "cookiePrefix":
       return COOKIE_PREFIX.test(value) ? undefined : `must be ${setting.limitsText}`;
     case "redirectTarget":
-      return checkRedirectTarget(value);
+      return checkRedirectSetting(value);
     case "origin":
       return checkOrigin(value);
     default:

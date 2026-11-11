@@ -16,9 +16,9 @@ from pathlib import Path
 from riker_io import RikerError, safe_path, strict_load, encode, sha, file_hash, validate
 from riker_config import load_record, load_settings, binding, schema_hashes
 from riker_journal import preview, pending
-from riker_inventory import inventory, blocks, split_region, BEGIN, END, unmanaged_text
+from riker_inventory import inventory, split_region, BEGIN, END, unmanaged_text
 
-__all__ = ['load', 'render', 'verify_published', 'rule_preview', 'guard_sources',
+__all__ = ['load', 'render', 'verify_published', 'rule_preview',
            'explicit_store', 'scout_rules', 'inventory', 'unmanaged_text', 'TARGETS', 'MODES']
 
 NL = chr(10)
@@ -456,26 +456,6 @@ def _managed_entries(store, rel, modes):
              'text': r['text'], 'mode': r['mode']}
             for r in store['rules']
             if r['enabled'] and not r['deleted'] and r['mode'] in modes]
-
-
-def guard_sources(root):
-    store = load(root)
-    verify_published(root, store)
-    rel = _rules_rel(root)
-    out = []
-    p = safe_path(root, 'AGENTS.md')
-    has_agents = p.is_file()
-    if has_agents:
-        _, text = _decode(p.read_bytes(), 'AGENTS.md')
-        for blk in blocks(text, 'AGENTS.md'):
-            line = blk['line']
-            out.append({'key': f'rule_{line}', 'source': 'AGENTS.md', 'ref': f'line:{line}',
-                        'text': blk['text'], 'mode': 'legacy'})
-    managed = _managed_entries(store, rel, ('advisory', 'enforce'))
-    if not has_agents and not managed and not explicit_store(root, store):
-        raise RikerError('no_rules', 'no AGENTS.md rules and no managed guard rules', status=404)
-    return {entry['key']: {k: v for k, v in entry.items() if k != 'key'}
-            for entry in out + managed}
 
 
 def explicit_store(root, store=None):

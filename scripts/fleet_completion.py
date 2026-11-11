@@ -230,7 +230,7 @@ def handle(root, event, directory=None):
         state = {}
     if not isinstance(state, dict):
         state = {}
-    if kind in ('SessionStart', 'UserPromptSubmit'):
+    if kind == 'SessionStart':
         if 'baseline' not in state:
             try:
                 state['baseline'] = dirty(root)
@@ -238,8 +238,6 @@ def handle(root, event, directory=None):
                 state['baseline'] = None  # Not a Git checkout: the uncommitted check is skipped.
             state['root'] = str(root)
             save(path, state)
-        return {}
-    if kind in ('SessionEnd', 'Interrupt'):
         return {}
     if kind != 'Stop':
         raise ValueError('Unsupported completion event: ' + str(kind))

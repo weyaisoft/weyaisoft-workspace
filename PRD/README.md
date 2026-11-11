@@ -23,8 +23,8 @@ Every item's `kind` comes from a fixed list for its stage, and the schema refuse
 - A requirement may carry `mockup`: `path` (always `PRD/mockups/<its ID>.html`) and `approval`
   (`state` pending, approved or rejected; `date` once decided; optional `note`). An accepted,
   implemented or verified requirement needs its mockup approved.
-- An accepted `standing_rule` applies to every delivery task: each active `IMP` must have it among its
-  `origin_ids`, which it gets when a requirement it implements derives from the rule.
+- An accepted `standing_rule` applies to all work; `scripts/spec.py` lists the standing rules with every
+  ticket.
 
 `PRD/` holds only these records, `README.md` and `mockups/REQ-NNNN.html`, each named by its requirement.
 Evidence lives outside it. Files that predate this rule are listed in the adoption record's

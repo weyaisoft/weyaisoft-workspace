@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 14,
+  "revision": 15,
   "document": "brainstorm",
   "status": "accepted",
   "title": "Brainstorm",
@@ -3143,10 +3143,10 @@
     },
     {
       "id": "BRN-0057",
-      "revision": 1,
+      "revision": 2,
       "kind": "decision",
       "title": "Review 10: the spec author's rulings on where Convex gets the keys and what createAuthProxy and getAuth take",
-      "description": "Source: .design/evo-auth-spec-review-10.md, the spec author's rulings of 2026-11-11 on two points left open by applying review 9 (BRN-0056). Where it differs from the spec or reviews 1 to 9, review 10 wins. As with the earlier reviews, the points were settled by the spec's author at the owner's direction, not by the owner (BRN-0018). RULING 1 (where Convex gets the public keys). Convex's auth config gets a data-URI JWKS derived from EVO_AUTH_PUBLIC_KEYS, and that is the only design: no URL option and no setting. The author withdrew the first sentence of review 9's ruling 7, which said the auth config points at the JWKS route under publicUrl; it was written without checking ARC-0007, and the records were already right (ARC-0007, ARC-0015). Both reasons for the data URI hold: a Convex cloud deployment cannot fetch a localhost publicUrl, the usual development setup, and the Convex spike did not verify how Convex caches a URL JWKS, so a key added before it signs could be refused for an unknown time. The JWKS route under publicUrl stays for other verifiers. ADDITION. The remaining spike work, alongside AES-GCM and the production-cookie probe, also checks whether changing EVO_AUTH_PUBLIC_KEYS on the deployment is enough for auth.config to pick up the new key, or whether a redeploy is also needed. The documented rotation steps and the keys activate step follow that result, and the activate step stays refused until Convex accepts a token signed by the new key. RULING 2 (what createAuthProxy and getAuth take). The proposal to pass the shared config first is accepted, with these signatures: createAuthProxy(config, { target, clientAddress }, secrets, { logger }) returns the Fetch function the app mounts; target and clientAddress are both required, with no defaults; target is never derived from publicUrl, because the two differ by design; basePath, cookies.prefix and cookies.devMode come from the shared config, so they cannot drift; secrets is fromEnv(env, 'proxy'); the fourth argument is optional. createGetAuth(config, secrets, { logger }) returns getAuth(request); secrets is fromEnv(env, 'render'); the third argument is optional. The factory is named createGetAuth to match createAuth and createAuthProxy: createGetAuth is what core exports and getAuth is the function the app holds. The app writes const getAuth = createGetAuth(config, fromEnv(env, 'render')), so getAuth(request) in the React text stays correct as written. The author named ARC-0004 and ARC-0016 for the signatures, the items that carry the React text and the example app, the generated API reference, and, for ruling 1, the key-rotation docs and the keys activate step.",
+      "description": "Source: .design/evo-auth-spec-review-10.md, the spec author's rulings of 2026-11-11 on two points left open by applying review 9 (BRN-0056). Where it differs from the spec or reviews 1 to 9, review 10 wins. As with the earlier reviews, the points were settled by the spec's author at the owner's direction, not by the owner (BRN-0018). RULING 1 (where Convex gets the public keys). Convex's auth config gets a data-URI JWKS derived from EVO_AUTH_PUBLIC_KEYS, and that is the only design: no URL option and no setting. The author withdrew the first sentence of review 9's ruling 7, which said the auth config points at the JWKS route under publicUrl; it was written without checking ARC-0007, and the records were already right (ARC-0007, ARC-0015). Both reasons for the data URI hold: a Convex cloud deployment cannot fetch a localhost publicUrl, the usual development setup, and the Convex spike did not verify how Convex caches a URL JWKS, so a key added before it signs could be refused for an unknown time. The JWKS route under publicUrl stays for other verifiers. ADDITION. The remaining spike work, alongside AES-GCM and the production-cookie probe, also checks whether changing EVO_AUTH_PUBLIC_KEYS on the deployment is enough for auth.config to pick up the new key, or whether a redeploy is also needed. The documented rotation steps and the keys activate step follow that result, and the activate step stays refused until Convex accepts a token signed by the new key. RULING 2 (what createAuthProxy and getAuth take). The proposal to pass the shared config first is accepted, with these signatures: createAuthProxy(config, { target, clientAddress }, secrets, { logger }) returns the Fetch function the app mounts; target and clientAddress are both required, with no defaults; target is never derived from publicUrl, because the two differ by design; basePath, cookies.prefix and cookies.devMode come from the shared config, so they cannot drift; secrets is fromEnv(env, 'proxy'); the fourth argument is optional. createGetAuth(config, secrets, { logger }) returns getAuth(request); secrets is fromEnv(env, 'render'); the third argument is optional. The factory is named createGetAuth to match createAuth and createAuthProxy: createGetAuth is what core exports and getAuth is the function the app holds. The app writes const getAuth = createGetAuth(config, fromEnv(env, 'render')), so getAuth(request) in the React text stays correct as written. The author named ARC-0004 and ARC-0016 for the signatures, the items that carry the React text and the example app, the generated API reference, and, for ruling 1, the key-rotation docs and the keys activate step. AMENDED BY REVIEW 10 SECTION 3 (BRN-0058), so this record does not state this point as the current plan: the wording \"the activate step stays refused until Convex accepts a token signed by the new key\" is withdrawn; keys activate follows the rule of BRN-0058, worded around evo-auth check and the operator, with no probe route.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -3192,6 +3192,66 @@
         {
           "revision": 1,
           "summary": "Recorded from .design/evo-auth-spec-review-10.md; the lead accepted it on the author's ruling in review 10."
+        },
+        {
+          "revision": 2,
+          "summary": "Review 10 section 3 (BRN-0058): noted that the wording \"the activate step stays refused until Convex accepts a token signed by the new key\" is withdrawn and replaced by the rule of BRN-0058; the rest of the record is unchanged."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0058",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Review 10 section 3: keys activate is gated on evo-auth check and the operator, with no probe route",
+      "description": "Source: .design/evo-auth-spec-review-10.md section 3, the spec author's addendum of 2026-11-11 to section 1's addition (BRN-0057); where it differs from sections 1 and 2, section 3 wins. As with the earlier reviews, the point was settled by the spec's author at the owner's direction, not by the owner (BRN-0018). QUESTION. Section 1 said keys activate stays refused until Convex accepts a token signed by the new key, but the command line cannot observe that: before activation nothing signs with the new key, Convex accepts or refuses a token only inside a Convex function, and the command line cannot rely on any function of the user's app. The options were (a) a probe route on Convex that the command line calls with a short-lived probe token signed by the staged key, and (b) no new surface, with the rule worded around evo-auth check and the operator. RULING. (b), with no probe route and no probe token. The wording \"until Convex accepts a token\" is withdrawn, because it asked for an observation the command line cannot make without new attack surface: a probe token signed with the staged key would be a valid Convex identity for its lifetime, so any app function that only checks that ctx.auth.getUserIdentity() is not null would treat its holder as signed in, and a probe claim protects only code that knows to look for it. A rollback is cheap, because the previous key stays in the public set throughout, so an operator step is enough. The rule depends on the key-pickup result of the local-backend suite (TST-0047, IMP-0041); the records carry both rules and the command-line task follows whichever result is recorded. If a pushless change of EVO_AUTH_PUBLIC_KEYS reaches auth.config: evo-auth keys activate is refused until evo-auth check shows the staged key's thumbprint in the Convex environment's EVO_AUTH_PUBLIC_KEYS; setting the variable is the whole condition and there is no flag. If a redeploy is needed: the same, and the operator also passes --confirm-redeployed; without it activate refuses and prints the step; the docs put \"set the variable, then deploy\" before activation; the flag exists only in this case. Either way activate prints the rollback command, evo-auth keys activate <previous kid>. A deployment without Convex needs nothing new: check compares the public set that deployment reads with the staged key, as it does now. The author named ARC-0007, ARC-0023, IMP-0042 and IMP-0025 for the reworded rule, IMP-0041 and TST-0047 for the result that selects it, the key-rotation docs, and the command-line reference for --confirm-redeployed.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0056",
+        "BRN-0057",
+        "BRN-0058"
+      ],
+      "links": [
+        {
+          "id": "BRN-0057",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Section 3 of review 10 withdraws the activate-step wording of section 1's addition (read BRN-0057 r2, which notes the withdrawal)."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Recorded from .design/evo-auth-spec-review-10.md section 3; the lead accepted it on the author's ruling in review 10."
         }
       ],
       "evidence": []

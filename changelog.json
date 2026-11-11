@@ -367,6 +367,99 @@
         "Notes for later tasks: the packed-manifest check assumes pnpm runs as a script, not as a standalone executable; packages/core/src/index.ts exports nothing yet and IMP-0013 owns it.",
         "The other delivery tasks, in the plan's order."
       ]
+    },
+    {
+      "date": "2026-11-11",
+      "task_id": "TASK-0004",
+      "status": "partial",
+      "summary": "Built and merged five core modules: errors, logger and config validator (IMP-0007), the lint boundaries (IMP-0028), the cookie writer and reader (IMP-0031), redirect validation (IMP-0032) and the secrets loader (IMP-0029). The author's tenth review is in the planning records.",
+      "changes": [
+        "Review 10: the author's tenth review was applied to the planning records (c19361d). Its later ruling on key activation (no probe route or probe token; evo-auth check must show the staged key's thumbprint; --confirm-redeployed only when a redeploy is needed; the rollback command is printed) is in .design/evo-auth-spec-review-10.md (631b363) and not yet in the four records.",
+        "IMP-0007, merged as 046b5e9: AuthError rendered from the code table, the logger, and the config validator with its definition list of settings and environment variables. Review round 1 failed, round 2 passed on 9e47ffc, notes closed in b2ed264.",
+        "IMP-0028, merged as 5af5df2: the lint boundaries in .oxlintrc.json with fixtures and a generated sweep (scripts/check-lint-boundary.mjs). Review rounds 1 to 3 failed on ways round the path bans, round 4 passed on 9de3fce.",
+        "IMP-0031, merged as 80f568d: createCookies(config) builds every Set-Cookie header and reads every auth cookie; verifiedCandidates returns a session id only beside a verified refresh candidate. Review round 1 passed on e6c5bbe, notes closed in 8637493.",
+        "IMP-0032, merged as 3949804 (code only): validateRedirect returns a safe target or the configured fallback with a flag. Review round 1 failed on c7bd6be because a non-ASCII relative path was accepted and is not a legal Location header; round 2 passed on 78ee460.",
+        "IMP-0029, merged as 2f87f8a (code only): fromEnv(env, role) is synchronous, reads the EVO_AUTH_* variables for one role, refuses faults by name and imports keys on first use. Review round 1 passed on 1231266, notes closed in 02ecdcd.",
+        "Lead rulings made during these builds, for the records: fromEnv is synchronous; provider credentials load by presence and createAuth checks the enabled providers; an empty variable is refused; redirect targets are visible ASCII only; one rule for redirect-target text is shared by the config validator and the redirect module; a factory refuses a config that validateConfig did not produce.",
+        "Each sub-agent's worktree, branch and process were removed at its merge."
+      ],
+      "verification": [
+        {
+          "check": "per merge, by the lead on the merged result: the task's tests, pnpm test --bail 1, pnpm lint, pnpm build, validate_traceability.py",
+          "result": "pass",
+          "details": "Recorded in the git notes on 046b5e9 (config, errors and log: 292 tests in 4 files), 5af5df2 (pnpm check:lint exit 0), 80f568d (cookies: 71 tests in 2 files), 3949804 (redirect: 230 tests in 1 file) and 2f87f8a (secrets: 50 tests in 1 file)."
+        },
+        {
+          "check": "full suite on the last merged result (2f87f8a): pnpm test --bail 1, pnpm lint, pnpm build, pnpm run check:packed",
+          "result": "pass",
+          "details": "719 tests in 11 files; lint, build and the packed-manifest check exit 0."
+        },
+        {
+          "check": "review of each whole branch, security included",
+          "result": "pass",
+          "details": "Rounds as listed under changes; each fix commit was read by the lead before the merge."
+        }
+      ],
+      "evidence": [
+        ".design/evo-auth-spec-review-10.md",
+        "packages/core/src/config/validate.ts",
+        ".oxlintrc.json",
+        "packages/core/src/cookies/index.ts",
+        "packages/core/src/redirect/index.ts",
+        "packages/core/src/secrets/index.ts"
+      ],
+      "remaining_work": [
+        "A records pass (branch t3/apply-planning-records-pass) is applying the key-activation ruling and the rules these builds settled to the four planning records. IMP-0029 with TST-0058 and IMP-0032 with TST-0008 are merged in code and still show accepted; they are marked implemented after that pass merges.",
+        "A fix in progress (branch t3/fix-redirect-settings-rule): the config validator accepts afterSignInUrl, afterSignOutUrl and signInUrl values that validateRedirect would refuse, such as a non-ASCII path.",
+        "Lint limits: backslash and percent-encoded spellings and ?query suffixes pass lint and are refused by the build; type-only import(), import.meta.resolve, non-literal dynamic import() and declare module are out of oxlint's reach; the @evo-auth/core/storage/** allow-list could name the exact entry; the generator for the repeated pattern lists is not committed (a copy is in temp/kept/lint-9de3fce).",
+        "Secrets notes: a source comment says '(lead ruling)', wording unsuited to open-source code; readEcJwk repeats the private readJwk of crypto/ecdsa.ts; one message covers every key-import failure.",
+        "Other notes: cookies, redirect and secrets are not exported from packages/core/src/index.ts (IMP-0013 owns it); verifyEs256 accepts high-S signatures; nothing stops a caller passing the wrong HMAC key to verifyRefresh; the packed-manifest check assumes pnpm runs as a script; IMP-0001 still shows accepted.",
+        "The other delivery tasks, in the plan's order; the storage interface (IMP-0008) is being built."
+      ]
+    },
+    {
+      "date": "2026-11-11",
+      "task_id": "TASK-0004",
+      "status": "partial",
+      "summary": "Merged the shared redirect-target rule for config settings and the records pass after the first builds; recorded the author's ruling on synchronous key thumbprints; marked redirect validation implemented.",
+      "changes": [
+        "Redirect settings fix, merged as 398ecb9: afterSignInUrl, afterSignOutUrl and signInUrl are checked by the same text rule as validateRedirect (checkRedirectTarget in packages/core/src/redirect/target.ts). Review round 1 failed on 9f20b20 because the refusal text gave no hint for a non-ASCII path or host or a query without a slash; round 2 passed on 7e4831c.",
+        "Review 10 section 4 (88e5a0e): the spec's author ruled that core gets its own synchronous SHA-256, used only for RFC 7638 thumbprints of public keys, so Convex's authConfigProvider entry can be built synchronously; Web Crypto keeps every hash of secret or token material and is the test oracle. Not yet in ARC-0007, IMP-0030, TST-0059, ARC-0015 or IMP-0040.",
+        "Records pass, merged as 592a291 (branch commit e79f18a): 57 items changed by one revision each and BRN-0058 (key activation) was added. It carries the key-activation ruling and the rules the first builds settled: isValidatedConfig is added by IMP-0044, validateConfig becomes a root export, IMP-0013 depends on IMP-0021 and IMP-0044, IMP-0042 depends on IMP-0041 and IMP-0029, cookie Max-Age is rounded down with under one second left treated as session_ended, and the rate limiter reports whole seconds rounded up, at least 1.",
+        "After that merge the file map was brought in line by temp/planning/sync_file_map.py: 18 source and test files had their trace comment line updated, nothing else.",
+        "IMP-0032 and TST-0008 marked implemented (3102d88) after the merged code was checked against their updated text.",
+        "The agents' worktrees, branches and processes for the redirect fix and the records pass were removed at their merges."
+      ],
+      "verification": [
+        {
+          "check": "lead checks on 398ecb9: pnpm test:core test/config test/redirect --bail 1, pnpm test --bail 1, pnpm lint, pnpm build, validate_traceability.py, pnpm run check:packed",
+          "result": "pass",
+          "details": "480 tests in 3 files; 763 tests in 11 files; lint and build exit 0; 311 items, 376 files; packed-manifest check exit 0. In the git note on 398ecb9."
+        },
+        {
+          "check": "lead checks on 592a291: records_diff.py against 80f568d, validate_traceability.py --base HEAD~1, validate_records.py --ready, pnpm test --bail 1, pnpm lint, pnpm build",
+          "result": "pass",
+          "details": "57 items changed, each by one revision and one history entry, no status or evidence change; 312 items, 376 files; 763 tests in 11 files; lint and build exit 0. In the git note on 592a291."
+        },
+        {
+          "check": "validate_traceability.py and validate_records.py --ready on 3102d88",
+          "result": "pass",
+          "details": "Both exit 0."
+        }
+      ],
+      "evidence": [
+        ".design/evo-auth-spec-review-10.md",
+        "packages/core/src/redirect/target.ts",
+        "packages/core/src/config/validate.ts",
+        "PRD/implementation.json"
+      ],
+      "remaining_work": [
+        "IMP-0029 and TST-0058 are merged in code and still show accepted: their updated text names three cases the merged tests do not prove (a signing key whose d does not belong to its x and y is refused at first use; extra members of a public entry are stripped; a comment says 'lead ruling'). A conformance fix is in progress on branch t3/fix-secrets-loader-conformance; they are marked implemented after it merges.",
+        "IMP-0008 (storage interface, flow registry, in-memory adapter) is built on branch t3/imp-0008-storage-flow-registry at d3b4b20 and in review. IMP-0030 (signing keys, JWKS, rotation plan) is being built on branch t3/signing-keys-jwks-rotation.",
+        "A records addendum is owed: review 10 section 4 into ARC-0007, IMP-0030 and TST-0059; ARC-0015 and IMP-0040 still build the data URI from the raw EVO_AUTH_PUBLIC_KEYS; whatever IMP-0030 adds to the secrets module into ARC-0031, IMP-0029 and TST-0058; providerCredentials returns the same frozen object each call, where the record says a fresh plain object; name redirect/target.ts where the shared redirect rule is recorded; the history of ARC-0004, IMP-0007 and TST-0057 says the Location-header rule is not in the merged validator, and it merged in 398ecb9; VerifiedCandidate is declared under storage.",
+        "Note: two bundled copies of core would make isValidatedConfig refuse every config; it fails loudly.",
+        "Ready and waiting for a free agent slot: IMP-0034, IMP-0038, IMP-0044, IMP-0047. The notes carried in the previous entry still stand."
+      ]
     }
   ]
 }
