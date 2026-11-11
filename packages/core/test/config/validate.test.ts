@@ -554,14 +554,15 @@ describe("TST-0057 configuration validator", () => {
 // that validates never holds a target validateRedirect would refuse or a Location header cannot carry.
 describe("redirect-target settings follow the redirect module's rule", () => {
   const TARGET_SETTINGS = ["afterSignInUrl", "afterSignOutUrl", "signInUrl"] as const;
-  const LISTED = ["https://app.example.com", "https://docs.example.com:8443"];
+  // The xn-- origin is listed so the non-ASCII host case is refused for its form alone.
+  const LISTED = ["https://app.example.com", "https://docs.example.com:8443", "https://xn--bcher-kva.example"];
 
   function withTarget(setting: string, value: string): Record<string, unknown> {
     return { ...base(), allowedRedirectOrigins: LISTED, [setting]: value };
   }
 
   const FORM_PROBLEM =
-    "must be written as a URL parser writes it back: lower-case scheme and host, no default port, no dot segments (a bare origin may leave out the final /)";
+    "must be written as a URL parser writes it back: lower-case scheme and host, the host in its ASCII (xn--) form, no default port, no dot segments, a / before any ? or #, and non-ASCII characters in the path, query and fragment percent-encoded (a bare origin may leave out the final /)";
 
   const refused: readonly { readonly name: string; readonly value: string; readonly problem: string }[] = [
     {
@@ -573,6 +574,14 @@ describe("redirect-target settings follow the redirect module's rule", () => {
     { name: "a path with a space", value: "/zq sentinel", problem: "must not contain spaces or other whitespace" },
     { name: "an absolute URL with an explicit default port", value: "https://app.example.com:443/zq-sentinel", problem: FORM_PROBLEM },
     { name: "an absolute URL with an upper-case host", value: "https://APP.EXAMPLE.COM/zq-sentinel", problem: FORM_PROBLEM },
+    // Review round 1: values an owner writes naturally, refused with a message that says what to change.
+    {
+      name: "an absolute URL with a non-ASCII path",
+      value: "https://app.example.com/zq-sentinel-главная",
+      problem: FORM_PROBLEM,
+    },
+    { name: "an absolute URL with a non-ASCII host", value: "https://bücher.example/zq-sentinel", problem: FORM_PROBLEM },
+    { name: "an absolute URL with a query and no / before it", value: "https://app.example.com?zq-sentinel=1", problem: FORM_PROBLEM },
   ];
 
   const accepted: readonly { readonly name: string; readonly value: string }[] = [

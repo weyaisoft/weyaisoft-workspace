@@ -4177,7 +4177,7 @@
           "review_note": "Reviewed against revision 9 (review 9 contract: buckets, ranges, retention, proxy-secret entry, method_not_allowed, test/log path)."
         }
       ],
-      "reviewed_sha256": "b7cfaffe23eb05094b5f5dd6b97b36fd9acb9d9babc1e95b9f56ee115736b51e"
+      "reviewed_sha256": "07157fad3b5502219ed227cf55b852e5ff9418a3652886c2cb80a3b0ee58806f"
     },
     {
       "path": "packages/core/src/config/index.ts",
@@ -6359,7 +6359,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 7."
         }
       ],
-      "reviewed_sha256": "d3e7feaff28f604bb3a62efc64d0a0667a790a634e29388a63b285bb8160ca84"
+      "reviewed_sha256": "8697514bb34e93dfb4840482732829bf8578ba4b6e9c2a21af44c211f475554b"
     },
     {
       "path": "packages/core/src/storage/index.ts",
@@ -7380,7 +7380,7 @@
           "review_note": "Reviewed against revision 8 (review 9 additions: each bound incl. the seven buckets, fractional values, unknown bucket, logger in config)."
         }
       ],
-      "reviewed_sha256": "4ba7e25ce5f3ebef07e05573e89e179d1360197af5b7943deb22ba73e7ceaa20"
+      "reviewed_sha256": "82e06438dd2963a0933c33772057a13ee47b5a1ee8aba20d999d8dec4a3f0402"
     },
     {
       "path": "packages/core/test/cookies/candidates.test.ts",

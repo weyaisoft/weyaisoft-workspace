@@ -5,7 +5,7 @@
 // hands back the origin for that. Every value it accepts is a legal Location header value, written exactly as given.
 
 /** The longest redirect target accepted, in characters. */
-export const MAX_REDIRECT_LENGTH = 2_048;
+const MAX_REDIRECT_LENGTH = 2_048;
 
 /**
  * The outcome of checkRedirectTarget. An accepted relative path has no origin; an accepted absolute URL carries its
@@ -55,7 +55,8 @@ function checkRelative(value: string): RedirectTargetCheck {
 
 /**
  * An absolute value must be an http or https URL without user information, written exactly as the URL standard
- * serialises it (lower-case scheme and host, no default port, no empty user information, no dot segments), so a
+ * serialises it (lower-case scheme and host, the host in ASCII xn-- form, no default port, no empty user
+ * information, no dot segments, a / before any ? or #, non-ASCII percent-encoded), so a
  * spelling that differs from a listed origin in case, port or form is refused rather than normalised. A bare origin
  * without the final / is accepted as written.
  */
@@ -76,7 +77,7 @@ function checkAbsolute(value: string): RedirectTargetCheck {
   return {
     ok: false,
     problem:
-      "must be written as a URL parser writes it back: lower-case scheme and host, no default port, no dot segments (a bare origin may leave out the final /)",
+      "must be written as a URL parser writes it back: lower-case scheme and host, the host in its ASCII (xn--) form, no default port, no dot segments, a / before any ? or #, and non-ASCII characters in the path, query and fragment percent-encoded (a bare origin may leave out the final /)",
   };
 }
 

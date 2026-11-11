@@ -113,7 +113,7 @@ const DAY = 86_400;
  * Location header.
  */
 const REDIRECT_TARGET_LIMITS =
-  "a relative path starting with exactly one / (not // or /\\), with no backslash and only visible ASCII characters (U+0021 to U+007E; percent-encode any other character), or an absolute http or https URL with no user name or password, written exactly as a URL parser writes it back (lower-case scheme and host, no default port, no dot segments; a bare origin may leave out the final /), whose origin is in allowedRedirectOrigins; no spaces, other whitespace or control characters; at most 2,048 characters";
+  "a relative path starting with exactly one / (not // or /\\), with no backslash and only visible ASCII characters (U+0021 to U+007E; percent-encode any other character), or an absolute http or https URL with no user name or password, written exactly as a URL parser writes it back (lower-case scheme and host, the host in its ASCII (xn--) form, no default port, no dot segments, a / before any ? or #, and non-ASCII characters in the path, query and fragment percent-encoded; a bare origin may leave out the final /), whose origin is in allowedRedirectOrigins; no spaces, other whitespace or control characters; at most 2,048 characters";
 
 function rateLimitSettings(): SettingDefinition[] {
   return RATE_LIMIT_BUCKETS.flatMap((b): SettingDefinition[] => [
