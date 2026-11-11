@@ -1481,6 +1481,117 @@ decisions:
       - "The app doesn't show the report yet; it is read through the procedure."
       - "The audit's job row takes its id from a sequence: the Fork deletes a scheduled run's row only after the run, so the run that schedules the next batch must not count its own row as outstanding."
       - "A world load still re-tries the example change sets after every batch, so a 50,000-capsule load has slowed since spike S4; on PRD/triage.md."
+  - id: screen_check_on_drawn_store_image
+    date: "2026-11-10"
+    title: The screen check draws a store-backed app's image from a snapshot of the store's image, the profile's stored values and the profile
+    status: accepted
+    context: >-
+      Goal 24 slice f (REQ-0046) accepts a rollback only when "the screen check passes afterwards". The screen check
+      (app/screen-check.mjs) draws an image file through the app's static ?image= path, where the runtime opens the image
+      it is given. The image a store-backed app draws carries the profile's stored values in its store layers (shared,
+      personal, global_override), which the image schema forbids, so the static path's runtime refused them and the check
+      failed on any image with a stored value, before or after a rollback.
+    decision: >-
+      Decided by the builder (wwud; owner can overturn). The store-backed app exposes window.capsuleSnapshot(): the
+      image as the store emitted it, the profile's stored values and the profile, as window.capsuleBoxes exposes boxes.
+      The static path takes ?values= (a list of capsuleer/setting-value@1 documents, each checked as one the store sends)
+      and ?profile=, and draws as the store-backed app does: the runtime opens the image as given and the values are fitted
+      in for drawing (withStoredValues). screen-check.mjs takes such a snapshot file in place of an image file, serves its
+      image and values, and reads what each capsule should show from the image the app drew (window.capsuleImage).
+      --faults stays on image files.
+    consequences:
+      - "app/src/App.tsx (capsuleSnapshot, the static path's values), app/src/store.ts (storedValues), app/screen-check.mjs (snapshot files), app/rollback-screen.test.mjs (the screen check before three saves, after them and after a rollback)."
+      - "An image file runs as before; a snapshot without a list of values and a profile, or a stored value that isn't a setting-value document for that profile, is refused."
+  - id: command_follows_focus
+    date: "2026-11-10"
+    title: The command bar reads its text with the capsule that had focus, and marks the capsule the text is on without taking keyboard focus
+    status: accepted
+    context: >-
+      Goal 25 slice a (REQ-0048) - "suggests only what the focused capsule can do ... and focuses a capsule as soon as its
+      name is typed". The command field holds keyboard focus while the person types, so moving keyboard focus to a named
+      capsule would stop the typing, and the grammar required every command's first step to name its capsule.
+    decision: >-
+      Decided by the builder (wwud; owner can overturn). The focused capsule is the one that last had keyboard focus
+      outside the command line before its field got focus. The runtime reads a command with it (command_on, the host's
+      optional "focus"): a first step whose first word is an action of the focused capsule is on it, as a follow-up is on
+      the previous step's capsule, and where the first capsule goes its actions are offered first, then every capsule. A
+      focus that isn't a capsule in the image is refused; the app leaves out one its image no longer has. The reply names
+      the capsule the text is on ("on": the last capsule it reached, as soon as a name is whole, else the focused one, with
+      its title). While the field has focus the app marks that capsule in the shell (a dashed accent outline,
+      data-command-on), scrolls it into view and says "On {capsule}" under the field, so it is named in words as well as
+      by colour; keyboard focus stays in the field.
+    consequences:
+      - "crates/capsule-runtime/src/command.rs (read, command_on, On, reply_on), crates/capsule-runtime-wasm (focus, on), app/src/runtime.ts, app/src/command.tsx (the line's focus, the mark, On {capsule}), app/src/style.css, packages/cas/frame/text.en-GB.json (cas.command.on)."
+      - "A command read without a focus is unchanged except that its reply also names the capsule it is on."
+  - id: command_preview_apart
+    date: "2026-11-11"
+    title: While a command previews, the shell raises no signal or layout box into the live session, starts no machine there and records no live history; its latency is measured per keystroke to the next paint
+    status: accepted
+    context: >-
+      Goal 25 slice d (REQ-0048) - "preview latency is measured at 1440 and 375 px; preview events and timers stay apart".
+      The preview was already a pure image: the bar runtime, its machines and their timers run on the world as saved, and
+      nothing is saved before Enter. But the frame's signal and layout-box passes (goals 14 and 15) and goal 24e's live
+      history measured whatever the shell drew, so a preview that moved a capsule told the live session's scripts it
+      moved, and recorded the preview as what the capsule showed; and each capsule drawn asked the live runtime to start its
+      show and pop-out machines, so a capsule only the preview showed started them in the live session.
+    decision: >-
+      Decided by the builder (wwud; owner can overturn). While the command line's text previews, the frame hands the
+      signal and layout-box passes no raise, so nothing is told to the live session (and the signal pass keeps what it
+      was last told); draws its capsules through a runtime whose draw starts nothing; and holds the live history: nothing
+      is recorded and its run doesn't break, because the live world hasn't moved. Once the text is cleared or saved, what
+      is drawn then is compared with what the live session was last told, so a cleared preview raises nothing and a saved
+      one raises the change once, and each capsule drawn then is drawn through the live runtime. Latency is each
+      keystroke's keydown to the frame painted after it (a frame callback, then a task), one key at a time in the built
+      app at 1440 and 375 px: a command typed, then its last value edited over and over, where most keys preview. The
+      browser test reports the median, p95 and max of all keys and, apart, of those whose frame showed a preview. No
+      target is set: REQ-0048 asks for it measured and reported.
+    consequences:
+      - "app/src/App.tsx (raiseLive, frameRuntime, the held live history), app/src/live-history.tsx (held), app/src/signals.ts (no clear without a raise), app/src/preview-apart.test.tsx, app/command-browser.test.mjs (the latency test)."
+      - "A named layout previewed from the menu (ticket 2580) still draws through the same passes; it is outside REQ-0048's command preview and is on PRD/triage.md."
+  - id: command_effect_requests
+    date: "2026-11-11"
+    title: A command's effects are kept in the store as requests awaiting the person's approval, tied to the revision the command made; Approve runs one through the app's effect handlers, Deny refuses it, and a refused, expired or failed one offers a rollback
+    status: accepted
+    context: >-
+      Goal 25 slice c (REQ-0048) - "outside effects wait as pending, ask for approval, survive a restart, and a refusal offers
+      rollback". Commands until now only set and reset settings; the core catalogue's effects (goal 13) ran only from a
+      machine run, through the app's effect handlers, and a request handler said approval had no screen yet.
+    decision: >-
+      Decided by the builder (wwud; owner can overturn). A command step may name a core catalogue effect that has a
+      request lifetime (notify, open_capsule), its ports by name in the catalogue's order. Every effect a command names
+      waits for approval: none runs as it is typed or saved. Enter saves the command through a new store reducer,
+      apply_command, which checks each request (an effect a command may request, exactly its ports, each a string that fits
+      its port) and saves the change set and the requests in one transaction, each awaiting, tied to the revision the change
+      set made; a command naming only effects saves an empty change set. The requests live in the store's effect_request
+      table, so they outlast a restart; settle_request settles one of the profile's own once, as done, failed (with why) or
+      refused, never after its request lifetime, after which effect_requests reads it as expired. The command line lists the
+      profile's requests (awaiting, and those ended within the longest request lifetime) with Approve and Deny. Approve
+      settles the request done first, so nothing runs that the store didn't take as approved, then hands the effect to the
+      app's effect handlers as a machine run would; an app with none settles it failed. A refused, expired or failed request
+      offers "Roll back to before revision N", which opens goal 24's rollback panel at the revision before the command's.
+    consequences:
+      - "crates/capsule-runtime/src/command.rs (effect steps), fork/capsule-store/src/lib.rs, module.rs and native.rs (effect_request table, apply_command, settle_request, effect_requests), app/src/store.ts (saveCommand through apply_command, loadEffectRequests, settleRequest), app/src/command.tsx (pending status, the requests list), app/src/bar-runtime.ts (hand), packages/cas/frame/text.en-GB.json."
+      - "Effects without a request lifetime (retokenise, reset_signals) can't be named in a command."
+      - "The effect handlers report no failure, so an approved effect that does nothing visible (a navigate to a capsule not drawn) still reads done."
+  - id: command_stale_enter
+    date: "2026-11-11"
+    title: An Enter on a world that moved since the preview saves only when the command reads to the steps previewed, else it shows the new preview and asks for Enter again
+    status: accepted
+    context: >-
+      Goal 25 slice b (REQ-0048) - "the preview follows a live update while typing; a stale Enter is worked out again and
+      asked". The preview is the text read on the values the shell last read, which the live store keeps current; Enter
+      reads the text again on the store's latest image and values, which may have moved since the person looked.
+    decision: >-
+      Decided by the builder (wwud; owner can overturn). Enter sends what the person saw: the steps the text previewed, or
+      none. When the store's revision differs from the one the shell last read and the steps the text reads to on the
+      latest world differ from those (or the text previewed none), nothing is saved: the shell reads the store again, so the
+      preview shows the command on the latest world, and the field says "Not saved: the app changed since the preview,
+      which now shows the command on it. Press Enter again to save it." The next Enter, on the world now shown, saves. When
+      the steps are the same, a moved world is no reason to ask, and Enter saves. A refusal on the latest world is shown as
+      before.
+    consequences:
+      - "app/src/command.tsx (runCommand's seen and the changed outcome, the line's changed status), packages/cas/frame/text.en-GB.json (cas.command.changed)."
+      - "The steps are compared whole (capsule, action and arguments), so a step that resolves to another capsule after a rename counts as changed."
   - id: app_checks_before_sending
     date: "2026-11-11"
     title: The app checks each change set with the compiler built for WebAssembly against the world it holds, and sends it unchecked when it holds no world at its base

@@ -58,7 +58,7 @@ export interface RendererView {
   boxes?: BoxOf
   // An app_map's Locate (goal 23, src/locate.tsx): shows the capsule in the shell, or gives the reason it can't.
   locate?: (id: string) => string | undefined
-  // A history's drawn image and locale, which its rollback panel reads capsule titles, setting labels and layers from
+  // A history's or command line's drawn image and locale, which its rollback panel reads capsule titles, setting labels and layers from
   // (src/rollback.tsx).
   world?: { image: AppImage; locale: string }
 }

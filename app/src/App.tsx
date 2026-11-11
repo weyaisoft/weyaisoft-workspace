@@ -37,7 +37,7 @@ import { useSignals, type Status } from './signals'
 import { useLiveHistory } from './live-history'
 import { capsuleState, isEmpty, StoreStateContext, useOverdue, type CapsuleState, type StoreState } from './capsule-state'
 import { countBadge, drawsOutputs, statusLine } from './status-line'
-import { fittedImage, type StoredValueError } from './store'
+import { fittedImage, storedValues, withStoredValues, type StoredValue, type StoredValueError } from './store'
 import { RedrawBanner, RedrawContext, imageWords, useRedraw } from './redraw'
 import { useKeepFocus, useLiveStore } from './live-store'
 import { boundSetting, SettingAnnouncer, SettingEditContext, useSettingEdits } from './setting-field'
@@ -55,7 +55,8 @@ export interface CapsuleBox {
   centre: Point
   corners: { topLeft: Point; topRight: Point; bottomRight: Point; bottomLeft: Point }
 }
-declare global { interface Window { capsuleBoxes?: () => CapsuleBox[] } }
+declare global { interface Window { capsuleBoxes?: () => CapsuleBox[]; capsuleImage?: () => AppImage
+  capsuleSnapshot?: () => { image: AppImage; values: StoredValue[]; profile: string } } }
 
 // In document order, so the same drawing always lists the same way, however its elements registered (ticket 2451): a
 // capsule that remounts re-registers at the map's end, which used to move it in the list.
@@ -274,18 +275,50 @@ interface ImageViewProps {
   registry?: Record<string, Renderer>; contracts?: Record<string, Contract>
 }
 const noErrors: StoredValueError[] = [], fresh: StoreState = { stale: false }
+// What the frame's capsules are drawn through while a command previews (goal 25d): nothing starts in the live session.
+const drawNothing = () => {}
 export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRuntime, storedErrors = noErrors, store, compiled, notices, storeState = fresh, registry = renderers, contracts = rendererContracts }: ImageViewProps) {
   const elements = useRef(new Map<string, HTMLElement>())
   // A command line's text and what it said outlive a store refresh's redraw, as the fields' drafts do (src/command.tsx).
-  const commands = useCommandLines(compiled, store, locale)
+  const commands = useCommandLines(compiled, store, locale, barRuntime?.hand)
   // So does the History page's read, its rollback panel and where its focus was (src/history.tsx).
   const history = useHistoryMemory()
   // While a command line's text reads to steps, the shell draws what saving them would give (goal 5); otherwise, and once
   // the text is cleared, the world as saved. Either way a setting value that hasn't its setting's type is taken out
   // before anything reads it, with an error on its capsule (goal 6, src/store.ts fittedImage).
-  const fitted = useMemo(() => fittedImage((commands.preview && compiled && store?.values
-    ? commandPreview(compiled, store.values, commands.preview, store.address.profile) : undefined) ?? saved),
-  [commands.preview, compiled, store, saved])
+  const previewed = useMemo(() => commands.preview && compiled && store?.values
+    ? commandPreview(compiled, store.values, commands.preview, store.address.profile) : undefined,
+  [commands.preview, compiled, store])
+  const fitted = useMemo(() => fittedImage(previewed ?? saved), [previewed, saved])
+  // Goal 25d (REQ-0048): a command's preview stays in its worldline. While it draws, the signals and layout boxes its
+  // drawing would raise never reach the live session's machines and scripts, no live history records it, and a capsule
+  // only the preview draws starts no machine in the live session; once the text is cleared or saved, what is drawn then
+  // is compared with what the live session was last told, and each capsule drawn then is drawn through it again.
+  const previewing = !!previewed
+  const raiseLive = previewing ? undefined : barRuntime?.raise
+  // The programs whose status or count the live frame has read since the world as saved last changed: while text
+  // previews, only those are read or watched through the live session, so a program only the preview draws is never
+  // evaluated or stepped. The set starts again only on a frame that isn't previewing, so a runtime redraw or a store
+  // refresh during a preview keeps the live capsules' status lines and watches.
+  const liveReads = useRef({ saved, programs: new Set<string>() })
+  if (!previewing && liveReads.current.saved !== saved) liveReads.current = { saved, programs: new Set<string>() }
+  const reads = liveReads.current.programs
+  // Watching keeps the runtime's own identity, which holds across its redraws, so a watched capsule isn't subscribed again.
+  const liveWatch = barRuntime?.watch
+  const watch = useMemo(() => liveWatch && (previewing
+    ? (program: string, notify: () => void) => reads.has(program) ? liveWatch(program, notify) : () => {}
+    : (program: string, notify: () => void) => { reads.add(program); return liveWatch(program, notify) }), [previewing, liveWatch, reads])
+  const frameRuntime = useMemo(() => {
+    if (!barRuntime) return barRuntime
+    const { status, count, stamp } = barRuntime
+    if (!previewing) return { ...barRuntime, watch,
+      status: status && ((program: string) => { reads.add(program); return status(program) }),
+      count: count && ((program: string) => { reads.add(program); return count(program) }) }
+    return { ...barRuntime, draw: drawNothing, watch,
+      status: status && ((program: string) => reads.has(program) ? status(program) : undefined),
+      count: count && ((program: string) => reads.has(program) ? count(program) : undefined),
+      stamp: stamp && ((program: string) => reads.has(program) ? stamp(program) : 0) }
+  }, [previewing, barRuntime, reads, watch])
   const source = fitted.image
   // An app capsule with no home is a root; so is one whose home places it nowhere (a loop, a missing capsule or host,
   // goal 6), which can only be drawn as one, its placement error shown on it.
@@ -297,6 +330,14 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
   // Where the person put capsules from their menus this session (ticket 2019) stands in for the stored placement.target,
   // as a new image, so everything redraws in place as it does for a live update.
   const placed = useMemo(() => withTargets(source, moved.targets), [source, moved.targets])
+  // Goal 24f (REQ-0046): the image the person's app draws now - the store's image with their stored values fitted in and
+  // this session's placements - read as window.capsuleBoxes is, so the screen check can run on what the store-backed shell
+  // shows (app/screen-check.mjs takes it as an image file).
+  useEffect(() => {
+    const read = () => placed
+    window.capsuleImage = read
+    return () => { if (window.capsuleImage === read) delete window.capsuleImage }
+  }, [placed])
   // A named layout previewed from the menu (ticket 2580) draws in place of the person's own values; the menu itself keeps
   // reading the person's own image.
   // Goal 12: the drag and layout-switch machines run in the bar runtime beside the bar and pop-out machines.
@@ -356,7 +397,7 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
   const shownPage = useMemo(() => pageId !== undefined && !pages.includes(pageId) &&
     (refusedEntriesOf(compiled ?? saved).some(entry => entry.id === pageId) || layout.unplaced.has(pageId)) ? undefined : pageId,
   [pageId, pages, compiled, saved, layout])
-  const frame = useFrameState(root, pages, shownPage, barRuntime, barSizes)
+  const frame = useFrameState(root, pages, shownPage, frameRuntime, barSizes)
   // Goal 15: each capsule that switches on a signal is told when it flips (src/signals.ts). A capsule with no client box
   // (display: none, as a hidden form) isn't drawn. Its status is error while the runtime left it out or its alert says a
   // machine or script of it failed, otherwise the state its frame shows (goal 21: stale, loading or empty), or ready.
@@ -370,13 +411,13 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
     token: barRuntime?.token,
     status: id => barRuntime?.leftOut?.[id] !== undefined || barRuntime?.errorFor(id) !== undefined ? 'error'
       : (elements.current.get(id)?.dataset.capsuleState as Status | undefined) ?? 'ready',
-  }, barRuntime?.raise)
+  }, raiseLive)
   // Goal 24e: each capsule that keeps a live history is recorded as it is drawn now - never a redraw of a past revision.
   const redrawing = !!useContext(RedrawContext)?.state?.drawn
   useLiveHistory(image, store?.address, id => {
     const element = elements.current.get(id)
     return element?.isConnected && element.getClientRects().length ? measureCapsule(id, element).box : undefined
-  }, id => signals.values(id), redrawing)
+  }, id => signals.values(id), redrawing, previewing)
   const states = useMemo(() => ({ ...storeState, changed: signals.refresh }), [storeState, signals])
   // What a live machine run asks the app to do (goal 13): its notices show with the store's own.
   const effectNotices = useEffectHandlers(barRuntime, image, locale, pages, frame.choosePage, elements.current, root, signals)
@@ -407,7 +448,7 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
     return () => { detach(); if (window.capsuleBoxes === measure) delete window.capsuleBoxes }
   }, [placed, root, locale, pageId, registry, contracts])
   // Goal 14: each capsule whose behaviour.spatial is on is told its box after a layout pass or a resize (src/spatial.ts).
-  useLayoutBoxes(image, () => measureCapsules(elements.current), barRuntime?.raise)
+  useLayoutBoxes(image, () => measureCapsules(elements.current), raiseLive)
   // The picked theme's tokens are custom properties on the app root, which every capsule's style reads (ticket 2679).
   // Goal 22: it follows the device's light or dark setting and the app's theme rules by page and time of day.
   const scheme = useColourScheme(), now = useThemeClock(useMemo(() => ruleEdges(image, root), [image, root]))
@@ -826,7 +867,7 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
         status={status} count={count} state={state} stateId={stateId} map={renderer === 'app_map' ? map() : undefined}
         boxes={renderer === 'app_map' ? boxes : undefined}
         locate={renderer === 'app_map' ? locate : undefined}
-        world={renderer === 'history' ? { image, locale } : undefined}
+        world={renderer === 'history' || renderer === 'command' ? { image, locale } : undefined}
         part={name => ({ 'data-part': name, 'data-part-of': id })}
         folded={folds.folded(id)} fold={foldable(capsule) ? () => folds.toggle(id) : undefined} /></>
   }
@@ -1020,6 +1061,16 @@ export function App() {
   const installed = useRef(false)
   if (barRuntime.ready) installed.current = true
   useKeepFocus(shown.image)
+  // Goal 24f (REQ-0046): what the store-backed app draws from - the image as the store emitted it, the profile's stored
+  // values and the profile - so the screen check can draw the same (app/screen-check.mjs takes it as a snapshot file, and
+  // ?image=&values=&profile= below draws it as this app does).
+  useEffect(() => {
+    const compiled = view.compiled, store = view.store
+    if (!compiled || !store?.values) return
+    const values = store.values, read = () => ({ image: compiled, values, profile: store.address.profile })
+    window.capsuleSnapshot = read
+    return () => { if (window.capsuleSnapshot === read) delete window.capsuleSnapshot }
+  }, [view.compiled, view.store])
   useEffect(() => {
     if (live.active) return
     const controller = new AbortController()
@@ -1028,7 +1079,16 @@ export function App() {
         const response = await fetch(query.get('image') ?? defaultImage, { signal: controller.signal })
         if (!response.ok) throw Error(`Cannot load app image: HTTP ${response.status}.`)
         const image = await readImage(await response.json())
-        if (!controller.signal.aborted) setLoaded({ image })
+        // With ?values= (a list of stored setting values) and ?profile=, the image is drawn with them fitted in, as the
+        // store-backed app draws its stored values: the runtime opens the image as given (goal 24f).
+        const at = query.get('values')
+        if (at === null) { if (!controller.signal.aborted) setLoaded({ image }); return }
+        const profile = query.get('profile')
+        if (!profile) throw Error('An image drawn with stored values names their profile (?profile=).')
+        const reply = await fetch(at, { signal: controller.signal })
+        if (!reply.ok) throw Error(`Cannot load stored values: HTTP ${reply.status}.`)
+        const drawn = withStoredValues(image, storedValues(await reply.json(), profile), profile)
+        if (!controller.signal.aborted) setLoaded({ image: drawn.image, compiled: image, errors: drawn.errors })
       } catch (error) { if (!controller.signal.aborted) setLoaded({ error: (error as Error).message }) }
     }
     void load()

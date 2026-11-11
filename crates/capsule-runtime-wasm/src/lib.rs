@@ -8,7 +8,9 @@
 //! command (ticket 2785) reads command text against the session's image and the stored values given, as
 //! {"op":"command","session":N,"text":"...","stored":[[store,capsule,setting,JSON]]}. Its reply is a result either
 //! way: {"steps":[{capsule,action,setting,value?}]}, or {"refused":{at,reason,choices}} for text the grammar or the
-//! image refuses. It saves nothing.
+//! image refuses. It saves nothing. A command may name the capsule that has focus, "focus":"<id>" (goal 25a): a first
+//! step may then be on it unnamed. Either reply adds "on":{capsule,title}, the capsule the text reached last (else the
+//! focused one), when there is one.
 //! run may name the chain an earlier run's reply gave back, {"op":"run",...,"chain":{...}}, to continue that run's
 //! causal chain (decision host_raised_chains); its reply's "chain" is the chain as spent, or null when the run changed
 //! nothing. A failed run counts as a change, and so does a success when the run says "failed_before": true (the host
@@ -201,7 +203,7 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
         "machine_event" => &["op","session","machine","instance","event","inputs","trace"],
         "run" => &["op","session","script","trigger","inputs","chain","failed_before"],
         "evaluate" => &["op","session","program","inputs"],
-        "command" => &["op","session","text","stored"],
+        "command" => &["op","session","text","stored","focus"],
         "token" => &["op","session","capsules","stored"],
         "keep" => &["op","session","kept"],
         "inspect" | "close" => &["op","session"],
@@ -250,6 +252,8 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
     let instance = v.get("instance").map(|_| text(&v,"instance")).transpose()?;
     // A machine run the host asks to trace (goal 13) replies with its trace document under this run id.
     let trace = v.get("trace").map(|_| text(&v,"trace")).transpose()?;
+    // A command may name the capsule that has focus (goal 25a).
+    let focus = v.get("focus").map(|_| text(&v,"focus")).transpose()?;
     // The causal chain a run continues: the one an earlier run's reply gave back (decision host_raised_chains).
     let chain = match v.get("chain") { None | Some(Json::Null) => None, Some(given) => Some(Chain::from_json(given).map_err(refused)?) };
     // The host shows this script's last failure, so a success that clears it changes what the host shows.
@@ -290,7 +294,7 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
             "run" => session.run_in_chain(name,argument,&inputs,chain,failed_before).map_err(refused)
                 .map(|(run,chain)| { let mut r = script(run); r["lasting"] = lasting(session); r["chain"] = chain.map_or(Json::Null,|c| c.to_json()); r }),
             "evaluate" => session.evaluate(name,&inputs).map(|e| e.to_json()).map_err(refused),
-            "command" => Ok(capsule_runtime::command::reply(&session.command(name,&inputs))),
+            "command" => { let (result,on) = session.command_on(name,&inputs,focus); Ok(capsule_runtime::command::reply_on(&result,&on)) }
             "token" => {
                 let (mut tokens, mut refusals) = (serde_json::Map::new(), serde_json::Map::new());
                 for capsule in capsules {

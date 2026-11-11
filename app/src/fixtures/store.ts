@@ -90,7 +90,7 @@ export function row(doc: ValueDocument, index = 0) {
 export interface StateRow { capsule: string; field: string; profile: string; value: unknown; revision: number }
 type Procedure = 'app_image' | 'setting_values' | 'person_state' | 'apply_change_set' | 'read_world_revision' | 'history' | 'undo_change_set'
   | 'setting_values_as_of' | 'setting_values_as_of_time' | 'lasting' | 'rollback_plan' | 'rollback_capsules' | 'image_as_of'
-  | 'record_live_state' | 'live_history_as_of' | 'client_world'
+  | 'record_live_state' | 'live_history_as_of' | 'apply_command' | 'settle_request' | 'effect_requests' | 'client_world'
 // A capsule in a rollback plan, as the store's rollback_plan writes it (fork/capsule-store/src/lib.rs RollbackCapsule).
 export interface PlannedJson { id: string; now: boolean; then: 'present' | 'absent' | 'unknown'; reason?: string
   added_by?: { capsule: string; field: string; side: 'refers' | 'needed' } }
@@ -125,7 +125,16 @@ export interface FakeStore {
   asOfImage?: (revision: number, person: string | undefined) => unknown
   // Goal 24e: the reason the store refuses a capsule's live-state record (a secret capsule or value), if it does.
   liveRefusal?: (capsule: string, record: Record<string, unknown>) => string | undefined
+  // Goal 25c: the effect requests the store already holds, as effect_requests gives them (state as stored: awaiting, done,
+  // failed or refused).
+  requests?: RequestRow[]
 }
+// Goal 25c: an effect request as the store keeps it (EffectRequest in fork/capsule-store/src/lib.rs), ports as JSON text.
+export interface RequestRow { id: number; profile: string; revision: number; effect: string; ports: string; state: string
+  made_ms: number; expires_ms: number; ended_ms: number; reason: string }
+// Each requestable effect's port names and its request lifetime, as the shipped core catalogue gives them.
+const REQUESTABLE = new Map(core.effects.flatMap(e => 'request_lifetime_ms' in e
+  ? [[e.id, { ports: e.ports.map(p => p.name), lifetime: e.request_lifetime_ms as number }] as const] : []))
 // Goal 24e: a live-state row as the store keeps it (LiveRecord in fork/capsule-store/src/lib.rs), its parts as JSON text.
 export interface LiveRow { seq: number; profile: string; capsule: string; time_ms: number; state: string; bounds: string; signals: string
   held_ms: number; span_ms: number }
@@ -154,6 +163,8 @@ export function fakeStore(store: FakeStore) {
   const kept = new Map<number, Record<string, unknown>>()
   // Goal 24e: the live-state rows the store keeps, in seq order.
   const live: LiveRow[] = []
+  // Goal 25c: the effect requests it keeps, in id order.
+  const requests: RequestRow[] = (store.requests ?? []).map(r => ({ ...r }))
   // A stored value's address, keyed as the store's setting_id keys it, and a kept change set's set and reset entries.
   const address = (doc: Partial<ValueDocument>) => JSON.stringify([doc.capsule, doc.setting, doc.scope, doc.scope === 'personal' ? doc.person : null,
     doc.scope === 'locale' ? doc.locale : null])
@@ -184,9 +195,10 @@ export function fakeStore(store: FakeStore) {
     if (!url.startsWith(at + '/v1/database/') || init.method !== 'POST' || !name ||
         !['app_image', 'setting_values', 'person_state', 'apply_change_set', 'read_world_revision', 'history', 'undo_change_set',
           'setting_values_as_of', 'setting_values_as_of_time', 'lasting', 'rollback_plan', 'rollback_capsules', 'image_as_of',
-          'record_live_state', 'live_history_as_of', 'client_world'].includes(name))
+          'record_live_state', 'live_history_as_of', 'apply_command', 'settle_request', 'effect_requests', 'client_world'].includes(name))
       return new Response('not found', { status: 404 })
-    if ((name === 'apply_change_set' || name === 'undo_change_set' || name === 'rollback_capsules') && store.unreachableWrites) throw new TypeError('Failed to fetch')
+    if (['apply_change_set', 'undo_change_set', 'rollback_capsules', 'apply_command', 'settle_request'].includes(name) && store.unreachableWrites)
+      throw new TypeError('Failed to fetch')
     const raw = store.reply?.[name]
     if (raw) return new Response(raw.body, { status: raw.status ?? 200, headers: { 'Content-Type': 'application/json' } })
     if (name === 'app_image' && store.image === undefined) throw Error('fakeStore: no image configured')
@@ -266,6 +278,55 @@ export function fakeStore(store: FakeStore) {
         const by = shown.findIndex(e => e.saved_ms > time), revision = shown[(by < 0 ? shown.length : by) - 1].revision
         return fetch(url.replace(/_time$/, ''), { method: 'POST', headers: init.headers, body: JSON.stringify([revision, body[1], body[2]]) })
       }
+    } else if (name === 'apply_command') {
+      // apply_command(name, change_set, profile, requests), as the store's: each request is {effect, ports} of an effect a
+      // command can request, with exactly its ports as strings; then the change set is applied as apply_change_set applies
+      // it, and only once it is accepted are the requests kept, awaiting, at the revision it made. A refusal keeps nothing.
+      if (!Array.isArray(body) || body.length !== 4 || !body.every(a => typeof a === 'string'))
+        return new Response('apply_command takes four strings', { status: 400 })
+      const [named, text, profile, asked] = body as string[]
+      const no = (reason: string) => new Response(reason, { status: 530 })
+      if (!profile) return no('A command\'s requests need the profile they are for.')
+      let list: unknown
+      try { list = JSON.parse(asked) } catch { return no('A command\'s requests are not JSON') }
+      if (!Array.isArray(list)) return no('A command\'s requests are a JSON array.')
+      for (const [at, request] of list.entries()) {
+        const effect = REQUESTABLE.get(request?.effect), ports = request?.ports
+        if (!effect || typeof ports !== 'object' || ports === null || Object.keys(request).length !== 2) return no(`Request ${at} is not {effect, ports}.`)
+        if (Object.keys(ports).sort().join() !== [...effect.ports].sort().join() || !Object.values(ports).every(v => typeof v === 'string' && v !== ''))
+          return no(`Request ${at}: ${request.effect} takes exactly its ports ${effect.ports.join(', ')}.`)
+      }
+      const applied = await fetch(url.replace(/apply_command$/, 'apply_change_set'), { method: 'POST', headers: init.headers, body: JSON.stringify([named, text]) })
+      if (!applied.ok) return applied
+      const now = Date.now()
+      for (const { effect, ports } of list as { effect: string; ports: Record<string, string> }[])
+        requests.push({ id: (requests.at(-1)?.id ?? 0) + 1, profile, revision: world.revision, effect, ports: JSON.stringify(ports),
+          state: 'awaiting', made_ms: now, expires_ms: now + REQUESTABLE.get(effect)!.lifetime, ended_ms: 0, reason: '' })
+      return applied
+    } else if (name === 'settle_request') {
+      // settle_request(id, profile, state, reason), as the store's: the profile's awaiting request, before its expiry, as
+      // done or refused with no reason, or failed with one.
+      if (!Array.isArray(body) || body.length !== 4 || !Number.isSafeInteger(body[0]) || !body.slice(1).every(a => typeof a === 'string'))
+        return new Response('settle_request takes a u64 and three strings', { status: 400 })
+      const [id, profile, state, reason] = body as [number, string, string, string]
+      const no = (text: string) => new Response(text, { status: 530 }), now = Date.now()
+      const request = requests.find(r => r.id === id && r.profile === profile)
+      if (!request) return no(`"${profile}" has no effect request ${id}.`)
+      if (!['done', 'failed', 'refused'].includes(state)) return no(`An effect request settles as done, failed or refused, not "${state}".`)
+      if (state === 'failed' ? !reason : reason) return no(state === 'failed' ? 'A failed effect request names why it failed.' : `A ${state} effect request takes no reason.`)
+      if (request.state !== 'awaiting') return no(`Effect request ${id} is already ${request.state}.`)
+      if (now >= request.expires_ms) return no(`Effect request ${id} expired before it was settled.`)
+      Object.assign(request, { state, reason, ended_ms: now })
+      return new Response('', { status: 200 })
+    } else if (name === 'effect_requests') {
+      // effect_requests(profile, since_ms): the profile's requests awaiting or ended at or after since_ms, one past its
+      // expiry as expired at its expiry.
+      if (!Array.isArray(body) || body.length !== 2 || typeof body[0] !== 'string' || !Number.isSafeInteger(body[1]))
+        return new Response('effect_requests takes a string and a u64', { status: 400 })
+      const now = Date.now()
+      reply = requests.filter(r => r.profile === body[0]).map(r => r.state === 'awaiting' && now >= r.expires_ms
+        ? { ...r, state: 'expired', ended_ms: r.expires_ms } : r).filter(r => r.state === 'awaiting' || r.ended_ms >= body[1])
+        .map(r => [r.id, r.profile, r.revision, r.effect, r.ports, r.state, r.made_ms, r.expires_ms, r.ended_ms, r.reason])
     } else if (name === 'record_live_state') {
       // record_live_state(profile, capsule, record, retention, fresh), as the store's: stamps the time; unless fresh, moves
       // the capsule's last record's held_ms to now and adds none when the record equals it; and drops what the retention
@@ -558,5 +619,5 @@ export function fakeStore(store: FakeStore) {
     if (index < 0) values.push(doc); else values[index] = doc
     world.revision += 1
   }
-  return { fetch, calls, procedures, valueReads, changeSets, stateReads, write, writeValue, world, live }
+  return { fetch, calls, procedures, valueReads, changeSets, stateReads, write, writeValue, world, live, requests }
 }

@@ -36,14 +36,17 @@ import {
 // Import all reducer arg schemas
 import AdoptShippedCoreReducer from "./adopt_shipped_core_reducer";
 import ApplyChangeSetReducer from "./apply_change_set_reducer";
+import ApplyCommandReducer from "./apply_command_reducer";
 import LoadWorldBatchReducer from "./load_world_batch_reducer";
 import RecordLiveStateReducer from "./record_live_state_reducer";
 import RollbackCapsulesReducer from "./rollback_capsules_reducer";
+import SettleRequestReducer from "./settle_request_reducer";
 import UndoChangeSetReducer from "./undo_change_set_reducer";
 
 // Import all procedure arg schemas
 import * as AppImageProcedure from "./app_image_procedure";
 import * as ClientWorldProcedure from "./client_world_procedure";
+import * as EffectRequestsProcedure from "./effect_requests_procedure";
 import * as HistoryProcedure from "./history_procedure";
 import * as ImageAsOfProcedure from "./image_as_of_procedure";
 import * as LastingProcedure from "./lasting_procedure";
@@ -80,9 +83,11 @@ const tablesSchema = __schema({
 const reducersSchema = __reducers(
   __reducerSchema("adopt_shipped_core", AdoptShippedCoreReducer),
   __reducerSchema("apply_change_set", ApplyChangeSetReducer),
+  __reducerSchema("apply_command", ApplyCommandReducer),
   __reducerSchema("load_world_batch", LoadWorldBatchReducer),
   __reducerSchema("record_live_state", RecordLiveStateReducer),
   __reducerSchema("rollback_capsules", RollbackCapsulesReducer),
+  __reducerSchema("settle_request", SettleRequestReducer),
   __reducerSchema("undo_change_set", UndoChangeSetReducer),
 );
 
@@ -90,6 +95,7 @@ const reducersSchema = __reducers(
 const proceduresSchema = __procedures(
   __procedureSchema("app_image", AppImageProcedure.params, AppImageProcedure.returnType),
   __procedureSchema("client_world", ClientWorldProcedure.params, ClientWorldProcedure.returnType),
+  __procedureSchema("effect_requests", EffectRequestsProcedure.params, EffectRequestsProcedure.returnType),
   __procedureSchema("history", HistoryProcedure.params, HistoryProcedure.returnType),
   __procedureSchema("image_as_of", ImageAsOfProcedure.params, ImageAsOfProcedure.returnType),
   __procedureSchema("lasting", LastingProcedure.params, LastingProcedure.returnType),

@@ -53,8 +53,14 @@ export interface Evaluation {
 export type RuntimeSnapshot = Record<string, { state?: string; instances?: Record<string, { state: string }> }>
 // Ticket 2785: a strict command's reply (crates/capsule-runtime/src/command.rs): its steps, or where and why it was
 // refused, with the valid choices there. stored rows are [store, capsule, setting, value], the only values it reads.
-export type CommandReply = { steps: { capsule: string; action: string; setting: string; value?: unknown }[] }
-  | { refused: { at: number; reason: string; choices: string[] } }
+// Goal 25a: focus names the capsule that has focus, which a first step may then leave unnamed; on is the capsule the
+// text is on (the last one it reached, else the focused one), with its title.
+export type CommandOn = { capsule: string; title: string }
+// Goal 25c: an effect a command names, one of the core catalogue's with a request lifetime, with each port's value (a
+// capsule's id, or text). Saving the command asks for its approval; nothing runs before then.
+export type CommandEffect = { effect: string; ports: Record<string, string> }
+export type CommandReply = ({ steps: { capsule: string; action: string; setting: string; value?: unknown }[]; effects?: CommandEffect[] }
+  | { refused: { at: number; reason: string; choices: string[] } }) & { on?: CommandOn }
 export type StoredRow = [string, string, string, unknown]
 export interface TokenReply { tokens: Record<string, string>; refused: Record<string, { code: string; reason: string }> }
 export interface RuntimeSession {
@@ -66,7 +72,7 @@ export interface RuntimeSession {
   run(script: string, trigger: string, inputs?: RuntimeInputs, chain?: RunChain, failedBefore?: boolean): ScriptRun
   // at is the run's recorded time, in ms since 1970, which a program's time-keeping rules (cycle, timer) read.
   evaluate(program: string, inputs?: RuntimeInputs, at?: number): Evaluation
-  command(text: string, stored?: StoredRow[]): CommandReply
+  command(text: string, stored?: StoredRow[], focus?: string): CommandReply
   // Goal 15 (decision capsule_signals): each named capsule's token, the hash of its resolved state against the stored
   // values given, or why it has none. The session keeps nothing.
   token(capsules: string[], stored?: StoredRow[]): TokenReply
@@ -150,7 +156,7 @@ export async function loadRuntime(source: BufferSource | Response): Promise<Runt
         request<ScriptRun>('run', { script, trigger, inputs: recorded(inputs), ...chain && { chain }, ...failedBefore && { failed_before: true } }),
       evaluate: (program, inputs, at) => request<Evaluation>('evaluate', { program,
         inputs: { ...recorded(inputs), ...at !== undefined && { at } } }),
-      command: (text, stored = []) => request<CommandReply>('command', { text, stored }),
+      command: (text, stored = [], focus) => request<CommandReply>('command', { text, stored, ...focus !== undefined && { focus } }),
       token: (capsules, stored = []) => request<TokenReply>('token', { capsules, stored }),
       keep(kept) {
         const { kept_refused: keptRefused, lasting } = request<{ kept_refused: NonNullable<RuntimeSession['keptRefused']>; lasting: Lasting[] }>(

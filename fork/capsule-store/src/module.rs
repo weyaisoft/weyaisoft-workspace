@@ -80,6 +80,16 @@ impl Backend for Tables<'_> {
         if more { schedule_audit(self.0)?; }
         Ok(())
     }
+    fn requests(&self, profile: &str) -> Vec<EffectRequest> {
+        let mut rows: Vec<EffectRequest> = self.0.db.effect_request().profile().filter(profile).collect();
+        rows.sort_by_key(|r| r.id);
+        rows
+    }
+    fn settle(&mut self, row: EffectRequest) -> Result<(), String> {
+        if self.0.db.effect_request().id().find(row.id).is_none() { return Err(format!("Effect request {} is not kept", row.id)); }
+        self.0.db.effect_request().id().update(row);
+        Ok(())
+    }
     fn now_ms(&self) -> u64 { u64::try_from(self.0.timestamp.to_micros_since_unix_epoch() / 1000).unwrap_or(0) }
     fn take_cache(&mut self) -> SessionCache { CACHE.with(|cache| std::mem::take(&mut *cache.borrow_mut())) }
     fn put_cache(&mut self, value: SessionCache) { CACHE.with(|cache| *cache.borrow_mut() = value); }
@@ -123,6 +133,7 @@ impl Backend for Tables<'_> {
         }
         // A log entry is only ever inserted: one at a revision already logged fails, and the transaction with it.
         if let Some(row) = patch.log { self.0.db.change_set_log().try_insert(row).map_err(|e| e.to_string())?; }
+        for row in patch.requests { self.0.db.effect_request().try_insert(row).map_err(|e| e.to_string())?; }
         // A new revision, or a sealed load, is audited after commit; one outstanding run coalesces them.
         if patch.notification.is_some() { schedule_audit(self.0)?; }
         if let Some(row) = patch.notification {
@@ -323,6 +334,23 @@ pub fn rollback_capsules(ctx: &ReducerContext, revision: u64, capsules: Vec<Stri
     let outcome = super::rollback(&mut Tables(ctx), revision, &capsules, &change_set, false, &mut Timers::default());
     log::info!("ROLLBACK {}", json!({"revision":revision,"capsules":capsules.len(),"accepted":outcome.is_ok()}));
     outcome.map(|_| ())
+}
+/// Saves a command (goal 25c, REQ-0048): its change set, and its effects (`requests`, a JSON array of {effect, ports}) as
+/// requests awaiting `profile`'s approval, tied to the revision the change set makes, in one transaction.
+#[reducer]
+pub fn apply_command(ctx: &ReducerContext, name: String, change_set: String, profile: String, requests: String) -> Result<(),String> {
+    super::apply_command(&mut Tables(ctx), &name, &change_set, &profile, &requests, &mut Timers::default()).map(|_| ())
+}
+/// Settles one of `profile`'s awaiting effect requests (goal 25c) as done, failed (with `reason`) or refused.
+#[reducer]
+pub fn settle_request(ctx: &ReducerContext, id: u64, profile: String, state: String, reason: String) -> Result<(),String> {
+    super::settle_request(&mut Tables(ctx), id, &profile, &state, &reason)
+}
+/// Clients read a profile's effect requests through this procedure (goal 25c): those awaiting, and those that ended at or
+/// after `since_ms`; one past its expiry reads as expired.
+#[procedure]
+pub fn effect_requests(ctx: &mut ProcedureContext, profile: String, since_ms: u64) -> Vec<EffectRequest> {
+    ctx.with_tx(|tx| super::effect_requests(&Tables(tx), &profile, since_ms))
 }
 #[reducer]
 pub fn apply_change_set(ctx: &ReducerContext, name: String, change_set: String) -> Result<(),String> {

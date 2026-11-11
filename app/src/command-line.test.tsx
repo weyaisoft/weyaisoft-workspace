@@ -5,6 +5,8 @@
 // the arrows move the active option, Tab or a click accepts it, and Escape closes the list before it clears the text.
 // Text that reads to steps is the frame's preview and the status says so; incomplete text previews nothing; nothing is
 // saved before Enter, and Enter saves one change set, after which nothing is previewed.
+// Goal 25c: a command naming an effect says Enter asks for approval; once saved its request is listed with Approve and
+// Deny, still there when the app starts again; Approve runs it through the effect handlers, and Deny offers a rollback.
 import '@testing-library/jest-dom/vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { useContext } from 'react'
@@ -33,11 +35,13 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 const view = { title: word('cas.bar.bottom.command.title'), inputs: {}, hosts: {}, form: 'full', readSetting: () => undefined, word, ports: [],
   part: (name: string) => ({ 'data-part': name, 'data-part-of': LINE }) } as unknown as RendererView
 let lines: CommandLines
-function Frame({ store }: { store: FoldStore }) {
-  lines = useCommandLines(compiled, store, 'en-GB')
+function Frame({ store, hand, world }: { store: FoldStore; hand?: CommandLines['hand']; world?: RendererView['world'] }) {
+  lines = useCommandLines(compiled, store, 'en-GB', hand)
   const edits = useContext(SettingEditContext)
   return <SettingEditContext.Provider value={{ ...edits, store }}><CommandLineContext.Provider value={lines}>
-    <section data-capsule-id={LINE}><CommandLine view={view} locale="en-GB" /></section>
+    <section data-capsule-id="cas.floating"><button type="button">Floating</button></section>
+    <section data-capsule-id="cas.header.home"><button type="button">Home</button></section>
+    <section data-capsule-id={LINE}><CommandLine view={world ? { ...view, world } as RendererView : view} locale="en-GB" /></section>
   </CommandLineContext.Provider></SettingEditContext.Provider>
 }
 // The line against the store's fake, the runtime module served where the field fetches it, once it can read text.
@@ -127,7 +131,7 @@ test('text that reads to steps is previewed and said to be; incomplete text prev
   expect(lines.preview).toEqual([{ capsule: 'cas.floating', action: 'set', setting: 'appearance.opacity', value: 60 },
     { capsule: 'cas.floating', action: 'reset', setting: 'placement.order' }])
   expect(status()).toHaveTextContent(word('cas.command.preview'))
-  expect(input.getAttribute('aria-describedby')).toBe(status()!.id)
+  expect(input.getAttribute('aria-describedby')!.split(' ')).toContain(status()!.id)
   // A keystroke that keeps the same steps keeps the same preview, so the shell isn't drawn anew.
   const shown = lines.preview
   type('cas.floating set setting appearance.opacity value 60 : reset setting placement.order ')
@@ -178,7 +182,7 @@ test('editing the text clears an earlier refusal, so a preview never shows besid
   expect(screen.queryByRole('alert')).toBeNull()
   expect(input).not.toHaveAttribute('aria-invalid')
   expect(screen.getByRole('status')).toHaveTextContent(word('cas.command.preview'))
-  expect(input.getAttribute('aria-describedby')).toBe(screen.getByRole('status').id)
+  expect(input.getAttribute('aria-describedby')!.split(' ')).toContain(screen.getByRole('status').id)
   // Accepting a suggestion is an edit too.
   type('cas.floating ')
   await act(async () => { key('Enter') })
@@ -187,5 +191,204 @@ test('editing the text clears an earlier refusal, so a preview never shows besid
   expect(fireEvent.keyDown(input, { key: 'Tab' })).toBe(false)
   expect(input).toHaveValue('cas.floating reset ')
   expect(screen.queryByRole('alert')).toBeNull()
+  expect(fake.changeSets()).toEqual([])
+})
+
+// Goal 25a (REQ-0048): the field reads its text with the capsule that had focus before it, so a first step may leave it
+// unnamed and its actions are suggested first; the capsule the text is on is marked in the shell and named under the
+// field while the field has focus, and moves to a capsule as soon as its name is typed.
+test('the command follows the focused capsule, and typing a name moves it onto that capsule', async () => {
+  const { fake, input, type, key, options } = await line()
+  const section = (id: string) => document.querySelector(`[data-capsule-id="${id}"]`)!
+  const onText = () => document.querySelector('.command-on')
+  act(() => (within(section('cas.floating') as HTMLElement).getByRole('button')).focus())
+  act(() => input.focus())
+  expect(lines.line(LINE).focus).toBe('cas.floating')
+  // With nothing typed, the field already says what it is on, and marks it; keyboard focus stays in the field.
+  expect(onText()).toHaveTextContent('On Floating note')
+  expect(input.getAttribute('aria-describedby')!.split(' ')).toContain(onText()!.id)
+  expect(section('cas.floating')).toHaveAttribute('data-command-on')
+  expect(document.activeElement).toBe(input)
+  // The focused capsule's actions are suggested where the first capsule goes, before any capsule's id.
+  type('se')
+  expect(options()[0]).toBe('set')
+  // A first step on the focused capsule leaves it unnamed, and previews.
+  type('set setting appearance.opacity value 60')
+  expect(lines.preview).toEqual([{ capsule: 'cas.floating', action: 'set', setting: 'appearance.opacity', value: 60 }])
+  // Typing another capsule's name moves the command onto it as soon as the name is whole.
+  type('cas.header.ho')
+  expect(section('cas.floating')).toHaveAttribute('data-command-on')
+  type('cas.header.home')
+  expect(onText()).toHaveTextContent('On Home')
+  expect(section('cas.header.home')).toHaveAttribute('data-command-on')
+  expect(section('cas.floating')).not.toHaveAttribute('data-command-on')
+  type('cas.header.home ')
+  expect(options()).toEqual(['reset', 'set'])
+  // Leaving the field takes the mark away; coming back puts it back.
+  act(() => input.blur())
+  expect(document.querySelector('[data-command-on]')).toBeNull()
+  act(() => input.focus())
+  expect(section('cas.header.home')).toHaveAttribute('data-command-on')
+  expect(fake.changeSets()).toEqual([])
+  // Enter saves the step on the focused capsule.
+  type('set setting appearance.opacity value 60')
+  await act(async () => { key('Enter') })
+  await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(word('cas.command.saved')))
+  expect(fake.changeSets()).toHaveLength(1)
+  expect(fake.changeSets()[0].intent).toBe('Command: set setting appearance.opacity value 60')
+})
+
+// Goal 25b: the preview is the text read on the store's current values, so it follows each update the shell reads; an
+// Enter on a world that moved since the preview, where the text reads to other steps, saves nothing and says so.
+test('the preview follows the store, and an Enter on a world that moved since asks for Enter again', async () => {
+  // The shell read the store at revision 3; since then the person named the Home tab Start on another device.
+  const fake = fakeStore({ image: cas, revision: 4, values: [stored('cas.header.home', 'text.name', 'personal', 'Start')] })
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) =>
+    String(input).endsWith('.wasm') ? new Response(module) : fake.fetch(input, init)))
+  const refresh = vi.fn(async () => undefined)
+  const { rerender } = render(<Frame store={{ address, revision: 3, rows: [], values: [], refresh }} />)
+  const input = screen.getByRole('combobox')
+  const type = (text: string) => fireEvent.change(input, { target: { value: text } })
+  type(' ')
+  await waitFor(() => expect(lines.parse).toBeDefined())
+  type('Start set setting appearance.opacity value 60')
+  expect(lines.preview).toBeUndefined()
+  await act(async () => { fireEvent.keyDown(input, { key: 'Enter' }) })
+  await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(word('cas.command.changed')))
+  expect(input.getAttribute('aria-describedby')!.split(' ')).toContain(screen.getByRole('status').id)
+  expect(fake.changeSets()).toEqual([])
+  expect(refresh).toHaveBeenCalledTimes(1)
+  expect(input).toHaveValue('Start set setting appearance.opacity value 60')
+  // The shell reads the store again: the preview now shows the command on Home.
+  const values = await loadStoredValues(address, fake.fetch)
+  rerender(<Frame store={{ address, revision: 4, rows: [], values, refresh }} />)
+  await waitFor(() => expect(lines.preview).toBeDefined())
+  // Enter again saves it.
+  await act(async () => { fireEvent.keyDown(input, { key: 'Enter' }) })
+  await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(word('cas.command.saved')))
+  expect(fake.changeSets()).toHaveLength(1)
+  expect(fake.changeSets()[0].intent).toBe('Command: Start set setting appearance.opacity value 60')
+})
+
+test('a command naming an effect waits for approval, outlasts a restart, runs once approved and offers rollback once denied', async () => {
+  const fake = fakeStore({ image: cas, revision: 3, values: [] })
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) =>
+    String(input).endsWith('.wasm') ? new Response(module) : fake.fetch(input, init)))
+  const hand = vi.fn(), world = { image: compiled, locale: 'en-GB' }
+  const store: FoldStore = { address, revision: 3, rows: [], values: [], refresh: vi.fn(async () => undefined) }
+  const { unmount } = render(<Frame store={store} hand={hand} world={world} />)
+  const input = screen.getByRole('combobox')
+  const type = (text: string) => fireEvent.change(input, { target: { value: text } })
+  type(' ')
+  await waitFor(() => expect(lines.parse).toBeDefined())
+  const text = 'notify to owner message cas.command.saved'
+  type(text)
+  expect(screen.getByRole('status')).toHaveTextContent(word('cas.command.pending').replace('{effects}', 'notify'))
+  expect(fake.requests).toEqual([])
+  await act(async () => { fireEvent.keyDown(input, { key: 'Enter' }) })
+  await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(word('cas.command.asked')))
+  const list = () => screen.getByRole('list', { name: word('cas.command.requests') })
+  await waitFor(() => expect(within(list()).getByRole('listitem')).toHaveTextContent(`${text} ${word('cas.command.request.awaiting')}`))
+  expect(hand).not.toHaveBeenCalled()
+  // The app starts again: the request is read from the store, still waiting.
+  unmount()
+  render(<Frame store={{ ...store, revision: 4 }} hand={hand} world={world} />)
+  await waitFor(() => expect(within(list()).getByRole('listitem')).toHaveTextContent(word('cas.command.request.awaiting')))
+  // Deny settles it refused, and offers a rollback to before the revision its command made.
+  await act(async () => { fireEvent.click(within(list()).getByRole('button', { name: word('cas.command.request.deny') })) })
+  await waitFor(() => expect(within(list()).getByRole('listitem')).toHaveTextContent(word('cas.command.request.refused')))
+  expect(fake.requests.map(r => r.state)).toEqual(['refused'])
+  expect(within(list()).queryByRole('button', { name: word('cas.command.request.approve') })).toBeNull()
+  const offer = within(list()).getByRole('button', { name: word('cas.history.rollback.before').replace('{revision}', '4') })
+  // Focus, which was on Deny, moves to the offer that took its place.
+  await waitFor(() => expect(offer).toHaveFocus())
+  expect(offer).toHaveAttribute('aria-expanded', 'false')
+  fireEvent.click(offer)
+  expect(offer).toHaveAttribute('aria-expanded', 'true')
+  expect(document.getElementById(offer.getAttribute('aria-controls')!)).toHaveClass('rollback-panel')
+  expect(hand).not.toHaveBeenCalled()
+  // Approve settles a request done, then runs its effect through the handlers, once.
+  fireEvent.change(screen.getByRole('combobox'), { target: { value: 'open_capsule capsule cas.floating' } })
+  await act(async () => { fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Enter' }) })
+  await waitFor(() => expect(within(list()).getAllByRole('listitem')).toHaveLength(2))
+  await act(async () => { fireEvent.click(within(list()).getByRole('button', { name: word('cas.command.request.approve') })) })
+  await waitFor(() => expect(within(list()).getAllByRole('listitem')[1]).toHaveTextContent(word('cas.command.request.done')))
+  expect(fake.requests.map(r => r.state)).toEqual(['refused', 'done'])
+  expect(hand).toHaveBeenCalledTimes(1)
+  expect(hand).toHaveBeenCalledWith([expect.objectContaining({ action: 'open_capsule', handler: 'navigate',
+    ports: { capsule: { state: 'known', value: 'cas.floating' } } })], LINE)
+  // One command's two effects share its revision, yet each denied one offers its own rollback.
+  fireEvent.change(screen.getByRole('combobox'), { target: { value: `${text} : open_capsule capsule cas.floating` } })
+  await act(async () => { fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Enter' }) })
+  await waitFor(() => expect(within(list()).getAllByRole('button', { name: word('cas.command.request.deny') })).toHaveLength(2))
+  for (const n of [0, 1]) {
+    await act(async () => { fireEvent.click(within(list()).getAllByRole('button', { name: word('cas.command.request.deny') })[0]) })
+    await waitFor(() => expect(within(list()).queryAllByRole('button', { name: word('cas.command.request.deny') })).toHaveLength(1 - n))
+  }
+  const offers = within(list()).getAllByRole('button', { name: word('cas.history.rollback.before').replace('{revision}', '6') })
+  expect(offers).toHaveLength(2)
+  fireEvent.click(offers[1])
+  expect(offers.map(o => o.getAttribute('aria-expanded'))).toEqual(['false', 'true'])
+  expect(document.querySelectorAll('.rollback-panel')).toHaveLength(1)
+})
+
+test('without effect handlers an approved request settles as failed, saying why', async () => {
+  const fake = fakeStore({ image: cas, revision: 4, values: [], requests: [{ id: 1, profile: PROFILE, revision: 4, effect: 'notify',
+    ports: '{"to":"owner","message":"cas.command.saved"}', state: 'awaiting', made_ms: Date.now(), expires_ms: Date.now() + 3600000,
+    ended_ms: 0, reason: '' }] })
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => fake.fetch(input, init)))
+  render(<Frame store={{ address, revision: 4, rows: [], values: [], refresh: vi.fn(async () => undefined) }} />)
+  const list = () => screen.getByRole('list', { name: word('cas.command.requests') })
+  const approve = await within(await screen.findByRole('list', { name: word('cas.command.requests') })).findByRole('button', { name: word('cas.command.request.approve') })
+  await act(async () => { fireEvent.click(approve) })
+  const failed = word('cas.command.request.failed').replace('{reason}', word('cas.command.request.cannot_run'))
+  await waitFor(() => expect(within(list()).getByRole('listitem')).toHaveTextContent(failed))
+  expect(fake.requests.map(r => [r.state, r.reason])).toEqual([['failed', word('cas.command.request.cannot_run')]])
+})
+
+// The keyboard reaches the field through the bar the line lives in, which draws the line only once open; that bar is not
+// the focus, the capsule before it is.
+test('a capsule the line lives in, focused on the way to the field, is not the focus', async () => {
+  const fake = fakeStore({ image: cas, revision: 3, values: [] })
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) =>
+    String(input).endsWith('.wasm') ? new Response(module) : fake.fetch(input, init)))
+  const values = await loadStoredValues(address, fake.fetch)
+  const store: FoldStore = { address, revision: 3, rows: [], values, refresh: vi.fn(async () => undefined) }
+  // The bar draws the line only once it is open, after the capsule the person was in had focus.
+  function Bar({ open }: { open: boolean }) {
+    lines = useCommandLines(compiled, store, 'en-GB')
+    const edits = useContext(SettingEditContext)
+    return <SettingEditContext.Provider value={{ ...edits, store }}><CommandLineContext.Provider value={lines}>
+      <section data-capsule-id="cas.floating"><button type="button">Floating</button></section>
+      <section data-capsule-id="cas.bar.bottom" tabIndex={0}>
+        {open && <section data-capsule-id={LINE}><CommandLine view={view} locale="en-GB" /></section>}
+      </section>
+    </CommandLineContext.Provider></SettingEditContext.Provider>
+  }
+  // Focus goes to the closed bar, which opens with focus on itself, then on to the field.
+  const { rerender } = render(<Bar open={false} />)
+  act(() => screen.getByRole('button', { name: 'Floating' }).focus())
+  act(() => (document.querySelector('[data-capsule-id="cas.bar.bottom"]') as HTMLElement).focus())
+  rerender(<Bar open />)
+  const input = screen.getByRole('combobox')
+  act(() => input.focus())
+  expect(lines.line(LINE).focus).toBe('cas.floating')
+  // The session opens for a focus alone, so the field says what it is on before anything is typed.
+  await waitFor(() => expect(document.querySelector('.command-on')).toHaveTextContent('On Floating note'))
+  expect(document.querySelector('[data-capsule-id="cas.floating"]')).toHaveAttribute('data-command-on')
+  expect(fake.changeSets()).toEqual([])
+})
+
+test('without a focused capsule the first step names one, and nothing is marked until a name is typed', async () => {
+  const { fake, input, type } = await line()
+  act(() => input.focus())
+  expect(lines.line(LINE).focus).toBeUndefined()
+  expect(document.querySelector('.command-on')).toBeNull()
+  type('set setting appearance.opacity value 60')
+  expect(lines.preview).toBeUndefined()
+  expect(document.querySelector('[data-command-on]')).toBeNull()
+  type('cas.floating ')
+  expect(document.querySelector('.command-on')).toHaveTextContent('On Floating note')
+  expect(document.querySelector('[data-capsule-id="cas.floating"]')).toHaveAttribute('data-command-on')
   expect(fake.changeSets()).toEqual([])
 })

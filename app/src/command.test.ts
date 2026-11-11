@@ -4,10 +4,11 @@
 // Ticket 2785: saveCommand's one change set (src/store.ts), and runCommand (src/command.tsx) reading a command through the
 // runtime module built from crates/capsule-runtime-wasm against the store's fake: a valid command saves the change set
 // its steps describe; a refused one, from the runtime or the store, saves nothing.
+// Goal 25c: a command naming effects saves them with its change set as requests awaiting approval, which settle once.
 import { afterEach, expect, test, vi } from 'vitest'
 import cas from '../cas-image.json'
-import { loadStoredValues, saveCommand, withStoredValues, type StoredValue } from './store'
-import { commandPreview, hiddenRefusal, runCommand, storedRows, suggestions, type CommandParse } from './command'
+import { loadEffectRequests, loadStoredValues, saveCommand, settleRequest, withStoredValues, type StoredValue } from './store'
+import { commandPreview, hiddenRefusal, requestedEffect, runCommand, storedRows, suggestions, type CommandParse } from './command'
 import { loadRuntime } from './runtime'
 import { readImage } from './image'
 import { DB, PROFILE, STORE, fakeStore, stored } from './fixtures/store'
@@ -95,6 +96,51 @@ test('the titles a command reads resolve with the values the profile resolves wi
     ['locale', 'g', 'text.name', 'En']])
 })
 
+test('a command naming effects saves its change set and its requests together, which wait for approval and settle once', async () => {
+  const fake = fakeStore({ image: cas, revision: 3, values: [] })
+  vi.stubGlobal('fetch', fake.fetch)
+  const store = { address, revision: 3, rows: [], values: [], refresh: vi.fn(async () => undefined) }
+  const notify = { effect: 'notify', ports: { to: 'owner', message: 'cas.command.saved' } }
+  // An effect on its own saves an empty change set, which its request is tied to.
+  expect(await runCommand('notify to owner message cas.command.saved', store, 'en-GB', runtime)).toEqual({ saved: true, asked: ['notify'] })
+  const commands = () => fake.calls.filter(call => call.url.endsWith('/call/apply_command')).map(call => (call.body as string[]).slice(2))
+  expect(commands()).toEqual([[PROFILE, JSON.stringify([notify])]])
+  expect(fake.changeSets().map(c => [c.intent, c.set, c.reset]))
+    .toEqual([['Command: notify to owner message cas.command.saved', [], []]])
+  const [request] = await loadEffectRequests(address, 0, fake.fetch)
+  expect(request).toMatchObject({ id: 1, revision: 4, ...notify, state: 'awaiting', ended_ms: 0, reason: '' })
+  expect(request.expires_ms - request.made_ms).toBe(3600000)
+  // With steps, the steps and the effect are saved as one.
+  const text = 'cas.floating set setting appearance.opacity value 60 : notify to owner message cas.command.saved'
+  expect(await runCommand(text, { ...store, revision: 4 }, 'en-GB', runtime)).toEqual({ saved: true, asked: ['notify'] })
+  expect(fake.changeSets()).toHaveLength(2)
+  expect((fake.changeSets()[1].set as { value: StoredValue }[]).map((e: { value: StoredValue }) => [e.value.capsule, e.value.setting, e.value.value]))
+    .toEqual([['cas.floating', 'appearance.opacity', 60]])
+  expect((await loadEffectRequests(address, 0, fake.fetch)).map(r => [r.id, r.revision, r.state])).toEqual([[1, 4, 'awaiting'], [2, 5, 'awaiting']])
+  // Each settles once: denied, or approved; a failed one names why.
+  await settleRequest(address, 1, 'refused', '', fake.fetch)
+  await expect(settleRequest(address, 1, 'done', '', fake.fetch)).rejects.toThrow('Effect request 1 is already refused.')
+  await expect(settleRequest(address, 2, 'failed', '', fake.fetch)).rejects.toThrow('names why it failed')
+  await settleRequest(address, 2, 'done', '', fake.fetch)
+  expect((await loadEffectRequests(address, 0, fake.fetch)).map(r => r.state)).toEqual(['refused', 'done'])
+  // An approved request runs as the effect handlers take the catalogue's effect, its ports known.
+  expect(requestedEffect(request)).toEqual({ step: 'command', action: 'notify', handler: 'notice', moves_money: false, needs_approval: false,
+    compensation_of: null, ports: { to: { state: 'known', value: 'owner' }, message: { state: 'known', value: 'cas.command.saved' } } })
+  // A command whose change set the store refuses keeps no request.
+  fake.world.revision = 99
+  await expect(saveCommand(address, 5, 'notify', [], [], fake.fetch, [notify])).rejects.toThrow(/expected world revision 5/)
+  expect(fake.requests).toHaveLength(2)
+})
+
+test('an effect request reply that is malformed, or another profile\'s, is refused', async () => {
+  const row = [1, PROFILE, 4, 'notify', '{"to":"owner","message":"cas.command.saved"}', 'awaiting', 1, 2, 0, '']
+  const read = (rows: unknown) => loadEffectRequests(address, 0, fakeStore({ image: cas, reply: { effect_requests: { body: JSON.stringify(rows) } } }).fetch)
+  expect(await read([row])).toHaveLength(1)
+  for (const bad of [[{ ...row, 1: 'someone' }], [{ ...row, 5: 'approved' }], [{ ...row, 4: '{"to":3}' }], [{ ...row, 4: 'x' }], [row.slice(0, 9)]])
+    await expect(read(bad.map(r => Array.isArray(r) ? r : Object.values(r)))).rejects.toThrow('A store effect request is malformed.')
+  await expect(read({})).rejects.toThrow('not a list of requests')
+})
+
 test('runCommand reads the store\'s image through the runtime, saves the steps as one change set and reads the store again', async () => {
   const fake = fakeStore({ image: cas, revision: 3, values: [] })
   vi.stubGlobal('fetch', fake.fetch)
@@ -109,6 +155,33 @@ test('runCommand reads the store\'s image through the runtime, saves the steps a
   // The stored name now titles the Home tab, so the next command can name it by Start.
   expect(await runCommand('Start reset setting text.name', store, 'en-GB', runtime)).toEqual({ saved: true })
   expect(fake.changeSets()[1].reset).toEqual([{ capsule: 'cas.header.home', setting: 'text.name', scope: 'personal', person: PROFILE, revision: 1 }])
+})
+
+// Goal 25b: the shell last read the store at revision 3, with no values; since then the person named the Home tab Start on
+// another device (revision 4).
+test('Enter on a world that moved since the preview saves only when the command reads to the steps previewed', async () => {
+  const fake = fakeStore({ image: cas, revision: 4, values: [stored('cas.header.home', 'text.name', 'personal', 'Start')] })
+  vi.stubGlobal('fetch', fake.fetch)
+  const refresh = vi.fn(async () => undefined)
+  const store = { address, revision: 3, rows: [], values: [], refresh }
+  const parse = await parser()
+  // On the shell's values Start names no capsule, so nothing was previewed; on the latest it names Home.
+  const text = 'Start set setting appearance.opacity value 60'
+  expect(parse(text)).not.toHaveProperty('steps')
+  expect(await runCommand(text, store, 'en-GB', runtime, undefined, null)).toEqual({ changed: true })
+  expect(fake.changeSets()).toEqual([])
+  expect(refresh).toHaveBeenCalledTimes(1)
+  // A command that reads to the steps previewed saves on the latest world.
+  const same = 'cas.floating set setting appearance.opacity value 60', seen = parse(same)
+  if (!seen || !('steps' in seen)) throw Error(`refused ${JSON.stringify(seen)}`)
+  expect(await runCommand(same, store, 'en-GB', runtime, undefined, seen.steps)).toEqual({ saved: true })
+  expect(fake.changeSets()).toHaveLength(1)
+  // Once the shell has read the latest world, Enter saves what it previews there.
+  const values = await loadStoredValues(address, fake.fetch)
+  const latest = { ...store, revision: fake.world.revision, values }, now = (await parser(values))(text)
+  if (!now || !('steps' in now)) throw Error(`refused ${JSON.stringify(now)}`)
+  expect(await runCommand(text, latest, 'en-GB', runtime, undefined, now.steps)).toEqual({ saved: true })
+  expect(own(await loadStoredValues(address, fake.fetch))).toContainEqual(['cas.header.home', 'appearance.opacity', 60, 1])
 })
 
 test('a refused command saves nothing and gives the reason and the choices', async () => {
@@ -272,9 +345,10 @@ test('a valid step chained before a set the store would refuse, or an unheld res
   const parse = await parser()
   expect(parse('cas.floating set setting appearance.opacity value 60 : set setting lifecycle.protected value true')).toEqual({ refused: {
     at: 9, reason: 'lifecycle.protected takes no value of your own (only system values), so a command can\'t set it.',
-    choices: suggestions('cas.floating set setting ', parse).items } })
+    choices: suggestions('cas.floating set setting ', parse).items }, on: { capsule: 'cas.floating', title: 'Floating note' } })
   expect(parse('cas.floating set setting appearance.opacity value 60 : reset setting placement.order')).toEqual({ refused: {
-    at: 9, reason: 'You have no value of your own of placement.order on cas.floating to reset.', choices: [] } })
+    at: 9, reason: 'You have no value of your own of placement.order on cas.floating to reset.', choices: [] },
+    on: { capsule: 'cas.floating', title: 'Floating note' } })
   // Neither is suggested.
   expect(suggestions('cas.floating set setting lifecycle.', parse).items).not.toContain('lifecycle.protected')
   expect(suggestions('cas.floating reset setting ', parse).items).toEqual([])
