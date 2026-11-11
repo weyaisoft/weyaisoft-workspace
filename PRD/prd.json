@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 6,
+  "revision": 7,
   "document": "product_requirements",
   "status": "draft",
   "title": "Product Requirements",
@@ -54,8 +54,8 @@
         {
           "id": "BRN-0034",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0034 r3: no longer quotes another repository's name; no contract changed. Checked against this item; no change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0034 r4: live text only: fromEnv(env, role) and keys activate. In this item: nothing in this item depends on the changed wording."
         }
       ],
       "history": [
@@ -279,8 +279,8 @@
         {
           "id": "BRN-0008",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0008 r4: adds review 3: refresh token {sessionId}.{secret}, uat {signedInSeconds}.{sessionId}, refresh cookies matched to the uat session, and a transient handshake failure that sets no cookie. This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0008 r5: live text only: uat holds {signedInSeconds}.{sessionId} or 0, and the handshake sets session, refresh and uat cookies; a refused token expires the product's own refresh cookie. In this item: nothing in this item depends on the changed wording."
         },
         {
           "id": "BRN-0038",
@@ -297,8 +297,8 @@
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Review 4 ruling 2 leaves lastVerifiedAt unset at creation; agreed point a (finding N1) makes the replaced revocation and sign-out act only on a secret-hash match."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0048 r2: marks the review 4 points that review 5 amends: ruling 1's cap of 4 history lookups, the reverify start bucket, the redirect_fallback order and the production-cookie probe. In this item: nothing in this item depends on the changed wording."
         }
       ],
       "history": [
@@ -356,8 +356,8 @@
         {
           "id": "BRN-0008",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0008 r4: adds review 3: refresh token {sessionId}.{secret}, uat {signedInSeconds}.{sessionId}, refresh cookies matched to the uat session, and a transient handshake failure that sets no cookie. This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0008 r5: live text only: uat holds {signedInSeconds}.{sessionId} or 0, and the handshake sets session, refresh and uat cookies; a refused token expires the product's own refresh cookie. In this item: nothing in this item depends on the changed wording."
         },
         {
           "id": "BRN-0015",
@@ -374,8 +374,8 @@
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Review 4 ruling 1 makes the secret hash, not the prefix alone, pick among refresh values."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0048 r2: marks the review 4 points that review 5 amends: ruling 1's cap of 4 history lookups, the reverify start bucket, the redirect_fallback order and the production-cookie probe. In this item: nothing in this item depends on the changed wording."
         }
       ],
       "history": [
@@ -430,8 +430,8 @@
         {
           "id": "BRN-0008",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0008 r4: adds review 3: refresh token {sessionId}.{secret}, uat {signedInSeconds}.{sessionId}, refresh cookies matched to the uat session, and a transient handshake failure that sets no cookie. This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0008 r5: live text only: uat holds {signedInSeconds}.{sessionId} or 0, and the handshake sets session, refresh and uat cookies; a refused token expires the product's own refresh cookie. In this item: nothing in this item depends on the changed wording."
         },
         {
           "id": "BRN-0015",
@@ -494,8 +494,8 @@
         {
           "id": "BRN-0008",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0008 r4: adds review 3: refresh token {sessionId}.{secret}, uat {signedInSeconds}.{sessionId}, refresh cookies matched to the uat session, and a transient handshake failure that sets no cookie. This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0008 r5: live text only: uat holds {signedInSeconds}.{sessionId} or 0, and the handshake sets session, refresh and uat cookies; a refused token expires the product's own refresh cookie. In this item: nothing in this item depends on the changed wording."
         },
         {
           "id": "BRN-0045",
@@ -559,8 +559,8 @@
         {
           "id": "BRN-0008",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0008 r4: adds review 3: refresh token {sessionId}.{secret}, uat {signedInSeconds}.{sessionId}, refresh cookies matched to the uat session, and a transient handshake failure that sets no cookie. This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0008 r5: live text only: uat holds {signedInSeconds}.{sessionId} or 0, and the handshake sets session, refresh and uat cookies; a refused token expires the product's own refresh cookie. In this item: nothing in this item depends on the changed wording."
         },
         {
           "id": "BRN-0015",
@@ -633,14 +633,14 @@
         {
           "id": "BRN-0012",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0012 r4: ban is an internal function run with deployment access; there is no evo-auth ban (ruling G). This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0012 r5: live text only: the CLI line gains keys activate. In this item: nothing in this item depends on the changed wording."
         },
         {
           "id": "BRN-0008",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0008 r4: adds review 3: refresh token {sessionId}.{secret}, uat {signedInSeconds}.{sessionId}, refresh cookies matched to the uat session, and a transient handshake failure that sets no cookie. This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0008 r5: live text only: uat holds {signedInSeconds}.{sessionId} or 0, and the handshake sets session, refresh and uat cookies; a refused token expires the product's own refresh cookie. In this item: nothing in this item depends on the changed wording."
         },
         {
           "id": "BRN-0045",
@@ -820,8 +820,8 @@
         {
           "id": "BRN-0010",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0010 r5: adds the review 4 state: start has no bucket; requests with nothing to check and Origin-refused requests count toward no bucket; the handshake refuses a prefetch; sign-out revokes only on a secret-hash match and always expires the refresh cookie. In this item: the route list follows the review 4 endpoint changes."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0010 r6: live text only: the handshake sets session, refresh and uat cookies, start has no rate limit, sign-out revokes only a matched session, and the review 5 state of reverify start, the redirect_fallback order and history hits is added. In this item: nothing in this item depends on the changed wording."
         },
         {
           "id": "BRN-0046",
@@ -838,8 +838,8 @@
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Review 4 point g names the refresh cookie on the handshake line; its corrections add the prefetch refusal and sign-out's host-only expiry; point b removes the start bucket."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0048 r2: marks the review 4 points that review 5 amends: ruling 1's cap of 4 history lookups, the reverify start bucket, the redirect_fallback order and the production-cookie probe. In this item: nothing in this item depends on the changed wording."
         }
       ],
       "history": [
@@ -902,8 +902,8 @@
         {
           "id": "BRN-0010",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0010 r5: adds the review 4 state: start has no bucket; requests with nothing to check and Origin-refused requests count toward no bucket; the handshake refuses a prefetch; sign-out revokes only on a secret-hash match and always expires the refresh cookie. In this item: the fallback event follows the site-wide bucket."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0010 r6: live text only: the handshake sets session, refresh and uat cookies, start has no rate limit, sign-out revokes only a matched session, and the review 5 state of reverify start, the redirect_fallback order and history hits is added. In this item: nothing in this item depends on the changed wording."
         },
         {
           "id": "BRN-0015",
@@ -932,8 +932,8 @@
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Review 4 point d (finding N6) adds the site-wide redirect_fallback bucket of 100 per 600 s."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0048 r2: marks the review 4 points that review 5 amends: ruling 1's cap of 4 history lookups, the reverify start bucket, the redirect_fallback order and the production-cookie probe. In this item: nothing in this item depends on the changed wording."
         }
       ],
       "history": [
@@ -986,8 +986,8 @@
         {
           "id": "BRN-0010",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0010 r5: adds the review 4 state: start has no bucket; requests with nothing to check and Origin-refused requests count toward no bucket; the handshake refuses a prefetch; sign-out revokes only on a secret-hash match and always expires the refresh cookie. In this item: nothing in this item depends on the changed wording; only its origin_ids gained BRN-0047 and BRN-0048."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0010 r6: live text only: the handshake sets session, refresh and uat cookies, start has no rate limit, sign-out revokes only a matched session, and the review 5 state of reverify start, the redirect_fallback order and history hits is added. In this item: nothing in this item depends on the changed wording."
         },
         {
           "id": "BRN-0042",
@@ -1046,8 +1046,8 @@
         {
           "id": "BRN-0010",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0010 r5: adds the review 4 state: start has no bucket; requests with nothing to check and Origin-refused requests count toward no bucket; the handshake refuses a prefetch; sign-out revokes only on a secret-hash match and always expires the refresh cookie. In this item: nothing in this item depends on the changed wording; only its origin_ids gained BRN-0047 and BRN-0048."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0010 r6: live text only: the handshake sets session, refresh and uat cookies, start has no rate limit, sign-out revokes only a matched session, and the review 5 state of reverify start, the redirect_fallback order and history hits is added. In this item: nothing in this item depends on the changed wording."
         },
         {
           "id": "BRN-0015",
@@ -1076,10 +1076,10 @@
     },
     {
       "id": "REQ-0019",
-      "revision": 4,
+      "revision": 5,
       "kind": "requirement",
       "title": "Rate limiting",
-      "description": "Requests are rate-limited by fixed-window counters kept in storage, written here with no library. A limit that trips refuses the request with Retry-After and resets when its window ends. start has no bucket and writes no storage, except the redirect_fallback buckets when it refuses a redirect: one per client address and one site-wide of 100 per 600 s (REQ-0016). A request that carries nothing to check (no oauth cookie at the callback, no refresh value at the handshake or POST {basePath}/token, no Bearer token at GET {basePath}/me or GET {basePath}/sessions) and a request refused by the Origin check count toward no bucket, so a cross-site page cannot spend a visitor's buckets with cookieless requests (finding N2). callback, token and handshake count per client address only the exchanges that are refused after a storage read or after the oauth cookie opened, so many users behind one address are not limited by each other's successes; successful exchanges are limited per session, and successful sign-ins per provider account. POST {basePath}/signout, and GET {basePath}/me and GET {basePath}/sessions when they carry a Bearer token, count per client address, and the self-service POSTs per session. The client address is hashed (REQ-0045). The order on token and handshake is: the session is live, then the presented token is classified (current, inside the grace window, or reuse), then the session bucket, so a tripped limit never hides a reuse. Every counter row carries an expiry. A limiter write deletes only its own key's row, and only when that row's window has ended; other expired rows are removed by a batched cleanup of at most 1,000 rows per run behind a singleton guard, so rows from addresses that never return do not pile up and limiter writes do not contend for the same old rows (finding N3). Users who share one client address can still use up each other's refusal buckets, and the security model says so (REQ-0082). The limits are settings with defaults (REQ-0055). Check: refused callbacks from one address trip its bucket while successful sign-ins from the same address do not; a reused token behind a tripped session bucket is still detected and revokes the session; every 429 carries Retry-After; expired counter rows are removed by the batched cleanup, and a limiter write deletes no row but its own; cookieless requests to start, callback and handshake with valid redirects touch no bucket and write no row; two concurrent cleanup triggers leave one scheduled chain.",
+      "description": "Requests are rate-limited by fixed-window counters kept in storage, written here with no library. A limit that trips refuses the request with Retry-After and resets when its window ends. A plain start has no bucket and writes no storage, except the redirect_fallback buckets when it refuses a redirect: redirect_fallback_site:all, 100 per 600 s across the site, is hit first, and redirect_fallback per client address, 1 per 600 s, only when the site bucket admits, so above 100 per 600 s neither bucket writes a row (REQ-0016, recheck finding 4). A start with intent=reverify counts a refusal made after its storage read toward the token and handshake refusal bucket per address, peeked before the read; a start without refresh candidates touches no bucket (recheck finding 1). A request that carries nothing to check (no oauth cookie at the callback, no refresh value at the handshake or POST {basePath}/token, no Bearer token at GET {basePath}/me or GET {basePath}/sessions) and a request refused by the Origin check count toward no bucket, so a cross-site page cannot spend a visitor's buckets with cookieless requests (finding N2). callback, token and handshake count per client address only the exchanges that are refused after a storage read or after the oauth cookie opened, so many users behind one address are not limited by each other's successes; successful exchanges are limited per session, and successful sign-ins per provider account. POST {basePath}/signout, and GET {basePath}/me and GET {basePath}/sessions when they carry a Bearer token, count per client address, and the self-service POSTs per session. The per-session refusal bucket refresh_refusal_session counts requests whose history lookups found nothing (REQ-0081); it exists because an attacker sending crafted headers for their own session from rotating addresses would otherwise get about 100 to 170 history reads per request with no limit (review 5 ruling 1). The defaults, each a setting: callback refusals per address 20 per 600 s; sign-in successes per provider account 10 per 600 s; token and handshake refusals per address 300 per 600 s, reverify start's refusals included; token and handshake per session 60 per 600 s; refresh_refusal_session 30 per 600 s; POST {basePath}/signout, and GET {basePath}/me and GET {basePath}/sessions carrying a Bearer token, per address 300 per 600 s; self-service POSTs per session 30 per 600 s; redirect_fallback_site:all 100 per 600 s; redirect_fallback per address 1 per 600 s. The client address is hashed (REQ-0045). The order on token and handshake is: the session is live, then the presented token is classified (current, inside the grace window, or reuse), then the session bucket, so a tripped limit never hides a reuse. Every counter row carries an expiry. A limiter write deletes only its own key's row, and only when that row's window has ended; other expired rows are removed by a batched cleanup of at most 1,000 rows per run behind a singleton guard, so rows from addresses that never return do not pile up and limiter writes do not contend for the same old rows (finding N3). Users who share one client address can still use up each other's refusal buckets, and the security model says so (REQ-0082). The limits are settings with defaults (REQ-0055). Check: refused callbacks from one address trip its bucket while successful sign-ins from the same address do not; a reused token behind a tripped session bucket is still detected and revokes the session; every 429 carries Retry-After; expired counter rows are removed by the batched cleanup, and a limiter write deletes no row but its own; cookieless requests to start, callback and handshake with valid redirects touch no bucket and write no row; two concurrent cleanup triggers leave one scheduled chain; a reverify start refused after its read counts toward the token and handshake refusal bucket, while a plain start and a reverify start without candidates touch none; with redirect_fallback_site:all tripped, a fallback from a new address writes no row; refresh_refusal_session refuses the 31st request in a window whose history lookups found nothing, even from 31 addresses, and never stops the session's real value.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -1102,14 +1102,16 @@
         "BRN-0045",
         "BRN-0046",
         "BRN-0047",
-        "BRN-0048"
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050"
       ],
       "links": [
         {
           "id": "BRN-0010",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0010 r5: adds the review 4 state: start has no bucket; requests with nothing to check and Origin-refused requests count toward no bucket; the handshake refuses a prefetch; sign-out revokes only on a secret-hash match and always expires the refresh cookie. In this item: the limiter rules follow the review 4 bucket changes."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0010 r6: live text brought in line (no start rate limit; review 5 state added). In this item: no further change."
         },
         {
           "id": "BRN-0046",
@@ -1126,8 +1128,14 @@
         {
           "id": "BRN-0048",
           "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0048 r2: marks the review 4 points review 5 amends. In this item: the reverify start bucket and the redirect_fallback order are added."
+        },
+        {
+          "id": "BRN-0050",
+          "relation": "derives_from",
           "reviewed_revision": 1,
-          "review_note": "Review 4 points b, c and d (findings N2, N3, N6) set what counts toward a bucket, how expired rows go and the site-wide fallback bucket."
+          "review_note": "Read BRN-0050 r1: the per-session refusal bucket of ruling 1, the reverify start bucket (a) and the redirect_fallback order (c). In this item: the bucket rules and the default table."
         }
       ],
       "history": [
@@ -1146,6 +1154,10 @@
         {
           "revision": 4,
           "summary": "Review 4 points b, c and d (BRN-0048; findings N2, N3, N6): start has no bucket; requests with nothing to check and Origin-refused requests count toward no bucket; refusal buckets count only after a storage read or the oauth cookie opening; a limiter write deletes only its own expired row and a guarded batched cleanup removes the rest; the site-wide fallback bucket; shared-address refusal buckets stated in the security model. origin_ids recomputed from the links: gained BRN-0047, BRN-0048. Link reviews advanced to BRN-0010 r5, BRN-0046 r2, BRN-0048 r1."
+        },
+        {
+          "revision": 5,
+          "summary": "Review 5 (BRN-0050): the per-session refusal bucket refresh_refusal_session with its reason (ruling 1); a reverify start refused after its read counts toward the token and handshake refusal bucket, peeked before the read (item a, recheck finding 1); the site-wide redirect_fallback bucket is hit first (item c, recheck finding 4). Coverage review point 7, confirmed by the lead: the default table, sign-in successes 10 per 600 s per provider account included, now matches ARC-0011 and IMP-0012. New derives_from BRN-0050. origin_ids recomputed from the links: gained BRN-0049, BRN-0050. Link reviews advanced to BRN-0010 r6, BRN-0048 r2, BRN-0050 r1."
         }
       ],
       "evidence": []
@@ -1184,8 +1196,8 @@
         {
           "id": "BRN-0011",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0011 r4: drops the oauthStates table and its cap, stores the hash of the refresh token's secret, and gives limiter rows an expiry. This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0011 r5: live text only: rateLimits keys include the site-wide subject all. In this item: nothing in this item depends on the changed wording."
         },
         {
           "id": "BRN-0046",
@@ -1202,8 +1214,8 @@
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Review 4 ruling 2 makes lastVerifiedAt optional; point c adds the guard document holding the scheduled job's id."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0048 r2: marks the review 4 points that review 5 amends: ruling 1's cap of 4 history lookups, the reverify start bucket, the redirect_fallback order and the production-cookie probe. In this item: nothing in this item depends on the changed wording."
         }
       ],
       "history": [
@@ -1262,8 +1274,8 @@
         {
           "id": "BRN-0011",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0011 r4: drops the oauthStates table and its cap, stores the hash of the refresh token's secret, and gives limiter rows an expiry. This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0011 r5: live text only: rateLimits keys include the site-wide subject all. In this item: nothing in this item depends on the changed wording."
         },
         {
           "id": "BRN-0015",
@@ -1326,8 +1338,8 @@
         {
           "id": "BRN-0012",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0012 r4: ban is an internal function run with deployment access; there is no evo-auth ban (ruling G). This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0012 r5: live text only: the CLI line gains keys activate. In this item: nothing in this item depends on the changed wording."
         },
         {
           "id": "BRN-0045",
@@ -1368,8 +1380,8 @@
         {
           "id": "BRN-0012",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0012 r4: ban is an internal function run with deployment access; there is no evo-auth ban (ruling G). Checked against this item; no change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0012 r5: live text only: the CLI line gains keys activate. In this item: nothing in this item depends on the changed wording."
         }
       ],
       "history": [
@@ -1414,8 +1426,8 @@
         {
           "id": "BRN-0012",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0012 r4: ban is an internal function run with deployment access; there is no evo-auth ban (ruling G). Checked against this item; no change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0012 r5: live text only: the CLI line gains keys activate. In this item: nothing in this item depends on the changed wording."
         },
         {
           "id": "BRN-0041",
@@ -1475,8 +1487,8 @@
         {
           "id": "BRN-0012",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0012 r4: ban is an internal function run with deployment access; there is no evo-auth ban (ruling G). This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0012 r5: live text only: the CLI line gains keys activate. In this item: nothing in this item depends on the changed wording."
         },
         {
           "id": "BRN-0046",
@@ -1487,8 +1499,8 @@
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Review 4 point f (finding N8) makes the ban function an internalMutation checked by a test."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0048 r2: marks the review 4 points that review 5 amends: ruling 1's cap of 4 history lookups, the reverify start bucket, the redirect_fallback order and the production-cookie probe. In this item: nothing in this item depends on the changed wording."
         }
       ],
       "history": [
@@ -1872,8 +1884,8 @@
         {
           "id": "BRN-0008",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0008 r4: adds review 3: refresh token {sessionId}.{secret}, uat {signedInSeconds}.{sessionId}, refresh cookies matched to the uat session, and a transient handshake failure that sets no cookie. This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0008 r5: live text only: uat holds {signedInSeconds}.{sessionId} or 0, and the handshake sets session, refresh and uat cookies; a refused token expires the product's own refresh cookie. In this item: nothing in this item depends on the changed wording."
         },
         {
           "id": "BRN-0046",
@@ -1936,8 +1948,8 @@
         {
           "id": "BRN-0008",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0008 r4: adds review 3: refresh token {sessionId}.{secret}, uat {signedInSeconds}.{sessionId}, refresh cookies matched to the uat session, and a transient handshake failure that sets no cookie. This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0008 r5: live text only: uat holds {signedInSeconds}.{sessionId} or 0, and the handshake sets session, refresh and uat cookies; a refused token expires the product's own refresh cookie. In this item: nothing in this item depends on the changed wording."
         },
         {
           "id": "BRN-0046",
@@ -2066,8 +2078,8 @@
         {
           "id": "BRN-0012",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0012 r4: ban is an internal function run with deployment access; there is no evo-auth ban (ruling G). This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0012 r5: live text only: the CLI line gains keys activate. In this item: nothing in this item depends on the changed wording."
         },
         {
           "id": "BRN-0045",
@@ -2447,8 +2459,8 @@
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Review 4 point e (finding N7), as corrected by the author, fixes the cookie reader's parsing rules."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0048 r2: marks the review 4 points that review 5 amends: ruling 1's cap of 4 history lookups, the reverify start bucket, the redirect_fallback order and the production-cookie probe. In this item: nothing in this item depends on the changed wording."
         }
       ],
       "history": [
@@ -2637,8 +2649,8 @@
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Review 4 point b (finding N2): a request carrying nothing to check counts toward no bucket."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0048 r2: marks the review 4 points that review 5 amends: ruling 1's cap of 4 history lookups, the reverify start bucket, the redirect_fallback order and the production-cookie probe. In this item: nothing in this item depends on the changed wording."
         }
       ],
       "history": [
@@ -2667,7 +2679,7 @@
     },
     {
       "id": "REQ-0045",
-      "revision": 5,
+      "revision": 6,
       "kind": "requirement",
       "title": "Trusted client address for per-IP limits",
       "description": "When EVO_AUTH_PROXY_SECRET is set, the adapter accepts the client address only from the X-Evo-Client-IP header, together with X-Evo-Proxy-Secret checked in constant time, and refuses any request that lacks the secret before other work, so the auth endpoints cannot be called directly. The proxy secret is an environment variable, never a config setting (REQ-0056). On Convex the proxy is mandatory: registerRoutes refuses to start without EVO_AUTH_PROXY_SECRET unless the development cookie mode is on (REQ-0042), and only then is the address taken from request metadata, which on a local deployment is the leftmost X-Forwarded-For entry taken without validation. Outside Convex, with no proxy secret, an adapter uses the connection address and trusts no forwarded header. The app's proxy sets X-Evo-Client-IP from its clientAddress function (REQ-0083). Addresses are stored only as an HMAC-SHA256, with IPv4-mapped IPv6 turned into IPv4 and IPv6 cut to /64 first; the key comes from EVO_AUTH_SECRET through HKDF (REQ-0056). evo-auth check prints which mode is active (REQ-0060). Check: with the proxy secret set, a request without it or with a wrong one is refused before any other work; on Convex, registerRoutes without the secret refuses to start unless the development cookie mode is on; check prints the active mode.",
@@ -2694,7 +2706,9 @@
         "BRN-0045",
         "BRN-0046",
         "BRN-0047",
-        "BRN-0048"
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050"
       ],
       "links": [
         {
@@ -2706,8 +2720,8 @@
         {
           "id": "REQ-0019",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0019 r4: start has no bucket; requests with nothing to check and Origin-refused requests count toward no bucket; refusal buckets count only after a storage read or the oauth cookie opening; a limiter write deletes only its own expired row and a guarded batched cleanup of at most 1,000 rows removes the rest; a site-wide fallback bucket of 100 per 600 s. In this item: nothing in this item depends on the changed wording; only its origin_ids gained BRN-0047 and BRN-0048."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0019 r5: review 5: refresh_refusal_session, the reverify start bucket, the redirect_fallback order, and the full default table (coverage point 7). In this item: nothing in this item depends on the changed wording; only its origin_ids gained BRN-0049 and BRN-0050."
         },
         {
           "id": "BRN-0041",
@@ -2754,6 +2768,10 @@
         {
           "revision": 5,
           "summary": "Review 4 (BRN-0048) reached this item through REQ-0019: origin_ids recomputed from the links; the contract is unchanged. Gained BRN-0047, BRN-0048. Link reviews advanced to REQ-0019 r4, BRN-0046 r2."
+        },
+        {
+          "revision": 6,
+          "summary": "Review 5 (BRN-0050) reached this item through REQ-0019: origin_ids recomputed from the links; the contract is unchanged. Gained BRN-0049, BRN-0050. Link reviews advanced to REQ-0019 r5."
         }
       ],
       "evidence": []
@@ -3270,8 +3288,8 @@
         {
           "id": "BRN-0034",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0034 r3: no longer quotes another repository's name; no contract changed. Checked against this item; no change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0034 r4: live text only: fromEnv(env, role) and keys activate. In this item: nothing in this item depends on the changed wording."
         }
       ],
       "history": [
@@ -3302,8 +3320,8 @@
         {
           "id": "BRN-0034",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0034 r3: no longer quotes another repository's name; no contract changed. Checked against this item; no change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0034 r4: live text only: fromEnv(env, role) and keys activate. In this item: nothing in this item depends on the changed wording."
         }
       ],
       "history": [
@@ -3347,8 +3365,8 @@
         {
           "id": "BRN-0034",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0034 r3: no longer quotes another repository's name; no contract changed. This item was revised in the same change to match."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0034 r4: live text only: fromEnv(env, role) and keys activate. In this item: nothing in this item depends on the changed wording."
         },
         {
           "id": "BRN-0040",
@@ -3421,8 +3439,8 @@
         {
           "id": "BRN-0034",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0034 r3: no longer quotes another repository's name; no contract changed. This item was revised in the same change to match."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0034 r4: live text only: fromEnv(env, role) and keys activate. In this item: nothing in this item depends on the changed wording."
         },
         {
           "id": "BRN-0026",
@@ -3508,8 +3526,8 @@
         {
           "id": "BRN-0034",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0034 r3: no longer quotes another repository's name; no contract changed. This item was revised in the same change to match."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0034 r4: live text only: fromEnv(env, role) and keys activate. In this item: nothing in this item depends on the changed wording."
         },
         {
           "id": "BRN-0022",
@@ -3591,8 +3609,8 @@
         {
           "id": "BRN-0034",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0034 r3: no longer quotes another repository's name; no contract changed. This item was revised in the same change to match."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0034 r4: live text only: fromEnv(env, role) and keys activate. In this item: nothing in this item depends on the changed wording."
         },
         {
           "id": "REQ-0020",
@@ -3664,8 +3682,8 @@
         {
           "id": "BRN-0034",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0034 r3: no longer quotes another repository's name; no contract changed. This item was revised in the same change to match."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0034 r4: live text only: fromEnv(env, role) and keys activate. In this item: nothing in this item depends on the changed wording."
         },
         {
           "id": "BRN-0009",
@@ -3734,8 +3752,8 @@
         {
           "id": "BRN-0034",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0034 r3: no longer quotes another repository's name; no contract changed. This item was revised in the same change to match."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0034 r4: live text only: fromEnv(env, role) and keys activate. In this item: nothing in this item depends on the changed wording."
         },
         {
           "id": "REQ-0011",
@@ -3810,8 +3828,8 @@
         {
           "id": "BRN-0034",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0034 r3: no longer quotes another repository's name; no contract changed. Checked against this item; no change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0034 r4: live text only: fromEnv(env, role) and keys activate. In this item: nothing in this item depends on the changed wording."
         },
         {
           "id": "REQ-0004",
@@ -3870,8 +3888,8 @@
         {
           "id": "BRN-0034",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0034 r3: no longer quotes another repository's name; no contract changed. This item was revised in the same change to match."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0034 r4: live text only: fromEnv(env, role) and keys activate. In this item: nothing in this item depends on the changed wording."
         },
         {
           "id": "REQ-0054",
@@ -3930,8 +3948,8 @@
         {
           "id": "BRN-0034",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0034 r3: no longer quotes another repository's name; no contract changed. Checked against this item; no change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0034 r4: live text only: fromEnv(env, role) and keys activate. In this item: nothing in this item depends on the changed wording."
         },
         {
           "id": "REQ-0006",
@@ -3998,8 +4016,8 @@
         {
           "id": "BRN-0034",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read BRN-0034 r3: no longer quotes another repository's name; no contract changed. Checked against this item; no change needed here."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0034 r4: live text only: fromEnv(env, role) and keys activate. In this item: nothing in this item depends on the changed wording."
         },
         {
           "id": "REQ-0055",
@@ -4092,8 +4110,8 @@
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Review 4 ruling 2 leaves lastVerifiedAt unset until a reverification callback; point g names reverify start's storage operation; ruling 1 is the matcher it uses."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0048 r2: marks the review 4 points that review 5 amends: ruling 1's cap of 4 history lookups, the reverify start bucket, the redirect_fallback order and the production-cookie probe. In this item: nothing in this item depends on the changed wording."
         }
       ],
       "history": [
@@ -4544,8 +4562,8 @@
         {
           "id": "BRN-0008",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0008 r4: adds review 3: refresh token {sessionId}.{secret}, uat {signedInSeconds}.{sessionId}, refresh cookies matched to the uat session, and a transient handshake failure that sets no cookie. This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0008 r5: live text only: uat holds {signedInSeconds}.{sessionId} or 0, and the handshake sets session, refresh and uat cookies; a refused token expires the product's own refresh cookie. In this item: nothing in this item depends on the changed wording."
         },
         {
           "id": "BRN-0041",
@@ -4727,10 +4745,10 @@
     },
     {
       "id": "REQ-0075",
-      "revision": 3,
+      "revision": 4,
       "kind": "requirement",
       "title": "Sign-in start stores nothing: the attempt is sealed in the oauth cookie",
-      "description": "Start makes the state (256 bits) and the PKCE code_verifier and seals {state, codeVerifier, provider, redirect, intent, sessionId, exp} into __Host-{prefix}_oauth (REQ-0052) with AES-256-GCM: a random 96-bit IV for each seal, the cookie name as additional authenticated data, and a key derived by HKDF from the master secret with the label evo-auth/v1/oauth-flow (REQ-0056). exp is the start time plus 600 seconds. The cookie value is {exp}.{IV and ciphertext in base64url}. The callback checks the clear exp first and refuses an expired value without opening it, then opens it, refuses unless the sealed exp equals the clear one, compares the state in constant time, and clears the cookie. A truncated or malformed value gets the generic refusal. Start writes nothing to storage, so there is no pending-state cap or cleanup and a spoofed address cannot fill a table. Two sign-in tabs overwrite each other's cookie; the losing tab gets the generic refusal and a fresh sign-in link. The Convex spike's addendum verified AES-GCM and HKDF in an HTTP action on a local backend (BRN-0041); Convex cloud is unverified. If sealing fails there, the recorded fallback is review 3's row design: a counter document, a cap of at least 100,000, applied after a per-address bucket for start that exists only under that fallback. A sealed payload with a 300-character redirect measured 750 characters. Check: a flipped byte, the value moved to another cookie name, a value sealed under another label's key, an expired clear exp and a sealed exp that differs from the clear one are each refused; after two starts the first tab's callback is refused with a sign-in link; start writes no storage row.",
+      "description": "Start makes the state (256 bits) and the PKCE code_verifier and seals {state, codeVerifier, provider, redirect, intent, sessionId, exp} into __Host-{prefix}_oauth (REQ-0052) with AES-256-GCM: a random 96-bit IV for each seal, the cookie name as additional authenticated data, and a key derived by HKDF from the master secret with the label evo-auth/v1/oauth-flow (REQ-0056). exp is the start time plus 600 seconds. The cookie value is {exp}.{IV and ciphertext in base64url}. The callback checks the clear exp first and refuses an expired value without opening it, then opens it, refuses unless the sealed exp equals the clear one, compares the state in constant time, and clears the cookie. A truncated or malformed value gets the generic refusal. Start writes nothing to storage, so there is no pending-state cap or cleanup and a spoofed address cannot fill a table. Two sign-in tabs overwrite each other's cookie; the losing tab gets the generic refusal and a fresh sign-in link. The Convex spike's addendum verified AES-GCM and HKDF in an HTTP action on a local backend (BRN-0041); Convex cloud is unverified. If sealing fails there, the recorded fallback is review 3's row design: a counter document, a cap of at least 100,000, applied after a per-address bucket for start that exists only under that fallback. Under that fallback only, start stores and counts only when Sec-Fetch-Dest is document or the header is absent; any other destination is refused with no row written (recheck finding 5). A sealed payload with a 300-character redirect measured 750 characters. Check: a flipped byte, the value moved to another cookie name, a value sealed under another label's key, an expired clear exp and a sealed exp that differs from the clear one are each refused; after two starts the first tab's callback is refused with a sign-in link; start writes no storage row.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -4758,7 +4776,9 @@
         "BRN-0045",
         "BRN-0046",
         "BRN-0047",
-        "BRN-0048"
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050"
       ],
       "links": [
         {
@@ -4776,8 +4796,8 @@
         {
           "id": "REQ-0045",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0045 r5: only origin_ids changed (gained BRN-0047 and BRN-0048); the contract is unchanged. In this item: the sealed-cookie fallback names its own bucket."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0045 r6: only origin_ids changed (gained BRN-0049 and BRN-0050); the contract is unchanged. In this item: its own review 5 change carries what applies; nothing depends on the origin change."
         },
         {
           "id": "REQ-0013",
@@ -4806,8 +4826,14 @@
         {
           "id": "BRN-0048",
           "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0048 r2: marks the review 4 points review 5 amends. In this item: only the fallback sentence changes."
+        },
+        {
+          "id": "BRN-0050",
+          "relation": "derives_from",
           "reviewed_revision": 1,
-          "review_note": "Review 4 point b removes start's bucket, so the fallback's per-address bucket exists only under that fallback."
+          "review_note": "Read BRN-0050 r1: item d limits the fallback design's start to document destinations. In this item: the fallback sentence."
         }
       ],
       "history": [
@@ -4822,6 +4848,10 @@
         {
           "revision": 3,
           "summary": "Review 4 point b (BRN-0048, finding N2): start has no bucket, so the recorded fallback names a per-address bucket that exists only under that fallback. origin_ids recomputed from the links: gained BRN-0047, BRN-0048. Link reviews advanced to REQ-0045 r5, BRN-0046 r2, BRN-0048 r1."
+        },
+        {
+          "revision": 4,
+          "summary": "Review 5 item d (BRN-0050, recheck finding 5): under the recorded fallback design only, start stores and counts only when Sec-Fetch-Dest is document or absent, and refuses any other destination with no row written. New derives_from BRN-0050. origin_ids recomputed from the links: gained BRN-0049, BRN-0050. Link reviews advanced to REQ-0045 r6, BRN-0048 r2, BRN-0050 r1."
         }
       ],
       "evidence": []
@@ -4859,8 +4889,8 @@
         {
           "id": "BRN-0011",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0011 r4: drops the oauthStates table and its cap, stores the hash of the refresh token's secret, and gives limiter rows an expiry. This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0011 r5: live text only: rateLimits keys include the site-wide subject all. In this item: nothing in this item depends on the changed wording."
         },
         {
           "id": "BRN-0041",
@@ -5095,8 +5125,8 @@
         {
           "id": "BRN-0008",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0008 r4: adds review 3: refresh token {sessionId}.{secret}, uat {signedInSeconds}.{sessionId}, refresh cookies matched to the uat session, and a transient handshake failure that sets no cookie. Checked against this item; no change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0008 r5: live text only: uat holds {signedInSeconds}.{sessionId} or 0, and the handshake sets session, refresh and uat cookies; a refused token expires the product's own refresh cookie. In this item: nothing in this item depends on the changed wording."
         },
         {
           "id": "REQ-0042",
@@ -5211,10 +5241,10 @@
     },
     {
       "id": "REQ-0081",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "Refresh cookies are matched to the session named in uat",
-      "description": "Defends against a refresh cookie planted from a sibling subdomain (review 3 ruling A). __Host-{prefix}_uat holds {signedInSeconds}.{sessionId} while signed in and 0 when signed out; a value of any other form counts as 0. The handshake, POST {basePath}/token, POST {basePath}/signout, reverification start and the revocation of a replaced session at sign-in (REQ-0007) use one matcher (review 4 ruling 1). It sets aside every refresh value whose session-id prefix is not the session in uat; the rest are the candidates, in Cookie-header order, with no cap on their number. One storage operation reads that session's live token rows by session id in one read (the current row, plus the previous row while it is inside the grace window), hashes every candidate's secret and compares the hashes with those rows in memory; the first candidate that matches a live row is used. Only when no candidate matches a live row are the first 4 candidates looked up in token history for reuse detection, at most 4 lookups, and a history hit is reuse. With no live match and no history hit every candidate is ignored (REQ-0008, REQ-0009). An ignored value is as if it had not been sent: it never revokes anything, and the only cookie the product ever clears is its own. Every operation that rotates or revokes takes the session id with the candidates' secret hashes, never a bare session id, and acts only when a row exists whose session id equals the prefix and whose hash matches, in the same storage operation (finding N1). When uat is 0 the handshake ignores every refresh cookie. Sign-out with no matching value revokes nothing, clears the session cookie, expires the product's own refresh cookie (host-only: Path={basePath}, no Domain) and sets uat to 0. Nothing is revoked on uat alone. A session id is base64url and never contains a dot. Check: with a planted refresh cookie for another session and the victim's uat, the handshake rotates the victim's token and the planted value is untouched; with uat 0 and a planted refresh cookie, the handshake rotates nothing; a planted duplicate does not sign the victim out; with 0, 5 and 50 tossed values carrying the victim's session id placed before the real one, the real value is used, with one read of the live rows and no history lookup; a forged cookie pair naming a known session with a wrong secret, sent with a valid Origin, revokes nothing at sign-out and at sign-in; sign-out with only a planted value revokes no session and expires the host-only refresh cookie.",
+      "description": "Defends against a refresh cookie planted from a sibling subdomain (review 3 ruling A). __Host-{prefix}_uat holds {signedInSeconds}.{sessionId} while signed in and 0 when signed out; a value of any other form counts as 0. The handshake, POST {basePath}/token, POST {basePath}/signout, reverification start and the revocation of a replaced session at sign-in (REQ-0007) use one matcher (review 4 ruling 1). It sets aside every refresh value whose session-id prefix is not the session in uat; the rest are the candidates, in Cookie-header order, with no cap on their number. One storage operation reads that session's live token rows by session id in one read (the current row, plus the previous row while it is inside the grace window), hashes every candidate's secret and compares the hashes with those rows in memory; the first candidate that matches a live row is used. History lookups (review 5 ruling 1): only when the session in uat is live and no candidate matches one of its live rows is every distinct candidate, duplicates removed first, looked up in token history for reuse detection, with no cap on their number, because in the theft case the victim's own cookie is the old token and may sit behind any number of tossed values. A session id that is made up, expired or revoked stops after the live-row read, with no history lookup. A refresh value that matches no live row but hits history is reuse at the handshake, POST {basePath}/token, sign-out, reverification start and sign-in alike, and the session is revoked as refresh_reuse; a value with a wrong secret matches nothing, is not reuse and revokes nothing. When the history lookups find nothing, the request counts toward the per-session refusal bucket refresh_refusal_session, and a refused request also counts toward its per-address refusal bucket (REQ-0019). refresh_refusal_session is peeked before the first history lookup; when it is tripped there is no history lookup, the handshake, POST {basePath}/token and reverification start give a transient rate-limited refusal, and sign-out and sign-in revoke nothing; it never stops a candidate that matches a live row. It exists because an attacker sending crafted headers for their own session from rotating addresses would otherwise cost about 100 to 170 history reads per request with no limit; that figure is inferred for an 8 KB Cookie header and is unverified until it is measured on a local Convex backend against the 4,096-read limit. With no live match and no history hit every candidate is ignored (REQ-0008, REQ-0009). An ignored value is as if it had not been sent: it never revokes anything, and the only cookie the product ever clears is its own. Every operation that rotates or revokes takes the session id with the candidates' secret hashes, never a bare session id, and acts only when a row exists whose session id equals the prefix and whose hash matches, in the same storage operation (finding N1). When uat is 0 the handshake ignores every refresh cookie. Sign-out with no live match and no history hit revokes nothing, clears the session cookie, expires the product's own refresh cookie (host-only: Path={basePath}, no Domain) and sets uat to 0. Nothing is revoked on uat alone. A session id is base64url and never contains a dot. Check: with a planted refresh cookie for another session and the victim's uat, the handshake rotates the victim's token and the planted value is untouched; with uat 0 and a planted refresh cookie, the handshake rotates nothing; a planted duplicate does not sign the victim out; with 0, 5 and 50 tossed values carrying the victim's session id placed before the real one, the real value is used, with one read of the live rows and no history lookup; a forged cookie pair naming a known session with a wrong secret, sent with a valid Origin, revokes nothing at sign-out and at sign-in; sign-out with only a planted value revokes no session and expires the host-only refresh cookie; after a thief has rotated, the victim's old token sent behind 4, 5 and 50 tossed values carrying the victim's session id is found in history and the session is revoked as refresh_reuse; an old real token at sign-out and at sign-in is reuse, and a wrong secret there is not; a made-up session id costs one read and no history lookup; with refresh_refusal_session tripped the real value is still used.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -5240,7 +5270,9 @@
         "BRN-0045",
         "BRN-0046",
         "BRN-0047",
-        "BRN-0048"
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050"
       ],
       "links": [
         {
@@ -5270,8 +5302,14 @@
         {
           "id": "BRN-0048",
           "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0048 r2: marks ruling 1's cap as amended by review 5. In this item: the cap is removed."
+        },
+        {
+          "id": "BRN-0050",
+          "relation": "derives_from",
           "reviewed_revision": 1,
-          "review_note": "Review 4 ruling 1 (finding N4) replaces the duplicate refusal with hash matching; point a (finding N1) and the sign-out correction set what revokes and what is cleared."
+          "review_note": "Read BRN-0050 r1: ruling 1 removes the history cap and adds the live-session guard, deduplication and the per-session refusal bucket; item e makes a history hit reuse at sign-out and sign-in. In this item: the matcher rule, the history rule stated once and the checks."
         }
       ],
       "history": [
@@ -5282,6 +5320,10 @@
         {
           "revision": 2,
           "summary": "Review 4 ruling 1 (BRN-0048, finding N4): one read of the live rows, hash every candidate, compare in memory, history only when nothing matches (at most 4 lookups); the transient refusal for duplicate matching values is removed; the matcher also serves the replaced revocation. Point a (finding N1): operations take secret hashes, never a bare session id. Correction: sign-out with no match expires the host-only refresh cookie. origin_ids recomputed from the links: gained BRN-0047, BRN-0048. Link reviews advanced to BRN-0046 r2, REQ-0008 r4, REQ-0042 r5, BRN-0048 r1."
+        },
+        {
+          "revision": 3,
+          "summary": "Review 5 ruling 1 (BRN-0050, recheck finding 2): the cap of 4 history lookups is removed; every distinct candidate is looked up, only for a live session, and a request whose lookups find nothing counts toward refresh_refusal_session and its per-address refusal bucket; the read figure is marked inferred and unverified. Item e: the history rule is stated once (reuse at every route, a wrong secret is not). New checks for the theft case, history hits at sign-out and sign-in, a made-up session id and a tripped per-session bucket. New derives_from BRN-0050. origin_ids recomputed from the links: gained BRN-0049, BRN-0050. Link reviews advanced to BRN-0048 r2, BRN-0050 r1."
         }
       ],
       "evidence": []
@@ -5332,8 +5374,8 @@
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Review 4 ruling 2 and point b add the script-navigation limit and the shared-address refusal buckets to the security model."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0048 r2: marks the review 4 points that review 5 amends: ruling 1's cap of 4 history lookups, the reverify start bucket, the redirect_fallback order and the production-cookie probe. In this item: nothing in this item depends on the changed wording."
         }
       ],
       "history": [
@@ -5350,7 +5392,7 @@
     },
     {
       "id": "REQ-0083",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "The app's proxy forwards only what the auth endpoints need",
       "description": "createAuthProxy (REQ-0006) takes a required clientAddress(request) function with no default. The docs give a recipe for each common host and an explicit socket recipe, and say that behind a platform load balancer the socket address is the balancer's, so every user would share one per-address limit. Before forwarding, the proxy deletes Forwarded, X-Forwarded-*, X-Real-IP and the client's X-Evo-Client-IP and X-Evo-Proxy-Secret, then sets its own X-Evo-Client-IP and X-Evo-Proxy-Secret (REQ-0045). The upstream URL is the origin of the target plus the request's path and query; the path must start with {basePath}/ after decoding and contain no .. segment, %2f or %5c, or the proxy answers 404 and forwards nothing. Request headers are forwarded from an allowlist: Cookie cut down to the evo cookies, Authorization, Origin, Content-Type, Accept, User-Agent and Sec-Fetch-*. Only Set-Cookie headers for the evo cookie names are relayed back. The proxy uses redirect: manual. How it should treat Content-Encoding on a compressed upstream body is unverified (the Start spike did not test it), so a test settles it. createAuthProxy refuses to start without the proxy secret (REQ-0056). Check: X-Forwarded-For and Forwarded sent by the client never reach the upstream; /auth/..%2fother, /auth/%5cother and //host/auth/x each get 404 with no upstream call; an app cookie and an unlisted header are not forwarded; a Set-Cookie for another name is not relayed; a gzip-encoded upstream response reaches the browser readable.",
@@ -5377,7 +5419,9 @@
         "BRN-0045",
         "BRN-0046",
         "BRN-0047",
-        "BRN-0048"
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050"
       ],
       "links": [
         {
@@ -5401,8 +5445,8 @@
         {
           "id": "REQ-0045",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0045 r5: only origin_ids changed (gained BRN-0047 and BRN-0048); the contract is unchanged. In this item: nothing in this item depends on the changed wording; only its origin_ids gained BRN-0047 and BRN-0048."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0045 r6: only origin_ids changed (gained BRN-0049 and BRN-0050); the contract is unchanged. In this item: nothing in this item depends on the changed wording; only its origin_ids gained BRN-0049 and BRN-0050."
         }
       ],
       "history": [
@@ -5413,6 +5457,10 @@
         {
           "revision": 2,
           "summary": "Review 4 (BRN-0048) reached this item through REQ-0045: origin_ids recomputed from the links; the contract is unchanged. Gained BRN-0047, BRN-0048. Link reviews advanced to BRN-0046 r2, REQ-0045 r5."
+        },
+        {
+          "revision": 3,
+          "summary": "Review 5 (BRN-0050) reached this item through REQ-0045: origin_ids recomputed from the links; the contract is unchanged. Gained BRN-0049, BRN-0050. Link reviews advanced to REQ-0045 r6."
         }
       ],
       "evidence": []
@@ -5450,8 +5498,8 @@
         {
           "id": "BRN-0034",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Open-source readiness asks for operator docs."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0034 r4: live text only: fromEnv(env, role) and keys activate. In this item: nothing in this item depends on the changed wording."
         },
         {
           "id": "BRN-0045",
@@ -5507,8 +5555,8 @@
         {
           "id": "BRN-0034",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Open-source readiness asks for upgrade guidance."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0034 r4: live text only: fromEnv(env, role) and keys activate. In this item: nothing in this item depends on the changed wording."
         },
         {
           "id": "BRN-0045",
@@ -5564,8 +5612,8 @@
         {
           "id": "BRN-0034",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Open-source readiness asks for supported versions."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0034 r4: live text only: fromEnv(env, role) and keys activate. In this item: nothing in this item depends on the changed wording."
         },
         {
           "id": "BRN-0045",
@@ -5620,8 +5668,8 @@
         {
           "id": "BRN-0034",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Open-source readiness asks for a security policy."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0034 r4: live text only: fromEnv(env, role) and keys activate. In this item: nothing in this item depends on the changed wording."
         },
         {
           "id": "BRN-0045",
@@ -5671,8 +5719,8 @@
         {
           "id": "BRN-0034",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Open-source readiness asks for reference docs."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0034 r4: live text only: fromEnv(env, role) and keys activate. In this item: nothing in this item depends on the changed wording."
         },
         {
           "id": "BRN-0045",
@@ -5728,8 +5776,8 @@
         {
           "id": "BRN-0034",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Open-source readiness asks that a newcomer can configure the product from the docs alone."
+          "reviewed_revision": 4,
+          "review_note": "Read BRN-0034 r4: live text only: fromEnv(env, role) and keys activate. In this item: nothing in this item depends on the changed wording."
         },
         {
           "id": "BRN-0045",
@@ -5814,8 +5862,8 @@
         {
           "id": "BRN-0048",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Review 4 ruling 1 removes duplicates from the transient failures; its correction adds the prefetch refusal."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0048 r2: marks the review 4 points that review 5 amends: ruling 1's cap of 4 history lookups, the reverify start bucket, the redirect_fallback order and the production-cookie probe. In this item: nothing in this item depends on the changed wording."
         }
       ],
       "history": [
