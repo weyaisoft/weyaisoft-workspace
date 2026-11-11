@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 10,
+  "revision": 11,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -80,11 +80,11 @@
     },
     {
       "id": "IMP-0002",
-      "revision": 6,
+      "revision": 7,
       "kind": "spike",
       "title": "Spike: install a workspace package from a git tag",
       "description": "Outcome: the spike ran on 2026-11-11; its report is docs/spikes/convex.md, question 2. A git-tag install of a workspace package worked on pnpm 10.16.0 through a prepare script, but pnpm 10.34.9 refuses that script unless the app lists each package with its commit hash in onlyBuiltDependencies, and workspace:* in dependencies fails on a git install. The spec's author ruled (.design/evo-auth-spec-review-2.md, point 2) to drop git installs for release tarballs with no prepare script and no committed dist, and to keep core as a peer dependency of every adapter; ARC-0028 holds that design. The one point the spike left open, whether pnpm pack rewrites workspace: ranges inside peerDependencies (BRN-0044), moves into the packed-manifest check of IMP-0005. Addendum (same report, last section): AES-256-GCM sealing with the cookie name as additional authenticated data, and HKDF key derivation, worked in a Convex HTTP action on a local backend; Convex cloud was not tested, and TST-0068 settles it (ARC-0035). Nothing from the spike ships.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -166,9 +166,19 @@
         {
           "revision": 6,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 7,
+          "summary": "The spike ran and its report is in the repository; the one point it left open (BRN-0044) is answered by the packed-manifest check. Status accepted to implemented. Contract unchanged."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "docs/spikes/convex.md",
+          "check": "Question 2 of the report records the git-tag install result on pnpm 10.16.0 and 10.34.9.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0003",
@@ -404,11 +414,11 @@
     },
     {
       "id": "IMP-0005",
-      "revision": 7,
+      "revision": 8,
       "kind": "task",
       "title": "Workspace scaffold, release-tarball path and packed-manifest check",
       "description": "Builds: the pnpm workspace in strict TypeScript (tsc -b to ESM, MIT licence) with packages/core, packages/convex, packages/react and examples/tanstack-convex; every approved dependency of REQ-0048 installed once (including @types/node and Playwright's browsers), so no dependent task changes the lockfile; the shared version 0.1.0; and the release-tarball path. Each package.json has an exports map, a files list and types, no prepare, preinstall, install or postinstall script, and no committed build output. Core is a peer dependency of convex and react as the literal range 0.1.x and workspace:* only in devDependencies. Core exports ., ./storage and ./testing and a bin entry evo-auth; convex exports . and ./convex.config; react exports ., ./convex and ./styles.css (a Node built-in script copies the stylesheet into dist during build). Each export target exists as a stub that the tasks depending on this one fill. The root package.json declares every script later tasks fill in: build, lint, test, test:core, test:convex, test:react, test:local-backend, test:browser, check:packed, check:lint, check:public, check:docs, check:repo (it runs scripts/run-gate.mjs, which IMP-0024 builds, and fails with a not-built message while that task is unbuilt), docs:generate, check:snippets, check:schema, check:versions and release. scripts/check-packed-manifest.mjs (Node built-ins only) runs pnpm pack for each package after tsc -b, unpacks each tarball into an empty temporary directory and fails on any workspace: string, a missing core peer range in convex or react, any of the four install scripts, or an exports or types target missing from the tarball; it also reports whether pnpm pack rewrote workspace: inside peerDependencies (BRN-0044). The root .gitignore also ignores .env and .env.local, so the key file of evo-auth keys is never tracked. Nitro is not installed (REQ-0048). Paths it may change: package.json, pnpm-workspace.yaml, pnpm-lock.yaml, .npmrc, tsconfig.base.json, tsconfig.json, vitest.config.ts, .gitignore, LICENSE, README.md, packages/core/package.json, packages/core/tsconfig.json, packages/core/vitest.config.ts, packages/core/src/index.ts, packages/core/src/storage/index.ts, packages/core/src/testing/index.ts, packages/core/src/cli/bin.ts, packages/convex/package.json, packages/convex/tsconfig.json, packages/convex/vitest.config.ts, packages/convex/src/client/index.ts, packages/convex/src/component/convex.config.ts, packages/react/package.json, packages/react/tsconfig.json, packages/react/vitest.config.ts, packages/react/src/index.ts, packages/react/src/convex/index.ts, packages/react/src/styles.css, examples/tanstack-convex/package.json, scripts/copy-assets.mjs, scripts/check-packed-manifest.mjs, scripts/fixtures/packed/**. Done when: pnpm install, pnpm build, pnpm lint, pnpm test (an empty run) and pnpm check:packed pass on the commit; check:packed fails on three broken fixture packages (a workspace: string, a missing core peer, a prepare script); pnpm why shows no runtime dependency in core and only peers in convex and react; the task result shows one packed package.json and states whether pnpm pack rewrote workspace: in peerDependencies. Role: standard-coding. Tests it writes: TST-0053.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -499,8 +509,8 @@
         {
           "id": "IMP-0002",
           "relation": "depends_on",
-          "reviewed_revision": 6,
-          "review_note": "Read r5: Origins recomputed: BRN-0054 now reachable through the review 8 links of its upstream items; contract unchanged."
+          "reviewed_revision": 7,
+          "review_note": "Read IMP-0002 r7: status moved to implemented with the spike report as evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0004",
@@ -537,9 +547,24 @@
         {
           "revision": 7,
           "summary": "Kind normalised from delivery_task to task for uniform records."
+        },
+        {
+          "revision": 8,
+          "summary": "Built, reviewed in two rounds and merged as 53c2d22; status accepted to implemented with the packed-manifest check and the root manifest as evidence. Contract unchanged."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "scripts/check-packed-manifest.mjs",
+          "check": "pnpm run check:packed on master (53c2d22): the three real packages pass and each of the twelve fixtures fails with its fault named.",
+          "result": "pass"
+        },
+        {
+          "path": "package.json",
+          "check": "pnpm install --frozen-lockfile, pnpm lint and pnpm test on master (53c2d22) after the merge of 5740534 and 0683cea.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0006",
@@ -636,8 +661,8 @@
         {
           "id": "IMP-0005",
           "relation": "depends_on",
-          "reviewed_revision": 7,
-          "review_note": "Read r5: Origins recomputed: BRN-0054 now reachable through the review 8 links of its upstream items; contract unchanged."
+          "reviewed_revision": 8,
+          "review_note": "Read IMP-0005 r8: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "REQ-0075",
@@ -809,8 +834,8 @@
         {
           "id": "IMP-0005",
           "relation": "depends_on",
-          "reviewed_revision": 7,
-          "review_note": "Read r5: Origins recomputed: BRN-0054 now reachable through the review 8 links of its upstream items; contract unchanged."
+          "reviewed_revision": 8,
+          "review_note": "Read IMP-0005 r8: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -933,8 +958,8 @@
         {
           "id": "IMP-0005",
           "relation": "depends_on",
-          "reviewed_revision": 7,
-          "review_note": "Read r5: Origins recomputed: BRN-0054 now reachable through the review 8 links of its upstream items; contract unchanged."
+          "reviewed_revision": 8,
+          "review_note": "Read IMP-0005 r8: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0007",
@@ -2383,8 +2408,8 @@
         {
           "id": "IMP-0005",
           "relation": "depends_on",
-          "reviewed_revision": 7,
-          "review_note": "Read r5: Origins recomputed: BRN-0054 now reachable through the review 8 links of its upstream items; contract unchanged."
+          "reviewed_revision": 8,
+          "review_note": "Read IMP-0005 r8: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0007",
@@ -3097,8 +3122,8 @@
         {
           "id": "IMP-0005",
           "relation": "depends_on",
-          "reviewed_revision": 7,
-          "review_note": "Read r5: Origins recomputed: BRN-0054 now reachable through the review 8 links of its upstream items; contract unchanged."
+          "reviewed_revision": 8,
+          "review_note": "Read IMP-0005 r8: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -3373,8 +3398,8 @@
         {
           "id": "IMP-0005",
           "relation": "depends_on",
-          "reviewed_revision": 7,
-          "review_note": "Read r5: Origins recomputed: BRN-0054 now reachable through the review 8 links of its upstream items; contract unchanged."
+          "reviewed_revision": 8,
+          "review_note": "Read IMP-0005 r8: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0022",
@@ -3949,8 +3974,8 @@
         {
           "id": "IMP-0005",
           "relation": "depends_on",
-          "reviewed_revision": 7,
-          "review_note": "Read r5: Origins recomputed: BRN-0054 now reachable through the review 8 links of its upstream items; contract unchanged."
+          "reviewed_revision": 8,
+          "review_note": "Read IMP-0005 r8: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0017",
@@ -4123,8 +4148,8 @@
         {
           "id": "IMP-0005",
           "relation": "depends_on",
-          "reviewed_revision": 7,
-          "review_note": "Read r5: Origins recomputed: BRN-0054 now reachable through the review 8 links of its upstream items; contract unchanged."
+          "reviewed_revision": 8,
+          "review_note": "Read IMP-0005 r8: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "ARC-0015",
@@ -6738,8 +6763,8 @@
         {
           "id": "IMP-0005",
           "relation": "depends_on",
-          "reviewed_revision": 7,
-          "review_note": "Read r5: Origins recomputed: BRN-0054 now reachable through the review 8 links of its upstream items; contract unchanged."
+          "reviewed_revision": 8,
+          "review_note": "Read IMP-0005 r8: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0007",
@@ -6878,8 +6903,8 @@
         {
           "id": "IMP-0005",
           "relation": "depends_on",
-          "reviewed_revision": 7,
-          "review_note": "Read r5: Origins recomputed: BRN-0054 now reachable through the review 8 links of its upstream items; contract unchanged."
+          "reviewed_revision": 8,
+          "review_note": "Read IMP-0005 r8: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0024",
@@ -9414,8 +9439,8 @@
         {
           "id": "IMP-0005",
           "relation": "depends_on",
-          "reviewed_revision": 7,
-          "review_note": "Read r5: Origins recomputed: BRN-0054 now reachable through the review 8 links of its upstream items; contract unchanged."
+          "reviewed_revision": 8,
+          "review_note": "Read IMP-0005 r8: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0024",
@@ -10735,8 +10760,8 @@
         {
           "id": "IMP-0005",
           "relation": "depends_on",
-          "reviewed_revision": 7,
-          "review_note": "Read r5: Origins recomputed: BRN-0054 now reachable through the review 8 links of its upstream items; contract unchanged."
+          "reviewed_revision": 8,
+          "review_note": "Read IMP-0005 r8: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0048",
@@ -13271,11 +13296,11 @@
     },
     {
       "id": "TST-0053",
-      "revision": 6,
+      "revision": 7,
       "kind": "automated_test",
       "title": "Packed manifest check",
       "description": "Layer: repository script on packed tarballs. Proves: Each tarball has a clean package.json and every file it names, and the check fails on each fault. How: scripts/check-packed-manifest.mjs packs each package after tsc -b, unpacks it into an empty directory and reads package.json. Run it on the real packages and on fixture packages with: a workspace: string in dependencies, in devDependencies left in the file, and in peerDependencies; a missing core peer range in convex or react; each of prepare, preinstall, install and postinstall; an exports target missing from the tarball; a missing types file. Passes when: the real packages pass; each fixture fails with a message that names the package and the fault; the output states whether pnpm pack rewrote workspace: inside peerDependencies, which settles BRN-0044. Written by IMP-0005.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -13336,8 +13361,8 @@
         {
           "id": "IMP-0005",
           "relation": "depends_on",
-          "reviewed_revision": 7,
-          "review_note": "Read r5: Origins recomputed: BRN-0054 now reachable through the review 8 links of its upstream items; contract unchanged."
+          "reviewed_revision": 8,
+          "review_note": "Read IMP-0005 r8: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -13364,9 +13389,19 @@
         {
           "revision": 6,
           "summary": "Kind normalised from check to automated_test for uniform records."
+        },
+        {
+          "revision": 7,
+          "summary": "Written by IMP-0005 and merged as 53c2d22; status accepted to implemented. Its output settled BRN-0044. Contract unchanged."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "scripts/check-packed-manifest.mjs",
+          "check": "pnpm run check:packed on master (53c2d22): the three real packages pass and each of the twelve fixtures fails with its fault named.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0054",
@@ -14694,8 +14729,8 @@
         {
           "id": "IMP-0005",
           "relation": "depends_on",
-          "reviewed_revision": 7,
-          "review_note": "Read r5: Origins recomputed: BRN-0054 now reachable through the review 8 links of its upstream items; contract unchanged."
+          "reviewed_revision": 8,
+          "review_note": "Read IMP-0005 r8: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0013",
@@ -15725,8 +15760,8 @@
         {
           "id": "IMP-0005",
           "relation": "depends_on",
-          "reviewed_revision": 7,
-          "review_note": "Read r5: Origins recomputed: BRN-0054 now reachable through the review 8 links of its upstream items; contract unchanged."
+          "reviewed_revision": 8,
+          "review_note": "Read IMP-0005 r8: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0031",

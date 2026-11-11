@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 11,
+  "revision": 12,
   "document": "brainstorm",
   "status": "accepted",
   "title": "Brainstorm",
@@ -2229,11 +2229,11 @@
     },
     {
       "id": "BRN-0044",
-      "revision": 1,
-      "kind": "open_question",
-      "title": "Does pnpm pack rewrite workspace: ranges inside peerDependencies?",
-      "description": "Review 2 leaves one point open. pnpm's docs say pack rewrites workspace: ranges, but they do not say whether that covers peerDependencies (pnpm workspaces page, as cited by review 2). The Convex spike (BRN-0041) did not pack: its working adapter declared core as a literal peer range (0.1.x) with workspace:* only as a development dependency, and installed from a git tag. The author's recommendation: build the release-tarball path and inspect one packed package.json first, because every consumer install depends on it. This is settled by running pnpm pack on an adapter and reading the packed manifest, not by a decision of the owner or the author. REQ-0073 states what the packed manifest must show.",
-      "status": "draft",
+      "revision": 2,
+      "kind": "decision",
+      "title": "pnpm pack rewrites workspace: ranges inside peerDependencies; the packages declare a literal range anyway",
+      "description": "Review 2 leaves one point open. pnpm's docs say pack rewrites workspace: ranges, but they do not say whether that covers peerDependencies (pnpm workspaces page, as cited by review 2). The Convex spike (BRN-0041) did not pack: its working adapter declared core as a literal peer range (0.1.x) with workspace:* only as a development dependency, and installed from a git tag. The author's recommendation: build the release-tarball path and inspect one packed package.json first, because every consumer install depends on it. This is settled by running pnpm pack on an adapter and reading the packed manifest, not by a decision of the owner or the author. REQ-0073 states what the packed manifest must show. Answer (2026-11-11, from the packed-manifest check of IMP-0005 on pnpm 10.16.0): pnpm pack does rewrite workspace: ranges inside peerDependencies. The adapters still declare core as the literal peer range 0.1.x, with workspace:* only in devDependencies, so no install depends on the rewrite, and scripts/check-packed-manifest.mjs fails any tarball that still carries a workspace: string.",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -2272,6 +2272,10 @@
         {
           "revision": 1,
           "summary": "Recorded from the open point at the end of .design/evo-auth-spec-review-2.md (2026-11-11). Settled by a check, not by the owner."
+        },
+        {
+          "revision": 2,
+          "summary": "Answered by running the packed-manifest check (IMP-0005, TST-0053): kind open_question to decision, status draft to accepted, the answer added to the text."
         }
       ],
       "evidence": []
