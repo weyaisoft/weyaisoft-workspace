@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 14,
+  "revision": 15,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -728,11 +728,11 @@
     },
     {
       "id": "IMP-0007",
-      "revision": 9,
+      "revision": 10,
       "kind": "task",
       "title": "Errors, logger, configuration definition and validator",
       "description": "Builds: (1) AuthError with a reason code and an HTTP status, with the fourteen codes of ARC-0026 and the status of each (review 9 rulings 2 and 3): invalid_request 400, origin_refused 403, proxy_refused 403, rate_limited 429, oauth_failed 400, invalid_refresh 401, session_ended 401, refresh_reuse 401, unauthenticated 401, not_found 404, method_not_allowed 405, reverification_required 403, signing_failed 503 and unavailable 503; method_not_allowed carries an Allow header listing the route's methods and every 401 carries WWW-Authenticate: Bearer realm=\"evo-auth\"; rendered as {error: code} or, for GET navigation routes, as a redirect to signInUrl with error=code; (2) one injected logger, console by default, that takes an event name and a code only: this task builds the logger type and the console default; the logger reaches createAuth as its optional third argument, createAuth(config, secrets, { logger }), is never a setting, and IMP-0013 wires it (review 9 ruling 5); (3) the one configuration definition table that lists every setting and every EVO_AUTH_* name with type, default, limits and doc text, read by the validator, the defaults, evo-auth check and the generated docs; (4) the hand-written validator, run at start-up, that refuses unknown keys, wrong types and out-of-range values naming the setting and never its value. Settings and limits follow ARC-0004: publicUrl (absolute, no query or fragment, path equal to basePath), basePath, appId (default the origin of publicUrl), cookies.prefix, cookies.devMode, allowedOrigins, allowedRedirectOrigins (exact origins), afterSignInUrl, afterSignOutUrl, signInUrl, session.lifetimeSeconds (1 hour to 400 days), accessToken.lifetimeSeconds (60 to 900), clockSkewSeconds (0 to 60, default 5), refresh.reuseGraceSeconds (0 to 60, default 30; its doc text says that at 0 a failed sign, a lost response, a double reload or restored tabs end the session), reverification.maxAgeSeconds (60 to 3600, default 600), rateLimits.<name>.{limit, windowSeconds} for the seven buckets with the defaults of ARC-0011 (redirect_fallback_site 100 per 600 s, redirect_fallback 1 per 600 s, callback_refusal 20 per 600 s, sign_in_account 10 per 600 s, session_refresh 60 per 600 s, self_read 300 per 600 s, self_service 30 per 600 s), each limit a whole number from 1 to 1,000,000 and each windowSeconds from 1 to 86,400, authEvents.retentionSeconds (86,400 to 34,560,000, default 7,776,000; its doc text says that changing it does not rewrite rows already written, which keep the expiresAt set when they were written) and providers. Every seconds setting is a whole number (review 9 rulings 1, 4 and 9). The code table is the one table from which IMP-0047 generates the error reference. An http publicUrl needs cookies.devMode, and devMode needs an http loopback publicUrl. The proxy secret is not a setting (EVO_AUTH_PROXY_SECRET is an environment variable; its entry in the definition states the strength rule of EVO_AUTH_SECRET, base64url text that decodes to at least 32 bytes, and that it must differ from EVO_AUTH_SECRET, both enforced by fromEnv, IMP-0029, review 9 ruling 6), and neither is any pending-state limit: sign-in start stores nothing (ARC-0035). The validated config is frozen and has no secret field. Paths it may change: packages/core/src/config/**, packages/core/src/errors/**, packages/core/src/log/**, packages/core/test/config/**, packages/core/test/errors/**, packages/core/test/log/**. Done when: pnpm test:core test/config test/errors test/log passes: every kind of invalid configuration is refused with the setting's name and without its value, and the definition table lists every setting and every EVO_AUTH_* name, the seven bucket names and authEvents.retentionSeconds among them. Role: complex-coding. Tests it writes: TST-0057.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -889,9 +889,24 @@
         {
           "revision": 9,
           "summary": "Added the fourteenth code method_not_allowed (405) with its Allow header (review 9 ruling 2), pinned each code's status and gave every 401 WWW-Authenticate: Bearer realm=\"evo-auth\" (review 9 ruling 3). The logger reaches createAuth as an optional third argument, createAuth(config, secrets, { logger }), never as a setting (review 9 ruling 5); this task builds the logger and its default and IMP-0013 wires it. Definition table: the seven bucket names with defaults (ruling 1), the ranges of ruling 4, authEvents.retentionSeconds (ruling 9) and the EVO_AUTH_PROXY_SECRET strength and inequality rule (ruling 6); the allowed paths gain packages/core/test/log/** (lead point 14)."
+        },
+        {
+          "revision": 10,
+          "summary": "Built, reviewed in two rounds with security included and merged; status accepted to implemented with the config, error and logger modules as evidence. Contract unchanged by this edit; the rules the review added (basePath character set, publicUrl normal form, Retry-After whole seconds) are carried into the records in a following pass."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "packages/core/src/config/validate.ts",
+          "check": "pnpm test:core test/config test/errors test/log --bail 1 on the merged tree: 292 tests passed in 4 files; pnpm test --bail 1 passed 368 tests in 7 files; pnpm lint and pnpm build passed.",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/src/errors/index.ts",
+          "check": "Review of the whole branch, security included (Opus 5.5 high): round 1 failed on basePath accepting cookie-attribute characters; round 2 passed on 9e47ffc after the fix; five review notes closed in b2ed264 and read by the lead.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0008",
@@ -983,8 +998,8 @@
         {
           "id": "IMP-0007",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read r9: Added the fourteenth code method_not_allowed (405) with its Allow header (review 9 ruling 2), pinned each code's status and gave every 401 WWW-Authenticate: Bearer realm=\"evo-auth\" (review 9 ruling 3). The logger reaches createAuth as an optional third argument, createAuth(config, secrets, { logger }), never as a setting (review 9 ruling 5); this task builds the logger and its default and IMP-0013 wires it. Definition table: the seven bucket names with defaults (ruling 1), the ranges of ruling 4, authEvents.retentionSeconds (ruling 9) and the EVO_AUTH_PROXY_SECRET strength and inequality rule (ruling 6); the allowed paths gain packages/core/test/log/** (lead point 14). This item carries the same change."
+          "reviewed_revision": 10,
+          "review_note": "Read IMP-0007 r10: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0006",
@@ -1138,8 +1153,8 @@
         {
           "id": "IMP-0007",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read r9: Added the fourteenth code method_not_allowed (405) with its Allow header (review 9 ruling 2), pinned each code's status and gave every 401 WWW-Authenticate: Bearer realm=\"evo-auth\" (review 9 ruling 3). The logger reaches createAuth as an optional third argument, createAuth(config, secrets, { logger }), never as a setting (review 9 ruling 5); this task builds the logger and its default and IMP-0013 wires it. Definition table: the seven bucket names with defaults (ruling 1), the ranges of ruling 4, authEvents.retentionSeconds (ruling 9) and the EVO_AUTH_PROXY_SECRET strength and inequality rule (ruling 6); the allowed paths gain packages/core/test/log/** (lead point 14). No change needed here: the code table gains method_not_allowed and pinned statuses, the definition gains bucket names, ranges, the retention setting and the proxy secret rule, and the logger is createAuth's third argument; this task reads the table and the definition generically and lists none of those entries."
+          "reviewed_revision": 10,
+          "review_note": "Read IMP-0007 r10: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0030",
@@ -1460,8 +1475,8 @@
         {
           "id": "IMP-0007",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read r9: Added the fourteenth code method_not_allowed (405) with its Allow header (review 9 ruling 2), pinned each code's status and gave every 401 WWW-Authenticate: Bearer realm=\"evo-auth\" (review 9 ruling 3). The logger reaches createAuth as an optional third argument, createAuth(config, secrets, { logger }), never as a setting (review 9 ruling 5); this task builds the logger and its default and IMP-0013 wires it. Definition table: the seven bucket names with defaults (ruling 1), the ranges of ruling 4, authEvents.retentionSeconds (ruling 9) and the EVO_AUTH_PROXY_SECRET strength and inequality rule (ruling 6); the allowed paths gain packages/core/test/log/** (lead point 14). No change needed here: the code table gains method_not_allowed and pinned statuses, the definition gains bucket names, ranges, the retention setting and the proxy secret rule, and the logger is createAuth's third argument; this task reads the table and the definition generically and lists none of those entries."
+          "reviewed_revision": 10,
+          "review_note": "Read IMP-0007 r10: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0022",
@@ -1962,8 +1977,8 @@
         {
           "id": "IMP-0007",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read r9: Added the fourteenth code method_not_allowed (405) with its Allow header (review 9 ruling 2), pinned each code's status and gave every 401 WWW-Authenticate: Bearer realm=\"evo-auth\" (review 9 ruling 3). The logger reaches createAuth as an optional third argument, createAuth(config, secrets, { logger }), never as a setting (review 9 ruling 5); this task builds the logger and its default and IMP-0013 wires it. Definition table: the seven bucket names with defaults (ruling 1), the ranges of ruling 4, authEvents.retentionSeconds (ruling 9) and the EVO_AUTH_PROXY_SECRET strength and inequality rule (ruling 6); the allowed paths gain packages/core/test/log/** (lead point 14). No change needed here: the code table gains method_not_allowed and pinned statuses, the definition gains bucket names, ranges, the retention setting and the proxy secret rule, and the logger is createAuth's third argument; this task reads the table and the definition generically and lists none of those entries."
+          "reviewed_revision": 10,
+          "review_note": "Read IMP-0007 r10: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0010",
@@ -2112,8 +2127,8 @@
         {
           "id": "IMP-0007",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read r9: Added the fourteenth code method_not_allowed (405) with its Allow header (review 9 ruling 2), pinned each code's status and gave every 401 WWW-Authenticate: Bearer realm=\"evo-auth\" (review 9 ruling 3). The logger reaches createAuth as an optional third argument, createAuth(config, secrets, { logger }), never as a setting (review 9 ruling 5); this task builds the logger and its default and IMP-0013 wires it. Definition table: the seven bucket names with defaults (ruling 1), the ranges of ruling 4, authEvents.retentionSeconds (ruling 9) and the EVO_AUTH_PROXY_SECRET strength and inequality rule (ruling 6); the allowed paths gain packages/core/test/log/** (lead point 14). This item carries the same change."
+          "reviewed_revision": 10,
+          "review_note": "Read IMP-0007 r10: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0009",
@@ -2457,8 +2472,8 @@
         {
           "id": "IMP-0007",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read r9: Added the fourteenth code method_not_allowed (405) with its Allow header (review 9 ruling 2), pinned each code's status and gave every 401 WWW-Authenticate: Bearer realm=\"evo-auth\" (review 9 ruling 3). The logger reaches createAuth as an optional third argument, createAuth(config, secrets, { logger }), never as a setting (review 9 ruling 5); this task builds the logger and its default and IMP-0013 wires it. Definition table: the seven bucket names with defaults (ruling 1), the ranges of ruling 4, authEvents.retentionSeconds (ruling 9) and the EVO_AUTH_PROXY_SECRET strength and inequality rule (ruling 6); the allowed paths gain packages/core/test/log/** (lead point 14). No change needed here: the code table gains method_not_allowed and pinned statuses, the definition gains bucket names, ranges, the retention setting and the proxy secret rule, and the logger is createAuth's third argument; this task reads the table and the definition generically and lists none of those entries."
+          "reviewed_revision": 10,
+          "review_note": "Read IMP-0007 r10: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0029",
@@ -3021,8 +3036,8 @@
         {
           "id": "IMP-0007",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read r9: Added the fourteenth code method_not_allowed (405) with its Allow header (review 9 ruling 2), pinned each code's status and gave every 401 WWW-Authenticate: Bearer realm=\"evo-auth\" (review 9 ruling 3). The logger reaches createAuth as an optional third argument, createAuth(config, secrets, { logger }), never as a setting (review 9 ruling 5); this task builds the logger and its default and IMP-0013 wires it. Definition table: the seven bucket names with defaults (ruling 1), the ranges of ruling 4, authEvents.retentionSeconds (ruling 9) and the EVO_AUTH_PROXY_SECRET strength and inequality rule (ruling 6); the allowed paths gain packages/core/test/log/** (lead point 14). No change needed here: the code table gains method_not_allowed and pinned statuses, the definition gains bucket names, ranges, the retention setting and the proxy secret rule, and the logger is createAuth's third argument; this task reads the table and the definition generically and lists none of those entries."
+          "reviewed_revision": 10,
+          "review_note": "Read IMP-0007 r10: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0009",
@@ -3175,8 +3190,8 @@
         {
           "id": "IMP-0007",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read IMP-0007: createTestConfig() builds a valid configuration with its definition and validator."
+          "reviewed_revision": 10,
+          "review_note": "Read IMP-0007 r10: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0029",
@@ -4380,8 +4395,8 @@
         {
           "id": "IMP-0007",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read r9: Added the fourteenth code method_not_allowed (405) with its Allow header (review 9 ruling 2), pinned each code's status and gave every 401 WWW-Authenticate: Bearer realm=\"evo-auth\" (review 9 ruling 3). The logger reaches createAuth as an optional third argument, createAuth(config, secrets, { logger }), never as a setting (review 9 ruling 5); this task builds the logger and its default and IMP-0013 wires it. Definition table: the seven bucket names with defaults (ruling 1), the ranges of ruling 4, authEvents.retentionSeconds (ruling 9) and the EVO_AUTH_PROXY_SECRET strength and inequality rule (ruling 6); the allowed paths gain packages/core/test/log/** (lead point 14). This item carries the same change."
+          "reviewed_revision": 10,
+          "review_note": "Read IMP-0007 r10: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -4505,8 +4520,8 @@
         {
           "id": "IMP-0007",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read r9: Added the fourteenth code method_not_allowed (405) with its Allow header (review 9 ruling 2), pinned each code's status and gave every 401 WWW-Authenticate: Bearer realm=\"evo-auth\" (review 9 ruling 3). The logger reaches createAuth as an optional third argument, createAuth(config, secrets, { logger }), never as a setting (review 9 ruling 5); this task builds the logger and its default and IMP-0013 wires it. Definition table: the seven bucket names with defaults (ruling 1), the ranges of ruling 4, authEvents.retentionSeconds (ruling 9) and the EVO_AUTH_PROXY_SECRET strength and inequality rule (ruling 6); the allowed paths gain packages/core/test/log/** (lead point 14). No change needed here: the code table gains method_not_allowed and pinned statuses, the definition gains bucket names, ranges, the retention setting and the proxy secret rule, and the logger is createAuth's third argument; this task reads the table and the definition generically and lists none of those entries."
+          "reviewed_revision": 10,
+          "review_note": "Read IMP-0007 r10: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0029",
@@ -4640,8 +4655,8 @@
         {
           "id": "IMP-0007",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read r9: Added the fourteenth code method_not_allowed (405) with its Allow header (review 9 ruling 2), pinned each code's status and gave every 401 WWW-Authenticate: Bearer realm=\"evo-auth\" (review 9 ruling 3). The logger reaches createAuth as an optional third argument, createAuth(config, secrets, { logger }), never as a setting (review 9 ruling 5); this task builds the logger and its default and IMP-0013 wires it. Definition table: the seven bucket names with defaults (ruling 1), the ranges of ruling 4, authEvents.retentionSeconds (ruling 9) and the EVO_AUTH_PROXY_SECRET strength and inequality rule (ruling 6); the allowed paths gain packages/core/test/log/** (lead point 14). No change needed here: the code table gains method_not_allowed and pinned statuses, the definition gains bucket names, ranges, the retention setting and the proxy secret rule, and the logger is createAuth's third argument; this task reads the table and the definition generically and lists none of those entries."
+          "reviewed_revision": 10,
+          "review_note": "Read IMP-0007 r10: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "REQ-0081",
@@ -4768,8 +4783,8 @@
         {
           "id": "IMP-0007",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read r9: Added the fourteenth code method_not_allowed (405) with its Allow header (review 9 ruling 2), pinned each code's status and gave every 401 WWW-Authenticate: Bearer realm=\"evo-auth\" (review 9 ruling 3). The logger reaches createAuth as an optional third argument, createAuth(config, secrets, { logger }), never as a setting (review 9 ruling 5); this task builds the logger and its default and IMP-0013 wires it. Definition table: the seven bucket names with defaults (ruling 1), the ranges of ruling 4, authEvents.retentionSeconds (ruling 9) and the EVO_AUTH_PROXY_SECRET strength and inequality rule (ruling 6); the allowed paths gain packages/core/test/log/** (lead point 14). No change needed here: the code table gains method_not_allowed and pinned statuses, the definition gains bucket names, ranges, the retention setting and the proxy secret rule, and the logger is createAuth's third argument; this task reads the table and the definition generically and lists none of those entries."
+          "reviewed_revision": 10,
+          "review_note": "Read IMP-0007 r10: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -5620,8 +5635,8 @@
         {
           "id": "IMP-0007",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read r9: Added the fourteenth code method_not_allowed (405) with its Allow header (review 9 ruling 2), pinned each code's status and gave every 401 WWW-Authenticate: Bearer realm=\"evo-auth\" (review 9 ruling 3). The logger reaches createAuth as an optional third argument, createAuth(config, secrets, { logger }), never as a setting (review 9 ruling 5); this task builds the logger and its default and IMP-0013 wires it. Definition table: the seven bucket names with defaults (ruling 1), the ranges of ruling 4, authEvents.retentionSeconds (ruling 9) and the EVO_AUTH_PROXY_SECRET strength and inequality rule (ruling 6); the allowed paths gain packages/core/test/log/** (lead point 14). This item carries the same change."
+          "reviewed_revision": 10,
+          "review_note": "Read IMP-0007 r10: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0029",
@@ -5752,8 +5767,8 @@
         {
           "id": "IMP-0007",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read r9: Added the fourteenth code method_not_allowed (405) with its Allow header (review 9 ruling 2), pinned each code's status and gave every 401 WWW-Authenticate: Bearer realm=\"evo-auth\" (review 9 ruling 3). The logger reaches createAuth as an optional third argument, createAuth(config, secrets, { logger }), never as a setting (review 9 ruling 5); this task builds the logger and its default and IMP-0013 wires it. Definition table: the seven bucket names with defaults (ruling 1), the ranges of ruling 4, authEvents.retentionSeconds (ruling 9) and the EVO_AUTH_PROXY_SECRET strength and inequality rule (ruling 6); the allowed paths gain packages/core/test/log/** (lead point 14). No change needed here: the code table gains method_not_allowed and pinned statuses, the definition gains bucket names, ranges, the retention setting and the proxy secret rule, and the logger is createAuth's third argument; this task reads the table and the definition generically and lists none of those entries."
+          "reviewed_revision": 10,
+          "review_note": "Read IMP-0007 r10: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0009",
@@ -6479,8 +6494,8 @@
         {
           "id": "IMP-0007",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read r9: Added the fourteenth code method_not_allowed (405) with its Allow header (review 9 ruling 2), pinned each code's status and gave every 401 WWW-Authenticate: Bearer realm=\"evo-auth\" (review 9 ruling 3). The logger reaches createAuth as an optional third argument, createAuth(config, secrets, { logger }), never as a setting (review 9 ruling 5); this task builds the logger and its default and IMP-0013 wires it. Definition table: the seven bucket names with defaults (ruling 1), the ranges of ruling 4, authEvents.retentionSeconds (ruling 9) and the EVO_AUTH_PROXY_SECRET strength and inequality rule (ruling 6); the allowed paths gain packages/core/test/log/** (lead point 14). This item carries the same change."
+          "reviewed_revision": 10,
+          "review_note": "Read IMP-0007 r10: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "REQ-0083",
@@ -6924,8 +6939,8 @@
         {
           "id": "IMP-0007",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read r9: Added the fourteenth code method_not_allowed (405) with its Allow header (review 9 ruling 2), pinned each code's status and gave every 401 WWW-Authenticate: Bearer realm=\"evo-auth\" (review 9 ruling 3). The logger reaches createAuth as an optional third argument, createAuth(config, secrets, { logger }), never as a setting (review 9 ruling 5); this task builds the logger and its default and IMP-0013 wires it. Definition table: the seven bucket names with defaults (ruling 1), the ranges of ruling 4, authEvents.retentionSeconds (ruling 9) and the EVO_AUTH_PROXY_SECRET strength and inequality rule (ruling 6); the allowed paths gain packages/core/test/log/** (lead point 14). No change needed here: the code table gains method_not_allowed and pinned statuses, the definition gains bucket names, ranges, the retention setting and the proxy secret rule, and the logger is createAuth's third argument; this task reads the table and the definition generically and lists none of those entries."
+          "reviewed_revision": 10,
+          "review_note": "Read IMP-0007 r10: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0029",
@@ -8476,8 +8491,8 @@
         {
           "id": "IMP-0007",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read r9: Added the fourteenth code method_not_allowed (405) with its Allow header (review 9 ruling 2), pinned each code's status and gave every 401 WWW-Authenticate: Bearer realm=\"evo-auth\" (review 9 ruling 3). The logger reaches createAuth as an optional third argument, createAuth(config, secrets, { logger }), never as a setting (review 9 ruling 5); this task builds the logger and its default and IMP-0013 wires it. Definition table: the seven bucket names with defaults (ruling 1), the ranges of ruling 4, authEvents.retentionSeconds (ruling 9) and the EVO_AUTH_PROXY_SECRET strength and inequality rule (ruling 6); the allowed paths gain packages/core/test/log/** (lead point 14). No change needed here: the code table gains method_not_allowed and pinned statuses, the definition gains bucket names, ranges, the retention setting and the proxy secret rule, and the logger is createAuth's third argument; this task reads the table and the definition generically and lists none of those entries."
+          "reviewed_revision": 10,
+          "review_note": "Read IMP-0007 r10: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0029",
@@ -11196,8 +11211,8 @@
         {
           "id": "IMP-0007",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read r9: Added the fourteenth code method_not_allowed (405) with its Allow header (review 9 ruling 2), pinned each code's status and gave every 401 WWW-Authenticate: Bearer realm=\"evo-auth\" (review 9 ruling 3). The logger reaches createAuth as an optional third argument, createAuth(config, secrets, { logger }), never as a setting (review 9 ruling 5); this task builds the logger and its default and IMP-0013 wires it. Definition table: the seven bucket names with defaults (ruling 1), the ranges of ruling 4, authEvents.retentionSeconds (ruling 9) and the EVO_AUTH_PROXY_SECRET strength and inequality rule (ruling 6); the allowed paths gain packages/core/test/log/** (lead point 14). No change needed here: the code table gains method_not_allowed and pinned statuses, the definition gains bucket names, ranges, the retention setting and the proxy secret rule, and the logger is createAuth's third argument; this task reads the table and the definition generically and lists none of those entries."
+          "reviewed_revision": 10,
+          "review_note": "Read IMP-0007 r10: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0040",
@@ -13999,11 +14014,11 @@
     },
     {
       "id": "TST-0057",
-      "revision": 8,
+      "revision": 9,
       "kind": "automated_test",
       "title": "Configuration validator",
       "description": "Layer: core unit. Proves: Every invalid configuration is refused with the setting name and without its value, and every limit is enforced. How: Table of configurations: an unknown key; wrong types; publicUrl with a query, a fragment or a path different from basePath; an http publicUrl without cookies.devMode; devMode on an https or non-loopback URL; each limit at and beyond its bound (session 1 hour to 400 days, access token 60 to 900, skew 0 to 60, grace 0 to 60, reverification.maxAgeSeconds 60 to 3600, authEvents.retentionSeconds 86,400 to 34,560,000, and for each of the seven buckets, by name, limit 1 to 1,000,000 and windowSeconds 1 to 86,400); a fractional value for each whole-number setting; an unknown bucket name under rateLimits; a logger placed in the config, which is refused as an unknown key because the logger is createAuth's third argument; an old setting for pending states is refused as an unknown key; allowedRedirectOrigins with a path or a wildcard. Check the defaults, that the validated config is frozen, and that the error text never contains a value. Passes when: every bad case is refused naming the setting, every good case passes with the documented defaults (the seven buckets by name with the defaults of ARC-0011, reverification.maxAgeSeconds 600, authEvents.retentionSeconds 7,776,000), the config object is frozen, and no error text contains the rejected value. Written by IMP-0007.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -14084,8 +14099,8 @@
         {
           "id": "IMP-0007",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read r9: Added the fourteenth code method_not_allowed (405) with its Allow header (review 9 ruling 2), pinned each code's status and gave every 401 WWW-Authenticate: Bearer realm=\"evo-auth\" (review 9 ruling 3). The logger reaches createAuth as an optional third argument, createAuth(config, secrets, { logger }), never as a setting (review 9 ruling 5); this task builds the logger and its default and IMP-0013 wires it. Definition table: the seven bucket names with defaults (ruling 1), the ranges of ruling 4, authEvents.retentionSeconds (ruling 9) and the EVO_AUTH_PROXY_SECRET strength and inequality rule (ruling 6); the allowed paths gain packages/core/test/log/** (lead point 14). This item carries the same change."
+          "reviewed_revision": 10,
+          "review_note": "Read IMP-0007 r10: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -14120,9 +14135,19 @@
         {
           "revision": 8,
           "summary": "Added the ranges of review 9 ruling 4, the seven bucket names of ruling 1, authEvents.retentionSeconds of ruling 9 and a logger in the config refused as an unknown key (ruling 5)."
+        },
+        {
+          "revision": 9,
+          "summary": "Written by IMP-0007 and merged; status accepted to implemented. Contract unchanged."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "packages/core/test/config/validate.test.ts",
+          "check": "pnpm test:core test/config test/errors test/log --bail 1 on the merged tree: 292 tests passed in 4 files.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0058",
@@ -16123,8 +16148,8 @@
         {
           "id": "IMP-0007",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read r9: Added the fourteenth code method_not_allowed (405) with its Allow header (review 9 ruling 2), pinned each code's status and gave every 401 WWW-Authenticate: Bearer realm=\"evo-auth\" (review 9 ruling 3). The logger reaches createAuth as an optional third argument, createAuth(config, secrets, { logger }), never as a setting (review 9 ruling 5); this task builds the logger and its default and IMP-0013 wires it. Definition table: the seven bucket names with defaults (ruling 1), the ranges of ruling 4, authEvents.retentionSeconds (ruling 9) and the EVO_AUTH_PROXY_SECRET strength and inequality rule (ruling 6); the allowed paths gain packages/core/test/log/** (lead point 14). No change needed here: the code table gains method_not_allowed and pinned statuses, the definition gains bucket names, ranges, the retention setting and the proxy secret rule, and the logger is createAuth's third argument; this task reads the table and the definition generically and lists none of those entries."
+          "reviewed_revision": 10,
+          "review_note": "Read IMP-0007 r10: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "history": [

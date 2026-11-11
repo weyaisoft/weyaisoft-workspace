@@ -1,0 +1,468 @@
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0022 BRN-0023 BRN-0024 BRN-0026 BRN-0027 BRN-0029 BRN-0031 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0018 REQ-0033 REQ-0046 REQ-0055 REQ-0069 REQ-0066 REQ-0016 REQ-0017 REQ-0042 ARC-0004 ARC-0026 IMP-0007
+// The hand-written start-up validator (ARC-0004, REQ-0055). It reads only the definition table, refuses unknown
+// keys, wrong types and out-of-range values, and names the setting and what is wrong, never the value. The result
+// is a new, deeply frozen object; the caller's object is not changed.
+import {
+  BASE_PATH_PATTERN,
+  PROVIDER_FUNCTIONS,
+  PROVIDER_KINDS,
+  PROVIDER_MEMBERS,
+  SETTINGS,
+  type RateLimitBucket,
+  type SettingDefinition,
+} from "./definition.js";
+
+/** A provider as the configuration sees it (ARC-0009). The provider task defines the full interface. */
+export interface ConfigProvider {
+  readonly id: string;
+  readonly kind: "oauth2";
+  readonly authorizationUrl: (...args: never[]) => unknown;
+  readonly exchangeCode: (...args: never[]) => unknown;
+  readonly fetchProfile: (...args: never[]) => unknown;
+}
+
+export interface RateLimitInput {
+  readonly limit?: number;
+  readonly windowSeconds?: number;
+}
+
+/**
+ * The object the developer writes and passes to createAuth. The logger is not part of it: it is createAuth's
+ * optional third argument (ARC-0004), so a logger key here is refused as an unknown key.
+ */
+export interface AuthConfigInput {
+  readonly publicUrl: string;
+  readonly basePath?: string;
+  readonly appId?: string;
+  readonly cookies?: { readonly prefix?: string; readonly devMode?: boolean };
+  readonly allowedOrigins?: readonly string[];
+  readonly allowedRedirectOrigins?: readonly string[];
+  readonly afterSignInUrl?: string;
+  readonly afterSignOutUrl?: string;
+  readonly signInUrl?: string;
+  readonly session?: { readonly lifetimeSeconds?: number };
+  readonly accessToken?: { readonly lifetimeSeconds?: number };
+  readonly clockSkewSeconds?: number;
+  readonly refresh?: { readonly reuseGraceSeconds?: number };
+  readonly reverification?: { readonly maxAgeSeconds?: number };
+  readonly rateLimits?: { readonly [B in RateLimitBucket]?: RateLimitInput };
+  readonly authEvents?: { readonly retentionSeconds?: number };
+  readonly providers: readonly ConfigProvider[];
+}
+
+/** The validated, frozen configuration with every default filled in. It has no secret field. */
+export interface AuthConfig {
+  readonly publicUrl: string;
+  readonly basePath: string;
+  readonly appId: string;
+  readonly cookies: { readonly prefix: string; readonly devMode: boolean };
+  readonly allowedOrigins: readonly string[];
+  readonly allowedRedirectOrigins: readonly string[];
+  readonly afterSignInUrl: string;
+  readonly afterSignOutUrl: string;
+  readonly signInUrl: string;
+  readonly session: { readonly lifetimeSeconds: number };
+  readonly accessToken: { readonly lifetimeSeconds: number };
+  readonly clockSkewSeconds: number;
+  readonly refresh: { readonly reuseGraceSeconds: number };
+  readonly reverification: { readonly maxAgeSeconds: number };
+  readonly rateLimits: { readonly [B in RateLimitBucket]: { readonly limit: number; readonly windowSeconds: number } };
+  readonly authEvents: { readonly retentionSeconds: number };
+  readonly providers: readonly ConfigProvider[];
+}
+
+export interface ConfigIssue {
+  /** The setting's dotted name, with [index] for list items. */
+  readonly setting: string;
+  /** What is wrong, in words that never include the value. */
+  readonly problem: string;
+}
+
+export type ConfigCheck =
+  | { readonly ok: true; readonly config: AuthConfig }
+  | { readonly ok: false; readonly issues: readonly ConfigIssue[] };
+
+/** Thrown by validateConfig. Its message and issues name settings and problems only. */
+export class ConfigError extends Error {
+  override readonly name = "ConfigError";
+  readonly issues: readonly ConfigIssue[];
+
+  constructor(issues: readonly ConfigIssue[]) {
+    super(`Invalid evo-auth configuration: ${issues.map((i) => `${i.setting}: ${i.problem}`).join("; ")}`);
+    this.issues = Object.freeze(issues.map((i) => Object.freeze({ ...i })));
+  }
+}
+
+const LEAVES: ReadonlyMap<string, SettingDefinition> = new Map(SETTINGS.map((s) => [s.name, s]));
+const GROUPS: ReadonlySet<string> = new Set(
+  SETTINGS.flatMap((s) => {
+    const parts = s.name.split(".");
+    return parts.slice(1).map((_, i) => parts.slice(0, i + 1).join("."));
+  }),
+);
+
+const SAFE_KEY = /^[A-Za-z0-9_$-]{1,64}$/;
+const COOKIE_PREFIX = /^[a-z0-9]+$/;
+const PROVIDER_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const LOOPBACK_V4 = /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/;
+const MAX_REDIRECT_LENGTH = 2_048;
+const PATH_BASE = "http://base.invalid";
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return false;
+  const proto: unknown = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+}
+
+/**
+ * Copies an array by index into a new plain array, reading length and each item once, so the values checked are
+ * the values stored (a custom iterator or a getter cannot hand over different ones). A hole makes it undefined.
+ */
+function copyList(value: unknown): unknown[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const length = value.length;
+  const copy: unknown[] = [];
+  for (let i = 0; i < length; i += 1) {
+    if (!Object.prototype.hasOwnProperty.call(value, i)) return undefined;
+    copy.push(value[i]);
+  }
+  return copy;
+}
+
+/** True when the text holds a C0 control character or DEL. */
+function hasControl(value: string): boolean {
+  for (let i = 0; i < value.length; i += 1) {
+    const unit = value.charCodeAt(i);
+    if (unit < 0x20 || unit === 0x7f) return true;
+  }
+  return false;
+}
+
+/** An unknown key is named only when it looks like a setting name; anything else is described, not printed. */
+function displayKey(key: string): string {
+  return SAFE_KEY.test(key) ? key : "(unreadable key)";
+}
+
+function parseUrl(value: string): URL | undefined {
+  try {
+    return new URL(value);
+  } catch {
+    return undefined;
+  }
+}
+
+function isLoopbackHost(hostname: string): boolean {
+  return hostname === "localhost" || hostname === "[::1]" || LOOPBACK_V4.test(hostname);
+}
+
+type Problem = string | undefined;
+
+function checkInteger(setting: SettingDefinition, value: unknown): Problem {
+  if (typeof value !== "number") return `must be a number: ${setting.limitsText}`;
+  if (!Number.isInteger(value)) return `must be a whole number: ${setting.limitsText}`;
+  if ((setting.min !== undefined && value < setting.min) || (setting.max !== undefined && value > setting.max)) {
+    return `is out of range: must be ${setting.limitsText}`;
+  }
+  return undefined;
+}
+
+function checkPublicUrl(value: string): Problem {
+  if (value.trim() !== value || hasControl(value) || /\s/.test(value)) {
+    return "must not contain spaces or control characters";
+  }
+  const url = parseUrl(value);
+  if (url === undefined) return "must be an absolute URL";
+  if (url.protocol !== "https:" && url.protocol !== "http:") return "must use https (or http with cookies.devMode)";
+  if (value.includes("?")) return "must not have a query";
+  if (value.includes("#")) return "must not have a fragment";
+  if (url.username !== "" || url.password !== "") return "must not contain a user name or password";
+  // A bare origin (the likeliest mistake) parses with the path "/".
+  if (url.pathname === "/") return "its path must equal basePath";
+  // Stored and used exactly as typed (iss, callback base, JWKS location), so it must already be the parsed form.
+  if (value !== url.origin + url.pathname) {
+    return "must be written in its normal form: lower-case scheme and host, no default port, no dot segments, the origin followed by the path";
+  }
+  if (!isBasePath(url.pathname)) return `its path must be ${BASE_PATH_RULE}`;
+  return undefined;
+}
+
+const BASE_PATH_RULE =
+  "one or more /segments of letters, digits and . _ ~ -, with no trailing /, no percent-encoding and no . or .. segment";
+
+/** The allow-list, then the parsed form, so a . or .. segment (which the allow-list's characters permit) is refused. */
+function isBasePath(value: string): boolean {
+  return BASE_PATH_PATTERN.test(value) && new URL(value, PATH_BASE).pathname === value;
+}
+
+function checkBasePath(value: string): Problem {
+  return isBasePath(value) ? undefined : `must be ${BASE_PATH_RULE}`;
+}
+
+function checkOrigin(value: string): Problem {
+  if (value.includes("*")) return "must be an exact origin, not a wildcard or pattern";
+  const url = parseUrl(value);
+  if (url === undefined || (url.protocol !== "https:" && url.protocol !== "http:")) {
+    return "must be an exact http or https origin";
+  }
+  if (url.origin !== value) return "must be an exact origin (scheme, host and port only) with no path, query or trailing /";
+  return undefined;
+}
+
+/** The redirect rule of REQ-0016. An absolute target's origin is checked against allowedRedirectOrigins later. */
+function checkRedirectTarget(value: string): Problem {
+  if (value.length > MAX_REDIRECT_LENGTH) return "must be at most 2,048 characters";
+  if (hasControl(value)) return "must not contain control characters";
+  if (value.startsWith("/")) {
+    if (value.startsWith("//") || value.startsWith("/\\")) return "must start with exactly one / (not // or /\\)";
+    if (new URL(value, PATH_BASE).origin !== PATH_BASE) return "must be a path on this site";
+    return undefined;
+  }
+  const url = parseUrl(value);
+  if (url === undefined || (url.protocol !== "https:" && url.protocol !== "http:")) {
+    return "must be a relative path starting with one / or an absolute http or https URL";
+  }
+  return undefined;
+}
+
+function checkString(setting: SettingDefinition, value: string): Problem {
+  switch (setting.format) {
+    case "publicUrl":
+      return checkPublicUrl(value);
+    case "basePath":
+      return checkBasePath(value);
+    case "appId":
+      return value === "" || hasControl(value) ? `must be ${setting.limitsText}` : undefined;
+    case "cookiePrefix":
+      return COOKIE_PREFIX.test(value) ? undefined : `must be ${setting.limitsText}`;
+    case "redirectTarget":
+      return checkRedirectTarget(value);
+    case "origin":
+      return checkOrigin(value);
+    default:
+      return undefined;
+  }
+}
+
+/** What checkLeaf returns for a value it refused. */
+const INVALID: unique symbol = Symbol("invalid");
+
+const NOT_PLAIN_PROVIDER = "must be a plain object as returned by a provider factory, with plain data members";
+
+/**
+ * Reads a provider's members once, from own data properties of a plain object. A class instance or a getter is
+ * refused: either could hand back a different value after validation. Undefined when refused. The record has no
+ * prototype, so an own "__proto__" key is collected as a plain key (and refused as not a member) instead of
+ * reaching the prototype setter.
+ */
+function readProvider(provider: unknown): Record<string, unknown> | undefined {
+  if (!isPlainObject(provider)) return undefined;
+  const record = Object.create(null) as Record<string, unknown>;
+  for (const key of Object.keys(provider)) {
+    const descriptor = Object.getOwnPropertyDescriptor(provider, key);
+    if (descriptor === undefined || !("value" in descriptor)) return undefined;
+    record[key] = descriptor.value;
+  }
+  return record;
+}
+
+/** Checks the provider list. Returns a new list of new frozen provider objects (functions by reference). */
+function checkProviders(value: unknown, issues: ConfigIssue[]): unknown {
+  const list = copyList(value);
+  if (list === undefined) {
+    issues.push({ setting: "providers", problem: "must be a list of provider objects" });
+    return INVALID;
+  }
+  const before = issues.length;
+  const seen = new Set<string>();
+  const copies: Record<string, unknown>[] = [];
+  list.forEach((provider: unknown, index) => {
+    const at = `providers[${index}]`;
+    const record = readProvider(provider);
+    if (record === undefined) {
+      issues.push({ setting: at, problem: NOT_PLAIN_PROVIDER });
+      return;
+    }
+    for (const key of Object.keys(record)) {
+      if (!(PROVIDER_MEMBERS as readonly string[]).includes(key)) {
+        issues.push({ setting: `${at}.${displayKey(key)}`, problem: "is not a provider member" });
+      }
+    }
+    copies.push(Object.freeze({ ...record }));
+    const id = record["id"];
+    if (typeof id !== "string" || !PROVIDER_ID.test(id)) {
+      issues.push({ setting: `${at}.id`, problem: "must be lower-case letters, digits and single hyphens" });
+    } else if (seen.has(id)) {
+      issues.push({ setting: `${at}.id`, problem: "is already used by another provider" });
+    } else {
+      seen.add(id);
+    }
+    if (!(PROVIDER_KINDS as readonly unknown[]).includes(record["kind"])) {
+      issues.push({ setting: `${at}.kind`, problem: "must be oauth2" });
+    }
+    for (const member of PROVIDER_FUNCTIONS) {
+      if (typeof record[member] !== "function") issues.push({ setting: `${at}.${member}`, problem: "must be a function" });
+    }
+  });
+  return issues.length === before ? copies : INVALID;
+}
+
+/** Checks one given value against its definition. Returns the value to store (a copy for lists), or INVALID. */
+function checkLeaf(setting: SettingDefinition, value: unknown, issues: ConfigIssue[]): unknown {
+  const fail = (problem: string, at = setting.name): typeof INVALID => {
+    issues.push({ setting: at, problem });
+    return INVALID;
+  };
+  switch (setting.type) {
+    case "integer": {
+      const problem = checkInteger(setting, value);
+      return problem === undefined ? value : fail(problem);
+    }
+    case "boolean":
+      return typeof value === "boolean" ? value : fail("must be true or false");
+    case "string": {
+      if (typeof value !== "string") return fail("must be a string");
+      const problem = checkString(setting, value);
+      return problem === undefined ? value : fail(problem);
+    }
+    case "string[]": {
+      const list = copyList(value);
+      if (list === undefined) return fail("must be a list of strings");
+      let ok = true;
+      list.forEach((item: unknown, index) => {
+        const at = `${setting.name}[${index}]`;
+        const problem = typeof item === "string" ? checkString(setting, item) : "must be a string";
+        if (problem !== undefined) {
+          fail(problem, at);
+          ok = false;
+        }
+      });
+      return ok ? list : INVALID;
+    }
+    case "Provider[]":
+      return checkProviders(value, issues);
+  }
+}
+
+/** Walks the input against the definition, collecting given values and refusing unknown keys. */
+function walk(input: Record<string, unknown>, prefix: string, given: Map<string, unknown>, issues: ConfigIssue[]): void {
+  for (const key of Object.keys(input)) {
+    const path = prefix === "" ? key : `${prefix}.${key}`;
+    const value = input[key];
+    if (LEAVES.has(path)) {
+      if (value !== undefined) given.set(path, value);
+    } else if (GROUPS.has(path)) {
+      if (value === undefined) continue;
+      if (isPlainObject(value)) walk(value, path, given, issues);
+      else issues.push({ setting: path, problem: "must be an object" });
+    } else {
+      const shown = prefix === "" ? displayKey(key) : `${prefix}.${displayKey(key)}`;
+      issues.push({ setting: shown, problem: "is not a setting" });
+    }
+  }
+}
+
+function setPath(target: Record<string, unknown>, path: string, value: unknown): void {
+  const parts = path.split(".");
+  let node = target;
+  for (const part of parts.slice(0, -1)) {
+    const next = node[part];
+    if (isPlainObject(next)) node = next;
+    else {
+      const created: Record<string, unknown> = {};
+      node[part] = created;
+      node = created;
+    }
+  }
+  node[parts[parts.length - 1] as string] = value;
+}
+
+function deepFreeze<T>(value: T): T {
+  if (value !== null && typeof value === "object" && !Object.isFrozen(value)) {
+    Object.freeze(value);
+    for (const key of Object.keys(value)) deepFreeze((value as Record<string, unknown>)[key]);
+  }
+  return value;
+}
+
+/** Validates without throwing, for evo-auth check: every problem is listed. */
+export function checkConfig(input: unknown): ConfigCheck {
+  const issues: ConfigIssue[] = [];
+  if (!isPlainObject(input)) {
+    return { ok: false, issues: [{ setting: "config", problem: "must be a plain object" }] };
+  }
+  const given = new Map<string, unknown>();
+  walk(input, "", given, issues);
+
+  const valid = new Map<string, unknown>();
+  for (const setting of SETTINGS) {
+    if (!given.has(setting.name)) {
+      if (setting.required) issues.push({ setting: setting.name, problem: "is required" });
+      continue;
+    }
+    const checked = checkLeaf(setting, given.get(setting.name), issues);
+    if (checked !== INVALID) valid.set(setting.name, checked);
+  }
+
+  const resolved = new Map<string, unknown>();
+  const publicUrlValue = valid.get("publicUrl");
+  const publicUrl = typeof publicUrlValue === "string" ? new URL(publicUrlValue) : undefined;
+  for (const setting of SETTINGS) {
+    if (valid.has(setting.name)) resolved.set(setting.name, valid.get(setting.name));
+    else if (given.has(setting.name)) continue;
+    else if (setting.default !== undefined) resolved.set(setting.name, setting.default);
+    else if (setting.derivedDefault !== undefined && publicUrl !== undefined) {
+      resolved.set(
+        setting.name,
+        setting.derivedDefault === "publicUrlOrigin" ? publicUrl.origin : [publicUrl.origin],
+      );
+    }
+  }
+
+  // Rules across settings, checked only when the settings involved are themselves valid.
+  const basePath = resolved.get("basePath");
+  const devMode = resolved.get("cookies.devMode");
+  if (publicUrl !== undefined) {
+    if (typeof basePath === "string" && publicUrl.pathname !== basePath) {
+      issues.push({ setting: "publicUrl", problem: "its path must equal basePath" });
+    }
+    if (publicUrl.protocol === "http:" && devMode === false) {
+      issues.push({ setting: "publicUrl", problem: "uses http, which is allowed only with cookies.devMode" });
+    }
+  }
+  if (devMode === true && publicUrl !== undefined) {
+    if (publicUrl.protocol !== "http:" || !isLoopbackHost(publicUrl.hostname)) {
+      issues.push({
+        setting: "cookies.devMode",
+        problem: "needs publicUrl to be http on a loopback host (localhost, 127.0.0.0/8 or [::1])",
+      });
+    }
+  }
+  const redirectOrigins = resolved.get("allowedRedirectOrigins");
+  if (Array.isArray(redirectOrigins)) {
+    for (const name of ["afterSignInUrl", "afterSignOutUrl", "signInUrl"]) {
+      const target = resolved.get(name);
+      if (typeof target === "string" && !target.startsWith("/")) {
+        if (!redirectOrigins.includes(new URL(target).origin)) {
+          issues.push({ setting: name, problem: "is an absolute URL whose origin is not in allowedRedirectOrigins" });
+        }
+      }
+    }
+  }
+
+  if (issues.length > 0) return { ok: false, issues };
+
+  const config: Record<string, unknown> = {};
+  for (const setting of SETTINGS) {
+    const value = resolved.get(setting.name);
+    // Lists are already new arrays (copied by index before checking) or fresh defaults; stored as they are.
+    setPath(config, setting.name, value);
+  }
+  return { ok: true, config: deepFreeze(config) as unknown as AuthConfig };
+}
+
+/** Validates at start-up and throws one ConfigError that names every bad setting, never a value. */
+export function validateConfig(input: unknown): AuthConfig {
+  const result = checkConfig(input);
+  if (!result.ok) throw new ConfigError(result.issues);
+  return result.config;
+}
