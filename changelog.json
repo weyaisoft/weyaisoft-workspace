@@ -296,6 +296,77 @@
         "Reviewer's notes for later tasks: the lint task for REQ-0061 needs a globals rule as well as the node: import rule, because core's one tsconfig lets library code use Node and DOM globals; the packed-manifest check assumes pnpm runs as a script, not as a standalone executable.",
         "The other delivery tasks, in the plan's order."
       ]
+    },
+    {
+      "date": "2026-11-11",
+      "task_id": "TASK-0003",
+      "status": "verified",
+      "summary": "Auth-event retention is settled by the spec's author and carried by the planning records (review 9, ruling 9).",
+      "changes": [
+        "The setting authEvents.retentionSeconds: default 7,776,000 (90 days), range 86,400 to 34,560,000; expiresAt is set when a row is written and a guarded sweep removes at most 1,000 expired rows per run.",
+        "Changing the setting rewrites no existing row, and account deletion also removes that user's events.",
+        "Carried by REQ-0021 with REQ-0020, REQ-0023, REQ-0055 and REQ-0076, ARC-0014, ARC-0036, ARC-0004, ARC-0005 and ARC-0015, the tasks IMP-0007, IMP-0008, IMP-0016, IMP-0033 and IMP-0037, and the tests TST-0015, TST-0009, TST-0046 and TST-0014."
+      ],
+      "verification": [
+        {
+          "check": "validate_traceability.py strict on the merged records",
+          "result": "pass",
+          "details": "310 items and 204 mapped files; item history checked against master."
+        },
+        {
+          "check": "lead check of the records diff (temp script over master and the branch)",
+          "result": "pass",
+          "details": "59 items changed, each with one revision and one appended history entry; no status or evidence changed; BRN-0056 added as an accepted decision."
+        }
+      ],
+      "evidence": [
+        ".design/evo-auth-spec-review-9.md",
+        "PRD/prd.json",
+        "PRD/architecture.json",
+        "PRD/implementation.json"
+      ],
+      "remaining_work": []
+    },
+    {
+      "date": "2026-11-11",
+      "task_id": "TASK-0004",
+      "status": "partial",
+      "summary": "Built and merged the core crypto module and refresh token format (IMP-0006); the author's ninth review settled nine gaps the first build tasks found.",
+      "changes": [
+        "packages/core/src/crypto: WebCrypto-only primitives, HKDF keys per purpose, AES-256-GCM sealing, ES256 with RFC 7638 thumbprints, and the refresh token {sid}.{gen}.{nonce}.{mac} with verifyRefresh tied to the session id. Commits 19a502a and ddc2612, merged into master as 2b9c19e; the sub-agent's worktree, branch and process were removed at the merge.",
+        ".design/evo-auth-spec-review-9.md: the author accepted all nine proposals (seven named rate-limit buckets, a fourteenth error code method_not_allowed, pinned statuses and a WWW-Authenticate header on every 401, setting ranges, the logger as createAuth's third argument, the proxy secret's strength and inequality rule, no EVO_AUTH_JWKS variable, a globals lint rule for core, auth-event retention). Applied to the four planning records by a sub-agent (665ff6a): 59 items changed, BRN-0056 added.",
+        "The planning records now show IMP-0005, TST-0053, IMP-0002, IMP-0006 and TST-0038 as implemented with evidence, and BRN-0044 as an answered decision. The earlier note that these edits waited for the kit update is done.",
+        "The kit update's changed files were read against the kit source and their review hashes recorded (c76fa7c), which unblocked strict traceability on master."
+      ],
+      "verification": [
+        {
+          "check": "pnpm test:core test/crypto --bail 1, pnpm lint, pnpm build on the merged result",
+          "result": "pass",
+          "details": "Run by the lead on 2b9c19e: 76 tests passed."
+        },
+        {
+          "check": "review of the whole crypto branch, security included (Opus 5.5 high)",
+          "result": "pass",
+          "details": "No blocking finding; three test notes fixed in ddc2612 and read by the lead."
+        },
+        {
+          "check": "post-merge on master: pnpm test --bail 1, pnpm run check:packed, validate_traceability.py",
+          "result": "pass",
+          "details": "76 tests; the packed-manifest check passed; 309 items and 204 mapped files before the review 9 records merged."
+        }
+      ],
+      "evidence": [
+        "packages/core/src/crypto/index.ts",
+        "packages/core/test/crypto/suite.ts",
+        ".design/evo-auth-spec-review-9.md"
+      ],
+      "remaining_work": [
+        "One part of review 9 ruling 7 is not applied: the ruling says Convex's auth config points at the JWKS route under publicUrl, while the accepted records give Convex a data-URI JWKS derived from EVO_AUTH_PUBLIC_KEYS. The records keep the data URI (BRN-0056 says why); the point goes back to the spec's author.",
+        "ARC-0004 says createAuthProxy takes the config and ARC-0016 shows it without one; to settle with the spec's author.",
+        "The lint task (IMP-0028) is in review round 3 for path-ban gaps; the config task (IMP-0007) is built to the contract before review 9 and gets the review 9 changes before its review.",
+        "Notes for later tasks: the packed-manifest check assumes pnpm runs as a script, not as a standalone executable; packages/core/src/index.ts exports nothing yet and IMP-0013 owns it.",
+        "The other delivery tasks, in the plan's order."
+      ]
     }
   ]
 }
