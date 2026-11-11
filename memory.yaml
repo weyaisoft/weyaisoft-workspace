@@ -51,6 +51,18 @@ open_questions: []
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
+  - id: fix_keep_moving_own_block
+    outcome: "Critical (owner, 2026-11-11, repeated: the session went idle with goals left at least five times) - the keep_moving Stop hook blocks an idle stop at least once even when another hook already kept the turn going: it lets a stop through only after its own block for that session (a marker file, temp/keep-moving/<session_id>), not on stop_hook_active, which any Stop hook's block sets (stale_tasks.py blocks most turns)."
+    status: done
+    acceptance_check: "With goals left and nothing running, a stop is blocked whether or not stop_hook_active is set; the stop right after the hook's own block in that session ends; the next idle stop is blocked again; a block in one session frees no other; work in flight ends the turn and clears the marker; when it can't tell whether it blocked last (no usable session_id, a marker it can't check or write) it falls back to stop_hook_active, so it blocks at most twice in a row, twice only when the marker's state changes between stops; scripts/tests/test_keep_moving.py passes and its new tests fail on the old hook."
+    evidence:
+      - "Built on branch fix/keep-moving-own-block."
+      - "The hook's logic blocked when run by hand with an empty task list and stop_hook_active false, so the idle stops got through on stop_hook_active or a task list it counted as running; stop_hook_active is set after any Stop hook's block, and stale_tasks.py blocked most turns this session."
+      - "scripts/tests/test_keep_moving.py: 14 passed; on the old scripts/keep_moving.py five of the six new tests fail (3 failures, 2 errors) and the fallback test passes, as it should."
+      - "Review 1 (roadshow-progress:review-high) - fail, one blocking: a record it could write but not read trapped a session (simulated: four blocks in a row); also one shared file lost entries when sessions stopped at once, and the record had no bound. Fixed in d4137e8d with one empty marker file per session, temp/keep-moving/<session_id>, and a fallback to stop_hook_active when the marker can't be checked or written or there is no usable session id."
+      - "Review 2 (roadshow-progress:review-high, fresh agent, on d4137e8d) - pass. Its notes: the fallback test now sends a session id, so a marker it can't write is covered (a copy that ignored a failed write trapped the session and passed the old test); the wording says at most twice in a row, twice only when the marker's state changes between stops (a new test shows block, block, end); a marker left by a turn that ends without a Stop event (Esc) lets one idle stop through, on PRD/triage.md. test_keep_moving.py: 17 passed."
+      - "Local gate on b308a782 - scripts/ci.py --event pr --base origin/main: Local gate on b308a782 - scripts/ci.py --event pr --base origin/main: ci: gate passed (impacted tests: 8 steps passed in 316.8s)"
+    blockers: []
   - id: goal27d_release_gaps
     outcome: "Goal 27 slice d (REQ-0022, TST-0021, TST-0034) - every acceptance test TST-0021 depends on is proved clause by clause, so TST-0021 and TST-0034 can pass on a copy of the app's database before owner's acceptance. The goal 27 status audit (PRD/research/goal27-status-audit.md) left gaps in TST-0007, TST-0008, TST-0015, TST-0020, TST-0026, TST-0028, TST-0029, TST-0030, TST-0033 and TST-0034; they block goal 27, so they are this slice's work, not triage."
     status: done

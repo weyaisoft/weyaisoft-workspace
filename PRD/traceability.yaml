@@ -9895,7 +9895,7 @@ files:
     reviewed_revision: 3
     review_note: Reviewed REQ-0002 revision 3 - rewritten for one builder with internal reviewers and back to
       accepted until capsuleer-build and capsuleer-review have test cases; no change needed here.
-  reviewed_sha256: 6e3cbd16b53c34ed79b355adc4da1847a661f6cacd10c3fb3490f64c7584ba36
+  reviewed_sha256: 6b065973717c34d76cb619daad7f3317c8f4b9032b4910b51ea57b8cfec97a05
 - path: README.md
   role: support
   mode: inline
@@ -105735,7 +105735,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 448f93e3afc48b5edb3d502eef2bcee0cdcb0d223ae7f683837ee268974f060f
+  reviewed_sha256: 7906da61fb7d7ae0ac528ad0b9dbe3dd64f0238b5afa98fa1c9180ec5c35d194
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -126125,7 +126125,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: dc0c7b3e7463afaf5b064bb83b3f3bb57fa4e7c7e0ffb04e14b0528963417c1c
+  reviewed_sha256: 97afca79741cde396e61bd13a1aee308b290088897c46f4f0a730a45b234aac5
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -142922,7 +142922,7 @@ files:
   - id: IMP-0004
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 5ff330c410faa64464b9c59c64f4f920c5e634e13da1864aadb847b8dc95bd80
+  reviewed_sha256: dc5dd88125ec5e88cecd6d62180ba9309dce0d4504e09065be5f65175469b29b
 - path: scripts/map_new_files.py
   role: implementation
   mode: inline
@@ -144480,7 +144480,7 @@ files:
   - id: TST-0004
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 18aae00c4b44feb941c2f27a0f7e7a8087da4890f99fdb90a506a379254cad10
+  reviewed_sha256: 99460e0deec90f4a49fc972165c6cb0a92c0cd33932025e39e419403a55b6b21
 - path: scripts/tests/test_machine_schema_description.py
   role: test
   mode: inline
