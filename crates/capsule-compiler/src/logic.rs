@@ -767,6 +767,20 @@ impl<'a> Logic<'a> {
                 format!("a {kind} step lives inside a script"),
             );
         }
+        // FAIL-0016: the runtime calls a script only from inside a script (crates/capsule-runtime/src/script.rs
+        // call_step); a program's or machine's use runs a program and refuses a script when the call runs.
+        if self.call(id) && self.kind(self.owner(id)) != "script" {
+            issue(
+                errors,
+                "L_SCRIPT_USE_OWNER",
+                id,
+                &at,
+                format!(
+                    "a use of script {} lives inside a script; a program or state_machine can use only a program",
+                    s(&o["component"])
+                ),
+            );
+        }
         let timeout = if kind == "effect" {
             Some("logic.effect_timeout_ms")
         } else if EVENT_WAITS.contains(&kind) {
@@ -2186,6 +2200,23 @@ mod tests {
             let got = codes(edit, id);
             assert!(got.contains(&code), "{id}: wanted {code}, got {got:?}");
         }
+    }
+    #[test]
+    fn a_use_of_a_script_is_refused_outside_a_script() {
+        // FAIL-0016: capc accepted a script used inside a program, which the runtime refuses when the call runs.
+        let codes = |home: Option<&str>| {
+            let (mut w, schemas) = world();
+            if let Some(home) = home {
+                let value = &mut w.tables.get_mut("capsule").unwrap().get_mut("alerts.on_alert.log").unwrap().value;
+                value["home"] = json!({"capsule": home, "host": "nodes"});
+            }
+            let mut errors = vec![];
+            check(&w, &schemas, &mut errors);
+            errors.iter().filter(|e| e.capsule == "alerts.on_alert.log").map(|e| e.code).collect::<Vec<_>>()
+        };
+        assert!(!codes(None).contains(&"L_SCRIPT_USE_OWNER"), "a script step's use of a script is refused");
+        let got = codes(Some("lib.check"));
+        assert!(got.contains(&"L_SCRIPT_USE_OWNER"), "a program's use of a script: got {got:?}");
     }
     #[test]
     fn system_limits_use_latest_records_and_combine_targets() {

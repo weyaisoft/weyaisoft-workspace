@@ -8,7 +8,9 @@ failures:
     kind: compiler_fault
     what_failed: 'When a theme fails a contrast pair, capc''s refusal points at the pair''s frame_pairs row in core.json, not at the theme it refused.'
     concerns: {schema: capsuleer-schemas/schemas/theme.schema.json}
-    status: open
+    status: closed
+    fix: PR 552
+    test: {file: crates/capsule-compiler/tests/themes.rs, name: 'a_frame_pair_refusal_points_at_the_themes_token'}
   - id: FAIL-0002
     date: '2026-11-08'
     kind: schema_gap
@@ -122,19 +124,25 @@ failures:
     kind: compiler_fault
     what_failed: 'capc accepts a use of a script inside a program, which the runtime refuses when the call runs.'
     concerns: {schema: capsuleer-schemas/schemas/capsule.schema.json}
-    status: open
+    status: closed
+    fix: PR 552
+    test: {file: crates/capsule-compiler/src/logic.rs, name: 'a_use_of_a_script_is_refused_outside_a_script'}
   - id: FAIL-0017
     date: '2026-11-08'
     kind: compiler_fault
     what_failed: 'capc''s confidentiality labels stop after a secret decision: a public loop''s later passes, a call''s return, a run''s finally and compensation, and a catch handler aren''t marked, so capc accepts a trace that shows which way a secret went.'
     concerns: {schema: capsuleer-schemas/schemas/trace.schema.json}
-    status: open
+    status: closed
+    fix: PR 552
+    test: {file: crates/capsule-compiler/tests/corpus.rs, name: 'a_script_trace_ends_at_its_first_secret_decision'}
   - id: FAIL-0018
     date: '2026-11-08'
     kind: compiler_fault
     what_failed: 'capc doesn''t mark a run''s trigger as secret when a confidential value enters there, so a budget error shown in a public step''s trace can give away part of that value''s size.'
     concerns: {schema: capsuleer-schemas/schemas/trace.schema.json}
-    status: open
+    status: closed
+    fix: PR 552
+    test: {file: crates/capsule-compiler/src/confidentiality.rs, name: 'a_step_a_confidential_value_enters_at_has_its_outcome_hidden'}
   - id: FAIL-0019
     date: '2026-11-08'
     kind: compiler_fault
@@ -143,12 +151,15 @@ failures:
     status: closed
     fix: PR 483
     test: {file: crates/capsule-compiler/src/schema.rs, name: 'shipped_valid_documents_satisfy_the_native_schema_subset'}
+  # FAIL-0020 no longer reproduced when goal 27a looked: PR 552 adds the test that pins one refusal per port, with no code change.
   - id: FAIL-0020
     date: '2026-11-08'
     kind: compiler_fault
     what_failed: 'capc prints the same T_SHARED_TYPE refusal nine times for one port in some cache examples (value-types-canonical-differs.json, cache-type-mismatch.json).'
     concerns: {schema: capsuleer-schemas/schemas/value-types.schema.json}
-    status: open
+    status: closed
+    fix: PR 552
+    test: {file: crates/capsule-compiler/tests/corpus.rs, name: 'a_shared_type_mismatch_is_refused_once_per_port'}
   - id: FAIL-0021
     date: '2026-11-09'
     kind: compiler_fault
