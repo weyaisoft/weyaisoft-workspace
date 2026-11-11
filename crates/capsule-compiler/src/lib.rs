@@ -7,7 +7,7 @@ mod pattern;
 // trace: ARC-0014 IMP-0010 REQ-0025 BRN-0023 BRN-0039
 #[macro_use]
 mod checkpoint;
-pub use checkpoint::{check_document_names, migrate_own_values, migrated_value, CatalogueRevision, StateBinding};
+pub use checkpoint::{check_document_names, migrate_own_values, migrated_value, step_list, CatalogueRevision, StateBinding};
 // trace: ARC-0011 IMP-0009 REQ-0023
 // trace: IMP-0008 REQ-0025 REQ-0026
 // trace: IMP-0022 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0051

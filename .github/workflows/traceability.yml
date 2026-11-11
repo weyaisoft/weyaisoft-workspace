@@ -53,7 +53,7 @@ jobs:
         with:
           node-version: '24'
       # trace: BRN-0007 REQ-0023 REQ-0027 REQ-0036 ARC-0012 IMP-0013 TST-0011
-      # The app's prebuild, pretest and predev scripts build the runtime module for this target.
+      # The app's prebuild, pretest and predev scripts build the runtime and compiler modules for this target.
       - name: Add the WebAssembly target for the runtime module
         if: github.event_name == 'push' && steps.paths.outputs.app == 'true'
         run: rustup target add wasm32-unknown-unknown

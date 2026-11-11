@@ -243,3 +243,56 @@ fn appearance_theme_names_a_theme_the_world_holds() {
     let (report, token) = session.check_change_set("spec", &change.to_string(), 0);
     assert!(report.accepted() && token.is_some(), "{:?}", reasons(&report));
 }
+
+/// FAIL-0015: a tried theme names the default theme as its base, so a release that adds a token to the shipped themes
+/// is accepted while the person holds it, and the image fills the new token into it from the base. A tried theme with
+/// no base still blocks that release, and a base that isn't a held theme without a base of its own is refused.
+#[test]
+fn a_based_theme_takes_a_token_a_release_adds_to_its_base() {
+    fn tried(base: u64, theme: Value) -> String {
+        let label = format!("theme.{}", theme["id"].as_str().unwrap());
+        json!({"schema":"capsuleer/change-set@1","id":"themes.tried","made_by":{"kind":"person","id":"owner"},
+            "intent":"Try a theme.","base_world_revision":base,"check_only":false,"put":[],"delete":[],
+            "text":{"en-GB":{label:"Tried"}},"themes":[theme]}).to_string()
+    }
+    fn mine(id: &str, based_on: Option<&str>) -> Value {
+        let mut theme = read("themes/light.json");
+        theme["id"] = json!(id);
+        theme["label_key"] = json!(format!("theme.{id}"));
+        theme["version"] = json!(1);
+        if let Some(base) = based_on { theme["based_on"] = json!(base); }
+        theme
+    }
+    let mut dark = read("themes/dark.json");
+    dark["version"] = json!(dark["version"].as_u64().unwrap() + 1);
+    dark["tokens"]["glint"] = json!({"kind": "colour", "value": "#5b9bff"});
+
+    let mut session = without_light();
+    let (report, token) = session.check_change_set("tried", &tried(0, mine("mine", Some("dark"))), 0);
+    assert!(report.accepted(), "{:?}", reasons(&report));
+    let revision = session.advance(token.unwrap()).unwrap();
+    let (report, token) = session.check_change_set("release", &themes_change(revision, json!([dark.clone()])), revision);
+    assert!(report.accepted(), "a release adds a token while a based theme is held: {:?}", reasons(&report));
+    let revision = session.advance(token.unwrap()).unwrap();
+    let image: Value = serde_json::from_slice(&session.emit_documents(&[], revision).unwrap_or_else(|r| panic!("{:?}", reasons(&r)))).unwrap();
+    assert_eq!(image["themes"]["mine"]["tokens"]["glint"], dark["tokens"]["glint"], "the image fills the token from the base");
+    assert_eq!(image["themes"]["mine"]["tokens"]["surface"], read("themes/light.json")["tokens"]["surface"], "the theme's own tokens stay");
+    for (based_on, why) in [("nowhere", "isn't held"), ("plain", "itself"), ("mine", "has a base of its own")] {
+        let refused = theme_refusals_of(&mut session, &tried(revision, mine("plain", Some(based_on))), revision);
+        assert!(refused.iter().any(|r| r.starts_with("R_THEME_BASE  spec.themes[0].based_on")
+            && r.contains(&format!("theme plain is based on {based_on}"))), "a base that {why} is refused: {refused:?}");
+    }
+
+    let mut session = without_light();
+    let (report, token) = session.check_change_set("tried", &tried(0, mine("plain", None)), 0);
+    assert!(report.accepted(), "{:?}", reasons(&report));
+    let revision = session.advance(token.unwrap()).unwrap();
+    let refused = theme_refusals_of(&mut session, &themes_change(revision, json!([dark])), revision);
+    assert!(refused.iter().any(|r| r.contains("theme dark must declare the same tokens, of the same kinds, as the theme plain; token glint differs")),
+        "a tried theme with no base still blocks the release: {refused:?}");
+}
+fn theme_refusals_of(session: &mut capsule_compiler::Session, change: &str, revision: u64) -> Vec<String> {
+    let (report, token) = session.check_change_set("spec", change, revision);
+    assert!(token.is_none() && !report.accepted(), "the change set is refused");
+    reasons(&report)
+}

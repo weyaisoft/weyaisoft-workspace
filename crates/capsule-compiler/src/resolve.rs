@@ -517,6 +517,28 @@ impl World {
     fn table(&self, kind: &str) -> &Table {
         &self.tables[kind]
     }
+    /// FAIL-0015: the base a theme names in based_on, when it is a held theme other than itself that names no base of
+    /// its own; None for a theme with no based_on or an unusable one, which themes_revised and the emit refuse.
+    fn theme_base(&self, theme: &Value) -> Option<&Value> {
+        theme["based_on"].as_str().and_then(|id| self.themes.get(id))
+            .filter(|base| base["id"] != theme["id"] && base["based_on"].is_null())
+    }
+    /// FAIL-0015: every held theme as readers see it. A theme based on another takes each token it doesn't declare from
+    /// that base, so a release that adds a token to the shipped themes reaches a tried theme as well. The wallpaper,
+    /// density and shape tokens stay each theme's own choice (goal 22), so they never come from the base.
+    fn themes_resolved(&self) -> BTreeMap<String, Value> {
+        self.themes.iter().map(|(id, theme)| {
+            let mut theme = theme.clone();
+            if let Some(base) = self.theme_base(&theme) {
+                for (name, token) in entries(&base["tokens"]) {
+                    if !OPTIONAL_TOKEN_KINDS.contains(&s(&token["kind"])) && theme["tokens"].get(name).is_none() {
+                        theme["tokens"][name] = token.clone();
+                    }
+                }
+            }
+            (id.clone(), theme)
+        }).collect()
+    }
     fn get(&self, kind: &str, id: &str) -> Option<&Value> {
         if kind == "capsule" {
             self.note(id);
@@ -2474,15 +2496,23 @@ fn themes_revised(d: &Value, path: &str, w: &World, trial: &mut World, errors: &
     let kinds = |t: &Value| entries(&t["tokens"]).filter(|(_, token)| !OPTIONAL_TOKEN_KINDS.contains(&s(&token["kind"])))
         .map(|(name, token)| (name.clone(), token["kind"].clone())).collect::<BTreeMap<_, _>>();
     let default = w.get("setting", "appearance.theme").map(|d| s(&d["default"]).to_string()).filter(|id| trial.themes.contains_key(id));
+    // FAIL-0015: tokens compare as readers see them, a based theme's filled from its base.
+    let resolved = trial.themes_resolved();
     for (p, theme) in saved {
         let id = s(&theme["id"]);
+        if !theme["based_on"].is_null() && trial.theme_base(theme).is_none() {
+            issue(errors, "R_THEME_BASE", "", &format!("{p}.based_on"), format!(
+                "theme {id} is based on {}, which isn't a held theme other than itself with no base of its own", s(&theme["based_on"])),
+                "Base a theme on a theme the world holds, such as a shipped one.");
+            continue;
+        }
         let others: Vec<&String> = match &default {
             Some(other) if other != id => vec![other],
             _ => trial.themes.keys().filter(|other| *other != id).collect(),
         };
-        let mine = kinds(theme);
+        let mine = kinds(&resolved[id]);
         for other in others {
-            let theirs = kinds(&trial.themes[other]);
+            let theirs = kinds(&resolved[other]);
             if let Some(token) = mine.keys().chain(theirs.keys()).find(|token| mine.get(*token) != theirs.get(*token)) {
                 let mut error = Diagnostic::new(Phase::Types, "T_TOKEN", "", &format!("{p}.tokens"), format!(
                     "T_TOKEN: theme {id} must declare the same tokens, of the same kinds, as the theme {other}; token {token} differs"));
@@ -2513,7 +2543,7 @@ fn theme_token_names(theme: &Value, path: &str, errors: &mut Vec<Diagnostic>) {
 /// validate.mjs's checkChangeSet). The core catalogue changes only with a release, and there is no new setting
 /// catalogue. An added setting is new and since the new version, and joins the ledger in order; a revised one exists
 /// and keeps its group, its since and every scope a stored value uses. The step has exactly one migration, carried or
-/// already held, whose map_value and retire_values steps apply to the trial's held stored and own values (never to the
+/// already held, whose value steps (map_value, retire_values, insert_item) apply to the trial's held stored and own values (never to the
 /// set's own puts or set entries, which must fit as written); the trial's phases then check that every value still fits
 /// and every migration target exists.
 fn catalogues_revised(d: &Value, path: &str, sound: &[(usize, &Value)], w: &World, trial: &mut World, errors: &mut Vec<Diagnostic>) {
@@ -2623,24 +2653,17 @@ fn catalogues_revised(d: &Value, path: &str, sound: &[(usize, &Value)], w: &Worl
         // The step's migration maps or retires held values before the trial checks them; the set's puts stay as written.
         let put: Vec<&str> = sound.iter().map(|(_, entry)| s(&entry["capsule"]["id"])).collect();
         let migration = carried.cloned().or(held_migration).unwrap_or(Value::Null);
-        for step in list(&migration["steps"]) {
-            let op = s(&step["op"]);
-            if op != "map_value" && op != "retire_values" { continue; }
-            let setting = s(&step["setting"]);
-            let mapped = |v: &Value| if op == "map_value" {
-                list(&step["map"]).iter().find(|m| crate::canonical::json(&m["from"]) == crate::canonical::json(v)).map(|m| m["to"].clone())
-            } else { None };
-            trial.values.retain(|v| op != "retire_values" || s(&v.value["setting"]) != setting);
-            for v in trial.values.iter_mut().filter(|v| s(&v.value["setting"]) == setting) {
-                if let Some(to) = mapped(&v.value["value"]) { v.value["value"] = to; }
-            }
-            let ids: Vec<String> = trial.table("capsule").iter()
-                .filter(|(id, c)| !put.contains(&id.as_str()) && c.value["values"].get(setting).is_some()).map(|(id, _)| id.clone()).collect();
-            for id in ids {
-                let mut entry = trial.table("capsule").get(&id).unwrap().clone();
-                let values = entry.value["values"].as_object_mut().unwrap();
-                if op == "retire_values" { values.remove(setting); }
-                else if let Some(to) = mapped(&values[setting]) { values.insert(setting.into(), to); }
+        // One rule for every step, as the store applies it to its rows (checkpoint::migrated_value).
+        trial.values.retain_mut(|v| match crate::migrated_value(&migration, s(&v.value["setting"]), &v.value["value"]) {
+            None => true,
+            Some(None) => false,
+            Some(Some(to)) => { v.value["value"] = to; true }
+        });
+        let ids: Vec<String> = trial.table("capsule").iter()
+            .filter(|(id, c)| !put.contains(&id.as_str()) && c.value["values"].is_object()).map(|(id, _)| id.clone()).collect();
+        for id in ids {
+            let mut entry = trial.table("capsule").get(&id).unwrap().clone();
+            if crate::migrate_own_values(&migration, entry.value["values"].as_object_mut().unwrap()) {
                 trial.tables.get_mut("capsule").unwrap().insert(id, entry);
             }
         }

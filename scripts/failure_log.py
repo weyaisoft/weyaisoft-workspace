@@ -204,7 +204,9 @@ def test_command(root, test):
             target = ["--lib"]
         else:
             raise TraceError(f"{test['file']}: unsupported Rust test target")
-        return ["cargo", "test", "--offline", "--manifest-path", str(crate / "Cargo.toml"), *target, name, "--", "--exact"], root, "rust"
+        # Run from the crate's own directory: cargo reads the .cargo config nearest where it runs, and the store crate
+        # builds from fork/.cargo's vendored sources, not the repository's (FAIL-0006's test can't resolve from the root).
+        return ["cargo", "test", "--offline", "--manifest-path", str(crate / "Cargo.toml"), *target, name, "--", "--exact"], crate, "rust"
     if path.suffix in JS_SUFFIXES:
         app = root / "app"
         require(app in path.parents, f"{test['file']}: Vitest file must be under app/")

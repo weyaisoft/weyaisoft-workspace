@@ -49,6 +49,24 @@ The result is `[length: u32 little-endian][status: u8][payload]`, length countin
 accepted (check: the report; emit: the image's bytes), 1 refused (the report), 2 a malformed request (a UTF-8
 message). A report is the line `capc check-batch` prints: `{"refusals": [...], "skipped": [...], "documents": n}`.
 
+### Checking change sets against a held world
+
+The app checks each change set before sending it (goal 26b, `app/src/precheck.ts`) against the world the store last
+told it of, which it holds open between checks:
+
+- `capc_open(ptr, len) -> result` takes `{"schemas", "index", "documents": [[name, text], ...], "person_state": [...],
+  "lasting": [...], "world_revision": n}`, the reply of the store's `client_world` procedure plus the schema set, and
+  builds the session the store builds from its rows: the documents checked as one world, then the stored person
+  state and lasting values held. A refused world is reported and nothing is held.
+- `capc_try(ptr, len) -> result` takes `{"name", "text"}` and checks that change set against the held world as the
+  store's change-set reducer does, leaving the world as it was.
+- `capc_advance(ptr, len) -> result` takes the same `{"name", "text"}` once the store has saved the change set and
+  moves the held world on by it: status 0 with the new revision as text, 1 with the report when the held world doesn't
+  accept it (a check-only set never moves it), 2 when it can't be taken (the held world is dropped).
+
+With no held world, `capc_try` and `capc_advance` are malformed requests. `fork/capsule-store/tests/client_world.rs`
+checks that the held world gives the store's own verdicts, before and after following its saves.
+
 ## The compiler change
 
 Only one thing in capsule-compiler was needed: a way in that doesn't read files. `Session::from_documents`,
