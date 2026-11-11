@@ -234,35 +234,6 @@
       "reviewed_sha256": null
     },
     {
-      "path": ".agents/skills/turn-completion/references/review.md",
-      "role": "support",
-      "mode": "inline",
-      "reason": "Planning-method artifact; review its use and links during adoption.",
-      "references": [
-        {
-          "id": "BRN-0001",
-          "reviewed_revision": 1,
-          "review_note": "Starter mapping; inspect before recording content review."
-        },
-        {
-          "id": "REQ-0001",
-          "reviewed_revision": 1,
-          "review_note": "Starter mapping; inspect before recording content review."
-        },
-        {
-          "id": "ARC-0001",
-          "reviewed_revision": 1,
-          "review_note": "Starter mapping; inspect before recording content review."
-        },
-        {
-          "id": "IMP-0001",
-          "reviewed_revision": 1,
-          "review_note": "Starter mapping; inspect before recording content review."
-        }
-      ],
-      "reviewed_sha256": null
-    },
-    {
       "path": ".agents/skills/turn-completion/SKILL.md",
       "role": "support",
       "mode": "inline",
@@ -496,35 +467,6 @@
     },
     {
       "path": ".claude/skills/repository-rules/SKILL.md",
-      "role": "support",
-      "mode": "inline",
-      "reason": "Planning-method artifact; review its use and links during adoption.",
-      "references": [
-        {
-          "id": "BRN-0001",
-          "reviewed_revision": 1,
-          "review_note": "Starter mapping; inspect before recording content review."
-        },
-        {
-          "id": "REQ-0001",
-          "reviewed_revision": 1,
-          "review_note": "Starter mapping; inspect before recording content review."
-        },
-        {
-          "id": "ARC-0001",
-          "reviewed_revision": 1,
-          "review_note": "Starter mapping; inspect before recording content review."
-        },
-        {
-          "id": "IMP-0001",
-          "reviewed_revision": 1,
-          "review_note": "Starter mapping; inspect before recording content review."
-        }
-      ],
-      "reviewed_sha256": null
-    },
-    {
-      "path": ".claude/skills/turn-completion/references/review.md",
       "role": "support",
       "mode": "inline",
       "reason": "Planning-method artifact; review its use and links during adoption.",
@@ -2095,7 +2037,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": "08522f03b7ef972635891f0c587812065e0faee1ae3f62ff52105e6720ff2e3c"
+      "reviewed_sha256": null
     },
     {
       "path": "CLAUDE.md",
@@ -3508,102 +3450,6 @@
       ]
     },
     {
-      "path": ".fleet/hooks/scripts/pretool-guard.md",
-      "role": "support",
-      "mode": "generated",
-      "reason": "Fleet setup artifact generated from the recorded source package.",
-      "references": [
-        {
-          "id": "BRN-0001",
-          "reviewed_revision": 1,
-          "review_note": "Fleet setup starter; semantic adoption remains in progress."
-        },
-        {
-          "id": "REQ-0001",
-          "reviewed_revision": 1,
-          "review_note": "Fleet setup starter; semantic adoption remains in progress."
-        },
-        {
-          "id": "ARC-0001",
-          "reviewed_revision": 1,
-          "review_note": "Fleet setup starter; semantic adoption remains in progress."
-        },
-        {
-          "id": "IMP-0001",
-          "reviewed_revision": 1,
-          "review_note": "Fleet setup starter; semantic adoption remains in progress."
-        }
-      ],
-      "reviewed_sha256": null,
-      "generated_from": [
-        ".fleet/source.json"
-      ]
-    },
-    {
-      "path": ".fleet/hooks/scripts/pretool_guard.py",
-      "role": "support",
-      "mode": "generated",
-      "reason": "Fleet setup artifact generated from the recorded source package.",
-      "references": [
-        {
-          "id": "BRN-0001",
-          "reviewed_revision": 1,
-          "review_note": "Fleet setup starter; semantic adoption remains in progress."
-        },
-        {
-          "id": "REQ-0001",
-          "reviewed_revision": 1,
-          "review_note": "Fleet setup starter; semantic adoption remains in progress."
-        },
-        {
-          "id": "ARC-0001",
-          "reviewed_revision": 1,
-          "review_note": "Fleet setup starter; semantic adoption remains in progress."
-        },
-        {
-          "id": "IMP-0001",
-          "reviewed_revision": 1,
-          "review_note": "Fleet setup starter; semantic adoption remains in progress."
-        }
-      ],
-      "reviewed_sha256": null,
-      "generated_from": [
-        ".fleet/source.json"
-      ]
-    },
-    {
-      "path": ".fleet/hooks/scripts/pretool_guard_hook.cjs",
-      "role": "support",
-      "mode": "generated",
-      "reason": "Fleet setup artifact generated from the recorded source package.",
-      "references": [
-        {
-          "id": "BRN-0001",
-          "reviewed_revision": 1,
-          "review_note": "Fleet setup starter; semantic adoption remains in progress."
-        },
-        {
-          "id": "REQ-0001",
-          "reviewed_revision": 1,
-          "review_note": "Fleet setup starter; semantic adoption remains in progress."
-        },
-        {
-          "id": "ARC-0001",
-          "reviewed_revision": 1,
-          "review_note": "Fleet setup starter; semantic adoption remains in progress."
-        },
-        {
-          "id": "IMP-0001",
-          "reviewed_revision": 1,
-          "review_note": "Fleet setup starter; semantic adoption remains in progress."
-        }
-      ],
-      "reviewed_sha256": null,
-      "generated_from": [
-        ".fleet/source.json"
-      ]
-    },
-    {
       "path": ".fleet/hooks/scripts/requirements.lock",
       "role": "support",
       "mode": "generated",
@@ -4594,38 +4440,6 @@
     },
     {
       "path": "scripts/fleet_hook.sh",
-      "role": "support",
-      "mode": "generated",
-      "reason": "Fleet setup artifact generated from the recorded source package.",
-      "references": [
-        {
-          "id": "BRN-0001",
-          "reviewed_revision": 1,
-          "review_note": "Fleet setup starter; semantic adoption remains in progress."
-        },
-        {
-          "id": "REQ-0001",
-          "reviewed_revision": 1,
-          "review_note": "Fleet setup starter; semantic adoption remains in progress."
-        },
-        {
-          "id": "ARC-0001",
-          "reviewed_revision": 1,
-          "review_note": "Fleet setup starter; semantic adoption remains in progress."
-        },
-        {
-          "id": "IMP-0001",
-          "reviewed_revision": 1,
-          "review_note": "Fleet setup starter; semantic adoption remains in progress."
-        }
-      ],
-      "reviewed_sha256": null,
-      "generated_from": [
-        ".fleet/source.json"
-      ]
-    },
-    {
-      "path": "scripts/fleet_tracking.py",
       "role": "support",
       "mode": "generated",
       "reason": "Fleet setup artifact generated from the recorded source package.",

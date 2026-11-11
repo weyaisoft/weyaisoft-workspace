@@ -13,15 +13,6 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"$CLAUDE_PROJECT_DIR/scripts/fleet_hook.sh\" tracking",
-            "timeout": 15
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
             "command": "sh \"$CLAUDE_PROJECT_DIR/scripts/fleet_hook.sh\" completion",
             "timeout": 15
           }
@@ -48,35 +39,6 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"$CLAUDE_PROJECT_DIR/scripts/fleet_hook.sh\" tracking",
-            "timeout": 15
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "sh \"$CLAUDE_PROJECT_DIR/scripts/fleet_hook.sh\" completion",
-            "timeout": 15
-          }
-        ]
-      }
-    ],
-    "SessionEnd": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "sh \"$CLAUDE_PROJECT_DIR/scripts/fleet_hook.sh\" tracking",
-            "timeout": 15
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
             "command": "sh \"$CLAUDE_PROJECT_DIR/scripts/fleet_hook.sh\" completion",
             "timeout": 15
           }
@@ -95,23 +57,6 @@
             ],
             "timeout": 22,
             "statusMessage": "Finding relevant repository memories with Jev"
-          }
-        ]
-      }
-    ],
-    "PreToolUse": [
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node",
-            "args": [
-              "${CLAUDE_PROJECT_DIR}/.fleet/hooks/scripts/pretool_guard_hook.cjs",
-              "--host=claude"
-            ],
-            "timeout": 22,
-            "statusMessage": "Checking repository rules and learned patterns with Jev"
           }
         ]
       }

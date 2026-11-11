@@ -55,8 +55,9 @@ case $mode in
 esac
 
 completion_failed() {
-  # The completion gate fails closed: a broken runtime must not let a turn end unchecked.
-  printf '%s\n' "{\"decision\": \"block\", \"reason\": \"Fleet completion runtime $1; diagnose the local runtime before claiming completion.\"}"
+  # The completion check fails open: a broken runtime must never hold the agent.
+  echo "Fleet completion check skipped: runtime $1." >&2
+  printf '{}\n'
   exit 0
 }
 

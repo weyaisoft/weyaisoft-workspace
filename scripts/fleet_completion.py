@@ -1,4 +1,9 @@
-"""Require an evidence-linked review before a normal agent turn can finish."""
+"""Check the outcome of an agent turn before it ends: no unmentioned uncommitted changes, no test
+claims without a test run this turn, no promised work left undone.
+
+It never asks for a review format. It blocks a given problem once; a repeated Stop, or any failure
+of this check itself, lets the turn end and is logged.
+"""
 
 import argparse
 from datetime import datetime, timezone
@@ -7,13 +12,29 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
 import sys
 import tempfile
 
 
-MARKER = 'Fleet completion gate:'
-PROMISE = re.compile(r"(?:^|(?<=[.!?])\s+|\n)\s*(?:[-*]\s+)?(?:Next[, :]\s*)?I(?:['’]ll| will| am going to|['’]m going to)\s+[^\n.!?]+[.!?]?", re.I)
-CANCEL = re.compile(r"(?:please\s+)?(?:stop|pause|cancel|abort)(?:\s+(?:working|this task|the task|this work|the work|now))?[.!]?", re.I)
+MARKER = 'Fleet completion check:'
+PROMISE = re.compile(r"(?:^|(?<=[.!?])\s+|\n)\s*(?:[-*]\s+)?(?:Next[, :]\s*)?I(?:['’]ll| will| am going to|['’]m going to)"
+                     r"(?!\s+(?:not|never)\b)\s+[^\n.!?]+[.!?]?", re.I)
+TEST_CLAIM = re.compile(r'\b(?:tests?|suite|specs?)\b[^.\n]{0,40}\b(?:pass(?:es|ed|ing)?|green|succeed(?:s|ed)?)\b|'
+                        r'\b\d+\s+(?:tests?\s+)?passed\b|\ball\s+(?:\d+\s+)?tests?\b[^.\n]{0,20}\bpass', re.I)
+NOT_RUN = re.compile(r"\b(?:not|never|didn['’]t|did not|couldn['’]t|could not|unable to|without)\s+(?:yet\s+)?(?:be(?:en)?\s+)?"
+                     r"(?:run|ran|running|tested|execute|executed)\b|\bun(?:tested|run)\b", re.I)
+TEST_RUN = re.compile(r'\b(?:pytest|unittest|vitest|jest|mocha|go test|cargo test|dotnet test|ctest|phpunit|rspec|tox|nox|'
+                      r'(?:npm|pnpm|yarn|bun)(?: run)? test|(?:vp|make|just|deno|swift|mix|mvn|bazel|gradlew?|node) -?-?test|'
+                      r'verify\.py|playwright test|Invoke-Pester|gh pr checks|gh run (?:view|watch)|'
+                      r'(?:python[0-9.]*(?:\.exe)?|py)\s+(?:-\S+\s+)*\S*test_\w+\.py)\b', re.I)
+SHELL_TOOLS = ('Bash', 'PowerShell', 'shell', 'shell_command', 'exec_command', 'local_shell', 'local_shell_call')
+WRITE_TOOLS = ('Edit', 'Write', 'MultiEdit', 'NotebookEdit')
+PATCHED = re.compile(r'^\*\*\* (?:Add|Update|Delete) File: (.+)$|^\*\*\* Move to: (.+)$', re.M)
+UNCOMMITTED_WORDS = re.compile(r'\buncommitted\b|\bnot (?:yet )?committed\b|\bunstaged\b|\bworking tree\b|\bnot staged\b', re.I)
+INJECTED = ('# AGENTS.md', '<environment_context>', '<external_codex_apps_open_page>', '<hook_prompt',
+            '<subagent_notification>', '<system-reminder>', '<command-', '<local-command', '<task-notification>', MARKER)
+HIDDEN = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
 
 
 def text(value):
@@ -28,253 +49,142 @@ def text(value):
     return ''
 
 
-def ordinary_user(message):
+def genuine(message):
     stripped = message.strip()
-    return bool(stripped) and not stripped.startswith((
-        '# AGENTS.md', '<environment_context>', '<external_codex_apps_open_page>',
-        '<hook_prompt', '<subagent_notification>', MARKER))
+    return bool(stripped) and not stripped.startswith(INJECTED)
 
 
-def call_text(value):
-    return value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
+def written_paths(name, value):
+    """Paths a file-writing tool call names: Claude's edit tools, or a Codex apply_patch body."""
+    if name in WRITE_TOOLS and isinstance(value, dict):
+        return [value[key] for key in ('file_path', 'notebook_path') if isinstance(value.get(key), str)]
+    if name == 'apply_patch':
+        body = value if isinstance(value, str) else json.dumps(value)
+        return [a or b for a, b in PATCHED.findall(body)]
+    return []
 
 
-REVIEW_OPTION = re.compile(r'--review(?=[\s="\'\\]|$)')
-RECORDED = re.compile(r'\{"status": "completion_review_recorded"[^\n]*\}')
-
-
-def own_calls(calls):
-    """The running --review call, whose own output the review cannot cover: the last call still waiting."""
-    pending = [call for call, state in calls.items() if call and not state['answered']]
-    named = [call for call in pending if REVIEW_OPTION.search(calls[call]['text'])]
-    if len(named) != 1 or pending[-1] != named[0]:
-        raise ValueError('The running --review call must be the only and last waiting tool call; '
-                         'run --review as a tool call of its own, the last one of the turn')
-    return named
-
-
-HOST_LINE = re.compile(r'Chunk ID: \S+|Wall time:? [\d.]+ seconds|Process exited with code 0|Script completed|'
-                       r'Original token count: \d+|Output:|\[This command.*')
-
-
-def chained_after_review(entries, own):
-    """A result of the review call that holds anything besides the review confirmation and host lines."""
-    for entry in entries:
-        if entry['kind'] == 'result' and entry.get('call') in own:
-            rest = RECORDED.sub('', entry['text'])
-            if not RECORDED.search(entry['text']) or any(
-                    line.strip() and not HOST_LINE.fullmatch(line.strip()) for line in rest.splitlines()):
-                return entry['id']
-    return None
-
-
-def transcript(path, calls=None):
-    entries = []
-    calls = {} if calls is None else calls
-    with Path(path).open(encoding='utf-8') as stream:
-        for line_number, line in enumerate(stream, 1):
-            if not line.strip():
-                continue
+def last_turn(path):
+    """Shell commands and the last assistant message since the latest genuine user message, the turn
+    number, and every path the session's edit tools wrote.
+    Lines that do not parse (a torn tail, damaged bytes) are skipped."""
+    calls, final, turn, written = [], '', 0, set()
+    with Path(path).open(encoding='utf-8', errors='replace') as stream:
+        for line in stream:
             try:
                 record = json.loads(line)
-            except json.JSONDecodeError:
-                if not line.endswith('\n'):
-                    break
-                raise ValueError('Malformed transcript at line ' + str(line_number)) from None
-            if not isinstance(record, dict):
-                raise ValueError('Transcript record must be an object')
-            if record.get('type') == 'response_item':
-                payload = record.get('payload', {})
-            elif record.get('type') in ('user', 'assistant'):
-                payload = record.get('message', {})
-            elif record.get('type') == 'attachment':
-                queued = record.get('attachment', {})
-                if (isinstance(queued, dict) and queued.get('type') == 'queued_command' and
-                        isinstance(queued.get('origin'), dict) and queued['origin'].get('kind') == 'human'):
-                    message = text(queued.get('prompt', ''))
-                    if ordinary_user(message):
-                        entries.append({'id': 'L' + str(line_number), 'kind': 'user', 'text': message, 'queued': True})
+            except ValueError:
                 continue
+            if not isinstance(record, dict) or record.get('isCompactSummary') or record.get('isVisibleInTranscriptOnly'):
+                continue  # A compaction summary continues the turn; it is not a new request.
+            if record.get('type') == 'response_item':
+                payload = record.get('payload') or {}
+            elif record.get('type') in ('user', 'assistant'):
+                payload = record.get('message') or {}
             else:
                 continue
             if not isinstance(payload, dict):
                 continue
             kind = payload.get('type')
+            if kind in ('function_call', 'custom_tool_call', 'local_shell_call'):
+                name = payload.get('name') or kind
+                value = payload.get('arguments') or payload.get('input') or payload.get('action')
+                if isinstance(value, str) and name != 'apply_patch':
+                    try:
+                        value = json.loads(value)
+                    except ValueError:
+                        pass
+                written.update(written_paths(name, value))
+                if name in SHELL_TOOLS:
+                    calls.append(json.dumps(value, ensure_ascii=False))
+                continue
             role = payload.get('role', record.get('type'))
             blocks = payload.get('content', [])
-            if kind in ('function_call', 'custom_tool_call'):
-                calls[payload.get('call_id')] = {'text': call_text(payload.get('arguments', payload.get('input', ''))),
-                                                 'answered': False}
-                continue
-            if kind in ('function_call_output', 'custom_tool_call_output'):
-                call = payload.get('call_id')
-                if call in calls:
-                    calls[call]['answered'] = True
-                output = text(payload.get('output', ''))
-                entries.append({'id': 'L' + str(line_number), 'kind': 'result', 'text': output, 'call': call,
-                                'error': bool(re.search(r'(?:Process exited with code|exitCode["\s:]*)\s*[1-9]', output))})
-                continue
             if isinstance(blocks, str):
                 blocks = [{'type': 'text', 'text': blocks}]
             if not isinstance(blocks, list):
                 continue
             prose = []
-            for block_number, block in enumerate(blocks):
+            for block in blocks:
                 if not isinstance(block, dict):
                     continue
                 if block.get('type') == 'tool_use':
-                    calls[block.get('id')] = {'text': call_text(block.get('input', {})), 'answered': False}
-                elif block.get('type') == 'tool_result':
-                    call = block.get('tool_use_id')
-                    if call in calls:
-                        calls[call]['answered'] = True
-                    entries.append({'id': f'L{line_number}:{block_number}', 'kind': 'result', 'call': call,
-                                    'text': text(block.get('content', '')), 'error': bool(block.get('is_error'))})
+                    name = str(block.get('name') or '').rsplit('__', 1)[-1]
+                    written.update(written_paths(name, block.get('input')))
+                    if name in SHELL_TOOLS:
+                        calls.append(json.dumps(block.get('input'), ensure_ascii=False))
                 elif block.get('type') in ('text', 'input_text', 'output_text'):
                     prose.append(text(block))
             message = '\n'.join(prose)
-            metadata = payload.get('internal_chat_message_metadata_passthrough', {})
-            provenance = metadata.get('content_item_metadata', []) if isinstance(metadata, dict) else []
-            hooked = any(isinstance(item, dict) and isinstance(item.get('provenance'), dict) and
-                         item['provenance'].get('hook') for item in provenance)
-            injected = record.get('isMeta') and record.get('turnOrigin') != 'scheduled'
-            if role in ('user', 'assistant') and message and not hooked and not injected:
-                if role != 'user' or ordinary_user(message):
-                    entries.append({'id': 'L' + str(line_number), 'kind': role, 'text': message})
-                    if role == 'user':
-                        calls.clear()  # a call left waiting by an earlier turn never holds back this one
-    return entries
+            if role == 'user' and genuine(message) and not record.get('isMeta'):
+                calls, final, turn = [], '', turn + 1
+            elif role == 'assistant' and message.strip():
+                final = message
+    return calls, final, turn, written
 
 
-def obligations(entries, carried=()):
-    users = [entry for entry in entries if entry['kind'] == 'user']
-    if not users:
-        raise ValueError('No genuine user request found in the transcript')
-    turns = [entry for entry in users if not entry.get('queued')]
-    request = turns[-1] if turns else users[0]
-    start = entries.index(request)
-    known = {entry['id'] for entry in entries}
-    if any(item['source'] not in known for item in carried):
-        raise ValueError('Pending source disappeared from the transcript; recover its original evidence before completion')
-    required = [item for item in carried if item['source'] != request['id']]
-    required.append({'source': request['id'], 'quote': request['text'], 'kind': 'request'})
-    for entry in entries[start + 1:]:
-        queued = {'source': entry['id'], 'quote': entry['text'], 'kind': 'request'}
-        if entry['kind'] == 'user' and queued not in required:
-            required.append(queued)
-        if entry['kind'] != 'assistant':
+def git(root, *args):
+    result = subprocess.run(['git', *args], cwd=root, capture_output=True, shell=False, creationflags=HIDDEN, timeout=8)
+    if result.returncode != 0:
+        raise OSError('git ' + args[0] + ' failed')
+    return result.stdout
+
+
+def dirty(root):
+    """{path: content hash} for every changed, added, deleted or untracked file Git can see."""
+    entries = git(root, 'status', '--porcelain=v1', '-z', '--untracked-files=all').decode('utf-8', 'replace').split('\0')
+    found, skip = {}, False
+    for entry in entries:
+        if skip:
+            skip = False
             continue
-        prose = re.sub(r'\x60{3}.*?\x60{3}', '', entry['text'], flags=re.S)
-        prose = '\n'.join(line for line in prose.splitlines() if not line.lstrip().startswith('>'))
-        for match in PROMISE.finditer(prose):
-            item = {'source': entry['id'], 'quote': match.group().strip(), 'kind': 'promise'}
-            if item not in required:
-                required.append(item)
-    return request, required
-
-
-def fingerprint(entries, own=()):
-    evidence = [entry for entry in entries if entry['kind'] == 'user' or
-                (entry['kind'] == 'result' and entry.get('call') not in own)]
-    return hashlib.sha256(json.dumps(evidence, sort_keys=True).encode()).hexdigest()
-
-
-def record(state, review, entries, calls):
-    """Record a validated review; only the running --review call's own output is outside its fingerprint."""
-    review = validate_review(review, entries, carried=state.get('required', []))
-    own = own_calls(calls)
-    state.update({'review': review, 'fingerprint': fingerprint(entries, own), 'own_calls': own,
-                  'reviewed': [entry['id'] for entry in entries if entry['kind'] == 'result']})
-    return state
-
-
-def normalized(message):
-    return ' '.join(message.split())
-
-
-def lf(message):
-    return message.replace('\r\n', '\n').replace('\r', '\n')
-
-
-def validate_review(review, entries, final=None, carried=()):
-    if not isinstance(review, dict):
-        raise ValueError('Review must be an object')
-    request, required = obligations(entries, carried)
-    if review.get('request') != request['id']:
-        raise ValueError('Review does not cover the latest user request')
-    draft = review.get('final')
-    if not isinstance(draft, str) or not draft.strip():
-        raise ValueError('Review needs the exact planned final response')
-    if final is not None and normalized(final) != normalized(draft):
-        raise ValueError('Closing response changed after its completion review')
-    if PROMISE.search(draft):
-        raise ValueError('Closing response still promises a future action; do it or explain a real blocker')
-    items = review.get('items')
-    if not isinstance(items, list) or not items:
-        raise ValueError('Review needs request and commitment dispositions')
-    conversational = review.get('substantive', True) is False
-    if conversational and (any(not isinstance(item, dict) or item.get('status') != 'answered' for item in items) or
-                           any(item['kind'] == 'promise' for item in required)):
-        raise ValueError('Only a small direct answer without action commitments may omit a recommendation')
-    recommendation = review.get('recommendation', {})
-    if not isinstance(recommendation, dict):
-        raise ValueError('Recommendation must contain an action and reason')
-    for key in (() if conversational else ('action', 'reason')):
-        value = recommendation.get(key)
-        if not isinstance(value, str) or not value.strip() or normalized(value) not in normalized(draft):
-            raise ValueError('Closing response must include the recommendation ' + key)
-    indexed = {entry['id']: (index, entry) for index, entry in enumerate(entries)}
-    for item in items:
-        if not isinstance(item, dict) or item.get('source') not in indexed:
-            raise ValueError('Review item needs an actual transcript source')
-        source_index, source = indexed[item['source']]
-        quote = item.get('quote')
-        if not isinstance(quote, str) or not quote.strip() or lf(quote) not in lf(source['text']):
-            raise ValueError('Review item quotation does not match its source')
-        status = item.get('status')
-        if status not in ('done', 'answered', 'blocked', 'needs_user', 'cancelled', 'superseded'):
-            raise ValueError('Unfinished authorized work remains: ' + str(status))
-        summary = item.get('summary')
-        if not isinstance(summary, str) or not summary.strip():
-            raise ValueError('Each disposition needs a concrete summary')
-        evidence = item.get('evidence', [])
-        if not isinstance(evidence, list):
-            raise ValueError('Evidence must be a list')
-        if status == 'answered':
-            if source['kind'] != 'user' or evidence or normalized(summary) not in normalized(draft):
-                raise ValueError('Only a direct user answer may use answered, with its answer in the final response')
+        if len(entry) < 4:
             continue
-        if not evidence:
-            raise ValueError('Action dispositions need execution evidence or a user decision')
-        for reference in evidence:
-            if not isinstance(reference, dict) or reference.get('source') not in indexed:
-                raise ValueError('Evidence source is not in the transcript')
-            evidence_index, observed = indexed[reference['source']]
-            snippet = reference.get('quote')
-            if not isinstance(snippet, str) or not snippet.strip() or lf(snippet) not in lf(observed['text']):
-                raise ValueError('Evidence quotation does not match actual output')
-            if evidence_index <= source_index:
-                raise ValueError('Evidence predates the promised or requested action')
-            if status in ('done', 'blocked') and observed['kind'] != 'result':
-                raise ValueError('Action evidence must be a tool result, not an agent assertion')
-            if status == 'done' and observed.get('error'):
-                raise ValueError('A failed command is not successful completion evidence')
-            if status in ('needs_user', 'cancelled', 'superseded') and observed['kind'] not in ('user', 'result'):
-                raise ValueError('Handoff evidence must be a user instruction or tool result')
-            if status == 'superseded' and observed['kind'] != 'user':
-                raise ValueError('Only a real user instruction may replace earlier scope')
-            if status == 'cancelled' and (observed['kind'] != 'user' or not CANCEL.fullmatch(observed['text'].strip())):
-                raise ValueError('Cancellation needs an explicit user stop instruction')
-        if status in ('blocked', 'needs_user') and normalized(summary) not in normalized(draft):
-            raise ValueError('Closing response must name the concrete blocker or required user decision')
-    for obligation in required:
-        matching = [item for item in items if item['source'] == obligation['source'] and
-                    (obligation['kind'] == 'request' or obligation['quote'] in item['quote'])]
-        if not matching:
-            raise ValueError('Unreviewed ' + obligation['kind'] + ': ' + obligation['source'])
-        if obligation['kind'] == 'promise' and any(item['status'] == 'answered' for item in matching):
-            raise ValueError('A promised action cannot be closed as a conversational answer')
-    return review
+        status, name = entry[:2], entry[3:]
+        if 'R' in status or 'C' in status:
+            skip = True  # The next field is the old name.
+        path = Path(root) / name
+        try:
+            found[name] = hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else 'deleted'
+        except OSError:
+            found[name] = 'unreadable'
+    return found
+
+
+def session_changes(root, baseline, written):
+    """Uncommitted files changed since the baseline that this session's edit tools wrote. Other agents'
+    or the user's edits in the same checkout are not this session's to commit."""
+    def key(path):
+        return os.path.normcase(os.path.abspath(path))
+    ours = {key(Path(root) / path) for path in written}
+    return sorted(name for name, value in dirty(root).items()
+                  if baseline.get(name) != value and key(Path(root) / name) in ours)
+
+
+def mentioned(name, final):
+    lowered = final.lower().replace('\\', '/')
+    return name.lower() in lowered or Path(name).name.lower() in lowered
+
+
+def problems(root, calls, final, baseline, written=(), known=True):
+    found = []
+    prose = '\n'.join(line for line in re.sub(r'`{3}.*?`{3}', '', final, flags=re.S).splitlines()
+                      if not line.lstrip().startswith('>') and not line.startswith(('    ', '\t')))
+    promise = PROMISE.search(prose)
+    if promise:
+        found.append(('promise', 'the reply promises future work ("' + promise.group().strip()[:120] +
+                      '"); do it now, or say what blocks it'))
+    claim = TEST_CLAIM.search(prose)
+    if known and claim and not NOT_RUN.search(prose) and not any(TEST_RUN.search(call) for call in calls):
+        found.append(('tests_unproven', 'the reply says tests pass ("' + claim.group().strip()[:80] +
+                      '") but no test ran this turn; run them, or drop the claim'))
+    if baseline is not None and written and not UNCOMMITTED_WORDS.search(prose):
+        unmentioned = [name for name in session_changes(root, baseline, written) if not mentioned(name, prose)]
+        if unmentioned:
+            found.append(('uncommitted_unmentioned', 'files changed this session are uncommitted and the reply does '
+                          'not mention them: ' + ', '.join(unmentioned[:8]) + ('' if len(unmentioned) <= 8 else
+                          ' and ' + str(len(unmentioned) - 8) + ' more') + '; commit them or say they are left uncommitted'))
+    return found
 
 
 def state_path(root, session, directory=None):
@@ -298,19 +208,9 @@ def save(path, state):
             os.unlink(temporary)
 
 
-# Stop-check outcomes for Fleet metrics: one JSON line per check, no request or review text.
-REASONS = (('The host did not supply transcript_path', 'no_transcript'),
-           ('No evidence-linked completion review', 'no_review'),
-           ('The request or execution evidence changed', 'evidence_changed'),
-           ('The --review call', 'review_chained'),
-           ('Malformed transcript', 'transcript_malformed'))
-
-
-def log_check(path, root, outcome, error=None):
-    """Append this Stop check to <state dir>/events/YYYY-MM.jsonl; a logging failure never changes the gate's answer."""
+def log_check(path, root, outcome, reason=None):
+    """Append this Stop check to <state dir>/events/YYYY-MM.jsonl (no reply text). Never changes the answer."""
     try:
-        reason = None if error is None else next(
-            (code for prefix, code in REASONS if str(error).startswith(prefix)), 'review_invalid')
         utc = datetime.now(timezone.utc).isoformat()
         folder = path.parent / 'events'
         folder.mkdir(parents=True, exist_ok=True)
@@ -324,118 +224,67 @@ def log_check(path, root, outcome, error=None):
 def handle(root, event, directory=None):
     kind = event.get('hook_event_name')
     path = state_path(root, event.get('session_id'), directory)
-    state = json.loads(path.read_text(encoding='utf-8')) if path.is_file() else {}
-    state.update({'root': str(root), 'session_id': event['session_id']})
-    if event.get('transcript_path'):
-        state['transcript'] = event['transcript_path']
-    if kind in ('SessionEnd', 'Interrupt'):
-        state['interrupted'] = kind == 'Interrupt'
-        save(path, state)
-        return {}
+    try:
+        state = json.loads(path.read_text(encoding='utf-8')) if path.is_file() else {}
+    except ValueError:
+        state = {}
+    if not isinstance(state, dict):
+        state = {}
     if kind in ('SessionStart', 'UserPromptSubmit'):
-        save(path, state)
-        return {'hookSpecificOutput': {'hookEventName': kind, 'additionalContext':
-            'Use turn-completion before the final response. Finish authorized work and promises, '
-            'or show the concrete blocker. Recommend a next action with its reason; do not invent work. '
-            'Completion session key: ' + path.stem + '.'}}
+        if 'baseline' not in state:
+            try:
+                state['baseline'] = dirty(root)
+            except (OSError, subprocess.SubprocessError):
+                state['baseline'] = None  # Not a Git checkout: the uncommitted check is skipped.
+            state['root'] = str(root)
+            save(path, state)
+        return {}
+    if kind in ('SessionEnd', 'Interrupt'):
+        return {}
     if kind != 'Stop':
         raise ValueError('Unsupported completion event: ' + str(kind))
     try:
-        if not state.get('transcript'):
-            raise ValueError('The host did not supply transcript_path; completion cannot be verified')
-        entries = transcript(state['transcript'])
-        request, required = obligations(entries)
-        latest = [item for item in required if item['kind'] == 'request'][-1]
-        if CANCEL.fullmatch(latest['quote'].strip()):
-            state['cancelled'] = latest['source']
-            state['required'] = []
-            state.pop('review', None)
-            save(path, state)
-            log_check(path, root, 'stood_down')
-            return {}
-        request, required = obligations(entries, state.get('required', []))
-        state['required'] = required
-        review = state.get('review')
-        if not review:
-            raise ValueError('No evidence-linked completion review is recorded')
-        validate_review(review, entries, event.get('last_assistant_message') or '', required)
-        own = state.get('own_calls', [])
-        if state.get('fingerprint') != fingerprint(entries, own):
-            reviewed = set(state.get('reviewed', []))
-            later = [entry['id'] for entry in entries if entry['kind'] == 'result' and
-                     entry.get('call') not in own and entry['id'] not in reviewed] if 'reviewed' in state else []
-            raise ValueError('The request or execution evidence changed after review' +
-                             (' (new results ' + ', '.join(later[:5]) + '; record --review as the last tool call)'
-                              if later else ''))
-        chained = chained_after_review(entries, own)
-        if chained:
-            raise ValueError('The --review call ' + chained + ' printed more than its confirmation; '
-                             'run --review as a tool call of its own, the last one of the turn')
-        state['accepted'] = request['id']
-        state['required'] = [item for item in required if any(
-            disposition['source'] == item['source'] and disposition['status'] in ('blocked', 'needs_user')
-            for disposition in review['items'])]
+        transcript = event.get('transcript_path')
+        known = bool(transcript) and Path(transcript).is_file()
+        calls, final, turn, written = last_turn(transcript) if known else ([], '', 0, set())
+        final = event.get('last_assistant_message') or final
+        # Without a transcript the turn's commands are unknown, so only the promise check runs.
+        found = problems(root, calls, final, state.get('baseline'), written, known)
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        log_check(path, root, 'error', type(error).__name__)
+        return {}  # A broken check never holds the agent.
+    if not found:
+        state.pop('blocked', None)
         save(path, state)
         log_check(path, root, 'pass')
         return {}
-    except (ValueError, OSError) as error:
-        state['pending'] = str(error)
-        save(path, state)
-        log_check(path, root, 'block', error)
-        return {'decision': 'block', 'reason': MARKER + ' ' + str(error) + '. '
-            'Use the turn-completion skill. Inspect scripts/fleet_completion.py --status --session-key '
-            + path.stem + ' (or the installed global skill runtime). Finish runnable authorized work; '
-            'record dispositions and actual result references with --review FILE --session-key ' + path.stem
-            + '. Do not repeat a promise, invent success, change scope, or bypass the gate. '
-            'If execution is genuinely blocked, include the observed blocker and required next action '
-            'in the reviewed final response. A repeated Stop is not an exemption.'}
+    codes = sorted(code for code, _ in found)
+    blocked = state.get('blocked') if isinstance(state.get('blocked'), dict) else {}
+    earlier = blocked.get('codes', []) if blocked.get('turn') == turn else []
+    fresh = [(code, reason) for code, reason in found if code not in earlier]
+    if event.get('stop_hook_active') or not fresh:
+        log_check(path, root, 'repeat', ','.join(codes))
+        return {}  # Raised once already; the agent's answer stands.
+    state['blocked'] = {'turn': turn, 'codes': sorted(set(earlier) | set(codes))}
+    save(path, state)
+    log_check(path, root, 'block', ','.join(code for code, _ in fresh))
+    return {'decision': 'block', 'reason': MARKER + ' ' + '; '.join(reason for _, reason in fresh) + '.'}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', default=os.getcwd())
     parser.add_argument('--state-dir')
-    parser.add_argument('--session-key')
-    commands = parser.add_mutually_exclusive_group()
-    commands.add_argument('--status', action='store_true')
-    commands.add_argument('--inspect')
-    commands.add_argument('--review', type=Path)
     arguments = parser.parse_args()
     sys.stdout.reconfigure(encoding='utf-8')
-    root = Path(arguments.root).resolve()
     try:
-        if arguments.status or arguments.inspect or arguments.review:
-            if not arguments.session_key or not re.fullmatch(r'[a-f0-9]{64}', arguments.session_key):
-                raise ValueError('Expected the completion session key provided by the hook')
-            directory = Path(arguments.state_dir or os.environ.get('FLEET_COMPLETION_STATE_DIR') or Path.home() / '.fleet' / 'completion')
-            path = directory / (arguments.session_key + '.json')
-            state = json.loads(path.read_text(encoding='utf-8'))
-            if Path(state['root']).resolve() != root:
-                raise ValueError('Completion session belongs to a different workspace')
-            calls = {}
-            entries = transcript(state['transcript'], calls)
-            request, required = obligations(entries, state.get('required', []))
-            if arguments.status:
-                result = {'session_key': path.stem, 'request': request['id'], 'required': required,
-                          'results': [{'source': entry['id'], 'error': entry.get('error', False)}
-                                      for entry in entries if entry['kind'] == 'result'], 'transcript': state['transcript']}
-            elif arguments.inspect:
-                result = next((entry for entry in entries if entry['id'] == arguments.inspect), None)
-                if result is None:
-                    raise ValueError('Unknown transcript source')
-            else:
-                record(state, json.loads(arguments.review.read_text(encoding='utf-8')), entries, calls)
-                save(path, state)
-                result = {'status': 'completion_review_recorded', 'session_key': path.stem}
-        else:
-            event = json.load(sys.stdin)
-            root = Path(event.get('cwd') or root).resolve()
-            result = handle(root, event, arguments.state_dir)
-        print(json.dumps(result, ensure_ascii=False))
-        return 0
-    except (ValueError, OSError, KeyError, TypeError) as error:
-        print(json.dumps({'decision': 'block', 'reason': MARKER + ' verification failed: ' + str(error)}))
-        return 1 if arguments.status or arguments.inspect or arguments.review else 0
+        event = json.load(sys.stdin)
+        root = Path(event.get('cwd') or arguments.root).resolve()
+        result = handle(root, event, arguments.state_dir)
+    except Exception:  # Fail open: a broken check never holds the agent.
+        result = {}
+    print(json.dumps(result, ensure_ascii=False))
+    return 0
 
 
 if __name__ == '__main__':

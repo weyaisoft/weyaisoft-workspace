@@ -7,6 +7,19 @@
   "rule_decisions": [],
   "unresolved_conflicts": [],
   "integrations": [],
-  "checks": [],
-  "history": []
+  "checks": [
+    {
+      "name": "fleet_hook_upgrade_review",
+      "command": "fleet.py --adopt then fleet.py --check (fleet-source 6f69c78); project records tests",
+      "result": "pass",
+      "evidence": "2026-11-11: changed files reviewed. Pre-tool guard files and scripts/fleet_tracking.py removed; guard and tracking handlers gone from .claude/settings.json and .codex/hooks.json, other handlers kept; scout guard changed from advisory to off. scripts/fleet_completion.py matches fleet-source bootstrap/completion.py. fleet.py --check: checked, portable launcher and git hook active, no retired guard. Records tests in scripts/tests all OK."
+    }
+  ],
+  "history": [
+    {
+      "date": "2026-11-11",
+      "version": "1.1.0",
+      "summary": "Applied the Fleet hook upgrade: removed the Jev pre-tool guard; removed the Stop-time tracking review; the completion check now looks only at outcomes (open promises, test claims without a test run, unmentioned uncommitted changes). Preserved existing records and unrelated hook handlers. Added the master env keys missing from .env and listed every key name in .env.example. Current validation and content review are required before adoption can be marked verified."
+    }
+  ]
 }
