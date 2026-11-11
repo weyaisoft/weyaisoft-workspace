@@ -688,3 +688,35 @@ describe('2224 cog opens compiled setting fields', () => {
     expect(document.querySelectorAll('[data-setting-announce]'), "the dialog's copy unmounts when it closes").toHaveLength(2)
   })
 })
+
+// TST-0015: a setting field is placed like any capsule. Its Move offers the Place-in list; choosing another capsule
+// saves placement.target as the person's value, the field draws there, and editing it there still saves its setting.
+test('Placed: a setting field moved into another capsule draws there and still saves its setting', async () => {
+  const source = { image: imageFor(), values: [] as ReturnType<typeof stored>[] }
+  const view = await open(source)
+  const parentOf = () => view.field().parentElement?.closest<HTMLElement>('[data-capsule-id]')?.dataset.capsuleId
+  expect(parentOf()).toBe(PAGE)
+  fireEvent.contextMenu(view.field(), { button: 2, clientX: 40, clientY: 30 })
+  const menu = screen.getAllByRole('menu')[0]
+  const move = within(menu).getAllByRole('menuitem').find(item => item.textContent?.startsWith('Move'))!
+  expect(move.getAttribute('aria-disabled')).not.toBe('true')
+  fireEvent.click(move)
+  const places = screen.getAllByRole('menu').at(-1)!
+  fireEvent.click(within(places).getAllByRole('menuitem').find(item => item.textContent === 'Navigation: Body')!)
+  await waitFor(() => expect(view.fake.changeSets()).toHaveLength(1))
+  personalSet(view.fake.changeSets()[0], FIELD, 'placement.target', `${NAV}/body`, null)
+  await act(async () => live.publish(BigInt(view.fake.world.revision), BigInt(view.fake.world.revision)))
+  await waitFor(() => expect(parentOf()).toBe(NAV))
+  // The live read of revision 4 lands before the edit (an edit sent sooner names revision 3; see PRD/triage.md).
+  await settle()
+  expect(view.field()).not.toHaveTextContent(/refused|Not saved/)
+  // Used in its new place: the edit saves the bound setting and redraws the capsule it names.
+  expect(view.control()).toBeEnabled()
+  commit(view.control(), '320', 'Enter')
+  await waitFor(() => expect(view.fake.changeSets()).toHaveLength(2))
+  personalSet(view.fake.changeSets()[1], NAV, THICKNESS, 320, null)
+  await waitFor(() => expect(view.container.querySelector(`[data-capsule-id="${NAV}"]`)).toHaveStyle({ width: '320px' }))
+  expect(parentOf()).toBe(NAV)
+  expect(source.values.map(doc => [doc.capsule, doc.setting, doc.value])).toEqual([
+    [FIELD, 'placement.target', `${NAV}/body`], [NAV, THICKNESS, 320]])
+})
