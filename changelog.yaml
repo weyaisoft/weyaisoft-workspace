@@ -3391,3 +3391,48 @@ entries:
       - app/src/rollback.tsx
       - app/src/rollback.test.tsx
       - app/src/store.ts
+  - date: "2026-11-10"
+    task_id: goal24d_history_redraw
+    summary: Goal 24 slice d - a History entry redraws how the app looked right after its revision, in place and read-only, matching the box map captured then.
+    status: verified
+    changes:
+      - "Decision redraw_from_content_history (builder, wwud). fork/capsule-store - image_as_of in src/lib.rs and the image_as_of procedure in src/module.rs: the store's image as of a revision from the content log, refusing what the log can't give and naming it."
+      - "app/src/redraw.tsx - the redraw draws that image with the values then, inert, under a banner naming the revision; Back to now or Escape returns focus to How it looked…; app/src/store.ts imageAsOf and historyAsOf (the History list as the page showed it right after the revision); app/src/history.tsx How it looked… on each entry; app/src/App.tsx draws the redraw in place; the fake store's image_as_of; six words; store bindings regenerated."
+      - "app/history-browser.test.mjs and app/rollback-browser.test.mjs walk the keyboard order past each row's How it looked…; the redraw's way back is cas.history.redraw.now."
+      - "PRD/triage.md - review round 1's non-blocking findings."
+    verification:
+      - "Store - tests/redraw.rs 4 passed (each capsule drawn as it was right after the revision; text as it was, a key new since left out; what the log can't give refused, naming it). App - redraw.test.tsx 4 passed; tsc clean."
+      - "Code and UI review (one internal reviewer, review-high, each round): round 1 fail, one blocking - the History list stayed live during a redraw, so its growth moved everything below it; fixed (0027c9a9) by drawing the list as of the revision. Round 2 pass."
+      - "Live check on a fresh copy of owner's store (temp/cas-24d, store port 3439, app port 5309; temp/live-24d/live.mjs): redraws 12, 11 and 10 - all 19 boxes match the capture at each; cas.header.map drawn where it was then; inert while shown; revision 9 refused once, plainly; 375 and 320 px - overflow 0, Escape returns focus; 0 console errors."
+      - "Local gate on 767415ee (after merging main with goal 24c) - scripts/ci.py --event pr --base origin/main: workflow steps 14 passed in 110.8 s; impacted tests 13 steps passed in 3186.3 s (vitest related to 29 changed files 1706.6 s, cargo test capsule-store 710.0 s); ci: gate passed."
+    evidence:
+      - fork/capsule-store/src/lib.rs
+      - fork/capsule-store/src/module.rs
+      - fork/capsule-store/tests/redraw.rs
+      - app/src/redraw.tsx
+      - app/src/redraw.test.tsx
+      - app/src/store.ts
+      - app/src/history.tsx
+      - app/src/App.tsx
+  - date: "2026-11-10"
+    task_id: goal24e_live_history
+    summary: Goal 24 slice e - the app keeps a live history of what each capsule showed, by second, on the device or in the store, and Where was it? answers for any second it covers, naming a gap when the app wasn't showing it.
+    status: verified
+    changes:
+      - "Decision live_state_history (builder, wwud). fork/capsule-store - record_live_state takes fresh (the first record a page sends for a capsule, or the first after its recording pauses), which always adds a row and never stretches an earlier one; a change while the page stays open holds the last record up to the change; each record covers its time to its held_ms; live_history_as_of refuses a time in a gap, naming it."
+      - "app/src/live-history.tsx - keeps each capsule's live state on the device or in the store (Keep history), runs broken when recording pauses or a key stops being kept; Where was it? answers for a second, or names the gap; app/src/store.ts recordLiveState (fresh) and the gap reply; the fake store's record_live_state and live_history_as_of; cas.history.where.gap; store bindings regenerated."
+      - "AGENTS.md, skills capsuleer-build and capsuleer-review, HANDOVER.md and decision solo_build_internal_review - at most 3 internal sub-agents at once in total (owner, 2026-11-10)."
+      - "PRD/triage.md - the queued keepalive race and review round 3's seven non-blocking findings."
+    verification:
+      - "Store - tests/live_history.rs 5 passed (new a_reopened_app_never_stretches_the_record_from_before_it_closed). App - live-history.test.tsx 9 passed (a device reopen leaves a gap; the store keepalive sends fresh); tsc clean."
+      - "Code and UI review (one internal reviewer, review-high, each round): round 2 fail, one blocking - a page reopened on the same state stretched the record from before it closed over the closed time; fixed (a28194de) with fresh records and per-record coverage. Round 3 pass, eight non-blocking findings: the decision's word count fixed, seven to PRD/triage.md."
+      - "Live check on a fresh copy of owner's store (temp/live-24e/live.mjs): a reload adds a fresh record; closing the page moved the coverage to the close with no new record; reopening 5 s later on the same state added a fresh record, and the store and Where was it? named the gap from 23:19:11 to 23:19:16 GMT; 0 console errors."
+      - "Local gate on bdf1f5d1 (after merging main with goal 24d) - scripts/ci.py --event pr --base origin/main: ci: gate passed (impacted tests: 17 steps passed in 3486.1s)"
+    evidence:
+      - fork/capsule-store/src/lib.rs
+      - fork/capsule-store/src/module.rs
+      - fork/capsule-store/tests/live_history.rs
+      - app/src/live-history.tsx
+      - app/src/live-history.test.tsx
+      - app/src/store.ts
+      - app/src/fixtures/store.ts

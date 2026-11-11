@@ -9,8 +9,9 @@ CAS is owner's app shell, built from capsules: schemas and capsule documents mak
 
 - Features first: every change advances a requirement in `PRD/goals.md` order, or is critical (blocks a goal,
   breaks main, loses data). Everything else goes on `PRD/triage.md`. How: skill `capsuleer-build`.
-- One builder (this session) does all the work; one internal sub-agent reviews it. Never more than one sub-agent,
-  and never one for building, scouting or lookups. No other agents and no InterChat.
+- One builder (this session) does all the work; internal sub-agents review and check it, at most 3 running at once
+  in total, never more (owner, 2026-11-10), and never one for building, scouting or lookups. No other agents and no
+  InterChat.
   How: skills `capsuleer-build` and `capsuleer-review`.
 - Change the UI through schemas and capsule documents, not product code; capc is the one rule checker.
 - UI follows the existing look and stays accessible: modals fit, scroll and close with Escape, focus returns where

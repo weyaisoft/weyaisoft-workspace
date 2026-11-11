@@ -5,7 +5,8 @@
 // this page's memory (a reload loses it), device in this device's storage, and person, count or span in the store for the
 // profile (the store keeps the newest state.history_count, or the last state.history_span_ms). Nothing is recorded while a
 // redraw shows a past revision, and a secret capsule never is. The History page's "Where was it?" form answers a capsule
-// and a UK time with the record that held then (a record holds until the next), or the range its history covers.
+// and a UK time with the record that held then (a record covers its time to the last time the app saw that state), or the
+// range its history covers and the gap the time falls in.
 import { useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type FormEvent } from 'react'
 import { setting, type AppImage } from './image'
 import { comparedTime, ukTime, ukWall, COMPARE_WORDS } from './history-diff'
@@ -46,13 +47,18 @@ export function liveStateOf(image: AppImage, id: string): Record<string, unknown
   return state
 }
 
-// What held at a time in a history kept in order: the last record at or before it, or the range when it is outside. The
-// history covers up to the last time its last state was recorded again (held_ms).
+// What held at a time in a history kept in order: the last record at or before it while its coverage (to its held_ms)
+// lasts, or the range when the time is outside the history or in a gap between one record's coverage and the next.
 export function answerAt(records: readonly LiveRecord[], time: number): LiveAnswer {
   if (!records.length) return { empty: true }
-  const last = records[records.length - 1], start = records[0].time_ms, end = last.held_ms ?? last.time_ms
+  const held = (record: LiveRecord) => record.held_ms ?? record.time_ms
+  const start = records[0].time_ms, end = held(records[records.length - 1])
   if (time < start || time > end) return { outside: time < start ? 'before' : 'after', start, end }
-  return { record: [...records].reverse().find(r => r.time_ms <= time)! }
+  let at = records.length - 1
+  while (records[at].time_ms > time) at -= 1
+  const record = records[at]
+  if (time > held(record)) return { outside: 'gap', start, end, from: held(record), to: records[at + 1].time_ms }
+  return { record }
 }
 
 // The histories kept in the app: session in this page's memory, device in localStorage, each keyed by store, database,
@@ -72,17 +78,18 @@ function deviceRecords(key: string): LiveRecord[] {
   try { return records.map(liveRecord) } catch { throw Error('The live history kept on this device is unreadable.') }
 }
 const parts = (record: Omit<LiveRecord, 'time_ms' | 'held_ms'>) => JSON.stringify({ state: record.state, box: record.box, signals: record.signals })
-// Adds a record to a history unless it equals the last one, whose coverage then runs to the new one's time.
-function added(records: LiveRecord[], record: LiveRecord) {
+// Adds a record to a history as the store does: unless it is fresh, the last record's coverage runs on to the new one's
+// time, and a record equal to it adds none; a fresh one is always added, so the time before it stays a gap.
+function added(records: LiveRecord[], record: LiveRecord, fresh: boolean) {
   const last = records[records.length - 1]
-  if (last && parts(last) === parts(record)) last.held_ms = Math.max(last.held_ms ?? last.time_ms, record.time_ms)
-  else records.push({ ...record, held_ms: record.time_ms })
+  if (last && !fresh) last.held_ms = Math.max(last.held_ms ?? last.time_ms, record.time_ms)
+  if (!last || fresh || parts(last) !== parts(record)) records.push({ ...record, held_ms: record.time_ms })
 }
 // Adds a record on this device (added). When the browser's storage is full (its own limit), the oldest records go, one at
 // a time, until the new one fits.
-function keepOnDevice(key: string, record: LiveRecord) {
+function keepOnDevice(key: string, record: LiveRecord, fresh: boolean) {
   const records = deviceRecords(key)
-  added(records, record)
+  added(records, record, fresh)
   for (;;) {
     try { window.localStorage.setItem(deviceKey(key), JSON.stringify(records)); return } catch (error) {
       if (records.length <= 1) throw Error(`This device's storage refused the record: ${(error as Error).message}`)
@@ -102,14 +109,19 @@ function noteFailure(key: string, reason: string | undefined) {
 const watchFailures = (watcher: () => void) => { watchers.add(watcher); return () => { watchers.delete(watcher) } }
 // Records go to the store one after another for each capsule, so they arrive in the order they were seen.
 const queues = new Map<string, Promise<void>>()
+// Each capsule's recording runs, by key: a run starts when the page opens and again after its recording pauses (a redraw
+// shows a past revision, or the capsule stops keeping a history). The first record kept in a run is fresh.
+const runs = new Map<string, number>(), continuing = new Map<string, number>()
+const breakRun = (key: string) => { runs.set(key, (runs.get(key) ?? 0) + 1) }
 function keep(address: StoreAddress | undefined, capsule: string, record: LiveRecord, retention: Retention, keepalive = false): Promise<void> {
-  const key = keyOf(address, capsule)
-  if (retention.keep === 'session') { added(session.get(key) ?? session.set(key, []).get(key)!, record); return Promise.resolve() }
-  if (retention.keep === 'device') { keepOnDevice(key, record); return Promise.resolve() }
+  const key = keyOf(address, capsule), run = runs.get(key) ?? 0
+  const fresh = () => continuing.get(key) !== run, kept = () => { continuing.set(key, run) }
+  if (retention.keep === 'session') { added(session.get(key) ?? session.set(key, []).get(key)!, record, fresh()); kept(); return Promise.resolve() }
+  if (retention.keep === 'device') { keepOnDevice(key, record, fresh()); kept(); return Promise.resolve() }
   if (!address) return Promise.reject(Error('No store is open, so a history kept in the store can\'t be recorded.'))
   const { time_ms: _, held_ms: __, ...sent } = record
   const next = (queues.get(key) ?? Promise.resolve()).catch(() => undefined)
-    .then(() => recordLiveState(address, capsule, sent, retention, undefined, keepalive))
+    .then(() => recordLiveState(address, capsule, sent, retention, fresh(), undefined, keepalive)).then(kept)
   queues.set(key, next)
   return next
 }
@@ -120,11 +132,12 @@ export async function liveStateAt(address: StoreAddress | undefined, capsule: st
   if (!address) throw Error('No store is open, so a history kept in the store can\'t be read.')
   return liveHistoryAsOf(address, capsule, time)
 }
-// What held in the whole second that starts at `second` (a UK time names a whole second; records carry milliseconds): the
-// state at its last millisecond, or, when the history ends within that second, at the history's end.
+// What held in the whole second that holds `second` (a UK time names a whole second; records carry milliseconds): the
+// state at its last millisecond, or, when the history ends or a gap starts within that second, at that end.
 export async function liveStateInSecond(address: StoreAddress | undefined, capsule: string, retention: Retention, second: number): Promise<LiveAnswer> {
-  const answer = await liveStateAt(address, capsule, retention, second + 999)
-  if ('outside' in answer && answer.outside === 'after' && answer.end >= second) return liveStateAt(address, capsule, retention, answer.end)
+  const first = second - (second % 1000), answer = await liveStateAt(address, capsule, retention, first + 999)
+  const ended = !('outside' in answer) ? undefined : answer.outside === 'after' ? answer.end : answer.outside === 'gap' ? answer.from : undefined
+  if (ended !== undefined && ended >= first) return liveStateAt(address, capsule, retention, ended)
   return answer
 }
 // Records the state each mounted view shows now again, so its history covers up to now: as the page is hidden or goes
@@ -132,18 +145,19 @@ export async function liveStateInSecond(address: StoreAddress | undefined, capsu
 const confirmers = new Set<(keepalive: boolean) => Promise<unknown>>()
 export const confirmLive = (keepalive = false) => Promise.allSettled([...confirmers].map(confirm => confirm(keepalive)))
 // For tests: forget what this page kept in memory.
-export function forgetSession() { session.clear(); failures.clear(); queues.clear() }
+export function forgetSession() { session.clear(); failures.clear(); queues.clear(); runs.clear(); continuing.clear() }
 
 // Records each capsule that keeps a live history, at most once a frame: after each commit of the view, and after a window
 // resize or a change in the document's size (a box can move without a commit). Each record is compared with the last one
 // this view saw for that capsule; one that equals it is not sent again until confirmLive asks (the page hidden or going
-// away, or Where was it? about to read), which records it again so the history covers up to then.
+// away, or Where was it? about to read), which records it again so the history covers up to then. While paused, and when
+// a capsule stops keeping a history, its run breaks, so the next record it keeps is fresh and leaves the time between a gap.
 export function useLiveHistory(image: AppImage, address: StoreAddress | undefined, measure: (id: string) => LiveBox | undefined,
   signals: (id: string) => SignalValues | undefined, paused: boolean) {
   const kept = useMemo(() => new Map(historyCapsules(image).map(id => [id, retentionOf(image, id)!])), [image])
   const latest = useRef({ image, address, measure, signals, kept, paused })
   latest.current = { image, address, measure, signals, kept, paused }
-  const seen = useRef(new Map<string, string>()), pending = useRef<number | undefined>(undefined)
+  const seen = useRef(new Map<string, string>()), pending = useRef<number | undefined>(undefined), running = useRef(new Set<string>())
   // Records every capsule that keeps a history, unless paused; `again` sends one equal to the last this view sent too.
   const send = useRef((again: boolean, keepalive = false): Promise<unknown> => {
     const { image, address, measure, signals, kept, paused } = latest.current
@@ -166,7 +180,12 @@ export function useLiveHistory(image: AppImage, address: StoreAddress | undefine
     if (pending.current !== undefined) return
     pending.current = requestAnimationFrame(() => { pending.current = undefined; void send(false) })
   }).current
-  useLayoutEffect(() => { if (kept.size && !paused) schedule() })
+  useLayoutEffect(() => {
+    const now = new Set(paused ? [] : [...kept.keys()].map(id => keyOf(address, id)))
+    for (const key of running.current) if (!now.has(key)) { breakRun(key); seen.current.delete(key); running.current.delete(key) }
+    for (const key of now) running.current.add(key)
+    if (kept.size && !paused) schedule()
+  })
   const recording = kept.size > 0
   useEffect(() => {
     if (!recording) return
@@ -183,7 +202,12 @@ export function useLiveHistory(image: AppImage, address: StoreAddress | undefine
       window.removeEventListener('pagehide', leaving); document.removeEventListener('visibilitychange', hidden); confirmers.delete(confirm)
     }
   }, [recording, schedule, send])
-  useEffect(() => () => { if (pending.current !== undefined) cancelAnimationFrame(pending.current); pending.current = undefined }, [])
+  useEffect(() => () => {
+    if (pending.current !== undefined) cancelAnimationFrame(pending.current)
+    pending.current = undefined
+    for (const key of running.current) breakRun(key)
+    running.current.clear()
+  }, [])
 }
 
 // The text keys of the form's words (packages/cas/frame/text.en-GB.json), and the English an image without them shows.
@@ -201,6 +225,7 @@ export const WHERE_WORDS = {
   in_store: ['cas.history.where.in_store', 'in the store'],
   before: ['cas.history.where.before', '{time} is before {capsule}\'s live history, which covers {start} to {end}.'],
   after: ['cas.history.where.after', '{time} is after {capsule}\'s last record; its live history covers {start} to {end}.'],
+  gap: ['cas.history.where.gap', '{time} is in a gap in {capsule}\'s live history, from {from} to {to}, when the app wasn\'t showing it; its live history covers {start} to {end}.'],
   heading: ['cas.history.where.heading', '{capsule} at {time}, as recorded at {recorded}'],
   box: ['cas.history.where.box', 'Box: x {x}, y {y}, {width} × {height} px'],
   hidden: ['cas.history.where.hidden', 'Not drawn'],
@@ -246,7 +271,8 @@ export function WhereWasIt({ id, address, world, word, state, set }: WhereProps)
     set(previous => ({ ...previous, busy: false,
       result: 'record' in answer ? { capsule: chosen, time, record: answer.record } : undefined,
       problem: 'record' in answer ? undefined : 'empty' in answer ? words(WHERE_WORDS.empty, { capsule: name, where })
-        : words(WHERE_WORDS[answer.outside], { capsule: name, time: comparedTime(time), start: comparedTime(answer.start), end: comparedTime(answer.end) }) }))
+        : words(WHERE_WORDS[answer.outside], { capsule: name, time: comparedTime(time), start: comparedTime(answer.start), end: comparedTime(answer.end),
+          ...(answer.outside === 'gap' ? { from: comparedTime(answer.from), to: comparedTime(answer.to) } : {}) }) }))
   }
   useSyncExternalStore(watchFailures, () => failed)
   const failure = chosen === undefined ? undefined : failures.get(keyOf(address, chosen))

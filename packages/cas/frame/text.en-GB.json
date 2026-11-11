@@ -293,6 +293,7 @@
     "cas.history.where.in_store": "in the store",
     "cas.history.where.before": "{time} is before {capsule}'s live history, which covers {start} to {end}.",
     "cas.history.where.after": "{time} is after {capsule}'s last record; its live history covers {start} to {end}.",
+    "cas.history.where.gap": "{time} is in a gap in {capsule}'s live history, from {from} to {to}, when the app wasn't showing it; its live history covers {start} to {end}.",
     "cas.history.where.heading": "{capsule} at {time}, as recorded at {recorded}",
     "cas.history.where.box": "Box: x {x}, y {y}, {width} × {height} px",
     "cas.history.where.hidden": "Not drawn",

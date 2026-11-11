@@ -356,13 +356,16 @@ export class OutsideHistory extends Error {
 // Goal 24e (REQ-0045, decision live_state_history): a capsule's live state as the app records it - its resolved settings,
 // its box in page pixels (null while it isn't drawn) and its switched-on signals - at a time in milliseconds since 1970.
 export interface LiveBox { x: number; y: number; width: number; height: number }
-// held_ms: the last time this same state was recorded again, so a history covers up to its last record's (none: its time).
+// held_ms: the last time the app saw this state (recorded again, or until the next record while the app stayed open); a
+// record covers its time to its held_ms (none: its time only).
 export interface LiveRecord { time_ms: number; state: Record<string, unknown>; box: LiveBox | null; signals: Record<string, boolean | string>
   held_ms?: number }
 // How long a capsule's live history is kept (state.history_keep): session and device in the app, the rest in the store.
 export type Retention = { keep: 'person' | 'device' | 'session' } | { keep: 'count'; count: number } | { keep: 'span'; span_ms: number }
-// What held at a time: the record then (a record holds until the next), or the range the history covers, or none kept.
-export type LiveAnswer = { record: LiveRecord } | { outside: 'before' | 'after'; start: number; end: number } | { empty: true }
+// What held at a time: the record then, or the range the history covers (and, for a time in a gap between one record's
+// coverage and the next record, while the app wasn't showing the capsule, the gap from and to), or none kept.
+export type LiveAnswer = { record: LiveRecord } | { outside: 'before' | 'after'; start: number; end: number }
+  | { outside: 'gap'; start: number; end: number; from: number; to: number } | { empty: true }
 const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
 // A record as the app keeps or the store returns it; anything else is refused.
 export function liveRecord(value: unknown): LiveRecord {
@@ -378,16 +381,18 @@ export function liveRecord(value: unknown): LiveRecord {
 }
 // Records the profile's live state of a capsule in the store, kept as retention says (person, count or span); the store
 // stamps the time, adds none when it equals the last record (that one's coverage then runs to now), and refuses a secret
-// capsule or value, naming why. keepalive sends it as the page goes away.
+// capsule or value, naming why. `fresh` is the first record this page sends for the capsule (or since its recording
+// paused): it never moves an earlier record's coverage on, so the time the app wasn't showing it stays a gap. keepalive
+// sends it as the page goes away.
 export async function recordLiveState(address: StoreAddress, capsule: string, record: Omit<LiveRecord, 'time_ms' | 'held_ms'>, retention: Retention,
-  fetcher: Fetcher = (input, init) => fetch(input, init), keepalive = false): Promise<void> {
+  fresh: boolean, fetcher: Fetcher = (input, init) => fetch(input, init), keepalive = false): Promise<void> {
   if (retention.keep === 'session' || retention.keep === 'device') throw Error('A session or device history is kept in the app, never in the store.')
-  await post(address, 'record_live_state', [address.profile, capsule, JSON.stringify(record), JSON.stringify(retention)], fetcher, keepalive)
+  await post(address, 'record_live_state', [address.profile, capsule, JSON.stringify(record), JSON.stringify(retention), fresh], fetcher, keepalive)
 }
 // The profile's live state of a capsule at a time, through the store's live_history_as_of procedure. Its reply is a Result:
 // [0, row] (seq, profile, capsule, time_ms, state, bounds, signals, held_ms, span_ms; LiveRecord in
 // fork/capsule-store/src/lib.rs), or
-// [1, reason], which names the range the history covers or that it has none. A row for another profile or capsule, or
+// [1, reason], which names the range the history covers (and the gap a time falls in) or that it has none. A row for another profile or capsule, or
 // anything malformed, is refused.
 export async function liveHistoryAsOf(address: StoreAddress, capsule: string, timeMs: number,
   fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<LiveAnswer> {
@@ -397,6 +402,8 @@ export async function liveHistoryAsOf(address: StoreAddress, capsule: string, ti
     const reason = reply[1], escaped = capsule.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
     const range = new RegExp(`^Time ${timeMs} is (before|after) ${escaped}'s (?:live history began|last live-state record); its live history covers (\\d+) to (\\d+) \\(milliseconds since 1970\\)$`).exec(reason)
     if (range) return { outside: range[1] as 'before' | 'after', start: Number(range[2]), end: Number(range[3]) }
+    const gap = new RegExp(`^Time ${timeMs} is in a gap in ${escaped}'s live history, from (\\d+) to (\\d+), when the app wasn't showing it; its live history covers (\\d+) to (\\d+) \\(milliseconds since 1970\\)$`).exec(reason)
+    if (gap) return { outside: 'gap', from: Number(gap[1]), to: Number(gap[2]), start: Number(gap[3]), end: Number(gap[4]) }
     if (reason === `${capsule} has no live history for ${address.profile}, so nothing is known of time ${timeMs}`) return { empty: true }
     throw Error(`The store can't give ${capsule}'s live state: ${reason}`)
   }
