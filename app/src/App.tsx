@@ -826,7 +826,7 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
         status={status} count={count} state={state} stateId={stateId} map={renderer === 'app_map' ? map() : undefined}
         boxes={renderer === 'app_map' ? boxes : undefined}
         locate={renderer === 'app_map' ? locate : undefined}
-        world={renderer === 'history' ? { image, locale } : undefined}
+        world={renderer === 'history' || renderer === 'command' ? { image, locale } : undefined}
         part={name => ({ 'data-part': name, 'data-part-of': id })}
         folded={folds.folded(id)} fold={foldable(capsule) ? () => folds.toggle(id) : undefined} /></>
   }
