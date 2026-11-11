@@ -200,12 +200,24 @@ export function useSettingEdits(store?: FoldStore): SettingEdits {
           if (!read) throw Error('The store could not be read before saving.')
           latest.current = read
         }
-        const snapshot = latest.current!
-        const revision = snapshot.values?.find(v => v.capsule === field.capsule && v.setting === field.setting &&
-          v.scope === 'personal' && v.person === snapshot.address.profile)?.revision ?? null
-        await send(snapshot, revision)
+        const start = latest.current!
+        const revision = start.values?.find(v => v.capsule === field.capsule && v.setting === field.setting &&
+          v.scope === 'personal' && v.person === start.address.profile)?.revision ?? null
+        let world = start
+        for (;;) {
+          try { await send(world === start ? start : { ...start, revision: world.revision }, revision); break } catch (error) {
+            // Refused only because the world moved past this snapshot: another part of the app saved meanwhile (a bar's
+            // opening counts, a fold) before its read reached the field. Read again and send against the newest world,
+            // with the values and their stored revisions as this write began, so a change to any value it touches made
+            // since is still refused. A read that brings no newer world means the refusal stands.
+            if (!/\bR_WORLD_REVISION\b/.test((error as Error).message) || !world.refresh) throw error
+            const read = await world.refresh()
+            if (!read || read.revision <= world.revision) throw error
+            latest.current = world = read
+          }
+        }
         stale.current = true
-        const read = await snapshot.refresh?.()
+        const read = await world.refresh?.()
         if (read) { latest.current = read; stale.current = false }
         if (last()) setErrors(previous => without(previous, id))
       } catch (error) {

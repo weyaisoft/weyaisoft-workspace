@@ -346,6 +346,31 @@ test('without effect handlers an approved request settles as failed, saying why'
   expect(fake.requests.map(r => [r.state, r.reason])).toEqual([['failed', word('cas.command.request.cannot_run')]])
 })
 
+// TST-0026 and TST-0033: a request unanswered past its expiry fails closed. Approve pressed after it expired is refused by
+// the store, runs nothing and leaves the saved revision; the request reads expired and offers its rollback.
+test('approving a request after its expiry runs nothing, keeps the saved changes and offers rollback', async () => {
+  const made = Date.now()
+  const fake = fakeStore({ image: cas, revision: 4, values: [], requests: [{ id: 1, profile: PROFILE, revision: 4, effect: 'open_capsule',
+    ports: '{"capsule":"cas.floating"}', state: 'awaiting', made_ms: made, expires_ms: made + 3600000, ended_ms: 0, reason: '' }] })
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) =>
+    String(input).endsWith('.wasm') ? new Response(module) : fake.fetch(input, init)))
+  const hand = vi.fn(), world = { image: compiled, locale: 'en-GB' }
+  render(<Frame store={{ address, revision: 4, rows: [], values: [], refresh: vi.fn(async () => undefined) }} hand={hand} world={world} />)
+  const list = () => screen.getByRole('list', { name: word('cas.command.requests') })
+  const approve = await within(await screen.findByRole('list', { name: word('cas.command.requests') })).findByRole('button', { name: word('cas.command.request.approve') })
+  // The hour passes with the request still on screen as awaiting, then Approve is pressed.
+  const now = vi.spyOn(Date, 'now').mockReturnValue(made + 3600000 + 1)
+  try {
+    await act(async () => { fireEvent.click(approve) })
+    await waitFor(() => expect(within(list()).getByRole('listitem')).toHaveTextContent(word('cas.command.request.expired')))
+    expect(hand).not.toHaveBeenCalled()
+    expect(fake.requests.map(r => r.state)).toEqual(['awaiting'])
+    expect(fake.changeSets()).toEqual([])
+    expect(within(list()).queryByRole('button', { name: word('cas.command.request.approve') })).toBeNull()
+    expect(within(list()).getByRole('button', { name: word('cas.history.rollback.before').replace('{revision}', '4') })).toBeDefined()
+  } finally { now.mockRestore() }
+})
+
 // The keyboard reaches the field through the bar the line lives in, which draws the line only once open; that bar is not
 // the focus, the capsule before it is.
 test('a capsule the line lives in, focused on the way to the field, is not the focus', async () => {
@@ -390,5 +415,37 @@ test('without a focused capsule the first step names one, and nothing is marked 
   type('cas.floating ')
   expect(document.querySelector('.command-on')).toHaveTextContent('On Floating note')
   expect(document.querySelector('[data-capsule-id="cas.floating"]')).toHaveAttribute('data-command-on')
+  expect(fake.changeSets()).toEqual([])
+})
+
+// TST-0033: after each keystroke, deletions too, the preview is the current text applied to the current world: the steps
+// the runtime reads from the text as it is now, or nothing while the text reads to none.
+test('after every keystroke and every deletion the preview is what the text reads to now', async () => {
+  const { fake, input, type } = await line()
+  const expected = (text: string) => {
+    const read = lines.parse!(text) as { steps?: unknown[] }
+    return read.steps?.length ? read.steps : undefined
+  }
+  const command = 'cas.floating set setting appearance.opacity value 60'
+  const seen = new Set<string>()
+  const check = (text: string) => {
+    type(text)
+    expect(input).toHaveValue(text)
+    const want = expected(text)
+    expect(lines.preview, JSON.stringify(text)).toEqual(want)
+    if (want) seen.add(JSON.stringify(want))
+  }
+  for (let n = 1; n <= command.length; n += 1) check(command.slice(0, n))
+  // Deleting back one key at a time, past the value and into the setting name, then typing a new value.
+  for (let n = command.length - 1; n >= 'cas.floating set setting appearance.opacity'.length; n -= 1) check(command.slice(0, n))
+  for (const text of ['cas.floating set setting appearance.opacity v', 'cas.floating set setting appearance.opacity value 4',
+    'cas.floating set setting appearance.opacity value 45']) check(text)
+  // The values the preview took on the way: 6, 60, 6 again after deleting the 0, then 4 and 45.
+  expect([...seen].map(steps => JSON.parse(steps)[0].value)).toEqual([6, 60, 4, 45])
+  expect(lines.preview).toEqual([{ capsule: 'cas.floating', action: 'set', setting: 'appearance.opacity', value: 45 }])
+  // Clearing the text, key by key to nothing, previews nothing; nothing was saved at any keystroke.
+  for (let n = 'cas.floating set setting appearance.opacity value 45'.length - 1; n >= 0; n -= 1)
+    check('cas.floating set setting appearance.opacity value 45'.slice(0, n))
+  expect(lines.preview).toBeUndefined()
   expect(fake.changeSets()).toEqual([])
 })

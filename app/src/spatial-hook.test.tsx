@@ -4,7 +4,8 @@
 // included), nothing while no capsule is spatial, and afresh for a new session; a window resize's pass starts fresh
 // causal chains and a change in the document's size doesn't (decision host_raised_chains). Then the app itself:
 // ImageView with the bar runtime and the built runtime module raises it for a drawn spatial capsule.
-import { act, cleanup, render, renderHook, waitFor } from '@testing-library/react'
+import { act, cleanup, render, renderHook, waitFor, within } from '@testing-library/react'
+import '@testing-library/jest-dom/vitest'
 import { useMemo } from 'react'
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest'
 import cas from '../cas-image.json'
@@ -165,4 +166,51 @@ test('the app raises layout.box for a drawn spatial capsule, and a bar runtime r
   expect(bar.raise, 'raise keeps its identity across redraws of one session').toBe(raiseBefore)
   expect(raised).toEqual([`layout.box ${TEXT}`])
   expect(bar.errorFor(TEXT)).toBeUndefined()
+})
+
+// TST-0028: a capsule that moves itself on every layout event stops at its run budget. The CAS showcase's where-it-is
+// program keeps the box layout.box reports for it and draws that box on its status line; here its drawing is one px wider
+// than the width its line shows, so each run that stores a box moves it, and the next pass reports the new box, continuing
+// the chain (decision host_raised_chains). Its script allows a chain of 4 runs (logic.chain_length).
+test('a capsule whose every run moves it stops at its chain budget, shows why, and is raised no more', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => new Response(module)))
+  const WHERE = 'cas.pages.showcase.where', SCRIPT = 'cas.pages.showcase.where.moved'
+  const image = structuredClone(compiled)
+  setFixed(image.capsules[SCRIPT], 'logic.chain_length', 4)
+  const shown = (element: Element) => Number(/([\d.]+) × [\d.]+ px/.exec(element.textContent ?? '')?.[1] ?? 0)
+  const box = function (this: HTMLElement) {
+    const where = this.closest(`[data-capsule-id="${WHERE}"]`)
+    return new DOMRect(10, 20, where ? shown(where) + 1 : 100, 48)
+  }
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(box)
+  vi.spyOn(HTMLElement.prototype, 'getClientRects').mockImplementation(function (this: HTMLElement) {
+    return [box.call(this)] as unknown as DOMRectList })
+  const raised: string[] = []
+  let bar!: BarRuntime
+  function Shell() {
+    bar = useBarRuntime(image, 'en-GB')
+    const { raise } = bar
+    const counted = useMemo(() => raise && ((event: string, payload: { capsule: string } & Record<string, unknown>, fresh?: boolean) => {
+      if (payload.capsule === WHERE) raised.push(`${event} ${(payload.box as { width: string }).width} ${String(fresh)}`)
+      return raise(event, payload, fresh)
+    }), [raise])
+    return <ImageView image={image} pageId="cas.pages.showcase" barRuntime={{ ...bar, raise: counted }} />
+  }
+  const view = render(<Shell />)
+  await waitFor(() => expect(bar.ready).toBe(true))
+  await waitFor(() => { flush(); expect(raised.length).toBeGreaterThan(0) })
+  const settleAll = async () => { for (let pass = 0; pass < 20; pass += 1) { flush(); await act(async () => {}) } }
+  await settleAll()
+  // Four runs each moved it a px, every pass continuing the chain; the fifth was refused before its first step.
+  expect(raised.slice(0, 5)).toEqual(['1', '2', '3', '4', '5'].map(width => `layout.box ${width} false`))
+  expect(bar.errorFor(WHERE)).toMatch(/cas\.pages\.showcase\.where\.moved failed on layout\.box: .*\(chain_budget\)/)
+  const where = view.container.querySelector<HTMLElement>(`[data-capsule-id="${WHERE}"]`)!
+  expect(where).toHaveTextContent('At 10, 20 px, 4 × 48 px')
+  expect(within(where).getByText(/\(chain_budget\)/)).toBeVisible()
+  // It is raised no more: further passes find it where it is, so the loop has ended.
+  const after = raised.length
+  expect(after).toBeLessThanOrEqual(6)
+  await settleAll()
+  expect(raised).toHaveLength(after)
+  expect(where).toHaveTextContent('At 10, 20 px, 4 × 48 px')
 })

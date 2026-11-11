@@ -33,7 +33,10 @@ const capsules = value => {
   walk(value)
   return found
 }
-const examplesOf = (dir, type) => files(dir).filter(name => capsules(read(`${dir}/${name}`)).some(c => c.type.id === type))
+// A refused example that isn't JSON at all (json-broken.json, refused as P_JSON) holds no capsule.
+const refusedJson = path => { try { return read(path) } catch (error) { if (error instanceof SyntaxError) return null; throw error } }
+const examplesOf = (dir, type) => files(dir).filter(name =>
+  capsules(dir === 'examples/invalid' ? refusedJson(`${dir}/${name}`) : read(`${dir}/${name}`)).some(c => c.type.id === type))
 const expectations = read('examples/expect-capc.json')
 const readme = readFileSync(`${ROOT}/README.md`, 'utf8')
 

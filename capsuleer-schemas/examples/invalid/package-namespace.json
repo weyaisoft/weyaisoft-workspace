@@ -1,0 +1,34 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "globe",
+  "version": "1.0.0",
+  "publisher": "x",
+  "requires": {
+    "schema_versions": {},
+    "renderers": []
+  },
+  "events": [
+    {
+      "id": "spin.done",
+      "purpose": "An alert raised for the people who should hear about it.",
+      "raised_by": [
+        "logic"
+      ],
+      "payload": [
+        {
+          "name": "who",
+          "value_type": {
+            "kind": "list",
+            "item": {
+              "kind": "text",
+              "max_bytes": 64,
+              "format": "token"
+            },
+            "max_items": 16
+          },
+          "purpose": "The ids of the people to tell."
+        }
+      ]
+    }
+  ]
+}

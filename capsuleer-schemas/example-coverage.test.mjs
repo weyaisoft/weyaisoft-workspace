@@ -21,8 +21,11 @@ import { fileURLToPath } from 'node:url'
 const ROOT = dirname(fileURLToPath(import.meta.url))
 
 const read = path => JSON.parse(readFileSync(`${ROOT}/${path}`, 'utf8'))
+// A refused example that isn't JSON at all (json-broken.json, refused as P_JSON) uses no value type or op.
+const refusedJson = path => { try { return read(path) } catch (error) { if (error instanceof SyntaxError) return undefined; throw error } }
 const files = dir => readdirSync(`${ROOT}/${dir}`).filter(name => name.endsWith('.json') && name !== 'expect.json')
-  .map(name => [name, read(`${dir}/${name}`)])
+  .map(name => [name, dir === 'examples/invalid' ? refusedJson(`${dir}/${name}`) : read(`${dir}/${name}`)])
+  .filter(([, doc]) => doc !== undefined)
 const walk = (node, visit, key = '') => {
   if (Array.isArray(node)) node.forEach(item => walk(item, visit, key))
   else if (node && typeof node === 'object') { visit(node, key); for (const [k, v] of Object.entries(node)) walk(v, visit, k) }

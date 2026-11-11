@@ -1114,8 +1114,11 @@ const LAYER: Record<string, string> = { shared: 'shared', personal: 'personal', 
 // As capc labels it (confidentiality.rs global_marks), a setting is confidential when the image lists it or any value
 // of it is stored secret, so the drawn image lists every such setting in confidential_settings, which an image emitted
 // before a secret was stored doesn't list yet (goal 23: the map's settings layer never shows it).
+// Only what a stored value changes is copied (goal 27d, TST-0020): the capsules it reaches and, in them, the entries it
+// fills; everything else is shared with the given image, so a live update on a large world doesn't copy the whole image.
 export function withStoredValues(image: AppImage, values: StoredValue[], profile: string): { image: AppImage; errors: StoredValueError[] } {
-  const result = structuredClone(image), errors: StoredValueError[] = []
+  const result: AppImage = { ...image, capsules: { ...image.capsules } }, errors: StoredValueError[] = []
+  const copied = new Set<string>()
   const secret = values.filter(v => v.secret === true).map(v => v.setting)
   if (secret.length) result.confidential_settings = [...new Set([...result.confidential_settings ?? [], ...secret])].sort()
   for (const stored of values) {
@@ -1132,8 +1135,12 @@ export function withStoredValues(image: AppImage, values: StoredValue[], profile
         message: `${stored.setting}: the stored ${stored.scope} value ${JSON.stringify(stored.value)} is ignored: ${why}.` })
       continue
     }
-    capsule.settings = { ...capsule.settings, [stored.setting]: entry }
-    entry.layers![layer] = { ...slot, value: structuredClone(stored.value) }
+    if (!copied.has(stored.capsule)) {
+      copied.add(stored.capsule)
+      result.capsules[stored.capsule] = { ...capsule, settings: { ...capsule.settings } }
+    }
+    result.capsules[stored.capsule].settings![stored.setting] =
+      { ...entry, layers: { ...entry.layers, [layer]: { ...slot, value: structuredClone(stored.value) } } } as typeof entry
   }
   return { image: result, errors }
 }

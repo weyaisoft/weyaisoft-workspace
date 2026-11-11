@@ -2157,9 +2157,9 @@ mod tests {
             .iter()
             .any(|e| e.code == "L_EFFECT_BUDGET" && e.capsule == "loopboth.script"));
     }
-    /// Goal 19: refusals no example document can reach, because the schema or the host check refuses it first (a
-    /// script with no max_effects on itself or its type, a step or local variable homed outside its component, a step typed as a rule),
-    /// or because the catalogue always holds what they look for (the timeout settings, logic switched on).
+    /// Goal 19: each refusal, made by editing the loaded world directly. Goal 27d pinned a refused example for all but
+    /// L_TIMEOUT_SETTING, which none can reach: the catalogue always holds the timeout settings (tests/refusal_codes.rs
+    /// NO_EXAMPLE).
     #[test]
     fn refusals_behind_earlier_checks() {
         let codes = |edit: &dyn Fn(&mut World), id: &str| {

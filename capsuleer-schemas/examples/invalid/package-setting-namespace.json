@@ -1,0 +1,26 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "globe",
+  "version": "1.0.0",
+  "publisher": "x",
+  "requires": {
+    "schema_versions": {},
+    "renderers": []
+  },
+  "settings": [
+    {
+      "id": "layout.other.third",
+      "group": "layout",
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "scopes": [
+        "shared",
+        "personal"
+      ],
+      "label_key": "setting.layout.locked.label",
+      "since": 1
+    }
+  ]
+}
