@@ -33,6 +33,14 @@ const refreshed = (values: Partial<StoredValue>[]) => {
   expect(applied.errors).toEqual([])
   return applied.image
 }
+// The image and compiled image of a refresh that also re-emits the image (a save does), so a new session opens: stored
+// values alone keep the machines on screen (goal 27d).
+async function reemitted(values: Partial<StoredValue>[]) {
+  const from = await readImage(structuredClone(cas))
+  const applied = withStoredValues(from, values as StoredValue[], PROFILE)
+  expect(applied.errors).toEqual([])
+  return { image: applied.image, from }
+}
 // The bottom bar opened and the notes dock popped out, through their machines.
 async function opened() {
   vi.stubGlobal('fetch', fetches)
@@ -45,9 +53,28 @@ async function opened() {
   return hook
 }
 
+// Goal 27d (TST-0020): stored values that change no machine input (src/capsule-machines.ts machineInputs) reach the
+// screen without a new session, as the runtime would open the same one; the machines on screen keep running.
+test('stored values that change no machine input keep the machines on screen', async () => {
+  const hook = await opened()
+  for (const name of ['Begin', 'Again']) {
+    hook.rerender({ image: refreshed([stored('cas.header.home', 'text.name', 'personal', name)]), from: compiled })
+    await act(async () => {})
+  }
+  expect(fetches).toHaveBeenCalledTimes(1)
+  expect(hook.result.current.isOpen(BOTTOM)).toBe(true)
+  expect(hook.result.current.floating(NOTES)).toBe(true)
+  act(() => hook.result.current.setOpen(BOTTOM, false))
+  expect(hook.result.current.isOpen(BOTTOM)).toBe(false)
+  // A stored value that changes what a machine binds does open a new session: the bottom bar shows always.
+  hook.rerender({ image: refreshed([stored(BOTTOM, 'behaviour.show', 'shared', 'always')]), from: compiled })
+  await waitFor(() => expect(fetches).toHaveBeenCalledTimes(2))
+  hook.unmount()
+})
+
 test('a store refresh leaves an open bar open and a floating capsule afloat', async () => {
   const hook = await opened()
-  hook.rerender({ image: refreshed([stored('cas.header.home', 'text.name', 'personal', 'Begin')]), from: compiled })
+  hook.rerender(await reemitted([stored('cas.header.home', 'text.name', 'personal', 'Begin')]))
   // On the render that brings the refresh, the machines on screen still answer.
   expect(hook.result.current.ready).toBe(true)
   expect(hook.result.current.isOpen(BOTTOM)).toBe(true)
@@ -140,7 +167,7 @@ test('a bar a stored value binds to another machine stays open through that mach
 test('a refresh whose runtime fails to load keeps the machines on screen, and the next starts from them', async () => {
   const hook = await opened()
   fetches.mockImplementationOnce(async () => new Response('', { status: 503 }))
-  hook.rerender({ image: refreshed([stored('cas.header.home', 'text.name', 'personal', 'Begin')]), from: compiled })
+  hook.rerender(await reemitted([stored('cas.header.home', 'text.name', 'personal', 'Begin')]))
   await waitFor(() => expect(hook.result.current.error).toBe('Cannot run capsule logic: Cannot load runtime: HTTP 503.'))
   expect(hook.result.current.ready).toBe(true)
   expect(hook.result.current.isOpen(BOTTOM)).toBe(true)
@@ -148,7 +175,7 @@ test('a refresh whose runtime fails to load keeps the machines on screen, and th
   expect(window.capsuleMachines?.()).toEqual({ [BOTTOM]: { show: 'visible', pop_out: 'docked' }, [NOTES]: { pop_out: 'floating' } })
   // They still answer, and the next refresh starts from the states they have then.
   act(() => hook.result.current.menuEntry(NOTES, 'dock'))
-  hook.rerender({ image: refreshed([stored('cas.header.home', 'text.name', 'personal', 'Again')]), from: compiled })
+  hook.rerender(await reemitted([stored('cas.header.home', 'text.name', 'personal', 'Again')]))
   await waitFor(() => expect(hook.result.current.error).toBeUndefined())
   expect(fetches).toHaveBeenCalledTimes(3)
   expect(hook.result.current.isOpen(BOTTOM)).toBe(true)
@@ -232,13 +259,13 @@ test('through a Hide and a Restore a timed program\'s clock runs on', async () =
   vi.spyOn(Date, 'now').mockImplementation(() => at)
   vi.stubGlobal('fetch', fetches)
   try {
-    const hook = renderHook(({ image }) => useBarRuntime(image, 'en-GB', compiled), { initialProps: { image: compiled } })
+    const hook = renderHook(({ image, from }) => useBarRuntime(image, 'en-GB', from), { initialProps: { image: compiled, from: compiled } })
     await waitFor(() => expect(hook.result.current.count?.(RUNNING)).toBe(0))
     at += 2000
-    hook.rerender({ image: refreshed([stored(RUNNING, SHOWN, 'personal', false)]) })
+    hook.rerender(await reemitted([stored(RUNNING, SHOWN, 'personal', false)]))
     await waitFor(() => expect(fetches).toHaveBeenCalledTimes(2))
     at += 3000
-    hook.rerender({ image: refreshed([stored(RUNNING, SHOWN, 'personal', true)]) })
+    hook.rerender(await reemitted([stored(RUNNING, SHOWN, 'personal', true)]))
     await waitFor(() => expect(fetches).toHaveBeenCalledTimes(3))
     await waitFor(() => expect(hook.result.current.count?.(RUNNING)).toBe(5))
     hook.unmount()
@@ -248,14 +275,15 @@ test('through a Hide and a Restore a timed program\'s clock runs on', async () =
 test('a timed program\'s steps never redraw the frame: unwatched nothing is scheduled, watched only its watcher hears', async () => {
   vi.stubGlobal('fetch', fetches)
   let renders = 0
-  const hook = renderHook(({ image }) => { renders++; return useBarRuntime(image, 'en-GB', compiled) },
-    { initialProps: { image: compiled } })
+  const hook = renderHook(({ image, from }) => { renders++; return useBarRuntime(image, 'en-GB', from) },
+    { initialProps: { image: compiled, from: compiled } })
+  const again = await reemitted([stored('cas.header.home', 'text.name', 'personal', 'Begin')])
   await waitFor(() => expect(hook.result.current.count?.(RUNNING)).toBeTypeOf('number'))
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] })
   try {
     // A store refresh's session, started under the fake clock ten seconds on: it reads the count its clock reached.
     vi.setSystemTime(Date.now() + 10_000)
-    hook.rerender({ image: refreshed([stored('cas.header.home', 'text.name', 'personal', 'Begin')]) })
+    hook.rerender(again)
     await vi.waitFor(() => expect(hook.result.current.count?.(RUNNING)).toBeGreaterThanOrEqual(10))
     await act(async () => {})
     const before = renders
@@ -320,7 +348,7 @@ test('the bottom bar counts each opening once through a refresh, and each count 
     expect(first.result.current.status?.(KEPT)).toBe(line(2, 2, 2, 2))
     await waitFor(() => expect(fake.world.lasting).toEqual(kept(2, 2)))
     // A store refresh brings a new image and session, which takes the open bar back to visible without counting it.
-    first.rerender({ image: refreshed([stored('cas.header.home', 'text.name', 'personal', 'Begin')]), from: compiled, store: await read() })
+    first.rerender({ ...await reemitted([stored('cas.header.home', 'text.name', 'personal', 'Begin')]), store: await read() })
     await waitFor(() => expect(window.capsuleMachines?.()[BOTTOM]?.show).toBe('visible'))
     await act(async () => {})
     expect(first.result.current.isOpen(BOTTOM)).toBe(true)
@@ -359,7 +387,7 @@ test('a press through the frame\'s old handle reaches the session that replaced 
     // Until the screen draws a refresh's new session, the frame still holds the old one's handle: Escape through it
     // must close the bar in the new session, which took the open bar from the old one as it started.
     const old = hook.result.current
-    hook.rerender({ image: refreshed([stored('cas.header.home', 'text.name', 'personal', 'Begin')]), from: compiled, store: await read() })
+    hook.rerender({ ...await reemitted([stored('cas.header.home', 'text.name', 'personal', 'Begin')]), store: await read() })
     // The new image draws first with the old session's machines; then its own session is drawn and the old one closed.
     const drawn = hook.result.current
     await waitFor(() => expect(hook.result.current).not.toBe(drawn))
@@ -372,13 +400,13 @@ test('a press through the frame\'s old handle reaches the session that replaced 
     // A change set resets everyone's count while the bar is open; the refresh's new session replays the open bar, and
     // the count stays reset rather than taking the replayed opening.
     fake.world.lasting = fake.world.lasting.filter(row => row.variable !== `${COUNT}.opened_world`)
-    const again = refreshed([stored('cas.header.home', 'text.name', 'personal', 'Again')])
-    hook.rerender({ image: again, from: compiled, store: await read() })
+    const again = await reemitted([stored('cas.header.home', 'text.name', 'personal', 'Again')])
+    hook.rerender({ ...again, store: await read() })
     await waitFor(() => expect(hook.result.current.status?.(KEPT)).toBe(line(3, 3, 3, 0)))
     expect(hook.result.current.isOpen(BOTTOM)).toBe(true)
     // A reset that brings no new image reaches the session on screen too.
     fake.world.lasting = fake.world.lasting.filter(row => row.variable !== `${COUNT}.opened_person`)
-    hook.rerender({ image: again, from: compiled, store: await read() })
+    hook.rerender({ ...again, store: await read() })
     await waitFor(() => expect(hook.result.current.status?.(KEPT)).toBe(line(3, 3, 0, 0)))
     // The next opening counts on from the reset values.
     press(hook)

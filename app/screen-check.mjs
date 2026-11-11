@@ -148,7 +148,11 @@ const outDir = await mkdtemp(join(os.tmpdir(), 'capsuleer-screen-'))
 let server, browser
 try {
   await build({ configFile: 'vite.config.ts', configLoader: 'runner', build: { outDir, emptyOutDir: true,
-    rollupOptions: { input: { main: 'index.html', harness: 'screen-harness.html' } } } })
+    rollupOptions: { input: { main: 'index.html', harness: 'screen-harness.html' } } },
+    // The timing fixture's fake store (src/fixtures/store.ts) wraps its fetch in vitest's vi.fn; in the page it is the plain
+    // function. Only the fixture imports vitest, so the app's own entry is unchanged.
+    plugins: [{ name: 'screen-harness-vi', enforce: 'pre', resolveId: id => id === 'vitest' ? '\0screen-harness-vi' : null,
+      load: id => id === '\0screen-harness-vi' ? 'export const vi = { fn: f => f }' : null }] })
   server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', build: { outDir }, preview: { host: '127.0.0.1', port: 0 } })
   const origin = `http://127.0.0.1:${server.httpServer.address().port}`
   browser = await chromium.launch({ headless: true, ...(process.platform === 'win32' || process.env.CAPSULEER_CHROME === '1' ? { channel: 'chrome' } : {}) })
@@ -934,24 +938,32 @@ try {
   }
   const { page, errors } = await open(1440, 900)
   await page.goto(`${origin}/screen-harness.html`)
-  await page.waitForFunction(() => document.querySelectorAll('[data-capsule-id]').length === 51)
-  await page.waitForFunction(() => Array.from({ length: 50 }, (_, i) =>
-    Number(document.querySelector(`[data-capsule-id="fixture.value${i}"] .capsule-heading`)?.textContent.trim()) > 0).every(Boolean))
-  const values = () => page.evaluate(() => Array.from({ length: 50 }, (_, i) => Number(document.querySelector(`[data-capsule-id="fixture.value${i}"] .capsule-heading`).textContent.trim())))
-  const before = await values()
+  // TST-0020: the CAS fixture world, drawn from the in-page store; start() picks the 50 capsules and begins the updates.
+  await page.waitForFunction(() => typeof window.capsuleImage === 'function' && typeof window.capsuleBoxes === 'function')
+  const targets = await page.evaluate(() => window.screenHarness.start())
+  const sentBefore = await page.evaluate(() => window.screenHarness.sent())
   let lastFrame = performance.now()
   await page.exposeFunction('screenFrameHeartbeat', () => { lastFrame = performance.now() })
   const result = await withSampleLock(process.env.CAPSULEER_SCREEN_SAMPLE_LOCK,
     () => withDeadline(page.evaluate(measureFrames), () => lastFrame))
   checkFrameResult(result)
   if (errors.length) throw Error(`1440px fixture: console error: ${errors[0]}`)
-  const after = await values()
-  const updates = after.map((value, index) => value - before[index])
+  const sent = await page.evaluate(() => window.screenHarness.sent()) - sentBefore
   const buildId = createHash('sha256').update(await readFile(join(outDir, 'screen-harness.html'))).digest('hex')
-  console.log(`responsiveness: ${result.frames} frames in window ${result.start.toFixed(1)}–${result.end.toFixed(1)}ms; host ${os.hostname()} (${os.platform()} ${os.arch()}); browser ${browser.version()}; build screen-harness.html sha256 ${buildId}; 50 capsules, injected React value updates at 10 Hz (updates per capsule: ${updates.join(',')})`)
-  if (updates.some(count => !Number.isFinite(count))) throw Error('1440px fixture: injected updates did not keep pace')
-  // Keeping pace is a timing floor too, and fails the check as the frame floor above does.
-  if (updates.some(count => count < 49)) throw Error('1440px fixture: injected updates did not keep pace')
+  console.log(`responsiveness: ${result.frames} frames in window ${result.start.toFixed(1)}–${result.end.toFixed(1)}ms; host ${os.hostname()} (${os.platform()} ${os.arch()}); browser ${browser.version()}; build screen-harness.html sha256 ${buildId}; CAS fixture world, 50 capsules, value updates through the live store path at 10 Hz (${sent} values sent)`)
+  // Keeping pace is a timing floor too, and fails the check as the frame floor above does: 50 capsules at 10 Hz for 5 s.
+  if (sent < 50 * 49) throw Error(`1440px fixture: value updates did not keep pace (${sent} sent)`)
+  await page.evaluate(() => window.screenHarness.stop())
+  // Each update reaches the drawing: within a second of the last one the image the app drew holds the newest stored value for
+  // every capsule.
+  await page.waitForFunction(() => {
+    const image = window.capsuleImage(), values = window.screenHarness.values()
+    return window.screenHarness.targets.every((t, i) => image.capsules[t.capsule]?.settings?.[t.setting]?.layers?.shared?.value === values[i])
+  }, undefined, { timeout: 1000 }).catch(async () => {
+    const late = await page.evaluate(() => { const image = window.capsuleImage(), values = window.screenHarness.values()
+      return window.screenHarness.targets.filter((t, i) => image.capsules[t.capsule]?.settings?.[t.setting]?.layers?.shared?.value !== values[i]).map(t => `${t.capsule} ${t.setting}`) })
+    throw Error(`1440px fixture: stored values did not reach the drawn capsules: ${late.slice(0, 5).join(', ')}`)
+  })
   await page.close()
 } catch (error) {
   console.error(`screen-check: ${error.message}`)

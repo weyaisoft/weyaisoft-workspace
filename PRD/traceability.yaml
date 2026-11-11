@@ -9565,7 +9565,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: cc250a54d4476ad05b05a02f7aa8ffb54655ed06190bd2dcbb31127b8aef1937
+  reviewed_sha256: f5908a1b9177864e6e81cf83e7056e45eaa414a0fc91a1276a538c734c9e120d
 - path: README.md
   role: support
   mode: inline
@@ -12077,7 +12077,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Require home-relative tab order and working controls over the page.
-  reviewed_sha256: d32f094b441b2eabaf05601ca23514530c52198ce43bc851a2722635055bb25b
+  reviewed_sha256: cf26392d27e92354864880f3110a3b3fd3a07513cba7195788ea1d1f96e36664
 - path: app/fold-store-browser.test.mjs
   role: test
   mode: inline
@@ -16582,7 +16582,7 @@ files:
   - id: TST-0018
     reviewed_revision: 6
     review_note: Ticket 2095 - exercise the header brand alongside the other focus stops in forward and reverse walks.
-  reviewed_sha256: 9753a479a43380b62eef70fb78e8a983aaaef976fea0f735408d91d3ddd9e3df
+  reviewed_sha256: 7defedea32f788fae40667c306e73c730adb5194992d6837459d234078bbfb0d
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -16772,7 +16772,7 @@ files:
   - id: TST-0020
     reviewed_revision: 4
     review_note: Screen check verifies placed capsules and injected update responsiveness.
-  reviewed_sha256: c3509018864c6bf8b18a60c27bab3854f6beb81dc730459a71328027c18b9848
+  reviewed_sha256: bbba216fa00df80d279b5a6ebe2491e86342cd023b910d2786ef217445111623
 - path: app/screen-isolation.test.mjs
   role: test
   mode: inline
@@ -16925,7 +16925,7 @@ files:
   - id: TST-0020
     reviewed_revision: 4
     review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
-  reviewed_sha256: 539664018a368ea867ce8bb4a9240f6a79ed8280bf7a1b60ae9228a7d99c054d
+  reviewed_sha256: 9d007e7e506d632075fdc70f589c87020cbdff47169f4f596360ff07b9853e84
 - path: app/screen-timing.test.mjs
   role: test
   mode: inline
@@ -18753,7 +18753,7 @@ files:
   - id: TST-0032
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: bee22cc96bafc1ed85dc1e037283ae01c6765aabe053a2b8e0cebc98a4050992
+  reviewed_sha256: 3f5ad530c05ce7aeba41358e859ab1b8fdc19be762941383026c6528189b1a06
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -18927,7 +18927,7 @@ files:
   - id: IMP-0025
     reviewed_revision: 3
     review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 3.
-  reviewed_sha256: 2f7def2e3fb147ba27a9b61d33331198a8c483c18887b9e3d6c0ee4d3995db94
+  reviewed_sha256: 490a2f619f4bf63791a442ca36ec7b51f18be6041dee49b49aa33fac0db0d4c5
 - path: app/command-browser.test.mjs
   role: test
   mode: inline
@@ -19413,7 +19413,7 @@ files:
   - id: IMP-0025
     reviewed_revision: 3
     review_note: Cited by its trace comment when goal 15 added capsule signals; reviewed against revision 3.
-  reviewed_sha256: 71ac44ad28c76092a0b8f7380d2c180b37a4450084ad89fbf130dbf28016fb6b
+  reviewed_sha256: 7b16a058182915ebaae684d717a66190bcc5b707eefb960a2380863e92f15820
 - path: app/src/capsule-state.test.tsx
   role: test
   mode: inline
@@ -29197,7 +29197,25 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
       UI state, atomic failure and reconnect recovery.
-  reviewed_sha256: 05abcf7bddedb0186e356e12b8eeba62cf73594365780022693a0b3c84042bbe
+  - id: TST-0034
+    reviewed_revision: 3
+    review_note: Goal 27d - keeps the types a running app compiled with until it restarts (TST-0034 revision 3).
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Goal 27d - cited with TST-0034, which this file helps prove (revision 2).
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Goal 27d - cited with TST-0034, which this file helps prove (revision 1).
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Goal 27d - cited with TST-0034, which this file helps prove (revision 1).
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Goal 27d - cited with TST-0034, which this file helps prove (revision 2).
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Goal 27d - cited with TST-0034, which this file helps prove (revision 1).
+  reviewed_sha256: 65f5bf729518bf5f168bff61bb98a055adbe47529cf159ebacb15f948eeef941
 - path: app/src/live-store.ts
   role: implementation
   mode: inline
@@ -35965,7 +35983,7 @@ files:
   - id: IMP-0025
     reviewed_revision: 3
     review_note: Ticket 2759 - the first slice of content-history lookup from kept change sets.
-  reviewed_sha256: 7a471600c5fa2a8edf25b84bdca822c953b3422d89fffb4e69c407be80a1b634
+  reviewed_sha256: b07a6574ad6d7b2f8bdf2c633f40ebf0c0d2f1c3f86e60c59fd3694767608be4
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline
@@ -108602,7 +108620,34 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2717 - reviewed TST-0009 revision 6 - this test is now TST-0009's evidence, with
       nearest_names.rs; no change needed here.
-  reviewed_sha256: ab8b7f8b02d4da5a51c2cbeb8ba4e1e8097848a03526f9231e6b6f82d4eec4e6
+  - id: TST-0034
+    reviewed_revision: 3
+    review_note: Goal 27d - compiles the corpus documents the clauses use (TST-0034 revision 3).
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Goal 27d - cited with TST-0034, which this file helps prove (revision 1).
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Goal 27d - cited with TST-0034, which this file helps prove (revision 1).
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Goal 27d - cited with TST-0034, which this file helps prove (revision 1).
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Goal 27d - cited with TST-0034, which this file helps prove (revision 1).
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Goal 27d - cited with TST-0034, which this file helps prove (revision 2).
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Goal 27d - cited with TST-0034, which this file helps prove (revision 1).
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Goal 27d - cited with TST-0034, which this file helps prove (revision 1).
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Goal 27d - cited with TST-0034, which this file helps prove (revision 1).
+  reviewed_sha256: c30d58962bccc2ddf0a6c972d586ff533c6bc17fc2c6c7506d4a710dbb5e6f57
 - path: crates/capsule-compiler/tests/lasting_values.rs
   role: test
   mode: inline
@@ -114309,7 +114354,13 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
-  reviewed_sha256: 2f1feb4292afd137fc22621b560c36724afa8d703d4e7268d02068c51eedbe90
+  - id: TST-0034
+    reviewed_revision: 3
+    review_note: Goal 27d - a program reads the shared value a script committed (TST-0034 revision 3).
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Goal 27d - cited with TST-0034, which this file helps prove (revision 2).
+  reviewed_sha256: c44f81f6d63e20fe1644889d38404abe3d6d546dc695f21218a93c2721a4ff8a
 - path: crates/capsule-runtime/tests/token.rs
   role: test
   mode: inline
@@ -117698,7 +117749,13 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 437bd3ac78b1cd795c5cdaceddee9cb775a597b492d232823903723c88930a7c
+  - id: TST-0034
+    reviewed_revision: 3
+    review_note: Goal 27d - the run-time ops the clauses evaluate (TST-0034 revision 3).
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Goal 27d - cited with TST-0034, which this file helps prove (revision 2).
+  reviewed_sha256: 45cc4015a89a006678015d83a7a9690ee1c45111b8036360275e57a4a346ae9f
 - path: crates/capsule-runtime/tests/list_uniqueness.rs
   role: test
   mode: inline
@@ -124258,7 +124315,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 23ce4babc4cfc9d2496c0a4b92af21c347997f9318c2c26e045aa5a8698a4489
+  reviewed_sha256: 144f684a4bf68a7875bc28169155625701cf8e72b9e192e1be03db53c81e471e
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
