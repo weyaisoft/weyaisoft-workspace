@@ -11171,7 +11171,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: 536409cd0ab078e4979f2ac2da0d0f53bb259c21cf54e7f57f161071d1035c0f
+  reviewed_sha256: db2735fd9d02fdfe08b8edf3e27e45a265d5d099c2f80301690ece66421408ea
 - path: app/emit-demo.mjs
   role: support
   mode: inline
