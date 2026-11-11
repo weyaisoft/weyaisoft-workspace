@@ -15,7 +15,11 @@ included, with the base, and runs in this order:
   first.
 Nothing runs the whole suites after merge (decision no_github_push_run). A pass on a clean tree is remembered for
 HEAD's tree and the base in temp/, so landing doesn't rerun what already passed on the same code (decision delivery_audit_each_goal; owner
-stopped merges on 2026-10-30 when a pull request waited on checks already run). Every child starts hidden.
+stopped merges on 2026-10-30 when a pull request waited on checks already run). On a clean tree each run also
+remembers HEAD and the steps it left (the one that failed, narrowed to the test files that hadn't passed, and those
+after it); a later run from a commit built on that HEAD runs only those and the tests the commits since then reach,
+not the whole branch again (owner, 2026-11-11: a one-line fix must not rerun every test the branch reaches). Every
+child starts hidden.
 """
 import argparse
 import functools
@@ -30,6 +34,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "app"
 STAMP = ROOT / "temp" / "impacted-tests.json"
+PROGRESS = ROOT / "temp" / "impacted-progress.json"
 HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 WORKSPACES = ("Cargo.toml", "fork/capsule-store/Cargo.toml")
 # Files every package in a workspace builds with: its manifest and lock file, the Cargo settings cargo reads from
@@ -313,9 +318,10 @@ def app_tests(changed, crates):
     return [{"name": "build the runtime module", "cwd": ROOT,
              "run": ["cargo", "build", "-q", "--offline", "-p", RUNTIME_PACKAGE, "--target",
                      "wasm32-unknown-unknown", "--release"]},
-            {"name": f"vitest related ({len(files)} changed files)", "cwd": APP,
+            {"name": f"vitest related ({len(files)} changed files)", "cwd": APP, "report": True,
              "run": ["node", "node_modules/vitest/vitest.mjs", "related", "--run", "--configLoader", "runner",
-                     "--bail", "1", "--passWithNoTests", *[str(ROOT / p) for p in files]]}]
+                     "--bail", "1", "--passWithNoTests", "--reporter=default", "--reporter=json",
+                     *[str(ROOT / p) for p in files]]}]
 
 
 def changed_paths(base):
@@ -343,6 +349,67 @@ def stamp_key(base):
     return {"tree": git("rev-parse", "HEAD^{tree}"), "base": git("rev-parse", base)}
 
 
+def is_ancestor(older, newer):
+    return subprocess.run(["git", "merge-base", "--is-ancestor", older, newer], cwd=ROOT, capture_output=True,
+                          creationflags=HIDDEN).returncode == 0
+
+
+def read_progress(head, base):
+    """The commit the last clean run here was made at and the steps it left, when HEAD is built on that commit and the
+    run was planned against the same base commit (a run against a narrower base proves nothing before it)."""
+    try:
+        progress = json.loads(PROGRESS.read_text(encoding="utf-8"))
+        since, left = progress["head"], progress["left"]
+        if (not isinstance(since, str) or not isinstance(left, list) or progress.get("base") != base
+                or not is_ancestor(since, head)):
+            return None
+        return since, [{**step, "cwd": ROOT / step["cwd"]} for step in left]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def save_progress(head, base, left):
+    PROGRESS.parent.mkdir(exist_ok=True)
+    PROGRESS.write_text(json.dumps({"head": head, "base": base, "left": [{**step, "cwd": Path(step["cwd"]).relative_to(ROOT).as_posix()}
+                                                           for step in left]}), encoding="utf-8")
+
+
+def merged(left, planned):
+    """The steps a run left, then those newly planned, without repeats; the app's tests last, after the runtime build."""
+    steps = []
+    for step in left + planned:
+        if not any(step["name"] == s["name"] and step["run"] == s["run"] for s in steps):
+            steps.append(step)
+    return [s for s in steps if not s.get("report")] + [s for s in steps if s.get("report")]
+
+
+def narrowed(step, left):
+    """A vitest step that failed, as a run of only the test files not proven to pass in it (file filters reach every
+    project; --exclude doesn't). Unchanged when nothing is known to be left."""
+    if not left:
+        return step
+    return {"name": f"vitest run ({len(left)} test files left)", "cwd": step["cwd"], "report": True,
+            "run": ["node", "node_modules/vitest/vitest.mjs", "run", "--configLoader", "runner", "--bail", "1",
+                    "--passWithNoTests", "--reporter=default", "--reporter=json", *[str(APP / p) for p in sorted(left)]]}
+
+
+def unproven(report):
+    """The test files a failed vitest run's JSON report doesn't prove passed, as paths from app/: a file counts as passed
+    only when its own status passed (an afterAll failure fails the file with every test passed) and it has at least one
+    assertion, all passed, since --bail 1 reports cancelled files (no assertions) and skipped ones as passed. Empty when the report can't be read or names no failed file, so the failure can't be
+    pinned to a file and the whole step is left."""
+    try:
+        results = json.loads(report.read_text(encoding="utf-8"))["testResults"]
+        files = {Path(r["name"]).resolve().relative_to(APP.resolve()).as_posix():
+                 r.get("status") == "passed" and bool(r.get("assertionResults")) and all(a.get("status") == "passed" for a in r["assertionResults"])
+                 for r in results}
+        if not any(r.get("status") == "failed" for r in results):
+            return set()
+        return {path for path, passed in files.items() if not passed}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return set()
+
+
 def shown(step):
     """The command as a person would rerun it: a traced step is shown as the plain unittest run it wraps."""
     if step.get("traced"):
@@ -350,19 +417,24 @@ def shown(step):
     return " ".join(step["run"])
 
 
-def run(steps):
+def run(steps, left=None):
+    """Runs the steps in order, stopping at the first failure; left, if given, gets the steps not yet passed."""
     total = 0.0
-    for step in steps:
+    for number, step in enumerate(steps):
         # Each step says when it starts, so a log read while a long step runs shows which one it is.
         print(f"run          {step['name']}", flush=True)
         started = time.monotonic()
         with tempfile.TemporaryDirectory(prefix="capsuleer-impacted-") as folder:
-            reads = Path(folder) / "reads.json"
+            reads, report = Path(folder) / "reads.json", Path(folder) / "report.json"
             command = step["run"] + ([str(reads)] if step.get("traced") else [])
+            if step.get("report"):
+                command = command[:3] + [f"--outputFile.json={report}"] + command[3:]
             result = subprocess.run(command, cwd=step["cwd"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                     text=True, encoding="utf-8", errors="replace", creationflags=HIDDEN)
             if step.get("traced"):
                 save_reads(step["traced"], reads if reads.is_file() else None, passed=result.returncode == 0)
+            if result.returncode and left is not None:
+                left[:] = [narrowed(step, unproven(report)) if step.get("report") else step] + steps[number + 1:]
         seconds = time.monotonic() - started
         total += seconds
         if result.returncode:
@@ -390,13 +462,24 @@ def main(argv=None):
                     return 0
             except ValueError:
                 pass
-        steps = plan(args.base)
+        head = git("rev-parse", "HEAD") if key else None
+        progress = read_progress(head, key["base"]) if head else None
+        if progress:
+            since, carried = progress
+            steps = merged(carried, plan(since))
+            print(f"impacted tests: since {since[:12]}, where the last run here stopped ({len(carried)} steps left), "
+                  f"rather than {args.base}", flush=True)
+        else:
+            steps = plan(args.base)
         if args.list:
             for number, step in enumerate(steps, 1):
                 listed = shown(step) + ("  (traced: its reads are saved)" if step.get("traced") else "")
                 print(f"{number:3}. {step['name']}\n       {listed}")
             return 0
-        code = run(steps)
+        left = []
+        code = run(steps, left)
+        if head:
+            save_progress(head, key["base"], left if code else [])
         if code == 0 and key:
             STAMP.parent.mkdir(exist_ok=True)
             STAMP.write_text(json.dumps(key), encoding="utf-8")
