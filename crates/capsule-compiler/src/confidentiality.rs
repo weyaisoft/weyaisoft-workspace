@@ -383,8 +383,8 @@ fn contribute<'a>(w: &'a World, ports: &'a types::Ports, receivers: &Receivers<'
         }
         // FAIL-0018: a confidential value entering a run at a step (a trigger's payload, a wait's, a read of hidden
         // state) counts towards the run's byte budget, so a budget failure at any later step shows part of its size. A
-        // secret step's handle is the one its own declaration names, so its size shows nothing.
-        if op_of(w, owner).0 == "script" && name != "secret" {
+        // secret step's handle is the one its own declaration names, so its size shows nothing; a variable is no step and is never traced.
+        if op_of(w, owner).0 == "script" && !matches!(name, "secret" | "variable") {
             g.across(&outputs, &[decision(id)]);
         }
     }
@@ -892,7 +892,7 @@ pub(super) fn effect_unit(w: &World, typed: &types::Typed, id: &str, e: &super::
 fn loops_around<'a>(w: &'a World, step: &str) -> BTreeSet<&'a str> {
     let flow = w.get("capsule", step).and_then(|c| types::container(w, c)).map_or(&[][..], |owner| list(&owner["flow"]));
     let mut around = BTreeSet::new();
-    for entry in flow.iter().filter(|f| f["exit"] == "body") {
+    for entry in flow.iter().filter(|f| f["exit"] == "body" && f["from"] != step) {
         let (body_of, mut pending, mut seen) = (s(&entry["from"]), vec![s(&entry["to"])], BTreeSet::new());
         while let Some(at) = pending.pop() {
             if at == step {
@@ -905,6 +905,35 @@ fn loops_around<'a>(w: &'a World, step: &str) -> BTreeSet<&'a str> {
         }
     }
     around
+}
+/// FAIL-0017: the loops a run of `target` that a trace ends at `end` visits only once, with that visit still open at the
+/// end, so a record of one can only claim the visit the runtime leaves out. They are the outermost of the loops open
+/// around the end: around it in its own script, or around the one use step that calls its script, up to the target. A
+/// loop inside another can have finished a visit on an earlier pass, and a script used from more than one step an
+/// earlier call, so a record of either may be one the runtime writes; past such a loop or script none is claimed.
+fn open_once<'a>(w: &'a World, nodes: &'a BTreeSet<String>, target: &str, end: &'a str) -> BTreeSet<&'a str> {
+    if !w.get("capsule", target).is_some_and(|c| op_of(w, c).0 == "script") {
+        return BTreeSet::new(); // A machine's states, and so their loops, can run again.
+    }
+    let (mut levels, mut at, mut seen) = (vec![], end, BTreeSet::new());
+    loop {
+        let Some(owner) = w.get("capsule", at).and_then(|c| types::container(w, c)).map(|o| s(&o["id"])) else {
+            return BTreeSet::new();
+        };
+        levels.push(loops_around(w, at));
+        if owner == target {
+            break;
+        }
+        let mut uses = nodes.iter().map(String::as_str).filter(|n| {
+            w.get("capsule", n).is_some_and(|c| op_of(w, c).0 == "use" && s(&op_of(w, c).1["component"]) == owner)
+        });
+        match (uses.next(), uses.next()) {
+            (Some(called_at), None) if seen.insert(called_at) => at = called_at,
+            _ => return BTreeSet::new(),
+        }
+    }
+    let open = levels.into_iter().rev().find(|around| !around.is_empty()).unwrap_or_default();
+    open.into_iter().filter(|l| loops_around(w, l).is_empty()).collect()
 }
 #[allow(clippy::too_many_arguments)]
 pub(super) fn trace(
@@ -927,17 +956,14 @@ pub(super) fn trace(
     let (mut decided, mut first) = (BTreeSet::new(), None);
     // A program's members don't run one after another, so only a script's or machine's run ends at a secret decision.
     let ordered = w.get("capsule", s(&t["target"]["capsule"])).is_some_and(|c| op_of(w, c).0 != "program");
-    // FAIL-0017: the step such a run's trace ends at. The visit of each loop still open around it is left out as the
-    // runtime leaves it out: how many passes it took, and so its outcome, is decided inside it. That visit is the loop's
-    // last record before the end; an earlier, finished visit ran before any secret decision and is recorded.
+    // FAIL-0017: the step such a run's trace ends at. A visit still open around it is left out as the runtime leaves it
+    // out: how many passes it took, and so its outcome, is decided inside it. Only a loop visited once (open_once) can
+    // be told from a finished visit the runtime records, so a record of one before the end is refused.
     let steps: Vec<&str> = list(&t["steps"]).iter().map(|step| s(&step["capsule"])).collect();
-    let end = steps.iter().position(|node| {
+    let end = steps.iter().copied().find(|node| {
         w.get("capsule", node).is_some_and(|c| !op_of(w, c).0.is_empty()) && nodes.contains(*node) && !labels.reached(node) && labels.outcome(node)
     }).filter(|_| ordered);
-    let open: BTreeMap<usize, &str> = end.map_or_else(BTreeMap::new, |end| {
-        let before = &steps[..end];
-        loops_around(w, steps[end]).into_iter().filter_map(|l| before.iter().rposition(|n| *n == l)).map(|i| (i, steps[end])).collect()
-    });
+    let open = end.map(|end| (end, open_once(w, &nodes, s(&t["target"]["capsule"]), end)));
     for (i, step) in list(&t["steps"]).iter().enumerate() {
         let node = s(&step["capsule"]);
         let at = format!("{path}.steps[{i}]");
@@ -975,7 +1001,7 @@ pub(super) fn trace(
         // which way it went.
         if labels.reached(node) {
             issue(errors, "C_TRACE_PATH", cap, &format!("{at}.capsule"), format!("trace must not record {node}, reached through a redacted outcome"));
-        } else if let Some(end) = open.get(&i) {
+        } else if let Some((end, _)) = open.as_ref().filter(|(_, once)| first.is_none() && once.contains(node)) {
             issue(errors, "C_TRACE_PATH", cap, &format!("{at}.capsule"), format!("trace must not record {node}, still open at {end}'s redacted outcome"));
         } else if let Some(first) = first.filter(|_| ordered) {
             issue(errors, "C_TRACE_PATH", cap, &format!("{at}.capsule"), format!("trace must not record {node}, after {first}'s redacted outcome"));

@@ -4123,6 +4123,42 @@ mod trace_acceptance {
         assert_eq!((&last["exit"], &last["error_code"], &last["outputs"]), (&json!({"secret": true}), &json!({"secret": true}), &json!({})));
     }
 
+    /// FAIL-0017: trace-loops.json's nestq.on_alert runs an inner loop inside an outer one over [[], ["a"]], whose body's
+    /// tell a secret decides (its message binds an unresolved context input), and nestq.caller loops over a use of
+    /// nestq.cb, whose tell is decided the same way, so the use step is too. capc accepts the traces the runtime writes, an inner loop's
+    /// finished first visit included, and refuses a record of the outer loop's or the caller's loop's one visit, which
+    /// was still open at the end.
+    #[test]
+    fn a_trace_ending_inside_nested_loops_or_a_called_script_passes_capc_as_written() {
+        let mut docs = compiler_support::corpus();
+        docs.push(("trace-loops.json".into(), serde_json::from_str(include_str!("trace-loops.json")).unwrap()));
+        let image = Image::load(&compiler_support::emit(&docs).unwrap_or_else(|r| panic!("{:?}", compiler_support::reasons(&r)))).unwrap();
+        let trace = |script: &str, trigger: &str, run_id: &str| {
+            let inputs = Inputs::new().at(AT).json(trigger, "who", json!(["ann"])).traced();
+            Session::new(&image, "en-GB").run(script, trigger, &inputs).unwrap().trace(&image, run_id).unwrap()
+        };
+        let recorded = |t: &Json| t["steps"].as_array().unwrap().iter().map(|s| s["capsule"].as_str().unwrap().to_string()).collect::<Vec<_>>();
+        let check = |t: &Json| compiler_support::reasons(&compiler_support::check(&docs, &[("trace.json".into(), t.clone())]));
+        let nested = trace("nestq.on_alert", "nestq.on_alert.start", "qa.trace.nested");
+        let a = |names: &[&str]| names.iter().map(|n| format!("nestq.{n}")).collect::<Vec<_>>();
+        assert_eq!(recorded(&nested), a(&["on_alert.start", "on_alert.bump", "on_alert.big", "on_alert.each", "on_alert.tell"]));
+        assert_eq!(nested["steps"][3]["exit"], "done", "the inner loop's first visit, over [], finished");
+        let called = trace("nestq.caller", "nestq.caller.go", "qa.trace.called");
+        // The use step a secret decides inside its script ends the trace there.
+        assert_eq!(recorded(&called), a(&["caller.go", "caller.call"]));
+        assert_eq!((check(&nested), check(&called)), (vec![], vec![]));
+        // A record of a visit the runtime left open, put where it began.
+        let forged = |t: &Json, at: usize, capsule: &str| {
+            let mut t = t.clone();
+            let mut record = t["steps"][0].clone();
+            (record["capsule"], record["op"], record["exit"], record["outputs"]) = (json!(capsule), json!("loop"), json!("done"), json!({}));
+            t["steps"].as_array_mut().unwrap().insert(at, record);
+            check(&t).into_iter().filter(|r| r.contains("still open")).count()
+        };
+        assert_eq!(forged(&nested, 3, "nestq.on_alert.outer"), 1);
+        assert_eq!(forged(&called, 1, "nestq.caller.each"), 1);
+    }
+
     #[test]
     fn without_its_labels_a_secret_is_still_redacted() {
         let unlabelled = changed(|json| {

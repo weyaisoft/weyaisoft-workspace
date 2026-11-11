@@ -65,20 +65,14 @@ fn a_script_trace_ends_at_its_first_secret_decision() {
     assert_eq!(refusals(&open),
         [".steps[3].capsule trace must not record alerts.on_alert.each, still open at alerts.on_alert.tell's redacted outcome"]);
     let mut trace: serde_json::Value = serde_json::from_str(&fs::read_to_string(&open).unwrap()).unwrap();
+    trace["steps"].as_array_mut().unwrap().remove(3);
     let dir = Copy(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target").join(format!("trace-end-{}", std::process::id())));
     fs::create_dir_all(&dir.0).unwrap();
     let file = dir.0.join("trace-end.json");
-    // An earlier, finished visit of the loop (as an inner loop's under an outer one) ran before any secret decision and
-    // is recorded; only the visit still open at the end is refused.
-    let finished = trace["steps"][3].clone();
-    trace["steps"].as_array_mut().unwrap().insert(1, finished);
-    fs::write(&file, trace.to_string()).unwrap();
-    assert_eq!(refusals(&file),
-        [".steps[4].capsule trace must not record alerts.on_alert.each, still open at alerts.on_alert.tell's redacted outcome"]);
-    trace["steps"].as_array_mut().unwrap().remove(4);
-    trace["steps"].as_array_mut().unwrap().remove(1);
     fs::write(&file, trace.to_string()).unwrap();
     assert_eq!(refusals(&file), Vec::<String>::new());
+    // Nested loops and a loop around a call, on traces the runtime writes: capsule-runtime's scripts.rs
+    // a_trace_ending_inside_nested_loops_or_a_called_script_passes_capc_as_written.
 }
 
 #[test]
