@@ -1,0 +1,6 @@
+{
+  "name": "@evo-auth/react",
+  "devDependencies": {
+    "nitropack": "2.0.0"
+  }
+}
