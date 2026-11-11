@@ -1,0 +1,167 @@
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0026 BRN-0027 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0020 REQ-0058 REQ-0068 ARC-0005 IMP-0008
+// The record types and index names of ARC-0005 and REQ-0020. Times are milliseconds since the epoch. There is
+// no OAuth state record and no refresh token table: a sign-in attempt lives only in the sealed cookie, and a
+// session row holds the nonce hashes its grace window needs.
+
+/** A JSON value: what a metadata object may hold. */
+export type JsonValue = null | boolean | number | string | readonly JsonValue[] | { readonly [key: string]: JsonValue };
+
+/** publicMetadata and privateMetadata: a JSON object. The generics of REQ-0068 are layered on by the API task. */
+export type Metadata = { readonly [key: string]: JsonValue };
+
+/** The reasons a session is revoked (ARC-0014). */
+export const REVOKE_REASONS = Object.freeze([
+  "sign_out",
+  "self",
+  "admin",
+  "revoke_all",
+  "ban",
+  "refresh_reuse",
+  "replaced",
+  "delete",
+  "sign_failed",
+] as const);
+export type RevokeReason = (typeof REVOKE_REASONS)[number];
+
+/** The auth event types (ARC-0014). */
+export const AUTH_EVENT_TYPES = Object.freeze([
+  "sign_in",
+  "sign_out",
+  "refresh_reuse",
+  "refresh_grace_reuse",
+  "session_revoked",
+  "user_banned",
+  "user_unbanned",
+  "user_deleted",
+  "reverified",
+  "redirect_fallback",
+] as const);
+export type AuthEventType = (typeof AUTH_EVENT_TYPES)[number];
+
+/** users. The document id (`_id`) is the user's id. */
+export interface UserFields {
+  displayName: string;
+  avatarUrl: string | null;
+  createdAt: number;
+  updatedAt: number;
+  bannedAt?: number | undefined;
+  deletedAt?: number | undefined;
+  revokedAllAt?: number | undefined;
+  publicMetadata: Metadata;
+  privateMetadata: Metadata;
+}
+
+/** accounts: one provider account linked to a user. */
+export interface AccountFields {
+  userId: string;
+  provider: string;
+  providerUserId: string;
+  login: string;
+  linkedAt: number;
+}
+
+/**
+ * sessions. `sessionId` is 16 random bytes as 22 base64url characters, made by the caller before the row exists;
+ * `currentNonceHashes` holds the usable tokens of `currentGeneration`, `previousNonceHash` the token that started
+ * the last normal rotation and `previousUsedAt` when it was first used (ARC-0008).
+ */
+export interface SessionFields {
+  sessionId: string;
+  userId: string;
+  createdAt: number;
+  lastActiveAt: number;
+  lastVerifiedAt?: number | undefined;
+  expiresAt: number;
+  revokedAt?: number | undefined;
+  revokeReason?: RevokeReason | undefined;
+  userAgent: string;
+  currentGeneration: number;
+  currentNonceHashes: readonly string[];
+  previousNonceHash?: string | undefined;
+  previousUsedAt?: number | undefined;
+}
+
+/** rateLimits: one fixed window per key. */
+export interface RateLimitFields {
+  key: string;
+  windowStart: number;
+  count: number;
+  expiresAt: number;
+}
+
+/** cleanupJobs: the singleton guard of a batched sweep, holding the id of its scheduled job (ARC-0036). */
+export interface CleanupJobFields {
+  key: string;
+  jobId: string;
+}
+
+/** authEvents: an audit row; `expiresAt` is `at` plus the retention setting when the row is written. */
+export interface AuthEventFields {
+  type: AuthEventType;
+  userId?: string | undefined;
+  sessionId?: string | undefined;
+  reason?: RevokeReason | undefined;
+  at: number;
+  expiresAt: number;
+}
+
+/** The tables and the fields of a row in each. */
+export interface TableFields {
+  users: UserFields;
+  accounts: AccountFields;
+  sessions: SessionFields;
+  rateLimits: RateLimitFields;
+  cleanupJobs: CleanupJobFields;
+  authEvents: AuthEventFields;
+}
+export type TableName = keyof TableFields;
+
+export const TABLE_NAMES = Object.freeze(["users", "accounts", "sessions", "rateLimits", "cleanupJobs", "authEvents"] as const);
+
+/** A stored row: its fields, its document id and the time it was inserted. */
+export type Doc<T extends TableName> = Readonly<TableFields[T]> & {
+  readonly _id: string;
+  readonly _creationTime: number;
+};
+
+export type UserDoc = Doc<"users">;
+export type AccountDoc = Doc<"accounts">;
+export type SessionDoc = Doc<"sessions">;
+export type RateLimitDoc = Doc<"rateLimits">;
+export type CleanupJobDoc = Doc<"cleanupJobs">;
+export type AuthEventDoc = Doc<"authEvents">;
+
+/**
+ * Index names and their fields, in order. `by_creationTime` is not a schema index: every table has it, ordered by
+ * insertion, which is how a flow pages through a table (listUsers).
+ */
+export const INDEXES = Object.freeze({
+  users: Object.freeze({ by_creationTime: ["_creationTime"] }),
+  accounts: Object.freeze({
+    by_provider_providerUserId: ["provider", "providerUserId"],
+    by_userId: ["userId"],
+    by_creationTime: ["_creationTime"],
+  }),
+  sessions: Object.freeze({
+    by_sessionId: ["sessionId"],
+    by_userId: ["userId"],
+    by_expiresAt: ["expiresAt"],
+    by_creationTime: ["_creationTime"],
+  }),
+  rateLimits: Object.freeze({ by_key: ["key"], by_expiresAt: ["expiresAt"], by_creationTime: ["_creationTime"] }),
+  cleanupJobs: Object.freeze({ by_key: ["key"], by_creationTime: ["_creationTime"] }),
+  authEvents: Object.freeze({
+    by_at: ["at"],
+    by_userId: ["userId"],
+    by_expiresAt: ["expiresAt"],
+    by_creationTime: ["_creationTime"],
+  }),
+} as const);
+
+export type IndexName<T extends TableName> = keyof (typeof INDEXES)[T] & string;
+
+/** The indexes an adapter keeps unique: an insert that repeats the values of one is refused. */
+export const UNIQUE_INDEXES = Object.freeze({
+  accounts: Object.freeze(["by_provider_providerUserId"] as const),
+  sessions: Object.freeze(["by_sessionId"] as const),
+} as const);

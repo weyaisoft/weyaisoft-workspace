@@ -1,0 +1,203 @@
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0026 BRN-0027 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0020 REQ-0058 REQ-0068 ARC-0005 IMP-0008
+// The named operations of ARC-0005 with their arguments and outcomes. Each one is atomic and serializable, reads the
+// time from the transaction and takes no time argument, and returns an outcome instead of throwing for a refusal that
+// must commit (a reuse revocation, for one). `Operations` is the type of a flow function, which takes the
+// transaction first; `Storage` is what an adapter exposes, the same operations without it.
+
+import type { AuthEventType, Metadata, RevokeReason, SessionDoc, UserDoc } from "./records.js";
+import type { Transaction } from "./transaction.js";
+import type { VerifiedCandidate } from "./verified-candidate.js";
+
+/** A provider account: the pair a sign-in and a reverification identify an account by, never an email. */
+export interface ProviderAccount {
+  readonly provider: string;
+  readonly providerUserId: string;
+}
+
+/** What the provider told the callback about the person signing in. */
+export interface SignInProfile extends ProviderAccount {
+  readonly login: string;
+  readonly displayName: string;
+  readonly avatarUrl: string | null;
+}
+
+/** The session named in uat with the candidates the route handler verified (ARC-0032), for sign-in to replace. */
+export interface ReplacedSession {
+  readonly sessionId: string;
+  readonly candidates: readonly VerifiedCandidate[];
+}
+
+/** An auth event as a flow gives it to recordEvent; `at` and `expiresAt` are set by the writer from the time and the retention setting. */
+export interface AuthEventInput {
+  readonly type: AuthEventType;
+  readonly userId?: string;
+  readonly sessionId?: string;
+  readonly reason?: RevokeReason;
+}
+
+/** A session as a signed-in user may see it: no nonce hash, no revocation detail. */
+export interface SessionSummary {
+  readonly sessionId: string;
+  readonly createdAt: number;
+  readonly lastActiveAt: number;
+  readonly lastVerifiedAt?: number | undefined;
+  readonly expiresAt: number;
+  readonly userAgent: string;
+}
+
+/** A user as /me shows them: publicMetadata only, never privateMetadata (REQ-0068). */
+export interface SelfUser {
+  readonly id: string;
+  readonly displayName: string;
+  readonly avatarUrl: string | null;
+  readonly createdAt: number;
+  readonly publicMetadata: Metadata;
+}
+
+export type CompleteSignInOutcome =
+  | { readonly outcome: "signed_in"; readonly sessionId: string; readonly generation: 0; readonly userId: string }
+  | { readonly outcome: "user_refused" }
+  | { readonly outcome: "session_exists" }
+  | { readonly outcome: "rate_limited"; readonly retryAfterSeconds: number };
+
+export type ExchangeRefreshOutcome =
+  | { readonly outcome: "rotated"; readonly generation: number }
+  | { readonly outcome: "grace"; readonly generation: number }
+  | { readonly outcome: "reuse" }
+  | { readonly outcome: "invalid_refresh" }
+  | { readonly outcome: "session_ended" }
+  | { readonly outcome: "rate_limited"; readonly retryAfterSeconds: number };
+
+export type SignOutOutcome = { readonly outcome: "signed_out" } | { readonly outcome: "reuse" } | { readonly outcome: "no_match" };
+
+export type ReverifyStartOutcome = { readonly outcome: "accepted" } | { readonly outcome: "reuse" } | { readonly outcome: "refused" };
+
+export type ReverifyOutcome = { readonly outcome: "reverified" } | { readonly outcome: "refused" };
+
+export type RevokeSessionOutcome =
+  | { readonly outcome: "revoked" }
+  | { readonly outcome: "already_revoked" }
+  | { readonly outcome: "not_found" };
+
+export type RevokeAllSessionsOutcome = { readonly outcome: "revoked" } | { readonly outcome: "not_found" };
+
+export type BanUserOutcome = { readonly outcome: "banned" } | { readonly outcome: "not_found" };
+
+export type UnbanUserOutcome = { readonly outcome: "unbanned" } | { readonly outcome: "not_found" };
+
+export type SetMetadataOutcome = { readonly outcome: "updated" } | { readonly outcome: "not_found" };
+
+export type DeleteUserStartOutcome =
+  | { readonly outcome: "started" }
+  | { readonly outcome: "already_deleted" }
+  | { readonly outcome: "not_found" };
+
+/** `more` means rows remain for this user, so another batch is due. */
+export type CleanupBatchOutcome = { readonly outcome: "done"; readonly deleted: number } | { readonly outcome: "more"; readonly deleted: number };
+
+/** `more` means expired rows remain, so the sweep has scheduled its successor. */
+export type SweepOutcome = { readonly outcome: "swept"; readonly deleted: number; readonly more: boolean };
+
+export type HitRateLimitOutcome =
+  | { readonly outcome: "allowed"; readonly count: number }
+  | { readonly outcome: "rate_limited"; readonly retryAfterSeconds: number };
+
+export type RecordEventOutcome = { readonly outcome: "recorded" };
+
+export type UserPage = { readonly users: readonly UserDoc[]; readonly nextCursor: string | null };
+
+export type GetSelfOutcome =
+  | { readonly outcome: "found"; readonly user: SelfUser; readonly session: SessionSummary }
+  | { readonly outcome: "not_live" };
+
+export type ListSessionsOutcome =
+  | { readonly outcome: "found"; readonly currentSessionId: string; readonly sessions: readonly SessionSummary[] }
+  | { readonly outcome: "not_live" };
+
+export type CheckSessionOutcome =
+  | { readonly outcome: "live"; readonly userId: string; readonly session: SessionDoc }
+  | { readonly outcome: "not_live" };
+
+/**
+ * The flow functions, one per operation. The operations that act on a refresh value (completeSignIn for the replaced
+ * session, exchangeRefresh, signOut and reverifyStart) take the session id with VerifiedCandidate values and never a
+ * bare session id; the other revoking operations take ids server code got from a verified Bearer token, an admin call
+ * or the operation it just committed, never from a cookie (ARC-0005).
+ */
+export interface Operations {
+  completeSignIn(
+    tx: Transaction,
+    profile: SignInProfile,
+    userAgent: string,
+    replaced: ReplacedSession | null,
+    newSessionId: string,
+    newNonceHash: string,
+  ): Promise<CompleteSignInOutcome>;
+  exchangeRefresh(
+    tx: Transaction,
+    sessionId: string,
+    candidates: readonly VerifiedCandidate[],
+    newNonceHash: string,
+  ): Promise<ExchangeRefreshOutcome>;
+  signOut(tx: Transaction, sessionId: string, candidates: readonly VerifiedCandidate[]): Promise<SignOutOutcome>;
+  reverifyStart(tx: Transaction, sessionId: string, candidates: readonly VerifiedCandidate[]): Promise<ReverifyStartOutcome>;
+  revokeSession(tx: Transaction, sessionId: string, reason: RevokeReason): Promise<RevokeSessionOutcome>;
+  revokeAllSessions(tx: Transaction, userId: string): Promise<RevokeAllSessionsOutcome>;
+  reverify(tx: Transaction, sessionId: string, account: ProviderAccount): Promise<ReverifyOutcome>;
+  banUser(tx: Transaction, userId: string): Promise<BanUserOutcome>;
+  unbanUser(tx: Transaction, userId: string): Promise<UnbanUserOutcome>;
+  setPublicMetadata(tx: Transaction, userId: string, metadata: Metadata): Promise<SetMetadataOutcome>;
+  setPrivateMetadata(tx: Transaction, userId: string, metadata: Metadata): Promise<SetMetadataOutcome>;
+  deleteUserStart(tx: Transaction, userId: string): Promise<DeleteUserStartOutcome>;
+  cleanupBatch(tx: Transaction, userId: string): Promise<CleanupBatchOutcome>;
+  sweepRateLimits(tx: Transaction): Promise<SweepOutcome>;
+  sweepAuthEvents(tx: Transaction): Promise<SweepOutcome>;
+  /** With `peek` true the bucket is read and nothing is counted or written. */
+  hitRateLimit(tx: Transaction, key: string, limit: number, windowSeconds: number, peek?: boolean): Promise<HitRateLimitOutcome>;
+  recordEvent(tx: Transaction, event: AuthEventInput): Promise<RecordEventOutcome>;
+  getUser(tx: Transaction, userId: string): Promise<UserDoc | null>;
+  /** One page of users in insertion order; `cursor` is the `nextCursor` of the previous page or null for the first. */
+  listUsers(tx: Transaction, cursor: string | null, limit: number): Promise<UserPage>;
+  /** Applies sessionIsLive to the session named by a verified Bearer token, then reads its user. */
+  getSelf(tx: Transaction, sessionId: string): Promise<GetSelfOutcome>;
+  /** Applies sessionIsLive to the caller's session, then lists the user's live sessions. */
+  listSessions(tx: Transaction, sessionId: string): Promise<ListSessionsOutcome>;
+  checkSession(tx: Transaction, sessionId: string): Promise<CheckSessionOutcome>;
+}
+
+export type OperationName = keyof Operations;
+
+/** Every operation name, in the order of ARC-0005. */
+export const OPERATION_NAMES = Object.freeze([
+  "completeSignIn",
+  "exchangeRefresh",
+  "signOut",
+  "reverifyStart",
+  "revokeSession",
+  "revokeAllSessions",
+  "reverify",
+  "banUser",
+  "unbanUser",
+  "setPublicMetadata",
+  "setPrivateMetadata",
+  "deleteUserStart",
+  "cleanupBatch",
+  "sweepRateLimits",
+  "sweepAuthEvents",
+  "hitRateLimit",
+  "recordEvent",
+  "getUser",
+  "listUsers",
+  "getSelf",
+  "listSessions",
+  "checkSession",
+] as const satisfies readonly OperationName[]);
+
+// Compile-time check that OPERATION_NAMES lists every operation: this fails to compile if one is missing.
+type AssertNever<T extends never> = T;
+export type OperationNamesAreComplete = AssertNever<Exclude<OperationName, (typeof OPERATION_NAMES)[number]>>;
+
+type WithoutTransaction<F> = F extends (tx: Transaction, ...args: infer A) => infer R ? (...args: A) => R : never;
+
+/** What an adapter exposes: every operation of `Operations` without the transaction, each run atomically and serializably. */
+export type Storage = { readonly [K in OperationName]: WithoutTransaction<Operations[K]> };

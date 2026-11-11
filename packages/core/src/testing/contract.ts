@@ -1,0 +1,454 @@
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0026 BRN-0027 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0020 REQ-0058 REQ-0068 ARC-0005 IMP-0008
+// The storage contract suite (TST-0039): one suite that any adapter must pass. It takes the test functions it needs
+// as arguments, so core's own tests and the Convex component's tests run it with their own runner and core gains no
+// dependency. Its cases that need a flow family are pending while that family's file holds stubs, and switch on by
+// themselves when the task that builds the family replaces the stub. A candidate is always made by verifyRefresh with
+// a key the suite generates; the suite never casts a value into VerifiedCandidate.
+
+import { deriveRefreshMacKey, newNonce, newSessionId, nonceHash, randomBytes, refreshToken, verifyRefresh } from "../crypto/index.js";
+import {
+  FLOW_FAMILIES,
+  OPERATION_NAMES,
+  flows,
+  isFamilyBuilt,
+  isNotBuiltError,
+  type Doc,
+  type FlowFamily,
+  type Hooks,
+  type SignInProfile,
+  type Storage,
+  type StorageSettings,
+  type TableName,
+  type Transaction,
+  type VerifiedCandidate,
+} from "../storage/index.js";
+
+/** The test functions the suite needs; vitest's describe and it fit. */
+export interface ContractTestApi {
+  describe(name: string, body: () => void): void;
+  it: {
+    (name: string, body: () => Promise<void> | void): void;
+    skip(name: string, body?: () => Promise<void> | void): void;
+  };
+}
+
+/** What the suite needs of an adapter besides the storage operations. */
+export interface StorageContractAdapter extends Storage {
+  readonly clock: { now(): number; set(ms: number): void; advance(ms: number): void };
+  readonly jobs: { list(): readonly unknown[]; runNext(): Promise<unknown> };
+  /** Runs `fn` as one operation, in turn with the others, all at once or not at all. */
+  transact<R>(fn: (tx: Transaction) => Promise<R>): Promise<R>;
+}
+
+export interface StorageContractOptions {
+  readonly hooks?: Hooks;
+  readonly settings?: Partial<StorageSettings>;
+}
+
+/** Which cases ran and which are pending because a flow family they need is not built. */
+export interface StorageContractReport {
+  readonly cases: readonly string[];
+  readonly pending: readonly string[];
+}
+
+function check(condition: boolean, message: string): asserts condition {
+  if (!condition) throw new Error(message);
+}
+
+function same(actual: unknown, expected: unknown, what: string): void {
+  const a = JSON.stringify(actual);
+  const b = JSON.stringify(expected);
+  check(a === b, `${what}: expected ${b}, got ${a}`);
+}
+
+async function refused(call: Promise<unknown>, what: string): Promise<unknown> {
+  try {
+    await call;
+  } catch (error) {
+    return error;
+  }
+  throw new Error(`${what}: expected the call to be refused, but it succeeded`);
+}
+
+async function rows<T extends TableName>(adapter: StorageContractAdapter, table: T): Promise<Doc<T>[]> {
+  return adapter.transact((tx) => tx.query(table, "by_creationTime"));
+}
+
+const idle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
+
+let refreshKey: Promise<CryptoKey> | undefined;
+/** A refresh MAC key from a secret made here, so no key or secret is written in the suite. */
+function macKey(): Promise<CryptoKey> {
+  refreshKey ??= deriveRefreshMacKey(randomBytes(32));
+  return refreshKey;
+}
+
+function profile(): SignInProfile {
+  return { provider: "github", providerUserId: `contract-${newNonce()}`, login: "contract-user", displayName: "Contract User", avatarUrl: null };
+}
+
+/** A candidate for the token {sid}.{generation}.{nonce}, made the only way one can be: by verifyRefresh. */
+async function candidate(sessionId: string, generation: number, nonce: string): Promise<VerifiedCandidate> {
+  const key = await macKey();
+  const value = await verifyRefresh(key, await refreshToken(key, sessionId, generation, nonce), sessionId);
+  check(value !== null, "verifyRefresh refused a token the suite just made");
+  return value;
+}
+
+interface SignedIn {
+  readonly sessionId: string;
+  readonly nonce: string;
+  readonly userId: string;
+}
+
+async function signIn(adapter: StorageContractAdapter, who: SignInProfile = profile(), sessionId: string = newSessionId()): Promise<SignedIn> {
+  const nonce = newNonce();
+  const result = await adapter.completeSignIn(who, "contract-agent", null, sessionId, await nonceHash(nonce));
+  check(result.outcome === "signed_in", `completeSignIn: expected signed_in, got ${result.outcome}`);
+  check(result.sessionId === sessionId && result.generation === 0, "completeSignIn returned another session id or a generation other than 0");
+  return { sessionId, nonce, userId: result.userId };
+}
+
+const GRACE_SECONDS = 30;
+
+type Probe = (adapter: StorageContractAdapter) => Promise<unknown>;
+
+// A harmless call of each operation of a family with ids that exist nowhere. A built flow answers with an outcome;
+// it neither throws nor is a stub. An error from a stub of another family the operation leans on is not this
+// family's failure, so it is let through here and caught by the cases that need that family.
+const PROBES: Readonly<Record<FlowFamily, Readonly<Record<string, Probe>>>> = {
+  audit: {
+    recordEvent: (a) => a.recordEvent({ type: "sign_in" }),
+    sweepAuthEvents: (a) => a.sweepAuthEvents(),
+  },
+  session: {
+    exchangeRefresh: async (a) => a.exchangeRefresh(newSessionId(), [], await nonceHash(newNonce())),
+    signOut: (a) => a.signOut(newSessionId(), []),
+    checkSession: (a) => a.checkSession(newSessionId()),
+    listSessions: (a) => a.listSessions(newSessionId()),
+  },
+  signin: {},
+  reverify: {
+    reverifyStart: (a) => a.reverifyStart(newSessionId(), []),
+    reverify: (a) => a.reverify(newSessionId(), { provider: "github", providerUserId: newNonce() }),
+  },
+  revoke: {
+    revokeSession: (a) => a.revokeSession(newSessionId(), "admin"),
+    revokeAllSessions: (a) => a.revokeAllSessions("users:0"),
+    deleteUserStart: (a) => a.deleteUserStart("users:0"),
+    cleanupBatch: (a) => a.cleanupBatch("users:0"),
+  },
+  admin: {
+    banUser: (a) => a.banUser("users:0"),
+    unbanUser: (a) => a.unbanUser("users:0"),
+    setPublicMetadata: (a) => a.setPublicMetadata("users:0", {}),
+    setPrivateMetadata: (a) => a.setPrivateMetadata("users:0", {}),
+    getUser: (a) => a.getUser("users:0"),
+    listUsers: (a) => a.listUsers(null, 10),
+    getSelf: (a) => a.getSelf(newSessionId()),
+  },
+  ratelimit: {
+    hitRateLimit: (a) => a.hitRateLimit(`contract:${newNonce()}`, 5, 60),
+    sweepRateLimits: (a) => a.sweepRateLimits(),
+  },
+};
+
+/**
+ * Runs the contract against the adapters `createAdapter` makes, a fresh one for each case. Returns which cases are
+ * registered and which are pending.
+ */
+export function runStorageContract(
+  createAdapter: (options: StorageContractOptions) => StorageContractAdapter,
+  api: ContractTestApi,
+): StorageContractReport {
+  const cases: string[] = [];
+  const pending: string[] = [];
+
+  function contractCase(name: string, needs: readonly FlowFamily[], body: () => Promise<void>): void {
+    cases.push(name);
+    if (needs.every(isFamilyBuilt)) {
+      api.it(name, body);
+    } else {
+      pending.push(name);
+      api.it.skip(name, body);
+    }
+  }
+  const always = (name: string, body: () => Promise<void>): void => contractCase(name, [], body);
+
+  const SIGN_IN_FLOWS: readonly FlowFamily[] = ["signin", "audit", "ratelimit"];
+  const SESSION_FLOWS: readonly FlowFamily[] = [...SIGN_IN_FLOWS, "session"];
+
+  api.describe("storage contract", () => {
+    // Cases that need no flow: they run against the transaction interface directly.
+    always("has every named operation, as a flow function and on the adapter", async () => {
+      const adapter = createAdapter({});
+      for (const name of OPERATION_NAMES) {
+        check(typeof flows[name] === "function", `the registry has no flow function for ${name}`);
+        check(typeof adapter[name] === "function", `the adapter has no operation ${name}`);
+      }
+      const named = Object.values(FLOW_FAMILIES).flat().sort();
+      same(named, [...OPERATION_NAMES].sort(), "the flow families list every operation once");
+    });
+
+    always("keeps the unique index of a provider account", async () => {
+      const adapter = createAdapter({});
+      const account = { userId: "users:1", provider: "github", providerUserId: "42", login: "a", linkedAt: 1 };
+      await adapter.transact((tx) => tx.insert("accounts", account));
+      await refused(adapter.transact((tx) => tx.insert("accounts", { ...account, userId: "users:2" })), "a second account");
+      same((await rows(adapter, "accounts")).length, 1, "accounts after the refused insert");
+      await adapter.transact((tx) => tx.insert("accounts", { ...account, provider: "other" }));
+      await adapter.transact((tx) => tx.insert("accounts", { ...account, providerUserId: "43" }));
+      same((await rows(adapter, "accounts")).length, 3, "accounts that differ in provider or provider user id");
+    });
+
+    always("keeps the unique index of a session id", async () => {
+      const adapter = createAdapter({});
+      const session = {
+        sessionId: newSessionId(),
+        userId: "users:1",
+        createdAt: 1,
+        lastActiveAt: 1,
+        expiresAt: 2,
+        userAgent: "contract-agent",
+        currentGeneration: 0,
+        currentNonceHashes: ["h"],
+      };
+      await adapter.transact((tx) => tx.insert("sessions", session));
+      await refused(adapter.transact((tx) => tx.insert("sessions", { ...session, userId: "users:2" })), "a session with an existing session id");
+      const kept = await rows(adapter, "sessions");
+      same(kept.length, 1, "sessions after the refused insert");
+      same(kept[0]?.userId, "users:1", "the session the refused insert left alone");
+      const other = await adapter.transact((tx) => tx.insert("sessions", { ...session, sessionId: newSessionId() }));
+      check(typeof other === "string", "a session with another session id was refused");
+    });
+
+    always("applies an operation's writes all at once or not at all", async () => {
+      const adapter = createAdapter({});
+      const keep = await adapter.transact((tx) =>
+        tx.insert("rateLimits", { key: "keep", windowStart: 0, count: 1, expiresAt: 10 }),
+      );
+      const drop = await adapter.transact((tx) =>
+        tx.insert("rateLimits", { key: "drop", windowStart: 0, count: 1, expiresAt: 20 }),
+      );
+      const boom = new Error("contract: the operation fails midway");
+      const error = await refused(
+        adapter.transact(async (tx) => {
+          await tx.insert("rateLimits", { key: "new", windowStart: 0, count: 1, expiresAt: 30 });
+          await tx.patch("rateLimits", keep, { count: 99 });
+          await tx.delete("rateLimits", drop);
+          await tx.schedule(0, { operation: "sweepRateLimits" });
+          throw boom;
+        }),
+        "an operation that throws midway",
+      );
+      check(error === boom, "the error the operation threw did not reach its caller");
+      const after = await rows(adapter, "rateLimits");
+      same(after.map((row) => [row.key, row.count]), [["keep", 1], ["drop", 1]], "the rows after the failed operation");
+      same(adapter.jobs.list().length, 0, "the jobs after the failed operation");
+      await adapter.transact(async (tx) => {
+        await tx.insert("rateLimits", { key: "new", windowStart: 0, count: 1, expiresAt: 30 });
+        await tx.patch("rateLimits", keep, { count: 2 });
+        await tx.delete("rateLimits", drop);
+      });
+      same((await rows(adapter, "rateLimits")).map((row) => [row.key, row.count]), [["keep", 2], ["new", 1]], "the rows after the committed operation");
+    });
+
+    always("lets an operation read its own writes", async () => {
+      const adapter = createAdapter({});
+      await adapter.transact(async (tx) => {
+        const id = await tx.insert("rateLimits", { key: "own", windowStart: 0, count: 1, expiresAt: 5 });
+        same((await tx.get("rateLimits", id))?.key, "own", "get inside the operation");
+        same((await tx.query("rateLimits", "by_key", { eq: ["own"] })).length, 1, "query inside the operation");
+        await tx.patch("rateLimits", id, { count: 2 });
+        same((await tx.get("rateLimits", id))?.count, 2, "get after a patch inside the operation");
+      });
+    });
+
+    always("runs one operation at a time, and a failure does not block the next", async () => {
+      const adapter = createAdapter({});
+      const order: string[] = [];
+      let release: () => void = () => undefined;
+      const gate = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      const first = adapter.transact(async () => {
+        order.push("first:start");
+        await gate;
+        order.push("first:end");
+        throw new Error("contract: the first operation fails");
+      });
+      const second = adapter.transact(async () => {
+        order.push("second:start");
+      });
+      await idle();
+      same(order, ["first:start"], "the second operation must wait for the first");
+      release();
+      await refused(first, "the first operation");
+      await second;
+      same(order, ["first:start", "first:end", "second:start"], "the order of the operations");
+    });
+
+    always("loses no update when operations start together", async () => {
+      const adapter = createAdapter({});
+      await adapter.transact((tx) => tx.insert("rateLimits", { key: "counter", windowStart: 0, count: 0, expiresAt: 1 }));
+      const bump = (i: number): Promise<void> =>
+        adapter.transact(async (tx) => {
+          const [row] = await tx.query("rateLimits", "by_key", { eq: ["counter"] });
+          check(row !== undefined, "the counter row is missing");
+          await idle();
+          await tx.patch("rateLimits", row._id, { count: row.count + 1 });
+          if (i % 5 === 0) throw new Error("contract: this increment is discarded");
+        });
+      const results = await Promise.allSettled(Array.from({ length: 25 }, (_, i) => bump(i)));
+      same(results.filter((r) => r.status === "rejected").length, 5, "the increments that fail");
+      same((await rows(adapter, "rateLimits"))[0]?.count, 20, "the counter after 25 increments, 5 of them discarded");
+    });
+
+    always("reads the time from the adapter's clock and takes no time argument", async () => {
+      const adapter = createAdapter({});
+      adapter.clock.set(1_700_000_000_000);
+      const seen = await adapter.transact(async (tx) => {
+        const id = await tx.insert("rateLimits", { key: "t", windowStart: 0, count: 1, expiresAt: 1 });
+        return { now: tx.now(), created: (await tx.get("rateLimits", id))?._creationTime };
+      });
+      same(seen, { now: 1_700_000_000_000, created: 1_700_000_000_000 }, "the time inside the operation");
+      adapter.clock.advance(5_000);
+      same(await adapter.transact(async (tx) => tx.now()), 1_700_000_005_000, "the time after the clock moves");
+    });
+
+    always("answers an index query by equality, range, order, limit and cursor", async () => {
+      const adapter = createAdapter({});
+      await adapter.transact(async (tx) => {
+        for (const [i, expiresAt] of [10, 20, 30, 40, 50].entries()) {
+          await tx.insert("rateLimits", { key: `k${i}`, windowStart: 0, count: 1, expiresAt });
+        }
+      });
+      const keys = (found: readonly { key: string }[]): string[] => found.map((row) => row.key);
+      const query = (range: Parameters<Transaction["query"]>[2]) =>
+        adapter.transact(async (tx) => keys(await tx.query("rateLimits", "by_expiresAt", range)));
+      same(await query({ lte: 30 }), ["k0", "k1", "k2"], "lte");
+      same(await query({ lt: 30 }), ["k0", "k1"], "lt");
+      same(await query({ gt: 10, lt: 50, order: "desc" }), ["k3", "k2", "k1"], "gt, lt and desc");
+      same(await query({ gte: 40 }), ["k3", "k4"], "gte");
+      same(await query({ eq: [30] }), ["k2"], "eq");
+      same(await query({ limit: 2 }), ["k0", "k1"], "limit");
+      const all = await adapter.transact((tx) => tx.query("rateLimits", "by_expiresAt"));
+      same(await query({ limit: 2, after: all[1]?._id as string }), ["k2", "k3"], "after");
+      await refused(adapter.transact((tx) => tx.query("rateLimits", "by_nothing" as never)), "an unknown index");
+    });
+
+    always("keeps a job list: pending until it runs, discarded with a failed operation", async () => {
+      const adapter = createAdapter({});
+      const id = await adapter.transact((tx) => tx.schedule(0, { operation: "sweepAuthEvents" }));
+      same(await adapter.transact((tx) => tx.jobPending(id)), true, "the scheduled job is pending");
+      same(adapter.jobs.list().length, 1, "the job list");
+      try {
+        await adapter.jobs.runNext();
+      } catch (error) {
+        // While the audit family is a stub the job itself fails with not_built; any other failure is a real one.
+        if (!isNotBuiltError(error)) throw error;
+      }
+      same(await adapter.transact((tx) => tx.jobPending(id)), false, "the job after it ran");
+      same(await adapter.jobs.runNext(), null, "running the next job of an empty list");
+    });
+
+    // Cases that run the flows: each is pending until every family it needs is built.
+    for (const family of Object.keys(PROBES) as FlowFamily[]) {
+      contractCase(`${family}: its operations return an outcome and are not stubs`, [family], async () => {
+        const adapter = createAdapter({});
+        for (const [operation, probe] of Object.entries(PROBES[family])) {
+          let result: unknown;
+          try {
+            result = await probe(adapter);
+          } catch (error) {
+            if (isNotBuiltError(error)) continue;
+            throw new Error(`${operation} threw instead of returning an outcome: ${error instanceof Error ? error.message : "not an Error"}`);
+          }
+          const shaped =
+            result === null ||
+            (typeof result === "object" && ("outcome" in result || ("users" in result && "nextCursor" in result)));
+          check(shaped, `${operation} returned neither an outcome nor a record`);
+        }
+      });
+    }
+
+    contractCase("sign-in keeps one user and one account for one provider account", SIGN_IN_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const who = profile();
+      await signIn(adapter, who);
+      await signIn(adapter, who);
+      same((await rows(adapter, "accounts")).length, 1, "accounts after two sign-ins by one provider account");
+      same((await rows(adapter, "users")).length, 1, "users after two sign-ins by one provider account");
+      same((await rows(adapter, "sessions")).length, 2, "sessions after two sign-ins");
+    });
+
+    contractCase("sign-in refuses a session id that already exists", SIGN_IN_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const first = await signIn(adapter);
+      const before = (await rows(adapter, "sessions"))[0];
+      const result = await adapter.completeSignIn(profile(), "contract-agent", null, first.sessionId, await nonceHash(newNonce()));
+      same(result.outcome, "session_exists", "the outcome for a session id that exists");
+      const after = await rows(adapter, "sessions");
+      same(after.length, 1, "sessions after the refusal");
+      same(after[0], before, "the existing session after the refusal");
+    });
+
+    contractCase("sign-in stamps the session from the adapter's clock", SIGN_IN_FLOWS, async () => {
+      const adapter = createAdapter({ settings: { sessionLifetimeSeconds: 3_600 } });
+      adapter.clock.set(1_700_000_000_000);
+      await signIn(adapter);
+      const [session] = await rows(adapter, "sessions");
+      same([session?.createdAt, session?.lastActiveAt, session?.expiresAt], [1_700_000_000_000, 1_700_000_000_000, 1_700_003_600_000], "the session's times");
+      same([session?.currentGeneration, session?.lastVerifiedAt], [0, undefined], "a new session's generation and lastVerifiedAt");
+    });
+
+    contractCase("an error thrown by a hook discards the operation's writes", SIGN_IN_FLOWS, async () => {
+      const boom = new Error("contract: the hook fails");
+      const adapter = createAdapter({
+        hooks: {
+          onSignIn: () => {
+            throw boom;
+          },
+        },
+      });
+      const error = await refused(
+        adapter.completeSignIn(profile(), "contract-agent", null, newSessionId(), await nonceHash(newNonce())),
+        "sign-in with a failing hook",
+      );
+      check(error === boom, "the hook's error did not reach the caller");
+      for (const table of ["users", "accounts", "sessions", "authEvents", "rateLimits"] as const) {
+        same((await rows(adapter, table)).length, 0, `${table} after the failed sign-in`);
+      }
+    });
+
+    contractCase("two exchanges of one token started together give one rotation and one grace or reuse outcome", SESSION_FLOWS, async () => {
+      const adapter = createAdapter({ settings: { refreshReuseGraceSeconds: GRACE_SECONDS } });
+      const { sessionId, nonce } = await signIn(adapter);
+      const token = await candidate(sessionId, 0, nonce);
+      const [a, b] = await Promise.all([
+        adapter.exchangeRefresh(sessionId, [token], await nonceHash(newNonce())),
+        adapter.exchangeRefresh(sessionId, [token], await nonceHash(newNonce())),
+      ]);
+      const outcomes = [a.outcome, b.outcome];
+      same(outcomes.filter((outcome) => outcome === "rotated").length, 1, "exchanges that rotated");
+      check(outcomes.some((outcome) => outcome === "grace" || outcome === "reuse"), `the other exchange gave ${outcomes.join(", ")}`);
+      same((await rows(adapter, "sessions"))[0]?.currentGeneration, 1, "the session's generation after two exchanges of one token");
+    });
+
+    contractCase("a reuse outcome is returned, not thrown, and its revocation commits", SESSION_FLOWS, async () => {
+      const adapter = createAdapter({ settings: { refreshReuseGraceSeconds: GRACE_SECONDS } });
+      const { sessionId, nonce } = await signIn(adapter);
+      const old = await candidate(sessionId, 0, nonce);
+      const rotated = await adapter.exchangeRefresh(sessionId, [old], await nonceHash(newNonce()));
+      same(rotated.outcome, "rotated", "the first exchange");
+      adapter.clock.advance((GRACE_SECONDS + 1) * 1_000);
+      const reused = await adapter.exchangeRefresh(sessionId, [old], await nonceHash(newNonce()));
+      same(reused.outcome, "reuse", "the exchange of a superseded token after the window");
+      const [session] = await rows(adapter, "sessions");
+      same([typeof session?.revokedAt, session?.revokeReason], ["number", "refresh_reuse"], "the revocation after the reuse outcome");
+      same((await adapter.checkSession(sessionId)).outcome, "not_live", "checkSession after the revocation");
+    });
+  });
+
+  return { cases, pending };
+}

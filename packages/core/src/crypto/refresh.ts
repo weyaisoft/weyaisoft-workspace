@@ -12,18 +12,10 @@ const GEN = /^(?:0|[1-9][0-9]{0,8})$/;
 const B64_43 = /^[A-Za-z0-9_-]{43}$/;
 const MAX_GENERATION = 999_999_999;
 
-declare const verified: unique symbol;
+// The branded type is declared under storage, which may import nothing from crypto; only verifyRefresh below makes one.
+import type { VerifiedCandidate } from "../storage/verified-candidate.js";
 
-/**
- * A refresh token whose MAC verified for the session id named in uat: its generation and the hash of its
- * nonce. Only verifyRefresh makes one, so a storage operation typed to take it cannot be handed an
- * unverified value. It carries no sid; the sid check happens inside verifyRefresh.
- */
-export type VerifiedCandidate = {
-  readonly generation: number;
-  readonly nonceHash: string;
-  readonly [verified]: true;
-};
+export type { VerifiedCandidate };
 
 function requireFields(sid: string, gen: number, nonce: string, what: string): void {
   if (typeof sid !== "string" || !SID.test(sid)) throw new TypeError(`${what}: the session id must be 22 base64url characters`);
