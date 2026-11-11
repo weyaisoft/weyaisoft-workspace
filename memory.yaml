@@ -51,6 +51,14 @@ open_questions: []
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
+  - id: goal27c_screen_menus
+    outcome: "Goal 27 slice c (REQ-0022, REQ-0023) - the screen check runs on the store-backed shell at 1440 and 375 px with every menu, submenu and dialog open: each fits the screen, nothing in it is cut off, Escape closes it and focus returns to the capsule that opened it."
+    status: in_progress
+    acceptance_check: "node screen-check.mjs --store URL --profile NAME passes on a copy of the app's database at 1440 and 375 px, opening every distinct menu on the first page, its submenus and every dialog their items open, while the browser refuses every write so the copy's world revision is unchanged; --faults catches a menu pushed off screen and a cut-off menu label; the image-file run the PR gate makes still passes."
+    evidence:
+      - "Built on branch feat/screen-menus."
+      - "Store-backed run (app/screen-check.mjs --store http://127.0.0.1:3497 --profile owner, the copy of the app's database at temp/cas-demo): exit 0; the snapshot's pages passed at 1440 and 375 px, and on the live shell 8 distinct menus and 15 distinct dialogs passed at each width, among them Save layout, Rename and each Hide confirmation; read_world_revision 11 before and after."
+    blockers: []
   - id: goal26a_store_audit
     outcome: "Goal 26 slice a (REQ-0024, REQ-0025, ARC-0014) - the store audits itself after commits: the whole materialised world is checked again in batches, one per scheduled run, and the report names what a corrupted store holds that the rules refuse."
     status: done

@@ -16583,7 +16583,7 @@ files:
   - id: TST-0018
     reviewed_revision: 6
     review_note: Ticket 2095 - exercise the header brand alongside the other focus stops in forward and reverse walks.
-  reviewed_sha256: b24ec3801435dd3edf8984d2ad177e410472d784d5ed94ec30e132bd617ae8bc
+  reviewed_sha256: 98292d414f0e0c1cf661448f20ff9fb66591906325876d3175fe7502938c64d0
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -122531,7 +122531,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: a82283c26d7e40372561ab0febd7ef18eb4e32d09046c1bdfbaf45292ab16ae3
+  reviewed_sha256: 6114e5bfbb8ecfc7f2d4c21c7a81a98b5436f8129e3446f101476f7a21e29251
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
