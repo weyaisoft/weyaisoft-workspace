@@ -104393,7 +104393,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental labels.
-  reviewed_sha256: ff1740ca56743ab2a1198ffb574edc24d58b17ec4afc3caaf28ad74a42b64808
+  reviewed_sha256: 02cda456bea522e8172bdc4cb121abd3f49bdd964c67e39fdc1e583f3b71f4f1
 - path: crates/capsule-compiler/src/contrast.rs
   role: implementation
   mode: inline
@@ -112986,7 +112986,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
-  reviewed_sha256: 02e012b25926ba69ae1a2bcd43ede129415f634cd6eb7cc903f42b85a091356d
+  reviewed_sha256: 76bd7d75276800a5d5c82abd663a82049507e4ae261f80b11009dedcf37b7e63
 - path: crates/capsule-runtime/tests/token.rs
   role: test
   mode: inline
