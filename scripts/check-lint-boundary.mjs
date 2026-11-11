@@ -67,6 +67,18 @@ const BAD = [
   ["core-library-uses-local-storage", "core-globals", "'localStorage'"],
   ["core-library-uses-session-storage", "core-globals", "'sessionStorage'"],
   ["cli-imported-by-core-test", "cli-private", "'../src/cli/bin.js'"],
+  ["require-in-component", "typescript(no-require-imports)", "require"],
+  ["require-of-adapter", "typescript(no-require-imports)", "require"],
+  ["core-library-reads-global-this-property", "core-globals", "'globalThis.process'"],
+  ["core-library-reads-global-this-string-key", "core-globals", "'globalThis.process'"],
+  ["core-library-destructures-global-this", "core-globals", "'globalThis.process'"],
+  ["core-library-reads-self-property", "core-globals", "'self.localStorage'"],
+  ["core-storage-imports-core-root", "component-no-signing", "'../index.js'"],
+  ["core-storage-imports-testing", "component-no-signing", "'../testing/index.js'"],
+  ["component-imports-client", "component-no-signing", "'../client/http-actions.js'"],
+  ["component-reach-from-test-folder-in-client", "component-reach", "'signOut'"],
+  ["core-library-imports-convex-by-path", "core-library", "imports nothing from convex"],
+  ["core-library-imports-react-by-path", "core-library", "imports nothing from react"],
   ["cli-imported-by-core-library", "cli-private", "'./cli/bin.js'"],
   ["cli-imported-by-convex", "cli-private", "'@evo-auth/core/cli'"],
   ["nitro-imported-by-component", "no-nitro", "'nitropack'"],
@@ -176,7 +188,7 @@ function lintFixtures(workDir) {
     const text = `${diagnostic.message} ${diagnostic.help ?? ""}`.trim();
     const key = `${kind}/${name}`;
     if (!byCase.has(key)) byCase.set(key, []);
-    byCase.get(key).push({ tag: TAG.exec(text)?.[1] ?? null, text, line: diagnostic.labels?.[0]?.span?.line });
+    byCase.get(key).push({ tag: TAG.exec(text)?.[1] ?? diagnostic.code ?? null, text, line: diagnostic.labels?.[0]?.span?.line });
   }
   return byCase;
 }
@@ -239,7 +251,7 @@ function checkEverything(workDir) {
     const wanted = diagnostics.find((entry) => entry.tag === tag && entry.text.includes(text));
     const stray = diagnostics.filter((entry) => entry.tag !== tag);
     if (!wanted) {
-      console.log(`  FAIL ${name} did not fail with [evo-auth/${tag}] containing "${text}" (got: ${diagnostics.map((entry) => entry.text).join("; ") || "no diagnostic"})`);
+      console.log(`  FAIL ${name} did not fail with rule ${tag} containing "${text}" (got: ${diagnostics.map((entry) => entry.text).join("; ") || "no diagnostic"})`);
       failed = true;
     } else if (stray.length > 0) {
       console.log(`  FAIL ${name} also failed another rule: ${stray.map((entry) => entry.text).join("; ")}`);

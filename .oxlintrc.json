@@ -32,7 +32,8 @@
           }
         ]
       }
-    ]
+    ],
+    "typescript/no-require-imports": "error"
   },
   "overrides": [
     {
@@ -96,6 +97,14 @@
                   "@evo-auth/react",
                   "@evo-auth/react/*"
                 ],
+                "message": "[evo-auth/core-library] core library code imports nothing from react"
+              },
+              {
+                "regex": "^(\\.\\./)+(packages/)?convex(/.*)?$",
+                "message": "[evo-auth/core-library] core library code imports nothing from convex"
+              },
+              {
+                "regex": "^(\\.\\./)+(packages/)?react(/.*)?$",
                 "message": "[evo-auth/core-library] core library code imports nothing from react"
               },
               {
@@ -171,6 +180,14 @@
                 "message": "[evo-auth/core-library] core library code imports nothing from react"
               },
               {
+                "regex": "^(\\.\\./)+(packages/)?convex(/.*)?$",
+                "message": "[evo-auth/core-library] core library code imports nothing from convex"
+              },
+              {
+                "regex": "^(\\.\\./)+(packages/)?react(/.*)?$",
+                "message": "[evo-auth/core-library] core library code imports nothing from react"
+              },
+              {
                 "group": [
                   "**/crypto",
                   "**/crypto.*",
@@ -193,6 +210,18 @@
               {
                 "regex": "^[^./]",
                 "message": "[evo-auth/core-library] core library code imports no other package: it has no runtime dependency and no framework"
+              },
+              {
+                "regex": "^\\.\\./index(\\.[cm]?[jt]s)?$",
+                "message": "[evo-auth/component-no-signing] core's storage entry does not import the core root, which re-exports crypto and the pipeline"
+              },
+              {
+                "group": [
+                  "**/testing",
+                  "**/testing.*",
+                  "**/testing/**"
+                ],
+                "message": "[evo-auth/component-no-signing] core's storage entry does not import the testing module"
               }
             ]
           }
@@ -350,6 +379,10 @@
                   "**/pipeline/**"
                 ],
                 "message": "[evo-auth/component-no-signing] the component's function files import none of the crypto, keys, secrets, tokens or pipeline modules, by any path"
+              },
+              {
+                "regex": "^\\.{1,2}/(.*/)?client(/.*)?$",
+                "message": "[evo-auth/component-no-signing] the component's function files do not import the client folder"
               }
             ]
           }
@@ -419,9 +452,11 @@
         "**/packages/convex/src/component/**",
         "**/packages/convex/src/client/http-actions.ts",
         "**/packages/convex/src/client/storage-adapter.ts",
-        "**/test/**",
-        "**/*.test.*",
-        "**/*.spec.*"
+        "**/packages/convex/test/**",
+        "**/packages/convex/**/*.test.*",
+        "**/packages/convex/**/*.spec.*",
+        "**/examples/*/convex/**/*.test.*",
+        "**/examples/*/convex/**/*.spec.*"
       ],
       "rules": {
         "no-restricted-properties": "off"
@@ -525,6 +560,129 @@
             "name": "sessionStorage",
             "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
           }
+        ],
+        "no-restricted-properties": [
+          "error",
+          {
+            "object": "globalThis",
+            "property": "process",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "globalThis",
+            "property": "Buffer",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "globalThis",
+            "property": "global",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "globalThis",
+            "property": "__dirname",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "globalThis",
+            "property": "__filename",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "globalThis",
+            "property": "require",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "globalThis",
+            "property": "module",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "globalThis",
+            "property": "setImmediate",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "globalThis",
+            "property": "window",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "globalThis",
+            "property": "document",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "globalThis",
+            "property": "localStorage",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "globalThis",
+            "property": "sessionStorage",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "self",
+            "property": "process",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "self",
+            "property": "Buffer",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "self",
+            "property": "global",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "self",
+            "property": "__dirname",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "self",
+            "property": "__filename",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "self",
+            "property": "require",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "self",
+            "property": "module",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "self",
+            "property": "setImmediate",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "self",
+            "property": "window",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "self",
+            "property": "document",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "self",
+            "property": "localStorage",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          },
+          {
+            "object": "self",
+            "property": "sessionStorage",
+            "message": "[evo-auth/core-globals] core library code uses only WebCrypto, fetch and the Fetch types, not Node or DOM globals"
+          }
         ]
       }
     },
@@ -535,7 +693,8 @@
         "**/packages/core/src/**/*.spec.*"
       ],
       "rules": {
-        "no-restricted-globals": "off"
+        "no-restricted-globals": "off",
+        "no-restricted-properties": "off"
       }
     }
   ]
