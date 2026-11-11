@@ -2,7 +2,7 @@
  "built_against": {
   "core": 12,
   "schema_index": "e9a7908235110337c25b338948bc91cf5277bd25f3102803eeae14d03de1b267",
-  "setting_catalogue": 8
+  "setting_catalogue": 9
  },
  "capsules": {
   "acme.heatmap.main": {
@@ -7468,6 +7468,14 @@
    "setting.settings.summonable.label": {"source":{"path":"/entries/setting.settings.summonable.label","text":"en-GB"},"text":"Summonable"},
    "setting.state.fold_kept.help": {"source":{"path":"/entries/setting.state.fold_kept.help","text":"en-GB"},"text":"Fold kept (state): one of database, device, none. It can be set for everyone or just for you."},
    "setting.state.fold_kept.label": {"source":{"path":"/entries/setting.state.fold_kept.label","text":"en-GB"},"text":"Fold kept"},
+   "setting.state.history.help": {"source":{"path":"/entries/setting.state.history.help","text":"en-GB"},"text":"Keep history (state): when on, the app records this capsule's settings, place and signals each time any of them changes, so you can see how it was at an earlier time. Secret values are never recorded. It can be set for everyone or just for you."},
+   "setting.state.history.label": {"source":{"path":"/entries/setting.state.history.label","text":"en-GB"},"text":"Keep history"},
+   "setting.state.history_count.help": {"source":{"path":"/entries/setting.state.history_count.help","text":"en-GB"},"text":"History records kept (state): when History kept is count, how many of this capsule's newest records are kept; older ones are dropped. Default 100."},
+   "setting.state.history_count.label": {"source":{"path":"/entries/setting.state.history_count.label","text":"en-GB"},"text":"History records kept"},
+   "setting.state.history_keep.help": {"source":{"path":"/entries/setting.state.history_keep.help","text":"en-GB"},"text":"History kept (state): how long this capsule's recorded history lasts - for you on every device (person), on this device only (device), until the app closes (session), the newest so many records (count) or records from the last so long (span). Default person. It can be set for everyone or just for you."},
+   "setting.state.history_keep.label": {"source":{"path":"/entries/setting.state.history_keep.label","text":"en-GB"},"text":"History kept"},
+   "setting.state.history_span_ms.help": {"source":{"path":"/entries/setting.state.history_span_ms.help","text":"en-GB"},"text":"History time kept (state): when History kept is span, how far back this capsule's records are kept; older ones are dropped. Default one day."},
+   "setting.state.history_span_ms.label": {"source":{"path":"/entries/setting.state.history_span_ms.label","text":"en-GB"},"text":"History time kept"},
    "setting.state.loading_after_ms.help": {"source":{"path":"/entries/setting.state.loading_after_ms.help","text":"en-GB"},"text":"Loading after ms (state): a duration. It can be set for everyone or just for you."},
    "setting.state.loading_after_ms.label": {"source":{"path":"/entries/setting.state.loading_after_ms.label","text":"en-GB"},"text":"Loading after ms"},
    "setting.state.reduced_motion.help": {"source":{"path":"/entries/setting.state.reduced_motion.help","text":"en-GB"},"text":"Reduced motion (state): one of follow_device, on, off. It can be set for everyone or just for you."},

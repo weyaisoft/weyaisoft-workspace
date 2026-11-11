@@ -11,10 +11,11 @@ lands. Reviews run only through this session's own Agent tool, on Claude models.
 InterChat seats, or any agent outside this session, even where `agents.json` maps a role elsewhere (owner,
 2026-11-07).
 
-## One builder, one reviewer
+## One builder, reviewers on the side
 
-owner: the builder does all the work and one sub-agent reviews it. Never more than one sub-agent, and never a
-sub-agent for building, scouting, lookups or bulk reading; those are the builder's.
+owner: the builder does all the work and sub-agents review and check it, at most 3 running at once in total, never a
+4th (owner, 2026-11-10), and never a sub-agent for building, scouting, lookups or bulk reading; those are the
+builder's.
 
 The reviewer is `roadshow-progress:review-high` (Opus, no edit tools); if it isn't available, `general-purpose` with
 `model: "opus"`, told in the brief that it must not edit. One run covers the code review and, for anything owner will

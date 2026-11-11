@@ -9,12 +9,14 @@ import { type Infer as __Infer } from "spacetimedb";
 import AdoptShippedCoreReducer from "../adopt_shipped_core_reducer";
 import ApplyChangeSetReducer from "../apply_change_set_reducer";
 import LoadWorldBatchReducer from "../load_world_batch_reducer";
+import RecordLiveStateReducer from "../record_live_state_reducer";
 import RollbackCapsulesReducer from "../rollback_capsules_reducer";
 import UndoChangeSetReducer from "../undo_change_set_reducer";
 
 export type AdoptShippedCoreParams = __Infer<typeof AdoptShippedCoreReducer>;
 export type ApplyChangeSetParams = __Infer<typeof ApplyChangeSetReducer>;
 export type LoadWorldBatchParams = __Infer<typeof LoadWorldBatchReducer>;
+export type RecordLiveStateParams = __Infer<typeof RecordLiveStateReducer>;
 export type RollbackCapsulesParams = __Infer<typeof RollbackCapsulesReducer>;
 export type UndoChangeSetParams = __Infer<typeof UndoChangeSetReducer>;
 

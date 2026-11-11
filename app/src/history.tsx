@@ -26,6 +26,7 @@ import { SettingEditContext } from './setting-field'
 import { HISTORY_COUNTS, HISTORY_LIMIT, loadHistory, settingValuesAsOf, undoChangeSet, type HistoryEntry } from './store'
 import { ROLLBACK_WORDS, RollbackPanel, undoHideRefusal, type RollbackState } from './rollback'
 import { CompareTimes, type CompareState } from './history-diff'
+import { WhereWasIt, type WhereState } from './live-history'
 import { REDRAW_WORDS, RedrawContext } from './redraw'
 
 export { HISTORY_LIMIT }
@@ -74,7 +75,8 @@ export const offersUndo = (entry: HistoryEntry, profile: string) => entry.made_b
 
 // A History capsule's state that outlives a redraw: its last read, its rollback panel, and the element that had focus (by its
 // data-history-focus key), with whether focus should move there now.
-interface HistoryState extends RollbackState { read?: { at: string; entries?: HistoryEntry[]; error?: string }; compare?: CompareState }
+interface HistoryState extends RollbackState { read?: { at: string; entries?: HistoryEntry[]; error?: string }; compare?: CompareState
+  where?: WhereState }
 interface HistoryFocus { current?: string; move?: boolean }
 export interface HistoryMemory {
   states: ReadonlyMap<string, HistoryState>
@@ -179,7 +181,10 @@ export function History({ view }: { view: RendererView }) {
   if (!past && read!.error !== undefined) return <p className="history-note" role="alert">{fill(said(view.word, WORDS.failed), { reason: read!.error })}</p>
   const entries = past ?? read!.entries!
   const rows = historyRows(entries, view.word)
-  if (!rows.length) return <p className="history-note">{said(view.word, WORDS.none)}</p>
+  // Goal 24e: a live history is kept apart from the saved changes, so Where was it? shows with or without any listed.
+  const where = view.world && <WhereWasIt id={`${prefix}-where`} address={store.address} world={view.world} word={view.word}
+    state={state.where ?? {}} set={patch => update(previous => ({ where: patch(previous.where ?? {}) }))} />
+  if (!rows.length) return <div ref={list} className="history"><p className="history-note">{said(view.word, WORDS.none)}</p>{where}</div>
   const control = (revision: number, words: string, label?: string) => <button type="button" className="reset-link history-rollback"
     data-focus-stop="" data-history-focus={`rollback:${revision}`} aria-label={label} aria-expanded={state.open === revision}
     aria-controls={state.open === revision ? `${prefix}-rollback-${revision}` : undefined} onClick={() => toggle(revision)}>{words}</button>
@@ -192,6 +197,7 @@ export function History({ view }: { view: RendererView }) {
   <CompareTimes id={`${prefix}-compare`} address={store.address} world={view.world} word={view.word}
     oldest={entries[entries.length - 1].saved_ms} newest={entries[0].saved_ms} state={state.compare ?? {}}
     set={patch => update(previous => ({ compare: patch(previous.compare ?? {}) }))} />
+  {where}
   <ol className="history-list" aria-label={view.title}>
     {rows.map((row, n) => {
       const refusal = undoing.get(row.revision)?.error

@@ -679,6 +679,7 @@ decisions:
     consequences:
       - Supersedes dev_team_roles, role_workflow_skills, efficiency_rules, review_on_sol, terra_browser_testing, interchat_github_pr, independent_subagent_signoff, team_balance, fast_dev_seat, spec_stage_seats, interchat_scout, scout_stage_and_hosted_seats, merge_rounds_skip_qa, fresh_seat_pool, standing_lead_rules_from_owner (owner's standing rules now live in his own global instructions) and codex_findings_to_backlog (a Codex PR finding below P1 now becomes a PRD/triage.md row; a P1 that corrupts data, leaks a secret or breaks main is fixed before merging).
       - InterChat's client setting enabled=false is set for agent Capsuleer only (revision 2462), and .claude/settings.local.json overrides the plugin path for this project; other projects keep InterChat.
+      - "2026-11-10 - owner raised the count: at most 3 internal sub-agents running at once in total, never more; they still review and check, never build (AGENTS.md, skills capsuleer-build and capsuleer-review, HANDOVER.md)."
       - Tickets 2785 (command line) and 2788 (Hide asks first) stay open on InterChat's board, unworked; their saved work (0bb22634 on seat/cap-w66/ticket-2785, ba3fa9a1 on seat/cap-w67/ticket-2788) is the starting point for building them here.
   - id: no_caps_without_evidence
     date: "2026-11-07"
@@ -1332,6 +1333,44 @@ decisions:
     consequences:
       - "fork/capsule-store/src/lib.rs (rollback, definition_at), src/module.rs (rollback_plan, rollback_capsules), crates/capsule-compiler/src/resolve.rs (capsule_references made public), app/src/store.ts (rollbackPlan, saveRollback's definitions), app/src/rollback.tsx, the panel's words in packages/cas/frame/text.en-GB.json, and regenerated store bindings."
       - "A capsule edited since but last written before the log began can't be rolled back; the log would need its baseline (PRD/triage.md)."
+  - id: live_state_history
+    date: "2026-11-10"
+    title: A capsule's live state is recorded as dated observations, kept where state.history_keep says, and answered only within the times it covers
+    status: accepted
+    context: >-
+      Goal 24 slice e (REQ-0045) asks for opt-in live-state history per capsule - its resolved state, box and signals,
+      recorded whenever any of them changes, with a retention of a span, a count, or a session, device or person lifetime
+      - and an as-of answer that returns no record with the covered range for a time outside it, never the current or a
+      guessed state. Histories belong to the profile, can't be read by other profiles and never hold secret values.
+      capsule_caches says resolved values are never stored as copies in the Fork.
+    decision: >-
+      Decided by the builder (wwud; owner can overturn). Catalogue v9 adds state.history (off by default),
+      state.history_keep (person by default; device, session, count or span), state.history_count and
+      state.history_span_ms. The app records a capsule that switches it on - its resolved settings less every one the
+      image marks confidential, its box in page pixels (null while not drawn) and its signals - after each commit, resize
+      or document resize, at most once a frame, when the record differs from the last; never while a redraw shows a past
+      revision, and never for a secret capsule. Session histories stay in the page's memory and device ones in
+      localStorage; person, count and span go to the store's record_live_state, which stamps the time, refuses a secret
+      capsule or value, and drops what the retention lets go in the same transaction. Each record covers from its time
+      to its held_ms, the last time the app saw that state. A record equal to the last adds none but moves the last one's
+      held_ms on to now; a record that differs moves it on to now too, the moment the state changed. The app records the
+      state it shows again as the page is hidden or goes away (keepalive) and before Where was it? reads. The first
+      record a page sends for a capsule, and the first after its recording pauses (a redraw, or the capsule stops keeping
+      a history), is fresh: it is always added and never moves an earlier record's held_ms, so the time the app wasn't
+      showing the capsule (closed, crashed or showing a past revision) stays a gap no record covers. A span lets go the
+      times before now less the last record's span_ms at read time too, dropping a record whose coverage ended before
+      then. live_history_as_of reads only the asking profile's records and answers the last one at or before the time
+      while its coverage lasts; a time outside the covered range, or in a gap, is refused, naming the range and the gap.
+      Where was it? takes a UK time as the whole second it names: it asks at that second's last millisecond, and at the
+      history's end or a gap's start when that falls within the second. A record is a dated
+      observation of what was shown, read only as history and never as the current value, so capsule_caches still holds:
+      nothing reads it back in place of resolving the capsule. The History page's Where was it? form takes a capsule and a
+      UK time and shows the record then, or the range, or that none is kept.
+    consequences:
+      - "fork/capsule-store/src/lib.rs (record_live_state, live_history_as_of), src/module.rs (the live_history table, reducer and procedure), tests/live_history.rs, app/src/live-history.tsx, app/src/store.ts (recordLiveState, liveHistoryAsOf), app/src/App.tsx, app/src/history.tsx, app/src/signals.ts (values), the regenerated bindings, catalogue v9 with setting-migration-9.json and releases/settings-8.json, 21 words in packages/cas/frame/text.en-GB.json."
+      - "A time after the last time a capsule's state was seen is outside its history, not guessed: the app may have stopped showing the capsule then. A page that closes without its pagehide record (a crash) leaves the history ending at the last record before it."
+      - "Review round 1 found three gaps, fixed here: times after a capsule's last change were refused although the app still showed that state (held_ms and the confirm on hide and before reading); a UK time's whole second was read at its first millisecond (whole-second asking); and a span only dropped records when the next one came (span_ms and read-time coverage)."
+      - "Review round 2 found that a page reopened on the same state stretched the record from before it closed over the closed time. Fixed with the fresh flag on record_live_state and per-record coverage, so that time is a gap and Where was it? names it."
   - id: redraw_from_content_history
     date: "2026-11-10"
     title: A redraw draws the whole app as of a revision from content history, in place and read-only, refusing what the log can't give

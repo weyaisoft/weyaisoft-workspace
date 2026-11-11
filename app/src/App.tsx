@@ -34,6 +34,7 @@ import { floatingLabel } from './capsule-machines'
 import { useBarSizes } from './bar-size'
 import { useLayoutBoxes } from './spatial'
 import { useSignals, type Status } from './signals'
+import { useLiveHistory } from './live-history'
 import { capsuleState, isEmpty, StoreStateContext, useOverdue, type CapsuleState, type StoreState } from './capsule-state'
 import { countBadge, drawsOutputs, statusLine } from './status-line'
 import { fittedImage, type StoredValueError } from './store'
@@ -370,6 +371,12 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
     status: id => barRuntime?.leftOut?.[id] !== undefined || barRuntime?.errorFor(id) !== undefined ? 'error'
       : (elements.current.get(id)?.dataset.capsuleState as Status | undefined) ?? 'ready',
   }, barRuntime?.raise)
+  // Goal 24e: each capsule that keeps a live history is recorded as it is drawn now - never a redraw of a past revision.
+  const redrawing = !!useContext(RedrawContext)?.state?.drawn
+  useLiveHistory(image, store?.address, id => {
+    const element = elements.current.get(id)
+    return element?.isConnected && element.getClientRects().length ? measureCapsule(id, element).box : undefined
+  }, id => signals.values(id), redrawing)
   const states = useMemo(() => ({ ...storeState, changed: signals.refresh }), [storeState, signals])
   // What a live machine run asks the app to do (goal 13): its notices show with the store's own.
   const effectNotices = useEffectHandlers(barRuntime, image, locale, pages, frame.choosePage, elements.current, root, signals)
