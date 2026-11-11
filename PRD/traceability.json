@@ -6246,7 +6246,7 @@
         },
         {
           "id": "IMP-0032",
-          "reviewed_revision": 8,
+          "reviewed_revision": 9,
           "review_note": "Advanced at the merge of the records pass after the first builds (e79f18a), which reworded the item to describe the merged code or to add rules for tasks not yet built; this file needed no change for it."
         },
         {
@@ -6520,7 +6520,7 @@
         },
         {
           "id": "IMP-0032",
-          "reviewed_revision": 8,
+          "reviewed_revision": 9,
           "review_note": "Advanced at the merge of the records pass after the first builds (e79f18a), which reworded the item to describe the merged code or to add rules for tasks not yet built; this file needed no change for it."
         },
         {
@@ -8971,7 +8971,7 @@
         },
         {
           "id": "TST-0008",
-          "reviewed_revision": 9,
+          "reviewed_revision": 10,
           "review_note": "Advanced at the merge of the records pass after the first builds (e79f18a), which reworded the item to describe the merged code or to add rules for tasks not yet built; this file needed no change for it."
         },
         {
@@ -64131,11 +64131,11 @@
         },
         {
           "id": "DOC-0004",
-          "reviewed_revision": 18,
+          "reviewed_revision": 19,
           "review_note": "Advanced at the merge of the records pass after the first builds (e79f18a), which reworded the item to describe the merged code or to add rules for tasks not yet built; this file needed no change for it."
         }
       ],
-      "reviewed_sha256": "105bb96c15354fe148149eee0dfd19a75c1bb1a084889007308722968032606a"
+      "reviewed_sha256": "6ee0a7fc86aeb434f02ef6e0f64efe5f719cbc508185d06d3a114cd89a133269"
     },
     {
       "path": "PRD/prd.json",

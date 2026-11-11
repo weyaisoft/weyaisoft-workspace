@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 18,
+  "revision": 19,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -3134,8 +3134,8 @@
         {
           "id": "IMP-0032",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read IMP-0032 r8: validateRedirect(value, { config, relativeOnly }); the ASCII-only relative rule; the parser written-back form for absolute values; start validates only a present redirect parameter; table additions. In this item: updated in the same pass to match."
+          "reviewed_revision": 9,
+          "review_note": "Read IMP-0032 r9: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0029",
@@ -4000,8 +4000,8 @@
         {
           "id": "IMP-0032",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read IMP-0032 r8: validateRedirect(value, { config, relativeOnly }); the ASCII-only relative rule; the parser written-back form for absolute values; start validates only a present redirect parameter; table additions. In this item: updated in the same pass to match."
+          "reviewed_revision": 9,
+          "review_note": "Read IMP-0032 r9: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0039",
@@ -4864,11 +4864,11 @@
     },
     {
       "id": "IMP-0032",
-      "revision": 8,
+      "revision": 9,
       "kind": "task",
       "title": "Redirect validation",
       "description": "Builds: validateRedirect(value, { config, relativeOnly }) of ARC-0033, returning a safe target or the afterSignInUrl fallback together with a flag saying it fell back (the caller records redirect_fallback with no copy of the value). The config, the validated config of ARC-0004, supplies allowedRedirectOrigins and afterSignInUrl. A relative value starts with exactly one /, does not start with // or /\\, and contains no backslash, no ASCII control character and no whitespace anywhere (browsers drop tabs and newlines, so /<tab>/host would become //host). A relative value also contains only characters U+0021 to U+007E, because the target goes into a Location header and a header value cannot carry anything else; a path with other characters is sent percent-encoded, which is what the browser's location gives. An absolute value must be an http or https URL without user information whose origin equals one in allowedRedirectOrigins; there are no patterns. An absolute value is accepted only when it is written in the form the URL parser writes it back, or as the bare listed origin, which is how a different case or port is refused; the browser's location.href is always in that form. Values over 2,048 characters are refused. The start route uses it, only when the redirect parameter is present (an absent one uses afterSignInUrl with no redirect_fallback event and no bucket), before sealing the redirect into the sign-in cookie, the callback uses only the sealed value, and the handshake allows relative values only. Paths it may change: packages/core/src/redirect/**, packages/core/test/redirect/**. Done when: pnpm test:core test/redirect passes: a table of accepted values and of refused values (protocol-relative, backslash, tab inside, control character, userinfo, other origin, prefix and suffix variants, case differences, over 2,048 characters, a non-ASCII path, an absolute value not in the parser's written-back form), with the percent-encoded form of the non-ASCII path and the bare listed origin among the accepted values. Role: complex-coding. Tests it writes: TST-0008.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -4976,9 +4976,24 @@
         {
           "revision": 8,
           "summary": "D-redirect (lead ruling after the redirect review), which lifts point E's freeze for exactly these lines: the call is validateRedirect(value, { config, relativeOnly }); a relative value contains only U+0021 to U+007E; an absolute value is accepted only in the URL parser's written-back form or as the bare listed origin; the start route calls it only when the redirect parameter is present; the test tables gain the cases. Origins recomputed: BRN-0021, BRN-0033 now reachable through the links added in the records pass after the first builds."
+        },
+        {
+          "revision": 9,
+          "summary": "Built and merged as 3949804 (code) after review round 2 passed; the text rule moved to redirect/target.ts in 398ecb9 and is shared with the config validator. Status moved to implemented with evidence; the contract is unchanged."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "packages/core/src/redirect/index.ts",
+          "check": "pnpm test:core test/redirect --bail 1 passed 230 tests in 1 file on the merged result 3949804; review round 1 failed on c7bd6be (a non-ASCII relative path was accepted), round 2 passed on 78ee460",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/src/redirect/target.ts",
+          "check": "The rule for the text of a target, shared with the config validator since 398ecb9: pnpm test:core test/config test/redirect --bail 1 passed 480 tests in 3 files on the merged result; review round 2 passed on 7e4831c, where validateRedirect was compared with its earlier version on 3,000,120 cases with no difference",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0033",
@@ -5354,8 +5369,8 @@
         {
           "id": "IMP-0032",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read IMP-0032 r8: validateRedirect(value, { config, relativeOnly }); the ASCII-only relative rule; the parser written-back form for absolute values; start validates only a present redirect parameter; table additions. In this item: updated in the same pass to match."
+          "reviewed_revision": 9,
+          "review_note": "Read IMP-0032 r9: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0034",
@@ -8192,11 +8207,11 @@
     },
     {
       "id": "TST-0008",
-      "revision": 9,
+      "revision": 10,
       "kind": "automated_test",
       "title": "The redirect rule rejects everything it should",
       "description": "Layer: core unit. Proves: validateRedirect accepts only relative paths and exact allowed origins, and falls back for the rest. How: Call validateRedirect(value, { config, relativeOnly }) with a validated config. Table of accepted values (/, /a?b=c#d, the percent-encoded path /caf%C3%A9, an exact allowed origin as the bare listed origin and in the form the URL parser writes back, with a path) and refused values: //evil.com, /\\evil.com, a tab or newline after the first slash, any control character, https://evil.com, a URL with user information, javascript: and data: URLs, an allowed origin with a prefix or suffix added, a different case or port, an allowed origin not written in the parser's form (an upper-case host, a default port written out), a subdomain, 2,049 characters, and the non-ASCII path /café. Also check the handshake mode refuses absolute URLs. Passes when: every refused value returns the afterSignInUrl fallback with the fallback flag set, every accepted value is returned unchanged, and the handshake mode accepts relative values only. Written by IMP-0032.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -8262,8 +8277,8 @@
         {
           "id": "IMP-0032",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read IMP-0032 r8: validateRedirect(value, { config, relativeOnly }); the ASCII-only relative rule; the parser written-back form for absolute values; start validates only a present redirect parameter; table additions. In this item: updated in the same pass to match."
+          "reviewed_revision": 9,
+          "review_note": "Read IMP-0032 r9: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "history": [
@@ -8302,9 +8317,19 @@
         {
           "revision": 9,
           "summary": "D-redirect (lead ruling after the redirect review), which lifts point E's freeze for exactly these lines: the call form validateRedirect(value, { config, relativeOnly }); the refused table gains a non-ASCII path and an absolute value not in the parser's written-back form; the accepted table gains the percent-encoded path and the bare listed origin. Origins recomputed: BRN-0021, BRN-0033 now reachable through the links added in the records pass after the first builds."
+        },
+        {
+          "revision": 10,
+          "summary": "Written by IMP-0032 and passing on the merged results 3949804 and 398ecb9. Status moved to implemented with evidence; the contract is unchanged."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "packages/core/test/redirect/redirect.test.ts",
+          "check": "pnpm test:core test/redirect --bail 1 passed 230 tests in 1 file on 3949804 and again inside the 480 tests of test/config and test/redirect on 398ecb9",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0009",
