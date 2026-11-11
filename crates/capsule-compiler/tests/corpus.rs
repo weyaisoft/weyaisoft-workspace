@@ -32,6 +32,22 @@ impl Drop for Copy {
     }
 }
 
+/// FAIL-0020: a cache's two ports sharing a type variable with different value types are refused once, at the port,
+/// not once per pass over the cache (the log saw nine copies).
+#[test]
+fn a_shared_type_mismatch_is_refused_once_per_port() {
+    let invalid = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../capsuleer-schemas/examples/invalid");
+    for name in ["cache-type-mismatch.json", "value-types-canonical-differs.json"] {
+        let run = capc(&["check", invalid.join(name).to_str().unwrap()]);
+        let stdout = String::from_utf8_lossy(&run.stdout);
+        let refusals: Vec<&str> = stdout.lines().filter(|l| l.starts_with('{')).collect();
+        assert!(!run.status.success(), "{name} is refused: {stdout}");
+        assert_eq!(refusals.len(), 1, "{name}: {stdout}");
+        assert!(refusals[0].contains("\"code\":\"T_SHARED_TYPE\"") && refusals[0].contains(".ports[1].value_type\""),
+            "{name}: {stdout}");
+    }
+}
+
 #[test]
 fn every_example_passes_or_gives_its_pinned_refusal() {
     let run = capc(&["corpus"]);
