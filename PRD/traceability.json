@@ -774,7 +774,7 @@
         },
         {
           "id": "BRN-0010",
-          "reviewed_revision": 4,
+          "reviewed_revision": 5,
           "review_note": "The Convex spike report with its AES-GCM addendum, read in full; evidence for the cited items."
         },
         {
@@ -893,8 +893,8 @@
         },
         {
           "id": "BRN-0010",
-          "reviewed_revision": 4,
-          "review_note": "Origin of a cited item, added when that item gained this source. The TanStack Start and browser spike report, read in full; evidence for the cited items."
+          "reviewed_revision": 5,
+          "review_note": "The TanStack Start and browser spike report, read in full; evidence for the cited items."
         },
         {
           "id": "BRN-0011",
@@ -938,8 +938,8 @@
         },
         {
           "id": "BRN-0046",
-          "reviewed_revision": 1,
-          "review_note": "Origin of a cited item, added when that item gained this source. The TanStack Start and browser spike report, read in full; evidence for the cited items."
+          "reviewed_revision": 2,
+          "review_note": "The TanStack Start and browser spike report, read in full; evidence for the cited items."
         }
       ],
       "reviewed_sha256": "9afb592bc4306ffe1a1b8bb03286c4dd2fdd9a6be404bafc0c81674ce555696c"
