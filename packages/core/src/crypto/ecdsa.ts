@@ -3,8 +3,8 @@
 // export, and RFC 7638 thumbprints for kid values. A kid field in a JWK is never read: the kid is always
 // recomputed from the key. Signing runs only in actions, HTTP actions, the app server and the command line.
 
-import { type Bytes, base64urlDecode, base64urlEncode, isUint8Array, toBytes } from "./encoding.js";
-import { sha256 } from "./digest.js";
+import { type Bytes, base64urlDecode, base64urlEncode, isUint8Array, toBytes, utf8 } from "./encoding.js";
+import { thumbprintSha256 } from "./thumbprint-sha256.js";
 
 /** The public part of a P-256 key, with only the members RFC 7638 requires. */
 export interface Es256PublicJwk {
@@ -85,22 +85,33 @@ export async function exportPrivateJwk(key: CryptoKey): Promise<Es256PrivateJwk>
 
 /**
  * RFC 7638: the JSON object of the required members in lexicographic order of their names, with no
- * whitespace, hashed with SHA-256 and written in base64url. The members are those of the key type.
+ * whitespace, hashed with SHA-256 and written in base64url. The members are those of the key type. Computed
+ * synchronously by core's thumbprint SHA-256, the one thumbprint implementation (review 10, section 4).
  */
-export async function thumbprintOfRequiredMembers(members: Readonly<Record<string, string>>): Promise<string> {
+export function thumbprintOfRequiredMembersSync(members: Readonly<Record<string, string>>): string {
   const names = Object.keys(members).sort();
   const json = `{${names.map((n) => `${JSON.stringify(n)}:${JSON.stringify(members[n])}`).join(",")}}`;
-  return base64urlEncode(await sha256(json));
+  return base64urlEncode(thumbprintSha256(utf8(json)));
+}
+
+/** thumbprintOfRequiredMembersSync, returned as a promise for callers that already await it. */
+export async function thumbprintOfRequiredMembers(members: Readonly<Record<string, string>>): Promise<string> {
+  return thumbprintOfRequiredMembersSync(members);
 }
 
 /**
- * The RFC 7638 SHA-256 thumbprint of a P-256 JWK (public or private), used as its kid. Only crv, kty, x
- * and y are hashed; any kid member is ignored. Throws if the value is not a P-256 JWK.
+ * The RFC 7638 SHA-256 thumbprint of a P-256 JWK (public or private), used as its kid, computed synchronously.
+ * Only crv, kty, x and y are hashed; any kid member is ignored. Throws if the value is not a P-256 JWK.
  */
-export async function jwkThumbprint(jwk: unknown): Promise<string> {
+export function jwkThumbprintSync(jwk: unknown): string {
   const read = readJwk(jwk, "either");
   if (read === null) throw new TypeError("jwkThumbprint: not an ES256 JWK");
-  return thumbprintOfRequiredMembers({ crv: read.crv, kty: read.kty, x: read.x, y: read.y });
+  return thumbprintOfRequiredMembersSync({ crv: read.crv, kty: read.kty, x: read.x, y: read.y });
+}
+
+/** jwkThumbprintSync, returned as a promise; a value that is not a P-256 JWK rejects with a TypeError. */
+export async function jwkThumbprint(jwk: unknown): Promise<string> {
+  return jwkThumbprintSync(jwk);
 }
 
 /** Signs with ES256 and returns the raw 64-byte R || S signature. */

@@ -62,6 +62,13 @@ export interface PublicKeyEntry {
   readonly key: CryptoKey;
 }
 
+/**
+ * One entry of the public set as fromEnv validated it: the key members only (kty, crv, x and y), plus removeAfter as
+ * written where the entry has one. fromEnv does not check removeAfter; the key module does. Public data only, with
+ * no kid: the kid is recomputed wherever a key is read.
+ */
+export type PublicJwkRecord = Readonly<Es256PublicJwk> & { readonly removeAfter?: unknown };
+
 /** The active private key, imported as a non-extractable ES256 signing key, and its recomputed kid. */
 export interface SigningKeyEntry {
   readonly key: CryptoKey;
@@ -117,11 +124,18 @@ async function importSigning(jwk: Es256PrivateJwk): Promise<SigningKeyEntry> {
 /** Role render: the public key set only, for createGetAuth. */
 class RenderSecrets {
   readonly #publicJwks: readonly Es256PublicJwk[];
+  readonly #publicRecords: readonly PublicJwkRecord[];
   #publicKeys: Promise<readonly PublicKeyEntry[]> | undefined;
 
-  constructor(token: symbol, publicJwks: readonly Es256PublicJwk[]) {
+  constructor(token: symbol, publicJwks: readonly Es256PublicJwk[], publicRecords: readonly PublicJwkRecord[]) {
     refuseForeignConstruction(token);
     this.#publicJwks = publicJwks;
+    this.#publicRecords = publicRecords;
+  }
+
+  /** The validated public set, synchronously: frozen public JWKs with removeAfter where an entry has one. */
+  publicJwks(): readonly PublicJwkRecord[] {
+    return this.#publicRecords;
   }
 
   /** The public set, imported on the first call; every call returns the same promise. */
@@ -181,6 +195,7 @@ interface AuthValues {
   readonly masterSecret: Bytes;
   readonly signingJwk: Es256PrivateJwk;
   readonly publicJwks: readonly Es256PublicJwk[];
+  readonly publicRecords: readonly PublicJwkRecord[];
   readonly proxySecret: Bytes | null;
   readonly providers: ReadonlyMap<string, ProviderCredentials>;
 }
@@ -209,6 +224,11 @@ class AuthSecrets {
   /** The public set, imported on the first call; every call returns the same promise. */
   publicKeys(): Promise<readonly PublicKeyEntry[]> {
     return (this.#publicKeys ??= importPublicKeys(this.#values.publicJwks));
+  }
+
+  /** The validated public set, synchronously: frozen public JWKs with removeAfter where an entry has one. */
+  publicJwks(): readonly PublicJwkRecord[] {
+    return this.#values.publicRecords;
   }
 
   /** The decoded proxy secret, a fresh copy on each call, or null when it is not set. Set means proxy mode. */
@@ -320,6 +340,8 @@ function lookup(env: object, name: string): string | undefined | typeof NOT_A_ST
 /** Reads variables for one role, collecting every issue; required-ness comes from the definition entry. */
 class Reader {
   readonly issues: SecretsIssue[] = [];
+  /** The entries publicSet() accepted, with removeAfter as written where present; set only on success. */
+  publicRecords: readonly PublicJwkRecord[] | null = null;
   readonly #env: object;
   readonly #role: EnvRole;
 
@@ -375,11 +397,15 @@ class Reader {
     if (!Array.isArray(list)) return this.refuse(name, "is not a JSON list of ES256 public JWKs");
     if (list.length === 0) return this.refuse(name, "lists no key");
     const jwks: Es256PublicJwk[] = [];
+    const records: PublicJwkRecord[] = [];
     for (const [index, item] of list.entries()) {
       const jwk = readEcJwk(item, "public");
       if (jwk === null) return this.refuse(name, `entry ${index} is not an ES256 public JWK`);
       jwks.push(jwk);
+      const hasRemoveAfter = Object.hasOwn(item as object, "removeAfter");
+      records.push(hasRemoveAfter ? Object.freeze({ ...jwk, removeAfter: (item as { removeAfter: unknown }).removeAfter }) : jwk);
     }
+    this.publicRecords = Object.freeze(records);
     return Object.freeze(jwks);
   }
 
@@ -438,7 +464,7 @@ export function fromEnv(env: SecretsEnv, role: EnvRole): RenderSecrets | ProxySe
     case "render": {
       const publicJwks = reader.publicSet();
       reader.fail();
-      return frozen(new RenderSecrets(TOKEN, publicJwks!));
+      return frozen(new RenderSecrets(TOKEN, publicJwks!, reader.publicRecords!));
     }
     case "proxy": {
       const proxySecret = reader.secret(PROXY_SECRET);
@@ -463,6 +489,7 @@ export function fromEnv(env: SecretsEnv, role: EnvRole): RenderSecrets | ProxySe
           masterSecret: masterSecret!,
           signingJwk: signingJwk!,
           publicJwks: publicJwks!,
+          publicRecords: reader.publicRecords!,
           proxySecret: proxySecret ?? null,
           providers,
         }),
