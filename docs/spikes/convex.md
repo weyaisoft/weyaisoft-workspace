@@ -573,3 +573,71 @@ Design constraints the adapter must follow:
 | Convex local backend `precompiled-2026-10-22-1447815`, and the local dashboard (fetched by the CLI, not opened) | github.com/convex/convex-backend/releases, via the Convex CLI |
 
 Everything is under `temp/spikes/convex/` in the spike worktree, with one exception. The pnpm 10.16.0 installs used pnpm's default store (`D:\.pnpm-store`, seen in pnpm's log). The pnpm 10.34.9 runs used a separate store inside the spike folder. No server or backend process is left running.
+
+## Addendum: AES-256-GCM and HKDF key derivation in a Convex HTTP action
+
+**Answer.** Yes. In an HTTP action, HKDF-SHA-256 derives an AES-256-GCM key, and AES-GCM seals and opens a JSON payload with additional authenticated data (AAD). A flipped ciphertext byte, a different AAD string and a key derived with a different info label each fail to open. HMAC-SHA-256 `sign` and `crypto.getRandomValues` also work there. The same code gives the same results in a mutation, a query and an action, with no error in any of them. The sealed cookie value for a realistic payload is 750 characters, well under 4,096 bytes.
+
+**How established.** Verified by running against a local anonymous Convex backend on Windows 11. This is a local backend only. Convex cloud was not checked (no account), so a cloud-only difference in the crypto runtime is not ruled out.
+
+| Item | Version |
+|---|---|
+| convex | 1.49.0 (read from `node_modules/convex/package.json`) |
+| Local backend | `precompiled-2026-10-22-1447815`, downloaded by the CLI into this run's own folder |
+| node | v26.3.0 |
+
+Setup was the same as the earlier spike: a wrapper that sets `CONVEX_AGENT_MODE=anonymous` and points `HOME`, `USERPROFILE` and `LOCALAPPDATA` at a folder inside the scratch project, `convex dev` as a hidden background task, ports 3210 and 3211. Scratch code is in `temp/spikes/convex-aes/` (not committed) and was written fresh. No key files from the earlier spike were reused. The test secret is 32 bytes from `crypto.getRandomValues`, generated on every call, and was never written down.
+
+Key code (`convex/aes.ts`, one function `runAll()` called from an `httpAction`, a `mutation`, a `query` and an `action`):
+
+```ts
+const ikm = await crypto.subtle.importKey("raw", enc.encode(secret), "HKDF", false, ["deriveKey"]);
+const key = await crypto.subtle.deriveKey(
+  { name: "HKDF", hash: "SHA-256", salt: enc.encode("evo-auth"), info: enc.encode("evo-auth/v1/oauth-flow") },
+  ikm, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+const iv = crypto.getRandomValues(new Uint8Array(12));
+const ct = await crypto.subtle.encrypt(
+  { name: "AES-GCM", iv, additionalData: enc.encode("__Host-evo_oauth") }, key, enc.encode(JSON.stringify(payload)));
+// sealed = base64url(iv || ct)
+```
+
+The secret was imported as raw UTF-8 bytes of its base64url text, so the HKDF input is the 43-character string, not the 32 raw bytes. The HMAC check imported the raw 32 bytes. The real design must pick one encoding for the secret and keep it.
+
+The payload was `{state, codeVerifier, provider: "github", redirect, intent: "reverify", sessionId, exp}` with a 43-character `state`, a 43-character `codeVerifier`, a 300-character `redirect` (`/` plus 299 `a`), a 32-character `sessionId` and a numeric `exp`.
+
+Command: `curl -s http://127.0.0.1:3211/probe/aes` for the HTTP action, and `cx.sh run aes:probeAction`, `aes:probeMutation` and `aes:probeQuery` for the rest. HTTP action output:
+
+```
+{"results":{"getRandomValues":"ok len=8","hkdfDeriveKeyAesGcm":"ok","aesGcmSeal":"ok sealedLength=750",
+ "aesGcmOpen":"ok roundtrip=true",
+ "openFlippedByte":"FAIL OperationError: Decryption failed",
+ "openWrongAad":"FAIL OperationError: Decryption failed",
+ "openWrongInfoKey":"FAIL OperationError: Decryption failed",
+ "hmacSha256Sign":"ok sigLen=32 verify=true"},"sealedLen":750,"cookieNameLen":16}
+```
+
+Results (the three failed-open rows are the expected result; the error text is the same everywhere):
+
+| Operation | HTTP action | Mutation | Query |
+|---|---|---|---|
+| `getRandomValues` | ok | ok | ok |
+| HKDF-SHA-256 `deriveKey` to AES-256-GCM | ok | ok | ok |
+| AES-GCM seal with AAD | ok | ok | ok |
+| AES-GCM open, payload equals original | ok | ok | ok |
+| Open with one ciphertext byte flipped | rejected: `OperationError: Decryption failed` | same | same |
+| Open with a different AAD string | rejected: `OperationError: Decryption failed` | same | same |
+| Open with a key derived with a different info label | rejected: `OperationError: Decryption failed` | same | same |
+| HMAC-SHA-256 `sign` and `verify` | ok | ok | ok |
+
+The action run (`aes:probeAction`) also gave the same results.
+
+Sealed length: 750 characters of base64url for the payload above. That is 12 bytes of IV, the ciphertext and a 16-byte GCM tag, base64url-encoded without padding. The cookie value alone is 750 bytes, and the name `__Host-evo_oauth` adds 16 characters plus attributes. A 4,096-byte limit leaves a large margin, and the margin is large enough that a redirect path several times longer than 300 characters would still fit. That was not run.
+
+Not verified:
+
+- Convex cloud. Only the local backend was run.
+- Whether one run of `getRandomValues` in a mutation or query comes from a seeded generator. The earlier spike only showed that its output differs between runs. Here the IV was random per call in every context, but IV uniqueness across many seals was not tested. Each of the four runs created its own IV and secret.
+- Decryption failure text for a truncated or malformed sealed value (for example a value shorter than 12 bytes, or invalid base64url). The checks flipped one byte only.
+- Timing behaviour, key reuse limits and a secret held in `process.env` or component env. The secret here was generated per call.
+
+Process clean-up: `convex dev` was stopped through the task runner. That left `sh.exe` (the wrapper), `convex-local-backend.exe` and `esbuild.exe` running, as in the earlier spike. Each had a command line under this run's own scratch folder. I stopped all three by PID and listed processes with this worktree's path again: none remained.
