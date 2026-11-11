@@ -1,0 +1,39 @@
+{
+  "name": "evo-auth-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "packageManager": "pnpm@10.16.0",
+  "scripts": {
+    "build": "tsc -b && node scripts/copy-assets.mjs",
+    "lint": "oxlint packages scripts examples",
+    "test": "vitest run --passWithNoTests",
+    "test:core": "vitest run --project core --passWithNoTests",
+    "test:convex": "vitest run --project convex --passWithNoTests",
+    "test:react": "vitest run --project react --passWithNoTests",
+    "test:local-backend": "node -e \"console.error('test:local-backend is not built yet'); process.exit(1)\"",
+    "test:browser": "node -e \"console.error('test:browser is not built yet'); process.exit(1)\"",
+    "check:packed": "pnpm run build && node scripts/check-packed-manifest.mjs",
+    "check:lint": "node -e \"console.error('check:lint is not built yet'); process.exit(1)\"",
+    "check:public": "node -e \"console.error('check:public is not built yet'); process.exit(1)\"",
+    "check:docs": "node -e \"console.error('check:docs is not built yet'); process.exit(1)\"",
+    "check:repo": "node -e \"const fs = require('node:fs'); if (!fs.existsSync('scripts/run-gate.mjs')) { console.error('check:repo is not built yet: scripts/run-gate.mjs does not exist'); process.exit(1); } require('node:child_process').execFileSync(process.execPath, ['scripts/run-gate.mjs'], { stdio: 'inherit', windowsHide: true });\"",
+    "docs:generate": "node -e \"console.error('docs:generate is not built yet'); process.exit(1)\"",
+    "check:snippets": "node -e \"console.error('check:snippets is not built yet'); process.exit(1)\"",
+    "check:schema": "node -e \"console.error('check:schema is not built yet'); process.exit(1)\"",
+    "check:versions": "node -e \"console.error('check:versions is not built yet'); process.exit(1)\"",
+    "release": "node -e \"console.error('release is not built yet'); process.exit(1)\""
+  },
+  "devDependencies": {
+    "@edge-runtime/vm": "5.0.0",
+    "@playwright/test": "1.65.0",
+    "@types/node": "26.6.6",
+    "convex": "1.49.0",
+    "convex-test": "0.0.69",
+    "jsdom": "31.0.0",
+    "oxlint": "1.93.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.0"
+  }
+}
