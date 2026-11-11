@@ -3438,7 +3438,7 @@ entries:
       - app/src/fixtures/store.ts
   - date: "2026-11-11"
     task_id: goal24f_rollback_screen
-    summary: Goal 24 slice f - the screen check passes after a rollback; it runs on what the store-backed app draws, before a change, after it and after Roll back to here...
+    summary: Goal 24 slice f - the screen check passes after a rollback; it runs on what the store-backed app draws, before a change, after it and after Roll back to here, at 1440 and 375 px.
     status: verified
     changes:
       - "Decision screen_check_on_drawn_store_image (builder, wwud). app/src/App.tsx and app/src/store.ts - the store-backed app hands a snapshot of what it draws (image, stored values, profile) to the screen check; app/screen-check.mjs checks a snapshot at both widths, every page and keyboard order."
