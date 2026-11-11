@@ -2,17 +2,94 @@
   "schema_version": 1,
   "source": "D:\\Projects\\fleet-source\\prd-kit",
   "version": "1.1.0",
-  "status": "in_progress",
-  "baseline": null,
-  "rule_decisions": [],
+  "status": "verified",
+  "baseline": "2b852ff",
+  "rule_decisions": [
+    {
+      "rule": "Development method: one branch per change, checks recorded as git notes, one review of the whole branch, local merge, no pull requests or paid CI, no QA stage.",
+      "sources": [
+        "AGENTS.md",
+        ".design/evo-auth-spec.md",
+        ".design/evo-auth-spec-review-2.md",
+        "decisions.json DEC-0002"
+      ],
+      "action": "resolved",
+      "rationale": "The build spec asks for this method and its author carried it over with changes. It overrides the kit's pull-request, CI and QA defaults; the kit's other rules stand."
+    },
+    {
+      "rule": "Shared rules live in AGENTS.md; CLAUDE.md imports it and keeps only Claude-specific notes.",
+      "sources": [
+        "AGENTS.md",
+        "CLAUDE.md"
+      ],
+      "action": "retained",
+      "rationale": "The kit's layout, kept as shipped. The repository had no earlier rule files to merge."
+    },
+    {
+      "rule": "Planning and tracking records are JSON files.",
+      "sources": [
+        ".claude/skills",
+        ".agents/skills",
+        "CLAUDE.md",
+        "PRD/README.md"
+      ],
+      "action": "merged",
+      "rationale": "The skills and their references name the .json record files; compared with the kit source, those are their only differences."
+    }
+  ],
   "unresolved_conflicts": [],
-  "integrations": [],
+  "integrations": [
+    {
+      "name": "SessionStart records brief",
+      "state": "enabled",
+      "evidence": "2026-11-11: .claude/settings.json has the SessionStart handlers and the brief listing tasks and decisions was printed at this session's start."
+    },
+    {
+      "name": "pre-commit secret scan",
+      "state": "enabled",
+      "evidence": "2026-11-11: core.hooksPath is .githooks and .githooks/pre-commit calls scripts/fleet_hook.sh pre-commit."
+    },
+    {
+      "name": "CI job",
+      "state": "not_enabled",
+      "evidence": "No remote is configured, and the development method keeps CI out of the merge path."
+    },
+    {
+      "name": "trace-map merge driver",
+      "state": "not_enabled",
+      "evidence": "2026-11-11: git config has no merge driver entry."
+    }
+  ],
   "checks": [
     {
       "name": "fleet_hook_upgrade_review",
       "command": "fleet.py --adopt then fleet.py --check (fleet-source 6f69c78); project records tests",
       "result": "pass",
       "evidence": "2026-11-11: changed files reviewed. Pre-tool guard files and scripts/fleet_tracking.py removed; guard and tracking handlers gone from .claude/settings.json and .codex/hooks.json, other handlers kept; scout guard changed from advisory to off. scripts/fleet_completion.py matches fleet-source bootstrap/completion.py. fleet.py --check: checked, portable launcher and git hook active, no retired guard. Records tests in scripts/tests all OK."
+    },
+    {
+      "name": "records",
+      "command": "scripts/validate_records.py --ready",
+      "result": "pass",
+      "evidence": "2026-11-11: the five tracking and adoption records pass their schemas with adoption verified."
+    },
+    {
+      "name": "traceability",
+      "command": "scripts/validate_traceability.py --base master",
+      "result": "pass",
+      "evidence": "2026-11-11: 309 items and 142 mapped files pass in strict mode with history checked against master; every mapped file carries a review hash."
+    },
+    {
+      "name": "regression",
+      "command": "python -m unittest discover -s scripts/tests -f",
+      "result": "pass",
+      "evidence": "2026-11-11: 106 tests ran, all OK."
+    },
+    {
+      "name": "rule_consolidation",
+      "command": "compare every unreviewed mapped file with the kit source and its git history; read each local difference",
+      "result": "pass",
+      "evidence": "2026-11-11: 218 files match the kit payload byte for byte, six match an earlier kit commit, the Fleet hook files match their source apart from two scout scripts Fleet installed, the skill edits only rename record files from YAML to JSON, AGENTS.md adds the development method, and the local config files hold no secret values (.env is ignored and untracked; .env.example lists 27 names with empty values)."
     }
   ],
   "history": [
@@ -20,6 +97,11 @@
       "date": "2026-11-11",
       "version": "1.1.0",
       "summary": "Applied the Fleet hook upgrade: removed the Jev pre-tool guard; removed the Stop-time tracking review; the completion check now looks only at outcomes (open promises, test claims without a test run, unmentioned uncommitted changes). Preserved existing records and unrelated hook handlers. Added the master env keys missing from .env and listed every key name in .env.example. Current validation and content review are required before adoption can be marked verified."
+    },
+    {
+      "date": "2026-11-11",
+      "version": "1.1.0",
+      "summary": "Adoption verified: every starter mapping reviewed against the kit source and hashed, the rule differences recorded, and the records, traceability and regression checks passed. The kit source has since gained a prd-spec skill and a newer validator; taking those is a kit update, not part of this adoption."
     }
   ]
 }

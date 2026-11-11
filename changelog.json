@@ -175,6 +175,88 @@
         "Start the build in the delivery plan's order; run the three-browser production-cookie probe before the session flows are built on the cookie design.",
         "Convex cloud checks stay unverified until a cloud deployment exists."
       ]
+    },
+    {
+      "date": "2026-11-11",
+      "task_id": "TASK-0001",
+      "status": "verified",
+      "summary": "Applied review 8 and the last security look to the planning records and accepted them: 307 items and the four documents are accepted on the spec author's rulings.",
+      "changes": [
+        "PRD/brainstorm.json revision 10 (BRN-0001 to BRN-0055), PRD/prd.json revision 10, PRD/architecture.json revision 9, PRD/implementation.json revision 9: 309 items. Review 8 applied by a sub-agent (commit bc86256), read by the lead against its brief and merged.",
+        "Review 8: the handshake, POST /token, sign-out and reverify start have no per-address bucket; verifyRefresh takes the session id from the signed-in marker; the three conditions behind the Convex component's trust each have a check.",
+        "Acceptance: every live item moved from draft to accepted. BRN-0044 stays draft as an open question that the packed-manifest check of IMP-0005 settles. IMP-0003 (the spikes) and IMP-0004 (this acceptance) are implemented, with evidence.",
+        "PRD/traceability.json: review numbers advanced for the status-only change; the four documents' own reviews advanced.",
+        "The sub-agent's worktree, branch and leftover process were removed at the merge."
+      ],
+      "verification": [
+        {
+          "check": "scripts/validate_traceability.py --base master",
+          "result": "pass",
+          "details": "309 items, 142 files, strict, history checked against master."
+        },
+        {
+          "check": "scripts/validate_records.py --ready",
+          "result": "pass",
+          "details": "Five tracking and adoption records pass with adoption verified."
+        },
+        {
+          "check": "python -m unittest discover -s scripts/tests -f",
+          "result": "pass",
+          "details": "106 tests, all OK."
+        },
+        {
+          "check": "lead read of the review 8 diff against the 12 points of its brief",
+          "result": "pass",
+          "details": "Each point is carried by the items the sub-agent's report names; the removed bucket is gone from every live item."
+        }
+      ],
+      "evidence": [
+        "PRD/brainstorm.json",
+        "PRD/prd.json",
+        "PRD/architecture.json",
+        "PRD/implementation.json",
+        "decisions.json",
+        ".design/evo-auth-spec-review-8.md"
+      ],
+      "remaining_work": [
+        "Build the product in the delivery plan's order (TASK-0004).",
+        "Auth-event retention is still to be settled with the spec's author (TASK-0003).",
+        "Convex cloud behaviour is unverified; no cloud deployment exists and no task asks for one."
+      ]
+    },
+    {
+      "date": "2026-11-11",
+      "task_id": "TASK-0002",
+      "status": "verified",
+      "summary": "Finished the PRD-kit adoption: every starter mapping is reviewed against the kit source and hashed, and the adoption record is verified.",
+      "changes": [
+        "PRD/traceability.json: all 142 mapped files carry a review hash.",
+        "PRD/adoption.json: status verified, baseline 2b852ff, three rule decisions, four integrations with their state, the four required checks."
+      ],
+      "verification": [
+        {
+          "check": "comparison of each unreviewed mapped file with the kit source and its git history",
+          "result": "pass",
+          "details": "218 files identical to the kit payload, six to an earlier kit commit, Fleet hook files identical to their source apart from two scout scripts; local skill edits only rename record files to .json; no secret values in local config."
+        },
+        {
+          "check": "scripts/validate_traceability.py --base master",
+          "result": "pass",
+          "details": "Strict mode, 309 items, 142 files."
+        },
+        {
+          "check": "scripts/validate_records.py --ready",
+          "result": "pass",
+          "details": "Adoption verified with passing checks."
+        }
+      ],
+      "evidence": [
+        "PRD/adoption.json",
+        "PRD/traceability.json"
+      ],
+      "remaining_work": [
+        "The kit source has since gained a prd-spec skill and a newer validator; taking them is a kit update through Fleet."
+      ]
     }
   ]
 }
