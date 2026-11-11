@@ -605,6 +605,29 @@ fn programs_evaluate_as_before_beside_script_runs() {
     assert_eq!(after.value("climate.guard.limit", "out"), Some(&Runtime::Known(Value::Decimal { value: Decimal::parse("50").unwrap(), unit: "percent".into() })));
 }
 
+#[test]
+fn a_shared_variable_one_script_writes_is_read_by_a_program_beside_it() {
+    // REQ-0008 (TST-0034): a variable written once is read everywhere. The guard's limit reads alerts.count in place of
+    // its own humidity limit, so the reader is a program, not the script that writes the count. Its value port takes a
+    // count, so the count is admitted rather than falling back to the default.
+    let image = changed(|json| {
+        let limit = &mut json["capsules"]["climate.guard.limit"];
+        limit["declaration"]["bindings"] = json!([{"port": "value", "source": {"kind": "variable", "ref": "alerts.count"}}]);
+        for port in limit["ports"].as_array_mut().unwrap() {
+            if port["name"] != "otherwise" { port["value_type"] = json!({"kind": "decimal", "unit": "count"}); }
+        }
+    });
+    let inputs = Inputs::new().at(AT).json("climate.guard.pick", "when", json!(true)).json("climate.guard.check", "a", json!("60"));
+    let mut session = Session::new(&image, "en-GB");
+    // Before any run the program reads the count's starting value.
+    assert_eq!(session.evaluate("climate.guard", &inputs).unwrap().value("climate.guard.limit", "out"), Some(&count("0")));
+    session.run(ON_ALERT, START, &alert(&["ann"])).unwrap();
+    session.run(ON_ALERT, START, &alert(&["ann"])).unwrap();
+    assert_eq!(session.shared("alerts.count"), Some(&count("2")));
+    // The program reads what the script committed, as the script's own next run would.
+    assert_eq!(session.evaluate("climate.guard", &inputs).unwrap().value("climate.guard.limit", "out"), Some(&count("2")));
+}
+
 fn port(name: &str, direction: &str, value_type: Json) -> Json {
     json!({"name":name,"direction":direction,"value_type":value_type})
 }
