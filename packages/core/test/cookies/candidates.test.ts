@@ -110,7 +110,7 @@ describe("verifiedCandidates", () => {
 
   it.each([0, 1, 50])("returns an empty list for %i junk values carrying the session id, with no storage call", async (count) => {
     const { result, storage } = await route(header(uat, Array.from({ length: count }, () => junk(sid))));
-    expect(result.candidates).toEqual([]);
+    expect(result).toEqual({ sessionId: null, candidates: [] });
     expect(storage).not.toHaveBeenCalled();
   });
 
@@ -133,13 +133,23 @@ describe("verifiedCandidates", () => {
   it("returns no candidate for a valid old token of another live session sent with the victim's uat", async () => {
     const otherToken = await refreshToken(key, newSessionId(), 0, newNonce());
     const { result, storage } = await route(header(uat, [otherToken]));
-    expect(result.candidates).toEqual([]);
+    expect(result).toEqual({ sessionId: null, candidates: [] });
+    expect(storage).not.toHaveBeenCalled();
+  });
+
+  it("returns no candidate for another session's real token relabelled with the uat session id", async () => {
+    const sessionB = await refreshToken(key, newSessionId(), 0, newNonce());
+    const relabelled = `${sid}${sessionB.slice(sessionB.indexOf("."))}`;
+    // It passes the prefix filter, so verifyRefresh's sid and MAC check is what refuses it.
+    expect(jar.refreshCandidates(header(uat, [relabelled])).candidates).toEqual([relabelled]);
+    const { result, storage } = await route(header(uat, [relabelled]));
+    expect(result).toEqual({ sessionId: null, candidates: [] });
     expect(storage).not.toHaveBeenCalled();
   });
 
   it("returns no candidate for a real token signed with another key", async () => {
     const forged = await refreshToken(await importHmacKey(randomBytes(32)), sid, 0, newNonce());
-    expect((await route(header(uat, [forged]))).result.candidates).toEqual([]);
+    expect((await route(header(uat, [forged]))).result).toEqual({ sessionId: null, candidates: [] });
   });
 
   it("returns no candidate with uat 0 or a malformed uat, even beside the real token", async () => {

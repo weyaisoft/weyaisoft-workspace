@@ -149,6 +149,25 @@ describe("cookie writer (development cookie mode)", () => {
   });
 });
 
+describe("cookie writer: development mode only on the boolean true", () => {
+  it.each([
+    ["the string \"false\"", "false"],
+    ["the number 1", 1],
+  ])("gives production names and Secure when devMode is %s", (_label, devMode) => {
+    const validated = production();
+    const copied: AuthConfig = { ...validated, cookies: { ...validated.cookies, devMode: devMode as unknown as boolean } };
+    const jar = createCookies(copied);
+    expect(jar.names).toEqual({
+      session: "__Host-evo_session",
+      refresh: "__Secure-evo_refresh",
+      uat: "__Host-evo_uat",
+      oauth: "__Host-evo_oauth",
+    });
+    const headers = [...jar.callback(signedInValues()), ...jar.signedOut(), jar.oauth("sealed")];
+    for (const header of headers) expect(parse(header).attributes.get("secure")).toBe(true);
+  });
+});
+
 describe("cookie writer: Domain and refusals", () => {
   it("never writes Domain in either mode", () => {
     for (const jar of [createCookies(production()), createCookies(development())]) {

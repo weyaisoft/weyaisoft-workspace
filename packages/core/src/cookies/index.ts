@@ -53,7 +53,8 @@ export interface RefreshCandidates {
 /**
  * The handler part of the matcher (REQ-0081 H1 to H5). An empty candidates list is the route's nothing-matched
  * outcome: no storage call and no bucket. Otherwise route code passes sessionId and candidates, in order, to the
- * route's storage operation.
+ * route's storage operation. sessionId is non-null exactly when candidates is non-empty, so route code never holds a
+ * session id that came from uat alone.
  */
 export interface VerifiedRefresh {
   readonly sessionId: string | null;
@@ -82,7 +83,9 @@ export interface AuthCookieJar {
   refreshCandidates(header: string | null | undefined): RefreshCandidates;
   /**
    * Verifies each candidate in memory with verifyRefresh and the session id in uat, with no cap, keeping valid
-   * ones in header order and dropping exact duplicates at their later positions (REQ-0081 H3).
+   * ones in header order and dropping exact duplicates at their later positions (REQ-0081 H3). When none verifies,
+   * or uat is 0 or malformed, it returns sessionId null with an empty list: sessionId is non-null exactly when
+   * candidates is non-empty.
    */
   verifiedCandidates(header: string | null | undefined, macKey: CryptoKey): Promise<VerifiedRefresh>;
 }
@@ -146,7 +149,9 @@ function trimSpaceTab(text: string): string {
 
 /** Binds the cookie writer and reader to the validated config's cookies.prefix, devMode and basePath. */
 export function createCookies(config: AuthConfig): AuthCookieJar {
-  const { prefix, devMode } = config.cookies;
+  const { prefix } = config.cookies;
+  // Only the boolean true selects the development cookie mode; any other value gives production names and Secure.
+  const devMode = config.cookies.devMode === true;
   const secure = !devMode;
   const host = devMode ? "" : "__Host-";
   const securePrefix = devMode ? "" : "__Secure-";
@@ -237,6 +242,7 @@ export function createCookies(config: AuthConfig): AuthCookieJar {
     const unique = [...new Set(candidates)];
     const results = await Promise.all(unique.map((value) => verifyRefresh(macKey, value, sessionId)));
     const verified = results.filter((candidate): candidate is VerifiedCandidate => candidate !== null);
+    if (verified.length === 0) return Object.freeze({ sessionId: null, candidates: Object.freeze([]) });
     return Object.freeze({ sessionId, candidates: Object.freeze(verified) });
   }
 

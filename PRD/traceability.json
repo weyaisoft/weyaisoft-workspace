@@ -5029,7 +5029,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 8."
         }
       ],
-      "reviewed_sha256": "f0519732c16b9ddf2b89dd222d4efd883855b99bd5cbcee006818aef45455ad4"
+      "reviewed_sha256": "bcea3624fec57b16f75b2cf1333d5b00bcc29032d689f61ebecc198e27f83d43"
     },
     {
       "path": "packages/core/src/errors/index.ts",
@@ -7111,7 +7111,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 7."
         }
       ],
-      "reviewed_sha256": "663ce10e18b98babc24b21db10393b4bdb8de6d3c277ff67f28766e57f937b4f"
+      "reviewed_sha256": "86e3616070aaea107ed470ed027158cfee3c1e62ddc9014e54bef8c814b8ffb4"
     },
     {
       "path": "packages/core/test/cookies/cookies.test.ts",
@@ -7375,7 +7375,7 @@
           "review_note": "Mapped when the file was added; reviewed against revision 8."
         }
       ],
-      "reviewed_sha256": "2d69d7d1ff1ce16ae736546f9c8057510acfce463f25a59133c60a38a4830a2c"
+      "reviewed_sha256": "e3707a0fc5fea67a04d1d40266c1998b49c0b14236f120828bf4149f3390414b"
     },
     {
       "path": "packages/core/test/errors/errors.test.ts",
