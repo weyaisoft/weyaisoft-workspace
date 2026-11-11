@@ -105,9 +105,11 @@ def preflight(args, record):
 def build_runtime(data):
     """Build the runtime the app loads from this checkout's sources (cargo does nothing when it is current). The runtime
     refuses an image built against another core or setting catalogue version (R_CATALOGUE), so one left by an older
-    checkout would stop every capsule once the store steps its catalogues (tickets 2697 and 2737)."""
+    checkout would stop every capsule once the store steps its catalogues (tickets 2697 and 2737). The compiler module
+    the app checks change sets with before sending them (goal 26b) is built beside it; without it the app sends them
+    unchecked."""
     dev_store.hidden_run(["cargo", "build", "--release", "--offline", "--target", "wasm32-unknown-unknown",
-                          "-p", "capsule-runtime-wasm"], data / "runtime-build.log", cwd=ROOT)
+                          "-p", "capsule-runtime-wasm", "-p", "capsule-compiler-wasm"], data / "runtime-build.log", cwd=ROOT)
     if not RUNTIME.is_file():
         raise dev_store.Refused("runtime module is missing; run `cargo build -p capsule-runtime-wasm "
                                 "--target wasm32-unknown-unknown --release --offline` from the repository root")

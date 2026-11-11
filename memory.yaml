@@ -51,6 +51,19 @@ open_questions: []
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
+  - id: goal26b_app_precheck
+    outcome: "Goal 26 slice b (REQ-0024, REQ-0025, ARC-0014) - the app checks each change set with the compiler built for WebAssembly before sending it, against the world it holds; an invalid one is refused at once, even with the store stopped, and nothing is sent."
+    status: done
+    acceptance_check: "With the store stopped, an invalid edit is refused at once with the compiler's codes and nothing is sent, while a valid one still goes to the store; the held world gives the store's own verdicts and follows its saves; with no world held at the edit's base, or no compiler, the edit is sent unchecked."
+    evidence:
+      - "Built on branch feat/app-precheck."
+      - "Decision (builder, wwud) - app_checks_before_sending."
+      - "Review (roadshow-progress:review-high, 74cc46ce..6866b1e0) - pass, four non-blocking findings to PRD/triage.md save one: it held that apply_command doesn't exist, but on goal 25c's branch (93fafa3c) fork/capsule-store/src/module.rs:286 takes (name, change_set, profile, requests) and lib.rs:1696 saves the change set through apply_cached as apply_change_set does, its effect requests being rows apart from the world. Reviewer ran: cargo test --test client_world 4 passed; capsule-compiler-wasm tests 3 passed; vitest precheck, live-store and store tests 109 passed; tsc clean; test_impacted_tests 31 OK."
+      - "app/src/live-store.test.tsx - the two reread expectations wait for client_world too; 43 passed."
+      - "Live (temp/live-26b.mjs, headless Chrome, scripts/cas.py on a copy of owner's store, ports 3497 and 5367, republished with this branch) - at 320 and 1440 px the app read app_image, setting_values, person_state, lasting and client_world and held world revision 11, with no console errors and no sideways overflow; with the standalone then stopped, an edit of rooms.main layout.width to \"wide\" was refused in 43 ms with \"Refused before sending: T_VALUE: layout.width: expected a whole number.\" and no request was sent, while 1000 passed the check and was sent, failing with \"Cannot reach the store at http://127.0.0.1:3497: Failed to fetch\". Screenshots looked at: the app renders as before."
+      - "app/src/fixtures/store.ts - the fake store refuses client_world (it holds no documents to build a world from), as a real store refuses one it can't build, so the app sends unchecked instead of failing a 404; tsc clean; vitest run menu-browser.test.mjs src/live-store.test.tsx src/precheck.test.ts: 3 files, 113 tests passed."
+      - "Local gate on 7be404ac - scripts/ci.py --event pr --base origin/main: scripts/ci.py --event pr --base origin/main after merging main: impacted tests 17 steps passed in 3201.9s, ci: gate passed"
+    blockers: []
   - id: goal27c_screen_menus
     outcome: "Goal 27 slice c (REQ-0022, REQ-0023) - the screen check runs on the store-backed shell at 1440 and 375 px with every menu, submenu and dialog open: each fits the screen, nothing in it is cut off, Escape closes it and focus returns to the capsule that opened it."
     status: done

@@ -15,4 +15,8 @@ spacetimedb = { git = "file:///D:/Projects/Fork", rev = "3cf21913b0bf2e222318a06
 capsule-compiler = { path = "../../crates/capsule-compiler" }
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 
+[dev-dependencies]
+# The browser's compiler entry points, opened on client_world, give the store's verdict (tests/client_world.rs).
+capsule-compiler-wasm = { path = "../../crates/capsule-compiler-wasm" }
+
 [workspace]

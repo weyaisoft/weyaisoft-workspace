@@ -50,6 +50,9 @@ CRATE_DATA = ("capsuleer-schemas/", "packages/", "app/cas-image.json", "app/demo
 DATA_OWNER = "capsule-compiler"
 RUNTIME_PACKAGE = "capsule-runtime-wasm"
 RUNTIME_MARK = "capsule_runtime_wasm"
+# The compiler module the app checks change sets with before sending them (goal 26b, src/precheck.ts).
+COMPILER_PACKAGE = "capsule-compiler-wasm"
+COMPILER_MARK = "capsule_compiler_wasm"
 APP_INPUTS = ("app/", "packages/", "capsuleer-schemas/")
 TAIL = 40
 CODE = (".ts", ".tsx", ".mjs", ".js")
@@ -292,6 +295,11 @@ def runtime_loaders():
     return app_code_naming([RUNTIME_MARK])
 
 
+def compiler_loaders():
+    """App files that load the compiler module, found by its module name."""
+    return app_code_naming([COMPILER_MARK])
+
+
 def importers(deleted):
     """App files that still name a deleted file in a path (`./x`, `../src/x`). vitest related can't follow imports
     of a file that is gone, so its importers stand in for it. An index file is imported by its folder's name, and a
@@ -311,12 +319,14 @@ def app_tests(changed, crates):
     files += [p for p in importers([p for p in inputs if not (ROOT / p).exists()]) if p not in files]
     if RUNTIME_PACKAGE in crates:
         files += [p for p in runtime_loaders() if p not in files]
+    if COMPILER_PACKAGE in crates:
+        files += [p for p in compiler_loaders() if p not in files]
     if not files:
         return []
     if not (APP / "node_modules/vitest/vitest.mjs").is_file():
         raise Refused("the app's tests need its dependencies; run `npm ci --offline --cache vendor/npm` in app/")
     return [{"name": "build the runtime module", "cwd": ROOT,
-             "run": ["cargo", "build", "-q", "--offline", "-p", RUNTIME_PACKAGE, "--target",
+             "run": ["cargo", "build", "-q", "--offline", "-p", RUNTIME_PACKAGE, "-p", COMPILER_PACKAGE, "--target",
                      "wasm32-unknown-unknown", "--release"]},
             {"name": f"vitest related ({len(files)} changed files)", "cwd": APP, "report": True,
              "run": ["node", "node_modules/vitest/vitest.mjs", "related", "--run", "--configLoader", "runner",
