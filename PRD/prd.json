@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 11,
+  "revision": 12,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -5333,8 +5333,8 @@
         {
           "id": "BRN-0044",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0044 r1: the open question about pnpm pack and peerDependencies, which this check answers."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0044 r2: the question is answered, pnpm pack 10.16.0 rewrites workspace: inside peerDependencies. Nothing here relied on either answer; no change needed."
         },
         {
           "id": "REQ-0063",

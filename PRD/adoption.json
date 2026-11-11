@@ -71,25 +71,25 @@
       "name": "records",
       "command": "scripts/validate_records.py --ready",
       "result": "pass",
-      "evidence": "2026-11-11: the five tracking and adoption records pass their schemas with adoption verified."
+      "evidence": "2026-11-11, re-run after the uniform records review: the five tracking and adoption records pass their schemas with adoption verified."
     },
     {
       "name": "traceability",
       "command": "scripts/validate_traceability.py --base master",
       "result": "pass",
-      "evidence": "2026-11-11: 309 items and 142 mapped files pass in strict mode with history checked against master; every mapped file carries a review hash."
+      "evidence": "2026-11-11, re-run after the uniform records review: 309 items and 189 mapped files pass in strict mode with history checked against master; every mapped file carries a review hash."
     },
     {
       "name": "regression",
       "command": "python -m unittest discover -s scripts/tests -f",
       "result": "pass",
-      "evidence": "2026-11-11: 106 tests ran, all OK."
+      "evidence": "2026-11-11, re-run after the uniform records review: 113 tests ran, all OK."
     },
     {
       "name": "rule_consolidation",
       "command": "compare every unreviewed mapped file with the kit source and its git history; read each local difference",
       "result": "pass",
-      "evidence": "2026-11-11: 218 files match the kit payload byte for byte, six match an earlier kit commit, the Fleet hook files match their source apart from two scout scripts Fleet installed, the skill edits only rename record files from YAML to JSON, AGENTS.md adds the development method, and the local config files hold no secret values (.env is ignored and untracked; .env.example lists 27 names with empty values)."
+      "evidence": "2026-11-11: 218 files match the kit payload byte for byte, six match an earlier kit commit, the Fleet hook files match their source apart from two scout scripts Fleet installed, the skill edits only rename record files from YAML to JSON, AGENTS.md adds the development method, and the local config files hold no secret values (.env is ignored and untracked; .env.example lists 27 names with empty values). Uniform records update (fleet-source 52d1dfe), reviewed 2026-11-11: of its 21 changed mapped files, ten match the kit payload byte for byte; the two prd-records skill copies and PRD/README.md differ only by the JSON file names; AGENTS.md adds only the development method; the two .fleet schema copies equal templates/schemas; .fleet/project.json updates two hashes; the four planning records changed only in kind, revision, history, link review numbers and the sources-gap marker, with no description, status or link target changed."
     }
   ],
   "history": [
@@ -107,6 +107,11 @@
       "date": "2026-11-11",
       "version": "1.1.0",
       "summary": "Applied the Fleet hook upgrade: removed the Stop-time tracking review; the completion check now looks only at outcomes (open promises, test claims without a test run, unmentioned uncommitted changes). Preserved existing records and unrelated hook handlers. Added the master env keys missing from .env and listed every key name in .env.example. Uniform records: current planning tools and the prd-spec skill; 157 item kind(s) moved onto the stage lists, 18 research finding(s) marked with a sources gap. Current validation and content review are required before adoption can be marked verified."
+    },
+    {
+      "date": "2026-11-11",
+      "version": "1.1.0",
+      "summary": "Content review of the uniform records update done and its review hashes recorded; records, traceability and regression checks re-run on the result."
     }
   ]
 }

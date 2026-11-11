@@ -917,7 +917,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -1012,7 +1012,7 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         }
       ],
@@ -1151,7 +1151,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -1246,7 +1246,7 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         }
       ],
@@ -1603,7 +1603,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -1698,7 +1698,7 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         }
       ],
@@ -1837,7 +1837,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -1932,7 +1932,7 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         }
       ],
@@ -2071,7 +2071,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -2166,7 +2166,7 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         }
       ],
@@ -2305,7 +2305,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -2400,7 +2400,7 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         }
       ],
@@ -2539,7 +2539,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -2634,7 +2634,7 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         }
       ],
@@ -2773,7 +2773,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -2868,7 +2868,7 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         }
       ],
@@ -3007,7 +3007,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -3102,7 +3102,7 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         }
       ],
@@ -3241,7 +3241,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -3336,7 +3336,7 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         }
       ],
@@ -3475,7 +3475,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -3570,7 +3570,7 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         }
       ],
@@ -3709,7 +3709,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -3804,7 +3804,7 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         }
       ],
@@ -3943,7 +3943,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -4038,7 +4038,7 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         }
       ],
@@ -4177,7 +4177,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -4272,7 +4272,7 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         }
       ],
@@ -4411,7 +4411,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -4506,7 +4506,7 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         }
       ],
@@ -4645,7 +4645,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -4740,7 +4740,7 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         }
       ],
@@ -4879,7 +4879,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -4974,7 +4974,7 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         }
       ],
@@ -5113,7 +5113,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -5208,7 +5208,7 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         }
       ],
@@ -5347,7 +5347,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -5442,7 +5442,7 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         }
       ],
@@ -5581,7 +5581,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -5676,7 +5676,7 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         }
       ],
@@ -5815,7 +5815,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -5910,7 +5910,7 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         }
       ],
@@ -6049,7 +6049,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -6144,7 +6144,7 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         }
       ],
@@ -6283,7 +6283,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -6378,7 +6378,7 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         }
       ],
@@ -6525,7 +6525,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -6620,7 +6620,7 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         }
       ],
@@ -6759,7 +6759,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -6854,12 +6854,12 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         },
         {
           "id": "TST-0053",
-          "reviewed_revision": 6,
+          "reviewed_revision": 7,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         }
       ],
@@ -6998,7 +6998,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -7093,7 +7093,7 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         }
       ],
@@ -7232,7 +7232,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -7327,12 +7327,12 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         },
         {
           "id": "TST-0053",
-          "reviewed_revision": 6,
+          "reviewed_revision": 7,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         }
       ],
@@ -7471,7 +7471,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -7566,12 +7566,12 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         },
         {
           "id": "TST-0053",
-          "reviewed_revision": 6,
+          "reviewed_revision": 7,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         }
       ],
@@ -7710,7 +7710,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -7805,12 +7805,12 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         },
         {
           "id": "TST-0053",
-          "reviewed_revision": 6,
+          "reviewed_revision": 7,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         }
       ],
@@ -7949,7 +7949,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -8044,12 +8044,12 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         },
         {
           "id": "TST-0053",
-          "reviewed_revision": 6,
+          "reviewed_revision": 7,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         }
       ],
@@ -8188,7 +8188,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -8283,12 +8283,12 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         },
         {
           "id": "TST-0053",
-          "reviewed_revision": 6,
+          "reviewed_revision": 7,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         }
       ],
@@ -8427,7 +8427,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -8522,12 +8522,12 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         },
         {
           "id": "TST-0053",
-          "reviewed_revision": 6,
+          "reviewed_revision": 7,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         }
       ],
@@ -8666,7 +8666,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -8761,12 +8761,12 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         },
         {
           "id": "TST-0053",
-          "reviewed_revision": 6,
+          "reviewed_revision": 7,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         }
       ],
@@ -8905,7 +8905,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -9000,12 +9000,12 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         },
         {
           "id": "TST-0053",
-          "reviewed_revision": 6,
+          "reviewed_revision": 7,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         }
       ],
@@ -9144,7 +9144,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -9239,12 +9239,12 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         },
         {
           "id": "TST-0053",
-          "reviewed_revision": 6,
+          "reviewed_revision": 7,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         }
       ],
@@ -9383,7 +9383,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -9478,12 +9478,12 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         },
         {
           "id": "TST-0053",
-          "reviewed_revision": 6,
+          "reviewed_revision": 7,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         }
       ],
@@ -9622,7 +9622,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -9717,12 +9717,12 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         },
         {
           "id": "TST-0053",
-          "reviewed_revision": 6,
+          "reviewed_revision": 7,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         }
       ],
@@ -9861,7 +9861,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -9956,12 +9956,12 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         },
         {
           "id": "TST-0053",
-          "reviewed_revision": 6,
+          "reviewed_revision": 7,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         }
       ],
@@ -10100,7 +10100,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -10195,12 +10195,12 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         },
         {
           "id": "TST-0053",
-          "reviewed_revision": 6,
+          "reviewed_revision": 7,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         }
       ],
@@ -10339,7 +10339,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -10434,12 +10434,12 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         },
         {
           "id": "TST-0053",
-          "reviewed_revision": 6,
+          "reviewed_revision": 7,
           "review_note": "Mapped when the file was added; reviewed against revision 5."
         }
       ],
@@ -10685,7 +10685,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "6916fe19c0eaffd53d8c9ab289c9fc572d35227f3506613323aa5c090b94f53b"
     },
     {
       "path": ".agents/skills/prd-reviewer/SKILL.md",
@@ -11325,7 +11325,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "6916fe19c0eaffd53d8c9ab289c9fc572d35227f3506613323aa5c090b94f53b"
     },
     {
       "path": ".claude/skills/prd-reviewer/SKILL.md",
@@ -11509,7 +11509,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "562a11fc9cb9523d034bc844c3f4804bfef0012fe510b58be158bf7ac5ed585f"
     },
     {
       "path": "CLAUDE.md",
@@ -11567,7 +11567,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "807dd835145622e792f6b4f33524df33c0c509e5a93eccb1ba608a6a9c7b0a16"
     },
     {
       "path": "PRD/adoption.json",
@@ -11596,7 +11596,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": "6e859fd5efb32aa209393b843ac8104f79943f4a25c1816d2b0861a5887c53d9"
+      "reviewed_sha256": "ee9856f029d9eaf03fb5c1ea5027ebe28b47200bf0cc847fc46367bae8b617a9"
     },
     {
       "path": "PRD/architecture.json",
@@ -11630,7 +11630,7 @@
           "review_note": "The record after reviews 1 to 8 and the security looks were applied; each pass's diff was read by the lead against its brief before merging, and the item and history checks passed on the merged result."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "b75dff4c21dd7971a5258d13f70e3071ad92b7d6ce36c6a4ed2b5e32381b64f2"
     },
     {
       "path": "PRD/brainstorm.json",
@@ -11660,11 +11660,11 @@
         },
         {
           "id": "DOC-0001",
-          "reviewed_revision": 11,
+          "reviewed_revision": 12,
           "review_note": "The record after reviews 1 to 8 and the security looks were applied; each pass's diff was read by the lead against its brief before merging, and the item and history checks passed on the merged result."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "a5d50b3e1ed517f061d5c2718a1a449e645ad066edbd8096935938553950ba1e"
     },
     {
       "path": "PRD/implementation.json",
@@ -11694,11 +11694,11 @@
         },
         {
           "id": "DOC-0004",
-          "reviewed_revision": 10,
+          "reviewed_revision": 11,
           "review_note": "The record after reviews 1 to 8 and the security looks were applied; each pass's diff was read by the lead against its brief before merging, and the item and history checks passed on the merged result."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "063c6c2172cd86f4c38356a2366d369bafce8b8cfaad481ca68e289ccccb2f2d"
     },
     {
       "path": "PRD/prd.json",
@@ -11728,11 +11728,11 @@
         },
         {
           "id": "DOC-0002",
-          "reviewed_revision": 11,
+          "reviewed_revision": 12,
           "review_note": "The record after reviews 1 to 8 and the security looks were applied; each pass's diff was read by the lead against its brief before merging, and the item and history checks passed on the merged result."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "0c0e8ddd06a8e0b9c976c29e3bb7ce82b7c4183d78307f57a8c912be995570ee"
     },
     {
       "path": "PRD/traceability.json",
@@ -11906,7 +11906,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "aec7acc7b8f3ec3247fa1e2531f86be92a86b79d45506550db52fd35efe8a908"
     },
     {
       "path": "scripts/git_hooks.py",
@@ -12347,7 +12347,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "ae25590a20df603cd3252a835432c9b1ddce23a1c90a2237403d6f38d872756b"
     },
     {
       "path": "scripts/update_trace_hashes.py",
@@ -12434,7 +12434,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "5f488c01e1e8865f80f4affc4e41f6227bb574671856cab6a1052a0e1f7cc044"
     },
     {
       "path": "temp/README.md",
@@ -12492,7 +12492,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "d14e9235811f5f0e8cfed2c9cb464823f609225fe902004dedbcf8b3f469435b"
     },
     {
       "path": "templates/schemas/adoption.schema.json",
@@ -12521,7 +12521,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "dd42b54ca6d7fb2831edca6a6efe2e38c898835fdbbabac19f795d684149c38e"
     },
     {
       "path": "templates/schemas/changelog.schema.json",
@@ -12666,7 +12666,7 @@
           "review_note": "Starter mapping; inspect before recording content review."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "4c5f11ef6bbd63271b717335322e70ba1c182a21ef951229d164b0b5a3bcafd0"
     },
     {
       "path": "templates/schemas/traceability.schema.json",
@@ -13204,7 +13204,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "dd42b54ca6d7fb2831edca6a6efe2e38c898835fdbbabac19f795d684149c38e",
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -13364,7 +13364,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "4c5f11ef6bbd63271b717335322e70ba1c182a21ef951229d164b0b5a3bcafd0",
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -13652,7 +13652,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null,
+      "reviewed_sha256": "aaf09de982ec68d7171a379fc4c61c4708043903bfa66a7d34a4e9b3a179a369",
       "generated_from": [
         ".fleet/source.json"
       ]
@@ -14107,7 +14107,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -14202,7 +14202,7 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         }
       ],
@@ -14341,7 +14341,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -14436,7 +14436,7 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         }
       ],
@@ -14575,7 +14575,7 @@
         },
         {
           "id": "BRN-0044",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Mapped when the file was added; reviewed against revision 1."
         },
         {
@@ -14670,7 +14670,7 @@
         },
         {
           "id": "IMP-0005",
-          "reviewed_revision": 7,
+          "reviewed_revision": 8,
           "review_note": "Mapped when the file was added; reviewed against revision 6."
         }
       ],
@@ -14703,7 +14703,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "e610fdfb309068ea3d6ca74c46db46ea9ec2e2775b022fbac4ad3535120903de"
     },
     {
       "path": "templates/mockup.html",
@@ -14722,7 +14722,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "036e6236a3557ff7780e04eddb79b9c9ee0513a0bd116f75aafe29d2689d449e"
     },
     {
       "path": ".agents/skills/prd-spec/SKILL.md",
@@ -14751,7 +14751,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "17a842f75cf02244d6e609eb025e493fad84b0255468dd07930ed97dcf7204e1"
     },
     {
       "path": ".claude/skills/prd-spec/SKILL.md",
@@ -14780,7 +14780,7 @@
           "review_note": "Fleet setup starter; semantic adoption remains in progress."
         }
       ],
-      "reviewed_sha256": null
+      "reviewed_sha256": "17a842f75cf02244d6e609eb025e493fad84b0255468dd07930ed97dcf7204e1"
     }
   ]
 }
