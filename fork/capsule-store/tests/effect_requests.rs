@@ -1,4 +1,5 @@
 // trace: BRN-0026 REQ-0047 REQ-0048 ARC-0022 TST-0032
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039
 //! Goal 25c (REQ-0048): a saved command's effects wait in the store as approval requests, tied to the revision its change
 //! set made and saved in the same transaction; each settles once, by its own profile, as done, failed or refused; one
 //! left past its request lifetime reads as expired and can no longer be settled; and they are read only by their profile.
