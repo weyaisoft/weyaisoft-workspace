@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: d623b995e0bbe442045447e237a22eb4c267602c6c416380cca06226e3bfe433
+  reviewed_sha256: 581a2222fab9b88b43405edee8394a7fa227b3515291756ac8de3347cc6aa686
 - path: README.md
   role: support
   mode: inline
@@ -104229,7 +104229,7 @@ files:
     reviewed_revision: 9
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
-  reviewed_sha256: 32d19b70948211044a1fda34131ee5744457d2dbeb8abf86804c763a52858f16
+  reviewed_sha256: 57b26d003e1812411d23d2d9f34641ef21aa67bb8cd0fc1ab5b62a82c7efe00e
 - path: crates/capsule-compiler/src/confidentiality.rs
   role: implementation
   mode: inline
@@ -105956,7 +105956,7 @@ files:
   - id: REQ-0051
     reviewed_revision: 1
     review_note: Ticket 2507 - a requirement IMP-0022 implements, cited with it.
-  reviewed_sha256: d4adbfb4cb785817164486174486b0fdd479eed15f27a2fcd375bea6299c7b56
+  reviewed_sha256: 5a48c0514108812612361af57f68a81c9286142ec3051964ff3f42a6631b81e8
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -122486,7 +122486,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: c2b986d9d129d1023ae310ba30479b8d91677a8b85dedf0f68577a76dc1ae7a1
+  reviewed_sha256: 23b832e680d45b2c2b900b97d09a776c609211785edde98445879e3528561d6b
 - path: packages/cas/.gitattributes
   role: support
   mode: inline

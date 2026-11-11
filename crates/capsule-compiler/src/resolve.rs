@@ -2538,7 +2538,7 @@ fn theme_token_names(theme: &Value, path: &str, errors: &mut Vec<Diagnostic>) {
 /// validate.mjs's checkChangeSet). The core catalogue changes only with a release, and there is no new setting
 /// catalogue. An added setting is new and since the new version, and joins the ledger in order; a revised one exists
 /// and keeps its group, its since and every scope a stored value uses. The step has exactly one migration, carried or
-/// already held, whose map_value and retire_values steps apply to the trial's held stored and own values (never to the
+/// already held, whose value steps (map_value, retire_values, insert_item) apply to the trial's held stored and own values (never to the
 /// set's own puts or set entries, which must fit as written); the trial's phases then check that every value still fits
 /// and every migration target exists.
 fn catalogues_revised(d: &Value, path: &str, sound: &[(usize, &Value)], w: &World, trial: &mut World, errors: &mut Vec<Diagnostic>) {

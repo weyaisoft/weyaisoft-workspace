@@ -689,8 +689,8 @@ impl crate::Session {
     }
     /// What saving one accepted `catalogues` entry writes, read from the held documents (ticket 2649): the setting
     /// catalogue's document with the added settings appended, the revised ones in their places and the new version; the
-    /// ledger's with the added ids appended; and the step's migration, carried or held, whose map_value and
-    /// retire_values steps move held values. A store writes the same documents to its rows.
+    /// ledger's with the added ids appended; and the step's migration, carried or held, whose map_value,
+    /// retire_values and insert_item steps move held values. A store writes the same documents to its rows.
     pub fn catalogue_revision(&self, entry: &Value) -> Result<CatalogueRevision, String> {
         let from = crate::integer(&entry["replaces_version"]);
         let held = |tag: &str| self.documents.iter().find(|(_, doc)| doc["schema"] == tag && (tag != "capsuleer/setting-catalogue@1" || crate::integer(&doc["version"]) == from)).cloned();
