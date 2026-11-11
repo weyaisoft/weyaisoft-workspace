@@ -53,10 +53,11 @@ open_questions: []
 active_tasks:
   - id: goal27a_failure_log
     outcome: "Goal 27 slice a (REQ-0022, TST-0010) - the compiler faults in packages/cas/failures.yaml are fixed or pinned and their entries closed: FAIL-0016 (a use of a script outside a script), FAIL-0001 (a theme frame pair refusal names core.json), FAIL-0020 (a shared-type refusal repeated), FAIL-0017 (confidentiality labels stop after a secret decision) and FAIL-0018 (a confidential value entering a run leaves its size readable through a budget failure). The two schema gaps, FAIL-0014 and FAIL-0015, are slice 27a-2."
-    status: in_progress
+    status: done
     acceptance_check: "Each fault has a test that fails without its fix (FAIL-0020 a pinning test, as it no longer reproduces); capc corpus passes with the new refused example; the five entries are closed with the PR number and their tests; the compiler, runtime and store tests the change reaches pass."
     evidence:
       - "Built on branch feat/release-acceptance."
+      - "Local gate on bd9d78bd - scripts/ci.py --event pr --base origin/main: PR gate (scripts/ci.py --event pr --base origin/main) at bd9d78bd - ci: gate passed, impacted tests: 12 steps passed in 2172.8s; validate_traceability.py --base origin/main exit 0."
     blockers: []
   - id: goal26a_store_audit
     outcome: "Goal 26 slice a (REQ-0024, REQ-0025, ARC-0014) - the store audits itself after commits: the whole materialised world is checked again in batches, one per scheduled run, and the report names what a corrupted store holds that the rules refuse."
