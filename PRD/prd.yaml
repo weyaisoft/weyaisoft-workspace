@@ -582,16 +582,18 @@ items:
     review_note: Part of the CAS release.
   - id: REQ-0029
     relation: depends_on
-    reviewed_revision: 2
-    review_note: Part of the CAS release.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0029 revision 3 - the top cog left the protected examples (it is a menu action);
+      no change needed here.
   - id: REQ-0030
     relation: depends_on
     reviewed_revision: 3
     review_note: Reviewed REQ-0030 revision 3 in the plan audit; no further change needed here.
   - id: REQ-0031
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Part of the CAS release.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0031 revision 4 - resolved values are worked out from the layers, and any cache is
+      keyed by revision (decision capsule_caches); no change needed here.
   - id: REQ-0032
     relation: depends_on
     reviewed_revision: 2
@@ -863,15 +865,15 @@ items:
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: REQ-0029
-  revision: 2
+  revision: 3
   kind: product_requirement
   title: A capsule can take any of its forms and lifecycles, set by its type
   description: A capsule draws as a body, compact (heading and status line only), inline, control, icon, pop-out,
     floating or frameless, as its type and place allow, and can fold, with the fold kept per person. It shows a status
     line and a count badge where its type has one. Its type can make it keep running while hidden, protected from
-    being hidden or removed (as the app map, its restore control and the top cog are), or transient. Hiding or removing
-    a capsule can be undone from the app map, with a confirmation that can be turned off. Acceptance - each form and
-    lifecycle has a capsule in CAS that shows it, and none of them is decided by a capsule's key.
+    being hidden or removed (as the app map and its restore control are), or transient. Hiding or removing a capsule
+    can be undone from the app map, with a confirmation that can be turned off. Acceptance - each form and lifecycle
+    has a capsule in CAS that shows it, and none of them is decided by a capsule's key.
   status: accepted
   origin_ids:
   - BRN-0023
@@ -890,6 +892,9 @@ items:
     summary: Draft capsule forms and lifecycles.
   - revision: 2
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
+  - revision: 3
+    summary: Drop "the top cog" from the protected examples - decision cog_lists_compiled_fields made the cog the
+      capsule menu's Settings action, not a capsule (goal 27 status audit).
   evidence: []
 - id: REQ-0030
   revision: 3
@@ -926,18 +931,19 @@ items:
     summary: Add layout weight and collapse order (BRN-0039).
   evidence: []
 - id: REQ-0031
-  revision: 3
+  revision: 4
   kind: product_requirement
   title: Every setting is a capsule, layered, and a refused value is shown, never guessed
-  description: Each setting field is a capsule reached from its capsule's cog and can be placed like any
-    capsule. A value resolves in the schema set's order - catalogue default, type default, the capsule's own
-    value, the shared value, the person's own, and a global override that wins over all of them; a type can lock
-    a setting so a capsule's own value can't replace it. Resolved values are cached in the running app keyed by
-    the revisions they came from, never stored as copies (decision capsule_caches). Each field shows whether the
-    value is the person's own, and offers reset, reset all and make default. A refused value is shown with its
-    reason and field and the previous value stays; nothing is guessed. Acceptance - each layer wins in the
-    stated order and a lock holds; a refused write shows its reason on its field and changes nothing; a reset
-    returns the next layer's value; a cached value is replaced when any revision it came from changes.
+  description: Each setting field is a capsule reached from its capsule's cog and can be placed like any capsule. A
+    value resolves in the schema set's order - catalogue default, type default, the capsule's own value, the shared
+    value, the person's own, and a global override that wins over all of them; a type can lock a setting so a
+    capsule's own value can't replace it. Resolved values are worked out in the running app from the layers the image
+    carries; the app may cache them, keyed by the revisions they came from, and never stores them as copies (decision
+    capsule_caches). Each field shows whether the value is the person's own, and offers reset, reset all and make
+    default. A refused value is shown with its reason and field and the previous value stays; nothing is guessed.
+    Acceptance - each layer wins in the stated order and a lock holds; a refused write shows its reason on its field
+    and changes nothing; a reset returns the next layer's value; a value read after any revision it came from changes
+    is the new resolved value.
   status: accepted
   origin_ids:
   - BRN-0023
@@ -958,6 +964,9 @@ items:
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
   - revision: 3
     summary: Use the schema set's six layers and type locks, and keep the revision-keyed cache rule of decision capsule_caches (plan audit).
+  - revision: 4
+    summary: Follow decision capsule_caches, which lets the app cache resolved values but doesn't require it - the app
+      works each value out from the layers on every read (goal 27 status audit).
   evidence: []
 - id: REQ-0032
   revision: 2

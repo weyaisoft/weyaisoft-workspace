@@ -654,3 +654,9 @@ patterns:
     approach: "Start every cargo command for fork/capsule-store (tests, builds, listings) with that directory as its working directory, as scripts/impacted_tests.py does. A tool that runs a test named in a record runs it from the test's own crate directory."
     examples:
       - "2026-11-11 - goal 27a-2: once every failures.yaml entry was closed, failure_log.py --release reached FAIL-0006's store test and failed to resolve it from the root; it now runs each Rust test from its crate. The round 1 reviewer hit the same error running the brief's store command from the root."
+  - id: rebuild_runtime_before_app_tests
+    name: Rebuild the worktree's runtime module before running app tests with npx vitest
+    context: "The app's tests read the runtime from the worktree's own target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm. npm test builds it first (pretest); npx vitest run and vitest related don't, and CARGO_TARGET_DIR pointed elsewhere doesn't update it. After merging main, or in a fresh worktree, the module is stale or missing."
+    approach: "Run cargo build -q --offline -p capsule-runtime-wasm --target wasm32-unknown-unknown --release in the worktree, without CARGO_TARGET_DIR, before app tests run through npx vitest; the gate does this itself (build the runtime module)."
+    examples:
+      - "2026-11-11 - goal 27b: gallery-browser.test.mjs failed (no status or badge drawn) after main was merged into the branch, and a bisect worktree with no module failed it on every commit; with the module rebuilt it passed, 8 of 8."

@@ -374,22 +374,22 @@ items:
     summary: Use the schema set's six setting layers and carry capability lists (plan audit).
   evidence: []
 - id: ARC-0012
-  revision: 3
+  revision: 4
   kind: product_component
   title: The renderer engine - React, bound to the catalogue, drawing only the app image
-  description: A TypeScript React app (Vite, through the Fork's SDK) with one component per catalogue renderer
-    id; the build fails when a renderer has no catalogue entry or an entry has no renderer. It draws only the
-    app image, tags every capsule's outer element with its id, and reports a box map (each capsule's box, centre
-    and corners) for the screen check and, later, the agents. Each capsule renders inside its own error boundary
-    and shows its own failure. A capsule renders only when every field it reads has arrived, and re-renders only
-    when its own revision or a value it reads changes. Generic mechanics - drag and drop, resize, focus and
-    keyboard routing, opening menus and pop-outs, themes applied as tokens - live in the engine and are driven
-    only by capsule settings, keymaps and theme capsules; anything that decides what one capsule does or says is
-    a capsule. Words come from the image's text table. Each renderer reads only its declared input contract
-    (content.props). Resolved setting values are cached in the app keyed by the capsule, type and catalogue
-    revisions they came from, never stored in the Fork (decision capsule_caches). Pointer gestures (press, drag,
-    long press, resize) are a closed list in the catalogue, configured by settings and reported as declared
-    events, with every decision left to capsule logic (decision scripting_choices).
+  description: A TypeScript React app (Vite, through the Fork's SDK) with one component per catalogue renderer id; the
+    build fails when a renderer has no catalogue entry or an entry has no renderer. It draws only the app image, tags
+    every capsule's outer element with its id, and reports a box map (each capsule's box, centre and corners) for the
+    screen check and, later, the agents. Each capsule renders inside its own error boundary and shows its own failure.
+    A capsule renders only when every field it reads has arrived, and re-renders only when its own revision or a value
+    it reads changes. Generic mechanics - drag and drop, resize, focus and keyboard routing, opening menus and
+    pop-outs, themes applied as tokens - live in the engine and are driven only by capsule settings, keymaps and theme
+    documents; anything that decides what one capsule does or says is a capsule. Words come from the image's text
+    table. Each renderer reads only its declared input contract (content.props). Resolved setting values are worked
+    out in the app from the layer descriptors the image carries; the app may cache them, keyed by the capsule, type
+    and catalogue revisions they came from, and never stores them in the Fork (decision capsule_caches). Pointer
+    gestures (press, drag, long press, resize) are a closed list in the catalogue, configured by settings and reported
+    as declared events, with every decision left to capsule logic (decision scripting_choices).
   status: accepted
   origin_ids:
   - BRN-0007
@@ -418,8 +418,9 @@ items:
     review_note: Reviewed REQ-0028 revision 2 - its acceptance changes only its status.
   - id: REQ-0029
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0029 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0029 revision 3 - the top cog left the protected examples (it is a menu action);
+      no change needed here.
   - id: REQ-0032
     relation: implements
     reviewed_revision: 2
@@ -447,6 +448,9 @@ items:
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
   - revision: 3
     summary: Keep the resolved-value cache rule and read only declared renderer inputs (plan audit).
+  - revision: 4
+    summary: Themes are theme documents, not capsules, and resolved settings may be cached rather than must be
+      (decision capsule_caches) (goal 27 status audit).
   evidence: []
 - id: ARC-0013
   revision: 4
@@ -511,8 +515,9 @@ items:
     review_note: Reviewed REQ-0040 revision 3 in the plan audit; no further change needed here.
   - id: REQ-0031
     relation: implements
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0031 revision 3 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0031 revision 4 - resolved values are worked out from the layers, and any cache is
+      keyed by revision (decision capsule_caches); no change needed here.
   - id: ARC-0011
     relation: depends_on
     reviewed_revision: 3
@@ -597,8 +602,9 @@ items:
     review_note: Reviewed REQ-0030 revision 3 in the plan audit; no further change needed here.
   - id: REQ-0031
     relation: implements
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0031 revision 3 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0031 revision 4 - resolved values are worked out from the layers, and any cache is
+      keyed by revision (decision capsule_caches); no change needed here.
   - id: REQ-0036
     relation: implements
     reviewed_revision: 2
@@ -688,16 +694,18 @@ items:
     review_note: Reviewed REQ-0028 revision 2 - its acceptance changes only its status.
   - id: REQ-0029
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0029 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0029 revision 3 - the top cog left the protected examples (it is a menu action);
+      no change needed here.
   - id: REQ-0030
     relation: implements
     reviewed_revision: 3
     review_note: Reviewed REQ-0030 revision 3 in the plan audit; no further change needed here.
   - id: REQ-0031
     relation: implements
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0031 revision 3 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0031 revision 4 - resolved values are worked out from the layers, and any cache is
+      keyed by revision (decision capsule_caches); no change needed here.
   - id: REQ-0032
     relation: implements
     reviewed_revision: 2
@@ -712,8 +720,9 @@ items:
     review_note: Reviewed REQ-0034 revision 2 - its acceptance changes only its status.
   - id: ARC-0012
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Uses it, as the description says.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0012 revision 4 - wording only (theme documents; settings may be cached); the
+      design is unchanged, so no change needed here.
   - id: ARC-0013
     relation: depends_on
     reviewed_revision: 4
@@ -777,8 +786,9 @@ items:
     review_note: Uses it, as the description says.
   - id: ARC-0012
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Uses it, as the description says.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0012 revision 4 - wording only (theme documents; settings may be cached); the
+      design is unchanged, so no change needed here.
   history:
   - revision: 1
     summary: Draft the app map design for owner to approve with the CAS plan.
@@ -835,8 +845,9 @@ items:
       unchanged, so no change needed here.
   - id: ARC-0012
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Uses it, as the description says.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0012 revision 4 - wording only (theme documents; settings may be cached); the
+      design is unchanged, so no change needed here.
   history:
   - revision: 1
     summary: Draft the build pipeline and screen check for owner to approve with the CAS plan.
@@ -988,8 +999,9 @@ items:
     review_note: Reviewed REQ-0043 revision 2 in the plan audit; no further change needed here.
   - id: ARC-0012
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Uses it, as the description says.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0012 revision 4 - wording only (theme documents; settings may be cached); the
+      design is unchanged, so no change needed here.
   - id: ARC-0013
     relation: depends_on
     reviewed_revision: 4
@@ -1054,8 +1066,9 @@ items:
     review_note: Reviewed REQ-0046 revision 2 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: ARC-0012
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Uses it, as the description says.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0012 revision 4 - wording only (theme documents; settings may be cached); the
+      design is unchanged, so no change needed here.
   - id: ARC-0013
     relation: depends_on
     reviewed_revision: 4
@@ -1127,8 +1140,9 @@ items:
       unchanged, so no change needed here.
   - id: ARC-0012
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Uses it, as the description says.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0012 revision 4 - wording only (theme documents; settings may be cached); the
+      design is unchanged, so no change needed here.
   - id: ARC-0013
     relation: depends_on
     reviewed_revision: 4
