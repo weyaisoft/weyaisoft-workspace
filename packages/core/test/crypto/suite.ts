@@ -463,6 +463,9 @@ export function defineCryptoSuite(runtime: "node" | "edge-runtime"): void {
           "...",
         ];
         for (const value of junk) expect(await verifyRefresh(k, value, sid)).toBeNull();
+        // A sid holding a non-base64url character is junk even when sessionId names that same string.
+        const badSid = `${sid.slice(1)}+`;
+        expect(await verifyRefresh(k, await withRealMac(k, badSid, "7", nonce), badSid)).toBeNull();
         expect(await verifyRefresh(k, undefined as never, sid)).toBeNull();
         expect(await verifyRefresh(k, VECTOR_TOKEN, undefined as never)).toBeNull();
       });

@@ -45,6 +45,7 @@ describe("VerifiedCandidate (node)", () => {
   it("is rejected by the compiler when a forgery is not marked as expected to fail", () => {
     const result = typecheck("candidate-control.ts");
     expect(result.status).not.toBe(0);
-    expect(result.output).toMatch(/candidate-control\.ts.*error TS\d+/s);
+    // The brand itself must be the reason: TS2741, the [verified] property missing from the literal.
+    expect(result.output).toMatch(/candidate-control\.ts\(\d+,\d+\): error TS2741: Property '\[verified\]' is missing/);
   }, 120_000);
 });
