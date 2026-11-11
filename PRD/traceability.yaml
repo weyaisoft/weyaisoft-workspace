@@ -115122,97 +115122,100 @@ files:
   references:
   - id: BRN-0026
     reviewed_revision: 1
-    review_note: Ticket 2785 - each example and edge of the grammar is a row of the table.
+    review_note: Goal 25c - the command line's effects are asked for, approved or denied, and kept.
   - id: REQ-0047
     reviewed_revision: 2
-    review_note: Ticket 2785 - accepted rows give their steps; unknown capsules, actions, settings and values are refused with the choices.
+    review_note: Goal 25c - commands that name effects save them as requests in the store.
+  - id: REQ-0048
+    reviewed_revision: 2
+    review_note: Goal 25c - effects wait as pending requests, ask for approval, survive a restart, settle once and expire.
   - id: ARC-0022
     reviewed_revision: 3
-    review_note: Ticket 2785 - the rows read the CAS image's capability lists and settings.
+    review_note: Goal 25c - requests are checked against the shipped core catalogue's effects and their ports.
   - id: TST-0032
     reviewed_revision: 5
-    review_note: Ticket 2785 - the grammar's example set gives its expected steps and refusals.
+    review_note: Goal 25c - saving, refusing, settling and expiring requests give the expected rows and reasons.
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+    review_note: Goal 25c - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
   - id: BRN-0008
     reviewed_revision: 1
-    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+    review_note: Goal 25c - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
   - id: BRN-0009
     reviewed_revision: 1
-    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+    review_note: Goal 25c - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
   - id: BRN-0010
     reviewed_revision: 1
-    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+    review_note: Goal 25c - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
   - id: BRN-0011
     reviewed_revision: 1
-    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+    review_note: Goal 25c - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
   - id: BRN-0012
     reviewed_revision: 1
-    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+    review_note: Goal 25c - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
   - id: BRN-0013
     reviewed_revision: 2
-    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 2.
+    review_note: Goal 25c - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 2.
   - id: BRN-0015
     reviewed_revision: 1
-    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+    review_note: Goal 25c - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
   - id: BRN-0016
     reviewed_revision: 1
-    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+    review_note: Goal 25c - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
   - id: BRN-0017
     reviewed_revision: 2
-    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 2.
+    review_note: Goal 25c - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 2.
   - id: BRN-0019
     reviewed_revision: 1
-    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+    review_note: Goal 25c - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
   - id: BRN-0020
     reviewed_revision: 1
-    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+    review_note: Goal 25c - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
   - id: BRN-0021
     reviewed_revision: 2
-    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 2.
+    review_note: Goal 25c - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 2.
   - id: BRN-0022
     reviewed_revision: 1
-    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+    review_note: Goal 25c - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
   - id: BRN-0023
     reviewed_revision: 1
-    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+    review_note: Goal 25c - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+    review_note: Goal 25c - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+    review_note: Goal 25c - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
   - id: BRN-0027
     reviewed_revision: 1
-    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+    review_note: Goal 25c - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
   - id: BRN-0028
     reviewed_revision: 2
-    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 2.
+    review_note: Goal 25c - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 2.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+    review_note: Goal 25c - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
   - id: BRN-0032
     reviewed_revision: 1
-    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+    review_note: Goal 25c - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
   - id: BRN-0033
     reviewed_revision: 1
-    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+    review_note: Goal 25c - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
   - id: BRN-0034
     reviewed_revision: 1
-    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+    review_note: Goal 25c - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
   - id: BRN-0035
     reviewed_revision: 1
-    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+    review_note: Goal 25c - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
   - id: BRN-0036
     reviewed_revision: 1
-    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+    review_note: Goal 25c - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
   - id: BRN-0038
     reviewed_revision: 1
-    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+    review_note: Goal 25c - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
   - id: BRN-0039
     reviewed_revision: 1
-    review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
+    review_note: Goal 25c - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
   reviewed_sha256: 7bc3829ccf4b368d4763c2c52c9c6e16292b4eab0619e76166956f64e417594f
 - path: crates/capsule-runtime/tests/corpus.rs
   role: test

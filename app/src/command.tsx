@@ -223,11 +223,12 @@ export function useCommandLines(compiled?: AppImage, store?: FoldStore, locale =
         (error: Error) => { if (live) setRequests(previous => ({ list: previous.list, error: error.message })) })
     return () => { live = false }
   }, [watched, where, store?.revision, reads])
-  // An awaiting request expires in the store at its expiry; it is read again then, so it shows as expired.
+  // An awaiting request expires in the store at its expiry; it is read again then, so it shows as expired. The store's
+  // clock decides, so a page whose clock runs ahead reads again at most once a second until the store agrees.
   useEffect(() => {
     const next = Math.min(...requests.list.filter(r => r.state === 'awaiting').map(r => r.expires_ms))
     if (!Number.isFinite(next)) return
-    const timer = setTimeout(() => setReads(previous => ({ n: previous.n + 1 })), Math.max(0, next - Date.now()) + 1)
+    const timer = setTimeout(() => setReads(previous => ({ n: previous.n + 1 })), Math.max(1000, next - Date.now() + 1))
     return () => clearTimeout(timer)
   }, [requests])
   const running = useRef(new Set<string>()).current
@@ -405,6 +406,9 @@ export function CommandLine({ view, locale = new URLSearchParams(window.location
   useEffect(() => { lines.watch?.() }, [])
   const listed = lines.requests?.list ?? [], problem = lines.requests?.error
   const [settling, setSettling] = useState<number>()
+  // The request whose Approve or Deny had focus, which keeps it once the request reads settled: on its rollback offer,
+  // else on its row, since the buttons it was on are gone.
+  const [refocus, setRefocus] = useState<{ id: number; failed?: boolean }>()
   const settle = async (request: EffectRequest, state: 'done' | 'failed' | 'refused', reason = '') => {
     if (!store) return false
     setSettling(request.id)
@@ -412,19 +416,37 @@ export function CommandLine({ view, locale = new URLSearchParams(window.location
     catch (error) { lines.reread?.((error as Error).message); return false }
     finally { setSettling(undefined) }
   }
-  // Approve settles the request done, so the store holds that it was approved before anything runs, then runs it.
+  useEffect(() => {
+    const request = refocus && listed.find(r => r.id === refocus.id)
+    if (!refocus || (request && request.state === 'awaiting' && !refocus.failed)) return
+    const row = document.getElementById(`${id}-request-${refocus.id}`)
+    ;(row?.querySelector<HTMLElement>('.command-request-rollback') ?? row)?.focus()
+    setRefocus(undefined)
+  }, [listed, refocus])
+  // Approve settles the request done, so the store holds that it was approved before anything runs, then runs it; the
+  // effect may move focus (open_capsule), so focus is left to it.
   const approve = async (request: EffectRequest) => {
     const effect = requestedEffect(request)
-    if (!effect || !lines.hand) { await settle(request, 'failed', said(view.word, WORDS.cannot_run)); return }
+    if (!effect || !lines.hand) {
+      setRefocus({ id: request.id })
+      if (!await settle(request, 'failed', said(view.word, WORDS.cannot_run))) setRefocus({ id: request.id, failed: true })
+      return
+    }
     if (await settle(request, 'done')) lines.hand([effect], capsule)
+    else setRefocus({ id: request.id, failed: true })
   }
+  const deny = async (request: EffectRequest) => {
+    setRefocus({ id: request.id })
+    if (!await settle(request, 'refused')) setRefocus({ id: request.id, failed: true })
+  }
+  // The rollback panel open, by the request that offered it: one command's requests share a revision.
   const rolling = lines.rollback, open_ = rolling?.open
-  const toggleRollback = (revision: number) => lines.setRollback?.(state => state.open === revision
-    ? { open: undefined, refusal: undefined } : { open: revision, off: new Set(), refusal: undefined, asOf: undefined, plan: undefined,
+  const toggleRollback = (request: number) => lines.setRollback?.(state => state.open === request
+    ? { open: undefined, refusal: undefined } : { open: request, off: new Set(), refusal: undefined, asOf: undefined, plan: undefined,
       seen: undefined, fresh: undefined })
-  const closeRollback = (revision: number) => {
+  const closeRollback = (request: number) => {
     lines.setRollback?.(() => ({ open: undefined }))
-    document.getElementById(`${id}-rollback-${revision}-open`)?.focus()
+    document.getElementById(`${id}-request-${request}`)?.querySelector<HTMLElement>('.command-request-rollback')?.focus()
   }
   const described = [on && `${id}-on`, status && `${id}-said`, refused && `${id}-refusal`].filter(Boolean).join(' ')
   // A hidden title (appearance.show_title false) still names the field.
@@ -463,22 +485,23 @@ export function CommandLine({ view, locale = new URLSearchParams(window.location
       <ul aria-labelledby={`${id}-requests`}>
         {listed.map(request => {
           const before = request.revision - 1
-          return <li key={request.id} className="command-request" data-request-state={request.state}>
+          const panel = `${id}-request-${request.id}-rollback`, opened = open_ === request.id
+          return <li key={request.id} id={`${id}-request-${request.id}`} tabIndex={-1} className="command-request" data-request-state={request.state}>
             <span className="command-request-effect">{named(request)}</span>{' '}
             <span className="command-request-state">{fill(said(view.word, STATE_WORDS[request.state]), { reason: request.reason })}</span>
             {request.state === 'awaiting' && <>{' '}
               <button type="button" className="reset-link" data-focus-stop="" disabled={settling === request.id}
                 onClick={() => void approve(request)}>{said(view.word, WORDS.approve)}</button>{' '}
               <button type="button" className="reset-link" data-focus-stop="" disabled={settling === request.id}
-                onClick={() => void settle(request, 'refused')}>{said(view.word, WORDS.deny)}</button>
+                onClick={() => void deny(request)}>{said(view.word, WORDS.deny)}</button>
             </>}
             {request.state !== 'awaiting' && request.state !== 'done' && store && view.world && <>{' '}
-              <button type="button" id={`${id}-rollback-${before}-open`} className="reset-link" data-focus-stop=""
-                aria-expanded={open_ === before} aria-controls={open_ === before ? `${id}-rollback-${before}` : undefined}
-                onClick={() => toggleRollback(before)}>{fill(said(view.word, ROLLBACK_WORDS.before), { revision: String(request.revision) })}</button>
-              {open_ === before && rolling && <RollbackPanel revision={before} id={`${id}-rollback-${before}`} store={store}
+              <button type="button" className="reset-link command-request-rollback" data-focus-stop=""
+                aria-expanded={opened} aria-controls={opened ? panel : undefined}
+                onClick={() => toggleRollback(request.id)}>{fill(said(view.word, ROLLBACK_WORDS.before), { revision: String(request.revision) })}</button>
+              {opened && rolling && <RollbackPanel revision={before} id={panel} store={store}
                 world={view.world} word={view.word} state={rolling} set={patch => lines.setRollback?.(patch)}
-                close={() => closeRollback(before)} saved={() => closeRollback(before)} />}
+                close={() => closeRollback(request.id)} saved={() => closeRollback(request.id)} />}
             </>}
           </li>
         })}

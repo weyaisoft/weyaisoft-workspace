@@ -300,6 +300,8 @@ test('a command naming an effect waits for approval, outlasts a restart, runs on
   expect(fake.requests.map(r => r.state)).toEqual(['refused'])
   expect(within(list()).queryByRole('button', { name: word('cas.command.request.approve') })).toBeNull()
   const offer = within(list()).getByRole('button', { name: word('cas.history.rollback.before').replace('{revision}', '4') })
+  // Focus, which was on Deny, moves to the offer that took its place.
+  await waitFor(() => expect(offer).toHaveFocus())
   expect(offer).toHaveAttribute('aria-expanded', 'false')
   fireEvent.click(offer)
   expect(offer).toHaveAttribute('aria-expanded', 'true')
@@ -315,6 +317,19 @@ test('a command naming an effect waits for approval, outlasts a restart, runs on
   expect(hand).toHaveBeenCalledTimes(1)
   expect(hand).toHaveBeenCalledWith([expect.objectContaining({ action: 'open_capsule', handler: 'navigate',
     ports: { capsule: { state: 'known', value: 'cas.floating' } } })], LINE)
+  // One command's two effects share its revision, yet each denied one offers its own rollback.
+  fireEvent.change(screen.getByRole('combobox'), { target: { value: `${text} : open_capsule capsule cas.floating` } })
+  await act(async () => { fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Enter' }) })
+  await waitFor(() => expect(within(list()).getAllByRole('button', { name: word('cas.command.request.deny') })).toHaveLength(2))
+  for (const n of [0, 1]) {
+    await act(async () => { fireEvent.click(within(list()).getAllByRole('button', { name: word('cas.command.request.deny') })[0]) })
+    await waitFor(() => expect(within(list()).queryAllByRole('button', { name: word('cas.command.request.deny') })).toHaveLength(1 - n))
+  }
+  const offers = within(list()).getAllByRole('button', { name: word('cas.history.rollback.before').replace('{revision}', '6') })
+  expect(offers).toHaveLength(2)
+  fireEvent.click(offers[1])
+  expect(offers.map(o => o.getAttribute('aria-expanded'))).toEqual(['false', 'true'])
+  expect(document.querySelectorAll('.rollback-panel')).toHaveLength(1)
 })
 
 test('without effect handlers an approved request settles as failed, saying why', async () => {
