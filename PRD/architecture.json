@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 11,
+  "revision": 12,
   "document": "architecture",
   "status": "accepted",
   "title": "Architecture",
@@ -38,10 +38,10 @@
     },
     {
       "id": "ARC-0002",
-      "revision": 5,
+      "revision": 6,
       "kind": "component",
       "title": "Workspace, packages and import boundaries",
-      "description": "A pnpm workspace in strict TypeScript, built by tsc -b to ESM, licensed MIT. packages/core is @evo-auth/core: protocol, crypto, configuration, the Fetch handler, the storage interface, getAuth, the proxy helper and the evo-auth command line. Its entry points are @evo-auth/core (createAuth, fromEnv, verifyAccessToken, getAuth, createAuthProxy and the types), @evo-auth/core/storage (the storage interface and the flow functions an adapter runs inside its transaction) and @evo-auth/core/testing (the in-memory adapter and a fake clock). packages/convex is @evo-auth/convex: the Convex component, registerRoutes, the auth.config.ts helper and the server API. packages/react is @evo-auth/react, with @evo-auth/react/convex for the Convex bridge. examples/tanstack-convex is the main example; packages/server is phase 2 and not created. Library code in core has no runtime dependency and uses only WebCrypto, fetch and the Fetch types; the command line lives under core's src/cli, uses only Node built-ins and is reachable only through the bin entry, never from a library entry; core's own tests of the command line, under packages/core/test/cli and packages/core/test/cli-check, may import it. Two oxlint rules enforce the boundaries: core's library code imports nothing from convex, react, any framework or node:, and the component's function files import nothing that signs, generates keys or reads secrets (ARC-0003). A further oxlint rule, no-restricted-globals over packages/core/src except src/cli, refuses the Node and DOM globals listed in REQ-0061 in core's library code (review 9 ruling 8). react and convex are peer dependencies of the packages that use them, convex an optional peer of the react package, and core a peer of both adapters (ARC-0028). Development dependencies are exactly the approved list, including @types/node; nothing else is added without the owner's approval. No package calls any outside service except the identity provider the user picked, and no Clerk name, branding or code is used; if Clerk SDK code is ever adapted, its MIT notice stays with it. Nothing in the source names another repository, a machine path or a person's method.",
+      "description": "A pnpm workspace in strict TypeScript, built by tsc -b to ESM, licensed MIT. packages/core is @evo-auth/core: protocol, crypto, configuration, the Fetch handler, the storage interface, getAuth, the proxy helper and the evo-auth command line. Its entry points are @evo-auth/core (createAuth, fromEnv, verifyAccessToken, createGetAuth, createAuthProxy and the types; createGetAuth returns the getAuth function the app holds, review 10 ruling 2), @evo-auth/core/storage (the storage interface and the flow functions an adapter runs inside its transaction) and @evo-auth/core/testing (the in-memory adapter and a fake clock). packages/convex is @evo-auth/convex: the Convex component, registerRoutes, the auth.config.ts helper and the server API. packages/react is @evo-auth/react, with @evo-auth/react/convex for the Convex bridge. examples/tanstack-convex is the main example; packages/server is phase 2 and not created. Library code in core has no runtime dependency and uses only WebCrypto, fetch and the Fetch types; the command line lives under core's src/cli, uses only Node built-ins and is reachable only through the bin entry, never from a library entry; core's own tests of the command line, under packages/core/test/cli and packages/core/test/cli-check, may import it. Two oxlint rules enforce the boundaries: core's library code imports nothing from convex, react, any framework or node:, and the component's function files import nothing that signs, generates keys or reads secrets (ARC-0003). A further oxlint rule, no-restricted-globals over packages/core/src except src/cli, refuses the Node and DOM globals listed in REQ-0061 in core's library code (review 9 ruling 8). react and convex are peer dependencies of the packages that use them, convex an optional peer of the react package, and core a peer of both adapters (ARC-0028). Development dependencies are exactly the approved list, including @types/node; nothing else is added without the owner's approval. No package calls any outside service except the identity provider the user picked, and no Clerk name, branding or code is used; if Clerk SDK code is ever adapted, its MIT notice stays with it. Nothing in the source names another repository, a machine path or a person's method.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -71,8 +71,8 @@
         {
           "id": "REQ-0006",
           "relation": "implements",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0006 r4: records getAuth, createAuthProxy and the CLI in core with the reason; distribution and owner steps now live only in REQ-0063 and REQ-0050. Checked against this item; no change needed here."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0006 r6: core exports createGetAuth, which makes getAuth (review 10 ruling 2); the package layout is unchanged."
         },
         {
           "id": "REQ-0004",
@@ -131,6 +131,10 @@
         {
           "revision": 5,
           "summary": "Added the globals rule of review 9 ruling 8 and allowed core's command-line tests under packages/core/test/cli and packages/core/test/cli-check to import the command line (lead point 13)."
+        },
+        {
+          "revision": 6,
+          "summary": "Review 10 ruling 2: the main entry exports createGetAuth, the factory that returns getAuth."
         }
       ],
       "evidence": []
@@ -203,8 +207,8 @@
         {
           "id": "REQ-0056",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Read r6: EVO_AUTH_PROXY_SECRET has the strength rule of EVO_AUTH_SECRET and start-up is refused when the two are equal (review 9 ruling 6). No change needed here: the proxy secret gains the master secret's strength rule and must differ from it; this item reads or uses neither rule."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0056 r7: the render role serves createGetAuth (review 10 ruling 2); the secret rules are unchanged."
         },
         {
           "id": "REQ-0011",
@@ -221,8 +225,8 @@
         {
           "id": "ARC-0002",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "Read r5: Added the globals rule of review 9 ruling 8 and allowed core's command-line tests under packages/core/test/cli and packages/core/test/cli-check to import the command line (lead point 13). No change needed here: the boundaries gain a globals rule over core's library code and an exception for the command-line tests; this item imports and uses nothing the rules refuse."
+          "reviewed_revision": 6,
+          "review_note": "Read ARC-0002 r6: the main entry exports createGetAuth in place of getAuth (review 10 ruling 2); nothing else changed."
         },
         {
           "id": "REQ-0075",
@@ -269,10 +273,10 @@
     },
     {
       "id": "ARC-0004",
-      "revision": 8,
+      "revision": 9,
       "kind": "interface",
       "title": "Configuration definition and createAuth",
-      "description": "createAuth(config, secrets, { logger }) takes one plain object, shared by the app server and the Convex deployment from one module in the app, the auth-role secrets object of ARC-0031 and an optional third argument whose logger (ARC-0026, console by default) is kept out of the config, which is a frozen plain object listed in the generated docs (review 9 ruling 5); getAuth and createAuthProxy take the config with the render-role and proxy-role objects, and createAuthProxy, which logs a failure by event name (ARC-0016), takes the same optional { logger } as its third argument; getAuth logs nothing and takes none. One definition table in core lists every setting and every EVO_AUTH_* name with its type, default, limits and doc text; the validator, the defaults, check (ARC-0023) and the generated docs (ARC-0039) all read it. Settings: publicUrl (required, absolute, no query or fragment, its path must equal basePath); basePath (/auth); appId, the aud value (default the origin of publicUrl); cookies.prefix (evo, lower-case letters and digits); cookies.devMode (false); allowedOrigins (the origin of publicUrl); allowedRedirectOrigins (the origin of publicUrl, exact origins only); afterSignInUrl (/); afterSignOutUrl (/); signInUrl (/sign-in); session.lifetimeSeconds (30 days, 1 hour to 400 days, the browser cookie limit); accessToken.lifetimeSeconds (300, 60 to 900); clockSkewSeconds (5, 0 to 60); refresh.reuseGraceSeconds (30, 0 to 60); reverification.maxAgeSeconds (600, 60 to 3600); rateLimits.<name>.{limit, windowSeconds} for each of the seven buckets of ARC-0011 (redirect_fallback_site, redirect_fallback, callback_refusal, sign_in_account, session_refresh, self_read and self_service), limit a whole number from 1 to 1,000,000 and windowSeconds from 1 to 86,400 (review 9 rulings 1 and 4); authEvents.retentionSeconds (7,776,000, which is 90 days; 86,400 to 34,560,000, which is 1 to 400 days), the auth event retention of ARC-0014 (review 9 ruling 9); and providers, a list of provider objects (ARC-0009). Every seconds setting is a whole number (review 9 ruling 4). The validator is hand-written, runs at start-up and refuses unknown keys, wrong types and out-of-range values with the setting's name and what is wrong. It refuses an http publicUrl unless cookies.devMode is on, and refuses cookies.devMode unless publicUrl is http on a loopback host (localhost, 127.0.0.0/8 or [::1]). The validated config is frozen; no secret can be placed in it because the definition has no secret field.",
+      "description": "createAuth(config, secrets, { logger }) takes one plain object, shared by the app server and the Convex deployment from one module in the app, the auth-role secrets object of ARC-0031 and an optional third argument whose logger (ARC-0026, console by default) is kept out of the config, which is a frozen plain object listed in the generated docs (review 9 ruling 5); the two server-side factories take the same config first (review 10 ruling 2): createAuthProxy(config, { target, clientAddress }, secrets, { logger }) with the proxy-role object (ARC-0016), whose optional fourth argument carries the logger it logs a failure through, and createGetAuth(config, secrets, { logger }) with the render-role object, which returns getAuth(request) (ARC-0021); createGetAuth accepts the optional { logger } for the same factory shape as the other two, and getAuth has no log event today. One definition table in core lists every setting and every EVO_AUTH_* name with its type, default, limits and doc text; the validator, the defaults, check (ARC-0023) and the generated docs (ARC-0039) all read it. Settings: publicUrl (required, absolute, no query or fragment, its path must equal basePath); basePath (/auth); appId, the aud value (default the origin of publicUrl); cookies.prefix (evo, lower-case letters and digits); cookies.devMode (false); allowedOrigins (the origin of publicUrl); allowedRedirectOrigins (the origin of publicUrl, exact origins only); afterSignInUrl (/); afterSignOutUrl (/); signInUrl (/sign-in); session.lifetimeSeconds (30 days, 1 hour to 400 days, the browser cookie limit); accessToken.lifetimeSeconds (300, 60 to 900); clockSkewSeconds (5, 0 to 60); refresh.reuseGraceSeconds (30, 0 to 60); reverification.maxAgeSeconds (600, 60 to 3600); rateLimits.<name>.{limit, windowSeconds} for each of the seven buckets of ARC-0011 (redirect_fallback_site, redirect_fallback, callback_refusal, sign_in_account, session_refresh, self_read and self_service), limit a whole number from 1 to 1,000,000 and windowSeconds from 1 to 86,400 (review 9 rulings 1 and 4); authEvents.retentionSeconds (7,776,000, which is 90 days; 86,400 to 34,560,000, which is 1 to 400 days), the auth event retention of ARC-0014 (review 9 ruling 9); and providers, a list of provider objects (ARC-0009). Every seconds setting is a whole number (review 9 ruling 4). The validator is hand-written, runs at start-up and refuses unknown keys, wrong types and out-of-range values with the setting's name and what is wrong. It refuses an http publicUrl unless cookies.devMode is on, and refuses cookies.devMode unless publicUrl is http on a loopback host (localhost, 127.0.0.0/8 or [::1]). The validated config is frozen; no secret can be placed in it because the definition has no secret field.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -362,8 +366,8 @@
         {
           "id": "ARC-0002",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "Read r5: Added the globals rule of review 9 ruling 8 and allowed core's command-line tests under packages/core/test/cli and packages/core/test/cli-check to import the command line (lead point 13). No change needed here: the boundaries gain a globals rule over core's library code and an exception for the command-line tests; this item imports and uses nothing the rules refuse."
+          "reviewed_revision": 6,
+          "review_note": "Read ARC-0002 r6: the main entry exports createGetAuth in place of getAuth (review 10 ruling 2); nothing else changed."
         }
       ],
       "history": [
@@ -398,6 +402,10 @@
         {
           "revision": 8,
           "summary": "The logger reaches createAuth as an optional third argument, createAuth(config, secrets, { logger }), never as a setting (review 9 ruling 5); createAuthProxy takes it the same way and getAuth, which logs nothing, takes none. Stated the ranges of review 9 ruling 4 (reverification.maxAgeSeconds 60 to 3600, each bucket limit a whole number 1 to 1,000,000 and windowSeconds 1 to 86,400, every seconds setting a whole number), the seven bucket setting keys of ruling 1 and the setting authEvents.retentionSeconds (7,776,000, which is 90 days; 86,400 to 34,560,000, which is 1 to 400 days) of ruling 9."
+        },
+        {
+          "revision": 9,
+          "summary": "Review 10 ruling 2: the factory signatures createAuthProxy(config, { target, clientAddress }, secrets, { logger }) and createGetAuth(config, secrets, { logger }); the sentence saying getAuth takes no logger is replaced, since createGetAuth accepts one for the same factory shape and getAuth has no log event today."
         }
       ],
       "evidence": []
@@ -473,8 +481,8 @@
         {
           "id": "ARC-0002",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "Read r5: Added the globals rule of review 9 ruling 8 and allowed core's command-line tests under packages/core/test/cli and packages/core/test/cli-check to import the command line (lead point 13). No change needed here: the boundaries gain a globals rule over core's library code and an exception for the command-line tests; this item imports and uses nothing the rules refuse."
+          "reviewed_revision": 6,
+          "review_note": "Read ARC-0002 r6: the main entry exports createGetAuth in place of getAuth (review 10 ruling 2); nothing else changed."
         }
       ],
       "history": [
@@ -599,14 +607,14 @@
         {
           "id": "ARC-0004",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r8: The logger reaches createAuth as an optional third argument, createAuth(config, secrets, { logger }), never as a setting (review 9 ruling 5); createAuthProxy takes it the same way and getAuth, which logs nothing, takes none. Stated the ranges of review 9 ruling 4 (reverification.maxAgeSeconds 60 to 3600, each bucket limit a whole number 1 to 1,000,000 and windowSeconds 1 to 86,400, every seconds setting a whole number), the seven bucket setting keys of ruling 1 and the setting authEvents.retentionSeconds (7,776,000, which is 90 days; 86,400 to 34,560,000, which is 1 to 400 days) of ruling 9. No change needed here: the definition gains ranges, the seven bucket names and the retention setting; nothing here restates those settings."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0004 r9: the server-side factory signatures of review 10 ruling 2 (createAuthProxy with config first, createGetAuth returning getAuth); nothing else in the definition changed."
         },
         {
           "id": "ARC-0007",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r7: Origins recomputed: BRN-0054, BRN-0055 now reachable through the review 8 links of its upstream items; contract unchanged."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0007 r9: review 10 ruling 1, the data URI as the only Convex design, the key-pickup check in the local-backend suite, the rotation steps and keys activate following its result, and activate refused until Convex accepts a token signed by the new key."
         }
       ],
       "history": [
@@ -647,10 +655,10 @@
     },
     {
       "id": "ARC-0007",
-      "revision": 8,
+      "revision": 9,
       "kind": "component",
       "title": "Signing keys, JWKS and rotation",
-      "description": "Two environment variables hold the keys. EVO_AUTH_SIGNING_KEY is the active private key as a JWK. Its kid is the RFC 7638 thumbprint of its public part, recomputed wherever a key is read; a kid field in a JWK is never trusted. EVO_AUTH_PUBLIC_KEYS is a JSON list of public JWKs, the active key plus any retiring ones, each retiring key with a removeAfter time that only the command line uses. Neither is ever in the database, the code or a log. evo-auth keys generate, keys rotate and keys activate write them (ARC-0023); only actions, HTTP actions and the app server read them, through fromEnv. The JWKS route returns the public set with removeAfter stripped and Cache-Control: public, max-age=300. Rotation has two steps. keys rotate makes a new key and stages it: it writes the public set with the new key added and keeps the new private key in the key file as a staged entry that nothing signs with. keys activate, run once the operator confirms that every verifier has the new public set (check compares them, ARC-0023), writes the new private key as EVO_AUTH_SIGNING_KEY, sets the old key's removeAfter to now plus the configured access-token lifetime, the skew allowance and the 300-second JWKS cache, and drops public keys whose removeAfter has passed. Invariant: every verifier's public set contains the active kid before any token is signed with it. The signing preflight enforces it locally (ARC-0034) and evo-auth check compares the sets across deployments. Convex verifies through a jwks data URI built from EVO_AUTH_PUBLIC_KEYS (ARC-0015), so it never fetches its own JWKS. Locally an env change takes effect without a push; whether Convex cloud re-reads auth.config.ts after an env change is unverified, so until the check named below passes, the rotation docs tell cloud users to redeploy after keys rotate. Check that settles it: on a cloud deployment, rotate with no push and confirm a token with the new kid authenticates through ctx.auth. A server whose public set lacks the active kid sees new tokens as unknown_kid; getAuth then treats the page as the handshake state and the loop guard ends it signed out, so the failure is visible, never a loop.",
+      "description": "Two environment variables hold the keys. EVO_AUTH_SIGNING_KEY is the active private key as a JWK. Its kid is the RFC 7638 thumbprint of its public part, recomputed wherever a key is read; a kid field in a JWK is never trusted. EVO_AUTH_PUBLIC_KEYS is a JSON list of public JWKs, the active key plus any retiring ones, each retiring key with a removeAfter time that only the command line uses. Neither is ever in the database, the code or a log. evo-auth keys generate, keys rotate and keys activate write them (ARC-0023); only actions, HTTP actions and the app server read them, through fromEnv. The JWKS route returns the public set with removeAfter stripped and Cache-Control: public, max-age=300. Rotation has two steps. keys rotate makes a new key and stages it: it writes the public set with the new key added and keeps the new private key in the key file as a staged entry that nothing signs with. keys activate, run once the operator confirms that every verifier has the new public set (check compares them, ARC-0023), writes the new private key as EVO_AUTH_SIGNING_KEY, sets the old key's removeAfter to now plus the configured access-token lifetime, the skew allowance and the 300-second JWKS cache, and drops public keys whose removeAfter has passed. Invariant: every verifier's public set contains the active kid before any token is signed with it. The signing preflight enforces it locally (ARC-0034) and evo-auth check compares the sets across deployments. Convex verifies through a jwks data URI built from EVO_AUTH_PUBLIC_KEYS (ARC-0015), so it never fetches its own JWKS. That is the only design for Convex, with no URL option and no setting; the JWKS route under publicUrl serves other verifiers (review 10 ruling 1). Whether changing EVO_AUTH_PUBLIC_KEYS on the deployment is enough for auth.config.ts to pick up the new key, or a redeploy is also needed, is checked by the local-backend suite (ARC-0025): it adds a key to the variable with no push and sees whether ctx.auth accepts a token signed by that key, then pushes and checks again. The spike saw a pushless change take effect locally with its own variable, EVO_AUTH_JWKS, not with the data URI derived from EVO_AUTH_PUBLIC_KEYS. The same test can be pointed at a Convex cloud deployment once one exists; until then the cloud result is unverified. The documented rotation steps and the keys activate step follow that result: where a redeploy is needed, and on Convex cloud until the test has run there, the rotation docs tell users to redeploy after keys rotate and before keys activate. keys activate stays refused until Convex accepts a token signed by the new key (review 10 ruling 1). A server whose public set lacks the active kid sees new tokens as unknown_kid; getAuth then treats the page as the handshake state and the loop guard ends it signed out, so the failure is visible, never a loop.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -713,14 +721,14 @@
         {
           "id": "ARC-0004",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r8: The logger reaches createAuth as an optional third argument, createAuth(config, secrets, { logger }), never as a setting (review 9 ruling 5); createAuthProxy takes it the same way and getAuth, which logs nothing, takes none. Stated the ranges of review 9 ruling 4 (reverification.maxAgeSeconds 60 to 3600, each bucket limit a whole number 1 to 1,000,000 and windowSeconds 1 to 86,400, every seconds setting a whole number), the seven bucket setting keys of ruling 1 and the setting authEvents.retentionSeconds (7,776,000, which is 90 days; 86,400 to 34,560,000, which is 1 to 400 days) of ruling 9. No change needed here: the definition gains ranges, the seven bucket names and the retention setting; nothing here restates those settings."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0004 r9: the server-side factory signatures of review 10 ruling 2 (createAuthProxy with config first, createGetAuth returning getAuth); nothing else in the definition changed."
         },
         {
           "id": "ARC-0031",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r8: EVO_AUTH_PROXY_SECRET has the strength rule of EVO_AUTH_SECRET and start-up is refused when the two are equal (review 9 ruling 6); role auth, which sees both, refuses the pair, and evo-auth check reports it. No change needed here: the proxy secret gains the master secret's strength rule and the inequality refusal inside fromEnv; this item receives the loaded secrets object and validates neither secret itself."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0031 r9: the render role serves createGetAuth (review 10 ruling 2); the roles and rules are unchanged."
         }
       ],
       "history": [
@@ -755,6 +763,10 @@
         {
           "revision": 8,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 9,
+          "summary": "Review 10 ruling 1: the data URI is the only design for Convex (no URL option, no setting; the JWKS route serves other verifiers); whether a change of EVO_AUTH_PUBLIC_KEYS reaches auth.config.ts without a redeploy is now checked by the local-backend suite, the rotation steps and keys activate follow its result, and keys activate stays refused until Convex accepts a token signed by the new key."
         }
       ],
       "evidence": []
@@ -852,8 +864,8 @@
         {
           "id": "ARC-0004",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r8: The logger reaches createAuth as an optional third argument, createAuth(config, secrets, { logger }), never as a setting (review 9 ruling 5); createAuthProxy takes it the same way and getAuth, which logs nothing, takes none. Stated the ranges of review 9 ruling 4 (reverification.maxAgeSeconds 60 to 3600, each bucket limit a whole number 1 to 1,000,000 and windowSeconds 1 to 86,400, every seconds setting a whole number), the seven bucket setting keys of ruling 1 and the setting authEvents.retentionSeconds (7,776,000, which is 90 days; 86,400 to 34,560,000, which is 1 to 400 days) of ruling 9. This item carries the same change."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0004 r9: the server-side factory signatures of review 10 ruling 2 (createAuthProxy with config first, createGetAuth returning getAuth); nothing else in the definition changed."
         },
         {
           "id": "ARC-0005",
@@ -1001,8 +1013,8 @@
         {
           "id": "ARC-0004",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r8: The logger reaches createAuth as an optional third argument, createAuth(config, secrets, { logger }), never as a setting (review 9 ruling 5); createAuthProxy takes it the same way and getAuth, which logs nothing, takes none. Stated the ranges of review 9 ruling 4 (reverification.maxAgeSeconds 60 to 3600, each bucket limit a whole number 1 to 1,000,000 and windowSeconds 1 to 86,400, every seconds setting a whole number), the seven bucket setting keys of ruling 1 and the setting authEvents.retentionSeconds (7,776,000, which is 90 days; 86,400 to 34,560,000, which is 1 to 400 days) of ruling 9. No change needed here: the definition gains ranges, the seven bucket names and the retention setting; nothing here restates those settings."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0004 r9: the server-side factory signatures of review 10 ruling 2 (createAuthProxy with config first, createGetAuth returning getAuth); nothing else in the definition changed."
         },
         {
           "id": "ARC-0005",
@@ -1160,8 +1172,8 @@
         {
           "id": "ARC-0007",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r7: Origins recomputed: BRN-0054, BRN-0055 now reachable through the review 8 links of its upstream items; contract unchanged."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0007 r9: review 10 ruling 1, the data URI as the only Convex design, the key-pickup check in the local-backend suite, the rotation steps and keys activate following its result, and activate refused until Convex accepts a token signed by the new key."
         },
         {
           "id": "ARC-0009",
@@ -1190,8 +1202,8 @@
         {
           "id": "ARC-0026",
           "relation": "depends_on",
-          "reviewed_revision": 6,
-          "review_note": "Read r6: Added the fourteenth code method_not_allowed (405) with its Allow header (review 9 ruling 2), pinned each code's status and gave every 401 WWW-Authenticate: Bearer realm=\"evo-auth\" (review 9 ruling 3). The logger reaches createAuth as an optional third argument, createAuth(config, secrets, { logger }), never as a setting (review 9 ruling 5); createAuthProxy, which also logs, takes it the same way. This item carries the same change."
+          "reviewed_revision": 7,
+          "review_note": "Read ARC-0026 r7: the logger argument positions of review 10 ruling 2; the codes and statuses are unchanged."
         },
         {
           "id": "ARC-0027",
@@ -1439,14 +1451,14 @@
         {
           "id": "ARC-0004",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r8: The logger reaches createAuth as an optional third argument, createAuth(config, secrets, { logger }), never as a setting (review 9 ruling 5); createAuthProxy takes it the same way and getAuth, which logs nothing, takes none. Stated the ranges of review 9 ruling 4 (reverification.maxAgeSeconds 60 to 3600, each bucket limit a whole number 1 to 1,000,000 and windowSeconds 1 to 86,400, every seconds setting a whole number), the seven bucket setting keys of ruling 1 and the setting authEvents.retentionSeconds (7,776,000, which is 90 days; 86,400 to 34,560,000, which is 1 to 400 days) of ruling 9. This item carries the same change."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0004 r9: the server-side factory signatures of review 10 ruling 2 (createAuthProxy with config first, createGetAuth returning getAuth); nothing else in the definition changed."
         },
         {
           "id": "ARC-0031",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r8: EVO_AUTH_PROXY_SECRET has the strength rule of EVO_AUTH_SECRET and start-up is refused when the two are equal (review 9 ruling 6); role auth, which sees both, refuses the pair, and evo-auth check reports it. This item carries the same change."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0031 r9: the render role serves createGetAuth (review 10 ruling 2); the roles and rules are unchanged."
         }
       ],
       "history": [
@@ -1848,8 +1860,8 @@
         {
           "id": "ARC-0031",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r8: EVO_AUTH_PROXY_SECRET has the strength rule of EVO_AUTH_SECRET and start-up is refused when the two are equal (review 9 ruling 6); role auth, which sees both, refuses the pair, and evo-auth check reports it. No change needed here: the proxy secret gains the master secret's strength rule and the inequality refusal inside fromEnv; this item receives the loaded secrets object and validates neither secret itself."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0031 r9: the render role serves createGetAuth (review 10 ruling 2); the roles and rules are unchanged."
         },
         {
           "id": "ARC-0034",
@@ -1918,10 +1930,10 @@
     },
     {
       "id": "ARC-0016",
-      "revision": 9,
+      "revision": 10,
       "kind": "component",
       "title": "First-party proxy helper",
-      "description": "createAuthProxy({target, clientAddress}, secrets, { logger }) in core, whose optional third argument is the logger of ARC-0026 (console by default), as for createAuth (review 9 ruling 5), returns a Fetch function the app mounts on {basePath}/*. secrets is fromEnv(env, 'proxy') (ARC-0031); without EVO_AUTH_PROXY_SECRET createAuthProxy throws at start-up naming the variable. clientAddress(request) is required and has no default. Core exports a recipe for each common host and an explicit socket recipe, and the docs say that behind a platform load balancer the socket address is the balancer's, so every user would share one per-address limit. Upstream URL: the origin of target plus the request's pathname and search, never resolved as a relative URL. The pathname must start with {basePath}/ after decoding and contain no .. segment, and the raw pathname must contain no %2f or %5c in either case, or the proxy answers 404 without calling upstream. Request headers are forwarded from an allowlist: Cookie cut down to the evo cookie names, Authorization, Origin, Content-Type, Accept, User-Agent and Sec-Fetch-*. Every other header is dropped, Forwarded, X-Forwarded-*, X-Real-IP and the client's X-Evo-Client-IP and X-Evo-Proxy-Secret included, and the proxy then sets X-Evo-Client-IP from clientAddress and X-Evo-Proxy-Secret from the secret. It forwards the method and body (streamed with duplex half) and fetches with redirect manual so 302 and 307 pass through untouched. The response keeps its status and headers except Set-Cookie, and each getSetCookie() value is relayed separately only when its name is one of the evo cookie names. How to treat Content-Encoding is unverified: the Start spike sent no compressed upstream body, HEAD or OPTIONS through the proxy, so a test with a gzip-encoded upstream response settles whether Content-Encoding and Content-Length must be dropped. It logs no request header and no cookie value; a failure is logged by event name only. TanStack Start mounts it in src/routes/auth/$.ts (ARC-0024). The Start spike verified the multiple Set-Cookie relay, the untouched redirects and a 3 MB streamed POST. The docs carry the same recipe and tell integrators not to log headers on these paths. Origin passes through unchanged, so the Origin check sees the browser's value.",
+      "description": "createAuthProxy(config, { target, clientAddress }, secrets, { logger }) in core returns a Fetch function the app mounts on {basePath}/* (review 10 ruling 2). config is the shared config of ARC-0004, first as for createAuth; basePath, cookies.prefix and cookies.devMode come from it, so the path pinning and the evo cookie names cannot drift from the auth endpoints'. target and clientAddress are both required, with no defaults; target is never derived from publicUrl, because the two differ by design. The optional fourth argument carries the logger of ARC-0026 (console by default), as for createAuth (review 9 ruling 5). secrets is fromEnv(env, 'proxy') (ARC-0031); without EVO_AUTH_PROXY_SECRET createAuthProxy throws at start-up naming the variable. clientAddress(request) is required and has no default. Core exports a recipe for each common host and an explicit socket recipe, and the docs say that behind a platform load balancer the socket address is the balancer's, so every user would share one per-address limit. Upstream URL: the origin of target plus the request's pathname and search, never resolved as a relative URL. The pathname must start with {basePath}/ after decoding and contain no .. segment, and the raw pathname must contain no %2f or %5c in either case, or the proxy answers 404 without calling upstream. Request headers are forwarded from an allowlist: Cookie cut down to the evo cookie names, Authorization, Origin, Content-Type, Accept, User-Agent and Sec-Fetch-*. Every other header is dropped, Forwarded, X-Forwarded-*, X-Real-IP and the client's X-Evo-Client-IP and X-Evo-Proxy-Secret included, and the proxy then sets X-Evo-Client-IP from clientAddress and X-Evo-Proxy-Secret from the secret. It forwards the method and body (streamed with duplex half) and fetches with redirect manual so 302 and 307 pass through untouched. The response keeps its status and headers except Set-Cookie, and each getSetCookie() value is relayed separately only when its name is one of the evo cookie names. How to treat Content-Encoding is unverified: the Start spike sent no compressed upstream body, HEAD or OPTIONS through the proxy, so a test with a gzip-encoded upstream response settles whether Content-Encoding and Content-Length must be dropped. It logs no request header and no cookie value; a failure is logged by event name only. TanStack Start mounts it in src/routes/auth/$.ts (ARC-0024). The Start spike verified the multiple Set-Cookie relay, the untouched redirects and a 3 MB streamed POST. The docs carry the same recipe and tell integrators not to log headers on these paths. Origin passes through unchanged, so the Origin check sees the browser's value.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -2011,8 +2023,8 @@
         {
           "id": "ARC-0031",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r8: EVO_AUTH_PROXY_SECRET has the strength rule of EVO_AUTH_SECRET and start-up is refused when the two are equal (review 9 ruling 6); role auth, which sees both, refuses the pair, and evo-auth check reports it. No change needed here: the proxy secret gains the master secret's strength rule and the inequality refusal inside fromEnv; this item receives the loaded secrets object and validates neither secret itself."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0031 r9: the render role serves createGetAuth (review 10 ruling 2); the roles and rules are unchanged."
         }
       ],
       "history": [
@@ -2051,6 +2063,10 @@
         {
           "revision": 9,
           "summary": "createAuthProxy logs failures, so it takes the logger as an optional third argument, as createAuth does (review 9 ruling 5)."
+        },
+        {
+          "revision": 10,
+          "summary": "Review 10 ruling 2: createAuthProxy(config, { target, clientAddress }, secrets, { logger }); config first, basePath and the cookie names from it, target and clientAddress required with no defaults, target never derived from publicUrl, the logger in the optional fourth argument."
         }
       ],
       "evidence": []
@@ -2138,8 +2154,8 @@
         {
           "id": "ARC-0021",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r7: Origins recomputed: BRN-0054, BRN-0055 now reachable through the review 8 links of its upstream items; contract unchanged."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0021 r9: getAuth is made by createGetAuth(config, fromEnv(env, 'render')) (review 10 ruling 2); its behaviour is unchanged."
         },
         {
           "id": "REQ-0090",
@@ -2554,10 +2570,10 @@
     },
     {
       "id": "ARC-0021",
-      "revision": 8,
+      "revision": 9,
       "kind": "component",
       "title": "Server-rendering helper getAuth",
-      "description": "getAuth(request) runs on the app server with the shared config and fromEnv(env, 'render'), which holds only the public keys (ARC-0031). It first returns the headers to set on every page response, Cache-Control: private, no-store and Vary: Cookie, and the framework sets them before any early exit. It reads the cookies with the reader of ARC-0032: a lookalike name is ignored, and a name counts as absent only when byte-identical duplicates appear (finding N7). A session cookie that verifies (ARC-0006) is signed-in: it returns {state, accessToken, expiresAt, user: {id, name, picture}} from that token and mints nothing. Otherwise, if uat parses as {signedInSeconds}.{sessionId} (ARC-0032), the request is GET, it is a document request (Sec-Fetch-Dest document, or with no Sec-Fetch headers an Accept that includes text/html), it is not a prefetch (no Sec-Purpose or Purpose header containing prefetch) and it does not carry the loop-guard marker, the state is handshake and it returns a 307 to {basePath}/handshake?redirect=<path and query with any marker removed>. A marked request, a HEAD request, a prefetch, a non-document request and a malformed uat are signed-out. For a method other than GET or HEAD, a verified session cookie gives signed-in only when Origin is in allowedOrigins, or when Sec-Fetch-Site is same-origin and no Origin is sent; otherwise the result is signed-out with reason origin, so a form on a sibling subdomain cannot drive the app's server functions with the session cookie. It never reads or forwards the refresh cookie, which cannot reach page routes. Requests other than document navigations, such as TanStack Start's /_serverFn calls, are never redirected: they see the handshake state as signed out and the browser's token manager refreshes. This avoids the unverified effect of a 307 on server function calls. In TanStack Start a global request middleware built with createMiddleware().server calls getAuth, calls setResponseHeader for both headers first, then throws redirect({href, statusCode: 307}) for the handshake state; the root loader hands the result to the client through a createServerFn, whose payload Start serialises safely, and the app passes it to <AuthProvider initialState>. A signed-in render shows no flash and no redirect while the session cookie is valid; after the token expires it costs one handshake.",
+      "description": "getAuth(request) runs on the app server. The app makes it once with createGetAuth(config, secrets, { logger }), which core exports (review 10 ruling 2): config is the shared config of ARC-0004, secrets is fromEnv(env, 'render'), which holds only the public keys (ARC-0031), and the optional third argument is accepted for the same factory shape as createAuth and createAuthProxy, though getAuth has no log event today. The app writes const getAuth = createGetAuth(config, fromEnv(env, 'render')). It first returns the headers to set on every page response, Cache-Control: private, no-store and Vary: Cookie, and the framework sets them before any early exit. It reads the cookies with the reader of ARC-0032: a lookalike name is ignored, and a name counts as absent only when byte-identical duplicates appear (finding N7). A session cookie that verifies (ARC-0006) is signed-in: it returns {state, accessToken, expiresAt, user: {id, name, picture}} from that token and mints nothing. Otherwise, if uat parses as {signedInSeconds}.{sessionId} (ARC-0032), the request is GET, it is a document request (Sec-Fetch-Dest document, or with no Sec-Fetch headers an Accept that includes text/html), it is not a prefetch (no Sec-Purpose or Purpose header containing prefetch) and it does not carry the loop-guard marker, the state is handshake and it returns a 307 to {basePath}/handshake?redirect=<path and query with any marker removed>. A marked request, a HEAD request, a prefetch, a non-document request and a malformed uat are signed-out. For a method other than GET or HEAD, a verified session cookie gives signed-in only when Origin is in allowedOrigins, or when Sec-Fetch-Site is same-origin and no Origin is sent; otherwise the result is signed-out with reason origin, so a form on a sibling subdomain cannot drive the app's server functions with the session cookie. It never reads or forwards the refresh cookie, which cannot reach page routes. Requests other than document navigations, such as TanStack Start's /_serverFn calls, are never redirected: they see the handshake state as signed out and the browser's token manager refreshes. This avoids the unverified effect of a 307 on server function calls. In TanStack Start a global request middleware built with createMiddleware().server calls getAuth, calls setResponseHeader for both headers first, then throws redirect({href, statusCode: 307}) for the handshake state; the root loader hands the result to the client through a createServerFn, whose payload Start serialises safely, and the app passes it to <AuthProvider initialState>. A signed-in render shows no flash and no redirect while the session cookie is valid; after the token expires it costs one handshake.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -2610,8 +2626,8 @@
         {
           "id": "REQ-0031",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0031 r3: getAuth now applies an Origin rule to non-GET requests, takes only the render role's public keys, and never handshakes HEAD or prefetch requests. This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0031 r5: getAuth is made with createGetAuth from the render role (review 10 ruling 2); the behaviour is unchanged."
         },
         {
           "id": "REQ-0043",
@@ -2652,8 +2668,8 @@
         {
           "id": "ARC-0031",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r8: EVO_AUTH_PROXY_SECRET has the strength rule of EVO_AUTH_SECRET and start-up is refused when the two are equal (review 9 ruling 6); role auth, which sees both, refuses the pair, and evo-auth check reports it. No change needed here: the proxy secret gains the master secret's strength rule and the inequality refusal inside fromEnv; this item receives the loaded secrets object and validates neither secret itself."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0031 r9: the render role serves createGetAuth (review 10 ruling 2); the roles and rules are unchanged."
         }
       ],
       "history": [
@@ -2688,6 +2704,10 @@
         {
           "revision": 8,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 9,
+          "summary": "Review 10 ruling 2: getAuth is made by the exported factory createGetAuth(config, secrets, { logger })."
         }
       ],
       "evidence": []
@@ -2832,10 +2852,10 @@
     },
     {
       "id": "ARC-0023",
-      "revision": 9,
+      "revision": 10,
       "kind": "component",
       "title": "The evo-auth command line",
-      "description": "The bin entry of @evo-auth/core, using only Node built-ins; every child process it starts is hidden. init writes an evo-auth.config.ts skeleton and a .env.example listing every EVO_AUTH_* name with empty values, refusing to overwrite an existing file, and prints one install command naming the core, convex and react tarballs of its own version, by URL when --from is a URL prefix or by file path when it is a directory, defaulting to file paths in the current directory. keys generate makes a P-256 key and writes EVO_AUTH_SIGNING_KEY and EVO_AUTH_PUBLIC_KEYS to the env file (default .env.local), refusing if keys already exist. The keys commands write only to a file that git check-ignore confirms is ignored, create it with mode 0600 and never print key material. keys rotate stages a new key and keys activate switches signing to it, as in ARC-0007; activate shows check's comparison of the public sets and asks the operator to confirm before it writes. With --convex both commands also set the variables on the Convex deployment through the Convex command line. Passing the value without it appearing in the process arguments is unverified; the check is to run keys generate --convex and confirm the value is absent from the child's command line, and until it passes the command writes the env file and prints the variable names to set. check loads the config module and the env, validates both with the definition, and reports every missing or weak item by name without printing a value: a missing setting, a master secret or a proxy secret that is not base64url or decodes to under 32 bytes, a proxy secret equal to the master secret (review 9 ruling 6), a malformed key, an active key whose recomputed thumbprint is absent from the public set, public keys past removeAfter, missing provider credentials, a local public set that differs from {publicUrl}/.well-known/jwks.json or from the Convex environment's, and, on Convex, a missing EVO_AUTH_PROXY_SECRET outside the development cookie mode. It also prints the callback URL to register with each provider, {publicUrl}/{id}/callback, with a prominent warning that wildcard redirect matching must be off on the GitHub OAuth app, because GitHub's behaviour on a redirect_uri mismatch is unverified (ARC-0009), the active client-address mode and whether the development cookie mode is on, and exits non-zero when anything is missing. Loading evo-auth.config.ts relies on Node's built-in TypeScript type stripping; the lowest Node version that works is unverified and is settled by running check on a fresh clone in the test suite. There is no ban command (ARC-0013).",
+      "description": "The bin entry of @evo-auth/core, using only Node built-ins; every child process it starts is hidden. init writes an evo-auth.config.ts skeleton and a .env.example listing every EVO_AUTH_* name with empty values, refusing to overwrite an existing file, and prints one install command naming the core, convex and react tarballs of its own version, by URL when --from is a URL prefix or by file path when it is a directory, defaulting to file paths in the current directory. keys generate makes a P-256 key and writes EVO_AUTH_SIGNING_KEY and EVO_AUTH_PUBLIC_KEYS to the env file (default .env.local), refusing if keys already exist. The keys commands write only to a file that git check-ignore confirms is ignored, create it with mode 0600 and never print key material. keys rotate stages a new key and keys activate switches signing to it, as in ARC-0007; activate shows check's comparison of the public sets and asks the operator to confirm before it writes. On Convex it stays refused until Convex accepts a token signed by the new key, and the documented rotation steps, a redeploy included where one is needed, follow the local-backend result (ARC-0007, review 10 ruling 1). With --convex both commands also set the variables on the Convex deployment through the Convex command line. Passing the value without it appearing in the process arguments is unverified; the check is to run keys generate --convex and confirm the value is absent from the child's command line, and until it passes the command writes the env file and prints the variable names to set. check loads the config module and the env, validates both with the definition, and reports every missing or weak item by name without printing a value: a missing setting, a master secret or a proxy secret that is not base64url or decodes to under 32 bytes, a proxy secret equal to the master secret (review 9 ruling 6), a malformed key, an active key whose recomputed thumbprint is absent from the public set, public keys past removeAfter, missing provider credentials, a local public set that differs from {publicUrl}/.well-known/jwks.json or from the Convex environment's, and, on Convex, a missing EVO_AUTH_PROXY_SECRET outside the development cookie mode. It also prints the callback URL to register with each provider, {publicUrl}/{id}/callback, with a prominent warning that wildcard redirect matching must be off on the GitHub OAuth app, because GitHub's behaviour on a redirect_uri mismatch is unverified (ARC-0009), the active client-address mode and whether the development cookie mode is on, and exits non-zero when anything is missing. Loading evo-auth.config.ts relies on Node's built-in TypeScript type stripping; the lowest Node version that works is unverified and is settled by running check on a fresh clone in the test suite. There is no ban command (ARC-0013).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -2922,14 +2942,14 @@
         {
           "id": "ARC-0004",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r8: The logger reaches createAuth as an optional third argument, createAuth(config, secrets, { logger }), never as a setting (review 9 ruling 5); createAuthProxy takes it the same way and getAuth, which logs nothing, takes none. Stated the ranges of review 9 ruling 4 (reverification.maxAgeSeconds 60 to 3600, each bucket limit a whole number 1 to 1,000,000 and windowSeconds 1 to 86,400, every seconds setting a whole number), the seven bucket setting keys of ruling 1 and the setting authEvents.retentionSeconds (7,776,000, which is 90 days; 86,400 to 34,560,000, which is 1 to 400 days) of ruling 9. No change needed here: the definition gains ranges, the seven bucket names and the retention setting; nothing here restates those settings."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0004 r9: the server-side factory signatures of review 10 ruling 2 (createAuthProxy with config first, createGetAuth returning getAuth); nothing else in the definition changed."
         },
         {
           "id": "ARC-0007",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r7: Origins recomputed: BRN-0054, BRN-0055 now reachable through the review 8 links of its upstream items; contract unchanged."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0007 r9: review 10 ruling 1, the data URI as the only Convex design, the key-pickup check in the local-backend suite, the rotation steps and keys activate following its result, and activate refused until Convex accepts a token signed by the new key."
         },
         {
           "id": "ARC-0012",
@@ -2940,8 +2960,8 @@
         {
           "id": "ARC-0031",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r8: EVO_AUTH_PROXY_SECRET has the strength rule of EVO_AUTH_SECRET and start-up is refused when the two are equal (review 9 ruling 6); role auth, which sees both, refuses the pair, and evo-auth check reports it. This item carries the same change."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0031 r9: the render role serves createGetAuth (review 10 ruling 2); the roles and rules are unchanged."
         },
         {
           "id": "REQ-0089",
@@ -2986,16 +3006,20 @@
         {
           "revision": 9,
           "summary": "check reports a weak proxy secret and one equal to the master secret (review 9 ruling 6)."
+        },
+        {
+          "revision": 10,
+          "summary": "Review 10 ruling 1: keys activate stays refused on Convex until Convex accepts a token signed by the new key; the rotation steps follow the local-backend result."
         }
       ],
       "evidence": []
     },
     {
       "id": "ARC-0024",
-      "revision": 8,
+      "revision": 9,
       "kind": "component",
       "title": "Example app: TanStack Start and Convex",
-      "description": "examples/tanstack-convex is the main example and the target of the phase 1 acceptance checks. Convex side, on a local deployment that needs no account (anonymous mode, which Convex marks beta): convex/convex.config.ts installs the component with app.use, convex/http.ts calls registerRoutes once with function handles for the hooks, convex/auth.config.ts uses authConfigProvider, and one mutation reads the identity for acceptance check 1. Start side: src/routes/auth/$.ts mounts createAuthProxy with the socket recipe as clientAddress, which is right for the local runs the tests use (the docs tell a deployment behind a load balancer to pick its host's recipe, ARC-0016), so the cookies are first-party and publicUrl is the app's own origin plus /auth; the proxy logs no header or cookie. A global request middleware runs getAuth, sets the cache headers first, sends the handshake 307 and adds the per-response nonce and Content-Security-Policy header (ARC-0019). The root loader passes the getAuth result to AuthProvider and ConvexProviderWithEvoAuth. Pages: home, sign-in with SignIn, a protected page using RedirectToSignIn, and a profile page with UserButton and UserProfile. One shared config module serves both sides. package.json pins exact versions of TanStack Start, TanStack Router, Vite and the React plugin; Nitro is not used. For tests it runs on http://localhost in the development cookie mode with the provider endpoints pointed at the fake GitHub; for real sign-in it needs the owner's GitHub OAuth app. It names no other repository and copies nothing from one.",
+      "description": "examples/tanstack-convex is the main example and the target of the phase 1 acceptance checks. Convex side, on a local deployment that needs no account (anonymous mode, which Convex marks beta): convex/convex.config.ts installs the component with app.use, convex/http.ts calls registerRoutes once with function handles for the hooks, convex/auth.config.ts uses authConfigProvider, and one mutation reads the identity for acceptance check 1. Start side: src/routes/auth/$.ts mounts createAuthProxy(config, { target, clientAddress }, fromEnv(env, 'proxy')) (review 10 ruling 2) with the shared config, target the local Convex deployment's HTTP actions origin (never derived from publicUrl) and the socket recipe as clientAddress, which is right for the local runs the tests use (the docs tell a deployment behind a load balancer to pick its host's recipe, ARC-0016), so the cookies are first-party and publicUrl is the app's own origin plus /auth; the proxy logs no header or cookie. A global request middleware runs getAuth, made once with createGetAuth(config, fromEnv(env, 'render')), sets the cache headers first, sends the handshake 307 and adds the per-response nonce and Content-Security-Policy header (ARC-0019). The root loader passes the getAuth result to AuthProvider and ConvexProviderWithEvoAuth. Pages: home, sign-in with SignIn, a protected page using RedirectToSignIn, and a profile page with UserButton and UserProfile. One shared config module serves both sides. package.json pins exact versions of TanStack Start, TanStack Router, Vite and the React plugin; Nitro is not used. For tests it runs on http://localhost in the development cookie mode with the provider endpoints pointed at the fake GitHub; for real sign-in it needs the owner's GitHub OAuth app. It names no other repository and copies nothing from one.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -3087,8 +3111,8 @@
         {
           "id": "ARC-0016",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read r9: createAuthProxy logs failures, so it takes the logger as an optional third argument, as createAuth does (review 9 ruling 5). No change needed here: createAuthProxy gains an optional logger argument and logs exactly what it logged before."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0016 r10: the createAuthProxy signature of review 10 ruling 2, config first and the logger in the fourth argument."
         },
         {
           "id": "ARC-0018",
@@ -3111,8 +3135,8 @@
         {
           "id": "ARC-0021",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r7: Origins recomputed: BRN-0054, BRN-0055 now reachable through the review 8 links of its upstream items; contract unchanged."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0021 r9: getAuth is made by createGetAuth(config, fromEnv(env, 'render')) (review 10 ruling 2); its behaviour is unchanged."
         },
         {
           "id": "REQ-0048",
@@ -3159,16 +3183,20 @@
         {
           "revision": 8,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 9,
+          "summary": "Review 10 ruling 2: the example mounts createAuthProxy(config, { target, clientAddress }, ...) and makes getAuth with createGetAuth."
         }
       ],
       "evidence": []
     },
     {
       "id": "ARC-0025",
-      "revision": 8,
+      "revision": 9,
       "kind": "component",
       "title": "Test infrastructure",
-      "description": "Layers, each run hidden. Core: Vitest on the in-memory adapter with a fake clock and an injectable signer, with no Convex import; it covers state and PKCE failures, the sealed sign-in cookie (tampering, expiry, a second tab), every token failure and the skew edges, rotation, reuse, the grace window (accepted inside, refused outside, dropped siblings counted as reuse), the race cases of ARC-0008, refresh after sign-out, bans, key rotation, rate limits, the redirect fallback event, reverification, the proxy secret and address header, the address modes, the Origin check, the refresh MAC and its parsing (a known MAC vector; the three HKDF labels giving three different keys; three or five fields, a gen of 01, -1 or 10 digits, a nonce or MAC of 42 or 44 characters, a non-base64url character and one changed character in any field each junk; a nonce spelled differently with the same bytes not matching), refresh values matched to uat by MAC and generation (a planted value ignored; requests with 0, 1 and 50 junk values making zero storage calls and writing no bucket row; the real token behind 0, 5 and 50 junk values carrying the victim's session id costing one session read and rotating; after a thief's rotation the victim's old token in first, fifth and fiftieth place detected by MAC and generation with no history lookup; a live and an old token together, two old tokens, a dropped sibling inside the window, a current-generation token with an unheld nonce and a newer generation, each with the outcome of ARC-0008; a revoked, expired or deleted session writing nothing; an old real token at sign-out and at sign-in counted as reuse; a forged pair of a known session id, generation 0, a random nonce and a random MAC revoking nothing at sign-out and at sign-in; issued tokens carrying the generation and session id the operation returned; replacing the master secret turning every refresh into junk with no storage read and no revocation), the cookie reader's rules including names that start with U+00A0, U+FEFF and U+2000, buckets left untouched by cookieless and Origin-refused requests, the handshake's prefetch refusal, lastVerifiedAt unset at sign-in, getAuth's Origin rule and its HEAD and prefetch handling, the broadcast adoption rule, exchanges racing on the in-memory adapter, config errors, and a signer or refresh MAC made to fail after commit returning signing_failed (503) with no Set-Cookie, with a retry inside the window getting a sibling. Component: convex-test 0.0.69 and Vitest with transactionLimits set; it does not block randomness in a mutation and allows 5,000 deletes in one mutation, so it proves behaviour, not limits; it also checks that two concurrent sweep triggers leave one scheduled chain (ARC-0036). Local backend: a small suite against a local Convex backend checks that ECDSA sign and generateKey are refused in a query and a mutation and work in an HTTP action, that a mutation stops at 16,000 writes and 4,096 reads with each delete counted, that no cleanup batch is refused for limits, that AES-GCM sealing, HKDF and the refresh HMAC work in an HTTP action, and that registerRoutes refuses to start without the proxy secret outside the development cookie mode; the suite stops the convex-local-backend process when it ends, because that process keeps running after convex dev stops. Fake GitHub: a node:http server with no dependency serving authorize, which redirects back with a code, the token endpoint, which checks the client secret, the PKCE verifier against the challenge and that redirect_uri equals the authorize request's, refusing a mismatch, and /user; a test asserts that exchangeCode sends redirect_uri; no test calls real GitHub. React: Vitest with jsdom and no testing library. Browser: Playwright in Chromium, Firefox and WebKit against the example app in the development cookie mode, covering the acceptance checks, the three server-rendering states, the loop guard with a handshake forced to set no cookies, a transient handshake followed by the provider's single POST, the CSP nonce check, cross-tab sign-out, and a cookie probe that plants junk duplicates and lookalike names through the cookie API and document.cookie and records what each browser stores and sends, in the development cookie mode and again with the production cookie names over HTTPS on two sibling hosts under one registrable domain (ARC-0032, review 5 item b). Repository checks: the oxlint rules, the packed-manifest check (ARC-0028), the generated-docs drift check for settings and error codes (ARC-0039), the type check of every documented mount snippet, the component schema comparison (ARC-0015), the public-files check (ARC-0038), the three checks of the component-reach conditions of ARC-0015 (review 8): a check that packages/convex/src/component has no http.ts; a test over the public exports of @evo-auth/convex showing that none of exchangeRefresh, signOut, reverifyStart or completeSignIn, nor the convex storage adapter, is reachable from a public entry point or from createAuthApi, with an oxlint boundary rule under which only registerRoutes' HTTP action module may reference the component's exchangeRefresh, signOut, reverifyStart and completeSignIn or the convex storage adapter's matching operations; and a scan of the built client bundles of the packages and of the example app showing that no admin key or deploy key, and no name of an environment variable that holds one, appears in them; a test that the example app's ban function is absent from its generated public api (ARC-0013) and evo-auth check on a fresh clone. The full suite with Playwright runs after each merge and nightly, and the versions of Node, pnpm, Convex, React, Start and the browsers it ran on are recorded for the supported-version matrix (REQ-0086). Each test is named in the check of the requirement it proves (REQ-0035).",
+      "description": "Layers, each run hidden. Core: Vitest on the in-memory adapter with a fake clock and an injectable signer, with no Convex import; it covers state and PKCE failures, the sealed sign-in cookie (tampering, expiry, a second tab), every token failure and the skew edges, rotation, reuse, the grace window (accepted inside, refused outside, dropped siblings counted as reuse), the race cases of ARC-0008, refresh after sign-out, bans, key rotation, rate limits, the redirect fallback event, reverification, the proxy secret and address header, the address modes, the Origin check, the refresh MAC and its parsing (a known MAC vector; the three HKDF labels giving three different keys; three or five fields, a gen of 01, -1 or 10 digits, a nonce or MAC of 42 or 44 characters, a non-base64url character and one changed character in any field each junk; a nonce spelled differently with the same bytes not matching), refresh values matched to uat by MAC and generation (a planted value ignored; requests with 0, 1 and 50 junk values making zero storage calls and writing no bucket row; the real token behind 0, 5 and 50 junk values carrying the victim's session id costing one session read and rotating; after a thief's rotation the victim's old token in first, fifth and fiftieth place detected by MAC and generation with no history lookup; a live and an old token together, two old tokens, a dropped sibling inside the window, a current-generation token with an unheld nonce and a newer generation, each with the outcome of ARC-0008; a revoked, expired or deleted session writing nothing; an old real token at sign-out and at sign-in counted as reuse; a forged pair of a known session id, generation 0, a random nonce and a random MAC revoking nothing at sign-out and at sign-in; issued tokens carrying the generation and session id the operation returned; replacing the master secret turning every refresh into junk with no storage read and no revocation), the cookie reader's rules including names that start with U+00A0, U+FEFF and U+2000, buckets left untouched by cookieless and Origin-refused requests, the handshake's prefetch refusal, lastVerifiedAt unset at sign-in, getAuth's Origin rule and its HEAD and prefetch handling, the broadcast adoption rule, exchanges racing on the in-memory adapter, config errors, and a signer or refresh MAC made to fail after commit returning signing_failed (503) with no Set-Cookie, with a retry inside the window getting a sibling. Component: convex-test 0.0.69 and Vitest with transactionLimits set; it does not block randomness in a mutation and allows 5,000 deletes in one mutation, so it proves behaviour, not limits; it also checks that two concurrent sweep triggers leave one scheduled chain (ARC-0036). Local backend: a small suite against a local Convex backend checks that ECDSA sign and generateKey are refused in a query and a mutation and work in an HTTP action, that a mutation stops at 16,000 writes and 4,096 reads with each delete counted, that no cleanup batch is refused for limits, that AES-GCM sealing, HKDF and the refresh HMAC work in an HTTP action, whether adding a key to EVO_AUTH_PUBLIC_KEYS with no push is enough for auth.config.ts to accept a token signed by that key or a push is also needed, a result that decides the documented rotation steps and the keys activate step (ARC-0007, review 10 ruling 1), and that registerRoutes refuses to start without the proxy secret outside the development cookie mode; the suite stops the convex-local-backend process when it ends, because that process keeps running after convex dev stops. Fake GitHub: a node:http server with no dependency serving authorize, which redirects back with a code, the token endpoint, which checks the client secret, the PKCE verifier against the challenge and that redirect_uri equals the authorize request's, refusing a mismatch, and /user; a test asserts that exchangeCode sends redirect_uri; no test calls real GitHub. React: Vitest with jsdom and no testing library. Browser: Playwright in Chromium, Firefox and WebKit against the example app in the development cookie mode, covering the acceptance checks, the three server-rendering states, the loop guard with a handshake forced to set no cookies, a transient handshake followed by the provider's single POST, the CSP nonce check, cross-tab sign-out, and a cookie probe that plants junk duplicates and lookalike names through the cookie API and document.cookie and records what each browser stores and sends, in the development cookie mode and again with the production cookie names over HTTPS on two sibling hosts under one registrable domain (ARC-0032, review 5 item b). Repository checks: the oxlint rules, the packed-manifest check (ARC-0028), the generated-docs drift check for settings and error codes (ARC-0039), the type check of every documented mount snippet, the component schema comparison (ARC-0015), the public-files check (ARC-0038), the three checks of the component-reach conditions of ARC-0015 (review 8): a check that packages/convex/src/component has no http.ts; a test over the public exports of @evo-auth/convex showing that none of exchangeRefresh, signOut, reverifyStart or completeSignIn, nor the convex storage adapter, is reachable from a public entry point or from createAuthApi, with an oxlint boundary rule under which only registerRoutes' HTTP action module may reference the component's exchangeRefresh, signOut, reverifyStart and completeSignIn or the convex storage adapter's matching operations; and a scan of the built client bundles of the packages and of the example app showing that no admin key or deploy key, and no name of an environment variable that holds one, appears in them; a test that the example app's ban function is absent from its generated public api (ARC-0013) and evo-auth check on a fresh clone. The full suite with Playwright runs after each merge and nightly, and the versions of Node, pnpm, Convex, React, Start and the browsers it ran on are recorded for the supported-version matrix (REQ-0086). Each test is named in the check of the requirement it proves (REQ-0035).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -3266,8 +3294,8 @@
         {
           "id": "ARC-0024",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r7: Origins recomputed: BRN-0054, BRN-0055 now reachable through the review 8 links of its upstream items; contract unchanged."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0024 r9: the example wiring uses the signatures of review 10 ruling 2."
         },
         {
           "id": "REQ-0086",
@@ -3308,16 +3336,20 @@
         {
           "revision": 8,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 9,
+          "summary": "Review 10 ruling 1: the local-backend suite also checks whether a change of EVO_AUTH_PUBLIC_KEYS reaches auth.config.ts without a push."
         }
       ],
       "evidence": []
     },
     {
       "id": "ARC-0026",
-      "revision": 6,
+      "revision": 7,
       "kind": "constraint",
       "title": "Logging and error policy",
-      "description": "Every failure on the auth surface is one AuthError with a reason code and an HTTP status, rendered as {error: code} or, for GET navigation routes, as a redirect to signInUrl with error=code. The fourteen codes are defined in one table in core, from which the error-code reference is generated (ARC-0039), each with its fixed HTTP status (review 9 ruling 3): invalid_request 400, origin_refused 403, proxy_refused 403, rate_limited 429, oauth_failed 400, invalid_refresh 401, session_ended 401, refresh_reuse 401, unauthenticated 401, not_found 404, method_not_allowed 405, reverification_required 403, signing_failed 503 and unavailable 503. method_not_allowed (review 9 ruling 2) answers a method the route table does not list for a known path, OPTIONS included because there is no CORS, and HEAD at the handshake; it carries an Allow header listing the route's methods (Allow: GET at the handshake). Every 401 carries WWW-Authenticate: Bearer realm=\"evo-auth\", as HTTP requires. A refusal never echoes input and never says whether a user, account or session exists; unknown or malformed input is refused, never guessed at. Logging goes through one injected logger (console by default), passed as the optional third argument of createAuth and of createAuthProxy and never placed in the config (ARC-0004, review 9 ruling 5), that takes an event name and a code only: never a token, cookie, header, secret, function argument, raw address or redirect value. Convex functions are written so their arguments carry no secret (ARC-0015). Unexpected exceptions are caught at the handler, logged by name and returned as unavailable.",
+      "description": "Every failure on the auth surface is one AuthError with a reason code and an HTTP status, rendered as {error: code} or, for GET navigation routes, as a redirect to signInUrl with error=code. The fourteen codes are defined in one table in core, from which the error-code reference is generated (ARC-0039), each with its fixed HTTP status (review 9 ruling 3): invalid_request 400, origin_refused 403, proxy_refused 403, rate_limited 429, oauth_failed 400, invalid_refresh 401, session_ended 401, refresh_reuse 401, unauthenticated 401, not_found 404, method_not_allowed 405, reverification_required 403, signing_failed 503 and unavailable 503. method_not_allowed (review 9 ruling 2) answers a method the route table does not list for a known path, OPTIONS included because there is no CORS, and HEAD at the handshake; it carries an Allow header listing the route's methods (Allow: GET at the handshake). Every 401 carries WWW-Authenticate: Bearer realm=\"evo-auth\", as HTTP requires. A refusal never echoes input and never says whether a user, account or session exists; unknown or malformed input is refused, never guessed at. Logging goes through one injected logger (console by default), passed in the optional last argument of createAuth (the third), createAuthProxy (the fourth) and createGetAuth (the third, accepted for the same shape; getAuth has no log event today) and never placed in the config (ARC-0004, review 9 ruling 5, review 10 ruling 2), that takes an event name and a code only: never a token, cookie, header, secret, function argument, raw address or redirect value. Convex functions are written so their arguments carry no secret (ARC-0015). Unexpected exceptions are caught at the handler, logged by name and returned as unavailable.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -3360,8 +3392,8 @@
         {
           "id": "ARC-0002",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "Read r5: Added the globals rule of review 9 ruling 8 and allowed core's command-line tests under packages/core/test/cli and packages/core/test/cli-check to import the command line (lead point 13). No change needed here: the boundaries gain a globals rule over core's library code and an exception for the command-line tests; this item imports and uses nothing the rules refuse."
+          "reviewed_revision": 6,
+          "review_note": "Read ARC-0002 r6: the main entry exports createGetAuth in place of getAuth (review 10 ruling 2); nothing else changed."
         },
         {
           "id": "REQ-0088",
@@ -3394,6 +3426,10 @@
         {
           "revision": 6,
           "summary": "Added the fourteenth code method_not_allowed (405) with its Allow header (review 9 ruling 2), pinned each code's status and gave every 401 WWW-Authenticate: Bearer realm=\"evo-auth\" (review 9 ruling 3). The logger reaches createAuth as an optional third argument, createAuth(config, secrets, { logger }), never as a setting (review 9 ruling 5); createAuthProxy, which also logs, takes it the same way."
+        },
+        {
+          "revision": 7,
+          "summary": "Review 10 ruling 2: the logger is the optional last argument of createAuth, createAuthProxy (now the fourth) and createGetAuth."
         }
       ],
       "evidence": []
@@ -3616,8 +3652,8 @@
         {
           "id": "REQ-0006",
           "relation": "implements",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0006 r4: records getAuth, createAuthProxy and the CLI in core with the reason; distribution and owner steps now live only in REQ-0063 and REQ-0050. This item was revised in the same change to match."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0006 r6: core exports createGetAuth, which makes getAuth (review 10 ruling 2); the package layout is unchanged."
         },
         {
           "id": "REQ-0050",
@@ -3628,8 +3664,8 @@
         {
           "id": "ARC-0002",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "Read r5: Added the globals rule of review 9 ruling 8 and allowed core's command-line tests under packages/core/test/cli and packages/core/test/cli-check to import the command line (lead point 13). No change needed here: the boundaries gain a globals rule over core's library code and an exception for the command-line tests; this item imports and uses nothing the rules refuse."
+          "reviewed_revision": 6,
+          "review_note": "Read ARC-0002 r6: the main entry exports createGetAuth in place of getAuth (review 10 ruling 2); nothing else changed."
         },
         {
           "id": "REQ-0085",
@@ -3876,10 +3912,10 @@
     },
     {
       "id": "ARC-0031",
-      "revision": 8,
+      "revision": 9,
       "kind": "component",
       "title": "Secrets loader fromEnv",
-      "description": "fromEnv(env, role) reads the EVO_AUTH_* names listed in the config definition for one role. Role render requires and returns EVO_AUTH_PUBLIC_KEYS only, for getAuth. Role proxy requires and returns EVO_AUTH_PROXY_SECRET only, for createAuthProxy. Role auth, for the auth endpoints, requires EVO_AUTH_SECRET, EVO_AUTH_SIGNING_KEY, EVO_AUTH_PUBLIC_KEYS (ARC-0007) and each enabled provider's client id and secret (EVO_AUTH_GITHUB_CLIENT_ID and EVO_AUTH_GITHUB_CLIENT_SECRET), and reads EVO_AUTH_PROXY_SECRET when set. getAuth and createAuthProxy accept only their role's object. EVO_AUTH_SECRET is base64url text without padding that decodes to at least 32 bytes; init and the docs generate 32 random bytes. fromEnv refuses a value that is not base64url or decodes to fewer bytes, and a malformed key, naming the variable and never its value. EVO_AUTH_PROXY_SECRET follows the same rule wherever it is read, role proxy and role auth alike. Role auth sees both secrets and refuses to start when the proxy secret decodes to the same bytes as the master secret, naming both variables and neither value, because the proxy secret sits on the app server and a reused value would put the master secret there (REQ-0033). Role proxy cannot see the master secret, so on the app server the pair is caught by evo-auth check, which reads both names (ARC-0023) (review 9 ruling 6). The decoded bytes are the HKDF input for every internal key (ARC-0003); the address HMAC key and the sign-in cookie key are derived when first needed and are never separate variables. fromEnv returns a frozen object that is handed to createAuth as a second argument, separate from the config object, which has no secret field. The object's toJSON and inspection hooks print [redacted], so logging it by mistake shows nothing. In Convex the auth role is read by the HTTP actions registered in the app's context, from the deployment's environment; the component never receives a secret (ARC-0015). With Convex, the app server holds only the render and proxy roles' values, and the signing key, master secret and provider secrets stay in the Convex environment.",
+      "description": "fromEnv(env, role) reads the EVO_AUTH_* names listed in the config definition for one role. Role render requires and returns EVO_AUTH_PUBLIC_KEYS only, for createGetAuth, which makes getAuth. Role proxy requires and returns EVO_AUTH_PROXY_SECRET only, for createAuthProxy. Role auth, for the auth endpoints, requires EVO_AUTH_SECRET, EVO_AUTH_SIGNING_KEY, EVO_AUTH_PUBLIC_KEYS (ARC-0007) and each enabled provider's client id and secret (EVO_AUTH_GITHUB_CLIENT_ID and EVO_AUTH_GITHUB_CLIENT_SECRET), and reads EVO_AUTH_PROXY_SECRET when set. createGetAuth and createAuthProxy accept only their role's object (review 10 ruling 2). EVO_AUTH_SECRET is base64url text without padding that decodes to at least 32 bytes; init and the docs generate 32 random bytes. fromEnv refuses a value that is not base64url or decodes to fewer bytes, and a malformed key, naming the variable and never its value. EVO_AUTH_PROXY_SECRET follows the same rule wherever it is read, role proxy and role auth alike. Role auth sees both secrets and refuses to start when the proxy secret decodes to the same bytes as the master secret, naming both variables and neither value, because the proxy secret sits on the app server and a reused value would put the master secret there (REQ-0033). Role proxy cannot see the master secret, so on the app server the pair is caught by evo-auth check, which reads both names (ARC-0023) (review 9 ruling 6). The decoded bytes are the HKDF input for every internal key (ARC-0003); the address HMAC key and the sign-in cookie key are derived when first needed and are never separate variables. fromEnv returns a frozen object that is handed to createAuth as a second argument, separate from the config object, which has no secret field. The object's toJSON and inspection hooks print [redacted], so logging it by mistake shows nothing. In Convex the auth role is read by the HTTP actions registered in the app's context, from the deployment's environment; the component never receives a secret (ARC-0015). With Convex, the app server holds only the render and proxy roles' values, and the signing key, master secret and provider secrets stay in the Convex environment.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -3930,8 +3966,8 @@
         {
           "id": "REQ-0056",
           "relation": "implements",
-          "reviewed_revision": 6,
-          "review_note": "Read r6: EVO_AUTH_PROXY_SECRET has the strength rule of EVO_AUTH_SECRET and start-up is refused when the two are equal (review 9 ruling 6). This item carries the same change."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0056 r7: the render role serves createGetAuth (review 10 ruling 2); the secret rules are unchanged."
         },
         {
           "id": "REQ-0033",
@@ -3954,8 +3990,8 @@
         {
           "id": "ARC-0004",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r8: The logger reaches createAuth as an optional third argument, createAuth(config, secrets, { logger }), never as a setting (review 9 ruling 5); createAuthProxy takes it the same way and getAuth, which logs nothing, takes none. Stated the ranges of review 9 ruling 4 (reverification.maxAgeSeconds 60 to 3600, each bucket limit a whole number 1 to 1,000,000 and windowSeconds 1 to 86,400, every seconds setting a whole number), the seven bucket setting keys of ruling 1 and the setting authEvents.retentionSeconds (7,776,000, which is 90 days; 86,400 to 34,560,000, which is 1 to 400 days) of ruling 9. No change needed here: the definition gains ranges, the seven bucket names and the retention setting; nothing here restates those settings."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0004 r9: the server-side factory signatures of review 10 ruling 2 (createAuthProxy with config first, createGetAuth returning getAuth); nothing else in the definition changed."
         }
       ],
       "history": [
@@ -3990,6 +4026,10 @@
         {
           "revision": 8,
           "summary": "EVO_AUTH_PROXY_SECRET has the strength rule of EVO_AUTH_SECRET and start-up is refused when the two are equal (review 9 ruling 6); role auth, which sees both, refuses the pair, and evo-auth check reports it."
+        },
+        {
+          "revision": 9,
+          "summary": "Review 10 ruling 2: the render role is for createGetAuth, the factory that makes getAuth."
         }
       ],
       "evidence": []
@@ -4073,8 +4113,8 @@
         {
           "id": "ARC-0004",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r8: The logger reaches createAuth as an optional third argument, createAuth(config, secrets, { logger }), never as a setting (review 9 ruling 5); createAuthProxy takes it the same way and getAuth, which logs nothing, takes none. Stated the ranges of review 9 ruling 4 (reverification.maxAgeSeconds 60 to 3600, each bucket limit a whole number 1 to 1,000,000 and windowSeconds 1 to 86,400, every seconds setting a whole number), the seven bucket setting keys of ruling 1 and the setting authEvents.retentionSeconds (7,776,000, which is 90 days; 86,400 to 34,560,000, which is 1 to 400 days) of ruling 9. No change needed here: the definition gains ranges, the seven bucket names and the retention setting; nothing here restates those settings."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0004 r9: the server-side factory signatures of review 10 ruling 2 (createAuthProxy with config first, createGetAuth returning getAuth); nothing else in the definition changed."
         },
         {
           "id": "REQ-0081",
@@ -4181,8 +4221,8 @@
         {
           "id": "ARC-0004",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r8: The logger reaches createAuth as an optional third argument, createAuth(config, secrets, { logger }), never as a setting (review 9 ruling 5); createAuthProxy takes it the same way and getAuth, which logs nothing, takes none. Stated the ranges of review 9 ruling 4 (reverification.maxAgeSeconds 60 to 3600, each bucket limit a whole number 1 to 1,000,000 and windowSeconds 1 to 86,400, every seconds setting a whole number), the seven bucket setting keys of ruling 1 and the setting authEvents.retentionSeconds (7,776,000, which is 90 days; 86,400 to 34,560,000, which is 1 to 400 days) of ruling 9. No change needed here: the definition gains ranges, the seven bucket names and the retention setting; nothing here restates those settings."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0004 r9: the server-side factory signatures of review 10 ruling 2 (createAuthProxy with config first, createGetAuth returning getAuth); nothing else in the definition changed."
         },
         {
           "id": "ARC-0014",
@@ -4294,8 +4334,8 @@
         {
           "id": "ARC-0007",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r7: Origins recomputed: BRN-0054, BRN-0055 now reachable through the review 8 links of its upstream items; contract unchanged."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0007 r9: review 10 ruling 1, the data URI as the only Convex design, the key-pickup check in the local-backend suite, the rotation steps and keys activate following its result, and activate refused until Convex accepts a token signed by the new key."
         },
         {
           "id": "ARC-0008",
@@ -4404,8 +4444,8 @@
         {
           "id": "ARC-0004",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r8: The logger reaches createAuth as an optional third argument, createAuth(config, secrets, { logger }), never as a setting (review 9 ruling 5); createAuthProxy takes it the same way and getAuth, which logs nothing, takes none. Stated the ranges of review 9 ruling 4 (reverification.maxAgeSeconds 60 to 3600, each bucket limit a whole number 1 to 1,000,000 and windowSeconds 1 to 86,400, every seconds setting a whole number), the seven bucket setting keys of ruling 1 and the setting authEvents.retentionSeconds (7,776,000, which is 90 days; 86,400 to 34,560,000, which is 1 to 400 days) of ruling 9. No change needed here: the definition gains ranges, the seven bucket names and the retention setting; nothing here restates those settings."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0004 r9: the server-side factory signatures of review 10 ruling 2 (createAuthProxy with config first, createGetAuth returning getAuth); nothing else in the definition changed."
         },
         {
           "id": "REQ-0052",
@@ -4422,8 +4462,8 @@
         {
           "id": "ARC-0031",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r8: EVO_AUTH_PROXY_SECRET has the strength rule of EVO_AUTH_SECRET and start-up is refused when the two are equal (review 9 ruling 6); role auth, which sees both, refuses the pair, and evo-auth check reports it. No change needed here: the proxy secret gains the master secret's strength rule and the inequality refusal inside fromEnv; this item receives the loaded secrets object and validates neither secret itself."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0031 r9: the render role serves createGetAuth (review 10 ruling 2); the roles and rules are unchanged."
         }
       ],
       "history": [
@@ -4776,8 +4816,8 @@
         {
           "id": "ARC-0002",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "Read r5: Added the globals rule of review 9 ruling 8 and allowed core's command-line tests under packages/core/test/cli and packages/core/test/cli-check to import the command line (lead point 13). No change needed here: the boundaries gain a globals rule over core's library code and an exception for the command-line tests; this item imports and uses nothing the rules refuse."
+          "reviewed_revision": 6,
+          "review_note": "Read ARC-0002 r6: the main entry exports createGetAuth in place of getAuth (review 10 ruling 2); nothing else changed."
         },
         {
           "id": "ARC-0028",
@@ -4916,14 +4956,14 @@
         {
           "id": "ARC-0004",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r8: The logger reaches createAuth as an optional third argument, createAuth(config, secrets, { logger }), never as a setting (review 9 ruling 5); createAuthProxy takes it the same way and getAuth, which logs nothing, takes none. Stated the ranges of review 9 ruling 4 (reverification.maxAgeSeconds 60 to 3600, each bucket limit a whole number 1 to 1,000,000 and windowSeconds 1 to 86,400, every seconds setting a whole number), the seven bucket setting keys of ruling 1 and the setting authEvents.retentionSeconds (7,776,000, which is 90 days; 86,400 to 34,560,000, which is 1 to 400 days) of ruling 9. No change needed here: the definition gains ranges, the seven bucket names and the retention setting; nothing here restates those settings."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0004 r9: the server-side factory signatures of review 10 ruling 2 (createAuthProxy with config first, createGetAuth returning getAuth); nothing else in the definition changed."
         },
         {
           "id": "ARC-0031",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r8: EVO_AUTH_PROXY_SECRET has the strength rule of EVO_AUTH_SECRET and start-up is refused when the two are equal (review 9 ruling 6); role auth, which sees both, refuses the pair, and evo-auth check reports it. No change needed here: the proxy secret gains the master secret's strength rule and the inequality refusal inside fromEnv; this item receives the loaded secrets object and validates neither secret itself."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0031 r9: the render role serves createGetAuth (review 10 ruling 2); the roles and rules are unchanged."
         },
         {
           "id": "REQ-0088",
@@ -4934,8 +4974,8 @@
         {
           "id": "ARC-0026",
           "relation": "depends_on",
-          "reviewed_revision": 6,
-          "review_note": "Read r6: Added the fourteenth code method_not_allowed (405) with its Allow header (review 9 ruling 2), pinned each code's status and gave every 401 WWW-Authenticate: Bearer realm=\"evo-auth\" (review 9 ruling 3). The logger reaches createAuth as an optional third argument, createAuth(config, secrets, { logger }), never as a setting (review 9 ruling 5); createAuthProxy, which also logs, takes it the same way. No change needed here: the code table now has fourteen codes with pinned statuses, the 405 carries Allow and every 401 carries WWW-Authenticate: Bearer realm=\"evo-auth\"; nothing here lists the codes or their statuses."
+          "reviewed_revision": 7,
+          "review_note": "Read ARC-0026 r7: the logger argument positions of review 10 ruling 2; the codes and statuses are unchanged."
         }
       ],
       "history": [
