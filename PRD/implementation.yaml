@@ -2,7 +2,7 @@
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0004
-revision: 42
+revision: 43
 document: implementation_plan
 status: draft
 title: Implementation and verification
@@ -68,12 +68,14 @@ items:
   links:
   - id: REQ-0002
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0002 revision 3 - rewritten for one builder with internal reviewers and back to
+      accepted until capsuleer-build and capsuleer-review have test cases; no change needed here.
   - id: ARC-0002
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed ARC-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 3
+    review_note: Reviewed ARC-0002 revision 3 - the workflows are .claude/skills/ skills loaded by the builder,
+      with internal reviewer sub-agents; no change needed here.
   history:
   - revision: 1
     summary: Deliver the four role skills and eight test cases.
@@ -95,8 +97,9 @@ items:
   links:
   - id: REQ-0002
     relation: verifies
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0002 revision 3 - rewritten for one builder with internal reviewers and back to
+      accepted until capsuleer-build and capsuleer-review have test cases; no change needed here.
   - id: IMP-0002
     relation: depends_on
     reviewed_revision: 3
@@ -146,8 +149,8 @@ items:
   links:
   - id: REQ-0004
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the records-procedure requirement.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0004 revision 2 - verified after the goal 27 status audit; no change needed here.
   - id: ARC-0004
     relation: implements
     reviewed_revision: 2
@@ -174,8 +177,8 @@ items:
   links:
   - id: REQ-0004
     relation: verifies
-    reviewed_revision: 1
-    review_note: Reviewed against the records-procedure requirement.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0004 revision 2 - verified after the goal 27 status audit; no change needed here.
   - id: IMP-0004
     relation: depends_on
     reviewed_revision: 2
@@ -206,8 +209,8 @@ items:
   links:
   - id: REQ-0005
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the housekeeping requirement.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0005 revision 2 - verified after the goal 27 status audit; no change needed here.
   - id: ARC-0005
     relation: implements
     reviewed_revision: 1
@@ -233,8 +236,8 @@ items:
   links:
   - id: REQ-0005
     relation: verifies
-    reviewed_revision: 1
-    review_note: Reviewed against the housekeeping requirement.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0005 revision 2 - verified after the goal 27 status audit; no change needed here.
   - id: IMP-0005
     relation: depends_on
     reviewed_revision: 1
@@ -258,8 +261,8 @@ items:
   links:
   - id: REQ-0006
     relation: implements
-    reviewed_revision: 1
-    review_note: Reviewed against the commit and push hook requirement.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0006 revision 2 - verified after the goal 27 status audit; no change needed here.
   - id: ARC-0006
     relation: implements
     reviewed_revision: 1
@@ -284,8 +287,8 @@ items:
   links:
   - id: REQ-0006
     relation: verifies
-    reviewed_revision: 1
-    review_note: Reviewed against the commit and push hook requirement.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0006 revision 2 - verified after the goal 27 status audit; no change needed here.
   - id: IMP-0006
     relation: depends_on
     reviewed_revision: 1
@@ -298,18 +301,19 @@ items:
     check: python -m unittest discover -s scripts/tests -f (94 tests passed under Python 3.14, 14 for git_hooks.py)
     result: pass
 - id: IMP-0007
-  revision: 4
+  revision: 5
   kind: product_delivery
-  title: Build the capsule compiler's checks to agree with validate.mjs (spike S3)
-  description: Create the Rust workspace under crates/ with the capsule-compiler library and the capc command
-    line. Port every rule of capsuleer-schemas/validate.mjs, as revised by IMP-0022, into the compiler's phases,
-    each refusal with a stable code, capsule id, field path, message, suggested fix and nearest names. Generate
-    Rust and TypeScript types from the schemas, with a check that fails the build when the committed output
-    differs from what the schemas produce. A differential test runs both on every valid and refused example and
-    fails on any disagreement. A fault found in validate.mjs, such as comparing value types by key order, is
-    fixed in both with a regression example. This is spike S3 - if a rule turns out loosely specified, the
-    schemas and their examples are fixed first and the architecture revised before work continues.
-  status: accepted
+  title: Build the capsule compiler's checks (spike S3)
+  description: Create the Rust workspace under crates/ with the capsule-compiler library and the capc command line.
+    Port every rule of capsuleer-schemas/validate.mjs, as revised by IMP-0022, into the compiler's phases, each
+    refusal with a stable code, capsule id, field path, message, suggested fix and nearest names. Generate Rust and
+    TypeScript types from the schemas, with a check that fails the build when the committed output differs from what
+    the schemas produce. While validate.mjs existed a differential test ran both on every valid and refused example
+    and failed on any disagreement, and a fault found in validate.mjs, such as comparing value types by key order, was
+    fixed in both with a regression example. This was spike S3, which passed (PRD/research/compiler-audit.md); ticket
+    2717 then retired validate.mjs and the differential, and capc corpus checks every example against the verdict
+    pinned in capsuleer-schemas/examples/expect-capc.json.
+  status: implemented
   origin_ids:
   - BRN-0007
   - BRN-0010
@@ -331,32 +335,34 @@ items:
     review_note: Reviewed REQ-0024 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: ARC-0009
     relation: implements
-    reviewed_revision: 3
-    review_note: Reviewed ARC-0009 revision 3 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0009 revision 4 - status moved to accepted after spike S3 passed; its design is
+      unchanged, so no change needed here.
   - id: IMP-0022
     relation: depends_on
     reviewed_revision: 5
     review_note: Reviewed IMP-0022 revision 5 - it is implemented and capc now enforces its rules; this item's porting from validate.mjs is history (ticket 2717 deleted it), so no change needed here.
   - id: REQ-0007
     relation: implements
-    reviewed_revision: 2
-    review_note: Ported compiler rule.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0007 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0010
     relation: implements
     reviewed_revision: 2
     review_note: Ported compiler rule.
   - id: REQ-0011
     relation: implements
-    reviewed_revision: 1
-    review_note: Ported compiler rule.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0011 revision 3 - verified once its acceptance tests were; no change needed here.
   - id: REQ-0012
     relation: implements
-    reviewed_revision: 1
-    review_note: Ported compiler rule.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0012 revision 3 - verified once its acceptance tests were; no change needed here.
   - id: REQ-0014
     relation: implements
-    reviewed_revision: 1
-    review_note: Ported compiler rule.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0014 revision 3 - verified once its acceptance tests were; no change needed here.
   history:
   - revision: 1
     summary: Plan the compiler's first delivery for owner to approve.
@@ -366,15 +372,30 @@ items:
     summary: Add the type generator and its freshness check (plan audit).
   - revision: 4
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 5
+    summary: Implemented - the goal 27 clause-by-clause check (PRD/research/goal27-status-audit.md) found it built;
+      reworded for validate.mjs and the differential being retired by ticket 2717.
+  evidence:
+  - path: capsuleer-schemas/examples/expect-capc.json
+    check: cargo run --offline -q -p capsule-compiler --bin capc -- corpus (91 valid documents together; 527 refused
+      examples, each with its pinned refusal)
+    result: pass
+  - path: crates/capsule-compiler/tests/nearest_names.rs
+    check: cargo test --offline -p capsule-compiler --test corpus --test nearest_names --test refusal_codes --test
+      incremental (72 tests passed)
+    result: pass
+  - path: crates/capsule-types/generate.mjs
+    check: node crates/capsule-types/generate.mjs --check (exit 0)
+    result: pass
 - id: IMP-0008
-  revision: 5
+  revision: 7
   kind: product_delivery
   title: Give the compiler change sets and catalogue suggestions, then retire validate.mjs
   description: The schema side of these fixes lands first, in IMP-0022. Here the compiler checks change sets as one
-    unit and draws its nearest-name suggestions from the catalogue's ops, events, effects, types and schema index. Once
-    it agrees with validate.mjs on every example, retire validate.mjs and move its examples to the compiler's tests.
-  status: accepted
+    unit and draws its nearest-name suggestions from the catalogue's ops, events, effects, types and schema index.
+    Once it agreed with validate.mjs on every example, validate.mjs was retired (ticket 2717); its examples stay in
+    capsuleer-schemas/examples, where capc corpus and tests/corpus.rs check each against its pinned verdict.
+  status: implemented
   origin_ids:
   - BRN-0007
   - BRN-0010
@@ -396,16 +417,18 @@ items:
     review_note: Reviewed REQ-0025 revision 3 in the plan audit; no further change needed here.
   - id: REQ-0026
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0026 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0026 revision 4 - evidence rerun; no change needed here.
   - id: ARC-0009
     relation: implements
-    reviewed_revision: 3
-    review_note: Reviewed ARC-0009 revision 3 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0009 revision 4 - status moved to accepted after spike S3 passed; its design is
+      unchanged, so no change needed here.
   - id: IMP-0007
     relation: depends_on
-    reviewed_revision: 4
-    review_note: Reviewed IMP-0007 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed IMP-0007 revision 5 - reworded to match the decisions and implemented after the goal
+      27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   history:
   - revision: 1
     summary: Plan the experiment fixes owner asked for before CAS is built.
@@ -418,10 +441,19 @@ items:
   - revision: 5
     summary: Ticket 2717 retired validate.mjs. It, the differential and examples/invalid/expect.json are deleted; capc
       alone checks every example against the refusals examples/expect-capc.json pins (capc corpus).
+  - revision: 6
+    summary: Implemented - the goal 27 clause-by-clause check (PRD/research/goal27-status-audit.md) found every clause
+      built; evidence rerun.
+  - revision: 7
+    summary: "Reworded the retirement clause to what was built: the examples stay in capsuleer-schemas/examples (PRD/research/goal27-status-audit.md)."
   evidence:
-  - path: crates/capsule-compiler/tests/corpus.rs
-    check: cargo test --offline -p capsule-compiler --test corpus (3 tests passed; capc corpus passed 74 valid documents
-      together and 441 refused examples, each with its pinned refusal)
+  - path: capsuleer-schemas/examples/expect-capc.json
+    check: cargo run --offline -q -p capsule-compiler --bin capc -- corpus (91 valid documents together; 527 refused
+      examples, each with its pinned refusal)
+    result: pass
+  - path: crates/capsule-compiler/tests/nearest_names.rs
+    check: cargo test --offline -p capsule-compiler --test corpus --test nearest_names --test refusal_codes --test
+      incremental (72 tests passed)
     result: pass
 - id: IMP-0009
   revision: 6
@@ -458,8 +490,9 @@ items:
     review_note: Reviewed ARC-0011 revision 3 in the plan audit; no further change needed here.
   - id: IMP-0007
     relation: depends_on
-    reviewed_revision: 4
-    review_note: Reviewed IMP-0007 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed IMP-0007 revision 5 - reworded to match the decisions and implemented after the goal
+      27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   history:
   - revision: 1
     summary: Plan the image emitter.
@@ -514,9 +547,9 @@ items:
     review_note: Reviewed ARC-0014 revision 5 - accepted after spike S4, its design unchanged; no change needed here.
   - id: IMP-0008
     relation: depends_on
-    reviewed_revision: 5
-    review_note: Reviewed IMP-0008 revision 5 (ticket 2717) - validate.mjs is retired and capc alone checks the examples;
-      the store builds on that compiler, so no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0008 revision 7 - the retirement clause now says what was built; no change needed
+      here.
   history:
   - revision: 1
     summary: Plan spike S4 and the capsule store.
@@ -661,8 +694,9 @@ items:
     review_note: Reviewed REQ-0036 revision 2 - its acceptance changes only its status.
   - id: ARC-0012
     relation: implements
-    reviewed_revision: 3
-    review_note: Reviewed ARC-0012 revision 3 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed ARC-0012 revision 4 - wording only (theme documents; settings may be cached); the
+      design is unchanged, so no change needed here.
   - id: IMP-0010
     relation: depends_on
     reviewed_revision: 4
@@ -716,8 +750,9 @@ items:
   links:
   - id: REQ-0027
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0027 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0027 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0023
     relation: implements
     reviewed_revision: 2
@@ -755,12 +790,13 @@ items:
     check: 'cd app; node screen-check.mjs --faults cas-image.json demo-image.json (passed at both widths)'
     result: pass
 - id: IMP-0014
-  revision: 5
+  revision: 6
   kind: product_delivery
   title: Build CAS's frame - app, header, navigation, pages, bars and docks
   description: First CAS piece, built fail fast through the pipeline. Add the capsules under packages/cas/ and any
-    catalogue types or renderers the frame needs, each with its examples and failure-log entry.
-  status: accepted
+    catalogue types or renderers the frame needs, each with its examples, and a failure-log entry for any schema gap
+    or compiler fault building it turns up.
+  status: implemented
   origin_ids:
   - BRN-0007
   - BRN-0008
@@ -793,8 +829,9 @@ items:
   links:
   - id: REQ-0028
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0028 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0028 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: ARC-0015
     relation: implements
     reviewed_revision: 6
@@ -814,14 +851,21 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   - revision: 5
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 6
+    summary: Implemented - the goal 27 clause-by-clause check (PRD/research/goal27-status-audit.md) found it built;
+      the failure-log clause reworded as PRD/README.md asks.
+  evidence:
+  - path: app/src/registry.test.ts
+    check: cd app && npx vitest run --configLoader runner src/registry.test.ts src/App.test.tsx (2 files, 60 tests passed)
+    result: pass
 - id: IMP-0015
-  revision: 5
+  revision: 6
   kind: product_delivery
   title: Build capsule forms and lifecycles
   description: Add the forms, fold and lifecycle settings and the capsules that show each one, including the protected
-    app map entry, restore control and top cog.
-  status: accepted
+    app map entry and its restore control (the cog is the capsule menu's Settings action, decision
+    cog_lists_compiled_fields).
+  status: implemented
   origin_ids:
   - BRN-0007
   - BRN-0008
@@ -854,16 +898,18 @@ items:
   links:
   - id: REQ-0029
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0029 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0029 revision 4 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: ARC-0015
     relation: implements
     reviewed_revision: 6
     review_note: Reviewed ARC-0015 revision 6 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0014
     relation: depends_on
-    reviewed_revision: 5
-    review_note: Reviewed IMP-0014 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0014 revision 6 - reworded to match the decisions and implemented after the goal
+      27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   history:
   - revision: 1
     summary: Plan forms and lifecycles.
@@ -875,14 +921,22 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   - revision: 5
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 6
+    summary: Implemented - the goal 27 clause-by-clause check (PRD/research/goal27-status-audit.md) found it built;
+      "top cog" dropped (decision cog_lists_compiled_fields).
+  evidence:
+  - path: app/src/shown.test.tsx
+    check: cd app && npx vitest run --configLoader runner src/forms.test.tsx src/shown.test.tsx src/fold-store.test.tsx
+      gallery-browser.test.mjs hide-restore-browser.test.mjs (5 files, 101 tests passed)
+    result: pass
 - id: IMP-0016
-  revision: 5
+  revision: 6
   kind: product_delivery
   title: Build settings as capsules
-  description: Add setting-field capsules, cogs, the six layers and type locks, the revision-keyed
-    resolved-value cache, reset, reset all, make default and per-field refusal display.
-  status: accepted
+  description: Add setting-field capsules, cogs, the six layers and type locks (values worked out from the layers on
+    each read; decision capsule_caches allows a revision-keyed cache), reset, reset all, make default and per-field
+    refusal display.
+  status: implemented
   origin_ids:
   - BRN-0007
   - BRN-0008
@@ -915,16 +969,17 @@ items:
   links:
   - id: REQ-0031
     relation: implements
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0031 revision 3 in the plan audit; no further change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: ARC-0015
     relation: implements
     reviewed_revision: 6
     review_note: Reviewed ARC-0015 revision 6 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0015
     relation: depends_on
-    reviewed_revision: 5
-    review_note: Reviewed IMP-0015 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0015 revision 6 - reworded to match the decisions and implemented after the goal
+      27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   history:
   - revision: 1
     summary: Plan settings.
@@ -936,7 +991,14 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   - revision: 5
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 6
+    summary: Implemented - the goal 27 clause-by-clause check (PRD/research/goal27-status-audit.md) found it built;
+      the resolved-value cache dropped, as decision capsule_caches allows.
+  evidence:
+  - path: app/src/setting-field-edit.test.tsx
+    check: cd app && npx vitest run --configLoader runner src/setting-field.test.tsx src/setting-field-edit.test.tsx
+      src/reset-all.test.tsx src/make-default.test.tsx (4 files, 133 tests passed)
+    result: pass
 - id: IMP-0017
   revision: 7
   kind: product_delivery
@@ -977,16 +1039,18 @@ items:
   links:
   - id: REQ-0030
     relation: implements
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0030 revision 3 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0030 revision 4 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: ARC-0015
     relation: implements
     reviewed_revision: 6
     review_note: Reviewed ARC-0015 revision 6 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0016
     relation: depends_on
-    reviewed_revision: 5
-    review_note: Reviewed IMP-0016 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0016 revision 6 - reworded to match the decisions and implemented after the goal
+      27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   history:
   - revision: 1
     summary: Plan placement and layouts.
@@ -1029,12 +1093,12 @@ items:
       bar-size-browser.test.mjs layouts-browser.test.mjs (8 files, 52 passed)
     result: pass
 - id: IMP-0018
-  revision: 5
+  revision: 6
   kind: product_delivery
   title: Build menus and keys
   description: Add the actions menu capsules and their opening routes, submenus, keymaps, Escape handling and focus
     return.
-  status: accepted
+  status: implemented
   origin_ids:
   - BRN-0007
   - BRN-0008
@@ -1067,8 +1131,9 @@ items:
   links:
   - id: REQ-0032
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0032 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0032 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: ARC-0015
     relation: implements
     reviewed_revision: 6
@@ -1088,14 +1153,21 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   - revision: 5
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 6
+    summary: Implemented - the goal 27 clause-by-clause check (PRD/research/goal27-status-audit.md) found every clause
+      built.
+  evidence:
+  - path: app/src/menu.test.tsx
+    check: cd app && npx vitest run --configLoader runner src/menu.test.tsx src/keys.test.tsx src/keep-focus.test.tsx
+      keyboard-reach-browser.test.mjs (4 files, 108 tests passed)
+    result: pass
 - id: IMP-0019
-  revision: 5
+  revision: 6
   kind: product_delivery
   title: Build appearance
-  description: Add theme capsules, presets, device following, tokens and scalars, backgrounds, shapes, theme rules, the
-    contrast check and reduced motion.
-  status: accepted
+  description: Add theme documents picked through the Theme setting field, presets, device following, tokens and
+    scalars, backgrounds, shapes, theme rules, the contrast check and reduced motion.
+  status: implemented
   origin_ids:
   - BRN-0007
   - BRN-0008
@@ -1128,16 +1200,18 @@ items:
   links:
   - id: REQ-0033
     relation: implements
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0033 revision 3 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0033 revision 4 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: ARC-0015
     relation: implements
     reviewed_revision: 6
     review_note: Reviewed ARC-0015 revision 6 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0018
     relation: depends_on
-    reviewed_revision: 5
-    review_note: Reviewed IMP-0018 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0018 revision 6 - implemented after the goal 27 clause-by-clause check
+      (PRD/research/goal27-status-audit.md); no change needed here.
   history:
   - revision: 1
     summary: Plan appearance.
@@ -1149,7 +1223,17 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   - revision: 5
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 6
+    summary: Implemented - the goal 27 clause-by-clause check (PRD/research/goal27-status-audit.md) found it built;
+      themes are theme documents, not capsules.
+  evidence:
+  - path: crates/capsule-compiler/tests/contrast.rs
+    check: cargo test --offline -p capsule-compiler --test contrast --test themes (17 tests passed)
+    result: pass
+  - path: app/src/theme.test.tsx
+    check: cd app && npx vitest run --configLoader runner src/theme.test.tsx src/reduced-motion.test.tsx (2 files, 51 tests
+      passed)
+    result: pass
 - id: IMP-0020
   revision: 6
   kind: product_delivery
@@ -1189,16 +1273,18 @@ items:
   links:
   - id: REQ-0034
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0034 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0034 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: ARC-0015
     relation: implements
     reviewed_revision: 6
     review_note: Reviewed ARC-0015 revision 6 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0019
     relation: depends_on
-    reviewed_revision: 5
-    review_note: Reviewed IMP-0019 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0019 revision 6 - reworded to match the decisions and implemented after the goal
+      27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   history:
   - revision: 1
     summary: Plan text and help.
@@ -1229,13 +1315,13 @@ items:
     check: cargo test -p capsule-compiler --offline --test manual (3 passed)
     result: pass
 - id: IMP-0021
-  revision: 5
+  revision: 6
   kind: product_delivery
   title: Build the app map
   description: Add the app map page - structure view, logic view in Blueprint style, bindings and settings
     layers, search, minimap, locate and restore, and zooming into a capsule one level at a time with exposed
     ports, boundary stubs and breadcrumbs.
-  status: accepted
+  status: implemented
   origin_ids:
   - BRN-0007
   - BRN-0008
@@ -1268,8 +1354,9 @@ items:
   links:
   - id: REQ-0035
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0035 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0035 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: ARC-0016
     relation: implements
     reviewed_revision: 3
@@ -1289,17 +1376,26 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   - revision: 5
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 6
+    summary: Implemented - the goal 27 clause-by-clause check (PRD/research/goal27-status-audit.md) found every clause
+      built.
+  evidence:
+  - path: app/src/map-zoom.test.ts
+    check: cd app && npx vitest run --configLoader runner src/app-map.test.ts src/map-layers.test.tsx src/map-minimap.test.tsx
+      src/map-zoom.test.ts src/map-wires.test.tsx map-zoom-browser.test.mjs (6 files, 57 tests passed)
+    result: pass
 - id: TST-0007
-  revision: 4
+  revision: 6
   kind: acceptance_test
-  title: The compiler agrees with validate.mjs, explains refusals and builds identical images
-  description: Fail-fast Rust tests show the compiler gives validate.mjs's verdict on every valid and refused
-    example; every refusal code has a refused example that produces it with the capsule id, field path and a
-    fix; an unknown port or type name gets the nearest valid names; compiling the same world twice gives
-    identical image bytes; and regenerating the Rust and TypeScript types from the schemas gives the committed
+  title: The compiler gives every example its pinned verdict, explains refusals and builds identical images
+  description: Fail-fast Rust tests show the compiler gives every valid and refused example the verdict pinned in
+    capsuleer-schemas/examples/expect-capc.json (capc corpus; the pins started from the verdicts validate.mjs agreed
+    on before ticket 2717 retired it); every refusal code a document can cause has a refused example that produces it
+    with the capsule id, field path and a fix, and each code none can cause is named by a test and listed with why in
+    crates/capsule-compiler/tests/refusal_codes.rs (decision refusal_codes_no_document_causes); an unknown port or type name gets the nearest valid names; compiling the same world twice
+    gives identical image bytes; and regenerating the Rust and TypeScript types from the schemas gives the committed
     output.
-  status: accepted
+  status: verified
   origin_ids:
   - BRN-0007
   - BRN-0010
@@ -1324,28 +1420,30 @@ items:
     review_note: Reviewed REQ-0024 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0007
     relation: depends_on
-    reviewed_revision: 4
-    review_note: Reviewed IMP-0007 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed IMP-0007 revision 5 - reworded to match the decisions and implemented after the goal
+      27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   - id: IMP-0009
     relation: depends_on
     reviewed_revision: 6
     review_note: Reviewed IMP-0009 revision 6 (ticket 2685) - only its evidence moved to tests/app_image.rs; no change needed here.
   - id: REQ-0007
     relation: verifies
-    reviewed_revision: 2
-    review_note: Checked through the compiler's examples.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0007 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0011
     relation: verifies
-    reviewed_revision: 1
-    review_note: Checked through the compiler's examples.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0011 revision 3 - verified once its acceptance tests were; no change needed here.
   - id: REQ-0012
     relation: verifies
-    reviewed_revision: 1
-    review_note: Checked through the compiler's examples.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0012 revision 3 - verified once its acceptance tests were; no change needed here.
   - id: REQ-0014
     relation: verifies
-    reviewed_revision: 1
-    review_note: Checked through the compiler's examples.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0014 revision 3 - verified once its acceptance tests were; no change needed here.
   history:
   - revision: 1
     summary: Plan the compiler's acceptance test.
@@ -1355,7 +1453,31 @@ items:
     summary: Check the generated types are fresh (plan audit).
   - revision: 4
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 5
+    summary: Reworded for capc as the one checker - validate.mjs was deleted by ticket 2717, so the verdicts are the
+      ones pinned in capsuleer-schemas/examples/expect-capc.json (goal 27 status audit) - and for the refusal codes no
+      document can cause (decision refusal_codes_no_document_causes, goal 27d).
+  - revision: 6
+    summary: "Verified - the gaps the goal 27 status audit named (PRD/research/goal27-status-audit.md) are closed: every refusal code a document can cause has a pinned refused example checked for its capsule id and fix (goal 27d), an unknown port gets the op's port names nearest first, and the generated types are checked by a Rust test (crates/capsule-types/tests/generated.rs)."
+  evidence:
+  - path: capsuleer-schemas/examples/expect-capc.json
+    check: cargo run --offline -q -p capsule-compiler --bin capc -- corpus (91 valid documents together; 569 refused
+      examples, each with its pinned refusal)
+    result: pass
+  - path: crates/capsule-compiler/tests/refusal_codes.rs
+    check: cargo test --offline -p capsule-compiler --test corpus --test nearest_names --test refusal_codes --test
+      incremental (73 tests passed)
+    result: pass
+  - path: crates/capsule-compiler/src/types.rs
+    check: cargo test --offline -p capsule-compiler --lib
+      inherited_signature_unifies_compare_inputs_and_suggests_ports (1 tests passed)
+    result: pass
+  - path: crates/capsule-types/tests/generated.rs
+    check: cargo test --offline -p capsule-types --test generated (1 tests passed)
+    result: pass
+  - path: crates/capsule-compiler-wasm/tests/abi.rs
+    check: cargo test --offline -p capsule-compiler-wasm --test abi (3 tests passed)
+    result: pass
 - id: TST-0008
   revision: 5
   kind: acceptance_test
@@ -1390,9 +1512,9 @@ items:
     review_note: Reviewed REQ-0025 revision 3 in the plan audit; no further change needed here.
   - id: IMP-0008
     relation: depends_on
-    reviewed_revision: 5
-    review_note: Reviewed IMP-0008 revision 5 (ticket 2717) - validate.mjs is retired and capc alone checks the change-set
-      examples; this test's contract is unchanged, so no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0008 revision 7 - the retirement clause now says what was built; no change needed
+      here.
   - id: IMP-0010
     relation: depends_on
     reviewed_revision: 4
@@ -1444,13 +1566,13 @@ items:
   links:
   - id: REQ-0026
     relation: verifies
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0026 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0026 revision 4 - evidence rerun; no change needed here.
   - id: IMP-0008
     relation: depends_on
-    reviewed_revision: 5
-    review_note: Reviewed IMP-0008 revision 5 (ticket 2717) - validate.mjs and the differential, this test's evidence,
-      are deleted; its evidence moves to capc's corpus and nearest-name tests.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0008 revision 7 - the retirement clause now says what was built; no change needed
+      here.
   history:
   - revision: 1
     summary: Plan the lookup test.
@@ -1507,8 +1629,9 @@ items:
   links:
   - id: REQ-0027
     relation: verifies
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0027 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0027 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: IMP-0013
     relation: depends_on
     reviewed_revision: 5
@@ -1635,12 +1758,14 @@ items:
   links:
   - id: REQ-0028
     relation: verifies
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0028 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0028 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: IMP-0014
     relation: depends_on
-    reviewed_revision: 5
-    review_note: Reviewed IMP-0014 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0014 revision 6 - reworded to match the decisions and implemented after the goal
+      27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   history:
   - revision: 1
     summary: Plan the frame test.
@@ -1670,14 +1795,14 @@ items:
       and 375 px, every injected fault caught)
     result: pass
 - id: TST-0013
-  revision: 5
+  revision: 6
   kind: acceptance_test
   title: Every form and lifecycle works and none depends on a key
   description: Each form and lifecycle is shown by a CAS capsule; folds persist per person; a protected capsule
     can't be hidden or removed; a hidden or removed capsule is restored from the app map; a capsule set to run
     while hidden keeps running; a transient capsule is removed when it closes; confirmation preferences are kept
     per person; and a search of the product code finds no capsule key used to decide behaviour.
-  status: accepted
+  status: verified
   origin_ids:
   - BRN-0007
   - BRN-0008
@@ -1710,16 +1835,19 @@ items:
   links:
   - id: REQ-0029
     relation: verifies
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0029 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0029 revision 4 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: IMP-0015
     relation: depends_on
-    reviewed_revision: 5
-    review_note: Reviewed IMP-0015 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0015 revision 6 - reworded to match the decisions and implemented after the goal
+      27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   - id: IMP-0021
     relation: depends_on
-    reviewed_revision: 5
-    review_note: Reviewed IMP-0021 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0021 revision 6 - implemented after the goal 27 clause-by-clause check
+      (PRD/research/goal27-status-audit.md); no change needed here.
   history:
   - revision: 1
     summary: Plan the forms test.
@@ -1731,7 +1859,15 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   - revision: 5
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 6
+    summary: Verified - the goal 27 clause-by-clause check (PRD/research/goal27-status-audit.md) found every clause
+      proved by a mapped test; evidence rerun.
+  evidence:
+  - path: app/src/shown.test.tsx
+    check: cd app && npx vitest run --configLoader runner src/gallery.test.tsx gallery-browser.test.mjs src/fold-store.test.tsx
+      fold-store-browser.test.mjs src/shown.test.tsx hide-restore-browser.test.mjs src/command.test.ts
+      src/no-id-keys.test.ts (8 files, 125 tests passed)
+    result: pass
 - id: TST-0014
   revision: 7
   kind: acceptance_test
@@ -1774,8 +1910,9 @@ items:
   links:
   - id: REQ-0030
     relation: verifies
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0030 revision 3 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0030 revision 4 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: IMP-0017
     relation: depends_on
     reviewed_revision: 7
@@ -1822,16 +1959,16 @@ items:
       bar-size-browser.test.mjs layouts-browser.test.mjs (8 files, 52 passed)
     result: pass
 - id: TST-0015
-  revision: 5
+  revision: 8
   kind: acceptance_test
   title: Setting layers resolve in order and refusals change nothing
-  description: Each of the six layers wins in the schema set's order, including a capsule's own value over its
-    type default and a type lock over that; reset returns the next layer's value, reset all clears every own
-    value on the capsule, and make default turns the person's value into the shared default; a field shows when
-    its value is the person's own; setting fields can be placed like any capsule; a refused write shows its
-    reason on its field and leaves the stored value unchanged; a cached resolved value is replaced when any
-    revision it came from changes.
-  status: accepted
+  description: Each of the six layers wins in the schema set's order, including a capsule's own value over its type
+    default and a type lock over that; reset returns the next layer's value, reset all clears every own value on the
+    capsule, and make default turns the person's value into the shared default; a field shows when its value is the
+    person's own; setting fields can be placed like any capsule; a refused write shows its reason on its field and
+    leaves the stored value unchanged; a resolved value follows each new stored value and capsule revision live, and a
+    newer type revision takes effect at restart (decisions capsule_caches and type_revisions_until_restart).
+  status: verified
   origin_ids:
   - BRN-0007
   - BRN-0008
@@ -1864,12 +2001,13 @@ items:
   links:
   - id: REQ-0031
     relation: verifies
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0031 revision 3 in the plan audit; no further change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed REQ-0031 revision 7 - evidence only; no change needed here.
   - id: IMP-0016
     relation: depends_on
-    reviewed_revision: 5
-    review_note: Reviewed IMP-0016 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0016 revision 6 - reworded to match the decisions and implemented after the goal
+      27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   history:
   - revision: 1
     summary: Plan the settings test.
@@ -1881,15 +2019,39 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   - revision: 5
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 6
+    summary: Reworded the cache clause to follow decisions capsule_caches and type_revisions_until_restart
+      (PRD/research/goal27-status-audit.md); stays accepted until a test moves a setting field and uses it in its new
+      place (PRD/triage.md).
+  - revision: 7
+    summary: "Verified - the gaps the goal 27 status audit named (PRD/research/goal27-status-audit.md) are closed: a setting field moved into another capsule draws there and still saves its setting (goal 27d)."
+  - revision: 8
+    summary: Evidence adds app/src/live-store.test.tsx, which proves "follows each new capsule revision live" and "a
+      newer type revision takes effect at restart" (goal 27b review).
+  evidence:
+  - path: crates/capsule-compiler/tests/machine_settings.rs
+    check: cargo test --offline -p capsule-compiler --test machine_settings --test use_revisions (19 tests passed)
+    result: pass
+  - path: app/src/setting-field-edit.test.tsx
+    check: cd app && npx vitest run --configLoader runner src/setting-field.test.tsx src/setting-field-edit.test.tsx
+      src/setting-field-words.test.tsx src/reset-all.test.tsx src/make-default.test.tsx (5 files, 160 tests passed)
+    result: pass
+  - path: app/setting-field-edit-browser.test.mjs
+    check: cd app && npx vitest run --configLoader runner setting-field-browser.test.mjs
+      setting-field-edit-browser.test.mjs reset-all-browser.test.mjs make-default-browser.test.mjs (4 files, 37 tests
+      passed)
+    result: pass
+  - path: app/src/live-store.test.tsx
+    check: cd app && npx vitest run --configLoader runner src/live-store.test.tsx (1 files, 43 tests passed)
+    result: pass
 - id: TST-0016
-  revision: 5
+  revision: 6
   kind: acceptance_test
   title: Every action is reachable by keyboard
   description: Each menu opening route works, a keyboard-only pass reaches every action on every CAS screen,
     Escape closes the topmost layer and cancels a drag, returning the capsule, Back steps out of a submenu and
     arrow keys move through it, and focus returns where it was.
-  status: accepted
+  status: verified
   origin_ids:
   - BRN-0007
   - BRN-0008
@@ -1922,12 +2084,14 @@ items:
   links:
   - id: REQ-0032
     relation: verifies
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0032 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0032 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: IMP-0018
     relation: depends_on
-    reviewed_revision: 5
-    review_note: Reviewed IMP-0018 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0018 revision 6 - implemented after the goal 27 clause-by-clause check
+      (PRD/research/goal27-status-audit.md); no change needed here.
   history:
   - revision: 1
     summary: Plan the keyboard test.
@@ -1939,16 +2103,27 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   - revision: 5
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 6
+    summary: Verified - the goal 27 clause-by-clause check (PRD/research/goal27-status-audit.md) found every clause
+      proved by a mapped test; evidence rerun.
+  evidence:
+  - path: app/keyboard-reach-browser.test.mjs
+    check: cd app && npx vitest run --configLoader runner src/menu.test.tsx keyboard-reach-browser.test.mjs
+      capsule-machines-browser.test.mjs drag-move-browser.test.mjs float-move-browser.test.mjs src/drag-move.test.tsx
+      src/float-move.test.tsx (7 files, 139 tests passed)
+    result: pass
+  - path: app/screen-check.mjs
+    check: cd app && node screen-check.mjs --faults cas-image.json demo-image.json (exit 0)
+    result: pass
 - id: TST-0017
-  revision: 5
+  revision: 6
   kind: acceptance_test
   title: Themes restyle everything, refuse poor contrast and respect reduced motion
   description: Switching theme restyles every capsule with no reload; following the device's light or dark
     setting switches with it; ordered theme rules apply by time and page and a person's pick wins over them; a
     theme failing the contrast check (the WCAG 2.2 ratios, with a passing and a failing pair as fixtures) is
     refused with its failing pair; with reduced motion set no animation runs.
-  status: accepted
+  status: verified
   origin_ids:
   - BRN-0007
   - BRN-0008
@@ -1981,12 +2156,14 @@ items:
   links:
   - id: REQ-0033
     relation: verifies
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0033 revision 3 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0033 revision 4 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: IMP-0019
     relation: depends_on
-    reviewed_revision: 5
-    review_note: Reviewed IMP-0019 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0019 revision 6 - reworded to match the decisions and implemented after the goal
+      27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   history:
   - revision: 1
     summary: Plan the appearance test.
@@ -1998,7 +2175,18 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   - revision: 5
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 6
+    summary: Verified - the goal 27 clause-by-clause check (PRD/research/goal27-status-audit.md) found every clause
+      proved by a mapped test; evidence rerun.
+  evidence:
+  - path: crates/capsule-compiler/tests/contrast.rs
+    check: cargo test --offline -p capsule-compiler --test contrast --test themes (17 tests passed)
+    result: pass
+  - path: app/theme-browser.test.mjs
+    check: cd app && npx vitest run --configLoader runner src/theme.test.tsx src/try-theme.test.tsx src/reduced-motion.test.tsx
+      theme-browser.test.mjs try-theme-browser.test.mjs reduced-motion-browser.test.mjs motion-browser.test.mjs (7
+      files, 88 tests passed)
+    result: pass
 - id: TST-0018
   revision: 6
   kind: acceptance_test
@@ -2039,8 +2227,9 @@ items:
   links:
   - id: REQ-0034
     relation: verifies
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0034 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0034 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: IMP-0020
     relation: depends_on
     reviewed_revision: 6
@@ -2086,7 +2275,7 @@ items:
       manual_follows_a_core_catalogue_change and manual_follows_a_package_type_change)
     result: pass
 - id: TST-0019
-  revision: 5
+  revision: 6
   kind: acceptance_test
   title: The app map shows everything and restores hidden capsules
   description: Every compiled capsule and wire appears in the map, search finds any capsule by name or id,
@@ -2094,7 +2283,7 @@ items:
     shows exactly its direct children with their exposed ports and the wires between them, a stub for every wire
     leaving it that zooms to its other end when clicked, and a breadcrumb back out, on nested and cross-boundary
     examples.
-  status: accepted
+  status: verified
   origin_ids:
   - BRN-0007
   - BRN-0008
@@ -2127,12 +2316,14 @@ items:
   links:
   - id: REQ-0035
     relation: verifies
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0035 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0035 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: IMP-0021
     relation: depends_on
-    reviewed_revision: 5
-    review_note: Reviewed IMP-0021 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0021 revision 6 - implemented after the goal 27 clause-by-clause check
+      (PRD/research/goal27-status-audit.md); no change needed here.
   history:
   - revision: 1
     summary: Plan the app map test.
@@ -2144,7 +2335,15 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   - revision: 5
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 6
+    summary: Verified - the goal 27 clause-by-clause check (PRD/research/goal27-status-audit.md) found every clause
+      proved by a mapped test; evidence rerun.
+  evidence:
+  - path: app/src/map-zoom.test.ts
+    check: cd app && npx vitest run --configLoader runner src/app-map.test.ts src/map-zoom.test.ts src/map-wires.test.tsx
+      src/shown.test.tsx map-browser.test.mjs map-zoom-browser.test.mjs hide-restore-browser.test.mjs (7 files, 125
+      tests passed)
+    result: pass
 - id: TST-0020
   revision: 5
   kind: acceptance_test
@@ -2254,8 +2453,8 @@ items:
     review_note: Reviewed REQ-0022 revision 9 in the plan audit; no further change needed here.
   - id: TST-0007
     relation: depends_on
-    reviewed_revision: 4
-    review_note: Reviewed TST-0007 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 6
+    review_note: Reviewed TST-0007 revision 6 - verified once its audit gaps closed; no change needed here.
   - id: TST-0008
     relation: depends_on
     reviewed_revision: 5
@@ -2279,24 +2478,27 @@ items:
     review_note: Reviewed TST-0012 revision 6; status and evidence confirm the existing dependency without changing its contract.
   - id: TST-0013
     relation: depends_on
-    reviewed_revision: 5
-    review_note: Reviewed TST-0013 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 6
+    review_note: Reviewed TST-0013 revision 6 - verified after the goal 27 clause-by-clause check
+      (PRD/research/goal27-status-audit.md); no change needed here.
   - id: TST-0014
     relation: depends_on
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7; status and evidence confirm the existing dependency without changing its contract.
   - id: TST-0015
     relation: depends_on
-    reviewed_revision: 5
-    review_note: Reviewed TST-0015 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 8
+    review_note: Reviewed TST-0015 revision 8 - evidence only; no change needed here.
   - id: TST-0016
     relation: depends_on
-    reviewed_revision: 5
-    review_note: Reviewed TST-0016 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 6
+    review_note: Reviewed TST-0016 revision 6 - verified after the goal 27 clause-by-clause check
+      (PRD/research/goal27-status-audit.md); no change needed here.
   - id: TST-0017
     relation: depends_on
-    reviewed_revision: 5
-    review_note: Reviewed TST-0017 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 6
+    review_note: Reviewed TST-0017 revision 6 - verified after the goal 27 clause-by-clause check
+      (PRD/research/goal27-status-audit.md); no change needed here.
   - id: TST-0018
     relation: depends_on
     reviewed_revision: 6
@@ -2304,8 +2506,9 @@ items:
       is unchanged.
   - id: TST-0019
     relation: depends_on
-    reviewed_revision: 5
-    review_note: Reviewed TST-0019 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 6
+    review_note: Reviewed TST-0019 revision 6 - verified after the goal 27 clause-by-clause check
+      (PRD/research/goal27-status-audit.md); no change needed here.
   - id: TST-0020
     relation: depends_on
     reviewed_revision: 5
@@ -2313,20 +2516,23 @@ items:
       here.
   - id: TST-0022
     relation: depends_on
-    reviewed_revision: 4
-    review_note: Reviewed TST-0022 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed TST-0022 revision 5 - verified after the goal 27 clause-by-clause check
+      (PRD/research/goal27-status-audit.md); no change needed here.
   - id: TST-0023
     relation: depends_on
-    reviewed_revision: 5
-    review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 6
+    review_note: Reviewed TST-0023 revision 6 - verified after the goal 27 clause-by-clause check
+      (PRD/research/goal27-status-audit.md); no change needed here.
   - id: TST-0024
     relation: depends_on
     reviewed_revision: 5
     review_note: Reviewed TST-0024 revision 5 - its status moved to verified with evidence; its checks are unchanged, so no change needed here.
   - id: TST-0025
     relation: depends_on
-    reviewed_revision: 5
-    review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 6
+    review_note: Reviewed TST-0025 revision 6 - verified after the goal 27 clause-by-clause check
+      (PRD/research/goal27-status-audit.md); no change needed here.
   - id: TST-0026
     relation: depends_on
     reviewed_revision: 6
@@ -2349,12 +2555,14 @@ items:
       here.
   - id: TST-0031
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed TST-0031 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0031 revision 4 - verified after the goal 27 clause-by-clause check
+      (PRD/research/goal27-status-audit.md); no change needed here.
   - id: TST-0032
     relation: depends_on
-    reviewed_revision: 5
-    review_note: Reviewed TST-0032 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 6
+    review_note: Reviewed TST-0032 revision 6 - verified after the goal 27 clause-by-clause check
+      (PRD/research/goal27-status-audit.md); no change needed here.
   - id: TST-0033
     relation: depends_on
     reviewed_revision: 6
@@ -2370,12 +2578,14 @@ items:
     review_note: Reviewed IMP-0027 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: TST-0035
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed TST-0035 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed TST-0035 revision 4 - verified after the goal 27 clause-by-clause check
+      (PRD/research/goal27-status-audit.md); no change needed here.
   - id: TST-0036
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Release gate.
+    reviewed_revision: 2
+    review_note: Reviewed TST-0036 revision 2 - verified after the goal 27 clause-by-clause check
+      (PRD/research/goal27-status-audit.md); no change needed here.
   history:
   - revision: 1
     summary: Plan the release acceptance test.
@@ -2421,8 +2631,8 @@ items:
     review_note: Reviewed REQ-0025 revision 3 in the plan audit; no further change needed here.
   - id: REQ-0026
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0026 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0026 revision 4 - evidence rerun; no change needed here.
   - id: REQ-0037
     relation: implements
     reviewed_revision: 3
@@ -2449,8 +2659,9 @@ items:
     review_note: Reviewed ARC-0018 revision 4 in the plan audit; no further change needed here.
   - id: REQ-0051
     relation: implements
-    reviewed_revision: 1
-    review_note: The schema part of secrets.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0051 revision 2 - its status moved after the goal 27 status audit; no change
+      needed here.
   history:
   - revision: 1
     summary: Plan the schema revision as the first delivery, as owner asked.
@@ -2516,14 +2727,14 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: TST-0022
-  revision: 4
+  revision: 5
   kind: acceptance_test
   title: Runs stay within their budgets and replay exactly
   description: Refused examples cover every limit; runs over their step or time budget, memory or value size end
     with their error codes; a run reads its starting snapshot and its writes apply only at its end; a trigger
     during a run follows its queue policy, including a full queue; a chain of runs each within budget stops at
     its chain budget; a run replayed from its trace gives the same result, time-outs included.
-  status: accepted
+  status: verified
   origin_ids:
   - BRN-0007
   - BRN-0008
@@ -2568,16 +2779,26 @@ items:
     summary: Test snapshots, size limits, full queues, chain budgets and replayed time-outs (plan audit).
   - revision: 4
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 5
+    summary: Verified - the goal 27 clause-by-clause check (PRD/research/goal27-status-audit.md) found every clause
+      proved by a mapped test; evidence rerun.
+  evidence:
+  - path: crates/capsule-compiler/tests/corpus.rs
+    check: cargo test --offline -p capsule-compiler --test corpus --test script_loops (13 tests passed)
+    result: pass
+  - path: crates/capsule-runtime/tests/chains.rs
+    check: cargo test --offline -p capsule-runtime --test scripts --test chains --test machines --test
+      debounce_throttle --test timer_steps --test lifetimes --test token (291 tests passed)
+    result: pass
 - id: TST-0023
-  revision: 5
+  revision: 6
   kind: acceptance_test
   title: Errors are caught by code, time out and roll back
   description: A layout switch failing part way rolls back; every error code has its example; caught errors take
     their catch exit and uncaught ones end the run with their code; a wait past its timeout fails with the
     timeout code; finally paths run on success and on failure; compensating effects run when a later step fails;
     an effect past its timeout fails with its code.
-  status: accepted
+  status: verified
   origin_ids:
   - BRN-0007
   - BRN-0008
@@ -2635,7 +2856,20 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   - revision: 5
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 6
+    summary: Verified - the goal 27 clause-by-clause check (PRD/research/goal27-status-audit.md) found every clause
+      proved by a mapped test; evidence rerun.
+  evidence:
+  - path: crates/capsule-runtime/tests/scripts.rs
+    check: cargo test --offline -p capsule-runtime --test scripts --test chains --test machines --test
+      debounce_throttle --test timer_steps --test lifetimes --test token (291 tests passed)
+    result: pass
+  - path: fork/capsule-store/tests/setting_values.rs
+    check: cd fork/capsule-store && cargo test --offline --test setting_values --test lasting (15 tests passed)
+    result: pass
+  - path: app/src/layouts.test.tsx
+    check: cd app && npx vitest run --configLoader runner src/layouts.test.tsx src/store.test.ts (2 files, 95 tests passed)
+    result: pass
 - id: TST-0024
   revision: 5
   kind: acceptance_test
@@ -2702,14 +2936,14 @@ items:
     check: cargo run --offline -p capsule-compiler --bin capc -- corpus (76 valid documents together; 441 refused examples, each with its pinned refusal)
     result: pass
 - id: TST-0025
-  revision: 5
+  revision: 6
   kind: acceptance_test
   title: Events, timers, machines and lifetimes behave as declared
   description: CAS's drag, bar, pop-out and layout-switch behaviour runs as state machines; transitions fire in
     priority order with their entry and exit actions; a self-triggering script is refused; an unguarded
     transition cycle is refused; on a recorded clock, waits time out, debounce and throttle pass the stated
     events, and cancelled timers never fire; each variable lifetime survives exactly the boundaries it names.
-  status: accepted
+  status: verified
   origin_ids:
   - BRN-0007
   - BRN-0008
@@ -2767,7 +3001,28 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   - revision: 5
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 6
+    summary: Verified - the goal 27 clause-by-clause check (PRD/research/goal27-status-audit.md) found every clause
+      proved by a mapped test; evidence rerun.
+  evidence:
+  - path: crates/capsule-compiler/tests/corpus.rs
+    check: cargo test --offline -p capsule-compiler --test corpus --test script_loops (13 tests passed)
+    result: pass
+  - path: crates/capsule-runtime/tests/machines.rs
+    check: cargo test --offline -p capsule-runtime --test scripts --test chains --test machines --test
+      debounce_throttle --test timer_steps --test lifetimes --test token (291 tests passed)
+    result: pass
+  - path: crates/capsule-runtime-wasm/tests/lifetimes.rs
+    check: cargo test --offline -p capsule-runtime-wasm --test lifetimes (6 tests passed)
+    result: pass
+  - path: fork/capsule-store/tests/lasting.rs
+    check: cd fork/capsule-store && cargo test --offline --test setting_values --test lasting (15 tests passed)
+    result: pass
+  - path: app/capsule-machines.test.mjs
+    check: cd app && npx vitest run --configLoader runner capsule-machines.test.mjs src/lasting.test.ts
+      capsule-machines-browser.test.mjs drag-move-browser.test.mjs layout-switch-browser.test.mjs (5 files, 64 tests
+      passed)
+    result: pass
 - id: TST-0026
   revision: 6
   kind: acceptance_test
@@ -2821,8 +3076,9 @@ items:
     review_note: Reviewed IMP-0011 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0021
     relation: depends_on
-    reviewed_revision: 5
-    review_note: Reviewed IMP-0021 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0021 revision 6 - implemented after the goal 27 clause-by-clause check
+      (PRD/research/goal27-status-audit.md); no change needed here.
   history:
   - revision: 1
     summary: Plan the effects and observability test.
@@ -2889,13 +3145,14 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: IMP-0024
-  revision: 3
+  revision: 4
   kind: product_delivery
   title: Build spatial awareness
-  description: Add the spatial setting, layout event and point, vector and box types to the schema set with their
-    examples; make the renderer raise layout events for capsules that switch it on, with relations to connected or
-    named capsules; and deliver them through the runtime in the next step.
-  status: accepted
+  description: Add the spatial setting to the catalogue, shown on by a CAS showcase capsule, and the layout event and
+    point, vector and box records to the schema set with their examples; make the renderer raise layout events for
+    capsules that switch it on, with relations to connected or named capsules; and deliver them through the runtime in
+    the next step.
+  status: implemented
   origin_ids:
   - BRN-0007
   - BRN-0008
@@ -2922,8 +3179,8 @@ items:
   links:
   - id: REQ-0043
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0043 revision 2 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0043 revision 4 - verified once its acceptance tests were; no change needed here.
   - id: ARC-0020
     relation: implements
     reviewed_revision: 3
@@ -2943,7 +3200,14 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   - revision: 3
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 4
+    summary: Implemented - the goal 27 clause-by-clause check (PRD/research/goal27-status-audit.md) found it built;
+      point, vector and box are records, and the setting is shown by the CAS showcase.
+  evidence:
+  - path: app/src/spatial-hook.test.tsx
+    check: cd app && npx vitest run --configLoader runner src/spatial.test.ts src/spatial-hook.test.tsx spatial-runtime.test.mjs
+      (3 files, 26 tests passed)
+    result: pass
 - id: TST-0028
   revision: 4
   kind: acceptance_test
@@ -2978,12 +3242,13 @@ items:
   links:
   - id: REQ-0043
     relation: verifies
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0043 revision 2 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0043 revision 4 - verified once its acceptance tests were; no change needed here.
   - id: IMP-0024
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0024 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0024 revision 4 - reworded to match the decisions and implemented after the goal
+      27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   history:
   - revision: 1
     summary: Plan the spatial awareness test; owner approved it on 2026-10-27.
@@ -3000,13 +3265,13 @@ items:
       signals-browser.test.mjs (7 files, 61 tests passed)
     result: pass
 - id: IMP-0025
-  revision: 3
+  revision: 4
   kind: product_delivery
   title: Build signals, tokens, histories and selective rollback
-  description: Add the signal settings and events, the token and retokenise action, content-history lookup from kept change
-    sets, opt-in live-state history with retention and as-of queries, redraw from history and token diffs, and
-    rollback of a selection as a change set.
-  status: accepted
+  description: Add the signal settings and events, the token and retokenise action, content-history lookup from kept
+    change sets, opt-in live-state history with retention and as-of queries, redraw from history, a diff of stored
+    values between two times (decision history_compare_two_times), and rollback of a selection as a change set.
+  status: implemented
   origin_ids:
   - BRN-0007
   - BRN-0008
@@ -3034,24 +3299,26 @@ items:
   links:
   - id: REQ-0044
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0044 revision 2 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0044 revision 4 - verified once its acceptance tests were; no change needed here.
   - id: REQ-0045
     relation: implements
     reviewed_revision: 2
     review_note: Reviewed REQ-0045 revision 2 in the plan audit; no further change needed here.
   - id: REQ-0046
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0046 revision 2 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0046 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: ARC-0021
     relation: implements
     reviewed_revision: 3
     review_note: Reviewed ARC-0021 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0024
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0024 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0024 revision 4 - reworded to match the decisions and implemented after the goal
+      27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   - id: IMP-0010
     relation: depends_on
     reviewed_revision: 4
@@ -3063,7 +3330,22 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   - revision: 3
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 4
+    summary: Implemented - the goal 27 clause-by-clause check (PRD/research/goal27-status-audit.md) found it built;
+      "token diffs" became the diff of stored values between two times (decision history_compare_two_times).
+  evidence:
+  - path: crates/capsule-runtime/tests/command.rs
+    check: cargo test --offline -p capsule-runtime --test token --test command (22 tests passed)
+    result: pass
+  - path: fork/capsule-store/tests/rollback.rs
+    check: cd fork/capsule-store && cargo test --offline --test history --test as_of --test live_history --test redraw --test rollback (39
+      tests passed)
+    result: pass
+  - path: app/src/history-diff.test.tsx
+    check: cd app && npx vitest run --configLoader runner src/signals.test.ts src/signals-hook.test.tsx
+      src/live-history.test.tsx src/history-diff.test.tsx src/rollback.test.tsx src/redraw.test.tsx (6 files, 74 tests
+      passed)
+    result: pass
 - id: TST-0029
   revision: 4
   kind: acceptance_test
@@ -3100,12 +3382,13 @@ items:
   links:
   - id: REQ-0044
     relation: verifies
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0044 revision 2 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0044 revision 4 - verified once its acceptance tests were; no change needed here.
   - id: IMP-0025
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0025 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0025 revision 4 - reworded to match the decisions and implemented after the goal
+      27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   history:
   - revision: 1
     summary: Plan the test; owner approved it on 2026-10-27.
@@ -3165,8 +3448,9 @@ items:
     review_note: Reviewed REQ-0045 revision 2 in the plan audit; no further change needed here.
   - id: IMP-0025
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0025 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0025 revision 4 - reworded to match the decisions and implemented after the goal
+      27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   history:
   - revision: 1
     summary: Plan the test; owner approved it on 2026-10-27.
@@ -3186,14 +3470,14 @@ items:
       src/redraw.test.tsx (3 files, 24 tests passed)
     result: pass
 - id: TST-0031
-  revision: 3
+  revision: 4
   kind: acceptance_test
   title: Selective rollback restores exactly what was chosen
   description: Rolling back a selection restores exactly those capsules and nothing else; the screen check
     passes afterwards; a rollback that would break a reference is refused, or offered with the dependants it
     would add shown for the person to accept before anything is applied, never half applied; the rollback is in
     history with its maker; values from an older schema revision are migrated forward.
-  status: accepted
+  status: verified
   origin_ids:
   - BRN-0007
   - BRN-0008
@@ -3221,12 +3505,14 @@ items:
   links:
   - id: REQ-0046
     relation: verifies
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0046 revision 2 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0046 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: IMP-0025
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0025 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0025 revision 4 - reworded to match the decisions and implemented after the goal
+      27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   history:
   - revision: 1
     summary: Plan the test; owner approved it on 2026-10-27.
@@ -3234,16 +3520,27 @@ items:
     summary: The person accepts any dependants a rollback would add before it applies (plan audit).
   - revision: 3
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 4
+    summary: Verified - the goal 27 clause-by-clause check (PRD/research/goal27-status-audit.md) found every clause
+      proved by a mapped test; evidence rerun.
+  evidence:
+  - path: fork/capsule-store/tests/rollback.rs
+    check: cd fork/capsule-store && cargo test --offline --test rollback --test as_of (19 tests passed)
+    result: pass
+  - path: app/src/rollback.test.tsx
+    check: cd app && npx vitest run --configLoader runner src/rollback.test.tsx rollback-browser.test.mjs
+      rollback-screen.test.mjs (3 files, 34 tests passed)
+    result: pass
 - id: IMP-0026
-  revision: 5
+  revision: 6
   kind: product_delivery
   title: Build capability lists, the command language, the command bar and the worldline preview
-  description: Start with the command grammar and its example set, reviewed before the parser is built. Add
-    capability lists to the schema set and app image, the command parser, the command bar with suggestions and
-    focus, the worldline preview with pending markers for outside effects, and commit on Enter through the
-    store; fill the capability matrix's action columns from the capability lists (REQ-0050).
-  status: accepted
+  description: Start with the command grammar and its example set, written before the parser
+    (crates/capsule-runtime/tests/command.rs). Add capability lists to the schema set and app image, the command
+    parser, the command bar with suggestions and focus, the worldline preview with pending markers for outside
+    effects, and commit on Enter through the store; fill the capability matrix's action columns from the capability
+    lists (REQ-0050).
+  status: implemented
   origin_ids:
   - BRN-0007
   - BRN-0008
@@ -3280,24 +3577,27 @@ items:
     review_note: Reviewed REQ-0047 revision 2 in the plan audit; no further change needed here.
   - id: REQ-0048
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0048 revision 2 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0048 revision 4 - verified once its acceptance tests were; no change needed here.
   - id: ARC-0022
     relation: implements
     reviewed_revision: 3
     review_note: Reviewed ARC-0022 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0025
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0025 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0025 revision 4 - reworded to match the decisions and implemented after the goal
+      27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   - id: IMP-0018
     relation: depends_on
-    reviewed_revision: 5
-    review_note: Reviewed IMP-0018 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0018 revision 6 - implemented after the goal 27 clause-by-clause check
+      (PRD/research/goal27-status-audit.md); no change needed here.
   - id: REQ-0050
     relation: implements
-    reviewed_revision: 2
-    review_note: Fills the matrix's action columns.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0050 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: IMP-0028
     relation: depends_on
     reviewed_revision: 5
@@ -3317,16 +3617,26 @@ items:
     summary: Fill the capability matrix's action columns (Codex on PR 41).
   - revision: 5
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 6
+    summary: Implemented - the goal 27 clause-by-clause check (PRD/research/goal27-status-audit.md) found it built;
+      the grammar review before the parser left no separate record, so the text says what was done.
+  evidence:
+  - path: crates/capsule-runtime/tests/command.rs
+    check: cargo test --offline -p capsule-runtime --test token --test command (22 tests passed)
+    result: pass
+  - path: app/src/command-line.test.tsx
+    check: cd app && npx vitest run --configLoader runner src/command.test.ts src/command-line.test.tsx
+      src/preview-apart.test.tsx (3 files, 35 tests passed)
+    result: pass
 - id: TST-0032
-  revision: 5
+  revision: 6
   kind: acceptance_test
   title: Capability lists and commands are complete and strict
   description: Every CAS capsule type publishes its capability list; the grammar's example set, complete and
     incomplete, gives its expected change sets and suggestions; valid commands produce the change sets they
     describe; unknown capsules, actions or values and ambiguous names are refused with the reason and the valid
     choices.
-  status: accepted
+  status: verified
   origin_ids:
   - BRN-0007
   - BRN-0008
@@ -3363,8 +3673,9 @@ items:
     review_note: Reviewed REQ-0047 revision 2 in the plan audit; no further change needed here.
   - id: IMP-0026
     relation: depends_on
-    reviewed_revision: 5
-    review_note: Reviewed IMP-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0026 revision 6 - reworded to match the decisions and implemented after the goal
+      27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   history:
   - revision: 1
     summary: Plan the test; owner approved it on 2026-10-27.
@@ -3376,7 +3687,20 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   - revision: 5
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 6
+    summary: Verified - the goal 27 clause-by-clause check (PRD/research/goal27-status-audit.md) found every clause
+      proved by a mapped test; evidence rerun.
+  evidence:
+  - path: crates/capsule-compiler/tests/matrix_views.rs
+    check: cargo test --offline -p capsule-compiler --test matrix --test matrix_views (12 tests passed)
+    result: pass
+  - path: crates/capsule-runtime/tests/command.rs
+    check: cargo test --offline -p capsule-runtime --test command (17 tests passed)
+    result: pass
+  - path: app/src/command.test.ts
+    check: cd app && npx vitest run --configLoader runner src/command.test.ts command-browser.test.mjs (2 files, 37 tests
+      passed)
+    result: pass
 - id: TST-0033
   revision: 6
   kind: acceptance_test
@@ -3421,12 +3745,13 @@ items:
   links:
   - id: REQ-0048
     relation: verifies
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0048 revision 2 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0048 revision 4 - verified once its acceptance tests were; no change needed here.
   - id: IMP-0026
     relation: depends_on
-    reviewed_revision: 5
-    review_note: Reviewed IMP-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0026 revision 6 - reworded to match the decisions and implemented after the goal
+      27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   history:
   - revision: 1
     summary: Plan the test; owner approved it on 2026-10-27.
@@ -3482,8 +3807,9 @@ items:
   links:
   - id: REQ-0007
     relation: verifies
-    reviewed_revision: 2
-    review_note: Reviewed against live schemas and pinning.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0007 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0008
     relation: verifies
     reviewed_revision: 1
@@ -3566,12 +3892,14 @@ items:
     review_note: Reviewed ARC-0015 revision 6 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0021
     relation: depends_on
-    reviewed_revision: 5
-    review_note: Reviewed IMP-0021 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0021 revision 6 - implemented after the goal 27 clause-by-clause check
+      (PRD/research/goal27-status-audit.md); no change needed here.
   - id: IMP-0026
     relation: depends_on
-    reviewed_revision: 5
-    review_note: Reviewed IMP-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0026 revision 6 - reworded to match the decisions and implemented after the goal
+      27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   history:
   - revision: 1
     summary: Give the release its own delivery item (plan audit).
@@ -3618,8 +3946,9 @@ items:
   links:
   - id: REQ-0050
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0050 revision 2 in the plan audit; no further change needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0050 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: ARC-0023
     relation: implements
     reviewed_revision: 2
@@ -3647,14 +3976,14 @@ items:
     check: cargo test --offline -p capsule-compiler --test matrix
     result: pass
 - id: TST-0035
-  revision: 3
+  revision: 4
   kind: acceptance_test
   title: The capability matrix is complete, current and agrees with the checker
   description: The matrix regenerates byte for byte from the same schemas and changes when they do; every
     catalogued type, event, op and effect appears; sampled pairings it lists pass the checker and sampled ones
     it leaves out are refused; each planted contract error fails the build, and each planted discovery gap is
     reported without failing it; the action columns are filled once capability lists exist.
-  status: accepted
+  status: verified
   origin_ids:
   - BRN-0007
   - BRN-0008
@@ -3687,16 +4016,18 @@ items:
   links:
   - id: REQ-0050
     relation: verifies
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0050 revision 2 in the plan audit; no further change needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0050 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: IMP-0028
     relation: depends_on
     reviewed_revision: 5
     review_note: Reviewed IMP-0028 revision 5 (ticket 2685) - only its evidence moved to tests/matrix_views.rs; no change needed here.
   - id: IMP-0026
     relation: depends_on
-    reviewed_revision: 5
-    review_note: Reviewed IMP-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0026 revision 6 - reworded to match the decisions and implemented after the goal
+      27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   history:
   - revision: 1
     summary: Plan the test; owner approved it on 2026-10-27.
@@ -3704,15 +4035,21 @@ items:
     summary: Test blocking contract errors separately from reported gaps, on the complete matrix (Codex on PR 41).
   - revision: 3
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 4
+    summary: Verified - the goal 27 clause-by-clause check (PRD/research/goal27-status-audit.md) found every clause
+      proved by a mapped test; evidence rerun.
+  evidence:
+  - path: crates/capsule-compiler/tests/matrix_views.rs
+    check: cargo test --offline -p capsule-compiler --test matrix --test matrix_views (12 tests passed)
+    result: pass
 - id: TST-0036
-  revision: 1
+  revision: 2
   kind: acceptance_test
   title: Secrets can be passed on but never leak
   description: Every leak path of a secret (read, format, compare, convert, log, text, wiring to an undeclared
     effect) has a refused example; a secret capsule wired to an effect that declares it is valid; a trace and a
     token of a run that uses a secret show only its handle and revision.
-  status: accepted
+  status: verified
   origin_ids:
   - BRN-0007
   - BRN-0008
@@ -3740,8 +4077,9 @@ items:
   links:
   - id: REQ-0051
     relation: verifies
-    reviewed_revision: 1
-    review_note: Reviewed against REQ-0051's acceptance points.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0051 revision 2 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: IMP-0022
     relation: depends_on
     reviewed_revision: 5
@@ -3752,12 +4090,23 @@ items:
     review_note: Reviewed IMP-0011 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0025
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0025 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0025 revision 4 - reworded to match the decisions and implemented after the goal
+      27 clause-by-clause check (PRD/research/goal27-status-audit.md); no change needed here.
   history:
   - revision: 1
     summary: Plan the secrets test; owner approved it on 2026-10-27.
-  evidence: []
+  - revision: 2
+    summary: Verified - the goal 27 clause-by-clause check (PRD/research/goal27-status-audit.md) found every clause
+      proved by a mapped test; evidence rerun.
+  evidence:
+  - path: crates/capsule-compiler/tests/corpus.rs
+    check: cargo test --offline -p capsule-compiler --test corpus --test script_loops (13 tests passed)
+    result: pass
+  - path: crates/capsule-runtime/tests/token.rs
+    check: cargo test --offline -p capsule-runtime --test scripts --test chains --test machines --test
+      debounce_throttle --test timer_steps --test lifetimes --test token (291 tests passed)
+    result: pass
 - id: IMP-0029
   revision: 6
   kind: infrastructure_delivery

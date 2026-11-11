@@ -1,4 +1,5 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0034 BRN-0038 BRN-0039 REQ-0045 REQ-0046 TST-0030
+// trace: TST-0031
 // @vitest-environment node
 // Goal 7 (REQ-0046), owner's check in the built app against the store's fake (as history-browser.test.mjs), at 1440 and
 // 375 px, by keyboard: the person changes three things on Settings (the navigation thickness, the note's opacity, the

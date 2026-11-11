@@ -1,4 +1,5 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 IMP-0011 TST-0022
+// trace: BRN-0017 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 TST-0025
 //! Variable lifetimes at run time (decision variable_lifetimes): a run variable is back at its declared value after
 //! every run; a session one lasts across the runs of one Session and is gone in a new one (an app restart); a device,
 //! person or world one outlasts the Session only through the host, which seeds it on open from its own storage and

@@ -1,4 +1,5 @@
 // trace: ARC-0023 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 IMP-0028 REQ-0050 TST-0035
+// trace: REQ-0047 TST-0032
 //! matrix.test.mjs, ported: the capability matrix capc generates is deterministic and complete, lists every receiver
 //! the checker gives an event to, pairs only what the checker accepts, keeps probes' dependencies, follows schema
 //! changes, and fails for contract errors but not for discovery gaps. Worlds a test edits are given to the compiler

@@ -2,7 +2,7 @@
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0001
-revision: 30
+revision: 31
 document: brainstorm
 status: draft
 title: Brainstorm
@@ -23,15 +23,16 @@ items:
     summary: Adopt App_Shell's traceability infrastructure at the user's request.
   evidence: []
 - id: BRN-0002
-  revision: 2
+  revision: 3
   kind: infrastructure_idea
-  title: Run the work as a dev team with a defined workflow per role
-  description: owner asked for Capsuleer to work like a proper dev team on InterChat - a tech lead (this repo's
-    Claude Code session), developers, a code reviewer and QA as seats, each following a written workflow for its
-    role, with efficiency built into each, mixed Claude and GPT models chosen by how well each does the task in
-    hand (decision model_per_task), and GitHub pull requests reviewed by Codex. The lead merges once the
-    required checks pass and review findings that affect real use are fixed, without asking owner first
-    (decision push_and_merge_without_asking).
+  title: Run the work with a written workflow for the builder and its reviewers
+  description: owner first asked for Capsuleer to work like a proper dev team on InterChat, with a tech lead,
+    developers, a code reviewer and QA as seats, each following a written workflow for its role, and models chosen by
+    how well each does the task in hand (decision model_per_task). On 2026-11-07 he replaced the team with one builder
+    (decision solo_build_internal_review), "you are the only team member you must do all the work yourself. use your
+    internal sub agents to review your work", and on 2026-11-10 allowed at most 3 internal sub-agents running at once,
+    which review and check but never build. The builder merges once the required checks pass and review findings that
+    affect real use are fixed, without asking owner first (decision push_and_merge_without_asking).
   status: accepted
   origin_ids:
   - BRN-0002
@@ -41,6 +42,9 @@ items:
     summary: Record owner's request for a dev team with per-role workflows.
   - revision: 2
     summary: Bring the merge and fallback rules up to date with decisions push_and_merge_without_asking and model_per_task (plan audit).
+  - revision: 3
+    summary: Bring the idea up to date with owner replacing the team with one builder and internal reviewers
+      (decision solo_build_internal_review, 2026-11-07; at most 3 sub-agents, 2026-11-10).
   evidence: []
 - id: BRN-0003
   revision: 1

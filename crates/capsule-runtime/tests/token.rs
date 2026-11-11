@@ -1,4 +1,5 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0034 BRN-0038 BRN-0039 REQ-0044 REQ-0045 REQ-0046 ARC-0021 IMP-0025 TST-0029
+// trace: REQ-0051 TST-0036
 //! Goal 15 (REQ-0044, decision capsule_signals): a capsule's token is the runtime's hash of its canonical resolved
 //! state. Equal resolved states give equal tokens; a value hidden under a higher layer that holds one leaves the token
 //! alone; a change to a value that shows, or to the capsule's compiled content, changes it; an unknown capsule is

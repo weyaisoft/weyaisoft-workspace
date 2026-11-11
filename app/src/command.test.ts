@@ -1,4 +1,5 @@
 // trace: BRN-0026 REQ-0047 ARC-0022 TST-0032
+// trace: REQ-0029 TST-0013
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039
 // @vitest-environment node
 // Ticket 2785: saveCommand's one change set (src/store.ts), and runCommand (src/command.tsx) reading a command through the
