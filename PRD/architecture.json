@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 13,
+  "revision": 14,
   "document": "architecture",
   "status": "accepted",
   "title": "Architecture",
@@ -145,10 +145,10 @@
     },
     {
       "id": "ARC-0003",
-      "revision": 8,
+      "revision": 9,
       "kind": "component",
       "title": "Core crypto primitives",
-      "description": "One module in core, on WebCrypto only. randomBytes(n) uses crypto.getRandomValues; random values are base64url without padding: the refresh token's nonce and the OAuth state are 32 bytes (43 characters), a session id is 16 bytes (22 characters), the PKCE code_verifier is 32 bytes (43 characters) with an S256 challenge, jti is 16 bytes. sha256 and timingSafeEqual: secrets and hashes are compared by comparing SHA-256 digests of equal length in constant time, so lengths leak nothing. hkdf(masterSecret, label) is HKDF-SHA-256 whose input key material is the decoded bytes of EVO_AUTH_SECRET (ARC-0031), with the fixed salt evo-auth and a per-purpose label; phase 1 uses three labels, evo-auth/v1/client-address for the address HMAC key (ARC-0012), evo-auth/v1/oauth-flow for the sign-in cookie's key (ARC-0035) and evo-auth/v1/refresh-mac for the refresh MAC key, imported as a non-extractable HMAC-SHA-256 key, and new purposes take new labels rather than reusing a key. seal(key, name, payload) and open(key, name, value) are AES-256-GCM with 12 random bytes of IV for each seal and the cookie name as additional authenticated data; open refuses a tampered, truncated or malformed value with one failure. Refresh tokens (REQ-0008): refreshMac(key, sid, gen, nonce) is base64url(HMAC-SHA-256) over the ASCII text {sid}.{gen}.{nonce}, the full 32 bytes; nonceHash(nonce) is base64url(SHA-256) over the exact 43 ASCII characters of the nonce, so a different spelling of the same bytes gives a different hash; verifyRefresh(key, value, sessionId) parses the four fields with the rules of REQ-0008, returns junk unless the token's sid equals sessionId byte for byte, recomputes the MAC, compares it with the decoded 32 bytes using timingSafeEqual, and returns either junk (one outcome for a parse failure, a wrong length and a wrong MAC) or a VerifiedCandidate {generation, nonceHash}, a branded type no other function makes (ARC-0032); the candidate carries no sid, so the sid check sits inside verifyRefresh, and the reader's prefix filter alone is not a security boundary (review 8 detail 1). ECDSA P-256 sign and verify with raw 64-byte signatures, JWK import and export and RFC 7638 thumbprints for kid values. Placement: randomness, signing and key generation run only in actions, HTTP actions, the app server and the command line. In Convex no query or mutation calls them, because ECDSA sign and generateKey throw there and whether mutation randomness is seeded is unverified; every random value is made in the calling HTTP action. The refresh MAC is computed and verified only in the route handler (the HTTP action, or the app's handler outside Convex), never in the component, which holds no secrets; HKDF to an HMAC key and HMAC worked on a local backend only, and Convex cloud is unverified (BRN-0041, review 7). Only generations, nonce hashes and session ids of refresh tokens cross into a mutation, never the nonce, the MAC or a key; the state and code_verifier never reach storage, because they live only in the sealed cookie. The lint rule of ARC-0002 keeps the sign and key modules out of the component's function files.",
+      "description": "One module in core, on WebCrypto only, with one exception: core's own synchronous SHA-256 in crypto/thumbprint-sha256.ts, used only to compute RFC 7638 thumbprints of public keys, through which every thumbprint goes (ARC-0007, review 10 section 4); every hash of secret or token material uses WebCrypto. randomBytes(n) uses crypto.getRandomValues; random values are base64url without padding: the refresh token's nonce and the OAuth state are 32 bytes (43 characters), a session id is 16 bytes (22 characters), the PKCE code_verifier is 32 bytes (43 characters) with an S256 challenge, jti is 16 bytes. sha256 and timingSafeEqual: secrets and hashes are compared by comparing SHA-256 digests of equal length in constant time, so lengths leak nothing. hkdf(masterSecret, label) is HKDF-SHA-256 whose input key material is the decoded bytes of EVO_AUTH_SECRET (ARC-0031), with the fixed salt evo-auth and a per-purpose label; phase 1 uses three labels, evo-auth/v1/client-address for the address HMAC key (ARC-0012), evo-auth/v1/oauth-flow for the sign-in cookie's key (ARC-0035) and evo-auth/v1/refresh-mac for the refresh MAC key, imported as a non-extractable HMAC-SHA-256 key, and new purposes take new labels rather than reusing a key. seal(key, name, payload) and open(key, name, value) are AES-256-GCM with 12 random bytes of IV for each seal and the cookie name as additional authenticated data; open refuses a tampered, truncated or malformed value with one failure. Refresh tokens (REQ-0008): refreshMac(key, sid, gen, nonce) is base64url(HMAC-SHA-256) over the ASCII text {sid}.{gen}.{nonce}, the full 32 bytes; nonceHash(nonce) is base64url(SHA-256) over the exact 43 ASCII characters of the nonce, so a different spelling of the same bytes gives a different hash; verifyRefresh(key, value, sessionId) parses the four fields with the rules of REQ-0008, returns junk unless the token's sid equals sessionId byte for byte, recomputes the MAC, compares it with the decoded 32 bytes using timingSafeEqual, and returns either junk (one outcome for a parse failure, a wrong length and a wrong MAC) or a VerifiedCandidate {generation, nonceHash}, a branded type no other function makes (ARC-0032), declared under packages/core/src/storage because the storage entry may import nothing from crypto, and re-exported here (ARC-0005); the candidate carries no sid, so the sid check sits inside verifyRefresh, and the reader's prefix filter alone is not a security boundary (review 8 detail 1). ECDSA P-256 sign and verify with raw 64-byte signatures, JWK import and export and RFC 7638 thumbprints for kid values. Placement: randomness, signing and key generation run only in actions, HTTP actions, the app server and the command line. In Convex no query or mutation calls them, because ECDSA sign and generateKey throw there and whether mutation randomness is seeded is unverified; every random value is made in the calling HTTP action. The refresh MAC is computed and verified only in the route handler (the HTTP action, or the app's handler outside Convex), never in the component, which holds no secrets; HKDF to an HMAC key and HMAC worked on a local backend only, and Convex cloud is unverified (BRN-0041, review 7). Only generations, nonce hashes and session ids of refresh tokens cross into a mutation, never the nonce, the MAC or a key; the state and code_verifier never reach storage, because they live only in the sealed cookie. The lint rule of ARC-0002 keeps the sign and key modules out of the component's function files.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -271,16 +271,20 @@
         {
           "revision": 8,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 9,
+          "summary": "Review 10 section 4 (BRN-0059): ARC-0003 states the crypto module is on WebCrypto only and covers thumbprints, so it names the synchronous thumbprint SHA-256 as the one exception. Storage interface rulings (records pass 2, point E, settled by the review of IMP-0008's build): VerifiedCandidate is declared under packages/core/src/storage and re-exported by the crypto module; verifyRefresh stays the only function that makes one."
         }
       ],
       "evidence": []
     },
     {
       "id": "ARC-0004",
-      "revision": 10,
+      "revision": 11,
       "kind": "interface",
       "title": "Configuration definition and createAuth",
-      "description": "createAuth(config, secrets, { logger }) takes the validated config, one frozen object made by validateConfig and shared by the app server and the Convex deployment from one module in the app, the auth-role secrets object of ARC-0031 and an optional third argument whose logger (ARC-0026, console by default) is kept out of the config, which is a frozen plain object listed in the generated docs (review 9 ruling 5); the two server-side factories take the same config first (review 10 ruling 2): createAuthProxy(config, { target, clientAddress }, secrets, { logger }) with the proxy-role object (ARC-0016), whose optional fourth argument carries the logger it logs a failure through, and createGetAuth(config, secrets, { logger }) with the render-role object, which returns getAuth(request) (ARC-0021); createGetAuth accepts the optional { logger } for the same factory shape as the other two, and getAuth has no log event today. One definition table in core lists every setting and every EVO_AUTH_* name with its type, default, limits and doc text; the validator, the defaults, check (ARC-0023) and the generated docs (ARC-0039) all read it. Settings: publicUrl (required, absolute, http or https, no query, fragment, user name or password, and written in the form the URL parser returns it, the origin followed by the path: lower-case scheme and host, no default port and no dot segments; its path follows the basePath rule and must equal basePath); basePath (/auth; one or more /segments of letters, digits and . _ ~ -, matching ^(/[A-Za-z0-9._~-]+)+$, and equal to its own parsed form, so it has no trailing /, no percent-encoding and no . or .. segment); appId, the aud value (default the origin of publicUrl); cookies.prefix (evo, lower-case letters and digits); cookies.devMode (false); allowedOrigins (the origin of publicUrl); allowedRedirectOrigins (the origin of publicUrl, exact origins only); afterSignInUrl (/); afterSignOutUrl (/); signInUrl (/sign-in); session.lifetimeSeconds (30 days, 1 hour to 400 days, the browser cookie limit); accessToken.lifetimeSeconds (300, 60 to 900); clockSkewSeconds (5, 0 to 60); refresh.reuseGraceSeconds (30, 0 to 60); reverification.maxAgeSeconds (600, 60 to 3600); rateLimits.<name>.{limit, windowSeconds} for each of the seven buckets of ARC-0011 (redirect_fallback_site, redirect_fallback, callback_refusal, sign_in_account, session_refresh, self_read and self_service), limit a whole number from 1 to 1,000,000 and windowSeconds from 1 to 86,400 (review 9 rulings 1 and 4); authEvents.retentionSeconds (7,776,000, which is 90 days; 86,400 to 34,560,000, which is 1 to 400 days), the auth event retention of ARC-0014 (review 9 ruling 9); and providers, a list of provider objects (ARC-0009), each a plain object whose members are own data properties (a class instance or a getter is refused, since either could hand back a different value after validation), copied into a new frozen object with the functions kept by reference. Every list setting is copied by index before it is checked, so the values checked are the values stored. AfterSignInUrl, afterSignOutUrl and signInUrl, the URL settings that go into a Location header or a navigation, contain only characters U+0021 to U+007E, and the validator refuses any other by the setting's name; a path with other characters is written percent-encoded (publicUrl and allowedRedirectOrigins already hold only such characters, because each must equal the form the URL parser writes back). Every seconds setting is a whole number (review 9 ruling 4). The validator is hand-written, runs at start-up and refuses unknown keys, wrong types and out-of-range values with the setting's name and what is wrong. It refuses an http publicUrl unless cookies.devMode is on, and refuses cookies.devMode unless publicUrl is http on a loopback host (localhost, 127.0.0.0/8 or [::1]). The validated config is frozen; no secret can be placed in it because the definition has no secret field. A config reaches the factories only through the validator: the app makes it once with validateConfig(input), which core's main entry exports, in the one config module the app server and the Convex deployment share. createAuth, createGetAuth and createAuthProxy each refuse, at the call and with one generic error saying that the config must be the object validateConfig returned, any config object the config module did not return; they test it with isValidatedConfig(value), which the config module exports: the module remembers the objects its validator returned (validateConfig, and checkConfig on which it is built), so there is no brand a caller can copy, and a hand-built object, a spread or a JSON copy of a validated config is refused (a hand-built cookies.devMode: \"false\" would otherwise read as true).",
+      "description": "createAuth(config, secrets, { logger }) takes the validated config, one frozen object made by validateConfig and shared by the app server and the Convex deployment from one module in the app, the auth-role secrets object of ARC-0031 and an optional third argument whose logger (ARC-0026, console by default) is kept out of the config, which is a frozen plain object listed in the generated docs (review 9 ruling 5); the two server-side factories take the same config first (review 10 ruling 2): createAuthProxy(config, { target, clientAddress }, secrets, { logger }) with the proxy-role object (ARC-0016), whose optional fourth argument carries the logger it logs a failure through, and createGetAuth(config, secrets, { logger }) with the render-role object, which returns getAuth(request) (ARC-0021); createGetAuth accepts the optional { logger } for the same factory shape as the other two, and getAuth has no log event today. One definition table in core lists every setting and every EVO_AUTH_* name with its type, default, limits and doc text; the validator, the defaults, check (ARC-0023) and the generated docs (ARC-0039) all read it. Settings: publicUrl (required, absolute, http or https, no query, fragment, user name or password, and written in the form the URL parser returns it, the origin followed by the path: lower-case scheme and host, no default port and no dot segments; its path follows the basePath rule and must equal basePath); basePath (/auth; one or more /segments of letters, digits and . _ ~ -, matching ^(/[A-Za-z0-9._~-]+)+$, and equal to its own parsed form, so it has no trailing /, no percent-encoding and no . or .. segment); appId, the aud value (default the origin of publicUrl); cookies.prefix (evo, lower-case letters and digits); cookies.devMode (false); allowedOrigins (the origin of publicUrl); allowedRedirectOrigins (the origin of publicUrl, exact origins only); afterSignInUrl (/); afterSignOutUrl (/); signInUrl (/sign-in); session.lifetimeSeconds (30 days, 1 hour to 400 days, the browser cookie limit); accessToken.lifetimeSeconds (300, 60 to 900); clockSkewSeconds (5, 0 to 60); refresh.reuseGraceSeconds (30, 0 to 60); reverification.maxAgeSeconds (600, 60 to 3600); rateLimits.<name>.{limit, windowSeconds} for each of the seven buckets of ARC-0011 (redirect_fallback_site, redirect_fallback, callback_refusal, sign_in_account, session_refresh, self_read and self_service), limit a whole number from 1 to 1,000,000 and windowSeconds from 1 to 86,400 (review 9 rulings 1 and 4); authEvents.retentionSeconds (7,776,000, which is 90 days; 86,400 to 34,560,000, which is 1 to 400 days), the auth event retention of ARC-0014 (review 9 ruling 9); and providers, a list of provider objects (ARC-0009), each a plain object whose members are own data properties (a class instance or a getter is refused, since either could hand back a different value after validation), copied into a new frozen object with the functions kept by reference. Every list setting is copied by index before it is checked, so the values checked are the values stored. The settings afterSignInUrl, afterSignOutUrl and signInUrl, the URL settings that go into a Location header or a navigation, follow the one rule for the text of a redirect target, checkRedirectTarget in packages/core/src/redirect/target.ts (ARC-0033), which validateRedirect also calls: they contain only characters U+0021 to U+007E, and the validator refuses any other value by the setting's name; a relative value must also be a path on this site, and an absolute value's origin must be in allowedRedirectOrigins; a path with other characters is written percent-encoded (publicUrl and allowedRedirectOrigins already hold only such characters, because each must equal the form the URL parser writes back). Every seconds setting is a whole number (review 9 ruling 4). The validator is hand-written, runs at start-up and refuses unknown keys, wrong types and out-of-range values with the setting's name and what is wrong. It refuses an http publicUrl unless cookies.devMode is on, and refuses cookies.devMode unless publicUrl is http on a loopback host (localhost, 127.0.0.0/8 or [::1]). The validated config is frozen; no secret can be placed in it because the definition has no secret field. A config reaches the factories only through the validator: the app makes it once with validateConfig(input), which core's main entry exports, in the one config module the app server and the Convex deployment share. createAuth, createGetAuth and createAuthProxy each refuse, at the call and with one generic error saying that the config must be the object validateConfig returned, any config object the config module did not return; they test it with isValidatedConfig(value), which the config module exports: the module remembers the objects its validator returned (validateConfig, and checkConfig on which it is built), so there is no brand a caller can copy, and a hand-built object, a spread or a JSON copy of a validated config is refused (a hand-built cookies.devMode: \"false\" would otherwise read as true).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -414,16 +418,20 @@
         {
           "revision": 10,
           "summary": "Lead point C (records pass after the first builds): the validator rules the build settled are stated: basePath is one or more segments of unreserved characters and equals its parsed form; publicUrl is written in the form the URL parser returns, origin plus path, with its path following the basePath rule; providers entries are plain objects of own data properties copied into frozen objects; lists are copied before they are checked. D-redirect line 5 (lead ruling after the redirect review): afterSignInUrl, afterSignOutUrl and signInUrl contain only U+0021 to U+007E; this rule is not in the merged validator yet and the lead opens the code fix. Lead point D (records pass after the first builds): the factories accept only a config the validator returned: the app calls validateConfig once in its shared config module, and createAuth, createGetAuth and createAuthProxy refuse any other object with one generic error, using isValidatedConfig from the config module, which remembers the objects it returned."
+        },
+        {
+          "revision": 11,
+          "summary": "Redirect rule as built (records pass 2, point D): the one rule for the text of a redirect target is checkRedirectTarget in packages/core/src/redirect/target.ts, used by validateRedirect and by the config validator for afterSignInUrl, afterSignOutUrl and signInUrl. The Location-header character rule that earlier history called not yet in the merged validator is merged (398ecb9), and the description no longer says it is pending."
         }
       ],
       "evidence": []
     },
     {
       "id": "ARC-0005",
-      "revision": 8,
+      "revision": 9,
       "kind": "interface",
       "title": "Storage interface, flow functions and record shapes",
-      "description": "Storage is an interface of named operations, one per state change the flows make: completeSignIn, exchangeRefresh, signOut, reverifyStart, revokeSession, revokeAllSessions, reverify, banUser, unbanUser, setPublicMetadata, setPrivateMetadata, deleteUserStart, cleanupBatch, sweepRateLimits, sweepAuthEvents, hitRateLimit, recordEvent and the reads getUser, listUsers, getSelf, listSessions and checkSession. Each operation is atomic and serializable: its effect equals some serial order of operations, so two exchanges of one token cannot both see it current. Convex mutations are serializable; the in-memory adapter runs one operation at a time through a queue; a SQL adapter uses SERIALIZABLE isolation or locks the session row. Operations read the time themselves; none takes now as an argument. The operations that act on a refresh value (completeSignIn for the replaced session, exchangeRefresh, signOut and reverifyStart) take the session id named in uat with the verified candidates, the {generation, nonceHash} values of the branded VerifiedCandidate type that only core's verifyRefresh makes (ARC-0003), never a bare session id, and run the storage part of the matcher of ARC-0008 inside the operation (REQ-0081, finding N1); none of them revokes without a valid-MAC candidate. The other revoking operations (revokeSession, revokeAllSessions, banUser, deleteUserStart and the sign_failed revocation of ARC-0034) take ids that server code got from a verified Bearer token, an admin call, or the operation it just committed, never from a cookie (review 8 detail 2). Their arguments: exchangeRefresh(sessionId, candidates, newNonceHash) returns the generation it issued; signOut(sessionId, candidates); reverifyStart(sessionId, candidates) issues nothing; completeSignIn(..., replaced: {sessionId, candidates} | none, newSessionId, newNonceHash) returns the new session id and generation 0. These operations are server-only and never exposed to clients (ARC-0015). The session id is 16 random bytes as exactly 22 base64url characters, made by the HTTP action with the nonce in step 1 of ARC-0034, not by the database; every operation looks a session up by it through by_sessionId. A session id is 128 random bits, so it is never reused, even after its row is deleted; creating a session whose id already exists is refused as a guard: completeSignIn refuses a newSessionId that already exists (review 7 detail 6, review 8 detail 4). The logic of each operation is one flow function in @evo-auth/core/storage written against a small transaction interface (get, query by named index, insert, patch, delete, and for the sweep guard of ARC-0036 schedule and jobPending); an adapter runs that function inside its own transaction, so the protocol has one code path. Operations that must commit a refusal, such as a reuse revocation, return an outcome and never throw for it. Records: users (id, displayName, avatarUrl, createdAt, updatedAt, bannedAt?, deletedAt?, revokedAllAt?, publicMetadata, privateMetadata); accounts (userId, provider, providerUserId, login, linkedAt; by_provider_providerUserId unique, by_userId); sessions (sessionId, userId, createdAt, lastActiveAt, lastVerifiedAt?, expiresAt, revokedAt?, revokeReason?, userAgent, currentGeneration, currentNonceHashes, previousNonceHash?, previousUsedAt?; by_sessionId, by_userId, by_expiresAt); there is no refresh token table and no token history (review 6 ruling 1); rateLimits (key, windowStart, count, expiresAt; by_key, by_expiresAt); cleanupJobs (key, jobId; by_key), the sweep guards (ARC-0036); there is no OAuth state record (ARC-0035); authEvents (type, userId?, sessionId?, reason?, at, expiresAt; by_at, by_userId, by_expiresAt). revokedAllAt, revokeReason, currentGeneration, currentNonceHashes, previousNonceHash and previousUsedAt are what the grace window and revoke-all need: currentNonceHashes holds the nonce hashes of the usable tokens of currentGeneration, previousNonceHash the hash of the token that started the last normal rotation and previousUsedAt when it was first used. The in-memory adapter in @evo-auth/core/testing implements every operation by running the same flow functions over maps, running one operation at a time and applying its writes all at once or not at all, and core's tests run on it. The app never writes these records except through an adapter.",
+      "description": "Storage is an interface of named operations, one per state change the flows make: completeSignIn, exchangeRefresh, signOut, reverifyStart, revokeSession, revokeAllSessions, reverify, banUser, unbanUser, setPublicMetadata, setPrivateMetadata, deleteUserStart, cleanupBatch, sweepRateLimits, sweepAuthEvents, hitRateLimit, recordEvent and the reads getUser, listUsers, getSelf, listSessions and checkSession. Each operation is atomic and serializable: its effect equals some serial order of operations, so two exchanges of one token cannot both see it current. Convex mutations are serializable; the in-memory adapter runs one operation at a time through a queue; a SQL adapter uses SERIALIZABLE isolation or locks the session row. Each flow function and each adapter is written against a Transaction that gives now(), one time for the whole operation in milliseconds since the epoch, settings (session.lifetimeSeconds, refresh.reuseGraceSeconds, authEvents.retentionSeconds and the sign_in_account and session_refresh limits) and hooks; no operation takes a time or settings argument. The operations that act on a refresh value (completeSignIn for the replaced session, exchangeRefresh, signOut and reverifyStart) take the session id named in uat with the verified candidates, the {generation, nonceHash} values of the branded VerifiedCandidate type that only core's verifyRefresh makes (ARC-0003), declared under packages/core/src/storage, because the storage entry may import nothing from crypto, and re-exported by the crypto module, never a bare session id, and run the storage part of the matcher of ARC-0008 inside the operation (REQ-0081, finding N1); none of them revokes without a valid-MAC candidate. The other revoking operations (revokeSession, revokeAllSessions, banUser, deleteUserStart and the sign_failed revocation of ARC-0034) take ids that server code got from a verified Bearer token, an admin call, or the operation it just committed, never from a cookie (review 8 detail 2). Their arguments: exchangeRefresh(sessionId, candidates, newNonceHash) on success returns what ARC-0034 step (2) names: the session id, the generation it issued and the claim inputs (user id, display name, avatar URL, session expiry); signOut(sessionId, candidates); reverifyStart(sessionId, candidates) issues nothing; completeSignIn(..., replaced: {sessionId, candidates} | none, newSessionId, newNonceHash) on success returns the new session id, generation 0 and the same claim inputs. reverify(sessionId, {provider, providerUserId}) takes the provider account as the pair. hitRateLimit(key, limit, windowSeconds, peek?) counts a hit, or with the trailing peek argument reads the bucket without counting. getSelf(sessionId) returns the user, the session and the linked accounts ({provider, login, linkedAt}), and listSessions(sessionId) returns the caller's sessions; both take the caller's session id and apply sessionIsLive (ARC-0008). cleanupBatch schedules its next run itself through the transaction's schedule when rows remain, and its outcome also reports whether rows remain; the adapter starts no second chain (ARC-0036). Hooks: every hook receives {user}, and onSignIn receives {user, sessionId} (ARC-0013). These operations are server-only and never exposed to clients (ARC-0015). The session id is 16 random bytes as exactly 22 base64url characters, made by the HTTP action with the nonce in step 1 of ARC-0034, not by the database; every operation looks a session up by it through by_sessionId. A session id is 128 random bits, so it is never reused, even after its row is deleted; creating a session whose id already exists is refused as a guard: completeSignIn refuses a newSessionId that already exists (review 7 detail 6, review 8 detail 4). The logic of each operation is one flow function in @evo-auth/core/storage written against that small Transaction (now(), settings, hooks, get, query by named index, insert, patch, delete, and for the sweep guard of ARC-0036 and cleanupBatch schedule and jobPending); an adapter runs that function inside its own transaction, so the protocol has one code path. Operations that must commit a refusal, such as a reuse revocation, return an outcome and never throw for it. Records (users.id is the row's document id, and every row also has the adapter's own document id _id and creation time _creationTime): users (id, displayName, avatarUrl, createdAt, updatedAt, bannedAt?, deletedAt?, revokedAllAt?, publicMetadata, privateMetadata); accounts (userId, provider, providerUserId, login, linkedAt; by_provider_providerUserId unique, by_userId); sessions (sessionId, userId, createdAt, lastActiveAt, lastVerifiedAt?, expiresAt, revokedAt?, revokeReason?, userAgent, currentGeneration, currentNonceHashes, previousNonceHash?, previousUsedAt?; by_sessionId, by_userId, by_expiresAt); there is no refresh token table and no token history (review 6 ruling 1); rateLimits (key, windowStart, count, expiresAt; by_key, by_expiresAt); cleanupJobs (key, jobId; by_key), the sweep guards (ARC-0036); there is no OAuth state record (ARC-0035); authEvents (type, userId?, sessionId?, reason?, at, expiresAt; by_at, by_userId, by_expiresAt). revokedAllAt, revokeReason, currentGeneration, currentNonceHashes, previousNonceHash and previousUsedAt are what the grace window and revoke-all need: currentNonceHashes holds the nonce hashes of the usable tokens of currentGeneration, previousNonceHash the hash of the token that started the last normal rotation and previousUsedAt when it was first used. runStorageContract(createAdapter, {describe, it}) is the one contract suite every adapter passes: it takes a factory that makes a fresh adapter for each case and the test functions, because core has no dependency on a test runner; a contract case runs as soon as the operations it calls are built and is pending until then, and no flow task edits the suite. The in-memory adapter in @evo-auth/core/testing implements every operation by running the same flow functions over maps, running one operation at a time and applying its writes all at once or not at all, and core's tests run on it. The app never writes these records except through an adapter.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -465,8 +473,8 @@
         {
           "id": "REQ-0020",
           "relation": "implements",
-          "reviewed_revision": 9,
-          "review_note": "Read r9: authEvents rows carry expiresAt and cleanupJobs also guards their sweep (review 9 ruling 9). This item carries the same change."
+          "reviewed_revision": 10,
+          "review_note": "Read REQ-0020 r10 (records pass 2): users.id is the document id and _id and _creationTime are the adapter's own; this item was updated in the same pass to match."
         },
         {
           "id": "REQ-0058",
@@ -525,6 +533,10 @@
         {
           "revision": 8,
           "summary": "authEvents gains expiresAt and by_expiresAt and the operations gain sweepAuthEvents (review 9 ruling 9)."
+        },
+        {
+          "revision": 9,
+          "summary": "Storage interface rulings (records pass 2, point E, settled by the review of IMP-0008's build): the Transaction gives now(), settings and hooks, and no operation takes a time or settings argument. The success outcomes of completeSignIn and exchangeRefresh carry the session id, the generation and the claim inputs of ARC-0034 step (2). The success outcomes carry the claim inputs; reverify takes {provider, providerUserId}; hitRateLimit has a trailing peek argument; getSelf and listSessions take the caller's session id and apply sessionIsLive; cleanupBatch schedules itself and reports whether rows remain; hook events are {user} and {user, sessionId} for onSignIn. VerifiedCandidate is declared under packages/core/src/storage and re-exported by the crypto module. The Transaction's members are listed. Users.id is the document id and every row has _id and _creationTime as the adapter's own. RunStorageContract(createAdapter, {describe, it}) takes a factory and the test functions; a case runs once its operations are built."
         }
       ],
       "evidence": []
@@ -609,20 +621,20 @@
         {
           "id": "ARC-0003",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r7: Review 8 detail 1 (the last security look's Medium finding): verifyRefresh takes the session id from uat and returns junk unless the token's sid equals it byte for byte; the reader's prefix filter alone is not a security boundary."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0003 r9 (records pass 2): the synchronous thumbprint SHA-256 is the one exception to WebCrypto only, and VerifiedCandidate is declared under storage and re-exported by crypto; no change needed here."
         },
         {
           "id": "ARC-0004",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0004 r10: validator rules as built (basePath character set and parsed form, publicUrl normal form, providers copied from own data properties, lists copied before checking) and the Location-header character rule for afterSignInUrl, afterSignOutUrl and signInUrl. factories accept only a config validateConfig returned, checked with isValidatedConfig (the config module remembers its results); validateConfig is a main-entry export. In this item: no change; its wording does not depend on what changed."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0004 r11 (records pass 2): the redirect settings follow checkRedirectTarget of packages/core/src/redirect/target.ts, merged in 398ecb9; no change needed here."
         },
         {
           "id": "ARC-0007",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0007 r10: keys activate is now gated on evo-auth check showing the staged thumbprint in the Convex environment, plus --confirm-redeployed only where a redeploy is needed, and prints the rollback command (review 10 section 3). the JWKS route serves the reduced entries the secrets object holds. In this item: no change; its wording does not depend on what changed."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0007 r11 (records pass 2): the author's synchronous SHA-256 wording, the key module's functions as built and the data URI built from the validated public set; no change needed here."
         }
       ],
       "history": [
@@ -663,10 +675,10 @@
     },
     {
       "id": "ARC-0007",
-      "revision": 10,
+      "revision": 11,
       "kind": "component",
       "title": "Signing keys, JWKS and rotation",
-      "description": "Two environment variables hold the keys. EVO_AUTH_SIGNING_KEY is the active private key as a JWK. Its kid is the RFC 7638 thumbprint of its public part, recomputed wherever a key is read; a kid field in a JWK is never trusted. EVO_AUTH_PUBLIC_KEYS is a JSON list of public JWKs, the active key plus any retiring ones, each retiring key with a removeAfter time that only the command line uses. Neither is ever in the database, the code or a log. evo-auth keys generate, keys rotate and keys activate write them (ARC-0023); only actions, HTTP actions and the app server read them, through fromEnv. The JWKS route returns the public-set entries the secrets object holds (ARC-0031), reduced to kty, crv, x, y and the recomputed kid, adding nothing from the raw variable (so no removeAfter), with Cache-Control: public, max-age=300. Rotation has two steps. keys rotate makes a new key and stages it: it writes the public set with the new key added and keeps the new private key in the key file as a staged entry that nothing signs with. keys activate, run once the operator confirms that every verifier has the new public set (check compares them, ARC-0023), writes the new private key as EVO_AUTH_SIGNING_KEY, sets the old key's removeAfter to now plus the configured access-token lifetime, the skew allowance and the 300-second JWKS cache, and drops public keys whose removeAfter has passed. Invariant: every verifier's public set contains the active kid before any token is signed with it. The signing preflight enforces it locally (ARC-0034) and evo-auth check compares the sets across deployments. Convex verifies through a jwks data URI built from EVO_AUTH_PUBLIC_KEYS (ARC-0015), so it never fetches its own JWKS. That is the only design for Convex, with no URL option and no setting; the JWKS route under publicUrl serves other verifiers (review 10 ruling 1). Whether changing EVO_AUTH_PUBLIC_KEYS on the deployment is enough for auth.config.ts to pick up the new key, or a redeploy is also needed, is checked by the local-backend suite (ARC-0025): it adds a key to the variable with no push and sees whether ctx.auth accepts a token signed by that key, then pushes and checks again. The spike saw a pushless change take effect locally with its own variable, EVO_AUTH_JWKS, not with the data URI derived from EVO_AUTH_PUBLIC_KEYS. The same test can be pointed at a Convex cloud deployment once one exists; until then the cloud result is unverified. The documented rotation steps and the keys activate step follow that result: where a redeploy is needed, and on Convex cloud until the test has run there, the rotation docs tell users to redeploy after keys rotate and before keys activate. Keys activate is gated by evo-auth check and the operator, with no probe route (review 10 section 3): the rule depends on the key-pickup result of the local-backend suite (ARC-0025). If a pushless change of EVO_AUTH_PUBLIC_KEYS reaches auth.config.ts, keys activate is refused until evo-auth check shows the staged key's thumbprint in the Convex environment's EVO_AUTH_PUBLIC_KEYS, with no flag. If a redeploy is needed, it is refused until check shows that thumbprint and the operator passes --confirm-redeployed; without the flag activate refuses and prints the step, set the variable, then deploy; the flag exists only in this case. Either way activate prints the rollback command, evo-auth keys activate <previous kid>, which works because the previous key stays in the public set. A deployment without Convex needs nothing new: check compares the public set that deployment reads with the staged key. Until a pushless result is recorded for Convex cloud as well, the redeploy rule applies there. A server whose public set lacks the active kid sees new tokens as unknown_kid; getAuth then treats the page as the handshake state and the loop guard ends it signed out, so the failure is visible, never a loop.",
+      "description": "Two environment variables hold the keys. EVO_AUTH_SIGNING_KEY is the active private key as a JWK. Its kid is the RFC 7638 thumbprint of its public part, recomputed wherever a key is read; a kid field in a JWK is never trusted. Core's own synchronous SHA-256 is used only to compute RFC 7638 thumbprints of public keys, and every thumbprint in the product goes through it. Every hash of secret or token material uses Web Crypto. The synchronous SHA-256 is tested against crypto.subtle.digest over the FIPS 180-4 example vectors (the empty string, \"abc\", the 448-bit two-block message and one million \"a\"), the RFC 7638 section 3.1 example thumbprint, and a generated sweep of inputs of every length from 0 to 1024 bytes, which covers the padding boundaries at 55, 56 and 64 bytes. (review 10 section 4, BRN-0059.) EVO_AUTH_PUBLIC_KEYS is a JSON list of public JWKs, the active key plus any retiring ones, each retiring key with a removeAfter time, a JSON number of whole seconds since 1970-01-01T00:00:00Z, that only the command line uses. Neither is ever in the database, the code or a log. evo-auth keys generate, keys rotate and keys activate write them (ARC-0023); only actions, HTTP actions and the app server read them, through fromEnv. The key module (packages/core/src/keys) holds these rules as functions over values. publicSetOf(secrets) takes the render-role or auth-role object from fromEnv and returns the public set read synchronously from its publicJwks() (ARC-0031) and checked again; readPublicSet(entries) checks a set handed in as a value and returns it frozen; serializePublicSet(set) returns the text of EVO_AUTH_PUBLIC_KEYS, a JSON list of kty, crv, x, y and removeAfter where an entry has one. An entry handed to the key module may carry kty, crv, x, y, kid (ignored) and removeAfter; d or any other member is refused naming the entry's position and the member, never a value; the same key listed twice is refused naming both positions and the kid; an empty list is refused. buildJwks(set) returns the JWKS document {keys}, each key exactly kty, crv, x, y and its recomputed kid, with no removeAfter and nothing else from the raw variable; jwksBody(set) is its JSON text, which the JWKS route serves as jwksBody(publicSetOf(secrets)) with Cache-Control JWKS_CACHE_CONTROL, public, max-age=300 (JWKS_CACHE_SECONDS is 300); jwksDataUri(set) is that body as a data:text/plain;charset=utf-8;base64, URI in standard base64, built synchronously so auth.config.ts can build its plain object at load. loadSigningKey(secrets) takes the auth-role object, reads signingKey() and publicKeys(), and returns the active key and its kid once requireActiveKidPublished(activeKid, publishedKids) has found the kid among the published kids. The JWKS body and the data URI read the synchronous publicJwks() and the loader reads signingKey() and publicKeys(); both come from the same validated entries, with kids from the same thumbprint function. rotate(publicSet, newPublicKey) returns the set with the new public key added at the end with no removeAfter and leaves signing where it is; it refuses a key already in the set and a new key carrying removeAfter, d or any member other than kty, crv, x, y and kid. activate(publicSet, stagedKey, retiringKid, now, times) requires the staged private key to be in the set (rotate put it there), removes its removeAfter, so activating the previous kid rolls back, sets the retiring key's removeAfter to retiringRemoveAfter(now, times), now plus accessToken.lifetimeSeconds, clockSkewSeconds and 300 seconds, even if it had one, drops every other key whose removeAfter is earlier than now and keeps one equal to now, and returns {signingKey, publicSet}; it refuses a retiringKid that names no key in the set or names the staged key, and it does not check that d belongs to x and y, which the first use of signingKey() proves (ARC-0031). The rotation functions read no file, environment or clock: the command line passes now in whole seconds since the epoch and writes the results. Refusals are KeysError values with subject and problem, the same kind as ConfigError and SecretsError; the signing pipeline's preflight maps them to signing_failed, as ARC-0034 says. The tasks that use the key module call these functions and none reads EVO_AUTH_SIGNING_KEY or EVO_AUTH_PUBLIC_KEYS itself. Rotation has two steps. keys rotate makes a new key and stages it: it writes the public set with the new key added and keeps the new private key in the key file as a staged entry that nothing signs with. keys activate, run once the operator confirms that every verifier has the new public set (check compares them, ARC-0023), writes the new private key as EVO_AUTH_SIGNING_KEY, sets the old key's removeAfter to now plus the configured access-token lifetime, the skew allowance and the 300-second JWKS cache, and drops other public keys whose removeAfter is earlier than now (one equal to now is kept). Invariant: every verifier's public set contains the active kid before any token is signed with it. The signing preflight enforces it locally (ARC-0034) and evo-auth check compares the sets across deployments. Convex verifies through a jwks data URI that the key module builds synchronously from the validated public set, jwksDataUri(publicSetOf(secrets)), each key reduced to kty, crv, x, y and its recomputed kid (ARC-0015), so it never fetches its own JWKS. That is the only design for Convex, with no URL option and no setting; the JWKS route under publicUrl serves other verifiers (review 10 ruling 1). Whether changing EVO_AUTH_PUBLIC_KEYS on the deployment is enough for auth.config.ts to pick up the new key, or a redeploy is also needed, is checked by the local-backend suite (ARC-0025): it adds a key to the variable with no push and sees whether ctx.auth accepts a token signed by that key, then pushes and checks again. The spike saw a pushless change take effect locally with its own variable, EVO_AUTH_JWKS, not with the data URI derived from EVO_AUTH_PUBLIC_KEYS. The same test can be pointed at a Convex cloud deployment once one exists; until then the cloud result is unverified. The documented rotation steps and the keys activate step follow that result: where a redeploy is needed, and on Convex cloud until the test has run there, the rotation docs tell users to redeploy after keys rotate and before keys activate. Keys activate is gated by evo-auth check and the operator, with no probe route (review 10 section 3): the rule depends on the key-pickup result of the local-backend suite (ARC-0025). If a pushless change of EVO_AUTH_PUBLIC_KEYS reaches auth.config.ts, keys activate is refused until evo-auth check shows the staged key's thumbprint in the Convex environment's EVO_AUTH_PUBLIC_KEYS, with no flag. If a redeploy is needed, it is refused until check shows that thumbprint and the operator passes --confirm-redeployed; without the flag activate refuses and prints the step, set the variable, then deploy; the flag exists only in this case. Either way activate prints the rollback command, evo-auth keys activate <previous kid>, which works because the previous key stays in the public set. A deployment without Convex needs nothing new: check compares the public set that deployment reads with the staged key. Until a pushless result is recorded for Convex cloud as well, the redeploy rule applies there. A server whose public set lacks the active kid sees new tokens as unknown_kid; getAuth then treats the page as the handshake state and the loop guard ends it signed out, so the failure is visible, never a loop.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -723,20 +735,20 @@
         {
           "id": "ARC-0003",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r7: Review 8 detail 1 (the last security look's Medium finding): verifyRefresh takes the session id from uat and returns junk unless the token's sid equals it byte for byte; the reader's prefix filter alone is not a security boundary."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0003 r9 (records pass 2): the synchronous thumbprint SHA-256 is the one exception to WebCrypto only, and VerifiedCandidate is declared under storage and re-exported by crypto; this item was updated in the same pass to match."
         },
         {
           "id": "ARC-0004",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0004 r10: validator rules as built (basePath character set and parsed form, publicUrl normal form, providers copied from own data properties, lists copied before checking) and the Location-header character rule for afterSignInUrl, afterSignOutUrl and signInUrl. factories accept only a config validateConfig returned, checked with isValidatedConfig (the config module remembers its results); validateConfig is a main-entry export. In this item: updated in the same pass to match."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0004 r11 (records pass 2): the redirect settings follow checkRedirectTarget of packages/core/src/redirect/target.ts, merged in 398ecb9; this item was updated in the same pass to match."
         },
         {
           "id": "ARC-0031",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0031 r10: fromEnv synchronous with the call-time refusals (set-but-empty included); import, thumbprints and the curve and d checks on first use, run by check; providers by complete pair; methods returning fresh copies; reduced public entries. In this item: updated in the same pass to match."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0031 r11 (records pass 2): publicJwks(), providerCredentials returning the same frozen object, and the first-use proof of the signing pair; this item was updated in the same pass to match."
         }
       ],
       "history": [
@@ -779,16 +791,20 @@
         {
           "revision": 10,
           "summary": "Review 10 section 3 (BRN-0058): the activate rule is reworded around evo-auth check and the operator, with both results of the key-pickup check and the rollback command; the withdrawn \"until Convex accepts a token\" wording is gone. D-secrets (lead ruling after the secrets loader review): the JWKS route serves the public-set entries the secrets object holds, reduced to kty, crv, x, y and the recomputed kid, and adds nothing from the raw variable."
+        },
+        {
+          "revision": 11,
+          "summary": "Review 10 section 4 (BRN-0059): the author's wording for the synchronous SHA-256 is added word for word. Key module as built (records pass 2, point B): removeAfter is a JSON number of whole seconds since the epoch. Review 10 section 4 (BRN-0059): the data URI is built synchronously by the key module from the validated public set, not from the raw variable. Key module as built (records pass 2, point B): a key is dropped when removeAfter is earlier than now and kept when equal. Key module as built (records pass 2, point B): the functions, their arguments and results, the member and duplicate refusals, removeAfter in whole seconds, rotate's and activate's rules and KeysError are stated from the merged source; the JWKS body is jwksBody(publicSetOf(secrets))."
         }
       ],
       "evidence": []
     },
     {
       "id": "ARC-0008",
-      "revision": 9,
+      "revision": 10,
       "kind": "component",
       "title": "Session and refresh state machine",
-      "description": "Sign-in (completeSignIn) creates a session with the sessionId made in step 1 of ARC-0034, refusing one that already exists (ARC-0005), createdAt and lastActiveAt set to now and lastVerifiedAt unset (review 4 ruling 2; only the reverify operation sets it, ARC-0037), expiresAt createdAt plus session.lifetimeSeconds (absolute, never extended), currentGeneration 0 and currentNonceHashes [newNonceHash]. A session is live only when sessionIsLive holds: revokedAt unset, now before expiresAt, the user neither banned nor deleted, and revokedAllAt unset or earlier than the session's createdAt. One core function computes it and every storage check calls it: exchange, /me, /sessions, the self-service POSTs and checkSession. matchRefresh(tx, sessionId, candidates) is the storage part of the matcher, run by every refresh-taking operation inside its own transaction (REQ-0081, review 4 ruling 1). Its candidates are the verified {generation, nonceHash} values the route handler produced (ARC-0032), in Cookie-header order, with no cap. M1: read the session by_sessionId and its user, for sessionIsLive; no row gives none, and a session that is not live gives not_live with nothing written. M2: classify each candidate with c the session's currentGeneration: current is generation c with nonceHash in currentNonceHashes; grace is generation c minus 1 with nonceHash equal to previousNonceHash, refresh.reuseGraceSeconds above 0 and now minus previousUsedAt within it; reuse is a generation below c that is not grace, or generation c with a nonceHash not in currentNonceHashes; newer is a generation above c. M3 (review 7 ruling A): any reuse candidate makes the outcome reuse, whatever else the request carries; otherwise the first current or grace candidate in order is the match; otherwise none, and a newer generation revokes nothing. A valid MAC proves the server issued that token for this session after a committed change, so a reuse candidate is proof that a superseded token has come back; there is no token history and no history lookup (review 6 ruling 1). Reuse is handled alike at the handshake, POST {basePath}/token, sign-out, reverification start and sign-in, and the session is revoked as refresh_reuse. A refused request costs the same reads whatever the number of candidates: the session and its user (ARC-0010); no limiter is consulted for it (review 8 ruling Q1). exchangeRefresh(sessionId, candidates, newNonceHash) is one serializable operation that reads the time itself and runs matchRefresh. not_live refuses (session_ended); a revoked session writes nothing more. none or newer refuses (invalid_refresh) with nothing written. (a) current: normal rotation. Set previousNonceHash to the matched hash and previousUsedAt to now, set currentNonceHashes to [newNonceHash], currentGeneration to c plus 1 and lastActiveAt to now, and return generation c plus 1. (b) grace: grace reuse. Append newNonceHash to currentNonceHashes, leave previousUsedAt unchanged so the window runs from first use, record refresh_grace_reuse and return generation c. (c) reuse: a dropped sibling, an older generation, the previous token outside the window, or a current-generation nonce the row does not hold. Set revokedAt and revokeReason refresh_reuse, record refresh_reuse and session_revoked, and return the reuse outcome without throwing so the revocation commits. The handler computes the new token's MAC from the returned session id and generation after commit (ARC-0034). Invariants: I1 each exchange reads the flags and the session row and writes all or nothing; I2 every success adds exactly one nonce hash to the current generation, and after a normal rotation the presented token can no longer start one, because its hash is held only as previousNonceHash; I3 every token able to start a normal rotation has its nonce hash in currentNonceHashes, and a valid token of an older generation is either the previous token inside its window or reuse; I4 the previous token is exchangeable again only in the generation just before the current one and only inside the window measured from its first use; I5 a normal rotation from any current nonce hash replaces currentNonceHashes with the new hash and advances the generation, dropping the other siblings; I6 every other presentation of a token whose MAC verifies, on a generation at or below the current one, revokes the session; I7 nothing clears revokedAt; I8 no path issues tokens without rotating. Races: a double reload or restored tabs send the same token in several requests; the first rotates and the rest get siblings within the window, the browser keeps whichever cookie arrives last, and the next normal rotation drops the others. A lost response to POST /token or a failed MAC or sign after commit (ARC-0034) leaves the browser on the previous token, which the window accepts. A handshake racing a browser refresh is the same case. A thief replaying the previous token inside the window gets a sibling, but the next rotation by either side drops the other side's sibling and its next use revokes the session, so theft is detected when the other party next presents its token; a thief who rotates while the honest user is idle keeps the session until then. A client that retries after the window has passed is case (c) and is revoked; the security model says so. With the window at 0 every one of these races revokes the session and costs a sign-in. signOut(sessionId, candidates) runs matchRefresh and revokes the session with reason sign_out on a live match and as refresh_reuse on reuse; otherwise it revokes nothing (ARC-0032). reverifyStart(sessionId, candidates) runs matchRefresh for reverify start (ARC-0037): a live match is accepted and changes nothing, reuse revokes the session, and none, newer or not_live refuses; it rotates and issues nothing. completeSignIn(..., replaced: {sessionId, candidates} | none, newSessionId, newNonceHash) runs matchRefresh on the replaced session in the same operation, revokes it with reason replaced on a live match or as refresh_reuse on reuse and otherwise revokes nothing, then creates the new session and returns its id and generation 0; a cookie pair that names a session without a valid MAC never reaches storage (finding N1); a reverify callback revokes nothing (ARC-0037). No operation that acts on a refresh value (exchangeRefresh, signOut, reverifyStart, and completeSignIn for the replaced session) revokes without a valid-MAC candidate; the other revoking operations take ids that server code got from a verified Bearer token, an admin call, or the operation it just committed, never from a cookie (review 8 detail 2). Order inside exchangeRefresh: liveness, then the classification into (a), (b) or (c), then the session_refresh bucket, which applies only to (a) and (b), so a tripped limit never hides a reuse; a tripped limit returns rate_limited without rotating.",
+      "description": "Sign-in (completeSignIn) creates a session with the sessionId made in step 1 of ARC-0034, refusing one that already exists (ARC-0005), createdAt and lastActiveAt set to now and lastVerifiedAt unset (review 4 ruling 2; only the reverify operation sets it, ARC-0037), expiresAt createdAt plus session.lifetimeSeconds (absolute, never extended), currentGeneration 0 and currentNonceHashes [newNonceHash]. A session is live only when sessionIsLive holds: revokedAt unset, now before expiresAt, the user neither banned nor deleted, and revokedAllAt unset or earlier than the session's createdAt. One core function computes it and every storage check calls it: exchange, /me, /sessions, the self-service POSTs and checkSession. matchRefresh(tx, sessionId, candidates) is the storage part of the matcher, run by every refresh-taking operation inside its own transaction (REQ-0081, review 4 ruling 1). Its candidates are the verified {generation, nonceHash} values the route handler produced (ARC-0032), in Cookie-header order, with no cap. M1: read the session by_sessionId and its user, for sessionIsLive; no row gives none, and a session that is not live gives not_live with nothing written. M2: classify each candidate with c the session's currentGeneration: current is generation c with nonceHash in currentNonceHashes; grace is generation c minus 1 with nonceHash equal to previousNonceHash, refresh.reuseGraceSeconds above 0 and now minus previousUsedAt within it; reuse is a generation below c that is not grace, or generation c with a nonceHash not in currentNonceHashes; newer is a generation above c. M3 (review 7 ruling A): any reuse candidate makes the outcome reuse, whatever else the request carries; otherwise the first current or grace candidate in order is the match; otherwise none, and a newer generation revokes nothing. A valid MAC proves the server issued that token for this session after a committed change, so a reuse candidate is proof that a superseded token has come back; there is no token history and no history lookup (review 6 ruling 1). Reuse is handled alike at the handshake, POST {basePath}/token, sign-out, reverification start and sign-in, and the session is revoked as refresh_reuse. A refused request costs the same reads whatever the number of candidates: the session and its user (ARC-0010); no limiter is consulted for it (review 8 ruling Q1). exchangeRefresh(sessionId, candidates, newNonceHash) is one serializable operation that reads the time from its transaction's now() and runs matchRefresh; each success returns the session id, the generation and the claim inputs (user id, display name, avatar URL, session expiry) that ARC-0034 step (2) names. not_live refuses (session_ended); a revoked session writes nothing more. none or newer refuses (invalid_refresh) with nothing written. (a) current: normal rotation. Set previousNonceHash to the matched hash and previousUsedAt to now, set currentNonceHashes to [newNonceHash], currentGeneration to c plus 1 and lastActiveAt to now, and return generation c plus 1. (b) grace: grace reuse. Append newNonceHash to currentNonceHashes, leave previousUsedAt unchanged so the window runs from first use, record refresh_grace_reuse and return generation c. (c) reuse: a dropped sibling, an older generation, the previous token outside the window, or a current-generation nonce the row does not hold. Set revokedAt and revokeReason refresh_reuse, record refresh_reuse and session_revoked, and return the reuse outcome without throwing so the revocation commits. The handler computes the new token's MAC from the returned session id and generation after commit (ARC-0034). Invariants: I1 each exchange reads the flags and the session row and writes all or nothing; I2 every success adds exactly one nonce hash to the current generation, and after a normal rotation the presented token can no longer start one, because its hash is held only as previousNonceHash; I3 every token able to start a normal rotation has its nonce hash in currentNonceHashes, and a valid token of an older generation is either the previous token inside its window or reuse; I4 the previous token is exchangeable again only in the generation just before the current one and only inside the window measured from its first use; I5 a normal rotation from any current nonce hash replaces currentNonceHashes with the new hash and advances the generation, dropping the other siblings; I6 every other presentation of a token whose MAC verifies, on a generation at or below the current one, revokes the session; I7 nothing clears revokedAt; I8 no path issues tokens without rotating. Races: a double reload or restored tabs send the same token in several requests; the first rotates and the rest get siblings within the window, the browser keeps whichever cookie arrives last, and the next normal rotation drops the others. A lost response to POST /token or a failed MAC or sign after commit (ARC-0034) leaves the browser on the previous token, which the window accepts. A handshake racing a browser refresh is the same case. A thief replaying the previous token inside the window gets a sibling, but the next rotation by either side drops the other side's sibling and its next use revokes the session, so theft is detected when the other party next presents its token; a thief who rotates while the honest user is idle keeps the session until then. A client that retries after the window has passed is case (c) and is revoked; the security model says so. With the window at 0 every one of these races revokes the session and costs a sign-in. signOut(sessionId, candidates) runs matchRefresh and revokes the session with reason sign_out on a live match and as refresh_reuse on reuse; otherwise it revokes nothing (ARC-0032). reverifyStart(sessionId, candidates) runs matchRefresh for reverify start (ARC-0037): a live match is accepted and changes nothing, reuse revokes the session, and none, newer or not_live refuses; it rotates and issues nothing. completeSignIn(..., replaced: {sessionId, candidates} | none, newSessionId, newNonceHash) runs matchRefresh on the replaced session in the same operation, revokes it with reason replaced on a live match or as refresh_reuse on reuse and otherwise revokes nothing, then creates the new session and returns its id and generation 0; a cookie pair that names a session without a valid MAC never reaches storage (finding N1); a reverify callback revokes nothing (ARC-0037). No operation that acts on a refresh value (exchangeRefresh, signOut, reverifyStart, and completeSignIn for the replaced session) revokes without a valid-MAC candidate; the other revoking operations take ids that server code got from a verified Bearer token, an admin call, or the operation it just committed, never from a cookie (review 8 detail 2). Order inside exchangeRefresh: liveness, then the classification into (a), (b) or (c), then the session_refresh bucket, which applies only to (a) and (b), so a tripped limit never hides a reuse; a tripped limit returns rate_limited without rotating.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -870,26 +886,26 @@
         {
           "id": "ARC-0003",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r7: Review 8 detail 1 (the last security look's Medium finding): verifyRefresh takes the session id from uat and returns junk unless the token's sid equals it byte for byte; the reader's prefix filter alone is not a security boundary."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0003 r9 (records pass 2): the synchronous thumbprint SHA-256 is the one exception to WebCrypto only, and VerifiedCandidate is declared under storage and re-exported by crypto; this item was updated in the same pass to match."
         },
         {
           "id": "ARC-0004",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0004 r10: validator rules as built (basePath character set and parsed form, publicUrl normal form, providers copied from own data properties, lists copied before checking) and the Location-header character rule for afterSignInUrl, afterSignOutUrl and signInUrl. factories accept only a config validateConfig returned, checked with isValidatedConfig (the config module remembers its results); validateConfig is a main-entry export. In this item: no change; its wording does not depend on what changed."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0004 r11 (records pass 2): the redirect settings follow checkRedirectTarget of packages/core/src/redirect/target.ts, merged in 398ecb9; this item was updated in the same pass to match."
         },
         {
           "id": "ARC-0005",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r8: authEvents gains expiresAt and by_expiresAt and the operations gain sweepAuthEvents (review 9 ruling 9). No change needed here: the authEvents shape gains expiresAt and by_expiresAt and the operation list gains sweepAuthEvents; nothing here uses them."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0005 r9 (records pass 2): the Transaction gives now(), settings and hooks; success outcomes carry the claim inputs; getSelf, listSessions, reverify, hitRateLimit, cleanupBatch, hook events, document ids and runStorageContract are stated; this item was updated in the same pass to match."
         },
         {
           "id": "ARC-0014",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read r9: Named the rate-limit buckets by the names of review 9 ruling 1 (redirect_fallback_site, redirect_fallback, callback_refusal, sign_in_account, session_refresh, self_read, self_service) where this item described one. Auth event retention (review 9 ruling 9): expiresAt set at write from authEvents.retentionSeconds, the guarded sweep sweepAuthEvents, no rewrite on a setting change, and removal at account deletion. This item carries the same change."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0014 r10 (records pass 2): the retention setting comes from the transaction; this item was updated in the same pass to match."
         },
         {
           "id": "REQ-0081",
@@ -934,6 +950,10 @@
         {
           "revision": 9,
           "summary": "Named the rate-limit buckets by the names of review 9 ruling 1 (redirect_fallback_site, redirect_fallback, callback_refusal, sign_in_account, session_refresh, self_read, self_service) where this item described one."
+        },
+        {
+          "revision": 10,
+          "summary": "Storage interface rulings (records pass 2, point E, settled by the review of IMP-0008's build): exchangeRefresh reads the time from the transaction and its successes carry the session id, generation and claim inputs."
         }
       ],
       "evidence": []
@@ -1019,20 +1039,20 @@
         {
           "id": "ARC-0003",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r7: Review 8 detail 1 (the last security look's Medium finding): verifyRefresh takes the session id from uat and returns junk unless the token's sid equals it byte for byte; the reader's prefix filter alone is not a security boundary."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0003 r9 (records pass 2): the synchronous thumbprint SHA-256 is the one exception to WebCrypto only, and VerifiedCandidate is declared under storage and re-exported by crypto; no change needed here."
         },
         {
           "id": "ARC-0004",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0004 r10: validator rules as built (basePath character set and parsed form, publicUrl normal form, providers copied from own data properties, lists copied before checking) and the Location-header character rule for afterSignInUrl, afterSignOutUrl and signInUrl. factories accept only a config validateConfig returned, checked with isValidatedConfig (the config module remembers its results); validateConfig is a main-entry export. In this item: no change; its wording does not depend on what changed."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0004 r11 (records pass 2): the redirect settings follow checkRedirectTarget of packages/core/src/redirect/target.ts, merged in 398ecb9; no change needed here."
         },
         {
           "id": "ARC-0005",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r8: authEvents gains expiresAt and by_expiresAt and the operations gain sweepAuthEvents (review 9 ruling 9). No change needed here: the authEvents shape gains expiresAt and by_expiresAt and the operation list gains sweepAuthEvents; nothing here uses them."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0005 r9 (records pass 2): the Transaction gives now(), settings and hooks; success outcomes carry the claim inputs; getSelf, listSessions, reverify, hitRateLimit, cleanupBatch, hook events, document ids and runStorageContract are stated; no change needed here."
         },
         {
           "id": "ARC-0032",
@@ -1043,8 +1063,8 @@
         {
           "id": "ARC-0033",
           "relation": "depends_on",
-          "reviewed_revision": 7,
-          "review_note": "Read ARC-0033 r7: validateRedirect(value, { config, relativeOnly }); relative values only U+0021 to U+007E; absolute values only in the parser's written-back form or the bare listed origin; start validates only a present redirect parameter. In this item: no change; its wording does not depend on what changed."
+          "reviewed_revision": 8,
+          "review_note": "Read ARC-0033 r8 (records pass 2): the text rule is checkRedirectTarget in packages/core/src/redirect/target.ts, shared with the config validator; no change needed here."
         },
         {
           "id": "ARC-0035",
@@ -1184,8 +1204,8 @@
         {
           "id": "ARC-0007",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0007 r10: keys activate is now gated on evo-auth check showing the staged thumbprint in the Convex environment, plus --confirm-redeployed only where a redeploy is needed, and prints the rollback command (review 10 section 3). the JWKS route serves the reduced entries the secrets object holds. In this item: no change; its wording does not depend on what changed."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0007 r11 (records pass 2): the author's synchronous SHA-256 wording, the key module's functions as built and the data URI built from the validated public set; no change needed here."
         },
         {
           "id": "ARC-0009",
@@ -1196,8 +1216,8 @@
         {
           "id": "ARC-0011",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read r9: Named the rate-limit buckets by the names of review 9 ruling 1 (redirect_fallback_site, redirect_fallback, callback_refusal, sign_in_account, session_refresh, self_read, self_service) where this item described one: the seven buckets, each name being its setting rateLimits.<name>.{limit, windowSeconds} and its storage key prefix. Named the rate-limit buckets by the names of review 9 ruling 1 (redirect_fallback_site, redirect_fallback, callback_refusal, sign_in_account, session_refresh, self_read, self_service) where this item described one. This item carries the same change."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0011 r10 (records pass 2): hitRateLimit takes a trailing peek argument and reads the time from the transaction; no change needed here."
         },
         {
           "id": "ARC-0012",
@@ -1284,10 +1304,10 @@
     },
     {
       "id": "ARC-0011",
-      "revision": 9,
+      "revision": 10,
       "kind": "component",
       "title": "Rate limiter",
-      "description": "A fixed-window counter kept in the rateLimits record, written here with no library. hitRateLimit(key, limit, windowSeconds) is serializable and reads the time itself: if the row's window has ended it restarts with count 1, otherwise it adds 1; above the limit it refuses and stops writing so a flood does not keep rewriting the row. Each row carries expiresAt, the end of its window. A tripped limit returns rate_limited (HTTP 429) with Retry-After, the seconds until the window ends, and resets when its window ends. Keys are name:subject, where subject is the client-address HMAC (ARC-0012), the session id, or a SHA-256 of provider:providerUserId. There are seven buckets; each name is the setting rateLimits.<name>.{limit, windowSeconds} and the prefix of its storage keys (review 9 ruling 1). Buckets and defaults: a plain start has none and writes no storage (finding N2), except the two fallback buckets when it refuses a redirect, redirect_fallback_site (subject all) 100 per 600 s across the site, hit first, and redirect_fallback per address 1 per 600 s, hit only when redirect_fallback_site admits, so above 100 per 600 s neither bucket writes a row (recheck finding 4), and above either the fallback still happens and only the event is skipped (ARC-0014, finding N6); a start with intent=reverify touches no bucket either, and without a refresh candidate whose MAC verifies it makes no storage call (review 8 ruling Q1, which replaces review 5 item a; review 7 ruling B); callback_refusal, refusals per address, 20 per 600 s; sign_in_account, sign-in successes per provider account, 10 per 600 s, counted inside completeSignIn once the account is known; session_refresh, token and handshake per session, 60 per 600 s, counted inside exchangeRefresh after liveness and reuse classification and only for outcomes (a) and (b) of ARC-0008, so a refused request does not rotate and a tripped limit never hides a reuse; self_read, GET /me and GET /sessions carrying a Bearer token, per address, 300 per 600 s; self_service, self-service POSTs per session, 30 per 600 s. A request that carries nothing to check (no oauth cookie at the callback, no refresh value carrying the uat session's prefix whose MAC verifies at the handshake, POST /token, POST /signout, reverify start or the sign-in revocation, no Bearer token at GET /me or GET /sessions) and a request refused by the Origin check touch no bucket. A request whose refresh values all fail the MAC check is junk: it makes no storage call, counts toward no bucket and gets the route's nothing-matched refusal (review 7 ruling B). There is no per-session refusal bucket (review 6 ruling 1), and the handshake, POST /token, POST /signout and reverify start have no per-address bucket (review 8 ruling Q1): junk makes no storage call and counts nowhere; a candidate whose MAC verifies is always read and its outcome is acted on in full (a live match rotates under the per-session success limit (session_refresh), reuse revokes, any other refusal gets the generic refusal); nothing shared can be tripped, so a caller on the same public address cannot switch off reuse detection or block another user's refresh. Every refusal with a valid candidate costs the same fixed reads, the session and its user, whatever the number of candidates, with no limit from the product on how often; raw request volume is left to the host's rate limiting (ARC-0038). The callback_refusal bucket is checked before the work and counted only when the request is refused after the oauth cookie opened, so a tripped bucket stops further attempts from that address while successful sign-ins from it never count, and users sharing one address do not use up each other's limit through successes; their refusals still share the bucket, and the security model says so (ARC-0038). Expired rows (finding N3): a limiter write deletes or restarts only its own key's row, when that row's window has ended, and never touches another key's row, so concurrent limiter writes, refreshes included, do not contend for the same old rows. Every other expired row goes to the guarded sweep of ARC-0036, at most 1,000 per run, found through by_expiresAt; hitRateLimit triggers it through the guard whenever it inserts a new row.",
+      "description": "A fixed-window counter kept in the rateLimits record, written here with no library. hitRateLimit(key, limit, windowSeconds, peek?) is serializable and reads the time from its transaction's now(); with the trailing peek argument set it reads the bucket without counting, and otherwise: if the row's window has ended it restarts with count 1, otherwise it adds 1; above the limit it refuses and stops writing so a flood does not keep rewriting the row. Each row carries expiresAt, the end of its window. A tripped limit returns rate_limited (HTTP 429) with Retry-After, the seconds until the window ends, and resets when its window ends. Keys are name:subject, where subject is the client-address HMAC (ARC-0012), the session id, or a SHA-256 of provider:providerUserId. There are seven buckets; each name is the setting rateLimits.<name>.{limit, windowSeconds} and the prefix of its storage keys (review 9 ruling 1). Buckets and defaults: a plain start has none and writes no storage (finding N2), except the two fallback buckets when it refuses a redirect, redirect_fallback_site (subject all) 100 per 600 s across the site, hit first, and redirect_fallback per address 1 per 600 s, hit only when redirect_fallback_site admits, so above 100 per 600 s neither bucket writes a row (recheck finding 4), and above either the fallback still happens and only the event is skipped (ARC-0014, finding N6); a start with intent=reverify touches no bucket either, and without a refresh candidate whose MAC verifies it makes no storage call (review 8 ruling Q1, which replaces review 5 item a; review 7 ruling B); callback_refusal, refusals per address, 20 per 600 s; sign_in_account, sign-in successes per provider account, 10 per 600 s, counted inside completeSignIn once the account is known; session_refresh, token and handshake per session, 60 per 600 s, counted inside exchangeRefresh after liveness and reuse classification and only for outcomes (a) and (b) of ARC-0008, so a refused request does not rotate and a tripped limit never hides a reuse; self_read, GET /me and GET /sessions carrying a Bearer token, per address, 300 per 600 s; self_service, self-service POSTs per session, 30 per 600 s. A request that carries nothing to check (no oauth cookie at the callback, no refresh value carrying the uat session's prefix whose MAC verifies at the handshake, POST /token, POST /signout, reverify start or the sign-in revocation, no Bearer token at GET /me or GET /sessions) and a request refused by the Origin check touch no bucket. A request whose refresh values all fail the MAC check is junk: it makes no storage call, counts toward no bucket and gets the route's nothing-matched refusal (review 7 ruling B). There is no per-session refusal bucket (review 6 ruling 1), and the handshake, POST /token, POST /signout and reverify start have no per-address bucket (review 8 ruling Q1): junk makes no storage call and counts nowhere; a candidate whose MAC verifies is always read and its outcome is acted on in full (a live match rotates under the per-session success limit (session_refresh), reuse revokes, any other refusal gets the generic refusal); nothing shared can be tripped, so a caller on the same public address cannot switch off reuse detection or block another user's refresh. Every refusal with a valid candidate costs the same fixed reads, the session and its user, whatever the number of candidates, with no limit from the product on how often; raw request volume is left to the host's rate limiting (ARC-0038). The callback_refusal bucket is checked before the work and counted only when the request is refused after the oauth cookie opened, so a tripped bucket stops further attempts from that address while successful sign-ins from it never count, and users sharing one address do not use up each other's limit through successes; their refusals still share the bucket, and the security model says so (ARC-0038). Expired rows (finding N3): a limiter write deletes or restarts only its own key's row, when that row's window has ended, and never touches another key's row, so concurrent limiter writes, refreshes included, do not contend for the same old rows. Every other expired row goes to the guarded sweep of ARC-0036, at most 1,000 per run, found through by_expiresAt; hitRateLimit triggers it through the guard whenever it inserts a new row.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -1345,8 +1365,8 @@
         {
           "id": "ARC-0005",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r8: authEvents gains expiresAt and by_expiresAt and the operations gain sweepAuthEvents (review 9 ruling 9). No change needed here: the authEvents shape gains expiresAt and by_expiresAt and the operation list gains sweepAuthEvents; nothing here uses them."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0005 r9 (records pass 2): the Transaction gives now(), settings and hooks; success outcomes carry the claim inputs; getSelf, listSessions, reverify, hitRateLimit, cleanupBatch, hook events, document ids and runStorageContract are stated; this item was updated in the same pass to match."
         },
         {
           "id": "ARC-0012",
@@ -1391,6 +1411,10 @@
         {
           "revision": 9,
           "summary": "Named the rate-limit buckets by the names of review 9 ruling 1 (redirect_fallback_site, redirect_fallback, callback_refusal, sign_in_account, session_refresh, self_read, self_service) where this item described one: the seven buckets, each name being its setting rateLimits.<name>.{limit, windowSeconds} and its storage key prefix. Named the rate-limit buckets by the names of review 9 ruling 1 (redirect_fallback_site, redirect_fallback, callback_refusal, sign_in_account, session_refresh, self_read, self_service) where this item described one."
+        },
+        {
+          "revision": 10,
+          "summary": "Storage interface rulings (records pass 2, point E, settled by the review of IMP-0008's build): hitRateLimit has the signature of ARC-0005, with the trailing peek argument."
         }
       ],
       "evidence": []
@@ -1457,20 +1481,20 @@
         {
           "id": "ARC-0003",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r7: Review 8 detail 1 (the last security look's Medium finding): verifyRefresh takes the session id from uat and returns junk unless the token's sid equals it byte for byte; the reader's prefix filter alone is not a security boundary."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0003 r9 (records pass 2): the synchronous thumbprint SHA-256 is the one exception to WebCrypto only, and VerifiedCandidate is declared under storage and re-exported by crypto; no change needed here."
         },
         {
           "id": "ARC-0004",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0004 r10: validator rules as built (basePath character set and parsed form, publicUrl normal form, providers copied from own data properties, lists copied before checking) and the Location-header character rule for afterSignInUrl, afterSignOutUrl and signInUrl. factories accept only a config validateConfig returned, checked with isValidatedConfig (the config module remembers its results); validateConfig is a main-entry export. In this item: no change; its wording does not depend on what changed."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0004 r11 (records pass 2): the redirect settings follow checkRedirectTarget of packages/core/src/redirect/target.ts, merged in 398ecb9; no change needed here."
         },
         {
           "id": "ARC-0031",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0031 r10: fromEnv synchronous with the call-time refusals (set-but-empty included); import, thumbprints and the curve and d checks on first use, run by check; providers by complete pair; methods returning fresh copies; reduced public entries. In this item: no change; its wording does not depend on what changed."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0031 r11 (records pass 2): publicJwks(), providerCredentials returning the same frozen object, and the first-use proof of the signing pair; no change needed here."
         }
       ],
       "history": [
@@ -1515,10 +1539,10 @@
     },
     {
       "id": "ARC-0013",
-      "revision": 8,
+      "revision": 9,
       "kind": "component",
       "title": "Server API, metadata and hooks",
-      "description": "Server code calls getUser, listUsers (cursor paging, at most 100 per page), banUser, unbanUser, revokeSession, revokeAllSessions, setPublicMetadata, setPrivateMetadata and deleteUser: in Convex through createAuthApi(components.evoauth) from the app's own functions, elsewhere through auth.api. banUser sets bannedAt and revokedAllAt in one operation and records user_banned and session_revoked (reason ban), so every session ends at once through the liveness check; unbanUser clears bannedAt only, and earlier sessions stay revoked. revokeSession and revokeAllSessions are flag-first (ARC-0036). deleteUser follows ARC-0036 and needs no reverification when called from server code; only the self-service route checks it (ARC-0037). createAuth<PublicMeta, PrivateMeta> carries the metadata types to the server API and to the React hooks, which see publicMetadata only. privateMetadata is returned only by the server API, never by an HTTP route or a claim. Hooks: onUserCreated, onUserUpdated, onUserDeleted and onSignIn. They run in the operation that triggered them: in Convex the app passes function handles to registerRoutes and the component calls them inside its mutation, so they share the transaction (verified by the Convex spike). The component does not catch a hook's error, so a throwing hook rolls back the hook's, the component's and the caller's writes and the sign-in or deletion fails with one refusal. The in-memory adapter applies the same rule by discarding the operation's writes. There is no admin dashboard. Ban is an internalMutation in the app, so it is absent from the app's public api and present only in internal, and is run only by someone with deployment access (for Convex, npx convex run on that internal function, which calls banUser); a test asserts it is absent from api (finding N8); there is no evo-auth ban (review 3 ruling G).",
+      "description": "Server code calls getUser, listUsers (cursor paging, at most 100 per page), banUser, unbanUser, revokeSession, revokeAllSessions, setPublicMetadata, setPrivateMetadata and deleteUser: in Convex through createAuthApi(components.evoauth) from the app's own functions, elsewhere through auth.api. banUser sets bannedAt and revokedAllAt in one operation and records user_banned and session_revoked (reason ban), so every session ends at once through the liveness check; unbanUser clears bannedAt only, and earlier sessions stay revoked. revokeSession and revokeAllSessions are flag-first (ARC-0036). deleteUser follows ARC-0036 and needs no reverification when called from server code; only the self-service route checks it (ARC-0037). createAuth<PublicMeta, PrivateMeta> carries the metadata types to the server API and to the React hooks, which see publicMetadata only. privateMetadata is returned only by the server API, never by an HTTP route or a claim. Hooks: onUserCreated, onUserUpdated, onUserDeleted and onSignIn; every hook receives {user}, and onSignIn receives {user, sessionId}. They run in the operation that triggered them: in Convex the app passes function handles to registerRoutes and the component calls them inside its mutation, so they share the transaction (verified by the Convex spike). The component does not catch a hook's error, so a throwing hook rolls back the hook's, the component's and the caller's writes and the sign-in or deletion fails with one refusal. The in-memory adapter applies the same rule by discarding the operation's writes. There is no admin dashboard. Ban is an internalMutation in the app, so it is absent from the app's public api and present only in internal, and is run only by someone with deployment access (for Convex, npx convex run on that internal function, which calls banUser); a test asserts it is absent from api (finding N8); there is no evo-auth ban (review 3 ruling G).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -1600,26 +1624,26 @@
         {
           "id": "ARC-0005",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r8: authEvents gains expiresAt and by_expiresAt and the operations gain sweepAuthEvents (review 9 ruling 9). No change needed here: the authEvents shape gains expiresAt and by_expiresAt and the operation list gains sweepAuthEvents; nothing here uses them."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0005 r9 (records pass 2): the Transaction gives now(), settings and hooks; success outcomes carry the claim inputs; getSelf, listSessions, reverify, hitRateLimit, cleanupBatch, hook events, document ids and runStorageContract are stated; this item was updated in the same pass to match."
         },
         {
           "id": "ARC-0008",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read r9: Named the rate-limit buckets by the names of review 9 ruling 1 (redirect_fallback_site, redirect_fallback, callback_refusal, sign_in_account, session_refresh, self_read, self_service) where this item described one. No change needed here: the bucket names label the same buckets, subjects and defaults; nothing here describes a bucket without its name."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0008 r10 (records pass 2): exchangeRefresh reads the time from the transaction and its successes carry the session id, generation and claim inputs; this item was updated in the same pass to match."
         },
         {
           "id": "ARC-0014",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read r9: Named the rate-limit buckets by the names of review 9 ruling 1 (redirect_fallback_site, redirect_fallback, callback_refusal, sign_in_account, session_refresh, self_read, self_service) where this item described one. Auth event retention (review 9 ruling 9): expiresAt set at write from authEvents.retentionSeconds, the guarded sweep sweepAuthEvents, no rewrite on a setting change, and removal at account deletion. No change needed here: the bucket names label the same buckets, subjects and defaults; nothing here describes a bucket without its name."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0014 r10 (records pass 2): the retention setting comes from the transaction; this item was updated in the same pass to match."
         },
         {
           "id": "ARC-0036",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r8: Auth event retention (review 9 ruling 9): cleanupBatch also removes the user's auth events (2,503 deletes in the example) and sweepAuthEvents removes expired event rows behind the guard authevents_sweep; now implements REQ-0021. No change needed here: the cleanup and sweeps gain auth event rows; this item neither deletes those rows nor runs either sweep."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0036 r9 (records pass 2): cleanupBatch schedules itself through the transaction and reports whether rows remain; the adapter starts no second chain; this item was updated in the same pass to match."
         }
       ],
       "history": [
@@ -1654,16 +1678,20 @@
         {
           "revision": 8,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 9,
+          "summary": "Storage interface rulings (records pass 2, point E, settled by the review of IMP-0008's build): every hook receives {user}; onSignIn receives {user, sessionId}."
         }
       ],
       "evidence": []
     },
     {
       "id": "ARC-0014",
-      "revision": 9,
+      "revision": 10,
       "kind": "component",
       "title": "Audit event writer",
-      "description": "recordEvent writes an authEvents row inside the same operation as the change it describes, so an event exists exactly when its change committed. Types: sign_in, sign_out, refresh_reuse, refresh_grace_reuse, session_revoked (reason sign_out, self, admin, revoke_all, ban, refresh_reuse, replaced, delete or sign_failed), user_banned, user_unbanned, user_deleted, reverified and redirect_fallback. Fields: type, userId?, sessionId?, reason?, at, expiresAt. Every refresh reuse, grace reuse included, and every revocation is recorded. An event never holds a token, a hash of a token, a secret, a raw or hashed address or the rejected redirect value. Dropping a sibling during a normal rotation is not an event. redirect_fallback is written only when the site-wide bucket redirect_fallback_site:all with a limit of 100 per 600 s, hit first, and then the bucket redirect_fallback:{address} with a limit of 1 per 600 s, hit only when redirect_fallback_site admits, both admit it, so at most one per address and 100 across the site in each window, and above 100 per 600 s neither bucket writes a row (recheck finding 4); above either the fallback still happens and only the event is skipped, so rotated IPv6 addresses cannot grow the event table without limit (finding N6). Retention (review 9 ruling 9, which settles the point reviews 4 and 5 left open): recordEvent sets expiresAt when it writes the row, to at plus authEvents.retentionSeconds (default 7,776,000, which is 90 days; 86,400 to 34,560,000, ARC-0004), which the operation passes in with its other settings; sweepAuthEvents, the guarded sweep of ARC-0036, removes rows whose expiresAt has passed, at most 1,000 per run, and recordEvent triggers it. Changing the setting does not rewrite rows already written, which keep their expiresAt; the setting's doc text, and so the generated configuration reference (ARC-0039), says so. Deleting an account removes the user's events in its batched cleanup (ARC-0036).",
+      "description": "recordEvent writes an authEvents row inside the same operation as the change it describes, so an event exists exactly when its change committed. Types: sign_in, sign_out, refresh_reuse, refresh_grace_reuse, session_revoked (reason sign_out, self, admin, revoke_all, ban, refresh_reuse, replaced, delete or sign_failed), user_banned, user_unbanned, user_deleted, reverified and redirect_fallback. Fields: type, userId?, sessionId?, reason?, at, expiresAt. Every refresh reuse, grace reuse included, and every revocation is recorded. An event never holds a token, a hash of a token, a secret, a raw or hashed address or the rejected redirect value. Dropping a sibling during a normal rotation is not an event. redirect_fallback is written only when the site-wide bucket redirect_fallback_site:all with a limit of 100 per 600 s, hit first, and then the bucket redirect_fallback:{address} with a limit of 1 per 600 s, hit only when redirect_fallback_site admits, both admit it, so at most one per address and 100 across the site in each window, and above 100 per 600 s neither bucket writes a row (recheck finding 4); above either the fallback still happens and only the event is skipped, so rotated IPv6 addresses cannot grow the event table without limit (finding N6). Retention (review 9 ruling 9, which settles the point reviews 4 and 5 left open): recordEvent sets expiresAt when it writes the row, to at plus authEvents.retentionSeconds (default 7,776,000, which is 90 days; 86,400 to 34,560,000, ARC-0004), which the operation reads from its transaction's settings (ARC-0005); sweepAuthEvents, the guarded sweep of ARC-0036, removes rows whose expiresAt has passed, at most 1,000 per run, and recordEvent triggers it. Changing the setting does not rewrite rows already written, which keep their expiresAt; the setting's doc text, and so the generated configuration reference (ARC-0039), says so. Deleting an account removes the user's events in its batched cleanup (ARC-0036).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -1713,8 +1741,8 @@
         {
           "id": "ARC-0005",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r8: authEvents gains expiresAt and by_expiresAt and the operations gain sweepAuthEvents (review 9 ruling 9). This item carries the same change."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0005 r9 (records pass 2): the Transaction gives now(), settings and hooks; success outcomes carry the claim inputs; getSelf, listSessions, reverify, hitRateLimit, cleanupBatch, hook events, document ids and runStorageContract are stated; this item was updated in the same pass to match."
         },
         {
           "id": "REQ-0016",
@@ -1759,16 +1787,20 @@
         {
           "revision": 9,
           "summary": "Named the rate-limit buckets by the names of review 9 ruling 1 (redirect_fallback_site, redirect_fallback, callback_refusal, sign_in_account, session_refresh, self_read, self_service) where this item described one. Auth event retention (review 9 ruling 9): expiresAt set at write from authEvents.retentionSeconds, the guarded sweep sweepAuthEvents, no rewrite on a setting change, and removal at account deletion."
+        },
+        {
+          "revision": 10,
+          "summary": "Storage interface rulings (records pass 2, point E, settled by the review of IMP-0008's build): authEvents.retentionSeconds comes from the transaction's settings, not an argument, so ARC-0014 agrees with ARC-0005."
         }
       ],
       "evidence": []
     },
     {
       "id": "ARC-0015",
-      "revision": 9,
+      "revision": 10,
       "kind": "component",
       "title": "Convex component",
-      "description": "@evo-auth/convex is a Convex component named evoauth, installed with app.use in convex/convex.config.ts. Its _generated files are committed, because component codegen needs a deployment. Tables, isolated from the app's and unprefixed: users, accounts, sessions, rateLimits, cleanupJobs and authEvents with the indexes of ARC-0005. Mutations, each running the core flow function over ctx.db: completeSignIn, exchangeRefresh, signOut, reverifyStart, revokeSession, revokeAllSessions, reverify, banUser, unbanUser, setPublicMetadata, setPrivateMetadata, deleteUserStart, cleanupBatch (internal, self-scheduling with runAfter(0), 1,000 deletes at most), sweepRateLimits and sweepAuthEvents (internal, the guarded sweeps of expired limiter and auth event rows, ARC-0036) and hitRateLimit. The mutations are server-only: they take verified refresh candidates on trust from the HTTP action (ARC-0005). The candidate type's brand does not survive the function boundary, so the component's validators see plain {generation, nonceHash} values. On a local backend, no caller without the deployment's admin key could run any component function, public or internal, over any client route (docs/spikes/convex.md, Addendum 2); Convex cloud is unverified. This holds only while three conditions hold, and the product keeps all three: (1) the component defines no HTTP routes; (2) neither @evo-auth/convex nor the example app registers a public query, mutation or action that passes caller input to exchangeRefresh, signOut, reverifyStart or completeSignIn: these are called only from registerRoutes' HTTP actions after the handler's MAC check, and createAuthApi does not expose them; (3) the admin key and every deploy key stay out of the browser and out of client bundles. Each condition has its check (ARC-0025, review 8): (1) a repository check that fails the build if the component gains an http.ts; (2) a test over the public exports of @evo-auth/convex and createAuthApi, with an oxlint boundary rule; (3) a scan of the client bundles of the packages and of the example app for admin and deploy keys and the names of the environment variables that hold them. Queries: getUser, listUsers, getSelf, listSessions and checkSession. The component has no actions and no secrets: it never signs, generates keys, reads randomness or fetches. registerRoutes(http, components.evoauth, {config, hooks}) adds GET and POST routes under basePath to the app's own router (one call serving both, verified by the spike). It refuses to start, naming the variable, when EVO_AUTH_PROXY_SECRET is unset and cookies.devMode is off, because Convex gives no trustworthy client address (ARC-0012). Those HTTP actions run in the app's context, so they read EVO_AUTH_* from the app's process.env through fromEnv, make every random value, call GitHub, compute the address HMAC, sign tokens and then call the component's functions with only hashes, ids and request data; secrets never become function arguments and component env is not used. Hooks reach the component as function handles made by the app (ARC-0013). ctx.auth is null inside the component, so the HTTP actions verify the Bearer token with core and pass the verified user and session ids in; app functions pass the subject from ctx.auth.getUserIdentity(). The address comes from the proxy's header, or from request metadata only in the development cookie mode (ARC-0012); the user agent comes from request metadata. authConfigProvider(config) returns the customJwt entry for auth.config.ts: issuer publicUrl, applicationID appId, algorithm ES256 and jwks as a data URI built from EVO_AUTH_PUBLIC_KEYS with removeAfter stripped (EVO_AUTH_JWKS is not a product variable, and the data URI is derived from EVO_AUTH_PUBLIC_KEYS, never from a second copy (review 9 ruling 7)), which the Convex CLI then requires to be set before a push. The same EVO_AUTH_PUBLIC_KEYS value must be set in the Convex environment and the app server's; evo-auth check flags a difference (ARC-0023). getEvoIdentity(ctx) reads the identity with picture as the runtime field, not pictureUrl. Limits: one mutation may write 16,000 documents, and on a local backend 4,000 deletes counted as 4,006 reads against the 4,096-read limit while 4,094 were refused, so cleanup batches stay at 1,000 deletes. Unverified on cloud and isolated: AES-GCM sealing in an HTTP action, verified on a local backend only (ARC-0035); HKDF to an HMAC key and HMAC for the refresh MAC, verified on a local backend only (ARC-0003), which stays a stated limit until a cloud deployment exists; whether auth.config.ts is re-read after an env change (ARC-0007, check named there); caching of a URL JWKS, avoided by the data URI; seeded mutation randomness and ctx.auth.signJwt, neither used. Also unverified: whether a component can register its own cron, so nothing depends on one and the sweep is scheduled through the cleanupJobs guard (ARC-0036); and whether a component mutation can read the state of a job it scheduled, which the guard's jobPending needs and the component tests settle. Tested with convex-test and Vitest, plus the local-backend checks of ARC-0025. A library with prefixed tables is the recorded fallback, not the plan. A change to the component's tables is a backward-compatible addition or ships with a migration the upgrade notes describe, and a schema test compares the tables with the previous release's (REQ-0085).",
+      "description": "@evo-auth/convex is a Convex component named evoauth, installed with app.use in convex/convex.config.ts. Its _generated files are committed, because component codegen needs a deployment. Tables, isolated from the app's and unprefixed: users, accounts, sessions, rateLimits, cleanupJobs and authEvents with the indexes of ARC-0005. Mutations, each running the core flow function over ctx.db: completeSignIn, exchangeRefresh, signOut, reverifyStart, revokeSession, revokeAllSessions, reverify, banUser, unbanUser, setPublicMetadata, setPrivateMetadata, deleteUserStart, cleanupBatch (internal, 1,000 deletes at most; when rows remain the flow schedules its next run through the transaction's schedule, runAfter(0) here, and the component starts no second chain), sweepRateLimits and sweepAuthEvents (internal, the guarded sweeps of expired limiter and auth event rows, ARC-0036) and hitRateLimit. The mutations are server-only: they take verified refresh candidates on trust from the HTTP action (ARC-0005). The candidate type's brand does not survive the function boundary, so the component's validators see plain {generation, nonceHash} values. On a local backend, no caller without the deployment's admin key could run any component function, public or internal, over any client route (docs/spikes/convex.md, Addendum 2); Convex cloud is unverified. This holds only while three conditions hold, and the product keeps all three: (1) the component defines no HTTP routes; (2) neither @evo-auth/convex nor the example app registers a public query, mutation or action that passes caller input to exchangeRefresh, signOut, reverifyStart or completeSignIn: these are called only from registerRoutes' HTTP actions after the handler's MAC check, and createAuthApi does not expose them; (3) the admin key and every deploy key stay out of the browser and out of client bundles. Each condition has its check (ARC-0025, review 8): (1) a repository check that fails the build if the component gains an http.ts; (2) a test over the public exports of @evo-auth/convex and createAuthApi, with an oxlint boundary rule; (3) a scan of the client bundles of the packages and of the example app for admin and deploy keys and the names of the environment variables that hold them. Queries: getUser, listUsers, getSelf, listSessions and checkSession. The component has no actions and no secrets: it never signs, generates keys, reads randomness or fetches. registerRoutes(http, components.evoauth, {config, hooks}) adds GET and POST routes under basePath to the app's own router (one call serving both, verified by the spike). It refuses to start, naming the variable, when EVO_AUTH_PROXY_SECRET is unset and cookies.devMode is off, because Convex gives no trustworthy client address (ARC-0012). Those HTTP actions run in the app's context, so they read EVO_AUTH_* from the app's process.env through fromEnv, make every random value, call GitHub, compute the address HMAC, sign tokens and then call the component's functions with only hashes, ids and request data; secrets never become function arguments and component env is not used. Hooks reach the component as function handles made by the app (ARC-0013). ctx.auth is null inside the component, so the HTTP actions verify the Bearer token with core and pass the verified user and session ids in; app functions pass the subject from ctx.auth.getUserIdentity(). The address comes from the proxy's header, or from request metadata only in the development cookie mode (ARC-0012); the user agent comes from request metadata. authConfigProvider(config) returns the customJwt entry for auth.config.ts: issuer publicUrl, applicationID appId, algorithm ES256 and jwks as a data URI that the key module builds synchronously from the validated public set: jwksDataUri(publicSetOf(secrets)), where secrets is the render-role object fromEnv returns for the Convex environment, each key reduced to kty, crv, x, y and its recomputed kid, with no removeAfter (ARC-0007, review 10 section 4). authConfigProvider calls that builder and reads no EVO_AUTH_* variable itself. EVO_AUTH_JWKS is not a product variable, and the data URI comes from the one EVO_AUTH_PUBLIC_KEYS value, never from a second copy (review 9 ruling 7); the Convex CLI then requires EVO_AUTH_PUBLIC_KEYS to be set before a push. The same EVO_AUTH_PUBLIC_KEYS value must be set in the Convex environment and the app server's; evo-auth check flags a difference (ARC-0023). getEvoIdentity(ctx) reads the identity with picture as the runtime field, not pictureUrl. Limits: one mutation may write 16,000 documents, and on a local backend 4,000 deletes counted as 4,006 reads against the 4,096-read limit while 4,094 were refused, so cleanup batches stay at 1,000 deletes. Unverified on cloud and isolated: AES-GCM sealing in an HTTP action, verified on a local backend only (ARC-0035); HKDF to an HMAC key and HMAC for the refresh MAC, verified on a local backend only (ARC-0003), which stays a stated limit until a cloud deployment exists; whether auth.config.ts is re-read after an env change (ARC-0007, check named there); caching of a URL JWKS, avoided by the data URI; seeded mutation randomness and ctx.auth.signJwt, neither used. Also unverified: whether a component can register its own cron, so nothing depends on one and the sweep is scheduled through the cleanupJobs guard (ARC-0036); and whether a component mutation can read the state of a job it scheduled, which the guard's jobPending needs and the component tests settle. Tested with convex-test and Vitest, plus the local-backend checks of ARC-0025. A library with prefixed tables is the recorded fallback, not the plan. A change to the component's tables is a backward-compatible addition or ships with a migration the upgrade notes describe, and a schema test compares the tables with the previous release's (REQ-0085).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -1836,8 +1868,8 @@
         {
           "id": "REQ-0020",
           "relation": "implements",
-          "reviewed_revision": 9,
-          "review_note": "Read r9: authEvents rows carry expiresAt and cleanupJobs also guards their sweep (review 9 ruling 9). This item carries the same change."
+          "reviewed_revision": 10,
+          "review_note": "Read REQ-0020 r10 (records pass 2): users.id is the document id and _id and _creationTime are the adapter's own; this item was updated in the same pass to match."
         },
         {
           "id": "REQ-0072",
@@ -1854,8 +1886,8 @@
         {
           "id": "ARC-0005",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r8: authEvents gains expiresAt and by_expiresAt and the operations gain sweepAuthEvents (review 9 ruling 9). This item carries the same change."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0005 r9 (records pass 2): the Transaction gives now(), settings and hooks; success outcomes carry the claim inputs; getSelf, listSessions, reverify, hitRateLimit, cleanupBatch, hook events, document ids and runStorageContract are stated; this item was updated in the same pass to match."
         },
         {
           "id": "ARC-0010",
@@ -1866,14 +1898,14 @@
         {
           "id": "ARC-0013",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r7: Origins recomputed: BRN-0054, BRN-0055 now reachable through the review 8 links of its upstream items; contract unchanged."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0013 r9 (records pass 2): every hook receives {user}; onSignIn receives {user, sessionId}; this item was updated in the same pass to match."
         },
         {
           "id": "ARC-0031",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0031 r10: fromEnv synchronous with the call-time refusals (set-but-empty included); import, thumbprints and the curve and d checks on first use, run by check; providers by complete pair; methods returning fresh copies; reduced public entries. In this item: no change; its wording does not depend on what changed."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0031 r11 (records pass 2): publicJwks(), providerCredentials returning the same frozen object, and the first-use proof of the signing pair; this item was updated in the same pass to match."
         },
         {
           "id": "ARC-0034",
@@ -1884,8 +1916,8 @@
         {
           "id": "ARC-0036",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r8: Auth event retention (review 9 ruling 9): cleanupBatch also removes the user's auth events (2,503 deletes in the example) and sweepAuthEvents removes expired event rows behind the guard authevents_sweep; now implements REQ-0021. This item carries the same change."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0036 r9 (records pass 2): cleanupBatch schedules itself through the transaction and reports whether rows remain; the adapter starts no second chain; this item was updated in the same pass to match."
         },
         {
           "id": "REQ-0085",
@@ -1936,6 +1968,10 @@
         {
           "revision": 9,
           "summary": "The component gains the internal mutation sweepAuthEvents and the authEvents index of ARC-0005 (review 9 ruling 9), and states that EVO_AUTH_JWKS is not a product variable (review 9 ruling 7)."
+        },
+        {
+          "revision": 10,
+          "summary": "Review 10 section 4 (BRN-0059): the jwks data URI is built synchronously by the key module from the validated public set, jwksDataUri(publicSetOf(secrets)), each key reduced to kty, crv, x, y and its recomputed kid; authConfigProvider calls that builder and reads no EVO_AUTH_* variable itself. Storage interface rulings (records pass 2, point E, settled by the review of IMP-0008's build): cleanupBatch is scheduled by the flow through the transaction's schedule; the component starts no second chain."
         }
       ],
       "evidence": []
@@ -2035,8 +2071,8 @@
         {
           "id": "ARC-0031",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0031 r10: fromEnv synchronous with the call-time refusals (set-but-empty included); import, thumbprints and the curve and d checks on first use, run by check; providers by complete pair; methods returning fresh copies; reduced public entries. In this item: no change; its wording does not depend on what changed."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0031 r11 (records pass 2): publicJwks(), providerCredentials returning the same frozen object, and the first-use proof of the signing pair; no change needed here."
         }
       ],
       "history": [
@@ -2680,8 +2716,8 @@
         {
           "id": "ARC-0031",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0031 r10: fromEnv synchronous with the call-time refusals (set-but-empty included); import, thumbprints and the curve and d checks on first use, run by check; providers by complete pair; methods returning fresh copies; reduced public entries. In this item: no change; its wording does not depend on what changed."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0031 r11 (records pass 2): publicJwks(), providerCredentials returning the same frozen object, and the first-use proof of the signing pair; no change needed here."
         }
       ],
       "history": [
@@ -2806,14 +2842,14 @@
         {
           "id": "ARC-0008",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read r9: Named the rate-limit buckets by the names of review 9 ruling 1 (redirect_fallback_site, redirect_fallback, callback_refusal, sign_in_account, session_refresh, self_read, self_service) where this item described one. This item carries the same change."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0008 r10 (records pass 2): exchangeRefresh reads the time from the transaction and its successes carry the session id, generation and claim inputs; no change needed here."
         },
         {
           "id": "ARC-0013",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r7: Origins recomputed: BRN-0054, BRN-0055 now reachable through the review 8 links of its upstream items; contract unchanged."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0013 r9 (records pass 2): every hook receives {user}; onSignIn receives {user, sessionId}; no change needed here."
         },
         {
           "id": "ARC-0037",
@@ -2954,14 +2990,14 @@
         {
           "id": "ARC-0004",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0004 r10: validator rules as built (basePath character set and parsed form, publicUrl normal form, providers copied from own data properties, lists copied before checking) and the Location-header character rule for afterSignInUrl, afterSignOutUrl and signInUrl. factories accept only a config validateConfig returned, checked with isValidatedConfig (the config module remembers its results); validateConfig is a main-entry export. In this item: updated in the same pass to match."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0004 r11 (records pass 2): the redirect settings follow checkRedirectTarget of packages/core/src/redirect/target.ts, merged in 398ecb9; no change needed here."
         },
         {
           "id": "ARC-0007",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0007 r10: keys activate is now gated on evo-auth check showing the staged thumbprint in the Convex environment, plus --confirm-redeployed only where a redeploy is needed, and prints the rollback command (review 10 section 3). the JWKS route serves the reduced entries the secrets object holds. In this item: updated in the same pass to match."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0007 r11 (records pass 2): the author's synchronous SHA-256 wording, the key module's functions as built and the data URI built from the validated public set; no change needed here."
         },
         {
           "id": "ARC-0012",
@@ -2972,8 +3008,8 @@
         {
           "id": "ARC-0031",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0031 r10: fromEnv synchronous with the call-time refusals (set-but-empty included); import, thumbprints and the curve and d checks on first use, run by check; providers by complete pair; methods returning fresh copies; reduced public entries. In this item: updated in the same pass to match."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0031 r11 (records pass 2): publicJwks(), providerCredentials returning the same frozen object, and the first-use proof of the signing pair; no change needed here."
         },
         {
           "id": "REQ-0089",
@@ -3121,8 +3157,8 @@
         {
           "id": "ARC-0015",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read r9: The component gains the internal mutation sweepAuthEvents and the authEvents index of ARC-0005 (review 9 ruling 9), and states that EVO_AUTH_JWKS is not a product variable (review 9 ruling 7). No change needed here: the component gains the internal mutation sweepAuthEvents and the authEvents index, and its auth config line names no new variable; this item calls no component mutation by name and reads no authEvents index."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0015 r10 (records pass 2): the data URI is jwksDataUri(publicSetOf(secrets)) and cleanupBatch is scheduled by the flow through the transaction; no change needed here."
         },
         {
           "id": "ARC-0016",
@@ -3290,8 +3326,8 @@
         {
           "id": "ARC-0005",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r8: authEvents gains expiresAt and by_expiresAt and the operations gain sweepAuthEvents (review 9 ruling 9). No change needed here: the authEvents shape gains expiresAt and by_expiresAt and the operation list gains sweepAuthEvents; nothing here uses them."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0005 r9 (records pass 2): the Transaction gives now(), settings and hooks; success outcomes carry the claim inputs; getSelf, listSessions, reverify, hitRateLimit, cleanupBatch, hook events, document ids and runStorageContract are stated; no change needed here."
         },
         {
           "id": "ARC-0009",
@@ -3308,8 +3344,8 @@
         {
           "id": "ARC-0015",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read r9: The component gains the internal mutation sweepAuthEvents and the authEvents index of ARC-0005 (review 9 ruling 9), and states that EVO_AUTH_JWKS is not a product variable (review 9 ruling 7). No change needed here: the component gains the internal mutation sweepAuthEvents and the authEvents index, and its auth config line names no new variable; this item calls no component mutation by name and reads no authEvents index."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0015 r10 (records pass 2): the data URI is jwksDataUri(publicSetOf(secrets)) and cleanupBatch is scheduled by the flow through the transaction; no change needed here."
         },
         {
           "id": "ARC-0024",
@@ -3540,8 +3576,8 @@
         {
           "id": "ARC-0008",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read r9: Named the rate-limit buckets by the names of review 9 ruling 1 (redirect_fallback_site, redirect_fallback, callback_refusal, sign_in_account, session_refresh, self_read, self_service) where this item described one. No change needed here: the bucket names label the same buckets, subjects and defaults; nothing here describes a bucket without its name."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0008 r10 (records pass 2): exchangeRefresh reads the time from the transaction and its successes carry the session id, generation and claim inputs; no change needed here."
         },
         {
           "id": "ARC-0032",
@@ -3552,8 +3588,8 @@
         {
           "id": "ARC-0033",
           "relation": "depends_on",
-          "reviewed_revision": 7,
-          "review_note": "Read ARC-0033 r7: validateRedirect(value, { config, relativeOnly }); relative values only U+0021 to U+007E; absolute values only in the parser's written-back form or the bare listed origin; start validates only a present redirect parameter. In this item: no change; its wording does not depend on what changed."
+          "reviewed_revision": 8,
+          "review_note": "Read ARC-0033 r8 (records pass 2): the text rule is checkRedirectTarget in packages/core/src/redirect/target.ts, shared with the config validator; no change needed here."
         },
         {
           "id": "ARC-0034",
@@ -3811,8 +3847,8 @@
         {
           "id": "ARC-0005",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r8: authEvents gains expiresAt and by_expiresAt and the operations gain sweepAuthEvents (review 9 ruling 9). No change needed here: the authEvents shape gains expiresAt and by_expiresAt and the operation list gains sweepAuthEvents; nothing here uses them."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0005 r9 (records pass 2): the Transaction gives now(), settings and hooks; success outcomes carry the claim inputs; getSelf, listSessions, reverify, hitRateLimit, cleanupBatch, hook events, document ids and runStorageContract are stated; no change needed here."
         },
         {
           "id": "ARC-0009",
@@ -3936,10 +3972,10 @@
     },
     {
       "id": "ARC-0031",
-      "revision": 10,
+      "revision": 11,
       "kind": "component",
       "title": "Secrets loader fromEnv",
-      "description": "fromEnv(env, role) reads the EVO_AUTH_* names listed in the config definition for one role. Role render requires and returns EVO_AUTH_PUBLIC_KEYS only, for createGetAuth, which makes getAuth. Role proxy requires and returns EVO_AUTH_PROXY_SECRET only, for createAuthProxy. Role auth, for the auth endpoints, requires EVO_AUTH_SECRET, EVO_AUTH_SIGNING_KEY, EVO_AUTH_PUBLIC_KEYS (ARC-0007), loads the provider credentials as below, and reads EVO_AUTH_PROXY_SECRET when set. fromEnv has no config, so role auth loads each provider whose two variables (EVO_AUTH_GITHUB_CLIENT_ID and EVO_AUTH_GITHUB_CLIENT_SECRET for github) are both present and refuses one without the other; createAuth, which has the config, refuses a provider the config enables whose credentials the secrets object does not hold (ARC-0004). createGetAuth and createAuthProxy accept only their role's object (review 10 ruling 2). EVO_AUTH_SECRET is base64url text without padding that decodes to at least 32 bytes; init and the docs generate 32 random bytes. fromEnv refuses a value that is not base64url or decodes to fewer bytes, and a malformed key, naming the variable and never its value. EVO_AUTH_PROXY_SECRET follows the same rule wherever it is read, role proxy and role auth alike. Role auth sees both secrets and refuses to start when the proxy secret decodes to the same bytes as the master secret, naming both variables and neither value, because the proxy secret sits on the app server and a reused value would put the master secret there (REQ-0033). Role proxy cannot see the master secret, so on the app server the pair is caught by evo-auth check, which reads both names (ARC-0023) (review 9 ruling 6). The decoded bytes are the HKDF input for every internal key (ARC-0003); the address HMAC key and the sign-in cookie key are derived when first needed and are never separate variables. fromEnv(env, role) is synchronous, because the app passes its result straight into the factories at module load. It refuses, at the call, every fault it can find without Web Crypto: a missing variable; a variable that is set but empty, refused by name with a message telling the operator to remove it or give it a value (this covers EVO_AUTH_PROXY_SECRET in role auth and the provider variables, and is why init's .env.example lists the optional variables commented out); a weak or malformed secret; equal secrets; half a provider pair; a key or public set of the wrong shape; and a signing key that matches no entry of the public set. Importing keys and computing thumbprints happen once, on first use, behind async methods of the role object; a key that passed the shape check and fails to import is refused then, naming the variable. By design, the check that a point is on the curve, and that a signing key's d belongs to its x and y, happens at that import on first use, not at fromEnv; evo-auth check (ARC-0023) runs the first-use step, so such a fault is found before deployment. The role objects hand out secret bytes only through methods, masterSecret() and proxySecret(), never through properties or getters, and each call returns a fresh copy; keys through signingKey() and publicKeys(); provider credentials through providerCredentials(id), whose result is a fresh plain object (null for a provider the object does not hold) that consumers never log (REQ-0033). The public-set entries the object holds are reduced to kty, crv, x and y with the recomputed kid; nothing else from the raw EVO_AUTH_PUBLIC_KEYS (removeAfter, use, alg, a kid field) is kept, so the JWKS route serves them from there and adds nothing from the raw variable. fromEnv returns a frozen object that is handed to createAuth as a second argument, separate from the config object, which has no secret field. The object's toJSON and inspection hooks print [redacted], so logging it by mistake shows nothing. In Convex the auth role is read by the HTTP actions registered in the app's context, from the deployment's environment; the component never receives a secret (ARC-0015). With Convex, the app server holds only the render and proxy roles' values, and the signing key, master secret and provider secrets stay in the Convex environment.",
+      "description": "fromEnv(env, role) reads the EVO_AUTH_* names listed in the config definition for one role. Role render requires and returns EVO_AUTH_PUBLIC_KEYS only, for createGetAuth, which makes getAuth. Role proxy requires and returns EVO_AUTH_PROXY_SECRET only, for createAuthProxy. Role auth, for the auth endpoints, requires EVO_AUTH_SECRET, EVO_AUTH_SIGNING_KEY, EVO_AUTH_PUBLIC_KEYS (ARC-0007), loads the provider credentials as below, and reads EVO_AUTH_PROXY_SECRET when set. fromEnv has no config, so role auth loads each provider whose two variables (EVO_AUTH_GITHUB_CLIENT_ID and EVO_AUTH_GITHUB_CLIENT_SECRET for github) are both present and refuses one without the other; createAuth, which has the config, refuses a provider the config enables whose credentials the secrets object does not hold (ARC-0004). createGetAuth and createAuthProxy accept only their role's object (review 10 ruling 2). EVO_AUTH_SECRET is base64url text without padding that decodes to at least 32 bytes; init and the docs generate 32 random bytes. fromEnv refuses a value that is not base64url or decodes to fewer bytes, and a malformed key, naming the variable and never its value. EVO_AUTH_PROXY_SECRET follows the same rule wherever it is read, role proxy and role auth alike. Role auth sees both secrets and refuses to start when the proxy secret decodes to the same bytes as the master secret, naming both variables and neither value, because the proxy secret sits on the app server and a reused value would put the master secret there (REQ-0033). Role proxy cannot see the master secret, so on the app server the pair is caught by evo-auth check, which reads both names (ARC-0023) (review 9 ruling 6). The decoded bytes are the HKDF input for every internal key (ARC-0003); the address HMAC key and the sign-in cookie key are derived when first needed and are never separate variables. fromEnv(env, role) is synchronous, because the app passes its result straight into the factories at module load. It refuses, at the call, every fault it can find without Web Crypto: a missing variable; a variable that is set but empty, refused by name with a message telling the operator to remove it or give it a value (this covers EVO_AUTH_PROXY_SECRET in role auth and the provider variables, and is why init's .env.example lists the optional variables commented out); a weak or malformed secret; equal secrets; half a provider pair; a key or public set of the wrong shape; and a signing key that matches no entry of the public set. Importing keys and computing thumbprints happen once, on first use, behind async methods of the role object; a key that passed the shape check and fails to import is refused then, naming the variable. By design, the check that a point is on the curve, and that a signing key's d belongs to its x and y, happens on first use, not at fromEnv. The first use of signingKey() proves the pair: it signs a fixed message and verifies it with the public key built from the same x and y, so a d from another key is refused on every runtime, whatever library its Web Crypto imports through, naming EVO_AUTH_SIGNING_KEY; a key the runtime refuses to import gets \"is not a valid P-256 private key\", and a pair that fails the check gets \"its d does not belong to its x and y\"; the result, pass or refusal, is cached, so every later call returns the same outcome; evo-auth check (ARC-0023) runs the first-use step, so such a fault is found before deployment. The role objects hand out secret bytes only through methods, masterSecret() and proxySecret(), never through properties or getters, and each call returns a fresh copy; keys through signingKey() and publicKeys(); provider credentials through providerCredentials(id), which returns the same frozen object on every call (null for a provider the object does not hold) and which consumers never log (REQ-0033). RenderSecrets and AuthSecrets also have publicJwks(): a synchronous, frozen list of the validated public entries, each kty, crv, x and y, with removeAfter as written where an entry has one; nothing private is reachable through it, and it is what the key module reads for the public set, the JWKS body and the data URI (ARC-0007). The publicKeys() entries are reduced to kty, crv, x and y with the recomputed kid and the imported key; nothing else from the raw EVO_AUTH_PUBLIC_KEYS (removeAfter, use, alg, a kid field) is kept in them, and publicJwks() keeps removeAfter only, as written, for the key module to check. The JWKS route serves jwksBody(publicSetOf(secrets)) of the key module, which adds nothing from the raw variable. fromEnv returns a frozen object that is handed to createAuth as a second argument, separate from the config object, which has no secret field. The object's toJSON and inspection hooks print [redacted], so logging it by mistake shows nothing. In Convex the auth role is read by the HTTP actions registered in the app's context, from the deployment's environment; the component never receives a secret (ARC-0015). With Convex, the app server holds only the render and proxy roles' values, and the signing key, master secret and provider secrets stay in the Convex environment.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -4008,14 +4044,14 @@
         {
           "id": "ARC-0003",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r7: Review 8 detail 1 (the last security look's Medium finding): verifyRefresh takes the session id from uat and returns junk unless the token's sid equals it byte for byte; the reader's prefix filter alone is not a security boundary."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0003 r9 (records pass 2): the synchronous thumbprint SHA-256 is the one exception to WebCrypto only, and VerifiedCandidate is declared under storage and re-exported by crypto; this item was updated in the same pass to match."
         },
         {
           "id": "ARC-0004",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0004 r10: validator rules as built (basePath character set and parsed form, publicUrl normal form, providers copied from own data properties, lists copied before checking) and the Location-header character rule for afterSignInUrl, afterSignOutUrl and signInUrl. factories accept only a config validateConfig returned, checked with isValidatedConfig (the config module remembers its results); validateConfig is a main-entry export. In this item: updated in the same pass to match."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0004 r11 (records pass 2): the redirect settings follow checkRedirectTarget of packages/core/src/redirect/target.ts, merged in 398ecb9; this item was updated in the same pass to match."
         }
       ],
       "history": [
@@ -4058,6 +4094,10 @@
         {
           "revision": 10,
           "summary": "Lead point D (records pass after the first builds) and D-secrets (lead ruling after the secrets loader review): fromEnv is synchronous and refuses at the call every fault it can find without Web Crypto, including a set-but-empty variable by name; key import and thumbprints, with the on-curve and d-matches checks, happen on first use behind async methods, and evo-auth check runs that step; role auth loads providers whose two variables are both present and refuses half a pair, and createAuth refuses an enabled provider without credentials; secrets are handed out only by methods returning fresh copies; public entries are reduced to kty, crv, x, y and the recomputed kid."
+        },
+        {
+          "revision": 11,
+          "summary": "Secrets loader as built (records pass 2, point C): the role objects gain the synchronous publicJwks(); providerCredentials(id) returns the same frozen object on every call (the earlier \"a fresh plain object\" is corrected), while masterSecret() and proxySecret() still return a fresh copy each call; the first use of signingKey() proves the pair by signing and verifying a fixed message, with the two refusal texts, and caches the result."
         }
       ],
       "evidence": []
@@ -4141,8 +4181,8 @@
         {
           "id": "ARC-0004",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0004 r10: validator rules as built (basePath character set and parsed form, publicUrl normal form, providers copied from own data properties, lists copied before checking) and the Location-header character rule for afterSignInUrl, afterSignOutUrl and signInUrl. factories accept only a config validateConfig returned, checked with isValidatedConfig (the config module remembers its results); validateConfig is a main-entry export. In this item: updated in the same pass to match."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0004 r11 (records pass 2): the redirect settings follow checkRedirectTarget of packages/core/src/redirect/target.ts, merged in 398ecb9; no change needed here."
         },
         {
           "id": "REQ-0081",
@@ -4189,10 +4229,10 @@
     },
     {
       "id": "ARC-0033",
-      "revision": 7,
+      "revision": 8,
       "kind": "component",
       "title": "Redirect validation",
-      "description": "validateRedirect(value, { config, relativeOnly }) returns a safe target or the fallback afterSignInUrl. The config, the validated config of ARC-0004, supplies allowedRedirectOrigins and afterSignInUrl. A relative value must start with exactly one /, must not start with // or /\\, and must contain no backslash, no ASCII control character and no whitespace anywhere, because browsers turn backslashes into slashes and drop tabs and newlines, so /<tab>/host would become //host. A relative value also contains only characters U+0021 to U+007E, because the target goes into a Location header and a header value cannot carry anything else; a path with other characters is sent percent-encoded, which is what the browser's location gives. An absolute value must parse as an http or https URL with no user information and an origin exactly equal to one in allowedRedirectOrigins; there are no patterns. An absolute value is accepted only when it is written in the form the URL parser writes it back, or as the bare listed origin, which is how a different case or port is refused; the browser's location.href is always in that form. Values longer than 2,048 characters are refused. Anything refused falls back and records redirect_fallback with no copy of the value, at most once per address and 100 times across the site in each window (ARC-0014). start calls validateRedirect only when the redirect parameter is present; an absent parameter uses afterSignInUrl with no redirect_fallback event and no bucket, as a plain start requires (REQ-0019, ARC-0011); it validates before sealing the redirect into the oauth cookie (ARC-0035); the callback uses only the sealed value and ignores any redirect in its own query string; the handshake allows relative values only.",
+      "description": "validateRedirect(value, { config, relativeOnly }) returns a safe target or the fallback afterSignInUrl. The rule for the text of a target is one function, checkRedirectTarget(value) in packages/core/src/redirect/target.ts, which validateRedirect and the config validator (for afterSignInUrl, afterSignOutUrl and signInUrl, ARC-0004) both call; it imports nothing, returns the origin of an accepted absolute value or a problem in words that never include the value, and leaves the allowedRedirectOrigins check to its caller. The config, the validated config of ARC-0004, supplies allowedRedirectOrigins and afterSignInUrl. A relative value must start with exactly one /, must not start with // or /\\, and must contain no backslash, no ASCII control character and no whitespace anywhere, because browsers turn backslashes into slashes and drop tabs and newlines, so /<tab>/host would become //host. A relative value also contains only characters U+0021 to U+007E, because the target goes into a Location header and a header value cannot carry anything else; a path with other characters is sent percent-encoded, which is what the browser's location gives. An absolute value must parse as an http or https URL with no user information and an origin exactly equal to one in allowedRedirectOrigins; there are no patterns. An absolute value is accepted only when it is written in the form the URL parser writes it back, or as the bare listed origin, which is how a different case or port is refused; the browser's location.href is always in that form. Values longer than 2,048 characters are refused. Anything refused falls back and records redirect_fallback with no copy of the value, at most once per address and 100 times across the site in each window (ARC-0014). start calls validateRedirect only when the redirect parameter is present; an absent parameter uses afterSignInUrl with no redirect_fallback event and no bucket, as a plain start requires (REQ-0019, ARC-0011); it validates before sealing the redirect into the oauth cookie (ARC-0035); the callback uses only the sealed value and ignores any redirect in its own query string; the handshake allows relative values only.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -4253,14 +4293,14 @@
         {
           "id": "ARC-0004",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0004 r10: validator rules as built (basePath character set and parsed form, publicUrl normal form, providers copied from own data properties, lists copied before checking) and the Location-header character rule for afterSignInUrl, afterSignOutUrl and signInUrl. factories accept only a config validateConfig returned, checked with isValidatedConfig (the config module remembers its results); validateConfig is a main-entry export. In this item: updated in the same pass to match."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0004 r11 (records pass 2): the redirect settings follow checkRedirectTarget of packages/core/src/redirect/target.ts, merged in 398ecb9; this item was updated in the same pass to match."
         },
         {
           "id": "ARC-0014",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read r9: Named the rate-limit buckets by the names of review 9 ruling 1 (redirect_fallback_site, redirect_fallback, callback_refusal, sign_in_account, session_refresh, self_read, self_service) where this item described one. Auth event retention (review 9 ruling 9): expiresAt set at write from authEvents.retentionSeconds, the guarded sweep sweepAuthEvents, no rewrite on a setting change, and removal at account deletion. No change needed here: the bucket names label the same buckets, subjects and defaults; nothing here describes a bucket without its name."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0014 r10 (records pass 2): the retention setting comes from the transaction; this item was updated in the same pass to match."
         }
       ],
       "history": [
@@ -4291,6 +4331,10 @@
         {
           "revision": 7,
           "summary": "D-redirect (lead ruling after the redirect review): the call is validateRedirect(value, { config, relativeOnly }), the config supplying allowedRedirectOrigins and afterSignInUrl; a relative value contains only U+0021 to U+007E; an absolute value is accepted only in the URL parser's written-back form or as the bare listed origin; start calls validateRedirect only when the redirect parameter is present."
+        },
+        {
+          "revision": 8,
+          "summary": "Redirect rule as built (records pass 2, point D): the one rule for the text of a redirect target is checkRedirectTarget in packages/core/src/redirect/target.ts, used by validateRedirect and by the config validator for afterSignInUrl, afterSignOutUrl and signInUrl."
         }
       ],
       "evidence": []
@@ -4370,14 +4414,14 @@
         {
           "id": "ARC-0007",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0007 r10: keys activate is now gated on evo-auth check showing the staged thumbprint in the Convex environment, plus --confirm-redeployed only where a redeploy is needed, and prints the rollback command (review 10 section 3). the JWKS route serves the reduced entries the secrets object holds. In this item: no change; its wording does not depend on what changed."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0007 r11 (records pass 2): the author's synchronous SHA-256 wording, the key module's functions as built and the data URI built from the validated public set; no change needed here."
         },
         {
           "id": "ARC-0008",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read r9: Named the rate-limit buckets by the names of review 9 ruling 1 (redirect_fallback_site, redirect_fallback, callback_refusal, sign_in_account, session_refresh, self_read, self_service) where this item described one. No change needed here: the bucket names label the same buckets, subjects and defaults; nothing here describes a bucket without its name."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0008 r10 (records pass 2): exchangeRefresh reads the time from the transaction and its successes carry the session id, generation and claim inputs; no change needed here."
         },
         {
           "id": "ARC-0032",
@@ -4480,8 +4524,8 @@
         {
           "id": "ARC-0004",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0004 r10: validator rules as built (basePath character set and parsed form, publicUrl normal form, providers copied from own data properties, lists copied before checking) and the Location-header character rule for afterSignInUrl, afterSignOutUrl and signInUrl. factories accept only a config validateConfig returned, checked with isValidatedConfig (the config module remembers its results); validateConfig is a main-entry export. In this item: no change; its wording does not depend on what changed."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0004 r11 (records pass 2): the redirect settings follow checkRedirectTarget of packages/core/src/redirect/target.ts, merged in 398ecb9; no change needed here."
         },
         {
           "id": "REQ-0052",
@@ -4492,14 +4536,14 @@
         {
           "id": "ARC-0003",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r7: Review 8 detail 1 (the last security look's Medium finding): verifyRefresh takes the session id from uat and returns junk unless the token's sid equals it byte for byte; the reader's prefix filter alone is not a security boundary."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0003 r9 (records pass 2): the synchronous thumbprint SHA-256 is the one exception to WebCrypto only, and VerifiedCandidate is declared under storage and re-exported by crypto; no change needed here."
         },
         {
           "id": "ARC-0031",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0031 r10: fromEnv synchronous with the call-time refusals (set-but-empty included); import, thumbprints and the curve and d checks on first use, run by check; providers by complete pair; methods returning fresh copies; reduced public entries. In this item: no change; its wording does not depend on what changed."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0031 r11 (records pass 2): publicJwks(), providerCredentials returning the same frozen object, and the first-use proof of the signing pair; no change needed here."
         }
       ],
       "history": [
@@ -4536,10 +4580,10 @@
     },
     {
       "id": "ARC-0036",
-      "revision": 8,
+      "revision": 9,
       "kind": "component",
       "title": "Flag-first revocation, batched cleanup and the expired-row sweeps",
-      "description": "Revocation and deletion end access in their first operation and tidy up afterwards. revokeSession sets revokedAt and revokeReason on the session and records session_revoked. revokeAllSessions and banUser set users.revokedAllAt, which sessionIsLive reads, so every session of the user ends in one write whatever their number. deleteUserStart sets users.deletedAt, records user_deleted and session_revoked (reason delete), calls onUserDeleted in the same transaction and schedules cleanup. Every check that reads storage applies sessionIsLive, so access ends at once there and within one access-token lifetime elsewhere. cleanupBatch deletes at most 1,000 rows per run, in order: the user's sessions, the accounts, the authEvents rows carrying the user's id (found through by_userId, review 9 ruling 9), and finally anonymises the user row (displayName and avatarUrl cleared, metadata emptied, id and deletedAt kept). If rows remain it schedules itself with runAfter(0). One batch makes at most 1,000 deletes. On a local backend 4,000 deletes in one mutation counted as 4,006 reads and 4,094 were refused against the 4,096-read limit, so 1,000 deletes leave a wide margin; how index scans count was not measured, so a batch also reads no more rows than it deletes. There are no refresh rows (review 6 ruling 1), so the session revocation path schedules nothing. The batch count includes account and event rows, so a user with one account, 2,500 sessions and the two events deleteUserStart records takes three batches (2,503 deletes). Expired limiter rows (ARC-0011) are removed by sweepRateLimits behind a singleton guard (review 4 point c, finding N3): the cleanupJobs record with key ratelimit_sweep holds the id of the scheduled sweep job. A trigger schedules a sweep only when no pending job is recorded, and scheduling and writing the id happen in one serializable operation, so two concurrent triggers leave one chain. hitRateLimit is the trigger whenever it inserts a new row. Each run deletes at most 1,000 rows whose expiresAt has passed, found through by_expiresAt, then records its successor in the same operation: runAfter(0) after a full batch, otherwise after 600 s while limiter rows remain; with none left it clears the record. Expired auth event rows (ARC-0014, review 9 ruling 9) are removed the same way by sweepAuthEvents behind its own singleton guard, the cleanupJobs record with key authevents_sweep: recordEvent is the trigger whenever it writes a row, scheduling and writing the id happen in one serializable operation, and each run deletes at most 1,000 rows whose expiresAt has passed, found through authEvents.by_expiresAt, then records its successor in the same operation: runAfter(0) after a full batch, otherwise after 600 s while event rows remain; with none left it clears the record. Whether a Convex component can register its own cron is unverified, so nothing depends on one.",
+      "description": "Revocation and deletion end access in their first operation and tidy up afterwards. revokeSession sets revokedAt and revokeReason on the session and records session_revoked. revokeAllSessions and banUser set users.revokedAllAt, which sessionIsLive reads, so every session of the user ends in one write whatever their number. deleteUserStart sets users.deletedAt, records user_deleted and session_revoked (reason delete), calls onUserDeleted in the same transaction and schedules cleanup. Every check that reads storage applies sessionIsLive, so access ends at once there and within one access-token lifetime elsewhere. cleanupBatch deletes at most 1,000 rows per run, in order: the user's sessions, the accounts, the authEvents rows carrying the user's id (found through by_userId, review 9 ruling 9), and finally anonymises the user row (displayName and avatarUrl cleared, metadata emptied, id and deletedAt kept). If rows remain the flow schedules the next run itself through the transaction's schedule (runAfter(0) in Convex), and its outcome also reports whether rows remain; the adapter starts no second chain. One batch makes at most 1,000 deletes. On a local backend 4,000 deletes in one mutation counted as 4,006 reads and 4,094 were refused against the 4,096-read limit, so 1,000 deletes leave a wide margin; how index scans count was not measured, so a batch also reads no more rows than it deletes. There are no refresh rows (review 6 ruling 1), so the session revocation path schedules nothing. The batch count includes account and event rows, so a user with one account, 2,500 sessions and the two events deleteUserStart records takes three batches (2,503 deletes). Expired limiter rows (ARC-0011) are removed by sweepRateLimits behind a singleton guard (review 4 point c, finding N3): the cleanupJobs record with key ratelimit_sweep holds the id of the scheduled sweep job. A trigger schedules a sweep only when no pending job is recorded, and scheduling and writing the id happen in one serializable operation, so two concurrent triggers leave one chain. hitRateLimit is the trigger whenever it inserts a new row. Each run deletes at most 1,000 rows whose expiresAt has passed, found through by_expiresAt, then records its successor in the same operation: runAfter(0) after a full batch, otherwise after 600 s while limiter rows remain; with none left it clears the record. Expired auth event rows (ARC-0014, review 9 ruling 9) are removed the same way by sweepAuthEvents behind its own singleton guard, the cleanupJobs record with key authevents_sweep: recordEvent is the trigger whenever it writes a row, scheduling and writing the id happen in one serializable operation, and each run deletes at most 1,000 rows whose expiresAt has passed, found through authEvents.by_expiresAt, then records its successor in the same operation: runAfter(0) after a full batch, otherwise after 600 s while event rows remain; with none left it clears the record. Whether a Convex component can register its own cron is unverified, so nothing depends on one.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -4609,20 +4653,20 @@
         {
           "id": "ARC-0005",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read r8: authEvents gains expiresAt and by_expiresAt and the operations gain sweepAuthEvents (review 9 ruling 9). This item carries the same change."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0005 r9 (records pass 2): the Transaction gives now(), settings and hooks; success outcomes carry the claim inputs; getSelf, listSessions, reverify, hitRateLimit, cleanupBatch, hook events, document ids and runStorageContract are stated; this item was updated in the same pass to match."
         },
         {
           "id": "ARC-0014",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read r9: Named the rate-limit buckets by the names of review 9 ruling 1 (redirect_fallback_site, redirect_fallback, callback_refusal, sign_in_account, session_refresh, self_read, self_service) where this item described one. Auth event retention (review 9 ruling 9): expiresAt set at write from authEvents.retentionSeconds, the guarded sweep sweepAuthEvents, no rewrite on a setting change, and removal at account deletion. This item carries the same change."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0014 r10 (records pass 2): the retention setting comes from the transaction; this item was updated in the same pass to match."
         },
         {
           "id": "ARC-0008",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read r9: Named the rate-limit buckets by the names of review 9 ruling 1 (redirect_fallback_site, redirect_fallback, callback_refusal, sign_in_account, session_refresh, self_read, self_service) where this item described one. No change needed here: the bucket names label the same buckets, subjects and defaults; nothing here describes a bucket without its name."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0008 r10 (records pass 2): exchangeRefresh reads the time from the transaction and its successes carry the session id, generation and claim inputs; this item was updated in the same pass to match."
         },
         {
           "id": "REQ-0019",
@@ -4669,6 +4713,10 @@
         {
           "revision": 8,
           "summary": "Auth event retention (review 9 ruling 9): cleanupBatch also removes the user's auth events (2,503 deletes in the example) and sweepAuthEvents removes expired event rows behind the guard authevents_sweep; now implements REQ-0021."
+        },
+        {
+          "revision": 9,
+          "summary": "Storage interface rulings (records pass 2, point E, settled by the review of IMP-0008's build): one reading of cleanupBatch scheduling: the flow schedules through the transaction and the adapter starts no second chain."
         }
       ],
       "evidence": []
@@ -4743,8 +4791,8 @@
         {
           "id": "ARC-0008",
           "relation": "depends_on",
-          "reviewed_revision": 9,
-          "review_note": "Read r9: Named the rate-limit buckets by the names of review 9 ruling 1 (redirect_fallback_site, redirect_fallback, callback_refusal, sign_in_account, session_refresh, self_read, self_service) where this item described one. No change needed here: the bucket names label the same buckets, subjects and defaults; nothing here describes a bucket without its name."
+          "reviewed_revision": 10,
+          "review_note": "Read ARC-0008 r10 (records pass 2): exchangeRefresh reads the time from the transaction and its successes carry the session id, generation and claim inputs; no change needed here."
         },
         {
           "id": "ARC-0009",
@@ -4992,14 +5040,14 @@
         {
           "id": "ARC-0004",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0004 r10: validator rules as built (basePath character set and parsed form, publicUrl normal form, providers copied from own data properties, lists copied before checking) and the Location-header character rule for afterSignInUrl, afterSignOutUrl and signInUrl. factories accept only a config validateConfig returned, checked with isValidatedConfig (the config module remembers its results); validateConfig is a main-entry export. In this item: no change; its wording does not depend on what changed."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0004 r11 (records pass 2): the redirect settings follow checkRedirectTarget of packages/core/src/redirect/target.ts, merged in 398ecb9; no change needed here."
         },
         {
           "id": "ARC-0031",
           "relation": "depends_on",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0031 r10: fromEnv synchronous with the call-time refusals (set-but-empty included); import, thumbprints and the curve and d checks on first use, run by check; providers by complete pair; methods returning fresh copies; reduced public entries. In this item: no change; its wording does not depend on what changed."
+          "reviewed_revision": 11,
+          "review_note": "Read ARC-0031 r11 (records pass 2): publicJwks(), providerCredentials returning the same frozen object, and the first-use proof of the signing pair; no change needed here."
         },
         {
           "id": "REQ-0088",

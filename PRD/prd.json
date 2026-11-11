@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 14,
+  "revision": 15,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -1356,10 +1356,10 @@
     },
     {
       "id": "REQ-0020",
-      "revision": 9,
+      "revision": 10,
       "kind": "requirement",
       "title": "Data model",
-      "description": "Storage is an interface with these records: users (id, displayName, avatarUrl, createdAt, updatedAt, bannedAt?, deletedAt?, revokedAllAt?, publicMetadata, privateMetadata); accounts (userId, provider, providerUserId unique with provider, login, linkedAt); sessions (sessionId, userId, createdAt, lastActiveAt, lastVerifiedAt?, expiresAt, revokedAt?, revokeReason?, currentGeneration, currentNonceHashes, previousNonceHash?, previousUsedAt?, userAgent); rateLimits (key, windowStart, count, expiresAt); cleanupJobs (key, jobId), the singleton guards of the batched cleanups of expired rows (REQ-0019, REQ-0021); authEvents, each row carrying expiresAt (REQ-0021, review 9 ruling 9). There is no OAuth state record: a sign-in attempt lives only in the sealed cookie (REQ-0075). There is no refresh token table and no token history (review 6 ruling 1): currentNonceHashes holds the nonce hashes of the usable tokens of currentGeneration, the token issued by the last sign-in or rotation plus any grace siblings; previousNonceHash is the hash of the token that started the last normal rotation and previousUsedAt when it was first used (REQ-0008). sessionId is 128 random bits written as exactly 22 base64url characters, made by the product with the nonce before the session is created, not by the database; it is stored as an indexed field, by_sessionId, and every operation looks a session up by it. A session id is 128 random bits, so it is never reused, even after its row is deleted; creating a session whose id already exists is refused as a guard (review 7 detail 6, review 8 detail 4). users.revokedAllAt makes revoke-all and ban one write however many sessions the user has: a session created at or before it grants nothing. publicMetadata is readable by the client; privateMetadata is server only (REQ-0068). Indexes are named by_<fields>. All writes go through the adapter's functions; the app never writes these tables directly. In the Convex component the tables are isolated from the app's own, so their names need no prefix (REQ-0051). sessions.revokedAt and users.deletedAt are the flags that revocation and deletion set in their first mutation (REQ-0076). Check: the component schema has exactly these tables and fields, and no oauthStates or refreshTokens table; creating a session with an existing sessionId is refused; a session id is 22 base64url characters.",
+      "description": "Storage is an interface with these records: users (id, displayName, avatarUrl, createdAt, updatedAt, bannedAt?, deletedAt?, revokedAllAt?, publicMetadata, privateMetadata); accounts (userId, provider, providerUserId unique with provider, login, linkedAt); sessions (sessionId, userId, createdAt, lastActiveAt, lastVerifiedAt?, expiresAt, revokedAt?, revokeReason?, currentGeneration, currentNonceHashes, previousNonceHash?, previousUsedAt?, userAgent); rateLimits (key, windowStart, count, expiresAt); cleanupJobs (key, jobId), the singleton guards of the batched cleanups of expired rows (REQ-0019, REQ-0021); authEvents, each row carrying expiresAt (REQ-0021, review 9 ruling 9). There is no OAuth state record: a sign-in attempt lives only in the sealed cookie (REQ-0075). There is no refresh token table and no token history (review 6 ruling 1): currentNonceHashes holds the nonce hashes of the usable tokens of currentGeneration, the token issued by the last sign-in or rotation plus any grace siblings; previousNonceHash is the hash of the token that started the last normal rotation and previousUsedAt when it was first used (REQ-0008). sessionId is 128 random bits written as exactly 22 base64url characters, made by the product with the nonce before the session is created, not by the database; it is stored as an indexed field, by_sessionId, and every operation looks a session up by it. A session id is 128 random bits, so it is never reused, even after its row is deleted; creating a session whose id already exists is refused as a guard (review 7 detail 6, review 8 detail 4). users.revokedAllAt makes revoke-all and ban one write however many sessions the user has: a session created at or before it grants nothing. publicMetadata is readable by the client; privateMetadata is server only (REQ-0068). Indexes are named by_<fields>. All writes go through the adapter's functions; the app never writes these tables directly. In the Convex component the tables are isolated from the app's own, so their names need no prefix (REQ-0051). sessions.revokedAt and users.deletedAt are the flags that revocation and deletion set in their first mutation (REQ-0076). users.id is the row's document id. Check: the component schema has exactly these tables and fields, besides the document id (_id) and creation time (_creationTime) that every row has as the adapter's own, and no oauthStates or refreshTokens table; creating a session with an existing sessionId is refused; a session id is 22 base64url characters.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -1465,6 +1465,10 @@
         {
           "revision": 9,
           "summary": "authEvents rows carry expiresAt and cleanupJobs also guards their sweep (review 9 ruling 9)."
+        },
+        {
+          "revision": 10,
+          "summary": "Storage interface rulings (records pass 2, point E, settled by the review of IMP-0008's build): users.id is the document id; the check counts _id and _creationTime as the adapter's own fields."
         }
       ],
       "evidence": []
@@ -3587,8 +3591,8 @@
         {
           "id": "REQ-0020",
           "relation": "derives_from",
-          "reviewed_revision": 9,
-          "review_note": "Read r9: authEvents rows carry expiresAt and cleanupJobs also guards their sweep (review 9 ruling 9). No change needed here: the authEvents table gains expiresAt and its own sweep guard; nothing here reads that table."
+          "reviewed_revision": 10,
+          "review_note": "Read REQ-0020 r10 (records pass 2): users.id is the document id and _id and _creationTime are the adapter's own; no change needed here."
         },
         {
           "id": "BRN-0041",
@@ -4140,8 +4144,8 @@
         {
           "id": "REQ-0020",
           "relation": "derives_from",
-          "reviewed_revision": 9,
-          "review_note": "Read r9: authEvents rows carry expiresAt and cleanupJobs also guards their sweep (review 9 ruling 9). No change needed here: the authEvents table gains expiresAt and its own sweep guard; nothing here reads that table."
+          "reviewed_revision": 10,
+          "review_note": "Read REQ-0020 r10 (records pass 2): users.id is the document id and _id and _creationTime are the adapter's own; no change needed here."
         },
         {
           "id": "BRN-0045",
@@ -4969,8 +4973,8 @@
         {
           "id": "REQ-0020",
           "relation": "derives_from",
-          "reviewed_revision": 9,
-          "review_note": "Read r9: authEvents rows carry expiresAt and cleanupJobs also guards their sweep (review 9 ruling 9). No change needed here: the authEvents table gains expiresAt and its own sweep guard; nothing here reads that table."
+          "reviewed_revision": 10,
+          "review_note": "Read REQ-0020 r10 (records pass 2): users.id is the document id and _id and _creationTime are the adapter's own; no change needed here."
         },
         {
           "id": "REQ-0022",
