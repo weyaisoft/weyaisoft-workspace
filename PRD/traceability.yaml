@@ -104393,7 +104393,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental labels.
-  reviewed_sha256: fdf6838b7b93982af8a607183b2390237bc8cf15f5b303b05870df1538753b6b
+  reviewed_sha256: 12b78e965048e6bfd2c0870a960bce6dd9cb51c4a82cfb58e0ed365403cfb225
 - path: crates/capsule-compiler/src/contrast.rs
   role: implementation
   mode: inline
@@ -107279,7 +107279,7 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2717 - reviewed TST-0009 revision 6 - this test is now TST-0009's evidence, with
       nearest_names.rs; no change needed here.
-  reviewed_sha256: 4a636c113438627dbe4670a0cb464a2aa70eaea55efa64fd2de2fd6c3353dec8
+  reviewed_sha256: f32f3e44311ec41b78cf93ef559f68d6e8bd08116c483b4b691db51a70580f2b
 - path: crates/capsule-compiler/tests/lasting_values.rs
   role: test
   mode: inline
@@ -122939,7 +122939,7 @@ files:
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 4. Revision 5 records status
       and evidence; the mapped coverage is unchanged.
-  reviewed_sha256: a911b7c79a145917cad00211c180bc9ed8aeb983415d854e5e15af019d716e03
+  reviewed_sha256: 83df46de0f7dcf6b3122892a08636b096250ca551a79e5f53b3aa9deea1588cf
 - path: packages/cas/frame/app.json
   role: implementation
   mode: manifest
