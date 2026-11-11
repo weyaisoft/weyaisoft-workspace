@@ -9566,7 +9566,7 @@ files:
   - id: REQ-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: d3607035db921d5361fa647dd3e25d258695e7cac45d9cb01cb1fec8c82aa339
+  reviewed_sha256: 3d768948216ae42d404823eee63c2440ce8557717a300a8f4b3a6a55b1ef8c46
 - path: README.md
   role: support
   mode: inline
@@ -10790,7 +10790,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 5567b31cdc938ba7cfa5a2defa193cd6b2a179f89a08ef87b27d3a9fdad4bb4a
+  reviewed_sha256: 805f6a9ddd594d6f8dd20d1cf553f18b430fd1dc15ee18de153c7c8972097ba9
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -19682,7 +19682,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 52f8f3c91fe1708403e0ae5e010b698a83d79245cd6e100d50daf0232f2c53fb
+  reviewed_sha256: 27003dbc78f6d48df3881367a5123aabd32a3fc79093ac6dba06e77f4d92dcda
 - path: app/src/command.test.ts
   role: test
   mode: inline
@@ -19781,7 +19781,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 2785 - an origin of REQ-0047, ARC-0022, IMP-0026 and TST-0032, the command line; reviewed against revision 1.
-  reviewed_sha256: a4860301fc80dc12127eea12bf249125bb41b969e98e75713ebee8d7af27168e
+  reviewed_sha256: 548e027ebc54a2fcd3035f5a2f4908e8e31826fbd2c5eed0b31d17c1e961d95c
 - path: app/src/command.tsx
   role: implementation
   mode: inline
@@ -19886,7 +19886,7 @@ files:
   - id: REQ-0050
     reviewed_revision: 2
     review_note: Ticket 2785 - cited because IMP-0026 implements it; reviewed against revision 2; this slice is the command line, not the preview or the matrix.
-  reviewed_sha256: a6e90df219f6edb8083ffae02b09be62718bcd9debcdfbd7600a9d3953577d3b
+  reviewed_sha256: 8f120082d17aadb7cb91d2fcb041389c790f11222b7e2ce3d18081037109d571
 - path: app/src/contain-fuzz.test.tsx
   role: test
   mode: inline
@@ -102514,7 +102514,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 7ff0c52c87841da60a4a9e1f6fa03ce9f80d30c45622eef15730f898110b76ab
+  reviewed_sha256: 86856dbfd61aad81174008f635c850ee72887a02a3150e779254c920433287e0
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -116329,7 +116329,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 71de2a975e4a92173046519da4078e3eeab6d515c6c0cc255dcf00c1daa20854
+  reviewed_sha256: dce5db669fb261566d61848eedcf69bfcf806571388dce7819c480ee29aef566
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -121722,7 +121722,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 5e3edc0c1e14427afd76d330511dbb1e313da005a322e429156d4a9c7f948bba
+  reviewed_sha256: 357dfe60d12ca787b91353d544fca6f8f49e6ba8b972506453a28e70a7bfdcc3
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -137059,7 +137059,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2755 - Hide refuses a capsule whose lifecycle.protected resolves true, so the Map and its Restore stay reachable.
-  reviewed_sha256: 5ccddb0dfcf547561b84dc614ec5859381fad6fc0bccfc1e0ce7f9f069fc13fd
+  reviewed_sha256: 45214d73eceaa4428bcfe41cccad3f1dd9ab138843bd13041487ba4427c473a5
 - path: packages/cas/manual.md
   role: support
   mode: generated

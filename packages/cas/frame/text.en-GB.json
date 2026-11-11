@@ -344,6 +344,7 @@
     "cas.command.preview": "Preview: Enter saves, Escape clears",
     "cas.command.suggestions": "Suggestions",
     "cas.command.on": "On {capsule}",
+    "cas.command.changed": "Not saved: the app changed since the preview, which now shows the command on it. Press Enter again to save it.",
     "cas.pages.showcase.full.text.help": "This line is the full capsule's content; folding the capsule hides it.",
     "cas.pages.showcase.compact.status.help": "This rule supplies the compact capsule's status line.",
     "cas.pages.showcase.compact.count.help": "This rule supplies the compact capsule's count badge.",
