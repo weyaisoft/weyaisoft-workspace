@@ -1,0 +1,120 @@
+// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0022 BRN-0023 BRN-0024 BRN-0026 BRN-0027 BRN-0029 BRN-0031 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0055 REQ-0042 REQ-0046 REQ-0069 REQ-0066 REQ-0016 REQ-0017 REQ-0033 ARC-0004 TST-0057
+// The definition table lists every setting of ARC-0004 and every EVO_AUTH_* name, each with type, default, limits
+// and doc text, and holds no secret field.
+import { describe, expect, it } from "vitest";
+import { ENV_VARIABLES, PROVIDER_CREDENTIALS, RATE_LIMIT_BUCKETS, SETTINGS } from "../../src/config/index.js";
+
+const EXPECTED_SETTINGS = [
+  "publicUrl",
+  "basePath",
+  "appId",
+  "cookies.prefix",
+  "cookies.devMode",
+  "allowedOrigins",
+  "allowedRedirectOrigins",
+  "afterSignInUrl",
+  "afterSignOutUrl",
+  "signInUrl",
+  "session.lifetimeSeconds",
+  "accessToken.lifetimeSeconds",
+  "clockSkewSeconds",
+  "refresh.reuseGraceSeconds",
+  "reverification.maxAgeSeconds",
+  "rateLimits.redirect_fallback_site.limit",
+  "rateLimits.redirect_fallback_site.windowSeconds",
+  "rateLimits.redirect_fallback.limit",
+  "rateLimits.redirect_fallback.windowSeconds",
+  "providers",
+];
+
+const EXPECTED_ENV = [
+  "EVO_AUTH_SECRET",
+  "EVO_AUTH_PROXY_SECRET",
+  "EVO_AUTH_SIGNING_KEY",
+  "EVO_AUTH_PUBLIC_KEYS",
+  "EVO_AUTH_GITHUB_CLIENT_ID",
+  "EVO_AUTH_GITHUB_CLIENT_SECRET",
+];
+
+describe("configuration definition", () => {
+  it("lists every setting exactly once", () => {
+    expect(SETTINGS.map((s) => s.name)).toEqual(EXPECTED_SETTINGS);
+  });
+
+  it("gives each setting a type, a default or required flag, limits and doc text", () => {
+    for (const s of SETTINGS) {
+      expect(s.type, s.name).toMatch(/^(string|boolean|integer|string\[\]|Provider\[\])$/);
+      expect(s.doc.length, s.name).toBeGreaterThan(10);
+      expect(s.defaultText.length, s.name).toBeGreaterThan(0);
+      expect(s.limitsText.length, s.name).toBeGreaterThan(0);
+      expect(s.sources.length, s.name).toBeGreaterThan(0);
+      const hasDefault = s.default !== undefined || s.derivedDefault !== undefined;
+      expect(hasDefault !== s.required, s.name).toBe(true);
+    }
+  });
+
+  it("states the defaults and limits of ARC-0004", () => {
+    const by = new Map(SETTINGS.map((s) => [s.name, s]));
+    expect(by.get("publicUrl")?.required).toBe(true);
+    expect(by.get("basePath")?.default).toBe("/auth");
+    expect(by.get("appId")?.derivedDefault).toBe("publicUrlOrigin");
+    expect(by.get("cookies.prefix")?.default).toBe("evo");
+    expect(by.get("cookies.devMode")?.default).toBe(false);
+    expect(by.get("allowedOrigins")?.derivedDefault).toBe("publicUrlOriginList");
+    expect(by.get("allowedRedirectOrigins")?.derivedDefault).toBe("publicUrlOriginList");
+    expect(by.get("afterSignInUrl")?.default).toBe("/");
+    expect(by.get("afterSignOutUrl")?.default).toBe("/");
+    expect(by.get("signInUrl")?.default).toBe("/sign-in");
+    expect(by.get("session.lifetimeSeconds")).toMatchObject({ default: 2_592_000, min: 3_600, max: 34_560_000 });
+    expect(by.get("accessToken.lifetimeSeconds")).toMatchObject({ default: 300, min: 60, max: 900 });
+    expect(by.get("clockSkewSeconds")).toMatchObject({ default: 5, min: 0, max: 60 });
+    expect(by.get("refresh.reuseGraceSeconds")).toMatchObject({ default: 30, min: 0, max: 60 });
+    expect(by.get("reverification.maxAgeSeconds")?.default).toBe(600);
+    expect(by.get("rateLimits.redirect_fallback_site.limit")?.default).toBe(100);
+    expect(by.get("rateLimits.redirect_fallback_site.windowSeconds")?.default).toBe(600);
+    expect(by.get("rateLimits.redirect_fallback.limit")?.default).toBe(1);
+    expect(by.get("rateLimits.redirect_fallback.windowSeconds")?.default).toBe(600);
+    expect(RATE_LIMIT_BUCKETS.map((b) => b.bucket)).toEqual(["redirect_fallback_site", "redirect_fallback"]);
+  });
+
+  it("warns in the grace window's doc text what 0 costs (REQ-0066)", () => {
+    const doc = SETTINGS.find((s) => s.name === "refresh.reuseGraceSeconds")?.doc ?? "";
+    for (const words of ["0", "a failed sign", "a lost response", "a double reload", "restored tabs", "end the session"]) {
+      expect(doc).toContain(words);
+    }
+  });
+
+  it("has no secret setting and no pending-state setting", () => {
+    for (const s of SETTINGS) {
+      expect(s.name).not.toMatch(/secret|signingKey|privateKey|pending/i);
+    }
+  });
+
+  it("lists every EVO_AUTH_* name with its roles, purpose and strength rule", () => {
+    expect(ENV_VARIABLES.map((v) => v.name)).toEqual(EXPECTED_ENV);
+    for (const v of ENV_VARIABLES) {
+      expect(v.purpose.length, v.name).toBeGreaterThan(10);
+      expect(v.roles.length, v.name).toBeGreaterThan(0);
+      for (const role of v.requiredIn) expect(v.roles, v.name).toContain(role);
+    }
+    const by = new Map(ENV_VARIABLES.map((v) => [v.name, v]));
+    expect(by.get("EVO_AUTH_SECRET")?.strength).toContain("at least 32 bytes");
+    expect(by.get("EVO_AUTH_PUBLIC_KEYS")?.roles).toEqual(["render", "auth"]);
+    expect(by.get("EVO_AUTH_PROXY_SECRET")?.requiredIn).toEqual(["proxy"]);
+  });
+
+  it("maps each provider's credentials to listed variables", () => {
+    const names = new Set(ENV_VARIABLES.map((v) => v.name));
+    for (const [id, credentials] of Object.entries(PROVIDER_CREDENTIALS)) {
+      expect(names.has(credentials.clientId), id).toBe(true);
+      expect(names.has(credentials.clientSecret), id).toBe(true);
+    }
+  });
+
+  it("is frozen", () => {
+    expect(Object.isFrozen(SETTINGS)).toBe(true);
+    expect(SETTINGS.every((s) => Object.isFrozen(s))).toBe(true);
+    expect(Object.isFrozen(ENV_VARIABLES)).toBe(true);
+    expect(ENV_VARIABLES.every((v) => Object.isFrozen(v) && Object.isFrozen(v.roles))).toBe(true);
+  });
+});
