@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 5,
+  "revision": 6,
   "document": "brainstorm",
   "status": "draft",
   "title": "Brainstorm",
@@ -292,10 +292,10 @@
     },
     {
       "id": "BRN-0010",
-      "revision": 4,
+      "revision": 5,
       "kind": "idea",
       "title": "Auth HTTP surface under {basePath}",
-      "description": "Under {basePath} (default /auth): GET {basePath}/:provider/start?redirect= creates state and PKCE, sets __Host-evo_oauth and redirects to the provider. redirect is a relative path or an absolute URL whose origin is in allowedRedirectOrigins; anything else falls back to afterSignInUrl and records a warning event. GET {basePath}/:provider/callback checks the oauth cookie and state, exchanges the code, upserts user and account, creates the session, sets the three cookies and redirects. GET {basePath}/handshake?redirect=<relative path> rotates the refresh token, sets new session and uat cookies and returns a 307. POST {basePath}/token rotates and returns { accessToken, expiresAt }. POST {basePath}/signout revokes the session and clears the cookies. GET {basePath}/session is dropped (review 2 point 6b). Self-service, each needing a Bearer access token whose session is live and whose user is not banned: GET {basePath}/me (user, linked accounts, the session id and its expiry), GET {basePath}/sessions, POST {basePath}/sessions/revoke, POST {basePath}/account/delete (needs reverification). GET {publicUrl}/.well-known/jwks.json returns the public keys. POST endpoints check Origin against allowedOrigins, a list of its own that defaults to the origin of publicUrl and is separate from allowedRedirectOrigins; a POST whose Origin is missing or null is refused; SameSite is not the defence, because Playwright's WebKit sent Lax cookies on cross-site POST (BRN-0042). Every error is one generic refusal with a reason code; nothing echoes input or reveals whether a user exists. Rate limits on start, callback and token count per client-address HMAC, per session and per provider account where one is known, with a fixed-window counter in storage and no library. Client address: when EVO_AUTH_PROXY_SECRET is set, only from X-Evo-Client-IP together with X-Evo-Proxy-Secret (constant-time check), and requests without the secret are refused; without it, the connection address, trusting no forwarded header. REVIEW 2 AND THE SPIKES. evo-auth check prints which IP mode is active. {basePath}/handshake handshakes only document requests. In Convex the state change commits first, then the HTTP action signs and sets all cookies in one response only after signing succeeds; a failed sign returns an error with no Set-Cookie (BRN-0043). REVIEW 3 AND THE REVIEWS (BRN-0045, BRN-0046). On Convex the proxy is mandatory: registerRoutes refuses to start without EVO_AUTH_PROXY_SECRET unless the development cookie mode is on. start stores nothing and has at most a loose per-address bucket; per-address callback, token and handshake buckets count only refused exchanges, and successful ones are limited per session or per provider account; sign-out, /me and /sessions get buckets. Only GET document requests are handshaken; HEAD is not.",
+      "description": "Under {basePath} (default /auth): GET {basePath}/:provider/start?redirect= creates state and PKCE, sets __Host-evo_oauth and redirects to the provider. redirect is a relative path or an absolute URL whose origin is in allowedRedirectOrigins; anything else falls back to afterSignInUrl and records a warning event. GET {basePath}/:provider/callback checks the oauth cookie and state, exchanges the code, upserts user and account, creates the session, sets the three cookies and redirects. GET {basePath}/handshake?redirect=<relative path> rotates the refresh token, sets new session and uat cookies and returns a 307. POST {basePath}/token rotates and returns { accessToken, expiresAt }. POST {basePath}/signout revokes the session and clears the cookies. GET {basePath}/session is dropped (review 2 point 6b). Self-service, each needing a Bearer access token whose session is live and whose user is not banned: GET {basePath}/me (user, linked accounts, the session id and its expiry), GET {basePath}/sessions, POST {basePath}/sessions/revoke, POST {basePath}/account/delete (needs reverification). GET {publicUrl}/.well-known/jwks.json returns the public keys. POST endpoints check Origin against allowedOrigins, a list of its own that defaults to the origin of publicUrl and is separate from allowedRedirectOrigins; a POST whose Origin is missing or null is refused; SameSite is not the defence, because Playwright's WebKit sent Lax cookies on cross-site POST (BRN-0042). Every error is one generic refusal with a reason code; nothing echoes input or reveals whether a user exists. Rate limits on start, callback and token count per client-address HMAC, per session and per provider account where one is known, with a fixed-window counter in storage and no library. Client address: when EVO_AUTH_PROXY_SECRET is set, only from X-Evo-Client-IP together with X-Evo-Proxy-Secret (constant-time check), and requests without the secret are refused; without it, the connection address, trusting no forwarded header. REVIEW 2 AND THE SPIKES. evo-auth check prints which IP mode is active. {basePath}/handshake handshakes only document requests. In Convex the state change commits first, then the HTTP action signs and sets all cookies in one response only after signing succeeds; a failed sign returns an error with no Set-Cookie (BRN-0043). REVIEW 3 AND THE REVIEWS (BRN-0045, BRN-0046). On Convex the proxy is mandatory: registerRoutes refuses to start without EVO_AUTH_PROXY_SECRET unless the development cookie mode is on. start stores nothing (review 4 later removes its loose per-address bucket, below); per-address callback, token and handshake buckets count only refused exchanges, and successful ones are limited per session or per provider account; sign-out, /me and /sessions get buckets. Only GET document requests are handshaken; HEAD is not. REVIEW 4 AND THE SECOND SECURITY CHECK (BRN-0047, BRN-0048). start has no bucket and writes no storage, except the redirect_fallback buckets when it refuses a redirect. A request carrying nothing to check and a request refused by the Origin check count toward no bucket, and per-address refusal buckets count only refusals made after a storage read or after the oauth cookie opened. The handshake answers HEAD with 405 and refuses a prefetch without rotating anything. Sign-out revokes only a session that one of the request's refresh values matches by secret hash, and always expires the session cookie and the product's own refresh cookie and sets uat to 0.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -335,6 +335,10 @@
         {
           "revision": 4,
           "summary": "Applied review 3 rulings B and C and the security review's bucket and HEAD points: proxy mandatory on Convex, no pending-state cap, refusal-only per-address buckets, buckets on sign-out, /me and /sessions, GET-only handshake."
+        },
+        {
+          "revision": 5,
+          "summary": "Review 4 (BRN-0048) and findings N1, N2 of the second security check (BRN-0047): marked the loose start bucket as removed and added the review 4 state of start, the refusal buckets, the handshake prefetch refusal and sign-out. Text references only; a derives_from link to BRN-0048 would form a cycle, since BRN-0048 descends from this item."
         }
       ],
       "evidence": []
@@ -466,8 +470,8 @@
         {
           "id": "BRN-0010",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0010 r4: on Convex the proxy is now mandatory, the state cap is gone, per-address buckets count refusals only, sign-out, /me and /sessions are limited, and only GET is handshaken. This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0010 r5: adds the review 4 state: start has no bucket; requests with nothing to check and Origin-refused requests count toward no bucket; the handshake refuses a prefetch; sign-out revokes only on a secret-hash match and always expires the refresh cookie. In this item: nothing in this item depends on the changed wording; only its origin_ids gained BRN-0047 and BRN-0048."
         },
         {
           "id": "BRN-0011",
@@ -750,8 +754,8 @@
         {
           "id": "BRN-0010",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0010 r4: on Convex the proxy is now mandatory, the state cap is gone, per-address buckets count refusals only, sign-out, /me and /sessions are limited, and only GET is handshaken. This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0010 r5: adds the review 4 state: start has no bucket; requests with nothing to check and Origin-refused requests count toward no bucket; the handshake refuses a prefetch; sign-out revokes only on a secret-hash match and always expires the refresh cookie. In this item: nothing in this item depends on the changed wording; only its origin_ids gained BRN-0047 and BRN-0048."
         }
       ],
       "history": [
@@ -980,8 +984,8 @@
         {
           "id": "BRN-0010",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0010 r4: on Convex the proxy is now mandatory, the state cap is gone, per-address buckets count refusals only, sign-out, /me and /sessions are limited, and only GET is handshaken. This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0010 r5: adds the review 4 state: start has no bucket; requests with nothing to check and Origin-refused requests count toward no bucket; the handshake refuses a prefetch; sign-out revokes only on a secret-hash match and always expires the refresh cookie. In this item: nothing in this item depends on the changed wording; only its origin_ids gained BRN-0047 and BRN-0048."
         },
         {
           "id": "BRN-0038",
@@ -1030,8 +1034,8 @@
         {
           "id": "BRN-0010",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0010 r4: on Convex the proxy is now mandatory, the state cap is gone, per-address buckets count refusals only, sign-out, /me and /sessions are limited, and only GET is handshaken. This item was revised in the same change to match."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0010 r5: adds the review 4 state: start has no bucket; requests with nothing to check and Origin-refused requests count toward no bucket; the handshake refuses a prefetch; sign-out revokes only on a secret-hash match and always expires the refresh cookie. In this item: nothing in this item depends on the changed wording; only its origin_ids gained BRN-0047 and BRN-0048."
         }
       ],
       "history": [
@@ -1571,8 +1575,8 @@
         {
           "id": "BRN-0010",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read BRN-0010 r4: on Convex the proxy is now mandatory, the state cap is gone, per-address buckets count refusals only, sign-out, /me and /sessions are limited, and only GET is handshaken. Checked against this item; no change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read BRN-0010 r5: adds the review 4 state: start has no bucket; requests with nothing to check and Origin-refused requests count toward no bucket; the handshake refuses a prefetch; sign-out revokes only on a secret-hash match and always expires the refresh cookie. In this item: nothing in this item depends on the changed wording; only its origin_ids gained BRN-0047 and BRN-0048."
         },
         {
           "id": "BRN-0015",
@@ -1962,10 +1966,10 @@
     },
     {
       "id": "BRN-0046",
-      "revision": 1,
+      "revision": 2,
       "kind": "resolved_question",
       "title": "Review 3: the spec author's rulings on the security and coverage reviews",
-      "description": "Source: .design/evo-auth-spec-review-3.md, the spec author's rulings of 2026-11-11 on seven points from the reviews in BRN-0045. Where it differs from the spec, review 1 or review 2, review 3 wins. As with the earlier points, they were settled by the spec's author at the owner's direction, not by the owner (BRN-0018). RULINGS. A. Cookie tossing: the refresh token is {sessionId}.{secret} and only a hash of the secret is stored; __Host-{prefix}_uat holds {signedInSeconds}.{sessionId}, or 0 when signed out; the handshake, POST /token, sign-out and reverify use, among every refresh cookie value sent, the one whose session-id prefix equals the session in uat, with no storage lookup per value; an unmatched value is ignored and never clears anything; when uat is 0 the handshake ignores every refresh cookie; the docs name the threat, a hostile or compromised sibling subdomain (REQ-0008, REQ-0042, REQ-0081, REQ-0082). B. Client address: createAuthProxy takes a required clientAddress(request) with no default, with a recipe for each common host and an explicit socket recipe; the proxy deletes Forwarded, X-Forwarded-* and X-Real-IP; on Convex, registerRoutes refuses to start without the proxy secret unless the development cookie mode is on, which replaces direct mode on Convex (review 2 ruling 3); start needs at most a loose per-address bucket; per-address callback, token and handshake buckets count only refused exchanges, and successful ones are limited per session (REQ-0045, REQ-0083, REQ-0019). C. Start stores nothing: __Host-{prefix}_oauth holds a sealed {state, codeVerifier, provider, redirect, intent, sessionId, exp}: AES-256-GCM, a random 96-bit IV for each seal, the cookie name as additional authenticated data, the key derived by HKDF from the master secret; HttpOnly, SameSite=Lax; the callback checks exp first, opens it, compares the state in constant time and clears it; two sign-in tabs overwrite each other and the losing tab gets the generic refusal and a fresh sign-in link; the oauthStates table, its cap and its cleanup go. AES-GCM in an HTTP action was to be checked first, with the row design (a counter document, a cap of at least 100,000, applied after the per-address bucket) as the fallback (REQ-0013, REQ-0052, REQ-0075). The Convex spike's addendum then ran it on a local backend (BRN-0041). D. A transient handshake failure (rate limit, storage error, failed sign) sets no cookie and returns once under the loop guard; a 429 carries Retry-After; no-store stays; the provider then tries POST /token once when uat says signed in and leaves uat alone if that also fails transiently; a refused refresh token still clears. This amends review 2 ruling 5 (REQ-0090, REQ-0043, REQ-0080). E. Reverification start accepts the current-generation unused token, or the previous one inside the grace window, for the session named in uat; anything else known is reuse and revokes the session; it sends prompt=select_account; the callback refuses a GitHub account not linked to the session's user and leaves the session untouched; success stamps the existing session and neither replaces nor revokes it. The ruling calls the stamp reverifiedAt; the records keep the name lastVerifiedAt. The docs say reverification is only as strong as the user's GitHub session (REQ-0065). F. exchangeCode always sends redirect_uri; the fake GitHub refuses a mismatch; the docs and check warn prominently to turn wildcard redirect matching off, which is the real fix. GitHub documents only that it can use redirect_uri to match at the exchange, so what it does on a mismatch is unverified (GitHub, Authorizing OAuth apps, as cited by review 3) (REQ-0013, REQ-0060, REQ-0089). G. Ban is an internal function, run only with deployment access; there is no evo-auth ban. This supersedes the banning wording of spec section 8 (REQ-0025). CHANGES APPLIED WITHOUT A QUESTION, confirmed by the author: getAuth's Origin rule for non-GET requests; the proxy's path pinning and header allowlist; fromEnv split by role (render, proxy, auth); serializable storage operations; expiring limiter rows and buckets for sign-out, /me and /sessions; the signing preflight's thumbprint check and a key activate step; broadcast tokens adopted only for the tab's own user and session; the callback revoking the session it replaces, except a reverify callback, which keeps its session; a git-ignored keys file; a claim size limit (the spec's 1.2 KB) with length limits on name and picture; exact framework versions in the example app; docs on upgrades, supported versions and rotating the master secret, which say that in-flight sign-ins fail and limiter rows reset. The author's open risks: AES-GCM on Convex cloud, and GitHub's undocumented checks at the exchange.",
+      "description": "Source: .design/evo-auth-spec-review-3.md, the spec author's rulings of 2026-11-11 on seven points from the reviews in BRN-0045. Where it differs from the spec, review 1 or review 2, review 3 wins. As with the earlier points, they were settled by the spec's author at the owner's direction, not by the owner (BRN-0018). RULINGS. A. Cookie tossing: the refresh token is {sessionId}.{secret} and only a hash of the secret is stored; __Host-{prefix}_uat holds {signedInSeconds}.{sessionId}, or 0 when signed out; the handshake, POST /token, sign-out and reverify use, among every refresh cookie value sent, the one whose session-id prefix equals the session in uat, with no storage lookup per value; an unmatched value is ignored and never clears anything; when uat is 0 the handshake ignores every refresh cookie; the docs name the threat, a hostile or compromised sibling subdomain (REQ-0008, REQ-0042, REQ-0081, REQ-0082). B. Client address: createAuthProxy takes a required clientAddress(request) with no default, with a recipe for each common host and an explicit socket recipe; the proxy deletes Forwarded, X-Forwarded-* and X-Real-IP; on Convex, registerRoutes refuses to start without the proxy secret unless the development cookie mode is on, which replaces direct mode on Convex (review 2 ruling 3); start needs at most a loose per-address bucket; per-address callback, token and handshake buckets count only refused exchanges, and successful ones are limited per session (REQ-0045, REQ-0083, REQ-0019). C. Start stores nothing: __Host-{prefix}_oauth holds a sealed {state, codeVerifier, provider, redirect, intent, sessionId, exp}: AES-256-GCM, a random 96-bit IV for each seal, the cookie name as additional authenticated data, the key derived by HKDF from the master secret; HttpOnly, SameSite=Lax; the callback checks exp first, opens it, compares the state in constant time and clears it; two sign-in tabs overwrite each other and the losing tab gets the generic refusal and a fresh sign-in link; the oauthStates table, its cap and its cleanup go. AES-GCM in an HTTP action was to be checked first, with the row design (a counter document, a cap of at least 100,000, applied after the per-address bucket) as the fallback (REQ-0013, REQ-0052, REQ-0075). The Convex spike's addendum then ran it on a local backend (BRN-0041). D. A transient handshake failure (rate limit, storage error, failed sign) sets no cookie and returns once under the loop guard; a 429 carries Retry-After; no-store stays; the provider then tries POST /token once when uat says signed in and leaves uat alone if that also fails transiently; a refused refresh token still clears. This amends review 2 ruling 5 (REQ-0090, REQ-0043, REQ-0080). E. Reverification start accepts the current-generation unused token, or the previous one inside the grace window, for the session named in uat; anything else known is reuse and revokes the session; it sends prompt=select_account; the callback refuses a GitHub account not linked to the session's user and leaves the session untouched; success stamps the existing session and neither replaces nor revokes it. The ruling calls the stamp reverifiedAt; the records keep the name lastVerifiedAt. The docs say reverification is only as strong as the user's GitHub session (REQ-0065). F. exchangeCode always sends redirect_uri; the fake GitHub refuses a mismatch; the docs and check warn prominently to turn wildcard redirect matching off, which is the real fix. GitHub documents only that it can use redirect_uri to match at the exchange, so what it does on a mismatch is unverified (GitHub, Authorizing OAuth apps, as cited by review 3) (REQ-0013, REQ-0060, REQ-0089). G. Ban is an internal function, run only with deployment access; there is no evo-auth ban. This supersedes the banning wording of spec section 8 (REQ-0025). CHANGES APPLIED WITHOUT A QUESTION, confirmed by the author: getAuth's Origin rule for non-GET requests; the proxy's path pinning and header allowlist; fromEnv split by role (render, proxy, auth); serializable storage operations; expiring limiter rows and buckets for sign-out, /me and /sessions; the signing preflight's thumbprint check and a key activate step; broadcast tokens adopted only for the tab's own user and session; the callback revoking the session it replaces, except a reverify callback, which keeps its session; a git-ignored keys file; a claim size limit (the spec's 1.2 KB) with length limits on name and picture; exact framework versions in the example app; docs on upgrades, supported versions and rotating the master secret, which say that in-flight sign-ins fail and limiter rows reset. The author's open risks: AES-GCM on Convex cloud, and GitHub's undocumented checks at the exchange. AMENDED BY REVIEW 4 (BRN-0048), so this record does not state these points as the current plan: ruling A's transient refusal of duplicate matching values is replaced by picking, by secret hash, the value that matches one of the session's live token rows; ruling E gains that a new session starts with lastVerifiedAt unset, so only a reverify callback sets it; ruling B's loose start bucket is removed; the applied expiry of limiter rows moves out of limiter writes into a batched sweep with a singleton guard; and sign-out with no matching value also expires the product's own refresh cookie.",
       "status": "draft",
       "origin_ids": [
         "BRN-0002",
@@ -2012,6 +2016,125 @@
         {
           "revision": 1,
           "summary": "Recorded from .design/evo-auth-spec-review-3.md (2026-11-11): rulings A to G and the confirmed list of changes applied without a question."
+        },
+        {
+          "revision": 2,
+          "summary": "Marked the points of review 3 that review 4 amends (rulings A, B and E, the limiter-row cleanup of the applied list, and sign-out with no match), so this record does not state them as the current plan."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0047",
+      "revision": 1,
+      "kind": "research_finding",
+      "title": "Second security check of the review 3 fixes",
+      "description": "A second independent security check, of 2026-11-11, read the requirements and architecture as revised for review 3 (BRN-0046) and the Convex spike addendum. It found nothing that forges a token and judged all sixteen findings of the first security review and rulings B to F carried, with ruling A and ruling G partly closed. The report itself is not kept in the repository; this item records its findings. NEW FINDINGS. N1, medium: sign-out and the replaced revocation at sign-in acted on the session named by the refresh value's prefix with no check of the secret, and a session id is not secret (it is in uat, the sid claim, useAuth().sessionId and GET /sessions), so anyone outside a browser could revoke a known session with a forged cookie pair and a forged Origin. N2, medium: start, callback and handshake are GETs with no Origin check, so any web page could trip a visitor's per-address buckets with cookieless cross-site requests and lock out everyone behind that address; the start bucket also wrote a row on every start, against REQ-0075's \"start writes no storage row\". N3, medium and inferred: deleting up to 10 expired rows inside every limiter write would make concurrent limiter writes, refreshes included, conflict on the same oldest rows. N4, low: a value tossed by a sibling with the victim's own session id made every handshake, POST /token, reverify start and sign-out a transient refusal; it went to the author. N5, low: a silent sign-in counted as a fresh verification, so script on the app origin could sign in again and delete the account without the account picker; it went to the author. N6, low: redirect_fallback events grew without limit from rotated IPv6 addresses. N7, medium, from published cookie-parsing research and not tested in a browser: an unpinned cookie reader that trims names with String.prototype.trim would read a sibling's lookalike uat whose name starts with U+00A0, U+FEFF or U+2000 as the real one and reopen login CSRF. N8, low: the documented ban wrapper was not required to be an internal function. MINOR: reverify start's revoking read had no named storage operation, and REQ-0015's handshake line left out the refresh cookie. It judged the other choices made while applying review 3 safe, except the duplicate refusal (N4) and the start bucket (N2). It could not judge AES-GCM on Convex cloud, whether a Convex component can register a cron, whether browsers send names that start with non-ASCII whitespace, or whether GitHub accepts a code twice. The spec's author ruled on N4 and N5 and on the list of the other changes (review 4, BRN-0048).",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047"
+      ],
+      "links": [
+        {
+          "id": "BRN-0046",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "The check tested the fixes made for review 3's rulings A to G and the confirmed applied list."
+        },
+        {
+          "id": "BRN-0045",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The check re-examined each of the first security review's sixteen findings as carried after review 3."
+        },
+        {
+          "id": "BRN-0041",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "The check weighed the Convex spike and its addendum, including the AES-GCM check on a local backend."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Recorded the second independent security check of 2026-11-11 (findings N1 to N8 and two minor points) as the source of the changes review 4 confirmed or ruled on."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0048",
+      "revision": 1,
+      "kind": "resolved_question",
+      "title": "Review 4: the spec author's rulings on the second security check",
+      "description": "Source: .design/evo-auth-spec-review-4.md, the spec author's rulings of 2026-11-11 on the second security check (BRN-0047). Where it differs from the spec or reviews 1 to 3, review 4 wins. As with the earlier points, they were settled by the spec's author at the owner's direction, not by the owner (BRN-0018). RULING 1 (N4, amends ruling A). The real refresh value has to win, with no cap on candidates. The operation reads the session's live token rows by session id in one read (the current row, plus the previous row while it is inside the grace window), hashes every value carrying the prefix that matches uat, compares the hashes in memory and uses the value that matches. Only when no value matches a live row are the values looked up in history for reuse detection, at most 4 lookups; the real cookie is absent then, so the cap buries nothing. If no value matches a live row and none hits history, all are ignored. This applies to the handshake, POST /token, sign-out and reverify start, and the transient refusal for more than one matching value goes (REQ-0081, REQ-0090). RULING 2 (N5, amends ruling E). A new session starts with lastVerifiedAt unset; only a reverify callback whose authorize request carried prompt=select_account sets it. Showing the picker on every sign-in was rejected as an extra click for every user. The docs say a script on the app origin can still navigate to reverify and the picker then needs a real click on github.com, so this limits script injection but does not defeat it (REQ-0007, REQ-0065, REQ-0082). AGREED WITHOUT A RULING: (a, N1) sign-out and the replaced revocation look the matching value up by secret hash in the same operation and act only when a row of that session exists; the operations take the secret hash, never a bare session id; (b, N2) start has no bucket and writes no storage, requests carrying nothing to check and Origin-refused requests count toward no bucket, per-address refusal buckets count only refusals after a storage read or after the oauth cookie opened, and the security model says users sharing an address can still use up each other's refusal buckets; (c, N3) a limiter write deletes only its own expired row and other expired rows go through the batched cleanup, which needs a singleton guard (a document holding the scheduled job's id), and whether a Convex component can register its own cron is unverified; (d, N6) redirect_fallback events also pass one site-wide bucket of 100 per 600 s, above which the fallback still happens and only the event is skipped; (e, N7, corrected by the author) the cookie reader splits pairs on ; and each pair at its first =, trims only ASCII space and tab, compares names byte for byte and ignores a pair with no =; a pair whose raw name carries anything else is ignored and does not make the real name absent; a name is absent only when it appears byte-identically more than once; tests cover names starting with U+00A0, U+FEFF and U+2000, which come from published research and were not tested in a browser; (f, N8) the documented and example ban function is an internalMutation, and a test asserts it is absent from the app's public API; (g) reverify start's revoking read gets a named storage operation, and REQ-0015's handshake line names the refresh cookie. CHOICES MADE WHILE APPLYING REVIEW 3: all stand, with two corrections: the handshake refuses any request carrying Sec-Purpose: prefetch without rotating anything, beside the 405 for HEAD, because browsers and extensions prefetch on their own; and sign-out with no matching value also expires the product's own host-only refresh cookie. Auth-event retention stays out of the records as a new setting would be; it is logged as a tracked item. The author's assessment: Complexity High, Confidence 85%, with three unproven points: AES-GCM in a Convex HTTP action (verified on a local backend per the spike addendum, BRN-0041; Convex cloud is unverified), GitHub's checks at the exchange, and the Unicode cookie cases. Order advised: build the cookie reader and the token-matching path with their tests first, including a Playwright run of the tossing and Unicode cases in all three browsers.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048"
+      ],
+      "links": [
+        {
+          "id": "BRN-0047",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Review 4 answers the second security check: rulings on N4 and N5 and agreement with the other points."
+        },
+        {
+          "id": "BRN-0046",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Review 4 amends review 3 rulings A and E and the start bucket of ruling B."
+        },
+        {
+          "id": "BRN-0041",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "The lead's note under review 4 cites the spike addendum for AES-GCM and HKDF on a local backend."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Recorded from .design/evo-auth-spec-review-4.md (2026-11-11): rulings 1 and 2, points a to g agreed with the notes on c and e, and the two corrections to the review 3 choices."
         }
       ],
       "evidence": []
