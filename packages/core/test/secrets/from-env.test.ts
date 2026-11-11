@@ -4,7 +4,7 @@
 // well formed but fails to import is refused on first use. Every key and secret is generated here.
 import { inspect } from "node:util";
 
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { ENV_VARIABLES, PROVIDER_CREDENTIALS } from "../../src/config/definition.js";
 import { exportPrivateJwk, exportPublicJwk, jwkThumbprint } from "../../src/crypto/ecdsa.js";
@@ -391,6 +391,66 @@ describe("a well-formed key that fails to import is refused on first use", () =>
     const auth = fromEnv(env, "auth");
     await expectRejected(auth.signingKey(), [SIGNING], env);
     await expectRejected(auth.signingKey(), [SIGNING], env);
+  });
+});
+
+describe("a signing key whose d belongs to another key", () => {
+  /** A well-formed private JWK whose x and y are the active key's (in the public set) and whose d is another key's. */
+  const mismatched = (): Record<string, string> => ({ ...active.privateJwk, d: retiring.privateJwk.d! });
+  const isMismatched = (data: unknown): boolean => {
+    const jwk = data as Record<string, unknown> | null;
+    return typeof jwk === "object" && jwk !== null && jwk.d === retiring.privateJwk.d && jwk.x === active.privateJwk.x;
+  };
+
+  async function expectRefusedOnFirstUse(): Promise<SecretsError> {
+    const env = envWith({ [SIGNING]: JSON.stringify(mismatched()) });
+    const auth = fromEnv(env, "auth");
+    const first = auth.signingKey();
+    const refusal = await expectRejected(first, [SIGNING], env);
+    // Imported once: every later call returns the same promise, so the same rejection, never a retry.
+    expect(auth.signingKey()).toBe(first);
+    expect(await expectRejected(auth.signingKey(), [SIGNING], env)).toBe(refusal);
+    expect((await auth.publicKeys()).map((k) => k.kid)).toEqual([active.kid, retiring.kid]);
+    return refusal;
+  }
+
+  it("passes fromEnv and is refused at the first call of signingKey(), and on every later call", async () => {
+    await expectRefusedOnFirstUse();
+  });
+
+  it("is refused by the first-use step itself where the import builds the key from d alone", async () => {
+    // Bun, Deno, Convex and browsers import through other libraries; this stands in for one that ignores x and y.
+    const subtle = crypto.subtle;
+    const importKey = subtle.importKey.bind(subtle) as (...args: unknown[]) => Promise<CryptoKey>;
+    const fromDAlone = (format: unknown, data: unknown, ...rest: unknown[]): Promise<CryptoKey> =>
+      importKey(format, isMismatched(data) ? retiring.privateJwk : data, ...rest);
+    const spy = vi.spyOn(subtle, "importKey").mockImplementation(fromDAlone as typeof subtle.importKey);
+    try {
+      const refusal = await expectRefusedOnFirstUse();
+      expect(spy.mock.calls.some(([, data]) => isMismatched(data))).toBe(true);
+      expect(refusal.issues[0]!.problem).toBe("its d does not belong to its x and y");
+    } finally {
+      spy.mockRestore();
+    }
+  });
+});
+
+describe("the public-set entries hold only the key members and the recomputed kid", () => {
+  it("drop removeAfter, use, alg and a kid member that disagrees with the thumbprint, in roles render and auth", async () => {
+    // The stored kid is a real thumbprint, of another key, so only recomputing it gives the right one.
+    const decorated = { ...retiring.publicJwk, removeAfter: 1_900_000_000, use: "sig", alg: "ES256", kid: active.kid };
+    const env = envWith({ [PUBLIC]: JSON.stringify([active.publicJwk, decorated]) });
+    for (const secrets of [fromEnv(env, "render"), fromEnv(env, "auth")]) {
+      const entries = await secrets.publicKeys();
+      expect(entries.map((e) => e.kid)).toEqual([active.kid, retiring.kid]);
+      for (const [entry, pair] of [[entries[0]!, active], [entries[1]!, retiring]] as const) {
+        expect(Object.keys(entry).sort()).toEqual(["jwk", "key", "kid"]);
+        expect(Object.keys(entry.jwk).sort()).toEqual(["crv", "kty", "x", "y"]);
+        expect(entry.jwk).toEqual({ kty: "EC", crv: "P-256", x: pair.publicJwk.x, y: pair.publicJwk.y });
+        expect(entry.kid).toBe(await jwkThumbprint(entry.jwk));
+      }
+      expect(entries[1]!.kid).not.toBe(decorated.kid);
+    }
   });
 });
 

@@ -16,7 +16,7 @@
 
 import { ENV_VARIABLES, PROVIDER_CREDENTIALS, type EnvRole, type EnvVariableDefinition } from "../config/definition.js";
 import { bindVariable, checkProviderVariables } from "./bind.js";
-import { type Es256PrivateJwk, type Es256PublicJwk, importSigningKey, importVerifyKey, jwkThumbprint } from "../crypto/ecdsa.js";
+import { type Es256PrivateJwk, type Es256PublicJwk, importSigningKey, importVerifyKey, jwkThumbprint, signEs256, verifyEs256 } from "../crypto/ecdsa.js";
 import { type Bytes, base64urlDecode } from "../crypto/encoding.js";
 import { MIN_MASTER_SECRET_BYTES } from "../crypto/keys.js";
 
@@ -87,13 +87,31 @@ async function importPublicKeys(jwks: readonly Es256PublicJwk[]): Promise<readon
   return Object.freeze(entries);
 }
 
-/** Imports the shape-checked signing key; a key that fails to import rejects naming the variable. */
+/** The fixed message the first-use step signs to prove that the signing key's d belongs to its x and y. */
+const KEY_PAIR_CHECK_MESSAGE = "evo-auth signing key pair check";
+
+/**
+ * Imports the shape-checked signing key; a key that fails to import rejects naming the variable. Runtimes import
+ * through different Web Crypto libraries, and not every one is known to compare d with x and y, so the import is not
+ * relied on to refuse a d taken from another key. A signature over a fixed message, verified with the public key
+ * imported from the same x and y, proves the pair on every runtime without any curve arithmetic here.
+ */
 async function importSigning(jwk: Es256PrivateJwk): Promise<SigningKeyEntry> {
+  let entry: SigningKeyEntry;
+  let pairMatches: boolean;
   try {
-    return Object.freeze({ key: await importSigningKey(jwk), kid: await jwkThumbprint(jwk) });
+    const key = await importSigningKey(jwk);
+    const publicKey = await importVerifyKey({ kty: jwk.kty, crv: jwk.crv, x: jwk.x, y: jwk.y });
+    const signature = await signEs256(key, KEY_PAIR_CHECK_MESSAGE);
+    pairMatches = await verifyEs256(publicKey, signature, KEY_PAIR_CHECK_MESSAGE);
+    entry = Object.freeze({ key, kid: await jwkThumbprint(jwk) });
   } catch {
     throw new SecretsError([{ variable: SIGNING_KEY.name, problem: "is not a valid P-256 private key" }]);
   }
+  if (!pairMatches) {
+    throw new SecretsError([{ variable: SIGNING_KEY.name, problem: "its d does not belong to its x and y" }]);
+  }
+  return entry;
 }
 
 /** Role render: the public key set only, for createGetAuth. */
@@ -262,8 +280,9 @@ function isCoordinate(value: unknown): value is string {
  * The shape of a P-256 JWK, without Web Crypto: kty EC, crv P-256, x and y (and d for a private key) each canonical
  * base64url of 32 bytes; alg, when present, ES256 and use, when present, sig. A public key may not hold d. Only the
  * key members are kept, so a kid or removeAfter member is never read. Checking that the point is on the curve, and
- * that d belongs to x and y, is left by design to the import on first use (lead ruling); evo-auth check runs that
- * step before deployment. No curve arithmetic is done here.
+ * that d belongs to x and y, needs Web Crypto, which is async, while fromEnv stays synchronous so the app can pass
+ * its result to a factory at module load; those checks therefore run in the first-use step, and evo-auth check runs
+ * that step before deployment. No curve arithmetic is done here.
  */
 function readEcJwk(value: unknown, part: "public"): Es256PublicJwk | null;
 function readEcJwk(value: unknown, part: "private"): Es256PrivateJwk | null;
