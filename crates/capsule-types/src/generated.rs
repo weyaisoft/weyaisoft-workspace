@@ -4838,6 +4838,7 @@ pub mod migration {
         RenameSetting(MigrationStepsItemRenameSetting),
         MapValue(MigrationStepsItemMapValue),
         RetireValues(MigrationStepsItemRetireValues),
+        InsertItem(MigrationStepsItemInsertItem),
         RetypeCapsules(MigrationStepsItemRetypeCapsules),
         RenamePart(MigrationStepsItemRenamePart),
     }
@@ -4894,6 +4895,26 @@ pub mod migration {
 
     json_const!(
         MigrationStepsItemRetireValuesOp = r#""retire_values""#
+    );
+
+    /// Adds one item to a list each held value of the setting keeps: the value itself, or its field list. The item goes after the first element equal to after, or at the end when the list holds no such element or after is omitted; a list already holding the item, or a value with no such list, is left as it is.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct MigrationStepsItemInsertItem {
+        #[serde(rename = "op")]
+        pub op: MigrationStepsItemInsertItemOp,
+        #[serde(rename = "setting")]
+        pub setting: String,
+        #[serde(rename = "list", default, deserialize_with = "crate::present")]
+        pub list: Option<super::value_types::Token>,
+        #[serde(rename = "item")]
+        pub item: serde_json::Value,
+        #[serde(rename = "after", default, deserialize_with = "crate::present")]
+        pub after: Option<serde_json::Value>,
+    }
+
+    json_const!(
+        MigrationStepsItemInsertItemOp = r#""insert_item""#
     );
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]

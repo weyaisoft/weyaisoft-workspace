@@ -2618,24 +2618,17 @@ fn catalogues_revised(d: &Value, path: &str, sound: &[(usize, &Value)], w: &Worl
         // The step's migration maps or retires held values before the trial checks them; the set's puts stay as written.
         let put: Vec<&str> = sound.iter().map(|(_, entry)| s(&entry["capsule"]["id"])).collect();
         let migration = carried.cloned().or(held_migration).unwrap_or(Value::Null);
-        for step in list(&migration["steps"]) {
-            let op = s(&step["op"]);
-            if op != "map_value" && op != "retire_values" { continue; }
-            let setting = s(&step["setting"]);
-            let mapped = |v: &Value| if op == "map_value" {
-                list(&step["map"]).iter().find(|m| crate::canonical::json(&m["from"]) == crate::canonical::json(v)).map(|m| m["to"].clone())
-            } else { None };
-            trial.values.retain(|v| op != "retire_values" || s(&v.value["setting"]) != setting);
-            for v in trial.values.iter_mut().filter(|v| s(&v.value["setting"]) == setting) {
-                if let Some(to) = mapped(&v.value["value"]) { v.value["value"] = to; }
-            }
-            let ids: Vec<String> = trial.table("capsule").iter()
-                .filter(|(id, c)| !put.contains(&id.as_str()) && c.value["values"].get(setting).is_some()).map(|(id, _)| id.clone()).collect();
-            for id in ids {
-                let mut entry = trial.table("capsule").get(&id).unwrap().clone();
-                let values = entry.value["values"].as_object_mut().unwrap();
-                if op == "retire_values" { values.remove(setting); }
-                else if let Some(to) = mapped(&values[setting]) { values.insert(setting.into(), to); }
+        // One rule for every step, as the store applies it to its rows (checkpoint::migrated_value).
+        trial.values.retain_mut(|v| match crate::migrated_value(&migration, s(&v.value["setting"]), &v.value["value"]) {
+            None => true,
+            Some(None) => false,
+            Some(Some(to)) => { v.value["value"] = to; true }
+        });
+        let ids: Vec<String> = trial.table("capsule").iter()
+            .filter(|(id, c)| !put.contains(&id.as_str()) && c.value["values"].is_object()).map(|(id, _)| id.clone()).collect();
+        for id in ids {
+            let mut entry = trial.table("capsule").get(&id).unwrap().clone();
+            if crate::migrate_own_values(&migration, entry.value["values"].as_object_mut().unwrap()) {
                 trial.tables.get_mut("capsule").unwrap().insert(id, entry);
             }
         }

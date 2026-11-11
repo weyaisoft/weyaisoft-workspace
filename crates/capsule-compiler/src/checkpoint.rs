@@ -737,10 +737,28 @@ pub fn migrated_value(migration: &Value, setting: &str, value: &Value) -> Option
                     moved = Some(to["to"].clone());
                 }
             }
+            // FAIL-0014: one item added to a list, so an edited list gains it too.
+            "insert_item" => {
+                let mut current = moved.clone().unwrap_or_else(|| value.clone());
+                let item = crate::canonical::json(&step["item"]);
+                if let Some(items) = step_list(&mut current, step).filter(|items| !items.iter().any(|x| crate::canonical::json(x) == item)) {
+                    let after = step.get("after").map(crate::canonical::json);
+                    let at = after.and_then(|after| items.iter().position(|x| crate::canonical::json(x) == after)).map_or(items.len(), |i| i + 1);
+                    items.insert(at, step["item"].clone());
+                    moved = Some(current);
+                }
+            }
             _ => {}
         }
     }
     moved.map(Some)
+}
+/// The list an insert_item step adds to in a held value: the value itself, or its field `list`; None when there is none.
+pub fn step_list<'v>(value: &'v mut Value, step: &Value) -> Option<&'v mut Vec<Value>> {
+    match step["list"].as_str() {
+        Some(field) => value.get_mut(field)?.as_array_mut(),
+        None => value.as_array_mut(),
+    }
 }
 /// A capsule's own values after a step's migration; true when any moved.
 pub fn migrate_own_values(migration: &Value, values: &mut serde_json::Map<String, Value>) -> bool {
@@ -756,6 +774,31 @@ pub fn migrate_own_values(migration: &Value, values: &mut serde_json::Map<String
 mod tests {
     use super::*;
     use crate::{Options, Session};
+    /// FAIL-0014: an insert_item step adds its item after the first element equal to `after`, or at the end, to a held
+    /// list, or the list in a held value's field; a list already holding the item, or a value with no such list, is left.
+    #[test]
+    fn an_insert_item_step_adds_its_item_to_an_edited_list_once() {
+        let step = |after: Option<Value>| {
+            let mut s = serde_json::json!({"op": "insert_item", "setting": "menu", "list": "items", "item": {"kind": "layouts"}});
+            if let Some(after) = after { s["after"] = after; }
+            serde_json::json!({"steps": [s]})
+        };
+        let (move_, close, layouts) = (serde_json::json!({"kind": "move"}), serde_json::json!({"kind": "close"}), serde_json::json!({"kind": "layouts"}));
+        let held = serde_json::json!({"items": [close.clone(), move_.clone(), {"kind": "help"}]});
+        assert_eq!(migrated_value(&step(Some(move_.clone())), "menu", &held),
+            Some(Some(serde_json::json!({"items": [close.clone(), move_.clone(), layouts.clone(), {"kind": "help"}]}))));
+        let appended = Some(Some(serde_json::json!({"items": [close.clone(), move_.clone(), {"kind": "help"}, layouts.clone()]})));
+        assert_eq!(migrated_value(&step(Some(serde_json::json!({"kind": "gone"}))), "menu", &held), appended);
+        assert_eq!(migrated_value(&step(None), "menu", &held), appended);
+        let holding = serde_json::json!({"items": [layouts.clone(), close.clone()]});
+        assert_eq!(migrated_value(&step(Some(close.clone())), "menu", &holding), None);
+        assert_eq!(migrated_value(&step(None), "menu", &serde_json::json!({"rows": []})), None);
+        assert_eq!(migrated_value(&step(None), "other", &held), None);
+        // With no `list`, the held value is the list.
+        let mut bare = step(None);
+        bare["steps"][0].as_object_mut().unwrap().remove("list");
+        assert_eq!(migrated_value(&bare, "menu", &serde_json::json!([close.clone()])), Some(Some(serde_json::json!([close, layouts]))));
+    }
     /// Ticket 1142, done 1: a checksum-valid raw-v1 state must get a format refusal, never be decoded as deflate.
     /// Expected red before implementation: the current reader successfully restores this legacy state.
     #[test]
