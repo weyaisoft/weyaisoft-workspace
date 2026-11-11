@@ -205,6 +205,32 @@ pub struct CheckedState {
     pub store_lock: String,
     pub bytes: Vec<u8>,
 }
+/// The store's own audit (goal 26, ARC-0014): after commits a scheduled job checks the whole materialised world again,
+/// one dependency-complete batch per run, so no run holds the whole check. A newer revision restarts it. status is
+/// running, passed or failed; batch is the next batch to check and batches the plan's count; refusals is the compiler's
+/// report, or why the world could not be read, when it failed. started_ms and finished_ms are transaction times.
+#[table(accessor = store_audit)]
+#[derive(Clone, Debug, PartialEq)]
+pub struct StoreAudit {
+    #[primary_key]
+    pub singleton: u8,
+    pub revision: u64,
+    pub status: String,
+    pub batch: u64,
+    pub batches: u64,
+    pub refusals: String,
+    pub started_ms: u64,
+    pub finished_ms: u64,
+}
+/// The audit's checked prefix between runs, as the load keeps its own: the saved session and its catalogue identity.
+#[table(accessor = audit_state)]
+#[derive(Clone, Debug, PartialEq)]
+pub struct AuditState {
+    #[primary_key]
+    pub singleton: u8,
+    pub catalogues: String,
+    pub bytes: Vec<u8>,
+}
 /// Only database rows are copied for native transaction snapshots; a copied store restores its own session.
 #[derive(Default)]
 pub struct SessionCache(Option<(u64, Session)>);
@@ -296,6 +322,13 @@ pub trait Backend {
     fn record_live(&mut self, row: LiveRecord, drop: &[u64]) -> Result<u64, String>;
     /// Replaces the live-state record with `row`'s seq by `row`, and drops the records `drop` names, in one transaction.
     fn update_live(&mut self, row: LiveRecord, drop: &[u64]) -> Result<(), String>;
+    /// The store audit's report (goal 26).
+    fn audit(&self) -> Option<StoreAudit>;
+    /// The checked prefix the audit carries to its next batch.
+    fn audit_state(&self) -> Option<AuditState>;
+    /// Replaces the audit's report and its carried prefix (None clears it) in one transaction; with `more`, schedules
+    /// the next run.
+    fn commit_audit(&mut self, audit: StoreAudit, state: Option<AuditState>, more: bool) -> Result<(), String>;
     /// One profile's effect requests, in id order (goal 25c).
     fn requests(&self, profile: &str) -> Vec<EffectRequest>;
     /// Replaces the effect request with `row`'s id by `row`.
@@ -1342,31 +1375,160 @@ pub fn emit_app_image(store: &mut impl Backend) -> Result<(),String> {
     store.commit(Patch { world, image, notification, ..Patch::default() })
 }
 
+/// The capsules one audit run checks at most, unless a source document or a reference cycle is larger: the load batch
+/// size spike S4 measured within the Fork's reducer limits (fork/capsule-store/measure.py, --batch-capsules).
+pub const AUDIT_BATCH_CAPSULES: usize = 4096;
+
+/// The scheduled audit's work (goal 26): check the next batch of the materialised world on the prefix the last run
+/// checked, as an ordered load does, and record the verdict once the last batch is checked. A world that moved on since
+/// the last run restarts the audit at the new revision; one already audited is left alone. Gives whether another run is
+/// due. The verdict equals a full check of the world, since each batch closes its forward references and the load's
+/// checked prefix is the same check.
+pub fn audit_store(store: &mut impl Backend, batch_capsules: usize) -> Result<bool,String> {
+    let world = store.world();
+    if !world.ready { return Ok(false); }
+    let now = store.now_ms();
+    let fresh = StoreAudit { singleton:0, revision:world.revision, status:"running".into(), batch:0, batches:0,
+        refusals:String::new(), started_ms:now, finished_ms:0 };
+    let mut audit = match store.audit() {
+        Some(audit) if audit.revision == world.revision && audit.status != "running" => return Ok(false),
+        Some(audit) if audit.revision == world.revision => audit,
+        _ => fresh.clone(),
+    };
+    // A prefix that can't be restored (a newer compiler, a lost row) is no finding about the world: start again.
+    let carried = match (audit.batch, store.audit_state()) {
+        (0, _) => Some(Session::from_documents(embedded::SCHEMAS, embedded::INDEX, &[])),
+        (_, Some(state)) => {
+            let mut binding = expected_binding(&world);
+            binding.catalogues = state.catalogues;
+            Session::restore_state(&state.bytes, &binding).ok()
+        }
+        _ => None,
+    };
+    let Some(mut session) = carried else { return store.commit_audit(fresh, None, true).map(|_| true) };
+    let outcome = (|| -> Result<Option<AuditState>,String> {
+        let documents = audited_documents(store.rows())?;
+        let plan = order_load(&documents, batch_capsules)?;
+        audit.batches = plan.len() as u64;
+        let index = audit.batch as usize;
+        let batch = plan.get(index).ok_or_else(|| format!("audit batch {index} is past the world's {} batches", plan.len()))?;
+        let checked = session.load_documents(&borrowed(batch), world.revision);
+        if !checked.accepted() { return Err(report(&checked)); }
+        if index + 1 < plan.len() {
+            let catalogues = session.state_binding(world.revision).catalogues;
+            return Ok(Some(AuditState { singleton:0, catalogues, bytes:session.save_state(world.revision)? }));
+        }
+        // The stored person state and lasting values are checked against the whole world, as a rebuilt session holds them.
+        seed_held(&mut session, store, world.revision)?;
+        Ok(None)
+    })();
+    match outcome {
+        Ok(Some(state)) => { audit.batch += 1; store.commit_audit(audit, Some(state), true).map(|_| true) }
+        Ok(None) => {
+            audit.batch = audit.batches; audit.status = "passed".into(); audit.finished_ms = now;
+            store.commit_audit(audit, None, false).map(|_| false)
+        }
+        Err(refusals) => {
+            audit.status = "failed".into(); audit.refusals = refusals; audit.finished_ms = now;
+            store.commit_audit(audit, None, false).map(|_| false)
+        }
+    }
+}
+/// The world the audit checks: every stored document except the change sets kept beside it (the shipped examples of
+/// proposed changes). Those are proposals, not world content; checking one tries it against the whole world, which at
+/// 50,000 capsules costs about a full check per run and no reducer call fits, while the schema suite checks the
+/// examples on every build. Every row is still read, so an unreadable change set is still named.
+pub fn audited_documents(rows: Rows) -> Result<Vec<(String, String)>, String> {
+    Ok(materialize_values(rows)?.into_iter().filter(|(_, doc)| doc["schema"] != "capsuleer/change-set@1")
+        .map(|(name, doc)| (name, doc.to_string())).collect())
+}
+/// The store audit's report, read by the module's procedure and the native harness.
+pub fn store_audit(store: &impl Backend) -> Option<StoreAudit> { store.audit() }
+
+fn order_load(documents: &[(String,String)], batch_capsules: usize) -> Result<Vec<Vec<(String,String)>>,String> {
+    use std::collections::{BTreeSet, HashMap};
+    let parsed: Vec<Value> = documents.iter().map(|(_,text)| serde_json::from_str(text).map_err(|e|e.to_string())).collect::<Result<_,_>>()?;
+    let mut providers: HashMap<String,BTreeSet<usize>> = HashMap::new();
+    for (index, doc) in parsed.iter().enumerate() {
+        let mut declare = |name: &str| { if !name.is_empty() { providers.entry(name.into()).or_default().insert(index); } };
+        for field in ["id", "name"] { if let Some(id) = doc[field].as_str() { declare(id); } }
+        if doc["schema"] == "capsuleer/setting-value@1" { declare(&setting_id(doc)); }
+        for field in ["capsules", "settings", "types", "units", "events", "effects", "ops", "renderers"] {
+            for value in doc[field].as_array().into_iter().flatten() {
+                for key in ["id", "name"] { if let Some(id) = value[key].as_str() { declare(id); } }
+            }
+        }
+        if doc["schema"] == "capsuleer/package@1" || doc["schema"] == "capsuleer/text@1" {
+            let field = if doc["schema"] == "capsuleer/text@1" { "entries" } else { "text" };
+            for key in doc[field].as_object().into_iter().flat_map(|v|v.keys()) { declare(key); }
+        }
+    }
+    fn references(value: &Value, providers: &HashMap<String,BTreeSet<usize>>, last: &mut usize) {
+        match value {
+            Value::String(name) => if let Some(indices) = providers.get(name) { if let Some(index) = indices.last() { *last = (*last).max(*index); } },
+            Value::Array(items) => for item in items { references(item, providers, last); },
+            Value::Object(items) => for (name,item) in items {
+                if let Some(indices) = providers.get(name) { if let Some(index) = indices.last() { *last = (*last).max(*index); } }
+                references(item, providers, last);
+            },
+            _ => (),
+        }
+    }
+    let mut through: Vec<_> = (0..parsed.len()).collect();
+    for (i,doc) in parsed.iter().enumerate() { references(doc, &providers, &mut through[i]); }
+    // A change set's set and reset entries address stored values, which declare no id or name of their own.
+    for (i,doc) in parsed.iter().enumerate().filter(|(_,doc)| doc["schema"] == "capsuleer/change-set@1") {
+        let addresses = list(&doc["set"]).iter().map(|entry| setting_id(&entry["value"])).chain(list(&doc["reset"]).iter().map(setting_id));
+        for address in addresses {
+            if let Some(index) = providers.get(&address).and_then(|indices| indices.last()) { through[i] = through[i].max(*index); }
+        }
+    }
+    let count = |doc: &Value| if doc["schema"] == "capsuleer/capsule@1" { 1 } else { doc["capsules"].as_array().map_or(0,Vec::len) };
+    let mut batches = vec![];
+    let mut start = 0;
+    while start < documents.len() {
+        let (mut end, mut scanned, mut capsules) = (start, start, 0);
+        loop {
+            while scanned <= end {
+                end = end.max(through[scanned]);
+                capsules += count(&parsed[scanned]); scanned += 1;
+            }
+            if end + 1 == documents.len() || capsules + count(&parsed[end+1]) > batch_capsules { break; }
+            end += 1;
+        }
+        batches.push(documents[start..=end].to_vec()); start = end + 1;
+    }
+    Ok(batches)
+}
+
 /// Recreate named compiler inputs in their original order, keeping capsules and locale entries in their tables.
 pub fn materialize(rows: Rows) -> Result<Vec<(String, String)>, String> {
+    Ok(materialize_values(rows)?.into_iter().map(|(name, doc)| (name, doc.to_string())).collect())
+}
+fn materialize_values(rows: Rows) -> Result<Vec<(String, Value)>, String> {
     let mut docs: BTreeMap<u64, (String, Value)> = rows.documents.into_iter().filter(|d| d.active).map(|d| {
-        serde_json::from_str(&d.template).map(|v| (d.ordinal,(d.name,v))).map_err(|e| e.to_string())
+        serde_json::from_str(&d.template).map(|v| (d.ordinal,(d.name.clone(),v))).map_err(|e| format!("source document {} ({}): {e}", d.ordinal, d.name))
     }).collect::<Result<_,_>>()?;
     let mut capsules = rows.capsules;
     capsules.sort_by_key(|c| (c.document,c.slot));
     for c in capsules {
-        let (_, doc) = docs.get_mut(&c.document).ok_or("capsule has no source document")?;
-        let value: Value = serde_json::from_str(&c.body).map_err(|e| e.to_string())?;
+        let (_, doc) = docs.get_mut(&c.document).ok_or_else(|| format!("capsule {} has no source document", c.id))?;
+        let value: Value = serde_json::from_str(&c.body).map_err(|e| format!("capsule {}: {e}", c.id))?;
         if c.standalone { *doc = value; }
-        else { doc["capsules"].as_array_mut().ok_or("capsule's document is not a package or core catalogue")?.push(value); }
+        else { doc["capsules"].as_array_mut().ok_or_else(|| format!("capsule {}'s document is not a package or core catalogue", c.id))?.push(value); }
     }
     let mut text = rows.text;
     text.sort_by(|a,b| a.id.cmp(&b.id));
     for t in text {
-        let (_, doc) = docs.get_mut(&t.document).ok_or("text has no source document")?;
+        let (_, doc) = docs.get_mut(&t.document).ok_or_else(|| format!("text {} has no source document", t.id))?;
         let field = if doc["schema"] == "capsuleer/text@1" { "entries" } else { "text" };
         doc[field][&t.key] = json!(t.value);
     }
     for v in rows.settings {
-        let (_, doc) = docs.get_mut(&v.document).ok_or("setting value has no source document")?;
-        *doc = serde_json::from_str(&v.body).map_err(|e| e.to_string())?;
+        let (_, doc) = docs.get_mut(&v.document).ok_or_else(|| format!("setting value {} has no source document", v.id))?;
+        *doc = serde_json::from_str(&v.body).map_err(|e| format!("setting value {}: {e}", v.id))?;
     }
-    Ok(docs.into_values().map(|(n,v)| (n,v.to_string())).collect())
+    Ok(docs.into_values().collect())
 }
 fn split(ordinal: u64, name: String, text: String, out: &mut Rows) -> Result<(), String> {
     let mut doc: Value = serde_json::from_str(&text).map_err(|e| e.to_string())?;

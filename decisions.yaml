@@ -1449,6 +1449,38 @@ decisions:
       - "fork/capsule-store: history(limit, person), revision_at and setting_values_as_of_time, with their procedures; app/src/store.ts loadHistory sends the profile and settingValuesAsOfTime reads by time; the app's bindings are regenerated."
       - "A time picker, the diff between two times and the redraw are later slices of goal 24."
       - "A change set that mixes the reader's entries with another person's shows the reader its maker, name and intent, which can describe the other person's change (PRD/triage.md)."
+  - id: store_audit_in_batches
+    date: "2026-11-11"
+    title: The store audits itself after commits by checking the whole materialised world again, one load-sized batch per scheduled run, and keeps one report
+    status: accepted
+    context: >-
+      Goal 26 slice a (REQ-0024, REQ-0025, ARC-0014) - "ARC-0014's periodic full check runs as an audit after commits, in
+      batches, and passes at 50,000 capsules". A change set's reducer checks only what the change can affect, with the
+      same verdict as a full check of a sound world; a row changed outside the reducers (a database write, a bad restore)
+      is never looked at again, so nothing would ever say the stored world no longer passes its own rules.
+    decision: >-
+      Decided by the builder (wwud; owner can overturn). A commit that tells clients of a new revision, or seals a load,
+      schedules the audit (one outstanding job coalesces them). Each run materialises the stored rows, plans them as an
+      ordered load does (each batch closes its forward references, at 4096 capsules, the load batch size spike S4
+      measured within the reducer limits), checks the next batch on the prefix the last run checked and saves that
+      prefix in its own table, so no run holds the whole check. After the last batch the stored person state and lasting
+      values are held against the whole world, as a rebuilt session holds them. The report is one row (revision,
+      running, passed or failed, batch of batches, the compiler's report or the row that could not be read, and when);
+      a world that moved on restarts it, and a prefix that can't be restored restarts it rather than failing. Clients
+      and scripts read it through the procedure read_store_audit; a failure is also logged as STORE_AUDIT_FAILED. The
+      audit writes nothing but its own rows: repairing a corrupted store stays a person's decision. The audit checks
+      every stored document except the change sets kept beside the world (the shipped examples of proposed changes,
+      loaded with the baseline): those are proposals, not world content, and each one that adds a type, sets a
+      setting or revises a catalogue is tried against the whole world. Profiled on the 50,000-capsule world, those four
+      trials made each batch cost a full check (batch 3 14.1 s, 12.7 s of it re-trying the examples; batch 13 160 s),
+      and a full check of that world doesn't fit a reducer call (spike S4, HTTP 402 on build 94). The schema suite
+      checks the examples on every build; an unreadable change set row is still named.
+    consequences:
+      - "fork/capsule-store: tables store_audit and audit_state, Backend audit, audit_state and commit_audit, audit_store and store_audit; module.rs schedules audit_job after such commits and runs one batch per job; materialize names the row it can't read; order_load moved from native.rs so the module can plan with it."
+      - "fork/capsule-store/tests/store_audit.rs; tests/spike.rs measure_audit measures each run on a generated world."
+      - "The app doesn't show the report yet; it is read through the procedure."
+      - "The audit's job row takes its id from a sequence: the Fork deletes a scheduled run's row only after the run, so the run that schedules the next batch must not count its own row as outstanding."
+      - "A world load still re-tries the example change sets after every batch, so a 50,000-capsule load has slowed since spike S4; on PRD/triage.md."
   - id: screen_check_on_drawn_store_image
     date: "2026-11-10"
     title: The screen check draws a store-backed app's image from a snapshot of the store's image, the profile's stored values and the profile
