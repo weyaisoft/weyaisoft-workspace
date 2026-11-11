@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 15,
+  "revision": 16,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -568,10 +568,10 @@
     },
     {
       "id": "REQ-0010",
-      "revision": 4,
+      "revision": 5,
       "kind": "requirement",
       "title": "Access token",
-      "description": "The access token is an ES256 JWT. It travels in the __Host-evo_session cookie to page routes (REQ-0042) and as Authorization: Bearer to backends. The cookie is HttpOnly, so the browser's script gets the token from the server render (REQ-0047) or from POST {basePath}/token and holds it in memory. It lasts 5 minutes by default, configurable from 1 to 15 minutes. Claims: iss (exactly publicUrl, REQ-0046), aud (the appId setting, default the origin of publicUrl, REQ-0055; always checked), sub (our user id), sid, iat, nbf, exp, jti, v: 1, name and picture. Between refreshes only iat, nbf, exp and jti change, so Convex queries do not re-run. Size: name is cut to 128 characters at a code-point boundary, and picture is left out unless it is an https URL of at most 512 characters, so the custom claims (name, picture, sid and v) stay within the spec's 1.2 KB and the session cookie, name and attributes included, stays under the browsers' 4 KB cookie limit. Check: a user whose name is 300 four-byte characters and whose avatar URL is 600 characters gets a token whose custom claims serialise to at most 1,200 bytes and whose Set-Cookie header is under 4,096 bytes.",
+      "description": "The access token is an ES256 JWT. It travels in the __Host-evo_session cookie to page routes (REQ-0042) and as Authorization: Bearer to backends. The cookie is HttpOnly, so the browser's script gets the token from the server render (REQ-0047) or from POST {basePath}/token and holds it in memory. It lasts 5 minutes by default, configurable from 1 to 15 minutes. Claims: iss (exactly publicUrl, REQ-0046), aud (the appId setting, default the origin of publicUrl, REQ-0055; always checked), sub (our user id), sid, iat, nbf, exp, jti, v: 1, name and picture. Between refreshes only iat, nbf, exp and jti change, so Convex queries do not re-run. Size: control characters U+0000 to U+001F are dropped from name and each lone surrogate becomes U+FFFD, then name is cut to 128 characters, a character being one UTF-16 unit and a surrogate pair never split; picture is left out unless it is an https URL of at most 512 characters in which every character is visible ASCII other than \" and \\; so the custom claims (name, picture, sid and v) stay within the spec's 1.2 KB and the session cookie, name and attributes included, stays under the browsers' 4 KB cookie limit. Measured for the worst name and picture these rules allow: 957 bytes of custom claims and a 1,776-byte Set-Cookie header, with publicUrl https://app.example.com/auth and a 15-character user id. Check: a user whose name is 300 four-byte characters and whose avatar URL is 600 characters gets a token whose custom claims serialise to at most 1,200 bytes and whose Set-Cookie header is under 4,096 bytes.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -630,6 +630,10 @@
         {
           "revision": 4,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 5,
+          "summary": "The two size rules as built and reviewed (records pass 3, point B): a character is one UTF-16 unit and a surrogate pair is never split, control characters are dropped and lone surrogates replaced before the cut, and the picture must be visible ASCII other than a double quote or backslash; the measured worst case is recorded."
         }
       ],
       "evidence": []
@@ -1235,10 +1239,10 @@
     },
     {
       "id": "REQ-0019",
-      "revision": 9,
+      "revision": 10,
       "kind": "requirement",
       "title": "Rate limiting",
-      "description": "Requests are rate-limited by fixed-window counters kept in storage, written here with no library. A limit that trips refuses the request with Retry-After and resets when its window ends. A plain start has no bucket and writes no storage, except the two fallback buckets when it refuses a redirect: redirect_fallback_site (key redirect_fallback_site:all), 100 per 600 s across the site, is hit first, and redirect_fallback per client address, 1 per 600 s, only when redirect_fallback_site admits, so above 100 per 600 s neither bucket writes a row (REQ-0016, recheck finding 4). A start with intent=reverify touches no bucket either: with a refresh candidate whose MAC verifies it runs its storage read and acts on the outcome, and without one it makes no storage call (review 8 ruling Q1, which replaces review 5 item a; review 7 ruling B). A request that carries nothing to check (no oauth cookie at the callback, no refresh value whose MAC verifies at the handshake, POST {basePath}/token, POST {basePath}/signout, reverify start or the sign-in revocation, no Bearer token at GET {basePath}/me or GET {basePath}/sessions) and a request refused by the Origin check count toward no bucket, so a cross-site page cannot spend a visitor's buckets with cookieless requests (finding N2). callback_refusal counts per client address only the exchanges that are refused after the oauth cookie opened, so many users behind one address are not limited by each other's successes; successful refresh exchanges are limited per session (session_refresh), and successful sign-ins per provider account (sign_in_account). GET {basePath}/me and GET {basePath}/sessions when they carry a Bearer token count per client address (self_read), and the self-service POSTs per session (self_service). A request whose refresh values all fail the MAC check is junk: it makes no storage call, counts toward no bucket and gets the route's generic nothing-matched refusal (review 7 ruling B); junk still costs one HTTP action call, which is host-level abuse the product does not try to solve, and the docs say so. The handshake, POST {basePath}/token, POST {basePath}/signout and reverify start have no per-address bucket (review 8 ruling Q1): junk makes no storage call and counts nowhere; a candidate whose MAC verifies is always read and its outcome is acted on in full (a live match rotates under the per-session success limit (session_refresh), reuse revokes, any other refusal gets the generic refusal); nothing shared can be tripped, so a caller on the same public address cannot switch off reuse detection or block another user's refresh. There is no per-session refusal bucket: every refused request with a valid candidate costs the same small fixed set of reads, the session and its user, whatever the number of candidates (review 7 detail 8, review 8 ruling Q1); someone holding a real token, even one from a revoked session, can make the server do the small fixed set of reads (the session and its user) per request with no limit from the product; raw request volume is left to the host's rate limiting (REQ-0082). There are seven buckets. Each name is the setting rateLimits.<name>.{limit, windowSeconds} and the prefix of the bucket's storage keys (review 9 ruling 1). Name, subject and default: redirect_fallback_site, the whole site (subject all), 100 per 600 s; redirect_fallback, client address, 1 per 600 s; callback_refusal, client address, 20 per 600 s; sign_in_account, provider account, 10 per 600 s; session_refresh, session (token and handshake), 60 per 600 s; self_read, client address (GET {basePath}/me and GET {basePath}/sessions carrying a Bearer token), 300 per 600 s; self_service, session (the self-service POSTs), 30 per 600 s. The client address is hashed (REQ-0045). The order on token and handshake is: the session is live, then the verified candidates are classified (current, grace, reuse or newer, REQ-0081), then the session_refresh bucket, so a tripped limit never hides a reuse. Every counter row carries an expiry. A limiter write deletes only its own key's row, and only when that row's window has ended; other expired rows are removed by a batched cleanup of at most 1,000 rows per run behind a singleton guard, so rows from addresses that never return do not pile up and limiter writes do not contend for the same old rows (finding N3). Users who share one client address can still use up each other's per-address buckets, callback_refusal and self_read, the bucket of GET {basePath}/me and GET {basePath}/sessions, and the security model says so (REQ-0082). The limits are settings with defaults (REQ-0055). Check: refused callbacks from one address trip callback_refusal for that address while successful sign-ins from the same address do not; a reused token behind a tripped session_refresh bucket is still detected and revokes the session; every 429 carries Retry-After; expired counter rows are removed by the batched cleanup, and a limiter write deletes no row but its own; cookieless requests to start, callback and handshake with valid redirects touch no bucket and write no row; two concurrent cleanup triggers leave one scheduled chain; a plain start, a reverify start without candidates and a reverify start refused after its read touch no bucket and write no limiter row; with redirect_fallback_site:all tripped, a fallback from a new address writes no row; requests with 0, 1 and 50 junk refresh values make no storage call and write no bucket row at handshake, POST {basePath}/token, sign-out, reverify start and sign-in; requests with a valid candidate refused after the read write no limiter row at the handshake, POST {basePath}/token, sign-out and reverify start, and after 1,000 of them from one address a reused token sent from that address is still detected and revokes its session, and a live token sent from it still rotates.",
+      "description": "Requests are rate-limited by fixed-window counters kept in storage, written here with no library. A limit that trips refuses the request with Retry-After and resets when its window ends. A plain start has no bucket and writes no storage, except the two fallback buckets when it refuses a redirect: redirect_fallback_site (key redirect_fallback_site:all), 100 per 600 s across the site, is hit first, and redirect_fallback per client address, 1 per 600 s, only when redirect_fallback_site admits, so above 100 per 600 s neither bucket writes a row (REQ-0016, recheck finding 4). A start with intent=reverify touches no bucket either: with a refresh candidate whose MAC verifies it runs its storage read and acts on the outcome, and without one it makes no storage call (review 8 ruling Q1, which replaces review 5 item a; review 7 ruling B). A request that carries nothing to check (no oauth cookie at the callback, no refresh value whose MAC verifies at the handshake, POST {basePath}/token, POST {basePath}/signout, reverify start or the sign-in revocation, no Bearer token at GET {basePath}/me or GET {basePath}/sessions) and a request refused by the Origin check count toward no bucket, so a cross-site page cannot spend a visitor's buckets with cookieless requests (finding N2). callback_refusal counts per client address only the exchanges that are refused after the oauth cookie opened (after the cookie's value opened and matched the query's state, so a wrong state never counts), so many users behind one address are not limited by each other's successes; successful refresh exchanges are limited per session (session_refresh), and successful sign-ins per provider account (sign_in_account). GET {basePath}/me and GET {basePath}/sessions when they carry a Bearer token count per client address (self_read), and the self-service POSTs per session (self_service). A request whose refresh values all fail the MAC check is junk: it makes no storage call, counts toward no bucket and gets the route's generic nothing-matched refusal (review 7 ruling B); junk still costs one HTTP action call, which is host-level abuse the product does not try to solve, and the docs say so. The handshake, POST {basePath}/token, POST {basePath}/signout and reverify start have no per-address bucket (review 8 ruling Q1): junk makes no storage call and counts nowhere; a candidate whose MAC verifies is always read and its outcome is acted on in full (a live match rotates under the per-session success limit (session_refresh), reuse revokes, any other refusal gets the generic refusal); nothing shared can be tripped, so a caller on the same public address cannot switch off reuse detection or block another user's refresh. There is no per-session refusal bucket: every refused request with a valid candidate costs the same small fixed set of reads, the session and its user, whatever the number of candidates (review 7 detail 8, review 8 ruling Q1); someone holding a real token, even one from a revoked session, can make the server do the small fixed set of reads (the session and its user) per request with no limit from the product; raw request volume is left to the host's rate limiting (REQ-0082). There are seven buckets. Each name is the setting rateLimits.<name>.{limit, windowSeconds} and the prefix of the bucket's storage keys (review 9 ruling 1). Name, subject and default: redirect_fallback_site, the whole site (subject all), 100 per 600 s; redirect_fallback, client address, 1 per 600 s; callback_refusal, client address, 20 per 600 s; sign_in_account, provider account, 10 per 600 s; session_refresh, session (token and handshake), 60 per 600 s; self_read, client address (GET {basePath}/me and GET {basePath}/sessions carrying a Bearer token), 300 per 600 s; self_service, session (the self-service POSTs), 30 per 600 s. The client address is hashed (REQ-0045). The order on token and handshake is: the session is live, then the verified candidates are classified (current, grace, reuse or newer, REQ-0081), then the session_refresh bucket, so a tripped limit never hides a reuse. Every counter row carries an expiry. A limiter write deletes only its own key's row, and only when that row's window has ended; other expired rows are removed by a batched cleanup of at most 1,000 rows per run behind a singleton guard, so rows from addresses that never return do not pile up and limiter writes do not contend for the same old rows (finding N3). Users who share one client address can still use up each other's per-address buckets, callback_refusal and self_read, the bucket of GET {basePath}/me and GET {basePath}/sessions, and the security model says so (REQ-0082). The limits are settings with defaults (REQ-0055). Check: refused callbacks from one address trip callback_refusal for that address while successful sign-ins from the same address do not; a reused token behind a tripped session_refresh bucket is still detected and revokes the session; every 429 carries Retry-After; expired counter rows are removed by the batched cleanup, and a limiter write deletes no row but its own; cookieless requests to start, callback and handshake with valid redirects touch no bucket and write no row; two concurrent cleanup triggers leave one scheduled chain; a plain start, a reverify start without candidates and a reverify start refused after its read touch no bucket and write no limiter row; with redirect_fallback_site:all tripped, a fallback from a new address writes no row; requests with 0, 1 and 50 junk refresh values make no storage call and write no bucket row at handshake, POST {basePath}/token, sign-out, reverify start and sign-in; requests with a valid candidate refused after the read write no limiter row at the handshake, POST {basePath}/token, sign-out and reverify start, and after 1,000 of them from one address a reused token sent from that address is still detected and revokes its session, and a live token sent from it still rotates.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -1350,6 +1354,10 @@
         {
           "revision": 9,
           "summary": "Named the rate-limit buckets by the names of review 9 ruling 1 (redirect_fallback_site, redirect_fallback, callback_refusal, sign_in_account, session_refresh, self_read, self_service) where this item described one: the seven buckets with their setting keys rateLimits.<name>.{limit, windowSeconds}, subjects and defaults. Named the rate-limit buckets by the names of review 9 ruling 1 (redirect_fallback_site, redirect_fallback, callback_refusal, sign_in_account, session_refresh, self_read, self_service) where this item described one."
+        },
+        {
+          "revision": 10,
+          "summary": "Lead ruling of the third builds (BRN-0060, records pass 3, point A): refused after the oauth cookie opened means after the value opened and its state matched, so a wrong state never counts."
         }
       ],
       "evidence": []
@@ -3118,8 +3126,8 @@
         {
           "id": "REQ-0019",
           "relation": "derives_from",
-          "reviewed_revision": 9,
-          "review_note": "Read r9: Named the rate-limit buckets by the names of review 9 ruling 1 (redirect_fallback_site, redirect_fallback, callback_refusal, sign_in_account, session_refresh, self_read, self_service) where this item described one: the seven buckets with their setting keys rateLimits.<name>.{limit, windowSeconds}, subjects and defaults. Named the rate-limit buckets by the names of review 9 ruling 1 (redirect_fallback_site, redirect_fallback, callback_refusal, sign_in_account, session_refresh, self_read, self_service) where this item described one. No change needed here: the bucket names label the same buckets, subjects and defaults; nothing here describes a bucket without its name."
+          "reviewed_revision": 10,
+          "review_note": "Read REQ-0019 r10 (records pass 3): when callback_refusal counts; no change needed here."
         },
         {
           "id": "BRN-0041",
@@ -3225,8 +3233,8 @@
         {
           "id": "REQ-0010",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0010 r3: adds the 1.2 KB claim limit (name cut to 128 characters, picture only if https and at most 512) and names appId as aud. Checked against this item; no change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0010 r5 (records pass 3): the size rules as built and the measured worst case; no change needed here."
         }
       ],
       "history": [
@@ -4098,10 +4106,10 @@
     },
     {
       "id": "REQ-0058",
-      "revision": 6,
+      "revision": 7,
       "kind": "requirement",
       "title": "Storage adapter interface and an in-memory adapter",
-      "description": "Storage sits behind an adapter interface that covers every record of REQ-0020 and every write the auth flows make. Each operation is atomic and serializable: its effect equals some serial order of operations, so two exchanges of one token cannot both see it unused. The in-memory adapter runs one operation at a time; a SQL adapter uses SERIALIZABLE isolation or locks the session row. Operations read the time themselves and take no time argument. Phase 1 ships two adapters: the Convex adapter and an in-memory adapter for tests. The in-memory adapter implements the whole interface, and core's own tests run on it (REQ-0071). The app never writes the auth records except through the adapter. Check: two exchanges of one token started together on the in-memory adapter give one rotation and one grace or reuse outcome, never two rotations.",
+      "description": "Storage sits behind an adapter interface that covers every record of REQ-0020 and every write the auth flows make. Each operation is atomic and serializable: its effect equals some serial order of operations, so two exchanges of one token cannot both see it unused. The in-memory adapter runs one operation at a time; a SQL adapter uses SERIALIZABLE isolation or locks the session row. Each operation reads the time, its settings and its hooks from the transaction the adapter gives it, one time for the whole operation, and takes no time or settings argument. Phase 1 ships two adapters: the Convex adapter and an in-memory adapter for tests. The in-memory adapter implements the whole interface, and core's own tests run on it (REQ-0071). The app never writes the auth records except through the adapter. Check: two exchanges of one token started together on the in-memory adapter give one rotation and one grace or reuse outcome, never two rotations.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -4184,6 +4192,10 @@
         {
           "revision": 6,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 7,
+          "summary": "Brought in line with ARC-0005 (records pass 3, point E): the transaction also gives the settings and hooks, and no operation takes a settings argument."
         }
       ],
       "evidence": []
@@ -4263,10 +4275,10 @@
     },
     {
       "id": "REQ-0060",
-      "revision": 6,
+      "revision": 7,
       "kind": "requirement",
       "title": "The evo-auth command line",
-      "description": "evo-auth, core's bin entry, provides these commands. init writes a config skeleton and .env.example and prints the install command for the release tarballs (REQ-0074). keys generate writes a new key pair; keys rotate publishes the new public key beside the old ones; keys activate switches signing to the new key once the operator confirms every verifier has the new public set (REQ-0011). The keys commands write only to a file that git check-ignore confirms is ignored, create it with mode 0600, and never print key material. check validates the config and env and reports what is missing or weak without printing any secret value: it prints the exact callback URL to register with each provider, warns prominently that wildcard redirect matching must be off on the GitHub OAuth app (REQ-0089), prints which client-address mode is active (REQ-0045), compares the local public keys with {publicUrl}/.well-known/jwks.json and with the Convex environment's and flags any difference, and flags an active key whose thumbprint is missing from the public set. On a fresh clone, check reports every missing setting by name (REQ-0071). Check: keys generate refuses a target file that git does not ignore; the file it writes has mode 0600; no command's output holds key material; check reports a stale or drifted public set.",
+      "description": "evo-auth, core's bin entry, provides these commands. init writes a config skeleton and .env.example and prints the install command for the release tarballs (REQ-0074). keys generate writes a new key pair; keys rotate publishes the new public key beside the old ones; keys activate switches signing to the new key once the operator confirms every verifier has the new public set (REQ-0011). The keys commands write only to a file that git check-ignore confirms is ignored, create it with mode 0600, and never print key material. check validates the config and env and reports what is missing or weak without printing any secret value: it prints the exact callback URL to register with each provider, warns prominently that wildcard redirect matching must be off on the GitHub OAuth app (REQ-0089), prints which client-address mode is active, by the names proxy, connection_address or convex_dev_metadata (REQ-0045), compares the local public keys with {publicUrl}/.well-known/jwks.json and with the Convex environment's and flags any difference, and flags an active key whose thumbprint is missing from the public set. On a fresh clone, check reports every missing setting by name (REQ-0071). Check: keys generate refuses a target file that git does not ignore; the file it writes has mode 0600; no command's output holds key material; check reports a stale or drifted public set.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -4357,6 +4369,10 @@
         {
           "revision": 6,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 7,
+          "summary": "The client-address mode names as built (records pass 3, point C)."
         }
       ],
       "evidence": []
@@ -4752,10 +4768,10 @@
     },
     {
       "id": "REQ-0066",
-      "revision": 6,
+      "revision": 7,
       "kind": "requirement",
       "title": "Refresh reuse grace window",
-      "description": "Within refresh.reuseGraceSeconds (default 30, maximum 60, 0 turns it off) the immediately previous refresh token may be exchanged again, which issues a sibling token for the same session. When one sibling is used for a normal rotation, the others are dropped from the session row. Any other reuse revokes the session: an older generation, the previous token outside the window, or a dropped sibling, which is a valid MAC on the previous generation whose nonce hash is not the one that started the last rotation (review 7 detail 5). Every reuse and every revocation is recorded in authEvents. The browser's Web Locks single flight stays in place (REQ-0043). During the window every token able to start a normal rotation belongs to the current generation: its nonce hash is in currentNonceHashes (REQ-0020). A thief who replays the previous token inside the window is detected when the other party next presents its token; a thief who rotates while the honest user is idle keeps the session until then. A client that retries after the window has passed is treated as reuse, and with the window at 0 a failed sign, a lost response, a double reload or restored tabs each revoke the session and cost a sign-in; the docs say so (REQ-0082). Check: with the window at 30 seconds the previous token is accepted at 29 seconds and revokes the session at 31, and using one sibling drops the others, so presenting a dropped sibling inside the window revokes the session; with the window at 0 the previous token revokes at once.",
+      "description": "Within refresh.reuseGraceSeconds (default 30, maximum 60, 0 turns it off) the immediately previous refresh token may be exchanged again, which issues a sibling token for the same session. The window includes its last instant: the previous token is accepted while now minus its first use is at most the window, and a time earlier than its first use is never inside the window but reuse. When one sibling is used for a normal rotation, the others are dropped from the session row. Any other reuse revokes the session: an older generation, the previous token outside the window, or a dropped sibling, which is a valid MAC on the previous generation whose nonce hash is not the one that started the last rotation (review 7 detail 5). Every reuse and every revocation is recorded in authEvents. The browser's Web Locks single flight stays in place (REQ-0043). During the window every token able to start a normal rotation belongs to the current generation: its nonce hash is in currentNonceHashes (REQ-0020). A thief who replays the previous token inside the window is detected when the other party next presents its token; a thief who rotates while the honest user is idle keeps the session until then. A client that retries after the window has passed is treated as reuse, and with the window at 0 a failed sign, a lost response, a double reload or restored tabs each revoke the session and cost a sign-in; the docs say so (REQ-0082). Check: with the window at 30 seconds the previous token is accepted at 29 seconds and revokes the session at 31, and using one sibling drops the others, so presenting a dropped sibling inside the window revokes the session; with the window at 0 the previous token revokes at once.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -4847,6 +4863,10 @@
         {
           "revision": 6,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 7,
+          "summary": "Lead ruling of the third builds (BRN-0060, records pass 3, point D): the grace window includes its last instant, and a negative elapsed time is reuse, because the literal reading would stretch the window by the size of a clock step."
         }
       ],
       "evidence": []
@@ -5179,14 +5199,14 @@
         {
           "id": "REQ-0058",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read r5: Origins recomputed: BRN-0054, BRN-0055 now reachable through the review 8 links of its upstream items; contract unchanged."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0058 r7 (records pass 3): the transaction gives the time, settings and hooks; no change needed here."
         },
         {
           "id": "REQ-0060",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read r5: Origins recomputed: BRN-0054 now reachable through the review 8 links of its upstream items; contract unchanged."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0060 r7 (records pass 3): the mode names; no change needed here."
         },
         {
           "id": "REQ-0061",
@@ -5296,8 +5316,8 @@
         {
           "id": "REQ-0066",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read r5: Origins recomputed: BRN-0054, BRN-0055 now reachable through the review 8 links of its upstream items; contract unchanged."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0066 r7 (records pass 3): the grace window's edges; no change needed here."
         },
         {
           "id": "BRN-0046",
@@ -5467,8 +5487,8 @@
         {
           "id": "REQ-0060",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read r5: Origins recomputed: BRN-0054 now reachable through the review 8 links of its upstream items; contract unchanged."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0060 r7 (records pass 3): the mode names; no change needed here."
         }
       ],
       "history": [
@@ -5497,10 +5517,10 @@
     },
     {
       "id": "REQ-0075",
-      "revision": 7,
+      "revision": 8,
       "kind": "requirement",
       "title": "Sign-in start stores nothing: the attempt is sealed in the oauth cookie",
-      "description": "Start makes the state (256 bits) and the PKCE code_verifier and seals {state, codeVerifier, provider, redirect, intent, sessionId, exp} into __Host-{prefix}_oauth (REQ-0052) with AES-256-GCM: a random 96-bit IV for each seal, the cookie name as additional authenticated data, and a key derived by HKDF from the master secret with the label evo-auth/v1/oauth-flow (REQ-0056). exp is the start time plus 600 seconds. The cookie value is {exp}.{IV and ciphertext in base64url}. The callback checks the clear exp first and refuses an expired value without opening it, then opens it, refuses unless the sealed exp equals the clear one, compares the state in constant time, and clears the cookie. A truncated or malformed value gets the generic refusal. Start writes nothing to storage, so there is no pending-state cap or cleanup and a spoofed address cannot fill a table. Two sign-in tabs overwrite each other's cookie; the losing tab gets the generic refusal and a fresh sign-in link. The Convex spike's addendum verified AES-GCM and HKDF in an HTTP action on a local backend (BRN-0041); Convex cloud is unverified. If sealing fails there, the recorded fallback is review 3's row design: a counter document, a cap of at least 100,000, applied after a per-address bucket for start that exists only under that fallback. Under that fallback only, start stores and counts only when Sec-Fetch-Dest is document or the header is absent; any other destination is refused with no row written (recheck finding 5). A sealed payload with a 300-character redirect measured 750 characters. Check: a flipped byte, the value moved to another cookie name, a value sealed under another label's key, an expired clear exp and a sealed exp that differs from the clear one are each refused; after two starts the first tab's callback is refused with a sign-in link; start writes no storage row.",
+      "description": "Start makes the state (256 bits) and the PKCE code_verifier and seals {state, codeVerifier, provider, redirect, intent, sessionId, exp} into __Host-{prefix}_oauth (REQ-0052), intent being signin for a plain start and reverify for reverification and sessionId null for signin, with AES-256-GCM: a random 96-bit IV for each seal, the cookie name as additional authenticated data, and a key derived by HKDF from the master secret with the label evo-auth/v1/oauth-flow (REQ-0056). exp is the start time plus 600 seconds. The cookie value is {exp}.{IV and ciphertext in base64url}. The callback checks the clear exp first and refuses an expired value without opening it, then opens it, refuses unless the sealed exp equals the clear one, compares the state in constant time, and clears the cookie. A truncated or malformed value gets the generic refusal. Start writes nothing to storage, so there is no pending-state cap or cleanup and a spoofed address cannot fill a table. Two sign-in tabs overwrite each other's cookie; the losing tab gets the generic refusal and a fresh sign-in link. The Convex spike's addendum verified AES-GCM and HKDF in an HTTP action on a local backend (BRN-0041); Convex cloud is unverified. If sealing fails there, the recorded fallback is review 3's row design: a counter document, a cap of at least 100,000, applied after a per-address bucket for start that exists only under that fallback. Under that fallback only, start stores and counts only when Sec-Fetch-Dest is document or the header is absent; any other destination is refused with no row written (recheck finding 5). Measured: a reverify attempt with a 300-character redirect seals to a 747-character value, 763 bytes with the cookie name (TST-0048). Check: a flipped byte, the value moved to another cookie name, a value sealed under another label's key, an expired clear exp and a sealed exp that differs from the clear one are each refused; after two starts the first tab's callback is refused with a sign-in link; start writes no storage row.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -5621,6 +5641,10 @@
         {
           "revision": 7,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 8,
+          "summary": "Lead ruling of the third builds (BRN-0060, records pass 3, point A): the intent values signin and reverify are named and sessionId is null for signin; the measured size is the built test's."
         }
       ],
       "evidence": []
@@ -6082,10 +6106,10 @@
     },
     {
       "id": "REQ-0081",
-      "revision": 6,
+      "revision": 7,
       "kind": "requirement",
       "title": "Refresh cookies are matched to the session named in uat",
-      "description": "Defends against a refresh cookie planted from a sibling subdomain (review 3 ruling A). __Host-{prefix}_uat holds {signedInSeconds}.{sessionId} while signed in, where sessionId is the 22-character session id of REQ-0020, and 0 when signed out; a value of any other form counts as 0. The handshake, POST {basePath}/token, POST {basePath}/signout, reverification start and the revocation of a replaced session at sign-in (REQ-0007) use one matcher (review 4 ruling 1), in two parts. Handler part, in the route handler before any storage call (review 7 detail 1): H1, with uat 0 or malformed there are no candidates. H2, the reader returns, in Cookie-header order, every refresh value whose text before the first dot equals the session id in uat; other values are set aside. H3, the handler verifies each candidate in memory with verifyRefresh and the session id in uat (REQ-0008): a token whose sid differs from that session id byte for byte is junk, because H2's prefix filter alone is not a security boundary (review 8 detail 1), and otherwise its MAC must verify, with no cap on their number, and keeps each valid one as {generation, nonceHash}, dropping exact duplicates and keeping the first position. H4, with no valid candidate no storage operation runs and the request is treated as if it carried no refresh value: the route's nothing-matched outcome, with no bucket counted (review 7 ruling B). H5, otherwise the handler calls the route's storage operation with the session id and the valid candidates, in order. Storage part, inside that operation: M1, read the session and its user; no row matches nothing, and a session that is not live gives not_live with nothing written. M2, classify each candidate with c the session's currentGeneration: current is generation c with a nonce hash in currentNonceHashes; grace is generation c-1 with the nonce hash equal to previousNonceHash, the grace window above 0 and previousUsedAt within it (REQ-0066); reuse is a generation below c that is not grace, or generation c with a nonce hash the row does not hold; newer is a generation above c. M3 (review 7 ruling A): any reuse candidate makes the outcome reuse, whatever else the request carries, and the session is revoked as refresh_reuse; otherwise the first current or grace candidate in order is the match; otherwise nothing matches, and a newer generation revokes nothing. A valid MAC proves the server issued that token for this session after a committed change, so a reuse candidate is proof that a superseded token has come back, and no token history is kept or read (review 6 ruling 1). An honest browser sends two refresh values only after basePath is changed to a path nested under the old one; then each user is signed out once, and the docs say so (REQ-0082). Reuse is handled alike at the handshake, POST {basePath}/token, sign-out, reverification start and sign-in. A value whose MAC fails is junk: it never revokes anything, is as if it had not been sent, and the only cookie the product ever clears is its own. Every operation that acts on a refresh value (exchangeRefresh, signOut, reverifyStart, and completeSignIn for the replaced session) takes the session id with verified candidates of the type only core's verify function makes, never a bare session id, and is server-only; none of them revokes without a valid-MAC candidate (finding N1). The other revoking operations (revokeSession, revokeAllSessions, banUser, deleteUserStart and the sign_failed revocation) take ids that server code got from a verified Bearer token, an admin call, or the operation it just committed, never from a cookie (review 8 detail 2). Every refused request with a valid candidate costs the same small fixed set of reads, the session and its user, whatever the number of candidates, and no limiter row is read or written for it (REQ-0019, review 8 ruling Q1). Sign-out with no live match and no reuse revokes nothing, clears the session cookie, expires the product's own refresh cookie (host-only: Path={basePath}, no Domain) and sets uat to 0. Nothing is revoked on uat alone. Check: with a planted refresh cookie for another session and the victim's uat, the handshake rotates the victim's token and the planted value is untouched; with uat 0 and a planted refresh cookie, the handshake rotates nothing; a planted duplicate does not sign the victim out; requests carrying 0, 1 and 50 junk values and no valid one make zero storage calls and write no bucket row; the real token behind 0, 5 and 50 junk values carrying the victim's session id costs one session read and rotates; a valid old token of another live session sent with the victim's uat is junk and revokes nothing; a forged pair naming a known session, generation 0, a random nonce and a random MAC, sent with a valid Origin, revokes nothing at sign-out and at sign-in; sign-out with only a planted value revokes no session and expires the host-only refresh cookie; after a thief has rotated, the victim's old token in first, fifth and fiftieth place is detected by its MAC and generation, with no history lookup, and the session is revoked as refresh_reuse; a live token and a valid old one together revoke the session; two old tokens cause one revocation; a dropped sibling inside the window and a current-generation token with an unheld nonce are reuse; a newer generation revokes nothing; a revoked, expired or deleted session writes nothing; an old real token at sign-out and at sign-in is reuse, and a wrong MAC there is junk.",
+      "description": "Defends against a refresh cookie planted from a sibling subdomain (review 3 ruling A). __Host-{prefix}_uat holds {signedInSeconds}.{sessionId} while signed in, where sessionId is the 22-character session id of REQ-0020, and 0 when signed out; a value of any other form counts as 0. The handshake, POST {basePath}/token, POST {basePath}/signout, reverification start and the revocation of a replaced session at sign-in (REQ-0007) use one matcher (review 4 ruling 1), in two parts. Handler part, in the route handler before any storage call (review 7 detail 1): H1, with uat 0 or malformed there are no candidates. H2, the reader returns, in Cookie-header order, every refresh value whose text before the first dot equals the session id in uat; other values are set aside. H3, the handler verifies each candidate in memory with verifyRefresh and the session id in uat (REQ-0008): a token whose sid differs from that session id byte for byte is junk, because H2's prefix filter alone is not a security boundary (review 8 detail 1), and otherwise its MAC must verify, with no cap on their number, and keeps each valid one as {generation, nonceHash}, dropping exact duplicates and keeping the first position. H4, with no valid candidate no storage operation runs and the request is treated as if it carried no refresh value: the route's nothing-matched outcome, with no bucket counted (review 7 ruling B). H5, otherwise the handler calls the route's storage operation with the session id and the valid candidates, in order. Storage part, inside that operation: M1, read the session and its user; no row matches nothing, and a session that is not live gives not_live with nothing written. M2, classify each candidate with c the session's currentGeneration: current is generation c with a nonce hash in currentNonceHashes; grace is generation c-1 with the nonce hash equal to previousNonceHash, the grace window above 0 and now minus previousUsedAt from 0 up to and including the window (REQ-0066); reuse is a generation below c that is not grace, or generation c with a nonce hash the row does not hold; newer is a generation above c. M3 (review 7 ruling A): any reuse candidate makes the outcome reuse, whatever else the request carries, and the session is revoked as refresh_reuse; otherwise the first current or grace candidate in order is the match; otherwise nothing matches, and a newer generation revokes nothing. A valid MAC proves the server issued that token for this session after a committed change, so a reuse candidate is proof that a superseded token has come back, and no token history is kept or read (review 6 ruling 1). An honest browser sends two refresh values only after basePath is changed to a path nested under the old one; then each user is signed out once, and the docs say so (REQ-0082). Reuse is handled alike at the handshake, POST {basePath}/token, sign-out, reverification start and sign-in. A value whose MAC fails is junk: it never revokes anything, is as if it had not been sent, and the only cookie the product ever clears is its own. Every operation that acts on a refresh value (exchangeRefresh, signOut, reverifyStart, and completeSignIn for the replaced session) takes the session id with verified candidates of the type only core's verify function makes, never a bare session id, and is server-only; none of them revokes without a valid-MAC candidate (finding N1). The other revoking operations (revokeSession, revokeAllSessions, banUser, deleteUserStart and the sign_failed revocation) take ids that server code got from a verified Bearer token, an admin call, or the operation it just committed, never from a cookie (review 8 detail 2). Every refused request with a valid candidate costs the same small fixed set of reads, the session and its user, whatever the number of candidates, and no limiter row is read or written for it (REQ-0019, review 8 ruling Q1). Sign-out with no live match and no reuse revokes nothing, clears the session cookie, expires the product's own refresh cookie (host-only: Path={basePath}, no Domain) and sets uat to 0. Nothing is revoked on uat alone. Check: with a planted refresh cookie for another session and the victim's uat, the handshake rotates the victim's token and the planted value is untouched; with uat 0 and a planted refresh cookie, the handshake rotates nothing; a planted duplicate does not sign the victim out; requests carrying 0, 1 and 50 junk values and no valid one make zero storage calls and write no bucket row; the real token behind 0, 5 and 50 junk values carrying the victim's session id costs one session read and rotates; a valid old token of another live session sent with the victim's uat is junk and revokes nothing; a forged pair naming a known session, generation 0, a random nonce and a random MAC, sent with a valid Origin, revokes nothing at sign-out and at sign-in; sign-out with only a planted value revokes no session and expires the host-only refresh cookie; after a thief has rotated, the victim's old token in first, fifth and fiftieth place is detected by its MAC and generation, with no history lookup, and the session is revoked as refresh_reuse; a live token and a valid old one together revoke the session; two old tokens cause one revocation; a dropped sibling inside the window and a current-generation token with an unheld nonce are reuse; a newer generation revokes nothing; a revoked, expired or deleted session writes nothing; an old real token at sign-out and at sign-in is reuse, and a wrong MAC there is junk.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -6194,6 +6218,10 @@
         {
           "revision": 6,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 7,
+          "summary": "The grace window's edges as ruled (BRN-0060, records pass 3, point D): the window includes its last instant and a negative elapsed time is reuse."
         }
       ],
       "evidence": []
