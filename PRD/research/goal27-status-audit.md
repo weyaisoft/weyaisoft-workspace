@@ -16,7 +16,7 @@ row cites the code and the test that exercises it; the commands that ran are in 
 | Rust workspace under crates/ | `Cargo.toml:3-5` (`members = ["crates/*"]`) | Met |
 | capsule-compiler library and capc | `crates/capsule-compiler/src/lib.rs:73-86` (phases), `src/bin/capc.rs:32-36` (check, emit, manual, check-batch, matrix, corpus); `tests/corpus.rs:9` | Met |
 | Every validate.mjs rule ported into the phases | Proven while validate.mjs existed (compiler-audit.md: 53 valid and 344 refused, no disagreement); since ticket 2717 `capc corpus` (`capc.rs:202-254`, `corpus.rs:79`) checks every refused example against its pin in `examples/expect-capc.json` | Met; the text now says validate.mjs is retired |
-| Refusals carry code, capsule id, field path, message, fix and nearest names | `lib.rs:106-114`; nearest names at `types.rs:1056-1062`, `schema.rs:377`, `schema.rs:463`; `tests/nearest_names.rs:29-50`, `tests/refusal_codes.rs:168` | Met |
+| Refusals carry code, capsule id, field path, message, fix and nearest names | `lib.rs:106-114`; nearest names at `types.rs:1056-1062`, `schema.rs:377`, `schema.rs:463`; `tests/nearest_names.rs:29-50` | Met |
 | Rust and TypeScript types generated, stale output fails the build | `crates/capsule-types/generate.mjs:398-406` (`--check`); `.github/workflows/traceability.yml:112-114` | Met |
 | Differential test and "fixed in both" | Deleted with validate.mjs by ticket 2717; the regression example `examples/invalid/value-types-canonical-differs.json` stays in the corpus (`corpus.rs:40`) | Met in its time; the text now says so |
 | Spike S3 order (schemas fixed before the architecture moved) | A claim about past order; ARC-0009 revision 4 records that S3 passed | Not checkable from code |
@@ -337,3 +337,54 @@ expired approval.
 | Sampled listed pairings pass the checker; sampled omitted ones are refused | `matrix_views.rs:189`, `:260`, `:281` | Covered |
 | Planted contract errors fail the build; discovery gaps are reported without failing it | `matrix_views.rs:189`, `:352`, `:367` | Covered |
 | Action columns are filled from the capability lists | `matrix_views.rs:71`, `:168` | Covered |
+
+## Status changes
+
+Every status this audit changed, from main to this record. The implementation and test items have their clause checks above; REQ-0002 went back to accepted because the capsuleer-build and capsuleer-review skills have no test cases (PRD/triage.md), ARC-0009 was accepted once spike S3 had passed (PRD/research/compiler-audit.md), and each requirement moved up once every item implementing it was implemented (and, for verified, its acceptance test verified).
+
+| Item | Was | Now |
+| --- | --- | --- |
+| ARC-0009 | draft | accepted |
+| IMP-0007 | accepted | implemented |
+| IMP-0008 | accepted | implemented |
+| IMP-0014 | accepted | implemented |
+| IMP-0015 | accepted | implemented |
+| IMP-0016 | accepted | implemented |
+| IMP-0018 | accepted | implemented |
+| IMP-0019 | accepted | implemented |
+| IMP-0021 | accepted | implemented |
+| IMP-0024 | accepted | implemented |
+| IMP-0025 | accepted | implemented |
+| IMP-0026 | accepted | implemented |
+| REQ-0002 | implemented | accepted |
+| REQ-0007 | accepted | implemented |
+| REQ-0011 | accepted | implemented |
+| REQ-0012 | accepted | implemented |
+| REQ-0014 | accepted | implemented |
+| REQ-0026 | accepted | verified |
+| REQ-0027 | accepted | verified |
+| REQ-0028 | accepted | verified |
+| REQ-0029 | accepted | verified |
+| REQ-0030 | accepted | verified |
+| REQ-0031 | accepted | implemented |
+| REQ-0032 | accepted | verified |
+| REQ-0033 | accepted | verified |
+| REQ-0034 | accepted | verified |
+| REQ-0035 | accepted | verified |
+| REQ-0043 | accepted | implemented |
+| REQ-0044 | accepted | implemented |
+| REQ-0046 | accepted | verified |
+| REQ-0048 | accepted | implemented |
+| REQ-0050 | accepted | verified |
+| REQ-0051 | accepted | verified |
+| TST-0013 | accepted | verified |
+| TST-0016 | accepted | verified |
+| TST-0017 | accepted | verified |
+| TST-0019 | accepted | verified |
+| TST-0022 | accepted | verified |
+| TST-0023 | accepted | verified |
+| TST-0025 | accepted | verified |
+| TST-0031 | accepted | verified |
+| TST-0032 | accepted | verified |
+| TST-0035 | accepted | verified |
+| TST-0036 | accepted | verified |

@@ -344,24 +344,28 @@ items:
     review_note: Reviewed IMP-0022 revision 5 - it is implemented and capc now enforces its rules; this item's porting from validate.mjs is history (ticket 2717 deleted it), so no change needed here.
   - id: REQ-0007
     relation: implements
-    reviewed_revision: 2
-    review_note: Ported compiler rule.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0007 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0010
     relation: implements
     reviewed_revision: 2
     review_note: Ported compiler rule.
   - id: REQ-0011
     relation: implements
-    reviewed_revision: 1
-    review_note: Ported compiler rule.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0011 revision 2 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0012
     relation: implements
-    reviewed_revision: 1
-    review_note: Ported compiler rule.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0012 revision 2 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0014
     relation: implements
-    reviewed_revision: 1
-    review_note: Ported compiler rule.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0014 revision 2 - its status moved after the goal 27 status audit; no change
+      needed here.
   history:
   - revision: 1
     summary: Plan the compiler's first delivery for owner to approve.
@@ -376,7 +380,7 @@ items:
       reworded for validate.mjs and the differential being retired by ticket 2717.
   evidence:
   - path: capsuleer-schemas/examples/expect-capc.json
-    check: cargo run --offline -q -p capsule-compiler --bin capc -- corpus (90 valid documents together; 527 refused
+    check: cargo run --offline -q -p capsule-compiler --bin capc -- corpus (91 valid documents together; 527 refused
       examples, each with its pinned refusal)
     result: pass
   - path: crates/capsule-compiler/tests/nearest_names.rs
@@ -387,12 +391,13 @@ items:
     check: node crates/capsule-types/generate.mjs --check (exit 0)
     result: pass
 - id: IMP-0008
-  revision: 6
+  revision: 7
   kind: product_delivery
   title: Give the compiler change sets and catalogue suggestions, then retire validate.mjs
   description: The schema side of these fixes lands first, in IMP-0022. Here the compiler checks change sets as one
-    unit and draws its nearest-name suggestions from the catalogue's ops, events, effects, types and schema index. Once
-    it agrees with validate.mjs on every example, retire validate.mjs and move its examples to the compiler's tests.
+    unit and draws its nearest-name suggestions from the catalogue's ops, events, effects, types and schema index.
+    Once it agreed with validate.mjs on every example, validate.mjs was retired (ticket 2717); its examples stay in
+    capsuleer-schemas/examples, where capc corpus and tests/corpus.rs check each against its pinned verdict.
   status: implemented
   origin_ids:
   - BRN-0007
@@ -415,8 +420,9 @@ items:
     review_note: Reviewed REQ-0025 revision 3 in the plan audit; no further change needed here.
   - id: REQ-0026
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0026 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0026 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: ARC-0009
     relation: implements
     reviewed_revision: 4
@@ -442,9 +448,11 @@ items:
   - revision: 6
     summary: Implemented - the goal 27 clause-by-clause check (PRD/research/goal27-status-audit.md) found every clause
       built; evidence rerun.
+  - revision: 7
+    summary: "Reworded the retirement clause to what was built: the examples stay in capsuleer-schemas/examples (PRD/research/goal27-status-audit.md)."
   evidence:
   - path: capsuleer-schemas/examples/expect-capc.json
-    check: cargo run --offline -q -p capsule-compiler --bin capc -- corpus (90 valid documents together; 527 refused
+    check: cargo run --offline -q -p capsule-compiler --bin capc -- corpus (91 valid documents together; 527 refused
       examples, each with its pinned refusal)
     result: pass
   - path: crates/capsule-compiler/tests/nearest_names.rs
@@ -543,9 +551,9 @@ items:
     review_note: Reviewed ARC-0014 revision 5 - accepted after spike S4, its design unchanged; no change needed here.
   - id: IMP-0008
     relation: depends_on
-    reviewed_revision: 6
-    review_note: Reviewed IMP-0008 revision 6 - implemented after the goal 27 clause-by-clause check
-      (PRD/research/goal27-status-audit.md); no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0008 revision 7 - the retirement clause now says what was built; no change needed
+      here.
   history:
   - revision: 1
     summary: Plan spike S4 and the capsule store.
@@ -746,8 +754,9 @@ items:
   links:
   - id: REQ-0027
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0027 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0027 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0023
     relation: implements
     reviewed_revision: 2
@@ -824,8 +833,9 @@ items:
   links:
   - id: REQ-0028
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0028 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0028 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: ARC-0015
     relation: implements
     reviewed_revision: 6
@@ -850,7 +860,7 @@ items:
       the failure-log clause reworded as PRD/README.md asks.
   evidence:
   - path: app/src/registry.test.ts
-    check: npx vitest run --configLoader runner src/registry.test.ts src/App.test.tsx (2 files, 60 tests passed)
+    check: cd app && npx vitest run --configLoader runner src/registry.test.ts src/App.test.tsx (2 files, 60 tests passed)
     result: pass
 - id: IMP-0015
   revision: 6
@@ -892,9 +902,9 @@ items:
   links:
   - id: REQ-0029
     relation: implements
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0029 revision 3 - the top cog left the protected examples (it is a menu action);
-      no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0029 revision 4 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: ARC-0015
     relation: implements
     reviewed_revision: 6
@@ -920,7 +930,7 @@ items:
       "top cog" dropped (decision cog_lists_compiled_fields).
   evidence:
   - path: app/src/shown.test.tsx
-    check: npx vitest run --configLoader runner src/forms.test.tsx src/shown.test.tsx src/fold-store.test.tsx
+    check: cd app && npx vitest run --configLoader runner src/forms.test.tsx src/shown.test.tsx src/fold-store.test.tsx
       gallery-browser.test.mjs hide-restore-browser.test.mjs (5 files, 101 tests passed)
     result: pass
 - id: IMP-0016
@@ -963,9 +973,9 @@ items:
   links:
   - id: REQ-0031
     relation: implements
-    reviewed_revision: 4
-    review_note: Reviewed REQ-0031 revision 4 - resolved values are worked out from the layers, and any cache is
-      keyed by revision (decision capsule_caches); no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed REQ-0031 revision 5 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: ARC-0015
     relation: implements
     reviewed_revision: 6
@@ -991,7 +1001,7 @@ items:
       the resolved-value cache dropped, as decision capsule_caches allows.
   evidence:
   - path: app/src/setting-field-edit.test.tsx
-    check: npx vitest run --configLoader runner src/setting-field.test.tsx src/setting-field-edit.test.tsx
+    check: cd app && npx vitest run --configLoader runner src/setting-field.test.tsx src/setting-field-edit.test.tsx
       src/reset-all.test.tsx src/make-default.test.tsx (4 files, 133 tests passed)
     result: pass
 - id: IMP-0017
@@ -1034,8 +1044,9 @@ items:
   links:
   - id: REQ-0030
     relation: implements
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0030 revision 3 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0030 revision 4 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: ARC-0015
     relation: implements
     reviewed_revision: 6
@@ -1125,8 +1136,9 @@ items:
   links:
   - id: REQ-0032
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0032 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0032 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: ARC-0015
     relation: implements
     reviewed_revision: 6
@@ -1151,7 +1163,7 @@ items:
       built.
   evidence:
   - path: app/src/menu.test.tsx
-    check: npx vitest run --configLoader runner src/menu.test.tsx src/keys.test.tsx src/keep-focus.test.tsx
+    check: cd app && npx vitest run --configLoader runner src/menu.test.tsx src/keys.test.tsx src/keep-focus.test.tsx
       keyboard-reach-browser.test.mjs (4 files, 108 tests passed)
     result: pass
 - id: IMP-0019
@@ -1193,8 +1205,9 @@ items:
   links:
   - id: REQ-0033
     relation: implements
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0033 revision 3 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0033 revision 4 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: ARC-0015
     relation: implements
     reviewed_revision: 6
@@ -1220,10 +1233,10 @@ items:
       themes are theme documents, not capsules.
   evidence:
   - path: crates/capsule-compiler/tests/contrast.rs
-    check: cargo test --offline -p capsule-compiler --test contrast --test themes (16 tests passed)
+    check: cargo test --offline -p capsule-compiler --test contrast --test themes (17 tests passed)
     result: pass
   - path: app/src/theme.test.tsx
-    check: npx vitest run --configLoader runner src/theme.test.tsx src/reduced-motion.test.tsx (2 files, 51 tests
+    check: cd app && npx vitest run --configLoader runner src/theme.test.tsx src/reduced-motion.test.tsx (2 files, 51 tests
       passed)
     result: pass
 - id: IMP-0020
@@ -1265,8 +1278,9 @@ items:
   links:
   - id: REQ-0034
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0034 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0034 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: ARC-0015
     relation: implements
     reviewed_revision: 6
@@ -1345,8 +1359,9 @@ items:
   links:
   - id: REQ-0035
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0035 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0035 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: ARC-0016
     relation: implements
     reviewed_revision: 3
@@ -1371,7 +1386,7 @@ items:
       built.
   evidence:
   - path: app/src/map-zoom.test.ts
-    check: npx vitest run --configLoader runner src/app-map.test.ts src/map-layers.test.tsx src/map-minimap.test.tsx
+    check: cd app && npx vitest run --configLoader runner src/app-map.test.ts src/map-layers.test.tsx src/map-minimap.test.tsx
       src/map-zoom.test.ts src/map-wires.test.tsx map-zoom-browser.test.mjs (6 files, 57 tests passed)
     result: pass
 - id: TST-0007
@@ -1419,20 +1434,24 @@ items:
     review_note: Reviewed IMP-0009 revision 6 (ticket 2685) - only its evidence moved to tests/app_image.rs; no change needed here.
   - id: REQ-0007
     relation: verifies
-    reviewed_revision: 2
-    review_note: Checked through the compiler's examples.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0007 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0011
     relation: verifies
-    reviewed_revision: 1
-    review_note: Checked through the compiler's examples.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0011 revision 2 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0012
     relation: verifies
-    reviewed_revision: 1
-    review_note: Checked through the compiler's examples.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0012 revision 2 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0014
     relation: verifies
-    reviewed_revision: 1
-    review_note: Checked through the compiler's examples.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0014 revision 2 - its status moved after the goal 27 status audit; no change
+      needed here.
   history:
   - revision: 1
     summary: Plan the compiler's acceptance test.
@@ -1481,9 +1500,9 @@ items:
     review_note: Reviewed REQ-0025 revision 3 in the plan audit; no further change needed here.
   - id: IMP-0008
     relation: depends_on
-    reviewed_revision: 6
-    review_note: Reviewed IMP-0008 revision 6 - implemented after the goal 27 clause-by-clause check
-      (PRD/research/goal27-status-audit.md); no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0008 revision 7 - the retirement clause now says what was built; no change needed
+      here.
   - id: IMP-0010
     relation: depends_on
     reviewed_revision: 4
@@ -1522,13 +1541,14 @@ items:
   links:
   - id: REQ-0026
     relation: verifies
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0026 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0026 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: IMP-0008
     relation: depends_on
-    reviewed_revision: 6
-    review_note: Reviewed IMP-0008 revision 6 - implemented after the goal 27 clause-by-clause check
-      (PRD/research/goal27-status-audit.md); no change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0008 revision 7 - the retirement clause now says what was built; no change needed
+      here.
   history:
   - revision: 1
     summary: Plan the lookup test.
@@ -1585,8 +1605,9 @@ items:
   links:
   - id: REQ-0027
     relation: verifies
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0027 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0027 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: IMP-0013
     relation: depends_on
     reviewed_revision: 5
@@ -1713,8 +1734,9 @@ items:
   links:
   - id: REQ-0028
     relation: verifies
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0028 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0028 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: IMP-0014
     relation: depends_on
     reviewed_revision: 6
@@ -1789,9 +1811,9 @@ items:
   links:
   - id: REQ-0029
     relation: verifies
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0029 revision 3 - the top cog left the protected examples (it is a menu action);
-      no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0029 revision 4 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: IMP-0015
     relation: depends_on
     reviewed_revision: 6
@@ -1818,7 +1840,7 @@ items:
       proved by a mapped test; evidence rerun.
   evidence:
   - path: app/src/shown.test.tsx
-    check: npx vitest run --configLoader runner src/gallery.test.tsx gallery-browser.test.mjs src/fold-store.test.tsx
+    check: cd app && npx vitest run --configLoader runner src/gallery.test.tsx gallery-browser.test.mjs src/fold-store.test.tsx
       fold-store-browser.test.mjs src/shown.test.tsx hide-restore-browser.test.mjs src/command.test.ts
       src/no-id-keys.test.ts (8 files, 125 tests passed)
     result: pass
@@ -1864,8 +1886,9 @@ items:
   links:
   - id: REQ-0030
     relation: verifies
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0030 revision 3 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0030 revision 4 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: IMP-0017
     relation: depends_on
     reviewed_revision: 7
@@ -1954,9 +1977,9 @@ items:
   links:
   - id: REQ-0031
     relation: verifies
-    reviewed_revision: 4
-    review_note: Reviewed REQ-0031 revision 4 - resolved values are worked out from the layers, and any cache is
-      keyed by revision (decision capsule_caches); no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed REQ-0031 revision 5 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: IMP-0016
     relation: depends_on
     reviewed_revision: 6
@@ -2018,8 +2041,9 @@ items:
   links:
   - id: REQ-0032
     relation: verifies
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0032 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0032 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: IMP-0018
     relation: depends_on
     reviewed_revision: 6
@@ -2041,12 +2065,12 @@ items:
       proved by a mapped test; evidence rerun.
   evidence:
   - path: app/keyboard-reach-browser.test.mjs
-    check: npx vitest run --configLoader runner src/menu.test.tsx keyboard-reach-browser.test.mjs
+    check: cd app && npx vitest run --configLoader runner src/menu.test.tsx keyboard-reach-browser.test.mjs
       capsule-machines-browser.test.mjs drag-move-browser.test.mjs float-move-browser.test.mjs src/drag-move.test.tsx
       src/float-move.test.tsx (7 files, 139 tests passed)
     result: pass
   - path: app/screen-check.mjs
-    check: node screen-check.mjs --faults cas-image.json demo-image.json (exit 0)
+    check: cd app && node screen-check.mjs --faults cas-image.json demo-image.json (exit 0)
     result: pass
 - id: TST-0017
   revision: 6
@@ -2089,8 +2113,9 @@ items:
   links:
   - id: REQ-0033
     relation: verifies
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0033 revision 3 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0033 revision 4 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: IMP-0019
     relation: depends_on
     reviewed_revision: 6
@@ -2112,10 +2137,10 @@ items:
       proved by a mapped test; evidence rerun.
   evidence:
   - path: crates/capsule-compiler/tests/contrast.rs
-    check: cargo test --offline -p capsule-compiler --test contrast --test themes (16 tests passed)
+    check: cargo test --offline -p capsule-compiler --test contrast --test themes (17 tests passed)
     result: pass
   - path: app/theme-browser.test.mjs
-    check: npx vitest run --configLoader runner src/theme.test.tsx src/try-theme.test.tsx src/reduced-motion.test.tsx
+    check: cd app && npx vitest run --configLoader runner src/theme.test.tsx src/try-theme.test.tsx src/reduced-motion.test.tsx
       theme-browser.test.mjs try-theme-browser.test.mjs reduced-motion-browser.test.mjs motion-browser.test.mjs (7
       files, 88 tests passed)
     result: pass
@@ -2159,8 +2184,9 @@ items:
   links:
   - id: REQ-0034
     relation: verifies
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0034 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0034 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: IMP-0020
     relation: depends_on
     reviewed_revision: 6
@@ -2247,8 +2273,9 @@ items:
   links:
   - id: REQ-0035
     relation: verifies
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0035 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0035 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: IMP-0021
     relation: depends_on
     reviewed_revision: 6
@@ -2270,7 +2297,7 @@ items:
       proved by a mapped test; evidence rerun.
   evidence:
   - path: app/src/map-zoom.test.ts
-    check: npx vitest run --configLoader runner src/app-map.test.ts src/map-zoom.test.ts src/map-wires.test.tsx
+    check: cd app && npx vitest run --configLoader runner src/app-map.test.ts src/map-zoom.test.ts src/map-wires.test.tsx
       src/shown.test.tsx map-browser.test.mjs map-zoom-browser.test.mjs hide-restore-browser.test.mjs (7 files, 125
       tests passed)
     result: pass
@@ -2547,8 +2574,9 @@ items:
     review_note: Reviewed REQ-0025 revision 3 in the plan audit; no further change needed here.
   - id: REQ-0026
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0026 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0026 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0037
     relation: implements
     reviewed_revision: 3
@@ -2575,8 +2603,9 @@ items:
     review_note: Reviewed ARC-0018 revision 4 in the plan audit; no further change needed here.
   - id: REQ-0051
     relation: implements
-    reviewed_revision: 1
-    review_note: The schema part of secrets.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0051 revision 2 - its status moved after the goal 27 status audit; no change
+      needed here.
   history:
   - revision: 1
     summary: Plan the schema revision as the first delivery, as owner asked.
@@ -2780,10 +2809,10 @@ items:
       debounce_throttle --test timer_steps --test lifetimes --test token (291 tests passed)
     result: pass
   - path: fork/capsule-store/tests/setting_values.rs
-    check: cargo test --offline --test setting_values --test lasting (15 tests passed)
+    check: cd fork/capsule-store && cargo test --offline --test setting_values --test lasting (15 tests passed)
     result: pass
   - path: app/src/layouts.test.tsx
-    check: npx vitest run --configLoader runner src/layouts.test.tsx src/store.test.ts (2 files, 95 tests passed)
+    check: cd app && npx vitest run --configLoader runner src/layouts.test.tsx src/store.test.ts (2 files, 95 tests passed)
     result: pass
 - id: TST-0024
   revision: 5
@@ -2931,10 +2960,10 @@ items:
     check: cargo test --offline -p capsule-runtime-wasm --test lifetimes (6 tests passed)
     result: pass
   - path: fork/capsule-store/tests/lasting.rs
-    check: cargo test --offline --test setting_values --test lasting (15 tests passed)
+    check: cd fork/capsule-store && cargo test --offline --test setting_values --test lasting (15 tests passed)
     result: pass
   - path: app/capsule-machines.test.mjs
-    check: npx vitest run --configLoader runner capsule-machines.test.mjs src/lasting.test.ts
+    check: cd app && npx vitest run --configLoader runner capsule-machines.test.mjs src/lasting.test.ts
       capsule-machines-browser.test.mjs drag-move-browser.test.mjs layout-switch-browser.test.mjs (5 files, 64 tests
       passed)
     result: pass
@@ -3078,8 +3107,9 @@ items:
   links:
   - id: REQ-0043
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0043 revision 2 in the plan audit; no further change needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0043 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: ARC-0020
     relation: implements
     reviewed_revision: 3
@@ -3104,7 +3134,7 @@ items:
       point, vector and box are records, and the setting is shown by the CAS showcase.
   evidence:
   - path: app/src/spatial-hook.test.tsx
-    check: npx vitest run --configLoader runner src/spatial.test.ts src/spatial-hook.test.tsx spatial-runtime.test.mjs
+    check: cd app && npx vitest run --configLoader runner src/spatial.test.ts src/spatial-hook.test.tsx spatial-runtime.test.mjs
       (3 files, 26 tests passed)
     result: pass
 - id: TST-0028
@@ -3141,8 +3171,9 @@ items:
   links:
   - id: REQ-0043
     relation: verifies
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0043 revision 2 in the plan audit; no further change needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0043 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: IMP-0024
     relation: depends_on
     reviewed_revision: 4
@@ -3191,16 +3222,18 @@ items:
   links:
   - id: REQ-0044
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0044 revision 2 in the plan audit; no further change needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0044 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0045
     relation: implements
     reviewed_revision: 2
     review_note: Reviewed REQ-0045 revision 2 in the plan audit; no further change needed here.
   - id: REQ-0046
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0046 revision 2 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0046 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: ARC-0021
     relation: implements
     reviewed_revision: 3
@@ -3229,11 +3262,11 @@ items:
     check: cargo test --offline -p capsule-runtime --test token --test command (22 tests passed)
     result: pass
   - path: fork/capsule-store/tests/rollback.rs
-    check: cargo test --offline --test history --test as_of --test live_history --test redraw --test rollback (39
+    check: cd fork/capsule-store && cargo test --offline --test history --test as_of --test live_history --test redraw --test rollback (39
       tests passed)
     result: pass
   - path: app/src/history-diff.test.tsx
-    check: npx vitest run --configLoader runner src/signals.test.ts src/signals-hook.test.tsx
+    check: cd app && npx vitest run --configLoader runner src/signals.test.ts src/signals-hook.test.tsx
       src/live-history.test.tsx src/history-diff.test.tsx src/rollback.test.tsx src/redraw.test.tsx (6 files, 74 tests
       passed)
     result: pass
@@ -3273,8 +3306,9 @@ items:
   links:
   - id: REQ-0044
     relation: verifies
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0044 revision 2 in the plan audit; no further change needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0044 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: IMP-0025
     relation: depends_on
     reviewed_revision: 4
@@ -3375,8 +3409,9 @@ items:
   links:
   - id: REQ-0046
     relation: verifies
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0046 revision 2 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0046 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: IMP-0025
     relation: depends_on
     reviewed_revision: 4
@@ -3394,10 +3429,10 @@ items:
       proved by a mapped test; evidence rerun.
   evidence:
   - path: fork/capsule-store/tests/rollback.rs
-    check: cargo test --offline --test rollback --test as_of (19 tests passed)
+    check: cd fork/capsule-store && cargo test --offline --test rollback --test as_of (19 tests passed)
     result: pass
   - path: app/src/rollback.test.tsx
-    check: npx vitest run --configLoader runner src/rollback.test.tsx rollback-browser.test.mjs
+    check: cd app && npx vitest run --configLoader runner src/rollback.test.tsx rollback-browser.test.mjs
       rollback-screen.test.mjs (3 files, 34 tests passed)
     result: pass
 - id: IMP-0026
@@ -3446,8 +3481,9 @@ items:
     review_note: Reviewed REQ-0047 revision 2 in the plan audit; no further change needed here.
   - id: REQ-0048
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0048 revision 2 in the plan audit; no further change needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0048 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: ARC-0022
     relation: implements
     reviewed_revision: 3
@@ -3464,8 +3500,9 @@ items:
       (PRD/research/goal27-status-audit.md); no change needed here.
   - id: REQ-0050
     relation: implements
-    reviewed_revision: 2
-    review_note: Fills the matrix's action columns.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0050 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: IMP-0028
     relation: depends_on
     reviewed_revision: 5
@@ -3493,7 +3530,7 @@ items:
     check: cargo test --offline -p capsule-runtime --test token --test command (22 tests passed)
     result: pass
   - path: app/src/command-line.test.tsx
-    check: npx vitest run --configLoader runner src/command.test.ts src/command-line.test.tsx
+    check: cd app && npx vitest run --configLoader runner src/command.test.ts src/command-line.test.tsx
       src/preview-apart.test.tsx (3 files, 35 tests passed)
     result: pass
 - id: TST-0032
@@ -3566,7 +3603,7 @@ items:
     check: cargo test --offline -p capsule-runtime --test command (17 tests passed)
     result: pass
   - path: app/src/command.test.ts
-    check: npx vitest run --configLoader runner src/command.test.ts command-browser.test.mjs (2 files, 37 tests
+    check: cd app && npx vitest run --configLoader runner src/command.test.ts command-browser.test.mjs (2 files, 37 tests
       passed)
     result: pass
 - id: TST-0033
@@ -3613,8 +3650,9 @@ items:
   links:
   - id: REQ-0048
     relation: verifies
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0048 revision 2 in the plan audit; no further change needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0048 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: IMP-0026
     relation: depends_on
     reviewed_revision: 6
@@ -3668,8 +3706,9 @@ items:
   links:
   - id: REQ-0007
     relation: verifies
-    reviewed_revision: 2
-    review_note: Reviewed against live schemas and pinning.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0007 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0008
     relation: verifies
     reviewed_revision: 1
@@ -3803,8 +3842,9 @@ items:
   links:
   - id: REQ-0050
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0050 revision 2 in the plan audit; no further change needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0050 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: ARC-0023
     relation: implements
     reviewed_revision: 2
@@ -3872,8 +3912,9 @@ items:
   links:
   - id: REQ-0050
     relation: verifies
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0050 revision 2 in the plan audit; no further change needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0050 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: IMP-0028
     relation: depends_on
     reviewed_revision: 5
@@ -3932,8 +3973,9 @@ items:
   links:
   - id: REQ-0051
     relation: verifies
-    reviewed_revision: 1
-    review_note: Reviewed against REQ-0051's acceptance points.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0051 revision 2 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: IMP-0022
     relation: depends_on
     reviewed_revision: 5

@@ -256,8 +256,9 @@ items:
     review_note: Reviewed REQ-0025 revision 3 in the plan audit; no further change needed here.
   - id: REQ-0026
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0026 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0026 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0039
     relation: implements
     reviewed_revision: 2
@@ -272,24 +273,28 @@ items:
     review_note: Reviewed REQ-0041 revision 3 in the plan audit; no further change needed here.
   - id: REQ-0007
     relation: implements
-    reviewed_revision: 2
-    review_note: Compiler rule, per the description.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0007 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0010
     relation: implements
     reviewed_revision: 2
     review_note: Compiler rule, per the description.
   - id: REQ-0011
     relation: implements
-    reviewed_revision: 1
-    review_note: Compiler rule, per the description.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0011 revision 2 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0012
     relation: implements
-    reviewed_revision: 1
-    review_note: Compiler rule, per the description.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0012 revision 2 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0014
     relation: implements
-    reviewed_revision: 1
-    review_note: Compiler rule, per the description.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0014 revision 2 - its status moved after the goal 27 status audit; no change
+      needed here.
   history:
   - revision: 1
     summary: Draft one implementation of the schema rules, for owner to check.
@@ -414,25 +419,29 @@ items:
     review_note: Reviewed REQ-0023 revision 2 - its acceptance changes only its status.
   - id: REQ-0028
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0028 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0028 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0029
     relation: implements
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0029 revision 3 - the top cog left the protected examples (it is a menu action);
-      no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0029 revision 4 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0032
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0032 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0032 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0033
     relation: implements
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0033 revision 3 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0033 revision 4 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0034
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0034 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0034 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0036
     relation: implements
     reviewed_revision: 2
@@ -499,8 +508,9 @@ items:
     review_note: Reviewed REQ-0024 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: REQ-0030
     relation: implements
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0030 revision 3 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0030 revision 4 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0037
     relation: implements
     reviewed_revision: 3
@@ -515,9 +525,9 @@ items:
     review_note: Reviewed REQ-0040 revision 3 in the plan audit; no further change needed here.
   - id: REQ-0031
     relation: implements
-    reviewed_revision: 4
-    review_note: Reviewed REQ-0031 revision 4 - resolved values are worked out from the layers, and any cache is
-      keyed by revision (decision capsule_caches); no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed REQ-0031 revision 5 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: ARC-0011
     relation: depends_on
     reviewed_revision: 3
@@ -598,13 +608,14 @@ items:
     review_note: Reviewed REQ-0025 revision 3 in the plan audit; no further change needed here.
   - id: REQ-0030
     relation: implements
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0030 revision 3 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0030 revision 4 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0031
     relation: implements
-    reviewed_revision: 4
-    review_note: Reviewed REQ-0031 revision 4 - resolved values are worked out from the layers, and any cache is
-      keyed by revision (decision capsule_caches); no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed REQ-0031 revision 5 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0036
     relation: implements
     reviewed_revision: 2
@@ -616,8 +627,9 @@ items:
       unchanged, so no change needed here.
   - id: REQ-0007
     relation: implements
-    reviewed_revision: 2
-    review_note: Stores schemas, types and catalogues.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0007 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   history:
   - revision: 1
     summary: Draft the capsule store and its spike for owner to approve with the CAS plan.
@@ -690,34 +702,39 @@ items:
     review_note: Reviewed REQ-0022 revision 9 in the plan audit; no further change needed here.
   - id: REQ-0028
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0028 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0028 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0029
     relation: implements
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0029 revision 3 - the top cog left the protected examples (it is a menu action);
-      no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0029 revision 4 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0030
     relation: implements
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0030 revision 3 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0030 revision 4 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0031
     relation: implements
-    reviewed_revision: 4
-    review_note: Reviewed REQ-0031 revision 4 - resolved values are worked out from the layers, and any cache is
-      keyed by revision (decision capsule_caches); no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed REQ-0031 revision 5 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0032
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0032 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0032 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0033
     relation: implements
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0033 revision 3 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0033 revision 4 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0034
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0034 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0034 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: ARC-0012
     relation: depends_on
     reviewed_revision: 4
@@ -778,8 +795,9 @@ items:
   links:
   - id: REQ-0035
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0035 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0035 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: ARC-0011
     relation: depends_on
     reviewed_revision: 3
@@ -828,8 +846,9 @@ items:
   links:
   - id: REQ-0027
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0027 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0027 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0023
     relation: implements
     reviewed_revision: 2
@@ -894,8 +913,9 @@ items:
     review_note: Reviewed REQ-0025 revision 3 in the plan audit; no further change needed here.
   - id: REQ-0026
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0026 revision 2 - its acceptance changes only its status.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0026 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0037
     relation: implements
     reviewed_revision: 3
@@ -918,8 +938,9 @@ items:
     review_note: Reviewed REQ-0041 revision 3 in the plan audit; no further change needed here.
   - id: REQ-0051
     relation: implements
-    reviewed_revision: 1
-    review_note: The opaque secret type and secret capsule.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0051 revision 2 - its status moved after the goal 27 status audit; no change
+      needed here.
   history:
   - revision: 1
     summary: Draft the scripting model from the survey for owner to approve.
@@ -995,8 +1016,9 @@ items:
   links:
   - id: REQ-0043
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0043 revision 2 in the plan audit; no further change needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0043 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: ARC-0012
     relation: depends_on
     reviewed_revision: 4
@@ -1054,16 +1076,18 @@ items:
   links:
   - id: REQ-0044
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0044 revision 2 in the plan audit; no further change needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0044 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0045
     relation: implements
     reviewed_revision: 2
     review_note: Reviewed REQ-0045 revision 2 in the plan audit; no further change needed here.
   - id: REQ-0046
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0046 revision 2 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0046 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: ARC-0012
     relation: depends_on
     reviewed_revision: 4
@@ -1131,8 +1155,9 @@ items:
     review_note: Reviewed REQ-0047 revision 2 in the plan audit; no further change needed here.
   - id: REQ-0048
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0048 revision 2 in the plan audit; no further change needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0048 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: ARC-0009
     relation: depends_on
     reviewed_revision: 4
@@ -1200,8 +1225,9 @@ items:
   links:
   - id: REQ-0050
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0050 revision 2 in the plan audit; no further change needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0050 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: ARC-0009
     relation: depends_on
     reviewed_revision: 4

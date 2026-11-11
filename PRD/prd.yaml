@@ -138,7 +138,7 @@ items:
     summary: Define the commit and push hooks; implemented by scripts/git_hooks.py and .githooks.
   evidence: []
 - id: REQ-0007
-  revision: 2
+  revision: 3
   kind: product_requirement
   title: Every capsule, type, setting and value is defined by the capsuleer-schemas set and checked by its validator
   description: The set in capsuleer-schemas/ is the single contract for capsules, types, the setting catalogue,
@@ -148,7 +148,7 @@ items:
     value survives a type default change unless the type locks the setting, and a running app keeps the
     revisions it was built on until it restarts. Acceptance - every rule has its examples; a type default change
     reaches every capsule of that type without its own value; a running app keeps its revisions until restart.
-  status: accepted
+  status: implemented
   origin_ids:
   - BRN-0007
   links:
@@ -162,6 +162,9 @@ items:
     summary: Make the schema set and its validator the contract every capsule is checked against.
   - revision: 2
     summary: Carry over BRN-0007's live schemas - types reach their capsules, own values survive, running images keep their revisions (plan audit).
+  - revision: 3
+    summary: Implemented - every implementing item (IMP-0007) is implemented after the goal 27 clause-by-clause check
+      (PRD/research/goal27-status-audit.md); stays short of verified until TST-0007, TST-0034 is verified.
   evidence: []
 - id: REQ-0008
   revision: 1
@@ -224,14 +227,14 @@ items:
     summary: Say how a consumer picks up a fixed component, as BRN-0010 promised (plan audit).
   evidence: []
 - id: REQ-0011
-  revision: 1
+  revision: 2
   kind: product_requirement
   title: A script is a capsule of capsules that the validator can prove bounded and safe
   description: A script holds steps joined by flow from at least one trigger. Every step is reachable, each exit leads
     to one step, the flow has no cycles, every loop has a maximum count, and a script affects anything outside itself
     only through effect steps, where moving money needs approval. Its values come from wired rules, cells and
     variables, checked like a program's.
-  status: accepted
+  status: implemented
   origin_ids:
   - BRN-0011
   links:
@@ -242,15 +245,18 @@ items:
   history:
   - revision: 1
     summary: Define scripts as capsule assemblies.
+  - revision: 2
+    summary: Implemented - every implementing item (IMP-0007) is implemented after the goal 27 clause-by-clause check
+      (PRD/research/goal27-status-audit.md); stays short of verified until TST-0007 is verified.
   evidence: []
 - id: REQ-0012
-  revision: 1
+  revision: 2
   kind: product_requirement
   title: Apps and groups organise capsules without changing what they do
   description: An app capsule is a root with no home, holding any capsule. A group holds any capsule and adds no
     behaviour; for hosts and for belonging to a program or script its members count as its parent's, so a host
     refuses a type inside a group exactly as it would outside one.
-  status: accepted
+  status: implemented
   origin_ids:
   - BRN-0015
   - BRN-0016
@@ -266,6 +272,9 @@ items:
   history:
   - revision: 1
     summary: Define app and group capsules.
+  - revision: 2
+    summary: Implemented - every implementing item (IMP-0007) is implemented after the goal 27 clause-by-clause check
+      (PRD/research/goal27-status-audit.md); stays short of verified until TST-0007 is verified.
   evidence: []
 - id: REQ-0013
   revision: 1
@@ -287,7 +296,7 @@ items:
     summary: Draft the platform requirement from the vision; it stays draft until the first release's scope is agreed.
   evidence: []
 - id: REQ-0014
-  revision: 1
+  revision: 2
   kind: product_requirement
   title: A capsule that doesn't say what it is, why it exists and who made it is refused
   description: Every capsule has an id, a label whose text exists in en-GB, a one-line intent, a description and a
@@ -295,7 +304,7 @@ items:
     Placeholders and text that only repeats the label or intent are refused. Every text key resolves in en-GB; a
     setting is never removed and never newer than its catalogue; migrations form an unbroken chain to the catalogue's
     version.
-  status: accepted
+  status: implemented
   origin_ids:
   - BRN-0019
   links:
@@ -306,6 +315,9 @@ items:
   history:
   - revision: 1
     summary: Define mandatory capsule identity and the catalogue history checks.
+  - revision: 2
+    summary: Implemented - every implementing item (IMP-0007) is implemented after the goal 27 clause-by-clause check
+      (PRD/research/goal27-status-audit.md); stays short of verified until TST-0007 is verified.
   evidence: []
 - id: REQ-0015
   revision: 1
@@ -526,8 +538,9 @@ items:
     review_note: Reviewed against the no-cheating rule the release must pass.
   - id: REQ-0007
     relation: depends_on
-    reviewed_revision: 2
-    review_note: Part of the CAS release.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0007 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0008
     relation: depends_on
     reviewed_revision: 1
@@ -542,16 +555,19 @@ items:
     review_note: Part of the CAS release.
   - id: REQ-0011
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Part of the CAS release.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0011 revision 2 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0012
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Part of the CAS release.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0012 revision 2 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0014
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Part of the CAS release.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0014 revision 2 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0015
     relation: depends_on
     reviewed_revision: 1
@@ -570,46 +586,54 @@ items:
     review_note: Part of the CAS release.
   - id: REQ-0026
     relation: depends_on
-    reviewed_revision: 2
-    review_note: Part of the CAS release.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0026 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0027
     relation: depends_on
-    reviewed_revision: 2
-    review_note: Part of the CAS release.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0027 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0028
     relation: depends_on
-    reviewed_revision: 2
-    review_note: Part of the CAS release.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0028 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0029
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0029 revision 3 - the top cog left the protected examples (it is a menu action);
-      no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0029 revision 4 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0030
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed REQ-0030 revision 3 in the plan audit; no further change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0030 revision 4 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0031
     relation: depends_on
-    reviewed_revision: 4
-    review_note: Reviewed REQ-0031 revision 4 - resolved values are worked out from the layers, and any cache is
-      keyed by revision (decision capsule_caches); no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed REQ-0031 revision 5 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0032
     relation: depends_on
-    reviewed_revision: 2
-    review_note: Part of the CAS release.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0032 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0033
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Part of the CAS release.
+    reviewed_revision: 4
+    review_note: Reviewed REQ-0033 revision 4 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0034
     relation: depends_on
-    reviewed_revision: 2
-    review_note: Part of the CAS release.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0034 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0035
     relation: depends_on
-    reviewed_revision: 2
-    review_note: Part of the CAS release.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0035 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0036
     relation: depends_on
     reviewed_revision: 2
@@ -636,36 +660,42 @@ items:
     review_note: Part of the CAS release.
   - id: REQ-0043
     relation: depends_on
-    reviewed_revision: 2
-    review_note: Part of the CAS release.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0043 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0044
     relation: depends_on
-    reviewed_revision: 2
-    review_note: Part of the CAS release.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0044 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0045
     relation: depends_on
     reviewed_revision: 2
     review_note: Part of the CAS release.
   - id: REQ-0046
     relation: depends_on
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0046 revision 2 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0046 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0047
     relation: depends_on
     reviewed_revision: 2
     review_note: Part of the CAS release.
   - id: REQ-0048
     relation: depends_on
-    reviewed_revision: 2
-    review_note: Part of the CAS release.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0048 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0050
     relation: depends_on
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0050 revision 2 in the plan audit; no further change needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0050 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0051
     relation: depends_on
-    reviewed_revision: 1
-    review_note: Part of the CAS release.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0051 revision 2 - its status moved after the goal 27 status audit; no change
+      needed here.
   history:
   - revision: 1
     summary: Draft CAS's release outcome, acceptance and exclusions for owner to approve.
@@ -741,8 +771,9 @@ items:
     review_note: Reviewed against owner's compiler and the lead's description he approved.
   - id: REQ-0007
     relation: derives_from
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0007 revision 2 in the plan audit; no further change needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0007 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   history:
   - revision: 1
     summary: Draft the compiler requirement.
@@ -785,7 +816,7 @@ items:
     summary: The full write vocabulary, diagnostics behind a failed dependency, and saving only in the store (plan audit).
   evidence: []
 - id: REQ-0026
-  revision: 2
+  revision: 3
   kind: product_requirement
   title: Builders can look up every type, op, port and schema instead of guessing
   description: The catalogue lists every logic op with its ports (name, direction, value type, whether required) and
@@ -795,7 +826,7 @@ items:
     Agents, the app map and the compiler's suggestions read these, so a builder never has to guess a name.
     Acceptance - every op the capsule schema allows has its ports in the catalogue; the compiler refuses a port not
     listed and suggests the nearest; the index lists every file in capsuleer-schemas/schemas.
-  status: accepted
+  status: verified
   origin_ids:
   - BRN-0013
   - BRN-0027
@@ -809,9 +840,19 @@ items:
     summary: Draft discoverable ports, types and schemas from the experiment's findings.
   - revision: 2
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
-  evidence: []
+  - revision: 3
+    summary: Verified - every implementing item (IMP-0008, IMP-0022) is implemented and its acceptance test (TST-0009)
+      verified after the goal 27 clause-by-clause check (PRD/research/goal27-status-audit.md); evidence from the test.
+  evidence:
+  - path: crates/capsule-compiler/tests/corpus.rs
+    check: cargo test --offline -p capsule-compiler --test corpus (3 tests passed; capc corpus passed 74 valid
+      documents together and 441 refused examples, each with its pinned refusal)
+    result: pass
+  - path: crates/capsule-compiler/tests/nearest_names.rs
+    check: cargo test --offline -p capsule-compiler --test nearest_names (39 tests passed)
+    result: pass
 - id: REQ-0027
-  revision: 2
+  revision: 3
   kind: process_requirement
   title: CAS is built fail fast, fix first, and every failure is logged and leaves a test
   description: Each piece of CAS is built as capsules and compiled before the next piece starts. A build stops at its
@@ -820,7 +861,7 @@ items:
     valid and a refused example, or a regression test, covers it, and the whole of CAS recompiles before work moves on.
     Acceptance - every failure met while building CAS is in the log with its class, its fix and the test that now
     covers it; the log's schema gaps are the list of what the platform couldn't do.
-  status: accepted
+  status: verified
   origin_ids:
   - BRN-0026
   links:
@@ -833,9 +874,21 @@ items:
     summary: Draft the build method as a requirement.
   - revision: 2
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
-  evidence: []
+  - revision: 3
+    summary: Verified - every implementing item (IMP-0013) is implemented and its acceptance test (TST-0010) verified
+      after the goal 27 clause-by-clause check (PRD/research/goal27-status-audit.md); evidence from the test.
+  evidence:
+  - path: scripts/tests/test_cas_pipeline.py
+    check: python -B -m unittest discover -s scripts/tests -f (164 tests passed)
+    result: pass
+  - path: scripts/tests/test_failure_log.py
+    check: python -B -m unittest discover -s scripts/tests -f (164 tests passed)
+    result: pass
+  - path: scripts/failure_log.py
+    check: python -B scripts/failure_log.py --release (release passed, 0 entries)
+    result: pass
 - id: REQ-0028
-  revision: 2
+  revision: 3
   kind: product_requirement
   title: The shell's frame - app, header, navigation, pages, bars and docks - is made of capsules
   description: The app root holds a header (brand, title, tabs), navigation and pages. Bars sit on any of the four
@@ -845,7 +898,7 @@ items:
     one of these is a capsule whose fields are settings, with no second system for bars or pages. Acceptance - a shell
     with a header, navigation, three pages, a bar on each edge and a dock is built only from capsules and passes the
     compiler and the screen check.
-  status: accepted
+  status: verified
   origin_ids:
   - BRN-0023
   - BRN-0024
@@ -863,9 +916,28 @@ items:
     summary: Draft the shell frame from TradeSniper-V2's inventory.
   - revision: 2
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
-  evidence: []
+  - revision: 3
+    summary: Verified - every implementing item (IMP-0014) is implemented and its acceptance test (TST-0012) verified
+      after the goal 27 clause-by-clause check (PRD/research/goal27-status-audit.md); evidence from the test.
+  evidence:
+  - path: app/src/frame.test.tsx
+    check: cd app && npx vitest run --configLoader runner --bail 0 src/frame.test.tsx src/registry.test.ts
+      src/floating.test.tsx capsule-machines.test.mjs capsule-machine-edges.test.mjs frame-browser.test.mjs
+      floating-browser.test.mjs capsule-machines-browser.test.mjs bar-icon-browser.test.mjs (9 files, 162 passed, 1
+      skipped)
+    result: pass
+  - path: app/frame-browser.test.mjs
+    check: cd app && npx vitest run --configLoader runner --bail 0 src/frame.test.tsx src/registry.test.ts
+      src/floating.test.tsx capsule-machines.test.mjs capsule-machine-edges.test.mjs frame-browser.test.mjs
+      floating-browser.test.mjs capsule-machines-browser.test.mjs bar-icon-browser.test.mjs (9 files, 162 passed, 1
+      skipped)
+    result: pass
+  - path: app/screen-check.mjs
+    check: cd app && node screen-check.mjs --faults cas-image.json demo-image.json (exit 0; CAS and demo passed at
+      1440 and 375 px, every injected fault caught)
+    result: pass
 - id: REQ-0029
-  revision: 3
+  revision: 4
   kind: product_requirement
   title: A capsule can take any of its forms and lifecycles, set by its type
   description: A capsule draws as a body, compact (heading and status line only), inline, control, icon, pop-out,
@@ -874,7 +946,7 @@ items:
     being hidden or removed (as the app map and its restore control are), or transient. Hiding or removing a capsule
     can be undone from the app map, with a confirmation that can be turned off. Acceptance - each form and lifecycle
     has a capsule in CAS that shows it, and none of them is decided by a capsule's key.
-  status: accepted
+  status: verified
   origin_ids:
   - BRN-0023
   - BRN-0024
@@ -895,9 +967,17 @@ items:
   - revision: 3
     summary: Drop "the top cog" from the protected examples - decision cog_lists_compiled_fields made the cog the
       capsule menu's Settings action, not a capsule (goal 27 status audit).
-  evidence: []
+  - revision: 4
+    summary: Verified - every implementing item (IMP-0015) is implemented and its acceptance test (TST-0013) verified
+      after the goal 27 clause-by-clause check (PRD/research/goal27-status-audit.md); evidence from the test.
+  evidence:
+  - path: app/src/shown.test.tsx
+    check: cd app && npx vitest run --configLoader runner src/gallery.test.tsx gallery-browser.test.mjs
+      src/fold-store.test.tsx fold-store-browser.test.mjs src/shown.test.tsx hide-restore-browser.test.mjs
+      src/command.test.ts src/no-id-keys.test.ts (8 files, 125 tests passed)
+    result: pass
 - id: REQ-0030
-  revision: 3
+  revision: 4
   kind: product_requirement
   title: Capsules can be placed, moved, sized and saved as whole-shell layouts
   description: A capsule can be dropped, swapped or reordered by mouse or keyboard, only where its move rule
@@ -909,7 +989,7 @@ items:
     Placement and layouts persist per person. Acceptance - every move rule is enforced on drop and by keyboard;
     a failed layout switch restores the previous layout; placements survive a reload; free space follows the
     weights, and at 375 px capsules collapse in their stated order.
-  status: accepted
+  status: verified
   origin_ids:
   - BRN-0023
   - BRN-0039
@@ -929,9 +1009,38 @@ items:
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
   - revision: 3
     summary: Add layout weight and collapse order (BRN-0039).
-  evidence: []
+  - revision: 4
+    summary: Verified - every implementing item (IMP-0017) is implemented and its acceptance test (TST-0014) verified
+      after the goal 27 clause-by-clause check (PRD/research/goal27-status-audit.md); evidence from the test.
+  evidence:
+  - path: app/src/drag-move.test.tsx
+    check: cd app && npx vitest run --configLoader runner --bail 0 src/place-in.test.tsx src/drag-move.test.tsx
+      src/swap.test.tsx src/reorder.test.tsx src/placement-home.test.tsx src/float-move.test.tsx
+      place-in-browser.test.mjs drag-move-browser.test.mjs swap-browser.test.mjs reorder-browser.test.mjs
+      placement-home-browser.test.mjs float-move-browser.test.mjs (12 files, 235 passed)
+    result: pass
+  - path: app/src/float-resize.test.tsx
+    check: cd app && npx vitest run --configLoader runner --bail 0 src/float-resize.test.tsx
+      src/float-resize-edges.test.tsx src/floating.test.tsx src/frame.test.tsx src/layout-weight.test.tsx
+      src/collapse-order.test.tsx src/layout-spacing.test.tsx float-resize-browser.test.mjs floating-browser.test.mjs
+      layout-weight-browser.test.mjs collapse-order-browser.test.mjs layout-spacing-browser.test.mjs
+      bar-size-browser.test.mjs (13 files, 299 passed)
+    result: pass
+  - path: app/layout-lock-browser.test.mjs
+    check: cd app && npx vitest run --configLoader runner --bail 0 src/layout-lock.test.tsx
+      layout-lock-browser.test.mjs (2 files, 41 passed)
+    result: pass
+  - path: app/layout-switch-browser.test.mjs
+    check: cd app && npx vitest run --configLoader runner --bail 0 src/layouts.test.tsx src/keys.test.tsx
+      layouts-browser.test.mjs layout-switch-browser.test.mjs (4 files, 82 passed)
+    result: pass
+  - path: app/layouts-browser.test.mjs
+    check: cd app && npx vitest run --configLoader runner --bail 0 place-in-browser.test.mjs
+      drag-move-browser.test.mjs swap-browser.test.mjs reorder-browser.test.mjs float-move-browser.test.mjs
+      float-resize-browser.test.mjs bar-size-browser.test.mjs layouts-browser.test.mjs (8 files, 52 passed)
+    result: pass
 - id: REQ-0031
-  revision: 4
+  revision: 5
   kind: product_requirement
   title: Every setting is a capsule, layered, and a refused value is shown, never guessed
   description: Each setting field is a capsule reached from its capsule's cog and can be placed like any capsule. A
@@ -944,7 +1053,7 @@ items:
     Acceptance - each layer wins in the stated order and a lock holds; a refused write shows its reason on its field
     and changes nothing; a reset returns the next layer's value; a value read after any revision it came from changes
     is the new resolved value.
-  status: accepted
+  status: implemented
   origin_ids:
   - BRN-0023
   - BRN-0024
@@ -967,9 +1076,12 @@ items:
   - revision: 4
     summary: Follow decision capsule_caches, which lets the app cache resolved values but doesn't require it - the app
       works each value out from the layers on every read (goal 27 status audit).
+  - revision: 5
+    summary: Implemented - every implementing item (IMP-0016) is implemented after the goal 27 clause-by-clause check
+      (PRD/research/goal27-status-audit.md); stays short of verified until TST-0015 is verified.
   evidence: []
 - id: REQ-0032
-  revision: 2
+  revision: 3
   kind: product_requirement
   title: Menus and keys reach every action, with the keyboard alone
   description: A capsule's actions menu opens by right-click, Shift+F10, the context-menu key or a long press. Its
@@ -977,7 +1089,7 @@ items:
     Hotkeys come from keymap capsules. Escape closes the topmost pop-out, menu or dialog and cancels a drag. Every
     action in CAS can be reached with the keyboard alone. Acceptance - each opening route works; a keyboard-only pass
     reaches every action on every CAS screen; focus returns where it was.
-  status: accepted
+  status: verified
   origin_ids:
   - BRN-0023
   links:
@@ -990,9 +1102,20 @@ items:
     summary: Draft menus and keyboard access.
   - revision: 2
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
-  evidence: []
+  - revision: 3
+    summary: Verified - every implementing item (IMP-0018) is implemented and its acceptance test (TST-0016) verified
+      after the goal 27 clause-by-clause check (PRD/research/goal27-status-audit.md); evidence from the test.
+  evidence:
+  - path: app/keyboard-reach-browser.test.mjs
+    check: cd app && npx vitest run --configLoader runner src/menu.test.tsx keyboard-reach-browser.test.mjs
+      capsule-machines-browser.test.mjs drag-move-browser.test.mjs float-move-browser.test.mjs src/drag-move.test.tsx
+      src/float-move.test.tsx (7 files, 139 tests passed)
+    result: pass
+  - path: app/screen-check.mjs
+    check: cd app && node screen-check.mjs --faults cas-image.json demo-image.json (exit 0)
+    result: pass
 - id: REQ-0033
-  revision: 3
+  revision: 4
   kind: product_requirement
   title: Appearance is themed through capsules and settings
   description: Themes come as presets or follow the device's light or dark setting. A theme sets the colour
@@ -1002,7 +1125,7 @@ items:
     and interface parts, computed as WCAG 2.2 defines, at rest, hovered, focused and selected - and reduced
     motion is honoured everywhere. Acceptance - switching theme restyles every capsule with no reload; a theme
     that fails the contrast check is refused with its failing pair; reduced motion stops every animation.
-  status: accepted
+  status: verified
   origin_ids:
   - BRN-0023
   links:
@@ -1017,16 +1140,27 @@ items:
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
   - revision: 3
     summary: Give the contrast check its thresholds and states (plan audit).
-  evidence: []
+  - revision: 4
+    summary: Verified - every implementing item (IMP-0019) is implemented and its acceptance test (TST-0017) verified
+      after the goal 27 clause-by-clause check (PRD/research/goal27-status-audit.md); evidence from the test.
+  evidence:
+  - path: crates/capsule-compiler/tests/contrast.rs
+    check: cargo test --offline -p capsule-compiler --test contrast --test themes (17 tests passed)
+    result: pass
+  - path: app/theme-browser.test.mjs
+    check: cd app && npx vitest run --configLoader runner src/theme.test.tsx src/try-theme.test.tsx
+      src/reduced-motion.test.tsx theme-browser.test.mjs try-theme-browser.test.mjs reduced-motion-browser.test.mjs
+      motion-browser.test.mjs (7 files, 88 tests passed)
+    result: pass
 - id: REQ-0034
-  revision: 2
+  revision: 3
   kind: product_requirement
   title: Every word comes from a text key, and every capsule has help
   description: Every label, tooltip and message is a text key in en-GB with placeholders filled from values. Help for
     any capsule or bar opens from its menu, About opens from the brand, and a manual is generated from the catalogue
     and the capsules' own intent and description. Acceptance - no text on any CAS screen bypasses a text key; every
     capsule has Help; the manual lists every capsule type and regenerates when the catalogue changes.
-  status: accepted
+  status: verified
   origin_ids:
   - BRN-0023
   links:
@@ -1039,9 +1173,37 @@ items:
     summary: Draft text, help and About.
   - revision: 2
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
-  evidence: []
+  - revision: 3
+    summary: Verified - every implementing item (IMP-0020) is implemented and its acceptance test (TST-0018) verified
+      after the goal 27 clause-by-clause check (PRD/research/goal27-status-audit.md); evidence from the test.
+  evidence:
+  - path: app/text-keys-screen.test.mjs
+    check: cd app && npx vitest run --configLoader runner --bail 0 --dir . text-keys-screen.test.mjs (3 passed - every
+      CAS page passes at both widths, a literal word inside a capsule is caught and named)
+    result: pass
+  - path: app/screen-check.mjs
+    check: cd app && node screen-check.mjs --faults cas-image.json demo-image.json (exit 0 - every CAS page passed at
+      1440 and 375 px; unkeyed-text and foreign-text injections caught at both widths)
+    result: pass
+  - path: app/src/text-keys.test.tsx
+    check: cd app && npx vitest run --configLoader runner --bail 0 --dir . src/text-keys.test.tsx (22 passed - the
+      setting field's and Help panel's words follow the text table; a removed key shows the capsule's error)
+    result: pass
+  - path: app/keyboard-reach-browser.test.mjs
+    check: cd app && npx vitest run --configLoader runner --bail 0 --dir . keyboard-reach-browser.test.mjs
+      help-browser.test.mjs src/help.test.tsx (keyboard-reach 12, help-browser 9 with its opt-in capture skipped, help
+      6 passed - every capsule kind's menu offers Help and it opens)
+    result: pass
+  - path: app/about-browser.test.mjs
+    check: cd app && npx vitest run --configLoader runner --bail 0 --dir . about-browser.test.mjs src/about.test.tsx
+      (about-browser 11, about 23 passed - click, Enter and Space on the brand open About at 1440, 375 and 320 px)
+    result: pass
+  - path: crates/capsule-compiler/tests/manual.rs
+    check: cargo test -p capsule-compiler --offline --test manual (8 passed - core and package types listed;
+      manual_follows_a_core_catalogue_change and manual_follows_a_package_type_change)
+    result: pass
 - id: REQ-0035
-  revision: 2
+  revision: 3
   kind: product_requirement
   title: The app map shows the whole shell, its logic and its settings
   description: The app map shows every bar, page, capsule and setting, with layers for structure, logic and wires,
@@ -1054,7 +1216,7 @@ items:
     map is not in this release (BRN-0017). Acceptance - every compiled capsule and wire appears in the map; search finds any capsule by name or id;
     restoring from the map brings a hidden capsule back to its place; zooming into a capsule shows exactly its direct
     children, the wires between them and a stub for every wire leaving it.
-  status: accepted
+  status: verified
   origin_ids:
   - BRN-0017
   - BRN-0023
@@ -1077,7 +1239,15 @@ items:
     summary: Draft the first release's app map.
   - revision: 2
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
-  evidence: []
+  - revision: 3
+    summary: Verified - every implementing item (IMP-0021) is implemented and its acceptance test (TST-0019) verified
+      after the goal 27 clause-by-clause check (PRD/research/goal27-status-audit.md); evidence from the test.
+  evidence:
+  - path: app/src/map-zoom.test.ts
+    check: cd app && npx vitest run --configLoader runner src/app-map.test.ts src/map-zoom.test.ts
+      src/map-wires.test.tsx src/shown.test.tsx map-browser.test.mjs map-zoom-browser.test.mjs
+      hide-restore-browser.test.mjs (7 files, 125 tests passed)
+    result: pass
 - id: REQ-0036
   revision: 2
   kind: product_requirement
@@ -1131,8 +1301,9 @@ items:
     review_note: Reviewed against the survey's run-semantics and bounds rows (D1 to D5, T5, T6, F2, P4).
   - id: REQ-0011
     relation: derives_from
-    reviewed_revision: 1
-    review_note: Extends the script requirement's bounded and safe promise to whole runs.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0011 revision 2 - its status moved after the goal 27 status audit; no change
+      needed here.
   history:
   - revision: 1
     summary: Draft run semantics and bounds from the scripting survey.
@@ -1164,8 +1335,9 @@ items:
     review_note: Reviewed against the survey's error rows (X1 to X4, X6).
   - id: REQ-0011
     relation: derives_from
-    reviewed_revision: 1
-    review_note: Adds failure handling to scripts.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0011 revision 2 - its status moved after the goal 27 status audit; no change
+      needed here.
   history:
   - revision: 1
     summary: Draft error handling from the scripting survey.
@@ -1197,8 +1369,9 @@ items:
       F3) and its interval fix.
   - id: REQ-0011
     relation: derives_from
-    reviewed_revision: 1
-    review_note: Adds the data a script computes with.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0011 revision 2 - its status moved after the goal 27 status audit; no change
+      needed here.
   history:
   - revision: 1
     summary: Draft data types and ops from the scripting survey.
@@ -1232,8 +1405,9 @@ items:
     review_note: Reviewed against the survey's events, state-machine and scope rows (T1 to T4, T7, H1, H2, S1, S2, P3).
   - id: REQ-0011
     relation: derives_from
-    reviewed_revision: 1
-    review_note: Adds events, time and state to scripts.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0011 revision 2 - its status moved after the goal 27 status audit; no change
+      needed here.
   history:
   - revision: 1
     summary: Draft events, time and state from the scripting survey.
@@ -1267,8 +1441,9 @@ items:
     review_note: Reviewed against the survey's effects and observability rows (J1, J2, J5, O1 to O3).
   - id: REQ-0011
     relation: derives_from
-    reviewed_revision: 1
-    review_note: Tightens the effect rule and makes scripts testable.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0011 revision 2 - its status moved after the goal 27 status audit; no change
+      needed here.
   history:
   - revision: 1
     summary: Draft effect catalogues, traces, logs and tests from the scripting survey.
@@ -1307,7 +1482,7 @@ items:
     summary: Accepted - owner approved the CAS plan on 2026-10-27.
   evidence: []
 - id: REQ-0043
-  revision: 2
+  revision: 3
   kind: product_requirement
   title: A capsule can know its own position and size and where its connected capsules are
   description: A capsule with spatial awareness switched on reads its own box - position, size, centre and
@@ -1320,7 +1495,7 @@ items:
     for left of, above, inside, overlapping and distance; a capsule that moves itself on every layout event
     stops at its chain budget (REQ-0037) instead of looping; with the toggle off no layout events are produced
     for it.
-  status: accepted
+  status: implemented
   origin_ids:
   - BRN-0011
   - BRN-0013
@@ -1348,9 +1523,12 @@ items:
     summary: Define spatial awareness; owner approved it on 2026-10-27.
   - revision: 2
     summary: Self-moving capsules stop at the chain budget (plan audit).
+  - revision: 3
+    summary: Implemented - every implementing item (IMP-0024) is implemented after the goal 27 clause-by-clause check
+      (PRD/research/goal27-status-audit.md); stays short of verified until TST-0028 is verified.
   evidence: []
 - id: REQ-0044
-  revision: 2
+  revision: 3
   kind: product_requirement
   title: A capsule knows its own state and its token, and says when they change
   description: Each capsule can switch on, independently, signals that answer whether it has changed, moved, is
@@ -1366,7 +1544,7 @@ items:
     first observation and a reset; equal resolved states give equal tokens and a change to the resolved state
     gives a new one, while a write hidden under a higher layer leaves the token unchanged; retokenise refreshes
     it; a capsule reacting to its own signals stops at its chain budget.
-  status: accepted
+  status: implemented
   origin_ids:
   - BRN-0011
   - BRN-0013
@@ -1384,8 +1562,9 @@ items:
     review_note: Reviewed against the signals and token owner asked for.
   - id: REQ-0043
     relation: derives_from
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0043 revision 2 in the plan audit; no further change needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0043 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0040
     relation: derives_from
     reviewed_revision: 3
@@ -1395,6 +1574,9 @@ items:
     summary: Define self-awareness signals and the capsule token; owner approved it on 2026-10-27.
   - revision: 2
     summary: Define each signal's condition and baseline, and tie tokens to the resolved state (plan audit).
+  - revision: 3
+    summary: Implemented - every implementing item (IMP-0025) is implemented after the goal 27 clause-by-clause check
+      (PRD/research/goal27-status-audit.md); stays short of verified until TST-0029 is verified.
   evidence: []
 - id: REQ-0045
   revision: 2
@@ -1430,8 +1612,9 @@ items:
     review_note: Reviewed against histories, as-of questions and token diffs.
   - id: REQ-0044
     relation: derives_from
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0044 revision 2 in the plan audit; no further change needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0044 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0025
     relation: derives_from
     reviewed_revision: 3
@@ -1443,7 +1626,7 @@ items:
     summary: Keep the state and revisions redraw needs, record every field change, answer no record outside coverage, and tie histories to profiles (plan audit).
   evidence: []
 - id: REQ-0046
-  revision: 2
+  revision: 3
   kind: product_requirement
   title: Any selection of capsules can be rolled back to any earlier time without breaking the screen
   description: A person or agent selects one or more capsules anywhere and a time, and the shell restores their values from
@@ -1453,7 +1636,7 @@ items:
     the migration chain first. Acceptance - rolling back a selection restores exactly those capsules and leaves the
     rest untouched; the screen check passes afterwards; a rollback that would break a reference is refused or
     extended, never half applied; the rollback appears in history with its maker.
-  status: accepted
+  status: verified
   origin_ids:
   - BRN-0011
   - BRN-0013
@@ -1482,7 +1665,17 @@ items:
     summary: Define selective rollback; owner approved it on 2026-10-27.
   - revision: 2
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 3
+    summary: Verified - every implementing item (IMP-0025) is implemented and its acceptance test (TST-0031) verified
+      after the goal 27 clause-by-clause check (PRD/research/goal27-status-audit.md); evidence from the test.
+  evidence:
+  - path: fork/capsule-store/tests/rollback.rs
+    check: cd fork/capsule-store && cargo test --offline --test rollback --test as_of (19 tests passed)
+    result: pass
+  - path: app/src/rollback.test.tsx
+    check: cd app && npx vitest run --configLoader runner src/rollback.test.tsx rollback-browser.test.mjs
+      rollback-screen.test.mjs (3 files, 34 tests passed)
+    result: pass
 - id: REQ-0047
   revision: 2
   kind: product_requirement
@@ -1516,8 +1709,9 @@ items:
     review_note: Reviewed against the command form owner described.
   - id: REQ-0026
     relation: derives_from
-    reviewed_revision: 2
-    review_note: Capabilities come from the same catalogues builders look up.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0026 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0025
     relation: derives_from
     reviewed_revision: 3
@@ -1529,7 +1723,7 @@ items:
     summary: A formal grammar with examples before the parser, defined action results and exact spatial placement (plan audit).
   evidence: []
 - id: REQ-0048
-  revision: 2
+  revision: 3
   kind: product_requirement
   title: The command bar suggests as you type and previews the result live, saving nothing until Enter
   description: A command bar, reachable by keyboard, suggests only what the focused capsule can do and the valid
@@ -1551,7 +1745,7 @@ items:
     a stale commit is recomputed, not forced; no outside effect runs before Enter, and one that would needs
     approval; a refused or expired approval leaves the saved changes and offers rollback; preview latency while
     typing is measured and reported at 1440 and 375 px.
-  status: accepted
+  status: implemented
   origin_ids:
   - BRN-0011
   - BRN-0013
@@ -1574,17 +1768,22 @@ items:
     review_note: Reviewed REQ-0047 revision 2 in the plan audit; no further change needed here.
   - id: REQ-0044
     relation: derives_from
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0044 revision 2 in the plan audit; no further change needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0044 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0046
     relation: derives_from
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0046 revision 2 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0046 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   history:
   - revision: 1
     summary: Define the command bar, live worldline preview and commit on Enter; owner approved it on 2026-10-27.
   - revision: 2
     summary: Define the preview's live baseline and isolation, stale commits, and what happens to outside effects after Enter (plan audit).
+  - revision: 3
+    summary: Implemented - every implementing item (IMP-0026) is implemented after the goal 27 clause-by-clause check
+      (PRD/research/goal27-status-audit.md); stays short of verified until TST-0033 is verified.
   evidence: []
 - id: REQ-0049
   revision: 2
@@ -1625,7 +1824,7 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: REQ-0050
-  revision: 2
+  revision: 3
   kind: product_requirement
   title: A capability matrix shows what every capsule type can do, contain and drive, generated from the schemas
   description: A capability matrix is generated from the schema set and catalogue, never written by hand, in
@@ -1638,7 +1837,7 @@ items:
     every catalogued type, event, op and effect appears in it; each pairing it lists is one the checker accepts
     and each it leaves out is one the checker refuses, on sampled pairs; each planted contract error fails the
     build and each planted discovery gap is reported without failing it.
-  status: accepted
+  status: verified
   origin_ids:
   - BRN-0013
   - BRN-0022
@@ -1656,8 +1855,9 @@ items:
     review_note: Reviewed against the three views and dead-end report owner approved.
   - id: REQ-0026
     relation: derives_from
-    reviewed_revision: 2
-    review_note: Extends looking up types, ops and ports to how they combine.
+    reviewed_revision: 3
+    review_note: Reviewed REQ-0026 revision 3 - its status moved after the goal 27 status audit; no change
+      needed here.
   - id: REQ-0047
     relation: derives_from
     reviewed_revision: 2
@@ -1667,9 +1867,15 @@ items:
     summary: Define the capability matrix; owner approved it on 2026-10-27.
   - revision: 2
     summary: Say which gaps fail the build and which are only reported (Codex on PR 41).
-  evidence: []
+  - revision: 3
+    summary: Verified - every implementing item (IMP-0026, IMP-0028) is implemented and its acceptance test (TST-0035)
+      verified after the goal 27 clause-by-clause check (PRD/research/goal27-status-audit.md); evidence from the test.
+  evidence:
+  - path: crates/capsule-compiler/tests/matrix_views.rs
+    check: cargo test --offline -p capsule-compiler --test matrix --test matrix_views (12 tests passed)
+    result: pass
 - id: REQ-0051
-  revision: 1
+  revision: 2
   kind: product_requirement
   title: A secret is a capsule logic can pass on but never read
   description: A secret capsule declares what the secret is for, who may use it and which effects may consume
@@ -1680,7 +1886,7 @@ items:
     for each leak path (read, format, compare, convert, log, text, wiring to an undeclared effect); a valid
     example wiring a secret capsule to an effect that declares it; a trace and a token of a run using a secret
     show only its handle.
-  status: accepted
+  status: verified
   origin_ids:
   - BRN-0011
   - BRN-0012
@@ -1704,7 +1910,17 @@ items:
   history:
   - revision: 1
     summary: Define secret capsules and the opaque secret type; owner approved it on 2026-10-27.
-  evidence: []
+  - revision: 2
+    summary: Verified - every implementing item (IMP-0022) is implemented and its acceptance test (TST-0036) verified
+      after the goal 27 clause-by-clause check (PRD/research/goal27-status-audit.md); evidence from the test.
+  evidence:
+  - path: crates/capsule-compiler/tests/corpus.rs
+    check: cargo test --offline -p capsule-compiler --test corpus --test script_loops (13 tests passed)
+    result: pass
+  - path: crates/capsule-runtime/tests/token.rs
+    check: cargo test --offline -p capsule-runtime --test scripts --test chains --test machines --test
+      debounce_throttle --test timer_steps --test lifetimes --test token (291 tests passed)
+    result: pass
 - id: REQ-0052
   revision: 1
   kind: product_requirement
@@ -1729,8 +1945,9 @@ items:
     review_note: Reviewed against encryption at rest, handler-only unwrapping and rotation.
   - id: REQ-0051
     relation: derives_from
-    reviewed_revision: 1
-    review_note: Stores the values behind the handles.
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0051 revision 2 - its status moved after the goal 27 status audit; no change
+      needed here.
   history:
   - revision: 1
     summary: Record the encrypted secret store for the connectors release; owner approved it on 2026-10-27.
